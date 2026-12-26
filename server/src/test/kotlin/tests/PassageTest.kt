@@ -525,6 +525,20 @@ class PassageTest {
         assertTrue(q.skills.getExperience(Skills.WOODCUTTING) > xp)
     }
 
+    @Test fun whoFishesASpotFishesOnThere() {
+        content.skill.fishing.FishingListener().defineListeners()
+        val p = player("pass_fish"); TestUtils.advanceTicks(10, false)
+        val spot = NPC.create(320, p.location.transform(1, 0, 0)).also { it.init(); it.isActive = true; it.walkRadius = 0; npcs += it }
+        p.inventory.add(Item(303)); p.skills.setStaticLevel(Skills.FISHING, 15); p.skills.setLevel(Skills.FISHING, 15)
+        assertTrue(core.game.interaction.InteractionListeners.run(320, core.game.interaction.IntType.NPC, "net", p, spot))
+        TestUtils.advanceTicks(6, false)
+        val state = p.scripts.gathering()!!.second.state; val had = p.inventory.freeSlots()
+        val q = goes(p)
+        assertSame(spot, q.scripts.gathering()!!.first); assertEquals(state, q.scripts.gathering()!!.second.state)
+        for (t in 0 until 400) if (q.inventory.freeSlots() == had) TestUtils.advanceTicks(1, false)
+        assertTrue(q.inventory.freeSlots() < had); assertEquals(had, p.inventory.freeSlots())
+    }
+
     @Test fun whoMakesThingsMakesTheRestOfThemThere() {
         val p = player("pass_fletch"); val g = player("pass_gems"); val c = player("pass_tips"); TestUtils.advanceTicks(10, false)
         p.inventory.add(Item(1511, 5))

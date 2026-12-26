@@ -30,7 +30,7 @@ import java.util.concurrent.TimeUnit
  *   ends the update with nobody moved. The bots about them come with it and stay (platform.bots.Along).
  * - `rest`: the next one is between two ticks, `until` then. Both game threads stand still while players go, so they go in a
  *   rest of both, as many as it has room for ([room]), and nobody's tick is late. Said only to a server whose `boot` asks for
- *   it; to a next one that never says it they go as they are ready.
+ *   it; to a next one that never says it they go as they are ready, and not in the middle of what it can't go on with ([Doing]).
  * - `world`, with the first players, or a tick before them where they are many: the shared state goes whole ([Common]) and is the next server's from there on; each bot is
  *   where it stands now. The agents' port goes with it; what a client asks of one still here is asked at `pages` (platform.agent.Mcp).
  * - `players`: those who go this tick. It makes them, answers `here`, and waits: only on `go` do they live there, and only after
