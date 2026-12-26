@@ -9,8 +9,6 @@ import java.awt.Component;
 import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
 
-import static rt4.MathUtils.clamp;
-
 @OriginalClass("client!o")
 public final class JavaMouseWheel extends MouseWheel implements MouseWheelListener {
 

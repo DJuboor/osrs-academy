@@ -39,7 +39,6 @@ import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
 import net.runelite.api.Experience;
 import net.runelite.api.GameState;
-import net.runelite.api.Player;
 import net.runelite.api.Skill;
 import net.runelite.api.WorldType;
 import net.runelite.api.events.GameStateChanged;
@@ -65,11 +64,6 @@ import net.runelite.client.util.ImageUtil;
 @Slf4j
 public class XpTrackerPlugin extends Plugin
 {
-	/**
-	 * Amount of EXP that must be gained for an update to be submitted.
-	 */
-	private static final int XP_THRESHOLD = 10_000;
-
 	@Inject
 	private ClientToolbar clientToolbar;
 
@@ -105,10 +99,7 @@ public class XpTrackerPlugin extends Plugin
 	private XpPanel xpPanel;
 	private XpWorldType lastWorldType;
 	private long lastAccount;
-	private String lastDisplayName;
 	private long lastTickMillis = 0;
-	private boolean fetchXp; // fetch lastXp for the online xp tracker
-	private long lastXp = 0;
 	private int initializeTracker;
 
 	private final XpPauseState xpPauseState = new XpPauseState();
@@ -130,8 +121,7 @@ public class XpTrackerPlugin extends Plugin
 		clientToolbar.addNavigation(navButton);
 		rt4.AcademyPhonePlugins.panel(this, new XpTrackerPhone(this, client)); // the phone has no sidebar: the panel as rows of its plugin sheet
 
-		// Initialize the tracker & last xp if already logged in
-		fetchXp = true;
+		// Initialize the tracker if already logged in
 		initializeTracker = 2;
 		lastAccount = -1L;
 		clientThread.invokeLater(() ->
@@ -197,8 +187,6 @@ public class XpTrackerPlugin extends Plugin
 					firstNonNull(type, "<unknown>"));
 
 				lastAccount = client.getAccountHash();
-				// xp is not available until after login is finished, so fetch it on the next gametick
-				fetchXp = true;
 				lastWorldType = type;
 				resetState();
 				// Must be set from hitting the LOGGING_IN or HOPPING case below
@@ -453,22 +441,6 @@ public class XpTrackerPlugin extends Plugin
 				xpState.initializeOverall(overallXp);
 			}
 		}
-
-		if (fetchXp)
-		{
-			lastXp = client.getOverallExperience();
-			Player local = client.getLocalPlayer();
-			if (local != null)
-			{
-				lastDisplayName = local.getName();
-			}
-			fetchXp = false;
-		}
-	}
-
-	XpStateSingle getSkillState(Skill skill)
-	{
-		return xpState.getSkill(skill);
 	}
 
 	XpSnapshotSingle getTotalSnapshot()

@@ -786,10 +786,6 @@ export class LiveMap {
         this.version++;
     }
 
-    isFollowing(): boolean {
-        return this.followName !== undefined;
-    }
-
     /** The followed one is drawn here (not only on the roster). */
     followedInView(): boolean {
         return !!this.followName && this.ents.has(this.followName);

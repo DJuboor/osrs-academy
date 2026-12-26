@@ -73,10 +73,6 @@ final class AcademyFleetMap {
 		final int[][][] blended, functions, scenery;
 		final byte[][][] overlayIds, overlayShapes, walls, secondaryIds, secondaryShapes;
 
-		Area(int originX, int originY, int size) {
-			this(originX, originY, size, size);
-		}
-
 		Area(int originX, int originY, int width, int length) {
 			this.originX = originX;
 			this.originY = originY;

@@ -1427,12 +1427,6 @@ def league_board(path: Path) -> dict:
         return {"tasks": [], "rows": []}
 
 
-def beats_baseline(rating: float) -> float:
-    """The chance a rating beats the scripted baseline (1000) in one game, by the Bradley-Terry fit's own scale (400 a
-    tenfold of the odds, research/rl/rs_rl/record.py)."""
-    return 1 / (1 + 10 ** ((1000 - rating) / 400))
-
-
 def task_order() -> list[str]:
     """Every task's key in its group's order, the fights first."""
     return [t[0] for _, tasks in TASK_GROUPS for t in tasks]

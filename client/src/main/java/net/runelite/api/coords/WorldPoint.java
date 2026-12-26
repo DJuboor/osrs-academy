@@ -25,11 +25,6 @@ public class WorldPoint
 		return new WorldPoint(x, y + dy, plane);
 	}
 
-	public WorldPoint dz(int dz)
-	{
-		return new WorldPoint(x, y, plane + dz);
-	}
-
 	public static boolean isInScene(Client client, int x, int y)
 	{
 		int baseX = client.getBaseX(), baseY = client.getBaseY();

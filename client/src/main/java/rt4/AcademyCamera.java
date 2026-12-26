@@ -84,10 +84,6 @@ public final class AcademyCamera {
 		Camera.pitchTarget = Math.max(minPitch(), Math.min(maxPitch(), Camera.pitchTarget));
 	}
 
-	public static boolean on() {
-		return on;
-	}
-
 	public static int minZoom() {
 		return on && inner ? INNER_MIN : ZOOM_MIN;
 	}

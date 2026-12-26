@@ -64,10 +64,4 @@ public class ProgressPieComponent implements RenderableEntity
 
 		return new Dimension(diameter, diameter);
 	}
-
-	public void setBorder(Color border, int size)
-	{
-		this.borderColor = border;
-		stroke = new BasicStroke(size);
-	}
 }
