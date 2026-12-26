@@ -137,6 +137,7 @@ class DaemonheimBotsTest {
             val d = Dungeon(DungeonSettings(8, 4, DungeonSize.SMALL, 4), listOf(p) + bots.map { it.player }, 50001L)
             d.start(); repeat(3) { settle(p) }
             val way = d.layout.criticalPath.dropLast(1)
+            d.layout.doors.values.forEach { if (it is Door.Key) d.keys += it.obj }
             for (r in way.drop(1)) { d.unlocked += r; d.open(r); d.entered += r; d.puzzles[r]?.solve(); d.guards[r].orEmpty().toList().forEach { it.clear() } }
             val last = way.last()
             p.location = d.keyTile(last)
