@@ -71,6 +71,7 @@ public final class AcademyBankWorn {
 		AcademyBankPresets.build(ui, bank);
 		AcademyPotionStore.build(ui, root, old); // OSRS's potion storage, the other view over the grid
 		AcademyGroupStorage.build(ui, root); // a Group Iron Man's tab for the group's storage
+		AcademyBankSetup.build(ui, bank); // Sort's setup, the clean-up and the sorted bank
 		AcademyBank.tipLayer(ui, bank); // last, so the tooltip draws over every button
 		ui.finish();
 		countOrig = new int[] {old[COUNT].baseX, old[COUNT].baseY, old[CAPACITY].baseX, old[CAPACITY].baseY, old[COUNT].halign, old[CAPACITY].halign};
@@ -81,6 +82,7 @@ public final class AcademyBankWorn {
 			ui.drawn(c, x, y);
 			AcademyBankPresets.drawn(c, x, y);
 			AcademyPotionStore.drawn(c, x, y);
+			AcademyBankSetup.drawn(c, x, y);
 		}
 	}
 
@@ -135,7 +137,11 @@ public final class AcademyBankWorn {
 		button(toggleFace, toggleIcon, toggle, l.worn, 43, AcademyBank.TAB_ROW_BUTTON, AcademyBank.TAB_ROW_BUTTON);
 		barButton(sortFace, sortIcon, sort, l.sort, grow); // beside Search
 		int tab = VarpDomain.getVarbit(VARBIT_TAB) - 1;
-		sort.ops[0] = JagString.of(tab >= 1 && tab <= 9 ? "Sort tab" : "Sort bank");
+		String[] ops = sortOps(tab >= 1 && tab <= 9, AcademyBankSetup.known(), VarpDomain.varp[AcademyBankSetup.VARP]);
+		if (sort.ops.length != ops.length) {
+			AcademyOsrsUi.setOps(sort, ops);
+		}
+		sort.ops[0] = JagString.of(ops[0]);
 		sortFace.spriteId = AcademyBank.smallFace(ui.over(sort));
 		boolean open = VarpDomain.varp[VARP_OPEN] == 1 && !covered;
 		boolean potions = AcademyPotionStore.update(all, covered); // the potion storage open over the grid
@@ -161,6 +167,16 @@ public final class AcademyBankWorn {
 				hit.optionBase = JagString.of("<col=ff9040>" + AcademyOsrsUi.name(items[i].objId));
 			}
 		}
+	}
+
+	/**
+	 * Sort's options: with a world that [knows] setups always in this order, the last only while there is something to undo.
+	 * Without a saved setup Sort sorts what is viewed, a [tab] or the bank.
+	 */
+	static String[] sortOps(boolean tab, boolean knows, int state) {
+		String sort = tab && !(knows && (state & AcademyBankSetup.SAVED) != 0) ? "Sort tab" : "Sort bank";
+		return !knows ? new String[] {sort} : (state & AcademyBankSetup.UNDO) != 0 ? new String[] {sort, "Set up sort", "Clean up bank", "Undo last sort"}
+			: new String[] {sort, "Set up sort", "Clean up bank"};
 	}
 
 	private static void place(Component c, int x, int y, int halign) {

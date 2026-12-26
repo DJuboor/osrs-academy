@@ -111,11 +111,11 @@ object BankPlan {
         if (made.size >= 2) auto.tabs.addAll(made)
     }
 
-    /** The junk among [pieces], and what was sent there by hand: not the gear of who owns no better. */
-    fun junk(pieces: List<Piece>, moved: Map<Int, String>): Set<Piece> = Planner(pieces, Setup(moved = moved.toMutableMap())).let { plan -> pieces.filterTo(HashSet()) { plan.home(it) == "junk" } }
-
     /** The group [piece] is sorted with; "@" and a tab's key for one that belongs to a tab itself. */
     fun groupOf(piece: Piece, setup: Setup, pieces: List<Piece>): String = Planner(pieces, setup).home(piece)
+
+    /** [groupOf] each of [pieces]. */
+    fun homes(pieces: List<Piece>, setup: Setup): Map<Piece, String> = Planner(pieces, setup).let { planner -> pieces.associateWith(planner::home) }
 
     /**
      * Every tab's cells, then the untabbed items'. Each owned piece is in exactly one cell that is not a copy. [now]: the key of the

@@ -153,7 +153,7 @@ class BankSetupsTest {
 
     /** Right after a sort each tab holds its items in the pattern's reading order (two stacks of one item, of different charges, side by side), and no others. */
     private fun unlike(p: Player): String? {
-        val shown = pattern(p).split('|').filter { it.isNotEmpty() }.associate { r -> r.split('~').let { it[1].toInt() to it[2].split(' ').filter { c -> c.isNotEmpty() && c[0] != '_' && 'c' !in c && 'o' !in c }.map { c -> c.takeWhile(Char::isDigit).toInt() }.filter { id -> p.bank.getSlot(Item(id)) >= 0 } } }
+        val shown = pattern(p).split('|').filter { it.startsWith("Q") }.associate { r -> r.split('~').let { it[1].toInt() to it[2].split(' ').filter { c -> c.isNotEmpty() && c[0] != '_' && 'c' !in c && 'o' !in c }.map { c -> c.takeWhile(Char::isDigit).toInt() }.filter { id -> p.bank.getSlot(Item(id)) >= 0 } } }
         for (t in 0..8) { val held = ids(p, t).fold(ArrayList<Int>()) { l, id -> if (l.lastOrNull() != id) l.add(id); l }; if (held != shown[t].orEmpty()) return "tab $t holds $held and shows ${shown[t]}" }
         return null
     }
@@ -277,12 +277,14 @@ class BankSetupsTest {
             assertNull(broken(p) ?: unlike(p), "seed $seed")
             val sorted = now()
             val pattern = pattern(p)
+            val icons = state(p).icons
             assertEquals(5 or 2, getVarp(p, 3511) and 7)
             click(p, SORT)
             same(sorted, now(), "a second sort")
             assertEquals(pattern, pattern(p), "seed $seed: a second sort's pattern")
             click(p, SORT, 0, 3)
             same(sorted, now(), "undoing the second")
+            assertEquals(icons, state(p).icons, "seed $seed: the tabs' icons after undoing the second")
             assertEquals(3, getVarp(p, 3511) and 7)
             empty(p); randomBank(p, Random(seed)); p.bank.tidy(); click(p, SORT, 0, 1); click(p, BAR, 7); click(p, SORT, 0, 3)
             same(before, now(), "undoing the first")
@@ -308,7 +310,7 @@ class BankSetupsTest {
         val numbers = mapOf("3144" to "7946", "7946" to "3144", "12029" to "12790", "12790" to "12029")
         fun real(name: String) = Regex("(?<![\\d,])\\d+").replace(file(name)) { m -> if (m.value == "$PICTURED") "$GLOVES" else if (name.startsWith("clean") || "now" in name) m.value else numbers[m.value].takeIf { "value" !in name } ?: m.value }
         fun same(name: String, was: String) {
-            val a = real(name).split('|'); val b = was.trim().split('|')
+            val a = real(name).split('|'); val b = was.trim().split('|').filterNot { it.startsWith("K~") } // the names of presets, which the design has in its menus
             if (a.size != b.size) out += "$name: ${a.size} records expected, ${b.size} were"
             a.zip(b).forEachIndexed { i, (x, y) ->
                 if (x == y) return@forEachIndexed
@@ -361,6 +363,23 @@ class BankSetupsTest {
         click(p, BAR, 7); assertEquals(before, contents(p)); assertTrue("4722o" in pattern(p))
         deposit(p, 4722) // found at last: the outline was its place
         assertTrue(" 4722 " in pattern(p)); assertFalse("4722o" in pattern(p))
+        assertNull(broken(p))
+    }
+
+    @Test fun nowShowsTheBankTabByTab() {
+        val p = sorted("banksetupnow", listOf(1277, 1171), listOf(995))
+        click(p, BAR, 14)
+        assertEquals(listOf("S~0~~995", "S~1~~1277 1171"), screen(p).split('|').filter { it.startsWith("S~") })
+    }
+
+    @Test fun anItemStaysInTheRoomAfterItsRow() {
+        val p = sorted("banksetuproom", listOf(995, 1277, 1171, 1351, 590, 1511))
+        click(p, BAR, 7)
+        val room = cell(pattern(p), 1277) / 10 * 10 + 8
+        assertTrue(room / 10 < cell(pattern(p), 1351) / 10, pattern(p))
+        drag(p, GRID, p.bank.getSlot(Item(1277)), CELLS, room)
+        assertEquals(room, cell(pattern(p), 1277), pattern(p))
+        click(p, SORT); assertEquals(room, cell(pattern(p), 1277), pattern(p))
         assertNull(broken(p))
     }
 
@@ -441,6 +460,12 @@ class BankSetupsTest {
         drag(p, GRID, p.bank.getSlot(Item(995)), 41, 0); click(p, SORT)
         assertEquals(before.toSet(), ids(p, 0).toSet())
         assertNull(broken(p))
+        // with Auto tabs its group is somewhere else: its menu gives it back
+        val q = sorted("banksetupsent", listOf(995, 556, 555, 557, 554, 560, 565), auto = true)
+        click(q, BAR, 7)
+        drag(q, GRID, q.bank.getSlot(Item(995)), 39, 0); assertTrue("995m" in pattern(q))
+        click(q, CELLS, cell(pattern(q), 995), 2); assertFalse("995m" in pattern(q))
+        assertNull(broken(q))
     }
 
     @Test fun theScreensUndoTakesBackEditsAndResetTheStylesOwn() {
@@ -489,7 +514,7 @@ class BankSetupsTest {
         click(p, BAR, 7)
         click(p, SORT, 0, 2); click(p, CELLS, 0); click(p, BAR, 22); click(p, BAR, 24)
         assertEquals(1, state(p).destroyed.size)
-        val before = BankSetups.text(state(p))
+        val before = BankSetups.text(p, state(p))
         p.interfaceManager.close()
         val save = JSONParser().parse(PlayerSaver(p).populate().toJSONString()) as JSONObject
         TestUtils.advanceTicks(4, false)
@@ -497,13 +522,13 @@ class BankSetupsTest {
         Passage.gone(p)
         val q = Passage.arrive(listOf(JSONParser().parse(text) as JSONObject)) { MockSession() }.single()
         try {
-            assertEquals(before, BankSetups.text(state(q)))
+            assertEquals(before, BankSetups.text(q, state(q)))
             assertTrue(BankSetups.undoable(q))
             assertEquals(1965, state(q).destroyed.single().id)
         } finally { q.details.saveParsed = false; Passage.gone(q) }
         val r = player("banksetuplogin")
         BankSetupsSave().parsePlayer(r, save)
-        assertEquals(before, BankSetups.text(state(r))); assertTrue(state(r).destroyed.isEmpty())
+        assertEquals(before, BankSetups.text(r, state(r))); assertTrue(state(r).destroyed.isEmpty())
     }
 
     // ---- clean up, and presets
@@ -527,16 +552,19 @@ class BankSetupsTest {
         assertNull(broken(p))
     }
 
-    @Test fun theOnlyWeaponSomeoneHasIsNoJunk() {
-        val p = sorted("banksetupfirst", listOf(1203, 1925, 995))
-        click(p, BAR, 7); click(p, SORT, 0, 2)
-        assertEquals("C~Junk~1", Regex("C~Junk~\\d+").find(screen(p))?.value, screen(p))
+    @Test fun aBeginnersOnlySwordIsNoJunk() {
+        val p = sorted("banksetupfirst", listOf(1277, 1965))
+        click(p, SORT, 0, 2)
+        assertTrue(screen(p).split('|').first { it.startsWith("C~Junk") }.endsWith("~1965"), screen(p))
     }
 
     @Test fun aGoldLineAndASetAreSavedAsPresetsAndASeventhIsRefused() {
         val p = sorted("banksetuppreset", listOf(4151, 1163, 1127, 1079, 1201, 6570, 4716, 4718, 4720, 4722, 1725))
         click(p, BAR, 7)
         val gold = sent(p, BankSetups.PATTERN).let { cell(it, 4151) }
+        fun named(text: String, name: String) = text.split('|').first { it.startsWith("K~$name~") }.substringAfterLast('~').split(' ').map(String::toInt)
+        assertTrue(gold in named(pattern(p), "Melee"))
+        assertEquals(listOf(cell(pattern(p), 4718)), named(pattern(p), "Dharok")) // the rest of it lies in the gold line
         click(p, SORT, 0, 1); click(p, CELLS, cell(screen(p), 4151), 1)
         assertEquals(4151, BankPresets.of(p)[0]?.worn?.get(3)?.id); assertEquals("Melee", BankPresets.of(p)[0]?.name)
         assertTrue(gold >= 0)

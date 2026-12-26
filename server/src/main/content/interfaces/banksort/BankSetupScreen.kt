@@ -16,6 +16,7 @@ import core.game.node.item.Item
  * SCREEN is records ending with "|", their fields split by "~": "setup" (style, flags, the tab in view, the title); "T" a tab (its icon); "G" a group
  * (name, icon, count, tab, layouts, the one chosen, gold line, order); "S" a block (a line above it or not, its groups, its cells). A cell is an
  * item or "_" and its letters ([BankSetups.marks]); ":n" says the cells after it are group n's. Clicks name a cell by its number, counting them all.
+ * "K" ([kits]) names what can be saved as a preset, and the cells that offer it.
  */
 object BankSetupScreen {
     const val SCREEN = 820
@@ -123,9 +124,13 @@ object BankSetupScreen {
         }
         val cells = ArrayList<Shown>()
         if (view.now) {
-            val items = player.bank.toArray().filterNotNull()
-            out.append("S~0~~${items.joinToString(" ") { it.id.toString() }}|")
-            items.mapTo(cells) { Shown(Cell(BankSetups.piece(player, it.id), ""), 0) }
+            // as under View all: what is in no tab, then tab by tab
+            val slots = (0 until player.bank.itemCount()).groupBy { slot -> player.bank.getTabByItemSlot(slot).takeIf { it in 1..BankSetups.TABS } ?: 0 }.toSortedMap()
+            slots.values.forEachIndexed { i, tab ->
+                val items = tab.mapNotNull(player.bank::get)
+                out.append("S~${if (i > 0) 1 else 0}~~${items.joinToString(" ") { it.id.toString() }}|")
+                items.mapTo(cells) { Shown(Cell(BankSetups.piece(player, it.id), ""), 0) }
+            }
         } else if (view.customise != 't') {
             var first = true
             for (section in sections) {
@@ -144,6 +149,7 @@ object BankSetupScreen {
             }
         }
         view.cells = cells
+        if (!view.now) out.append(kits(player, state, cells.map { (it.cell.piece?.id ?: 0) to it.cell.group.takeIf { _ -> it.cell.edge != null } }))
         return out.toString()
     }
 
@@ -360,25 +366,42 @@ object BankSetupScreen {
     private const val SHIELD = 5
     private const val AMMUNITION = 13
 
-    /** What is worn with [piece]: with [gold] (a gold line's style) that line, else its set over its style's gold line. Null for what is of neither. */
-    fun kit(player: Player, state: BankState, piece: Piece, gold: String?): Pair<String, Map<Int, Piece>>? {
+    /** Every item in the group it is of itself, whatever the style and the tabs. */
+    fun lines(state: BankState) = Setup(style = BankPlan.COMBAT, autoTabs = Tabs(free = BankPlan.groups(BankPlan.COMBAT).mapTo(ArrayList()) { it.key }),
+        moved = state.setup?.moved.orEmpty().filterValues { !it.startsWith(BankPlan.TAB) }.toMutableMap())
+
+    /** The gear of each set of two pieces or more. */
+    private fun sets(homes: Map<Piece, String>) = homes.filterValues { it in GEAR }.keys.filter { it.set !in LOOSE }.groupBy { it.set }.filterValues { it.size > 1 }
+
+    /** The style of the Void worn with [helm]. */
+    private fun void(helm: Piece?) = VOID.keys.find { helm != null && it in helm.name.lowercase() }
+
+    private fun named(piece: Piece, set: List<Piece>) =
+        if (piece.set == "Void") "Void ${void(if (piece.slot == HEAD) piece else set.find { it.slot == HEAD }).orEmpty()}".trim() else piece.set.replaceFirstChar(Char::uppercase)
+
+    /** The "K" records of [cells], each an item and the gold line it lies in: the names of their presets ([kit]), with the numbers of the cells. */
+    fun kits(player: Player, state: BankState, cells: List<Pair<Int, String?>>): String {
+        val names = sets(BankPlan.homes(BankSetups.pieces(player, state).filter { it.owned }, lines(state))).values
+            .flatMap { set -> set.filter { it.kind != "every" }.map { it.id to named(it, set) } }.toMap()
+        return cells.withIndex().filter { it.value.first > 0 }.groupBy { (_, cell) -> cell.second?.replaceFirstChar(Char::uppercase) ?: names[cell.first] }
+            .entries.joinToString("") { (name, of) -> if (name == null) "" else "K~$name~${of.joinToString(" ") { it.index.toString() }}|" }
+    }
+
+    /** What is worn with item [id]: with [gold] (a gold line's style) that line, else its set over its style's gold line. Null for what is of neither. */
+    fun kit(player: Player, state: BankState, id: Int, gold: String?): Pair<String, Map<Int, Piece>>? {
         val pieces = BankSetups.pieces(player, state).filter { it.owned }
-        val moved = state.setup!!.moved.filterValues { !it.startsWith(BankPlan.TAB) }.toMutableMap()
-        val lines = Setup(style = BankPlan.COMBAT, autoTabs = Tabs(free = BankPlan.groups(BankPlan.COMBAT).mapTo(ArrayList()) { it.key }), moved = moved)
+        val lines = lines(state)
         val line = BankPlan.plan(pieces, lines).flatMap { it.blocks }.flatMap { it.cells }.filter { it.edge != null && it.piece != null }
         fun best(style: String) = line.filter { it.group == style }.associateTo(LinkedHashMap()) { it.piece!!.slot to it.piece }
         if (gold != null) return gold.replaceFirstChar(Char::uppercase) to best(gold).also { if (it[WEAPON]?.let(::twoHanded) == true) it.remove(SHIELD) }
-        fun home(of: Piece) = BankPlan.groupOf(of, lines, pieces)
-        val home = home(piece)
-        if (home !in GEAR || piece.set in LOOSE || piece.kind == "every") return null
-        val set = pieces.filter { it.set == piece.set && home(it) in GEAR }
-        if (set.size < 2) return null
+        val homes = BankPlan.homes(pieces, lines)
+        val piece = pieces.find { it.id == id && it.kind != "every" } ?: return null
+        val set = sets(homes)[piece.set]?.takeIf { piece in it } ?: return null
         val helm = if (piece.slot == HEAD) piece else set.find { it.slot == HEAD }
-        val void = if (piece.set == "Void") VOID.keys.find { helm != null && it in helm.name.lowercase() } else null
-        val worn = best(VOID[void] ?: if (home in GOLD) home else "melee")
+        val worn = best((if (piece.set == "Void") VOID[void(helm)] else null) ?: homes.getValue(piece).takeIf { it in GOLD } ?: "melee")
         for (own in set) if (own.slot >= 0 && (own.slot != HEAD || own === helm) && !(piece.set == "Slayer" && own.slot == WEAPON && own !== piece && piece.slot == WEAPON)) worn[own.slot] = own
         if (worn[WEAPON]?.let(::twoHanded) == true) { worn.remove(SHIELD); if (worn[WEAPON] in set) worn.remove(AMMUNITION) }
-        return (if (piece.set == "Void") "Void ${void.orEmpty()}".trim() else piece.set.replaceFirstChar(Char::uppercase)) to worn
+        return named(piece, set) to worn
     }
     private val LOOSE = setOf("shared", "offhand", "weapons", "bolts", "arrows", "cosmetic")
     /** What a Void helm's name says, and the style it is worn for. */
@@ -386,7 +409,7 @@ object BankSetupScreen {
     private fun twoHanded(piece: Piece) = Item(piece.id).definition.getConfiguration(core.game.system.config.ItemConfigParser.TWO_HANDED, false)
 
     private fun save(player: Player, state: BankState, piece: Piece, gold: String?) {
-        val (name, worn) = kit(player, state, piece, gold) ?: return
+        val (name, worn) = kit(player, state, piece.id, gold) ?: return
         val at = BankPresets.add(player, name, worn.mapValues { (_, p) -> Item(p.id, if (Item(p.id).definition.isStackable) maxOf(1, player.bank.getAmount(p.id)) else 1) })
         if (at < 0) return say(player, "All ${BankPresets.COUNT} of your presets are in use. Delete one to save another.")
         leave(player)
@@ -437,7 +460,10 @@ object BankSetupScreen {
     }
 
     private fun sendTo(player: Player, state: BankState, piece: Piece, group: String, name: String) {
-        edit(player, state) { BankSetups.unpin(it, piece.id); it.moved[piece.id] = group }
+        edit(player, state) {
+            BankSetups.unpin(it, piece.id); it.moved.remove(piece.id)
+            if (BankPlan.groupOf(piece, it, BankSetups.pieces(player, state)) != group) it.moved[piece.id] = group
+        }
         say(player, "${piece.name} now always goes to $name.")
     }
 }

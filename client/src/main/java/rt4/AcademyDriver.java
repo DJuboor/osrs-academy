@@ -36,6 +36,10 @@ import java.net.Socket;
  *   menu [text]            list the open right-click menu, or click its first entry (or sub-menu child) containing the text
  *   pick x y <text>        right-click x y and click the menu entry containing the text
  *   inv <id>               an inventory's items, slot:id x count (93 backpack, 94 worn, 95 bank)
+ *   setinv <id> [slot:item[xcount] ...]   an inventory as though the world had sent it whole: a screen on a full bank
+ *   iftext <interface>:<component> <text>  a component's text as though the world had sent it (the rest of the line; none
+ *                          empties it): with varp, a client half shown before its world half
+ *   sent                   the buttons and drags sent to the world since the last ask, one a |: component, slot, option
  *   iface <id>             the components of a loaded interface: index, type, parent, position, size, flags, text, ops
  *   resize w h             the window's content size
  *   field <Class.field>    a static field of rt4.<Class>, as text
@@ -94,6 +98,30 @@ public final class AcademyDriver {
 			SoftwareRaster.frameBuffer.draw(g);
 			g.dispose();
 			screenWanted = null;
+		}
+	}
+
+	/** What was sent to the world since the last "sent": "component slot option", or "from slot > to slot" for a drag. */
+	private static final java.util.List<String> sent = new java.util.ArrayList<>();
+
+	/** A button's option as ClientProt sends it. */
+	static void sent(int component, int slot, int option) {
+		sent((component >> 16) + ":" + (component & 0xFFFF) + " " + slot + " op" + option);
+	}
+
+	/** A drag as it is sent (Cs1ScriptRunner's opcode 79). */
+	static void sent(int from, int slot, int to, int toSlot) {
+		sent((from >> 16) + ":" + (from & 0xFFFF) + " " + slot + " > " + (to >> 16) + ":" + (to & 0xFFFF) + " " + toSlot);
+	}
+
+	private static void sent(String what) {
+		if (ENABLED) {
+			synchronized (sent) {
+				if (sent.size() == 200) {
+					sent.remove(0);
+				}
+				sent.add(what);
+			}
 		}
 	}
 
@@ -516,6 +544,32 @@ public final class AcademyDriver {
 					}
 				}
 				return b.toString().trim();
+			}
+			case "setinv": { // setinv id slot:item[xcount] ...: every other slot is emptied
+				int id = Integer.parseInt(a[1]);
+				AcademyRuneLite.clientThreadLater(() -> {
+					Inv.clearContainer(id);
+					for (int i = 2; i < a.length; i++) {
+						String[] at = a[i].split("[:x]");
+						Inv.updateContainer(Integer.parseInt(at[1]), Integer.parseInt(at[0]), at.length > 2 ? Integer.parseInt(at[2]) : 1, id);
+					}
+					Inv.updatedInventories[Inv.updatedInventoriesWriterIndex++ & 0x1F] = id;
+				});
+				return "ok";
+			}
+			case "iftext": { // iftext interface:component text
+				String[] at = a[1].split(":");
+				String[] parts = line.trim().split(" ", 3);
+				JagString text = JagString.of(parts.length > 2 ? parts[2] : "");
+				AcademyRuneLite.clientThreadLater(() -> DelayedStateChange.setComponentTextServer(text, Integer.parseInt(at[0]) << 16 | Integer.parseInt(at[1])));
+				return "ok";
+			}
+			case "sent": {
+				synchronized (sent) {
+					String all = String.join(" | ", sent);
+					sent.clear();
+					return all;
+				}
 			}
 			case "iface": { // one line per component of a loaded interface
 				int id = Integer.parseInt(a[1]);

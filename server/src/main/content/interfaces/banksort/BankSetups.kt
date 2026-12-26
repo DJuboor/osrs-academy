@@ -21,7 +21,7 @@ import platform.relay.Passage
 
 /**
  * One cell of the bank as the last sort laid it out: item [id] (0 none), its [marks] as the messages write them (c a copy, o an outline,
- * p moved by hand, and a gold line's g, a or b), and the [group], [run] and place there ([at]) a pin names. A cell that only fills up a row has no group.
+ * p moved by hand, m sent to another group or tab, and a gold line's g, a or b), and the [group], [run] and place there ([at]) a pin names. Only a cell that fills up a row where a tab was closed has no group.
  */
 class Spot(var id: Int, var marks: String, val group: String = "", val run: String = "", val at: Int = 0) {
     /** Whether the item itself stands here, not a copy of it nor the outline of one the player never had. */
@@ -128,7 +128,7 @@ object BankSetups {
     /** As [send], for a bank that is just being opened. */
     fun show(player: Player) {
         val state = sorted(player)?.takeIf { !GroupStorage.shown(player) }
-        sendString(player, state?.let(::text).orEmpty(), BANK, PATTERN)
+        sendString(player, state?.let { text(player, it) }.orEmpty(), BANK, PATTERN)
         setVarp(player, VARP, 1 or (if (known(player)?.saved == true) 2 else 0) or (if (undoable(player)) 4 else 0))
     }
 
@@ -138,9 +138,9 @@ object BankSetups {
         return (1..TABS).mapNotNull { t -> shelves.find { it.key != 0 && it.key == state.links[t] }?.let { t to it } } + shelves.filter { it.key == 0 }.map { 0 to it }
     }
 
-    fun text(state: BankState): String = shown(state).joinToString("") { (tab, shelf) ->
-        "Q~$tab~" + shelf.spots.joinToString(" ") { s -> (if (s.id > 0) s.id.toString() else "_") + s.marks.filter { it in "cop" } } + "|"
-    }
+    fun text(player: Player, state: BankState): String = shown(state).joinToString("") { (tab, shelf) ->
+        "Q~$tab~" + shelf.spots.joinToString(" ") { s -> (if (s.id > 0) s.id.toString() else "_") + s.marks.filter { it in "copm" } } + "|"
+    } + BankSetupScreen.kits(player, state, shown(state).flatMap { it.second.spots }.map { s -> s.id to s.group.takeIf { s.marks.any { it in "gab" } } })
 
     /** Cell [n] of the pattern as it was sent, with its shelf. */
     fun cell(state: BankState, n: Int): Pair<Shelf, Spot>? {
@@ -243,13 +243,13 @@ object BankSetups {
     fun marks(cell: Cell, setup: Setup): String {
         val piece = cell.piece
         return (if (piece == null) "" else (if (cell.copy) "c" else "") + (if (piece.owned) "" else "o") +
-            (if (!cell.copy && setup.pins.values.any { piece.id in it }) "p" else "")) + (cell.edge ?: "")
+            (if (cell.copy) "" else if (setup.pins.values.any { piece.id in it }) "p" else if (piece.id in setup.moved) "m" else "")) + (cell.edge ?: "")
     }
 
     private fun pattern(sections: List<Section>, setup: Setup): MutableList<Shelf> = sections.mapTo(ArrayList()) { section ->
         val spots = ArrayList<Spot>()
         for (block in section.blocks) {
-            while (spots.size % ROW != 0) spots += Spot(0, "")
+            while (spots.size % ROW != 0) spots += spots.last().let { Spot(0, "", it.group, it.run, it.at + 1) } // the row's room goes on from its last item
             block.cells.mapTo(spots) { Spot(it.piece?.id ?: 0, marks(it, setup), it.group, it.run, it.at) }
         }
         Shelf(section.tab?.key ?: 0, spots)
@@ -333,6 +333,7 @@ object BankSetups {
         json["ownLinks"] = JSONArray().apply { addAll(state.ownLinks.toList()) }
         json["mark"] = bank.markedTab; json["chosen"] = bank.isMarkChosen
         state.pattern?.let { json["pattern"] = write(it) }
+        json["icons"] = JSONArray().apply { addAll(state.icons) }
     }.toJSONString()
 
     fun undoable(player: Player) = player.getAttribute<String?>(BEFORE, null) != null
@@ -364,7 +365,7 @@ object BankSetups {
             kept.forEachIndexed { i, t -> links[i + 1] = old[t] }
         }
         state.pattern = (was["pattern"] as? JSONArray)?.let(::shelves)
-        state.icons = BankTabIcons.suggest(player, state.icons, emptyMap())
+        state.icons = BankTabIcons.suggest(player, state.icons, ints("icons").associateBy { icon -> (1..TABS).find { icon in BankTabIcons.items(player, it) } ?: 0 }.minus(0))
         send(player)
         return true
     }
