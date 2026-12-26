@@ -1,12 +1,7 @@
 package academy.cache
 
-import io.netty.buffer.ByteBufUtil
 import io.netty.buffer.Unpooled
-import java.io.ByteArrayOutputStream
-import java.io.DataOutputStream
 import java.io.File
-import java.nio.ByteBuffer
-import java.nio.charset.Charset
 import java.nio.file.Path
 
 /**
@@ -149,48 +144,12 @@ object DgMusic634 {
     }
 }
 
-/** An enum (config group 17), as QuestList.kt's: its opcodes, the int or string map kept as pairs in their order. */
-private class MusicEnum(bytes: ByteArray) {
-    val head = ArrayList<Pair<Int, ByteArray>>()
-    var mapOp = 0; var mapAt = -1
-    val entries = LinkedHashMap<Int, Any>()
-    private val cp1252 = Charset.forName("windows-1252")
-
-    init {
-        val b = ByteBuffer.wrap(bytes)
-        fun str(): String { val f = b.position(); while (b.get() != 0.toByte()) Unit; return String(bytes, f, b.position() - f - 1, cp1252) }
-        while (true) {
-            when (val op = b.get().toInt() and 0xff) {
-                0 -> break
-                1, 2 -> head += op to byteArrayOf(b.get())
-                3 -> head += op to (str().toByteArray(cp1252) + 0)
-                4 -> head += op to ByteArray(4).also { b.get(it) }
-                5, 6 -> { mapOp = op; mapAt = head.size; repeat(b.short.toInt() and 0xffff) { val k = b.int; entries[k] = if (op == 5) str() else b.int } }
-                else -> error("enum opcode $op")
-            }
-        }
-    }
-
-    fun encode(): ByteArray {
-        val out = ByteArrayOutputStream()
-        val d = DataOutputStream(out)
-        fun map() {
-            d.write(mapOp); d.writeShort(entries.size)
-            for ((k, v) in entries) { d.writeInt(k); if (v is Int) d.writeInt(v) else { d.write((v as String).toByteArray(cp1252)); d.write(0) } }
-        }
-        head.forEachIndexed { i, (op, p) -> if (i == mapAt) map(); d.write(op); d.write(p) }
-        if (mapAt == head.size) map()
-        d.write(0)
-        return out.toByteArray()
-    }
-}
-
 /** Applies [DgMusic634]; what is already so is left alone. */
 fun editDgMusic(root: Path, dryRun: Boolean) {
     val music = root.toAbsolutePath().parent.parent.resolve("tools/cache/rs634/music").toFile() // server/data/cache -> server/tools/...
     check(music.isDirectory) { "$music: rs634_music.py's export is missing" }
     openCache(root).use { cache ->
-        fun read(a: Int, g: Int, f: Int): ByteArray? = runCatching { cache.read(a, g, f) }.getOrNull()?.let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
+        fun read(a: Int, g: Int, f: Int): ByteArray? = runCatching { cache.read(a, g, f) }.getOrNull()?.bytes()
         fun write(what: String, a: Int, g: Int, f: Int, have: ByteArray?, bytes: ByteArray): Boolean {
             if (have != null && have.contentEquals(bytes)) return false
             if (!dryRun) cache.write(a, g, f, Unpooled.wrappedBuffer(bytes))
@@ -210,8 +169,8 @@ fun editDgMusic(root: Path, dryRun: Boolean) {
         for ((id, value) in listOf<Pair<Int, (DgMusic634.Track) -> Any>>(DgMusic634.NAMES to { it.name }, DgMusic634.SORTS to { it.sort },
                 DgMusic634.HINTS to { DgMusic634.HINT }, DgMusic634.SONG_IDS to { it.song })) {
             val have = read(DgMusic634.ENUMS, id ushr 8, id and 0xff)!!
-            val e = MusicEnum(have)
-            check(MusicEnum(have).encode().contentEquals(have)) { "enum $id: re-encoding changed it" }
+            val e = Enum(have)
+            check(Enum(have).encode().contentEquals(have)) { "enum $id: re-encoding changed it" }
             val taken = tracks.withIndex().filter { (i, t) -> e.entries[DgMusic634.FIRST + i].let { it != null && it != value(t) } }
             check(taken.isEmpty()) { "enum $id: rows ${taken.map { DgMusic634.FIRST + it.index }} are taken" }
             tracks.forEachIndexed { i, t -> e.entries[DgMusic634.FIRST + i] = value(t) }
