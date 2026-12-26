@@ -118,6 +118,15 @@ class GlobalChannelTest {
         assertEquals(listOf("gcfay"), global.players.map { it.name }, "a world that starts has nobody in it")
     }
 
+    /** Joins and leaves are handled on the clan events' thread while the game's goes through the members. */
+    @Test fun theMembersAreReadWhileOthersComeAndGo() {
+        repeat(50) { global.players.add(ClanEntry("gcmember$it", me + 1)) }
+        val goers = Thread { repeat(20_000) { val e = ClanEntry("gcgoer", me + 1); global.players.add(e); global.players.remove(e) } }
+        goers.start()
+        while (goers.isAlive) global.update()
+        assertEquals(50, global.players.size)
+    }
+
     @Test fun onlyGlobalCrossesToTheGroupsWorlds() {
         val db = File.createTempFile("global", ".db").also { it.deleteOnExit() }
         val connect = { DriverManager.getConnection("jdbc:sqlite:${db.path}") }
