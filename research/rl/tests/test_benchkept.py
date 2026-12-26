@@ -4,7 +4,7 @@ import json
 import urllib.error
 
 from rs_rl import benchkept
-from rs_rl.benchkept import export
+from rs_rl.benchkept import export, shown
 
 
 def test_an_export_keeps_the_boards_rows_fights_and_drops_what_the_world_no_longer_lists(tmp_path):
@@ -31,6 +31,14 @@ def test_an_export_keeps_each_rows_latest_fight_of_a_task(tmp_path):
     get = lambda url: json.dumps({"items": items}).encode() if "replays?" in url else b'{"frames": []}'  # noqa: E731
     assert [i["id"] for i in export("http://w", {"model@max"}, tmp_path, get)] == ["bench-3-0", "bench-2-0"]
     assert [i["id"] for i in export("http://w", {"model@max"}, tmp_path, get, ["jad"])] == ["bench-2-0"]
+
+
+def test_the_boards_models_and_our_newest_release_keep_their_fights():
+    row = lambda name, kind, **more: {"name": name, "kind": kind, **more}  # noqa: E731
+    board = {"rows": [row("lab/model@max", "bench"), row("baseline", "panel"), row("r1-u1", "reference", version="1.9.0"),
+                      row("r2-u1", "reference", version="1.10.0"), row("r3-u1", "reference")]}
+    assert shown(board) == {"model@max", "r2-u1"}
+    assert shown({"rows": board["rows"][:2]}) == {"model@max"}
 
 
 def test_a_world_that_says_too_many_requests_is_asked_again(monkeypatch):

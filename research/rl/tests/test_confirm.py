@@ -122,3 +122,31 @@ def test_a_runs_bracket_is_named_as_the_replay_list_shows_it():
     assert bracket("duel-byok", {"brackets": [[None, 693]]}, 0)[0] == "Max"
     assert bracket("stealing-creation", {"brackets": [[0, 8000]]}, 0)[0] == "8,000 lv"
     assert bracket("duel-kits", {}, 0) == (None, None)
+
+
+def test_a_checkpoint_is_recorded_with_the_teams_the_board_gives_it(monkeypatch):
+    import json
+    import types
+
+    import pytest
+
+    from rs_rl import confirm
+    asked = []
+
+    class Bot:
+        failed = "asked for"
+
+        def __init__(self, *args):
+            self.name = args[0]
+            asked.append(args)
+
+        def close(self):
+            pass
+    monkeypatch.setattr(confirm, "Policy", Bot)
+    monkeypatch.setattr(confirm, "rosters_of", lambda folder: {"teams": str(folder)})
+    monkeypatch.setattr(confirm, "Local", lambda name, *args: types.SimpleNamespace(name=name, close=lambda: None))
+    seeds = json.loads((confirm.LEAGUE / "bench/clan-wars/environment/practice/seeds.json").read_text())
+    for play in (lambda: confirm.graded("r1-s1-u00002.pt", "clan-wars", "", None, seeds), lambda: confirm.run("r1-s1-u00002.pt", "clan-wars", "", None, 0, seeds)):
+        with pytest.raises(SystemExit):
+            play()
+        assert asked.pop() == ("r1-s1-u00002", "r1-s1-u00002.pt", "clan-wars", "cuda", 0.05, {"teams": str(confirm.LEAGUE / "bench")})
