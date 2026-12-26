@@ -534,6 +534,11 @@ public class HouseServantDialogue extends DialoguePlugin {
 		if (servant == null || item == null || !prereqs(player, item, false)) {
 			return;
 		}
+		if (core.game.container.impl.BankContainer.hidden(player)) { // academy: as OSRS's servants do
+			end();
+			core.game.container.impl.BankContainer.asksPin(player);
+			return;
+		}
 		if (!player.getBank().containsItem(item)) {
 			interpreter.sendDialogues(servant, servant.getId() == 4243 ? FacialExpression.HALF_GUILTY : null, "You don't seem to have any of those in the bank.");
 			stage = 100;

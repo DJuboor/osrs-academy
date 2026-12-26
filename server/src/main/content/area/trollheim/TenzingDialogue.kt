@@ -44,16 +44,11 @@ class TenzingDialogue(player: Player? = null) : DialoguePlugin(player) {
                 Topic(FacialExpression.FRIENDLY, "OK, sounds good.", 12),
                 Topic(FacialExpression.FRIENDLY, "No, thanks.", END_DIALOGUE),
             )
-            12 -> {
-                if (!player.inventory.hasSpaceFor(Item(Items.CLIMBING_BOOTS_3105))) {
-                    player("I don't have enough space in my backpack right this second.").also{ stage = END_DIALOGUE }
-                }
-                if (!inInventory(player, Items.COINS_995)) {
-                    player("I don't have enough coins right now.").also{ stage = END_DIALOGUE }
-                }
-                if (removeItem(player!!, Item(Items.COINS_995, 12))) {
-                    player("I don't have enough coins right now.").also{ stage = END_DIALOGUE }
-                }
+            12 -> if (!player.inventory.hasSpaceFor(Item(Items.CLIMBING_BOOTS_3105))) {
+                player("I don't have enough space in my backpack right this second.").also{ stage = END_DIALOGUE }
+            } else if (!removeItem(player, Item(Items.COINS_995, 12))) {
+                player("I don't have enough coins right now.").also{ stage = END_DIALOGUE }
+            } else {
                 addItemOrDrop(player, Items.CLIMBING_BOOTS_3105, 1)
                 sendItemDialogue(player, Items.CLIMBING_BOOTS_3105, "Tenzing has given you some Climbing boots.").also { stage = END_DIALOGUE }
                 sendMessage(player, "Tenzing has given you some Climbing boots.")

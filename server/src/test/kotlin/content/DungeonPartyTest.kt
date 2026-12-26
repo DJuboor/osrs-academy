@@ -333,6 +333,26 @@ class DungeonPartyTest {
         assertEquals(1, Dungeon.of(leader)?.settings?.complexity)
     }
 
+    /** One who leaves the peninsula while the leader chooses the floor isn't taken from where they went. */
+    @Test fun the_party_that_goes_down_is_the_one_still_there() {
+        val leader = dungeoneer("still-a"); val friend = dungeoneer("still-b")
+        val g = Parties.form(leader)!!
+        Parties.invite(leader, friend); Parties.accept(friend, g)
+        fun goDown() {
+            Dungeoneering.climbDown(leader)
+            leader.dialogueInterpreter.handle(0, 2) // the size
+        }
+        goDown()
+        friend.location = Location.create(3222, 3218, 0)
+        leader.dialogueInterpreter.handle(0, 2) // for how many
+        TestUtils.advanceTicks(2, false)
+        assertNull(Dungeon.of(friend)); assertNull(Dungeon.of(leader))
+        friend.location = Location.create(3445, 3730, 0)
+        goDown(); leader.dialogueInterpreter.handle(0, 2)
+        TestUtils.advanceTicks(2, false)
+        assertNotNull(Dungeon.of(leader)); assertSame(Dungeon.of(leader), Dungeon.of(friend))
+    }
+
     @Test fun only_the_leader_takes_the_party_down() {
         val leader = dungeoneer("down"); val member = dungeoneer("member")
         val g = Parties.form(leader)!!

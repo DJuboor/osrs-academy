@@ -24,6 +24,7 @@ class DaemonheimBotsTest {
         init {
             TestUtils.preTestSetup(); DungeonListeners().defineListeners(); KinshipListeners().defineListeners(); DgSpellbook.Spells().defineListeners(); ProvisionListeners().defineListeners()
             ClassScanner.loadContentInterface(MinigameBotsTicker())
+            for (t in listOf(core.game.system.timer.impl.Frozen(), core.game.system.timer.impl.FrozenImmunity())) core.game.system.timer.TimerRegistry.registerTimer(t) // a boss's freeze (the class scan registers them)
         }
     }
 

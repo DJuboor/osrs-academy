@@ -27,7 +27,7 @@ class MixScript(
     private val delay = 2
 
     fun invoke() {
-        queueScript(player, delay) { stage -> Int
+        queueScript(player, delay, maker = this) { stage -> Int
             if (getDynLevel(player, Skills.COOKING) < level) {
                 sendDialogue(player, failMessage)
                 return@queueScript stopExecuting(player)

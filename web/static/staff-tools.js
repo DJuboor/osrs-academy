@@ -96,13 +96,14 @@
     // ---- Players ----
 
     let find = '', show = '';
+    const OURS = { staff: "staff's own", bot: 'our bot', home: "from a staff member's home" };
     async function players() {
         const d = await post('players', { find, show });
         if (!d.ok) { fill('#st-list', [], why(d)); return; }
         list = d.accounts;
         q('#st-count').textContent = `${fmt(list.length)}${d.more ? ' shown, more match: type part of a name' : ' accounts'}`;
         fill('#st-list', list.map(a => [link(a.name), a.role === 'player' ? '' : a.role, a.online ? 'online' : stamp(a.lastLogin), stamp(a.created).slice(0, 10),
-            [a.banned && 'banned ' + until(a.banned), a.muted && 'muted ' + until(a.muted), a.flag && `bot flag (${a.flag})`].filter(Boolean).join(', '), a.worth == null ? '-' : short(a.worth)]), 'No accounts.');
+            [OURS[a.ours], a.banned && 'banned ' + until(a.banned), a.muted && 'muted ' + until(a.muted), a.flag && `bot flag (${a.flag})`].filter(Boolean).join(', '), a.worth == null ? '-' : short(a.worth)]), 'No accounts.');
     }
 
     // what may be done to the player open: the portal action, whether it takes a time, a typed name, a must-give reason, and what it says first

@@ -499,12 +499,12 @@ class RecipeForDisasterTest {
 
     @Test
     fun traiborns_other_issues_opens_his_own_talk() {
-        core.plugin.ClassScanner.definePlugin(content.area.wiztower.TraibornDialogue())
+        core.plugin.ClassScanner.definePlugin(content.quest.demonslayer.TraibornDialogue())
         TestUtils.getMockPlayer("rfd-traiborn").use { p ->
             val traiborn = NPC.create(NPCs.TRAIBORN_881, Location.create(3112, 3162, 1))
             core.game.dialogue.DialogueLabeller.open(p, content.quest.recipefordisaster.TraibornRfdDialogue(), traiborn)
             dialogue(p, 0, 2) // "Ello young thingummywut.", then "Talk about other issues."
-            assertTrue(p.dialogueInterpreter.dialogue is content.area.wiztower.TraibornDialogue, "${p.dialogueInterpreter.dialogue}")
+            assertTrue(p.dialogueInterpreter.dialogue is content.quest.demonslayer.TraibornDialogue, "${p.dialogueInterpreter.dialogue}")
         }
     }
 

@@ -30,6 +30,7 @@ object Attention {
         val big = StaffTools.setting("big_move").toLong(); val least = StaffTools.setting("keep_from").toLong(); val week = StaffTools.setting("big_week").toLong()
         val flags = BotWatch.open().associateBy { it["uid"] as Int }
         val odd = EconomyWatch.events(now, from).filter { it.uid > 0 && !it.staff }.groupBy { it.uid }
+        val owners = Staff.ownersCharacters()
         val out = ArrayList<Pair<Int, Map<String, Any?>>>()
         val played = StaffTools.db { c ->
             val seen = c.rows("SELECT uid, time FROM seen") { it.getInt(1) to it.getLong(2) }.toMap()
@@ -55,6 +56,7 @@ object Attention {
             }
 
             for (uid in flags.keys + deals.keys + worth.keys + coins.keys + odd.keys) {
+                if (names[uid] in owners) continue // whoever runs the world knows their own
                 val reasons = ArrayList<Reason>()
                 val flag = flags[uid]
                 if (flag != null) reasons += Reason("Plays like a bot", "", emptyList(), 10 * (flag["points"] as Int), 0)

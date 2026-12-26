@@ -9,6 +9,7 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
+import platform.scaling.Batching
 
 /**
  * Keldagrim's townsfolk who hand out minitasks, as the 2009 wiki's "Minitasks" and "NPCs of Keldagrim" pages list
@@ -54,7 +55,7 @@ class MinitaskDialogue(private val giver: MinitaskGiver, private val usual: (Pla
             loadLabel(player, when {
                 !mine(player) -> "menu"
                 TradeTasks.late(player) -> "late"
-                amountInInventory(player, item) >= amount -> "deliver"
+                Batching.held(player, item) >= amount -> "deliver"
                 else -> "remind"
             })
         }

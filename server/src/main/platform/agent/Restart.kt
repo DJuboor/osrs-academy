@@ -30,14 +30,14 @@ object Restart {
 
     /** Set at the stop: the game no longer ticks, so a call would only wait for it. */
     @Volatile var stopped = false; internal set
-    private val file get() = File(ServerConstants.DATA_PATH ?: "data", "academy/ai-restart.json")
+    @Volatile var file: () -> File = { File(ServerConstants.DATA_PATH ?: "data", "academy/ai-restart.json") }
 
     /** At the stop, before the players are saved and cleared (SystemTermination.terminate). */
     @JvmStatic fun stopping() {
         if (platform.rl.Lockstep.on || stopped) return
         stopped = true
         try {
-            val copilot = Copilot.kept(); val clientless = PlayerMcp.kept(); val agents = Agents.kept()
+            val file = file(); val copilot = Copilot.kept(); val clientless = PlayerMcp.kept(); val agents = Agents.kept()
             val fights = Fights.kept(); val trips = platform.agent.nav.Nav.stopping(); val idle = Agents.idleKept(); val held = platform.live.FleetOrders.kept()
             if (copilot.isEmpty() && clientless.isEmpty() && agents.isEmpty() && fights.isEmpty() && trips.isEmpty() && idle.isEmpty() && held.isEmpty()) file.delete()
             else {
@@ -73,7 +73,7 @@ object Restart {
     @Suppress("UNCHECKED_CAST")
     private fun read(now: Long, logins: MutableList<java.util.concurrent.CompletableFuture<*>>) {
         stopped = false
-        val f = file.takeIf { it.isFile } ?: return
+        val f = file().takeIf { it.isFile } ?: return
         val kept = try { JSONParser().parse(f.readText()) as Map<String, Any?> } catch (e: Exception) { null }
         f.delete()
         if (kept == null || now - ((kept["savedAt"] as? Number)?.toLong() ?: 0L) > KEEP_MS) return

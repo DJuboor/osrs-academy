@@ -9,6 +9,7 @@ import core.api.setVarp
 import core.api.getVarp
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.info.Rights
 import core.game.node.entity.player.link.TeleportManager
 import core.game.system.communication.ClanRank
 import core.game.system.communication.ClanRepository
@@ -165,11 +166,10 @@ object GroupFinder {
     fun clock(seconds: Long): String = "%d:%02d".format(seconds / 60, seconds % 60)
 
     /** The kind a player's places count as. */
-    fun kindOf(p: Player): Kind = when (NameIcon.kind(p)) {
+    fun kindOf(p: Player): Kind = when (if (p.details.rank == Rights.REGULAR_PLAYER) NameIcon.machine(p) else NameIcon.kind(p)) { // past a crown that is only shown (platform.live.Staff.crown)
         NameIcon.BOT -> Kind.BOT
         NameIcon.RL_AGENT -> Kind.RL
         NameIcon.RESIDENT -> Kind.RESIDENT
-        NameIcon.COPILOT -> Kind.COPILOT
         else -> if ((NameIcon.attributes(p) and NameIcon.ATTR_COPILOT) != 0) Kind.COPILOT else Kind.PEOPLE
     }
 
@@ -298,6 +298,19 @@ object GroupFinder {
         g.clan.enter(p)
         p.communication.clan = g.clan
     }
+
+    /** A bot of the group [g] was on the server before, here with the rest of the world's (platform.bots.Along), sits in it again; one in a game of its own by now does not. */
+    private fun seat(g: Group, was: List<*>) {
+        val c = g.activity.bots?.invoke() ?: return
+        val bot = c.bots.firstOrNull { it.name == was[0] && !c.inGame(it) }?.player ?: return
+        if (g.members.size >= g.size) return
+        groupOf(bot)?.let { o -> if (o.members.any { !it.bot }) return; leave(o, o.member(bot)!!) }
+        val kind = Kind.values().firstOrNull { it.name == was[1] } ?: return
+        add(g, bot, kind, scripted = true).let { it.role = was[2] as String; it.tier = was[3] as String? }
+    }
+
+    /** The name others see: a bot's own has its number on this server in it. */
+    private val Member.shown get() = player?.username ?: name
 
     /** A bot out of [g]'s channel, if it sat in it. */
     private fun botOut(g: Group, p: Player) {
@@ -534,7 +547,7 @@ object GroupFinder {
         val m = g.member(p)!!
         return JSONObject(mapOf("id" to g.id, "activity" to g.activity.key, "leader" to (g.led ?: g.leader), "size" to g.size, "tanks" to g.tanks, "combat" to g.combat, "needs" to g.needs,
             "loot" to g.loot, "kinds" to g.kinds, "first" to g.first, "people" to (g.coming + g.members.filter { human(it) }.map { it.name }).distinct(), "role" to m.role, "home" to m.home, "own" to m.lootShare, "bars" to PartyStatus.bars(g),
-            "dungeon" to Parties.carried(g)))
+            "seats" to g.members.map { it.shown }, "bots" to g.members.filter { it.bot }.map { listOf(it.shown, it.kind.name, it.role, it.tier) }, "dungeon" to Parties.carried(g)))
     }
 
     /** [p] has gone to the next server: out of their group here without a word, the others of it to follow. */
@@ -571,6 +584,8 @@ object GroupFinder {
         g.members.add(m)
         if (o["leader"] == p.name || g.members.none { it.name == g.leader } && !platform.relay.Crossing.elsewhere(g.leader)) g.leader = p.name
         talkIn(g, p)
+        for (b in (o["bots"] as? List<*>).orEmpty()) seat(g, b as List<*>)
+        (o["seats"] as? List<*>)?.let { s -> g.members.sortBy { m -> s.indexOf(m.shown).let { if (it < 0) s.size else it } } } // each where they sat
         if (here == null) setLoot(g, int("loot"), null) else { lootShare(p, g.loot != LOOT_OFF || m.lootShare); changed(g) }
     }
 

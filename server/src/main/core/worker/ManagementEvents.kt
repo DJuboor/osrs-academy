@@ -1,5 +1,6 @@
 package core.worker
 
+import core.api.log
 import core.api.sendMessage
 import com.google.protobuf.Message
 import core.game.system.communication.ClanEntry
@@ -30,6 +31,7 @@ import proto.management.SendClanInfo.ClanMember
 import proto.management.SendContactInfo
 import proto.management.SendContactInfo.Contact
 import core.auth.UserAccountInfo
+import core.tools.Log
 import core.tools.SystemLogger
 import core.game.world.GameWorld
 import core.game.world.repository.Repository
@@ -53,7 +55,9 @@ object ManagementEvents {
             try {
                 handleEvent(event)
                 handleLoggingFor(event)
-            } catch (ignored: Exception) {}
+            } catch (e: Throwable) { // academy: said, and the next event is handled all the same
+                log(ManagementEvents::class.java, Log.ERR, "Error handling a ${event::class.java.simpleName}: ${e.stackTraceToString()}")
+            }
         }
     }
 
@@ -209,7 +213,7 @@ object ManagementEvents {
                     return
                 }
 
-                val clan = ClanRepository.get(event.clanName)
+                val clan = ClanRepository.get(event.clanName) ?: return // gone with its owner
                 if (clan.players.any { it.name == event.username && it.worldId == event.world }) return // academy: told again as a world starts
                 val entry = ClanEntry(event.username, event.world)
                 clan.players.add(entry)
@@ -241,7 +245,7 @@ object ManagementEvents {
                     return
                 }
 
-                val clan = ClanRepository.get(event.clanName)
+                val clan = ClanRepository.get(event.clanName) ?: return
                 val entry = clan.players.firstOrNull { it.name.equals(event.username) && it.worldId == event.world } ?: return // academy: a world hopper's new entry stays
                 clan.players.remove(entry)
                 clan.update()
@@ -313,7 +317,7 @@ object ManagementEvents {
                     return
                 }
 
-                val clan = ClanRepository.get(event.clanName)
+                val clan = ClanRepository.get(event.clanName) ?: return
 
                 for (member in clan.players.filter { it.player != null }) {
                     PacketRepository.send(

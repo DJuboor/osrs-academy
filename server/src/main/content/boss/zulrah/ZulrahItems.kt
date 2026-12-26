@@ -128,7 +128,7 @@ object ZulrahItems {
     const val MAX_TRIDENT = 2500
     const val MAX_HELM = 11000
     const val DISMANTLED = 20000
-    private const val DARTS_ATTR = "/save:academy:zulrah:blowpipe-darts"
+    const val DARTS_ATTR = "/save:academy:zulrah:blowpipe-darts"
 
     private val CHISELLING = Animation(885)
 

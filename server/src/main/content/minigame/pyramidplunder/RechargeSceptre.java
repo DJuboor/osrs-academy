@@ -8,16 +8,21 @@ import core.game.node.item.Item;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Allows the sceptre to be recharged by using it on the Guardian Mummy
  * @author ceik
  */
 @Initializable
 public class RechargeSceptre extends UseWithHandler {
-    Item usedSceptre = new Item(4950);
-    int clayRecharge[] = new int[24];
-    int stoneRecharge[] = new int[12];
-    int goldRecharge[] = new int[6];
+
+    /** The artefacts that recharge it, by kind: any mix of a kind's three, and how many. */
+    private static final int[][] ARTEFACTS = {{9026, 9032, 9036}, {9042, 9030, 9038}, {9040, 9028, 9034}};
+    private static final int[] NEEDED = {24, 12, 6};
+    private static final String[] KINDS = {"clay/ivory", "stone", "gold"};
+
     public RechargeSceptre() {
         super(9046, 9048, 9050);
     }
@@ -33,7 +38,32 @@ public class RechargeSceptre extends UseWithHandler {
         player.getDialogueInterpreter().open(999876,event.getUsedItem());
         return true;
     }
-    public class RechargeDialogue extends DialoguePlugin {
+
+    /** Takes the sceptre and the artefacts of [kind] for a charged sceptre. */
+    private static void recharge(Player player, Item sceptre, int kind) {
+        List<Item> artefacts = new ArrayList<>();
+        for (int id : ARTEFACTS[kind]) {
+            for (Item item : player.getInventory().toArray()) {
+                if (item != null && item.getId() == id && artefacts.size() < NEEDED[kind]) {
+                    artefacts.add(item);
+                }
+            }
+        }
+        if (artefacts.size() < NEEDED[kind]) {
+            player.getPacketDispatch().sendMessage("You do not have enough " + KINDS[kind] + " artifacts.");
+            return;
+        }
+        if (!player.getInventory().remove(sceptre)) {
+            return;
+        }
+        player.getInventory().remove(artefacts.toArray(new Item[0]));
+        player.getInventory().add(new Item(9044));
+        player.getPacketDispatch().sendMessage("<col=7f03ff>Your Pharoah's Sceptre has been fully recharged!");
+    }
+
+    public static class RechargeDialogue extends DialoguePlugin {
+        private Item sceptre;
+
         public RechargeDialogue() {
             /**
              * empty
@@ -46,8 +76,7 @@ public class RechargeSceptre extends UseWithHandler {
 
         @Override
         public boolean open(Object... args){
-            usedSceptre = (Item) args[0];
-            player.getPacketDispatch().sendMessage("" + args[0]);
+            sceptre = (Item) args[0];
             interpreter.sendDialogue("Mrrrh, how do you have this? You shouldn't.", "Nevertheless, I can recharge this for you.");
             return true;
         }
@@ -59,153 +88,18 @@ public class RechargeSceptre extends UseWithHandler {
                     stage = 1;
                     break;
                 case 1:
-                    switch(buttonId){
-                        case 1:
-                            interpreter.sendOptions("Recharge with?","Clay/Ivory Artefacts(24)","Stone Artefacts(12)","Gold Artefacts(6)");
-                            stage = 20;
-                            break;
-                        case 2:
-                            stage = 100;
-                            break;
+                    if (buttonId != 1) {
+                        end();
+                        break;
                     }
+                    interpreter.sendOptions("Recharge with?","Clay/Ivory Artefacts(24)","Stone Artefacts(12)","Gold Artefacts(6)");
+                    stage = 20;
                     break;
                 case 20:
-                    switch(buttonId){
-                        case 1: {
-                            int totalCounter = 0;
-                            for (int i = 0; i < 28; i++) {
-                                if (totalCounter == 24) {
-                                    break;
-                                }
-                                int thisSlot = player.getInventory().getId(i);
-                                if (thisSlot == 9026) {
-                                    clayRecharge[totalCounter] = i;
-                                    totalCounter += 1;
-                                }
-                            }
-                            for (int i = 0; i < 28; i++) {
-                                if (totalCounter == 24) {
-                                    break;
-                                }
-                                int thisSlot = player.getInventory().getId(i);
-                                if (thisSlot == 9032) {
-                                    clayRecharge[totalCounter] = i;
-                                    totalCounter += 1;
-                                }
-                            }
-                            for (int i = 0; i < 28; i++) {
-                                if (totalCounter == 24) {
-                                    break;
-                                }
-                                int thisSlot = player.getInventory().getId(i);
-                                if (thisSlot == 9036) {
-                                    clayRecharge[totalCounter] = i;
-                                    totalCounter += 1;
-                                }
-                            }
-                            if (clayRecharge[23] == 0) {
-                                player.getPacketDispatch().sendMessage("You do not have enough clay/ivory artifacts.");
-                                end();
-                                break;
-                            }
-                            for (int i = 0; i < 24; i++) {
-                                player.getInventory().remove(new Item(player.getInventory().getId(clayRecharge[i])), clayRecharge[i], true);
-                            }
-                            player.getInventory().remove(usedSceptre);
-                            player.getInventory().add(new Item(9044));
-                            player.getPacketDispatch().sendMessage("<col=7f03ff>Your Pharoah's Sceptre has been fully recharged!");
-                            clayRecharge[23] = 0;
-                            end();
-                            break;
-                        }
-                        case 2: {
-                            int totalCounter = 0;
-                            for (int i = 0; i < 28; i++) {
-                                if (totalCounter == 12) {
-                                    break;
-                                }
-                                int thisSlot = player.getInventory().getId(i);
-                                if (thisSlot == 9042) {
-                                    stoneRecharge[totalCounter] = i;
-                                    totalCounter += 1;
-                                }
-                            }
-                            for (int i = 0; i < 28; i++) {
-                                if (totalCounter == 12) {
-                                    break;
-                                }
-                                int thisSlot = player.getInventory().getId(i);
-                                if (thisSlot == 9030) {
-                                    stoneRecharge[totalCounter] = i;
-                                    totalCounter += 1;
-                                }
-                            }
-                            for (int i = 0; i < 28; i++) {
-                                if (totalCounter == 12) {
-                                    break;
-                                }
-                                int thisSlot = player.getInventory().getId(i);
-                                if (thisSlot == 9038) {
-                                    stoneRecharge[totalCounter] = i;
-                                    totalCounter += 1;
-                                }
-                            }
-                            if (stoneRecharge[11] == 0) {
-                                player.getPacketDispatch().sendMessage("You do not have enough stone artifacts.");
-                                end();
-                                break;
-                            }
-                            for (int i = 0; i < 12; i++) {
-                                player.getInventory().remove(new Item(player.getInventory().getId(stoneRecharge[i])), stoneRecharge[i], true);
-                            }
-                            player.getInventory().remove(usedSceptre);
-                            player.getInventory().add(new Item(9044));
-                            player.getPacketDispatch().sendMessage("<col=7f03ff>Your Pharoah's Sceptre has been fully recharged!");
-                            stoneRecharge[11] = 0;
-                            end();
-                            break;
-                        }
-                        case 3:  {
-                            int totalCounter = 0;
-                            for(int i = 0; i < 28; i++){
-                                if(totalCounter == 6) {break;}
-                                int thisSlot = player.getInventory().getId(i);
-                                if(thisSlot == 9040){
-                                    goldRecharge[totalCounter] = i;
-                                    totalCounter += 1;
-                                }
-                            }
-                            for(int i = 0; i < 28; i++){
-                                if(totalCounter == 6) {break;}
-                                int thisSlot = player.getInventory().getId(i);
-                                if(thisSlot == 9028){
-                                    goldRecharge[totalCounter] = i;
-                                    totalCounter += 1;
-                                }
-                            }
-                            for(int i = 0; i < 28; i++){
-                                if(totalCounter == 6) {break;}
-                                int thisSlot = player.getInventory().getId(i);
-                                if(thisSlot == 9034){
-                                    goldRecharge[totalCounter] = i;
-                                    totalCounter += 1;
-                                }
-                            }
-                            if(goldRecharge[5] == 0){player.getPacketDispatch().sendMessage("You do not have enough gold artifacts."); end(); break;}
-                            for(int i = 0; i < 6; i++){
-                                player.getInventory().remove( new Item (player.getInventory().getId(goldRecharge[i])), goldRecharge[i], true);
-                            }
-                            player.getInventory().remove(usedSceptre);
-                            player.getInventory().add(new Item(9044));
-                            player.getPacketDispatch().sendMessage("<col=7f03ff>Your Pharoah's Sceptre has been fully recharged!");
-                            goldRecharge[5] = 0;
-                            end();
-                            break;
-                        }
-                    }
-                    break;
-                case 100:
                     end();
+                    if (buttonId >= 1 && buttonId <= KINDS.length) {
+                        recharge(player, sceptre, buttonId - 1);
+                    }
                     break;
             }
             return true;
@@ -216,4 +110,3 @@ public class RechargeSceptre extends UseWithHandler {
         }
     }
 }
-

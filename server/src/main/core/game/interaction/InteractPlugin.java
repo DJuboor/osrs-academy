@@ -110,13 +110,14 @@ public class InteractPlugin {
 			@Override
 			public boolean pulse() {
 				try {
-					if (player.getLocks().isInteractionLocked() || player.getZoneMonitor().interact(node, option)) {
+					final Item item = container.still((Item) node); // academy: null when it has left its slot since the click
+					if (item == null || player.getLocks().isInteractionLocked() || player.getZoneMonitor().interact(item, option)) {
 						return true;
 					}
-					if(InteractionListeners.run(node.getId(), IntType.ITEM, option.getName(),player,node)){
+					if(InteractionListeners.run(item.getId(), IntType.ITEM, option.getName(),player,item)){
 						return true;
 					}
-					if (option.getHandler() == null || !option.getHandler().handle(player, node, option.getName().toLowerCase())) {
+					if (option.getHandler() == null || !option.getHandler().handle(player, item, option.getName().toLowerCase())) {
 						player.getPacketDispatch().sendMessage("Nothing interesting happens.");
 					}
 					if (option.getHandler() != null) {

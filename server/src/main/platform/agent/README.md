@@ -116,6 +116,8 @@ Two kinds of sign-in, by the scope asked for (`McpTokens.Grant`), and the agents
   tick or two each) and 20,000 waiting (`AGENT_PLAYER_WAITS`); their game-thread work and their waits' checks run for
   at most 20 ms a tick (`AGENT_PLAYER_TICK_MS`), so the worlds on the same machine keep their ticks. Past a limit a
   call is refused, not queued.
+- Every request but the operator's and the fight server's is on that tick budget, and one address holds at most a third
+  as many HTTP threads as are free (HTTP 429, `Mcp.fairly`), so what is sent or read slowly leaves threads for the rest.
 - Waits hold no thread (`Waits.kt`): an action until the player settles, `wait_event`, `copilot_wait`, a `travel_to`
   trip, a `fight` session and a player's `login` (until the character is in the world; a refused one says why) are
   checked once a tick on the game thread and answered when they end (the operator's calls too). A player's `login`

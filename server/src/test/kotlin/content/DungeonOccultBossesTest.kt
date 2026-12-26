@@ -329,6 +329,19 @@ class DungeonOccultBossesTest {
         assertFalse(r.down(0), "his prayers are back"); assertTrue(r.spent(0)); assertFalse(charged(d, 0), "the crystal is still spent")
     }
 
+    @Test fun the_runebound_behemoth_never_tramples_in_the_tick_he_swings() = withRunebound("both") { ps, _, r ->
+        val p = ps[0]; var both = 0; val tramples = r.tramples
+        repeat(400) {
+            feed(p); p.properties.teleportLocation = r.npc.location.transform(2, 2, 0)
+            val n = r.swings.values.sum(); val t = r.tramples
+            TestUtils.advanceTicks(1, false)
+            if (r.swings.values.sum() > n && r.tramples > t) both++
+        }
+        println("runebound under: ${r.tramples - tramples} tramples, ${r.swings} in 400")
+        assertTrue(r.tramples - tramples > 40)
+        assertEquals(0, both)
+    }
+
     private fun gapsOf(r: RuneboundBehemoth, ticks: Int, each: () -> Unit): Map<Int, Int> {
         val gaps = HashMap<Int, Int>(); var last = -1
         for (now in 0 until ticks) {
@@ -594,7 +607,7 @@ class DungeonOccultBossesTest {
             for (x in 0..3) for (y in 0..3) { assertNotNull(g.plinth(x, y)); assertNotNull(g.tomb(x, y)) }
         }
         println("grave lit $lit")
-        for (n in 1..3) assertTrue(lit.getValue(n).filterIndexed { i, _ -> i % 3 == 0 }.average() in 1.5 * n..5.0 * n, "a plinth in five a player: $lit")
+        for (n in 1..3) assertTrue(lit.getValue(n).filterIndexed { i, _ -> i % 3 == 0 }.average() in 0.75 * n..6.5 * n, "a plinth in five a player: $lit") // four burrows each: a right rate falls outside once in 7,500 runs
     }
 
     @Test fun a_blessing_saves_its_plinth_and_brings_the_gravecreeper_up() = withGrave("bless", mates = 2) { ps, d, g ->
@@ -1020,10 +1033,25 @@ class DungeonOccultBossesTest {
         repeat(20) {
             feed(p); pray(p, PrayerType.PROTECT_FROM_MELEE); p.properties.teleportLocation = s.npc.location.transform(it % 5, 2, 0)
             val slams = s.did(FleshSpoiler.Blow.SLAM); val had = dealt(p, s)
-            TestUtils.advanceTicks(2, false)
+            TestUtils.advanceTicks(4, false) // he is seen under him by the second; an attack begun in it lands in the third
             assertEquals(slams + 1, s.did(FleshSpoiler.Blow.SLAM), "at once, $it: ${s.npc.location} ${p.location} ${s.done}"); assertTrue(dealt(p, s) - had >= s.most * 56 / 100, "through prayer")
             p.properties.teleportLocation = d.at(8, 2); repeat(6) { feed(p); TestUtils.advanceTicks(1, false) }
         }
+    }
+
+    /** The slam falls neither as he strikes nor as that blow lands, a tick later. */
+    @Test fun flesh_spoiler_slams_in_no_tick_of_his_own_attack() = withFlesh("both") { ps, _, s ->
+        val p = ps[0]; val slams = ArrayList<Int>(); val swings = ArrayList<Int>()
+        repeat(600) {
+            feed(p); p.properties.teleportLocation = s.npc.location.transform(2, 2, 0)
+            val n = s.did(FleshSpoiler.Blow.SLAM); val m = s.swings
+            TestUtils.advanceTicks(1, false)
+            if (s.did(FleshSpoiler.Blow.SLAM) > n) slams += it
+            if (s.swings > m) swings += it
+        }
+        println("flesh under: ${slams.size} slams, ${swings.size} attacks in 600")
+        assertTrue(slams.size > 80 && swings.size > 60, "$slams $swings")
+        assertEquals(emptyList<Int>(), slams.filter { it in swings || it - 1 in swings })
     }
 
     /** The first form brought down by [p]: how long till the core is out. */

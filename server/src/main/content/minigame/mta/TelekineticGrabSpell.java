@@ -140,8 +140,8 @@ public final class TelekineticGrabSpell extends MagicSpell {
 			@Override
 			public boolean pulse() {
 				Player player = entity instanceof Player ? (Player) entity : null;
-				GroundItem g = GroundItemManager.get(ground.getId(), ground.getLocation(), player);
-				if (g == null) {
+				GroundItem g = ground;
+				if (!GroundItemManager.lies(g)) { // academy: the item cast at, not another of its kind
 					if (player != null) {
 						player.getPacketDispatch().sendMessage("Too late!");
 					}
@@ -161,10 +161,12 @@ public final class TelekineticGrabSpell extends MagicSpell {
 					player.getPacketDispatch().sendMessage("Too late!");
 					return true;
 				}
+				if (!teleZone && !player.getInventory().add(new Item(g.getId(), g.getAmount(), g.getCharge()))) { // academy: its room went meanwhile
+					player.getPacketDispatch().sendMessage("You don't have enough inventory space.");
+					return true;
+				}
 				playAudio(player, Sounds.VULNERABILITY_IMPACT_3008);
-				if (!teleZone) {
-					player.getInventory().add(new Item(g.getId(), g.getAmount(), g.getCharge()));
-				} else {
+				if (teleZone) {
 					TelekineticZone zone = TelekineticZone.getZone(player);
 					zone.moveStatue();
 					player.lock(getDelay());

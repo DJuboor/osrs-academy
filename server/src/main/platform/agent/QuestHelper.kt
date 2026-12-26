@@ -28,11 +28,13 @@ object QuestHelper {
     private fun dir() = File(ServerConstants.DATA_PATH, "academy/quest-helper")
     private val cache = HashMap<String, Pair<Long, JSONObject?>>()
 
+    private fun noQuest(name: String) = ToolError("no quest \"$name\"" + Names.near(name, Quests.values().map { it.questName }))
+
     fun quest(name: String): Quests {
         val want = name.lowercase().replace(Regex("[^a-z0-9]"), "").removePrefix("quest")
         return Quests.values().firstOrNull { it.questName.lowercase().replace(Regex("[^a-z0-9]"), "") == want || it.name.lowercase().replace("_", "") == want }
             ?: Quests.values().firstOrNull { it.questName.lowercase().replace(Regex("[^a-z0-9]"), "").contains(want) }
-            ?: throw ToolError("no quest \"$name\"")
+            ?: throw noQuest(name)
     }
     /** A required quest's state; the Barcrawl is a miniquest the quest list lacks (its own BarcrawlManager), and a name
      *  neither knows is reported rather than failing the whole helper. */
@@ -501,7 +503,7 @@ object QuestHelper {
     fun helper(p: Player, name: String): Map<String, Any?> {
         val (q, slug) = named(name)
         val found = guide(slug, p.username)
-        if (q == null && found == null) throw ToolError("no quest \"$name\"")
+        if (q == null && found == null) throw noQuest(name)
         val st = q?.let { stage(p, it) } ?: 0
         val state = if (q != null) state(st) else looseState(p, found!!)
         val head = if (q != null) linkedMapOf<String, Any?>("quest" to q.questName, "slug" to "quest/$slug", "state" to state, "stage" to st, "completeAt" to 100, "journal" to journal(q, st))

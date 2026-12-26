@@ -39,6 +39,11 @@ class LoginGuardTest {
 
     /** An IPv6 address counts as its /64 however it is written, an IPv4 one as itself, and only literals are read. */
     @Test fun anAddressIsCountedByItsBlock() {
+        val g = Guesses(2)
+        g.wrong("2001:db8:1:2::1"); g.wrong("2001:db8:1:2::2")
+        assertTrue(g.blocked("2001:db8:1:2::3")); assertFalse(g.blocked("2001:db8:1:3::3"))
+        g.right("2001:db8:1:2::4")
+        assertFalse(g.blocked("2001:db8:1:2::3"))
         assertEquals("2001:db8:1:2:0:0:0:0/64", LoginGuard.net("2001:db8:1:2::1"))
         assertEquals(LoginGuard.net("2001:db8:1:2::1"), LoginGuard.net("2001:0db8:0001:0002:ffff:ffff:ffff:ffff"))
         assertEquals(LoginGuard.net("2001:db8:1:2::1"), LoginGuard.net("2001:db8:1:2::/64"), "as the website sends it")

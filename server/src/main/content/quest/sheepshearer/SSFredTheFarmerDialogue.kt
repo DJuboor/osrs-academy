@@ -7,6 +7,7 @@ import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
 import org.rs09.consts.Items
 import content.data.Quests
+import platform.scaling.Batching
 
 class SSFredTheFarmerDialogue(val questStage: Int) : DialogueFile() {
     companion object {
@@ -140,7 +141,7 @@ class SSFredTheFarmerDialogue(val questStage: Int) : DialogueFile() {
 
             // Common dialogue - deliver balls of wool
             STAGE_DELIVER_BALLS_OF_WOOL -> {
-                if (inInventory(player!!, Items.BALL_OF_WOOL_1759)) {
+                if (Batching.held(player!!, Items.BALL_OF_WOOL_1759) > 0) {
                     player(FacialExpression.HAPPY, "I have some.").also { stage = 30100 }
                 } else {
                     player(FacialExpression.ASKING, "How many more do I need to give you?").also { stage = 31000 }

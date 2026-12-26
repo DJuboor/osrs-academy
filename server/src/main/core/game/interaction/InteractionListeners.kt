@@ -3,6 +3,7 @@ package core.game.interaction
 import core.game.event.InteractionEvent
 import core.game.event.UseWithEvent
 import core.game.node.Node
+import core.game.node.item.Item
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
@@ -206,8 +207,10 @@ object InteractionListeners {
 
         if(type != IntType.ITEM && !isUseWithInstant(method)) {
             if(player.locks.isMovementLocked) return false
+            val carried = used is Item && player.inventory[used.slot] === used
             player.pulseManager.run(object : MovementPulse(player, with, flag, destOverride) {
                 override fun pulse(): Boolean {
+                    val used = if (carried) player.inventory.still(used.asItem()) ?: return true else used // academy: null when it has left its slot on the way
                     if (player.zoneMonitor.useWith(used.asItem(), with)) {
                         return true
                     }
@@ -227,6 +230,10 @@ object InteractionListeners {
         }
         return true
     }
+
+    /** academy: how [option] on [id] is run as a script, or null. */
+    fun interaction(id: Int, type: IntType, option: String): InteractionListener.InteractionMetadata? =
+        interactions["${type.ordinal}:$id:${option.lowercase()}"] ?: interactions["${type.ordinal}:${option.lowercase()}"]
 
     @JvmStatic
     fun run(id: Int, type: IntType, option: String, player: Player, node: Node): Boolean{
@@ -248,7 +255,7 @@ object InteractionListeners {
         player.dispatch(InteractionEvent(node, option.toLowerCase()))
 
         if (method == null) {
-            val inter = interactions["${type.ordinal}:$id:${option.lowercase()}"] ?: interactions["${type.ordinal}:${option.lowercase()}"] ?: return false
+            val inter = interaction(id, type, option) ?: return false
             val script = Interaction(inter.handler, inter.distance, inter.persist)
             player.scripts.setInteractionScript(node, script)
             player.pulseManager.run(object : MovementPulse(player, node, flag) {

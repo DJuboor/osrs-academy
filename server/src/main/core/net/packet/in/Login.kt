@@ -182,6 +182,11 @@ object Login {
     private fun noop(buffer: ByteBuffer, amount: Int = 1) {buffer.get(ByteArray(amount))}
 
     fun proceedWith(session: IoSession, details: PlayerDetails, opcode: Int) {
+        // academy: the next server has the world and takes the logins (platform.relay.Crossing): a new connection goes to it
+        if (platform.relay.Crossing.handed) {
+            session.write(AuthResponse.Updating)
+            return
+        }
         if (Repository.uid_map.contains(details.uid) || platform.relay.Crossing.elsewhere(details.username)) {
             session.write(AuthResponse.AlreadyOnline)
             return
@@ -277,6 +282,8 @@ object Login {
         if (!player.isArtificial) try { platform.accounts.Characters.seen(player.details.username) } catch (_: Exception) {}
         // academy: its trades count against its login's exchange limits (platform.market.LimitHolder)
         if (!player.isArtificial) try { platform.market.LimitHolder.seen(player) } catch (_: Exception) {}
+        // academy: a staff login's other characters show a crown (platform.live.Staff.crown)
+        if (!player.isArtificial) try { platform.live.Staff.crown(player) } catch (_: Exception) {}
         // academy: at a game client, however short the visit (the staff portal's Players page: platform.live.Visitors)
         if (!player.isArtificial && session !is platform.agent.AgentSession) platform.live.Academy.sawPerson(platform.live.Live.key(player))
         Repository.addPlayer(player)

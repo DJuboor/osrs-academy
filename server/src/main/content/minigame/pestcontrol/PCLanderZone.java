@@ -17,7 +17,7 @@ import core.game.world.map.zone.ZoneRestriction;
 public final class PCLanderZone extends MapZone {
 
 	/**
-	 * Each lander's deck, in the activities' order: the zone's borders take in land as well.
+	 * Each lander's deck, in the activities' order: the zone's borders are a tile wider.
 	 */
 	private static final ZoneBorders[] DECKS = { new ZoneBorders(2660, 2638, 2663, 2643), new ZoneBorders(2638, 2642, 2641, 2647), new ZoneBorders(2632, 2649, 2635, 2654) };
 
@@ -113,7 +113,7 @@ public final class PCLanderZone extends MapZone {
 
 	@Override
 	public void configure() {
-		ZoneBorders boatA = new ZoneBorders(2659, 2637, 2664, 2664);
+		ZoneBorders boatA = new ZoneBorders(2659, 2637, 2664, 2644);
 		ZoneBorders boatB = new ZoneBorders(2637, 2641, 2642, 2648);
 		ZoneBorders boatC = new ZoneBorders(2631, 2648, 2636, 2655);
 

@@ -92,6 +92,13 @@ object Fights {
     fun boss(target: String): String? = BOSSES.keys.firstOrNull { it.equals(target.trim(), true) || it.replace("'", "").equals(target.trim().replace("'", ""), true) }
         ?: if (target.trim().equals("TzTok-Jad", true) || target.trim().equals("Jad", true)) "Fight Cave" else null
 
+    /** Refuses a [target] that is no NPC's name, with the nearest that can be fought. On the game thread. */
+    fun named(target: String) {
+        if (boss(target) != null || game(target) != null) return
+        val npcs = core.cache.def.impl.NPCDefinition.getDefinitions().values.filter { it.name != null }
+        if (npcs.none { it.name.equals(target, true) }) throw ToolError("no NPC named \"$target\"" + Names.near(target, npcs.filter { it.hasAction("Attack") }.map { it.name } + BOSSES.keys + GAMES.values))
+    }
+
     const val MAX_DEFAULT = 40
     /** Policy sessions at once on this world (world.rl_fight_max): tests set it. */
     @Volatile var max: () -> Int = { ServerConfigParser.tomlData?.getLong("world.rl_fight_max", MAX_DEFAULT.toLong())?.toInt() ?: MAX_DEFAULT }
@@ -105,7 +112,7 @@ object Fights {
         fun view() = listOfNotNull(kills?.let { "$it kills" }, skill?.let { "${Skills.SKILL_NAME[it]} $level" }, if (food) "out of food" else null).ifEmpty { listOf("stopped") }.joinToString(" or ")
     }
 
-    class Session(val account: String, val target: String, val boss: String?, val until: Until, val game: String? = null) {
+    class Session(val account: String, val target: String, val boss: String?, val until: Until, val game: String? = null, val loot: List<String> = emptyList()) {
         @Volatile var kills = 0; @Volatile var trips = 0; @Volatile var deaths = 0; @Volatile var ticks = 0
         @Volatile var dealt = 0; @Volatile var taken = 0; @Volatile var food = 0; @Volatile var doses = 0
         /** the event log's last number when the running policy trip began: its kills and damage so far are read from there ([live]) */
@@ -118,7 +125,7 @@ object Fights {
         /** why a stop from the world's side ended it ([dropped]), told in place of "stopped" */
         @Volatile var reason: String? = null
         @Volatile var told = false // its end was shown on a tool result
-        /** Rare drops on the floor it picks up before it fights on ([fetch]), and whether it is at it this tick. */
+        /** Rare drops, and those of [loot], on the floor it picks up before it fights on ([fetch]), and whether it is at it this tick. */
         val rare = java.util.concurrent.ConcurrentLinkedQueue<GroundItem>()
         @Volatile var fetching = false
         var ending = false
@@ -186,7 +193,7 @@ object Fights {
     fun running(account: String): Boolean = sessions[account]?.let { it.ended == null } == true
 
     // one session a character: two fight calls at once (PlayerMcp allows two a character) start one, not an orphan
-    @Synchronized fun start(account: String, target: String, until: Until): Session {
+    @Synchronized fun start(account: String, target: String, until: Until, loot: List<String> = emptyList()): Session {
         val boss = boss(target)
         val game = if (boss == null) game(target) else null
         if (game != null && game != "duel" && !platform.rl.Seats.serves(game)) throw ToolError("this world's seat server does not play ${GAMES.getValue(game)}: play it by hand", "not_here")
@@ -196,7 +203,7 @@ object Fights {
         while (halted.containsKey(account) && System.currentTimeMillis() < deadline) Thread.sleep(100)
         if (halted.containsKey(account)) throw ToolError("your last fight is still ending; try again in a few seconds", "busy")
         if ((boss != null || game != null) && policies.incrementAndGet() > max()) { policies.decrementAndGet(); throw ToolError("the fight service is busy with ${max()} policy fights on this world; try again in a minute, or fight by hand", "busy") }
-        val s = Session(account, boss ?: game?.let { GAMES.getValue(it) } ?: target.trim(), boss, until, game)
+        val s = Session(account, boss ?: game?.let { GAMES.getValue(it) } ?: target.trim(), boss, until, game, loot)
         sessions[account] = s
         if (boss != null) trip(s) else if (game != null) seated(s) else attacks(s)
         return s
@@ -254,11 +261,12 @@ object Fights {
      * announces) is picked up before their session fights on ([fetch]), since it goes with the room, or decays, if fought
      * past. A pack with no room and nothing to spare for it ([spare]) stops the session there and says so, so it lies where
      * they stand, theirs to make room for. A common drop does neither: a full pack of food meets a boss's bones and hides
-     * on every kill.
+     * on every kill. One the session was told to [Session.loot] is picked up while the pack has room, and let go otherwise.
      */
     fun dropped(p: Player, g: GroundItem) {
         val s = sessions[platform.live.Live.key(p)]?.takeIf { it.ended == null && !it.stop } ?: return
-        if (!rare(g) || s.game != null && p.inventory.hasSpaceFor(g)) return
+        if (!rare(g) && (s.game != null || !p.inventory.hasSpaceFor(g) || s.loot.none { Tools.nameKey(it) == Tools.nameKey(g.name) })) return
+        if (s.game != null && p.inventory.hasSpaceFor(g)) return
         if (!p.inventory.hasSpaceFor(g) && (s.game != null || spare(p) == null)) return stopFor(p, s, g, "your pack has no room for it")
         s.rare += g
         if (s.rare.size == 1) fetch(s)
@@ -306,7 +314,8 @@ object Fights {
         Waits.park(Long.MAX_VALUE) { _ ->
             val p = Repository.getPlayerByName(s.account)
             var g = s.rare.peek()
-            while (g != null && g !in GroundItemManager.getItems()) { s.rare.poll(); g = s.rare.peek(); began = GameWorld.ticks; next = 0 } // taken
+            // taken, or a common one that no longer fits or is out of reach
+            while (g != null && (g !in GroundItemManager.getItems() || !rare(g) && (p?.inventory?.hasSpaceFor(g) == false || GameWorld.ticks - began > FETCH_TICKS))) { s.rare.poll(); g = s.rare.peek(); began = GameWorld.ticks; next = 0 }
             if (g == null || p == null || !p.isActive || p.skills.lifepoints <= 0 || s.stop || s.ended != null || Tools.pausedNow(a)) {
                 s.fetching = false; s.rare.clear(); return@park "done"
             }
@@ -624,7 +633,7 @@ object Fights {
     /** The sessions running at a restart's stop, as it keeps them: the target, the stop condition, the progress so far,
      *  and whether the character stood in a copy of a region (a boss's instanced room), which goes with the old world. */
     internal fun kept(): List<Map<String, Any?>> = sessions.values.filter { it.ended == null && !it.stop }.map { s ->
-        mapOf("account" to s.account, "target" to s.target, "kills" to s.until.kills, "skill" to s.until.skill, "level" to s.until.level, "food" to s.until.food,
+        mapOf("account" to s.account, "target" to s.target, "kills" to s.until.kills, "skill" to s.until.skill, "level" to s.until.level, "food" to s.until.food, "loot" to s.loot,
             "done" to mapOf("kills" to s.kills, "trips" to s.trips, "deaths" to s.deaths, "ticks" to s.ticks, "dealt" to s.dealt, "taken" to s.taken,
                 "food" to s.food, "doses" to s.doses, "stepped" to s.stepped, "started" to s.started),
             "copy" to (Repository.getPlayerByName(s.account)?.location?.region is core.game.world.map.build.DynamicRegion))
@@ -643,6 +652,7 @@ object Fights {
         halted.remove(account) // a stopped trip went with the old world
         val target = v["target"].toString()
         val until = Until((v["kills"] as? Number)?.toInt(), (v["skill"] as? Number)?.toInt(), (v["level"] as? Number)?.toInt(), v["food"] == true)
+        val loot = (v["loot"] as? List<*>).orEmpty().map { it.toString() }
         val game = if (boss(target) != null) null else game(target)
         val done = (v["done"] as? Map<String, Any?>).orEmpty()
         fun counted(s: Session) = s.also {
@@ -658,7 +668,7 @@ object Fights {
             Tools.pausedNow(a) -> "paused by your player"
             else -> null
         }
-        if (why == null) try { counted(start(account, target, until)); return }
+        if (why == null) try { counted(start(account, target, until, loot)); return }
             catch (e: ToolError) { return stopped(counted(Session(account, target, boss(target), until, game)), "${e.message}", p) }
         stopped(counted(Session(account, target, boss(target), until, game)), why, p)
     }

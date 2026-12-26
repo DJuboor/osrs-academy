@@ -204,6 +204,7 @@ class SwanSong : Quest(Quests.SWAN_SONG, 117, 116, 2, VARP, VARBIT, 0, 1, 200) {
         rewardXP(player, Skills.MAGIC, 15000.0)
         rewardXP(player, Skills.PRAYER, 10000.0)
         rewardXP(player, Skills.FISHING, 10000.0)
+        platform.market.CoinFlow.pay(player, "quests", 25000)
         updateVarps(player)
     }
 

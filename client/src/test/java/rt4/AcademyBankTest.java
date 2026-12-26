@@ -188,11 +188,28 @@ public class AcademyBankTest {
 			cell.objCount = 222; // the script ran again: the grid matches
 			AcademyBank.refreshIfStale(grid);
 			assertEquals(null, InterfaceList.lowPriorityRequests.head());
+			Inv.updateContainer(385, 1, 3, 95); // sharks, whose slot was empty as the script ran: it stopped there
+			Component left = new Component();
+			left.createdComponentId = 1;
+			left.hidden = true;
+			grid.createdComponents = new Component[] {cell, left};
+			VarbitType viewed = new VarbitType(); // 4893, 1 for View all
+			viewed.baseVar = 1;
+			viewed.endBit = 3;
+			VarbitTypeList.types.put(viewed, 4893);
+			VarpDomain.activeVarps[1] = 2;
+			AcademyBank.refreshIfStale(grid);
+			assertEquals("another tab's item is not shown", null, InterfaceList.lowPriorityRequests.head());
+			VarpDomain.activeVarps[1] = 1;
+			AcademyBank.refreshIfStale(grid);
+			assertEquals(grid, ((HookRequest) InterfaceList.lowPriorityRequests.removeHead()).source);
 		} finally {
 			VarcDomain.varcs[193] = due;
 			Inv.updatedInventoriesWriterIndex = writer;
 			InterfaceList.lowPriorityRequests.clear();
 			Inv.clear();
+			VarpDomain.activeVarps[1] = 0;
+			VarbitTypeList.clear();
 		}
 	}
 
@@ -334,5 +351,12 @@ public class AcademyBankTest {
 			assertTrue("the figure's edges " + java.util.Arrays.toString(drawn), edge >= 4 && edge <= AcademyBankWorn.BUTTON - 6);
 		}
 		assertTrue("as big as OSRS's", drawn[2] - drawn[0] >= 23 && drawn[3] - drawn[1] >= 23);
+	}
+
+	@Test
+	public void aTabGoesByOsrssNumber() {
+		assertEquals("View tab 1", AcademyBank.counted(JagString.of("View tab 2"), 1).toString());
+		assertEquals("Click here to select tab 8", AcademyBank.counted(JagString.of("Click here to select tab 9"), 8).toString());
+		assertEquals("Create a new tab", AcademyBank.counted(JagString.of("Create a new tab"), 3).toString());
 	}
 }

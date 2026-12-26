@@ -478,4 +478,27 @@ class DeathTests {
             Assertions.assertFalse(item.isActive, "then it is gone")
         }
     }
+
+    /** The stop's graves stand again at the next boot, and only then: a boot after one that ended without a save finds none. */
+    @Test fun theGravesOfAStopAreReadOnce() {
+        TestUtils.getMockPlayer("graveonce").use { p ->
+            val data = core.ServerConstants.DATA_PATH; val store = core.ServerConstants.STORE_PATH
+            val dir = java.nio.file.Files.createTempDirectory("graves").toFile()
+            try {
+                core.ServerConstants.DATA_PATH = dir.path; core.ServerConstants.STORE_PATH = java.io.File(dir, "serverstore").also { it.mkdirs() }.path
+                GraveController.produceGrave(GraveType.MEM_PLAQUE).initialize(p, Location.create(3222, 3218, 0), arrayOf(Items.BRONZE_AXE_1351.asItem()))
+                GraveController().save(); core.ServerStore().save()
+                fun boot(): List<Int> {
+                    GroundItemManager.getItems().filter { it.droppedBy(p) }.forEach { GroundItemManager.destroy(it) }
+                    GraveController.activeGraves.remove(p.details.uid)?.clear(); core.ServerStore.fileMap.remove("active-graves")
+                    core.ServerStore().parse(); GraveController().parse()
+                    return GraveController.activeGraves[p.details.uid]?.getItems()?.map { it.id } ?: emptyList()
+                }
+                Assertions.assertEquals(listOf(Items.BRONZE_AXE_1351), boot())
+                Assertions.assertEquals(emptyList<Int>(), boot())
+            } finally {
+                core.ServerConstants.DATA_PATH = data; core.ServerConstants.STORE_PATH = store; dir.deleteRecursively()
+            }
+        }
+    }
 }

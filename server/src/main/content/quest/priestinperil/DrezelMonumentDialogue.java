@@ -66,7 +66,7 @@ public final class DrezelMonumentDialogue extends DialoguePlugin {
 			return true;
 		}
 		if (quest.getStage(player) == 18) {
-			if (player.getInventory().contains(1436, 1) || player.getInventory().contains(7936, 1)) {
+			if (platform.scaling.Batching.held(player, 1436) > 0 || platform.scaling.Batching.held(player, 7936) > 0) {
 				interpreter.sendDialogues(player, FacialExpression.HALF_GUILTY, "I brought you some Rune Essence.");
 				stage = 100;
 			} else {
@@ -180,8 +180,8 @@ public final class DrezelMonumentDialogue extends DialoguePlugin {
 			int runes = player.getGameAttributes().getAttribute("priest-in-peril:rune", 50);
 			int amt = runes;
 			for (int id : new int[] { 1436, 7936 }) {
-				int take = Math.min(amt, player.getInventory().getAmount(id));
-				if (take > 0 && player.getInventory().remove(new Item(id, take))) {
+				int take = Math.min(amt, platform.scaling.Batching.held(player, id));
+				if (take > 0 && platform.scaling.Batching.take(player, new Item(id, take))) {
 					amt -= take;
 				}
 			}

@@ -1,5 +1,6 @@
 package rt4;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -25,5 +26,21 @@ public class AcademyUiDesignTest {
 		} finally {
 			InterfaceList.components = saved;
 		}
+	}
+
+	/** The parchment takes fixed mode's text: public, clan and private, as the chat line's own script pairs them (cs2 84). */
+	@Test
+	public void theSolidChatBoxHasFixedModesColours() {
+		assertEquals("<col=0000ff>Hello", AcademyUi.chatText(JagString.of("<col=7fa9ff>Hello")).toString());
+		assertEquals("<col=800000>Hello", AcademyUi.chatText(JagString.of("<col=ff5256>Hello")).toString());
+		assertEquals("<col=800080>Hello", AcademyUi.chatText(JagString.of("<col=ff78d9>Hello")).toString());
+	}
+
+	/** A bright message goes dark on the parchment; a tab's "On" under the box keeps its green. */
+	@Test
+	public void aBrightMessageIsDarkOnTheSolidChatBox() {
+		assertEquals("<col=006000>Happy Holidays!", AcademyUi.chatText(JagString.of("<col=66ff33>Happy Holidays!")).toString());
+		assertEquals("<col=006000>Hello", AcademyUi.chatText(JagString.of("<col=00ff00>Hello")).toString());
+		assertEquals(0x00ff00, AcademyUi.chatColour(0x00ff00));
 	}
 }

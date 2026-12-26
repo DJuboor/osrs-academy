@@ -8,6 +8,9 @@ import core.game.interaction.UseWithHandler;
 import core.game.node.entity.player.Player;
 import core.game.node.item.Item;
 import core.plugin.Plugin;
+import core.api.Container;
+
+import static core.api.ContentAPIKt.replaceSlot;
 
 /**
  * Handles the crafting of a snelm helmet.
@@ -101,8 +104,8 @@ public class SnelmCraftPlugin extends UseWithHandler {
 
 		@Override
 		public boolean reward() {
+			if (replaceSlot(player, node.getSlot(), new Item(data[1]), new Item(data[0]), Container.INVENTORY) == null) return true; // academy: the shell itself
 			player.sendMessage("You craft the shell into a helmet.");
-			player.getInventory().replace(new Item(data[1]), node.getSlot());
 			platform.scaling.Batching.process(player, java.util.List.of(new Item(data[0])), data[1], 1); // academy: a batch an action from a batch of shells
 			player.getSkills().addExperience(Skills.CRAFTING, 32.5, true);
 			return true;

@@ -1,5 +1,6 @@
 package core.live
 
+import MockSession
 import TestUtils
 import core.api.utils.PlayerStatsCounter
 import core.game.ge.GEDB
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import platform.accounts.AccountEmail
 import platform.accounts.Characters
 import platform.accounts.LoginGuard
 import platform.accounts.LoginTokens
@@ -25,6 +27,7 @@ import platform.accounts.WorldRow
 import platform.agent.Agents
 import platform.accounts.McpTokens
 import platform.agent.Mcp
+import platform.live.Access
 import platform.live.Account
 import platform.live.Erasure
 import platform.live.Guesses
@@ -133,6 +136,19 @@ class CharactersTest {
         repeat(2) { Characters.create("maker", 6, "mk${2 + it}", "198.51.100.${50 + it}", t0 + day + it) }
         assertEquals(4, Characters.of("maker").size)
         assertEquals("an account holds at most 4 characters", assertThrows(Characters.Refused::class.java) { Characters.create("maker", 5, "mk0", "198.51.100.90", t0 + 3 * day) }.message)
+    }
+
+    @Test fun charactersMadeAtOnceKeepToTheLimitToo() {
+        limits("characters_per_day = 2")
+        login("hasty")
+        val make = Characters.makeLogin
+        Characters.makeLogin = { n -> Thread.sleep(50); make(n) }
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(6)
+        try {
+            val made = (0 until 6).map { n -> pool.submit<Boolean> { try { Characters.create("hasty", 6, "hst$n", from); true } catch (_: Characters.Refused) { false } } }
+            assertEquals(2, made.count { it.get() })
+            assertEquals(2, Characters.of("hasty").size)
+        } finally { pool.shutdownNow() }
     }
 
     /** A signed-in account's new characters count against its own day's limit, not its address's new accounts: a crew of
@@ -410,5 +426,46 @@ class CharactersTest {
         assertEquals(listOf("oldalt@normal"), listed("main"))
         assertEquals(AuthResponse.Success, auth.checkLogin("oldalt", "hunter22").first, "the account's password plays it now")
         assertEquals(AuthResponse.InvalidCredentials, auth.checkLogin("oldalt", "swordfish9").first, "its own no longer does")
+    }
+
+    /** A name that joins an account is signed out of all it was signed in to: a login since then is the account's. */
+    @Test fun aNameThatJoinsAnAccountIsSignedOut() {
+        served
+        login("main"); login("oldalt", "swordfish9")
+        val token = LoginTokens.issue("oldalt", "pc")!!
+        val session = Account.login("oldalt", "swordfish9", from).second["session"].toString()
+        TestUtils.getMockPlayer("oldalt").use { p ->
+            val secret = "0123456789abcdef0123456789abcdef"
+            p.session.loginSecret = secret
+            fun tokens(key: String): Int {
+                val c = URL("http://127.0.0.1:${Mcp.port}/api/mcp-token/list").openConnection() as HttpURLConnection
+                c.requestMethod = "POST"; c.doOutput = true; c.setRequestProperty(Access.KEY_HEADER, key); c.setRequestProperty(Access.LOGIN_HEADER, secret)
+                c.outputStream.use { it.write("""{"player":"oldalt"}""".toByteArray()) }
+                return c.responseCode
+            }
+            val key = Access.issue(p)
+            assertEquals(200, tokens(key))
+            assertEquals(200, Account.attach("main", "hunter22", "oldalt", "swordfish9", from).first)
+            assertEquals(401, tokens(key))
+            Agents.onGame {}.get() // the sign-out before it
+            assertTrue((p.session as MockSession).disconnected)
+            assertFalse(LoginTokens.check("oldalt", token)); assertEquals(null, platform.accounts.WebSessions.account(session))
+            assertEquals(200, tokens(Access.issue(p)), "a login since manages the account's")
+        }
+    }
+
+    /** Nor does a joined name's old password or address open it on the website. */
+    @Test fun aJoinedNameIsItsAccountsOnTheWebsiteToo() {
+        login("main"); login("oldalt", "swordfish9")
+        Characters.seen("oldalt", 6)
+        val save = File(saves, "oldalt.json").apply { writeText("{}") }
+        for ((n, email) in listOf("main" to "main@example.org", "oldalt" to "old@example.org")) { AccountEmail.set(n, email); AccountEmail.proven(n, email) }
+        assertEquals(200, Account.attach("main", "hunter22", "oldalt", "swordfish9", from).first)
+        assertEquals(409, Account.deleteAccount("oldalt", "swordfish9", "oldalt", from).first)
+        assertEquals(409, Account.setPassword("oldalt", "swordfish9", "newpass99", from).first)
+        assertTrue(save.exists() && store.checkUsernameTaken("oldalt")); assertEquals("main", McpTokens.ownerOf("oldalt"))
+        @Suppress("UNCHECKED_CAST")
+        val mails = Account.forgot("oldalt", "198.51.100.77").second["mail"] as List<Map<String, Any?>>
+        assertEquals(listOf("main" to "main@example.org"), mails.map { it["name"] to it["to"] })
     }
 }

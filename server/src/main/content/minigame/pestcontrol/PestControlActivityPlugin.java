@@ -146,16 +146,17 @@ public final class PestControlActivityPlugin extends ActivityPlugin {
 							// type,
 							// default
 						} else if (p.getAttribute("pc_zeal", 0) >= 50 && !p.isArtificial()) { // academy: a bot is paid nothing
-							int amount = platform.scaling.Scaling.minigamePoints(type.ordinal() + 2); // academy: x the preset's minigame_points
-							p.getSavedData().getActivityData().increasePestPoints(amount);
-							p.sendMessage("You receive " + amount + " Pest Control points."); // academy: the dialogue names the real game's count
+							int had = p.getSavedData().getActivityData().getPestPoints();
+							p.getSavedData().getActivityData().increasePestPoints(platform.scaling.Scaling.minigamePoints(type.ordinal() + 2)); // academy: x the preset's minigame_points
+							int amount = p.getSavedData().getActivityData().getPestPoints() - had; // academy: what was added, as a player holds 500 at most
+							p.sendMessage("You receive " + amount + " Pest Control points.");
 							Item coins = new Item(995, p.getProperties().getCurrentCombatLevel() * 10);
 							platform.market.CoinFlow.into(p, "minigames", coins.getAmount()); // academy: coins into the people
 							if (!p.getInventory().add(coins)) {
 								GroundItemManager.create(coins, p);
 							}
 							// default, type, name
-							p.getDialogueInterpreter().open(3781, true, 1, type.ordinal() == 0 ? "two" : type.ordinal() == 1 ? "three" : "four");
+							p.getDialogueInterpreter().open(3781, true, 1, String.valueOf(amount));
 						} else {
 							// default type, default
 							p.getDialogueInterpreter().open(3781, true, 2, true);
@@ -315,6 +316,13 @@ public final class PestControlActivityPlugin extends ActivityPlugin {
 	 */
 	public int ticksToDeparture() {
 		return 500 - ticks;
+	}
+
+	/**
+	 * The lander sails when it was to on the server before this one, at an update (academy: platform.relay.Common), but not before those who are yet to come are here: its bots go ashore in the last half minute with nobody aboard.
+	 */
+	public void sailsIn(int ticks) {
+		this.ticks = 500 - Math.max(ticks, 60);
 	}
 
 	/**

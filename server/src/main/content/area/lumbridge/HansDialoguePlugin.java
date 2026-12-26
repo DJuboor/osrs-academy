@@ -76,7 +76,7 @@ public final class HansDialoguePlugin extends DialoguePlugin {
 						end();
 						//TODO:
 						// Face the player and walk away from them (like moon walking?).
-						// After a moment, return to normal pathing associated with HansNPC.java
+						// After a moment, return to normal pathing
 						npc.sendChat("Help! Help!");
 						break;
 					case 3:

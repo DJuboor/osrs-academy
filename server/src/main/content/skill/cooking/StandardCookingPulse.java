@@ -153,33 +153,33 @@ public class StandardCookingPulse extends Pulse {
         Item initialItem = new Item(initial);
         Item productItem = new Item(product);
 
-        //handle special cooking results (spits, cake, etc) that don't justify separate plugin
-        switch (initial) {
-            case Items.SKEWERED_CHOMPY_7230:
-            case Items.SKEWERED_RABBIT_7224:
-            case Items.SKEWERED_BIRD_MEAT_9984:
-            case Items.SKEWERED_BEAST_9992:
-            case Items.IRON_SPIT_7225:
-                if (RandomFunction.random(15) == 5) {
-                    player.getPacketDispatch().sendMessage("Your iron spit seems to have broken in the process.");
-                } else {
-                    if (!player.getInventory().add(new Item(Items.IRON_SPIT_7225))) {
-                        GroundItemManager.create(new Item(Items.IRON_SPIT_7225), player.getLocation(), player);
-                    }
-                }
-                break;
-            case Items.UNCOOKED_CAKE_1889: //cake
-                if (!player.getInventory().add(new Item(Items.CAKE_TIN_1887))) {
-                    GroundItemManager.create(new Item(Items.CAKE_TIN_1887), player);
-                }
-                break;
-        }
         // academy: a batch an action from a batch of raw food (noted too), burnt or cooked as the action fares
         boolean batched = CookableItems.batched(initial);
         if (batched) platform.scaling.Batching.ready(player, initialItem);
         if (player.getInventory().remove(initialItem)) {
             Item result = burned ? CookableItems.getBurnt(initial) : productItem;
             player.getInventory().add(result);
+            //handle special cooking results (spits, cake, etc) that don't justify separate plugin
+            switch (initial) {
+                case Items.SKEWERED_CHOMPY_7230:
+                case Items.SKEWERED_RABBIT_7224:
+                case Items.SKEWERED_BIRD_MEAT_9984:
+                case Items.SKEWERED_BEAST_9992:
+                case Items.IRON_SPIT_7225:
+                    if (RandomFunction.random(15) == 5) {
+                        player.getPacketDispatch().sendMessage("Your iron spit seems to have broken in the process.");
+                    } else {
+                        if (!player.getInventory().add(new Item(Items.IRON_SPIT_7225))) {
+                            GroundItemManager.create(new Item(Items.IRON_SPIT_7225), player.getLocation(), player);
+                        }
+                    }
+                    break;
+                case Items.UNCOOKED_CAKE_1889: //cake
+                    if (!player.getInventory().add(new Item(Items.CAKE_TIN_1887))) {
+                        GroundItemManager.create(new Item(Items.CAKE_TIN_1887), player);
+                    }
+                    break;
+            }
             int made = batched ? 1 + platform.scaling.Batching.cook(player, initialItem, result.getId(), burned) : 1;
             if (!burned) {
                 player.dispatch(new ResourceProducedEvent(productItem.getId(), made, object, initialItem.getId()));

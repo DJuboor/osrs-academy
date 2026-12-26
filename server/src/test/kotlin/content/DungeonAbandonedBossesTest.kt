@@ -1312,6 +1312,24 @@ class DungeonAbandonedBossesTest {
         assertTrue(hits.size in 5..6 && hits.all { it in b.most / 2 * 2..2 * b.most }, "$hits of ${b.most}")
     }
 
+    /** He attacks once every two ticks, the hammers on whoever stays under him among them: one of the party under him, one he throws skulls at. */
+    @Test fun bal_lak_hammers_who_is_under_him_in_an_attack_s_place_never_beside_it() = withBallak("place", 2, 11) { (p, q), d, b ->
+        val npc = b.npc; npc.attack(p)
+        var hammered = 0; var struck = 0
+        repeat(240) {
+            for (x in listOf(p, q)) { x.skills.lifepoints = 5000; x.skills.setLevel(Skills.DEFENCE, 1); x.skills.setLevel(Skills.MAGIC, 1) }
+            q.properties.teleportLocation = npc.location.transform(2, 2, 0)
+            p.properties.teleportLocation = listOf(npc.location.transform(-4, 2, 0), npc.location.transform(npc.size() + 3, 2, 0)).first { d.map.roomAt(it) == npc.room && !Bosses.blocked(it) }
+            npc.animator.forceAnimation(core.game.world.update.flag.context.Animation(-1))
+            TestUtils.advanceTicks(1, false)
+            if (npc.animator.animation?.id == Dg.seq(13603)) hammered++
+            if (p.skills.lifepoints < 5000) struck++
+        }
+        println("ballak in an attack's place: hammered $hammered, struck $struck in 240")
+        assertTrue(hammered in 50..60 && struck > 20, "$hammered, $struck")
+        assertTrue(hammered + struck <= 120, "$hammered and $struck of 120 attacks")
+    }
+
     /** He keeps to his first, turns on who fights him defensively, and goes back; and to another once his first is gone. */
     @Test fun bal_lak_keeps_to_one_but_for_a_defensive_fighter() = withBallak("grudge", 3, 5) { (p, q, r), d, b ->
         val npc = b.npc

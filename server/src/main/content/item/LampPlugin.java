@@ -51,6 +51,7 @@ public final class LampPlugin extends OptionHandler {
 			return;
 		} else {
 			if(player.getInventory().remove((Item) player.getAttribute("lamp"))) {
+				if (lamp == Lamps.BLESSED_LAMP && core.api.ContentAPIKt.getVarbit(player, 3409) == 1) { player.sendMessage("Saradomin has granted you this lamp's wisdom already. It crumbles to dust."); return; } // academy: one a player, however many were handed out
 				if (lamp == Lamps.BLESSED_LAMP) core.api.ContentAPIKt.setVarbit(player, 3409, 1, true); // academy: Brother Tranquility only replaces an unused blessed lamp
 				if (lamp == Lamps.HUMBLE_PIE) { // academy: the pie gives as the genie's lamp does and leaves its dish
 					player.getSkills().addExperience(skill, player.getSkills().getStaticLevel(skill) * 10);

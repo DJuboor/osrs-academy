@@ -185,8 +185,7 @@ class SeergazeListeners : InteractionListener {
         }
 
         on(BARREL, IntType.SCENERY, "search") { player, _ ->
-            val made = Q.stage(player) >= Q.GAVE_PARTS || Q.owns(player, Q.CHAIN)
-            if (getAttribute(player, Q.ATTR_BARS, false) && (made || Q.owns(player, Items.SILVER_BAR_2355))) {
+            if (getAttribute(player, Q.ATTR_BARS, false)) { // bars lost are the player's own to replace: any will do
                 sendMessage(player, "You've already taken your allotted number of bars from this barrel.")
             } else if (freeSlots(player) < 4) {
                 sendMessage(player, "You don't have enough room in your backpack.")
@@ -660,6 +659,9 @@ class SeergazeListeners : InteractionListener {
         }
         val next = when (tome) { Q.TOME_3 -> Q.TOME_2; Q.TOME_2 -> Q.TOME_1; else -> -1 }
         if (!removeItem(player, tome)) return
+        val read = getAttribute(player, "/save:seergaze:chapters", 0)
+        if (read >= 3) { sendMessage(player, "You have read every chapter of this tome. It crumbles away."); return }
+        setAttribute(player, "/save:seergaze:chapters", read + 1)
         if (next != -1) addItem(player, next)
         setAttribute(player, "/save:seergaze:tome-read", true)
         rewardXP(player, skill, 2500.0)

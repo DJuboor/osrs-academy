@@ -209,13 +209,18 @@ public final class MusicPlayer {
 	 * @param play If the song should be played.
 	 */
 	public void unlock(int id, boolean play) {
+		unlock(id, play, true);
+	}
+
+	/** academy: as above, with the chat line only when [tell]: a track every account has is no news. */
+	public void unlock(int id, boolean play, boolean tell) {
 		MusicEntry entry = MusicEntry.forId(id);
 		if (entry == null) {
 			return;
 		}
 		if (!entry.getName().equals(" ") && !unlocked.containsKey(entry.getIndex())) {
 			unlocked.put(entry.getIndex(), entry);
-			player.getPacketDispatch().sendMessage("<col=FF0000>You have unlocked a new music track: " + entry.getName() + ".</col>");
+			if (tell) player.getPacketDispatch().sendMessage("<col=FF0000>You have unlocked a new music track: " + entry.getName() + ".</col>");
 			refreshList();
 			if (!player.getEmoteManager().isUnlocked(Emotes.AIR_GUITAR) && hasAirGuitar()) {
 				player.getEmoteManager().unlock(Emotes.AIR_GUITAR);

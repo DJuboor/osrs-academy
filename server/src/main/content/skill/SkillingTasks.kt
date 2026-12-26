@@ -21,6 +21,8 @@ import kotlin.math.roundToInt
 class SkillingState {
     var task: Target? = null
     var amount = 0
+    /** The count [task] was given with; 0 in a save that lacks it. */
+    var assigned = 0
     var points = 0
     var streak = 0
     var completed = 0
@@ -90,6 +92,7 @@ object SkillingTasks {
         val r = range(target, level(player, target))
         s.task = target
         s.amount = (platform.scaling.Scaling.count(RandomFunction.random(r.first, r.last)) * SkillingExtend.factor(player, target.kind.skill)).roundToInt()
+        s.assigned = s.amount
         SkillingTaskVarps.send(player)
     }
 
@@ -280,6 +283,7 @@ class SkillingSave : PersistPlayer {
         save["academySkilling"] = JSONObject().also {
             s.task?.let { t -> it["task"] = t.name }
             it["amount"] = s.amount.toString()
+            if (s.assigned > 0) it["assigned"] = s.assigned.toString()
             it["points"] = s.points.toString()
             it["streak"] = s.streak.toString()
             it["completed"] = s.completed.toString()
@@ -298,6 +302,7 @@ class SkillingSave : PersistPlayer {
         fun int(key: String) = json[key]?.toString()?.toInt() ?: 0
         s.task = target("task")
         s.amount = if (s.task == null) 0 else int("amount")
+        s.assigned = int("assigned")
         s.points = int("points")
         s.streak = int("streak")
         s.completed = int("completed")

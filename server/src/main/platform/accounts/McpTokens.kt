@@ -63,6 +63,19 @@ object McpTokens {
     /** What [targets] counts a guess at [account] from [address] under. */
     fun target(account: String, address: String) = key(account) + "@" + Access.group(address)
 
+    /**
+     * Whether [password] is [account]'s, asked from [address]; null once that has had its guesses. They are the game's
+     * logins' as well (LoginGuard.mayTry): by account too, wherever they come from.
+     */
+    internal fun proves(account: String, password: String, address: String): Boolean? {
+        if (guesses.blocked(address) || targets.blocked(target(account, address))) return null
+        val typed = account.isNotEmpty() && password.isNotEmpty()
+        if (typed && !LoginGuard.mayTry(account, address)) return null
+        if (typed && this.password(account, password)) { LoginGuard.succeeded(account, address); return true }
+        guesses.wrong(address); if (account.isNotEmpty()) targets.wrong(target(account, address))
+        return false
+    }
+
     internal fun hash(token: String) = platform.accounts.hash(token)
 
     /** The account database (the login tokens': Auth.configure, or a test's); null: no tokens on this world. */
@@ -196,6 +209,11 @@ object McpTokens {
         c.prepareStatement("SELECT owner FROM $LINKS WHERE account = ?").use { s -> s.setString(1, key(name)); s.executeQuery().use { r -> if (r.next()) r.getString(1) else null } }
     }
 
+    /** When [name] joined the account it is linked to, or null for a name that is its own. */
+    fun joined(name: String): Long? = db { c ->
+        c.prepareStatement("SELECT created FROM $LINKS WHERE account = ?").use { s -> s.setString(1, key(name)); s.executeQuery().use { r -> if (r.next()) r.getLong(1) else null } }
+    }
+
     /** [name] joined an account: its own tokens end (the account's play it from here). */
     private fun drop(c: Connection, name: String) {
         c.prepareStatement("DELETE FROM $TABLE WHERE account = ?").use { it.setString(1, key(name)); it.executeUpdate() }
@@ -228,7 +246,14 @@ object McpTokens {
                     null
                 }
             }
-        }.also { links.remove(key(owner)) }
+        }.also { links.remove(key(owner)); if (it == null) signedOut(key(account)) }
+    }
+
+    /** [name] joined an account, whose sign-in opens it from here: its own end, in every world of the group. */
+    private fun signedOut(name: String) {
+        LoginTokens.revokeAll(name); Computers.removeAll(name); WebSessions.endAll(name); AccountEmail.unlink(name, AccountEmail.RESET)
+        platform.agent.PlayerMcp.end(name)
+        platform.live.Moderation.signOut(name, "joined an account")
     }
 
     /** A deleted name's links: as a character of another account, and every name linked to it. */
@@ -269,12 +294,10 @@ object McpTokens {
         // the session key alone travels in the clear (varps): a token outlives the session, so it also takes the login's
         // secret, as login tokens do
         if (account.isNotEmpty() && pass.isEmpty() && Access.player(ex, account) && Access.hasLogin(ex, account)) return account
-        val address = Access.address(ex)
-        if (guesses.blocked(address) || targets.blocked(target(account, address))) { Http.json(ex, mapOf("error" to "too many wrong attempts; wait a minute"), 429); return null }
-        if (account.isEmpty() || pass.isEmpty() || !password(account, pass)) {
-            guesses.wrong(address); if (account.isNotEmpty()) targets.wrong(target(account, address))
-            Http.json(ex, mapOf("error" to "wrong name or password"), 401)
-            return null
+        when (proves(account, pass, Access.address(ex))) {
+            null -> { Http.json(ex, mapOf("error" to "too many wrong attempts; wait a minute"), 429); return null }
+            false -> { Http.json(ex, mapOf("error" to "wrong name or password"), 401); return null }
+            true -> {}
         }
         val session = body["session"]?.toString() ?: ""
         if (session.isNotEmpty() && WebSessions.account(session) == account) return account
@@ -356,13 +379,12 @@ object McpTokens {
             }
             path.endsWith("/link") -> {
                 val other = key(body["character"]?.toString() ?: "")
-                val address = Access.address(ex)
+                // the linked account's password is a guess like any other: a caller signed with a session key came
+                // past owner()'s count
+                val right = proves(other, body["characterPassword"]?.toString() ?: "", Access.address(ex))
                 when {
-                    // the linked account's password is a guess like any other: a caller signed with a session key came
-                    // past owner()'s count, and guessed here without limit at anyone's password, a staff account's too
-                    // (403 for a right one)
-                    guesses.blocked(address) || targets.blocked(target(other, address)) -> Http.json(ex, mapOf("error" to "too many wrong attempts; wait a minute"), 429)
-                    other.isEmpty() || !password(other, body["characterPassword"]?.toString() ?: "") -> { guesses.wrong(address); if (other.isNotEmpty()) targets.wrong(target(other, address)); Http.json(ex, mapOf("error" to "wrong name or password for the account to link"), 401) }
+                    right == null -> Http.json(ex, mapOf("error" to "too many wrong attempts; wait a minute"), 429)
+                    !right -> Http.json(ex, mapOf("error" to "wrong name or password for the account to link"), 401)
                     staff(other) || staff(account) -> Http.json(ex, mapOf("error" to "a staff account can't be linked"), 403)
                     !coded(ex, mapOf("code" to body["characterCode"]), other, "$other has two-factor on: add it on the website's Account page.") -> {}
                     else -> link(account, other).let { why -> if (why == null) Http.json(ex, mapOf("linked" to other, "characters" to linked(account))) else Http.json(ex, mapOf("error" to why), 409) }

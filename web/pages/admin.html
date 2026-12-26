@@ -218,9 +218,10 @@
       </div>
     </form>
     <div class="admin-row">
-      <div class="seg" id="st-show" role="group" aria-label="Show"><button data-show="" class="on">All</button><button data-show="online">Online</button><button data-show="new">Newest</button><button data-show="banned">Banned</button><button data-show="muted">Muted</button><button data-show="staff">Staff</button></div>
+      <div class="seg" id="st-show" role="group" aria-label="Show"><button data-show="" class="on">Players</button><button data-show="online">Online</button><button data-show="new">Newest</button><button data-show="banned">Banned</button><button data-show="muted">Muted</button><button data-show="staff">Staff</button><button data-show="ours">Ours</button></div>
       <span class="dim" id="st-count"></span>
     </div>
+    <p class="hint">Players, Online and Newest leave out what is ours: staff's own characters, the bots and Bench models we run, and accounts last played from a staff member's home. Those are under Ours, and a search finds them too.</p>
     <p class="msg" id="st-msg" role="status" aria-live="polite"></p>
     <div id="st-one" hidden>
       <div class="admin-head"><h2 id="st-title"></h2><button class="btn quiet" type="button" id="st-close">Close</button></div>
@@ -347,15 +348,30 @@
   <div data-pane="security" hidden>
     <h1>Security</h1>
     <p id="tf-state"></p>
-    <p class="hint">A code from an authenticator app at each sign-in here without a passkey, and once on each new computer in the game and on the Account page. An owner or an administrator must have it on while anyone else is staff; an owner turns it on before making a second person staff.</p>
-    <p class="row" id="tf-start" hidden><button class="btn primary" type="button" id="tf-begin">Turn two-factor on</button></p>
+    <div id="pk">
+      <h2>Passkey</h2>
+      <p class="hint">Signs you in here with your fingerprint, your face or your device's PIN. Your device keeps it: in Apple Passwords, your Google account, Windows Hello or a security key. No authenticator app is needed, and once you have a passkey your password alone does not open these pages.</p>
+      <ul id="pk-list"></ul>
+      <form id="pk-add" class="admin-form" novalidate>
+        <input name="username" type="text" autocomplete="username" hidden>
+        <div class="admin-row">
+          <label id="pk-code" hidden>Two-factor code<input name="code" maxlength="11" inputmode="numeric" autocomplete="one-time-code"></label>
+          <label id="pk-password" hidden>Password<input name="password" type="password" maxlength="{{password.max}}" autocomplete="current-password"></label>
+          <button class="btn primary" type="submit">Add a passkey</button>
+        </div>
+      </form>
+      <p class="msg" id="pk-msg" role="status" aria-live="polite"></p>
+    </div>
+    <h2>Codes from an app</h2>
+    <p class="hint">Six digits from Apple Passwords, Google Authenticator or any other app. They are asked for here when you sign in without a passkey, and once on each new computer in the game and on the Account page, which cannot use a passkey. Staff who run the worlds have one of the two while anyone else is staff.</p>
+    <p class="row" id="tf-start" hidden><button class="btn primary" type="button" id="tf-begin">Turn codes on</button></p>
     <div id="tf-setup" hidden>
-      <h2>1. Add key to app</h2>
-      <p>On this device, <a id="tf-uri">open it in your authenticator app</a>. On another, type this key into the app (time-based, 6 digits, SHA-1, 30 seconds):</p>
+      <h3>1. Add key to app</h3>
+      <p>On this device, <a id="tf-uri">open it in your authenticator app</a><span id="tf-apple" hidden> or <a>in Apple Passwords</a></span>. On another, type this key into the app (time-based, 6 digits, SHA-1, 30 seconds):</p>
       <p class="sum"><code id="tf-secret"></code> <button type="button" class="copy" data-copy-from="tf-secret">Copy</button></p>
       <p class="hint">The key is shown this once and is never shown again.</p>
       <form id="tf-confirm" class="admin-form" novalidate>
-        <h2>2. Type code shown</h2>
+        <h3>2. Type code shown</h3>
         <div class="admin-row">
           <label>Six digits<input name="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" required></label>
           <button class="btn primary" type="submit">Turn on</button>
@@ -363,24 +379,12 @@
       </form>
     </div>
     <div id="tf-recovery" hidden>
-      <h2>Recovery codes</h2>
+      <h3>Recovery codes</h3>
       <p class="hint">Each signs you in once without the app. They are shown this once: keep them somewhere safe. Without the app and these, the host's operator resets your two-factor (just mod twofactor).</p>
       <pre id="tf-codes"></pre>
       <p class="row"><button type="button" class="copy" data-copy-from="tf-codes">Copy</button></p>
     </div>
     <p class="msg" id="tf-msg" role="status" aria-live="polite"></p>
-    <div id="pk" hidden>
-      <h2>Passkeys</h2>
-      <p class="hint">A passkey signs you in here with your fingerprint, face or device PIN, in place of your password and code.</p>
-      <ul id="pk-list"></ul>
-      <form id="pk-add" class="admin-form" novalidate>
-        <div class="admin-row">
-          <label id="pk-code" hidden>Two-factor code<input name="code" maxlength="11" inputmode="numeric" autocomplete="one-time-code"></label>
-          <button class="btn primary" type="submit">Add a passkey</button>
-        </div>
-      </form>
-      <p class="msg" id="pk-msg" role="status" aria-live="polite"></p>
-    </div>
   </div>
   </div>
 </section>

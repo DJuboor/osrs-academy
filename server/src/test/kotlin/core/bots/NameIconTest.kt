@@ -1,14 +1,24 @@
 package core.bots
 
+import MockPlayer
+import MockSession
 import TestUtils
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.ClientInfo
 import core.game.node.entity.player.info.Rights
 import core.game.node.entity.player.link.IronmanMode
+import core.game.system.communication.ClanRepository
+import core.game.system.communication.GlobalChat
+import core.game.world.update.ChatFilter
+import core.game.world.update.flag.EntityFlag
 import core.game.world.update.flag.PlayerFlags530
 import core.game.world.update.flag.context.ChatMessage
 import core.net.packet.IoBuffer
+import core.net.packet.PacketRepository
+import core.net.packet.PacketWriteQueue
+import core.net.packet.context.MessageContext
 import core.net.packet.`in`.Login
+import core.net.packet.out.CommunicationMessage
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -99,6 +109,69 @@ class NameIconTest {
             assertEquals(NameIcon.ULTIMATE, ChatMessage(it, "gg", 0, 0).chatIcon)
         }
         TestUtils.getMockPlayer("ni_w_admin", rights = Rights.ADMINISTRATOR).use { assertEquals(NameIcon.ADMIN, ChatMessage(it, "gg", 0, 0).chatIcon) }
+    }
+
+    /** A character of a staff account's login shows a player moderator's crown and has none of its powers. */
+    @Test fun aStaffLoginsCharacterShowsTheCrownAlone() {
+        val was = try { core.auth.Auth.storageProvider } catch (e: UninitializedPropertyAccessException) { null }
+        val store = core.storage.InMemoryStorageProvider()
+        core.auth.Auth.storageProvider = store
+        fun login(p: Player, login: String, rights: Int) {
+            store.store(core.auth.UserAccountInfo.createDefault().also { it.username = login; it.password = "x"; it.rights = rights })
+            p.setAttribute("characters:account", login)
+            platform.live.Staff.crown(p)
+        }
+        try {
+            player("ni_alt", IronmanMode.STANDARD).use { p ->
+                login(p, "ni_boss", 2)
+                assertEquals(NameIcon.MOD, NameIcon.kind(p))
+                assertEquals(NameIcon.MOD to 1, appearanceTail(p), "its client draws the helm from the attributes")
+                assertEquals(Rights.REGULAR_PLAYER, p.details.rights)
+                assertFalse(p.isStaff)
+                assertTrue(p.getAttribute<Any>(platform.live.Staff.CROWN, null) is Int, "a value a character takes along when the world updates (Passage)")
+                agent(p)
+                assertEquals(content.system.groupfinder.GroupFinder.Kind.RESIDENT, content.system.groupfinder.GroupFinder.kindOf(p), "an AI at the controls is still one to a group")
+            }
+            player("ni_friend").use { p -> login(p, "ni_pal", 0); assertEquals(NameIcon.HUMAN, NameIcon.kind(p), "a player's login") }
+            TestUtils.getMockPlayer("ni_owner", rights = Rights.ADMINISTRATOR).use { p -> login(p, "ni_owner", 2); assertEquals(NameIcon.ADMIN, NameIcon.kind(p), "a rank of its own is the one shown") }
+        } finally { was?.let { core.auth.Auth.storageProvider = it } }
+    }
+
+    /** The crown is only a look: a public filter and an ignore list hide its lines as anyone's, which they do not for a moderator's. */
+    @Test fun aCrownWithoutTheRankIsFilteredAsAnyonesChat() {
+        TestUtils.getMockPlayer("ni_reader", rights = Rights.REGULAR_PLAYER).use { reader ->
+            reader.session.clientInfo = ClientInfo(0, 0, 765, 503).also { it.capabilities = "P" }
+            reader.settings.updateChatSettings(2, 0, 0)
+            fun hidden(p: Player): Boolean { p.updateMasks.register(EntityFlag.Chat, ChatMessage(p, "gg", 0, 2)); return ChatFilter.hides(reader, p) }
+            player("ni_shown").use { it.setAttribute(platform.live.Staff.CROWN, 1); assertTrue(hidden(it)) }
+            TestUtils.getMockPlayer("ni_real", rights = Rights.PLAYER_MODERATOR).use { assertFalse(hidden(it)) }
+        }
+    }
+
+    /** Clan, private and global lines carry the crown and the ironman's helm: 530's byte the crown, the helm where an older client reads nothing. */
+    @Test fun clanPrivateAndGlobalLinesCarryTheCrownAndTheHelm() {
+        TestUtils.getMockPlayer("ni_hears", rights = Rights.REGULAR_PLAYER).use { to ->
+            val got = (to.session as MockSession).receivedPackets
+            fun line(p: Player, opcode: Int): ByteArray { PacketWriteQueue.flush(); got.clear(); PacketRepository.send(CommunicationMessage::class.java, MessageContext(to, p, opcode, "gg")); PacketWriteQueue.flush(); return got.single().payload }
+            fun global(p: Player): String { got.clear(); GlobalChat.process(p.username, "gg", NameIcon.line(p)); PacketWriteQueue.flush(); return got.joinToString { String(it.payload) } }
+            to.communication.clan = ClanRepository("ni_hears")
+            player("ni_c_plain").use { p ->
+                val clan = line(p, MessageContext.CLAN_MESSAGE)
+                assertEquals(listOf(0, 0), listOf(clan[8].toInt(), clan[22].toInt()))
+                val pm = line(p, MessageContext.RECIEVE_MESSAGE)
+                assertEquals(0, pm[13].toInt())
+                player("ni_c_iron", IronmanMode.STANDARD).use { iron ->
+                    iron.setAttribute(platform.live.Staff.CROWN, 1)
+                    val withHelm = line(iron, MessageContext.CLAN_MESSAGE)
+                    assertEquals(listOf(NameIcon.IRONMAN, 1), listOf(withHelm[8].toInt(), withHelm[22].toInt()))
+                    val pmHelm = line(iron, MessageContext.RECIEVE_MESSAGE)
+                    assertEquals(listOf(1, NameIcon.IRONMAN), listOf(pmHelm[13].toInt(), pmHelm.last().toInt()))
+                    assertEquals(pm.size + 1, pmHelm.size, "after the words, where an older client has stopped reading")
+                    global(iron).let { assertTrue("<img=0><img=10>Ni C Iron: " in it, it) }
+                }
+                global(p).let { assertTrue("Ni C Plain: " in it && "<img" !in it, it) }
+            }
+        }
     }
 
     @Test fun theLoginsSecondSpareStringMarksTheMobileClient() {

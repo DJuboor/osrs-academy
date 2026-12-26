@@ -84,7 +84,7 @@ class CollectorListeners : InteractionListener {
         onUseAnyWith(IntType.ITEM, *LootingBag.IDS) { player, used, _ ->
             val refusal = LootingBag.refusal(player, used.asItem())
             if (refusal != null) sendMessage(player, refusal)
-            else if (LootingBag.deposit(player, used.id) == 0) sendMessage(player, "The bag is full.")
+            else if (LootingBag.deposit(player, used.id, used.asItem().slot) == 0) sendMessage(player, "The bag is full.")
             else LootingBagInterface.refresh(player)
             true
         }

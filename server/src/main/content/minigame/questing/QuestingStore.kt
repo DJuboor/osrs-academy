@@ -256,6 +256,15 @@ object QuestingStore {
         return rank to board.count { it["rank"] != null }
     }
 
+    /** Every quest [account] has a Standard time on, by name: its best run as that quest's board lists it (its rank, null for a run it does not
+     *  rank, and the day it finished), with how many are ranked there. */
+    fun places(account: String): List<Map<String, Any?>> = bests(account, Kits.STANDARD).entries.sortedBy { it.key }.map { (quest, ticks) ->
+        val board = board(quest, Kits.STANDARD, null, null, 100)
+        val own = board.firstOrNull { it["account"] == account }
+        mapOf("quest" to quest, "ticks" to ticks, "rank" to own?.get("rank"), "of" to board.count { it["rank"] != null },
+            "finished" to own?.get("finished"), "source" to own?.get("source"), "multi" to own?.get("multi"))
+    }
+
     /** What [account] owns of the shop's items. */
     fun unlocks(account: String): List<Int> = db { c -> query(c, "SELECT item FROM $UNLOCKS WHERE account = ?", account).map { (it["item"] as Number).toInt() } }
 
@@ -287,8 +296,8 @@ object QuestingStore {
         } finally { c.autoCommit = auto }
     }
 
-    /** The boards' read-only routes on the world's agent layer: GET /api/questing/board?quest=&category=&bracket=&source=&limit=
-     *  and GET /api/questing/records?category= (every quest's record: [recordRuns]). */
+    /** The boards' read-only routes on the world's agent layer: GET /api/questing/board?quest=&category=&bracket=&source=&limit=,
+     *  GET /api/questing/records?category= (every quest's record: [recordRuns]) and GET /api/questing/runner?name= (one runner's: [places]). */
     fun routes() {
         platform.agent.Mcp.context("/api/questing/records") { ex ->
             try {
@@ -306,6 +315,13 @@ object QuestingStore {
                     "runs" to board(name, q["category"] ?: Kits.STANDARD, q["bracket"], q["source"], q["limit"]?.toIntOrNull() ?: 10)))
             } catch (e: IllegalArgumentException) { Http.json(ex, mapOf("error" to e.message), 400) }
             catch (e: Exception) { Http.json(ex, mapOf("error" to e.toString()), 500) }
+        }
+        platform.agent.Mcp.context("/api/questing/runner") { ex ->
+            try {
+                val name = Http.query(ex)["name"]?.let(platform.live.Live::key)?.takeIf { it.length in 1..12 } ?: return@context Http.json(ex, mapOf("error" to "name?"), 400)
+                val runs = places(name).ifEmpty { return@context Http.json(ex, mapOf("error" to "no runs"), 404) }
+                Http.json(ex, mapOf("account" to name, "tickMs" to core.ServerConstants.TICK_MS, "runs" to runs))
+            } catch (e: Exception) { Http.json(ex, mapOf("error" to e.toString()), 500) }
         }
         // the player's own run, for the client's timer panel (the client's QuestingPlugin): GET /api/questing/run?player=
         platform.agent.Mcp.context("/api/questing/run") { ex ->

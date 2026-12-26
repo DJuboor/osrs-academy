@@ -364,7 +364,6 @@ object SwanSongDialogues {
         n(HERMAN, "Indeed! I'm sure Arnold will help you send your monkfish to your bank account. Also, seaweed accumulates in the nets down by the shore, which you might find useful. Franklin says it's much quicker than trying to gather it on Entrana."),
         p("Maybe if I ever want to do glassblowing again..."),
         n(HERMAN, "Finally, I'd like to give you a little token of my thanks."),
-        give(Items.COINS_995, 25000),
         p("Thank you very much!", HAPPY),
         n(HERMAN, "No, thank YOU!", HAPPY),
         act { if (!SwanSong.complete(it)) finishQuest(it, Quests.SWAN_SONG) })

@@ -56,13 +56,11 @@ class CookingRewrite : InteractionListener {
                     val tutStage = getAttribute(player, "/save:tutorial:stage", 0)
                     if (tutStage < 15) {
                         replaceSlot(player, used.asItem().slot, Item(Items.BURNT_SHRIMP_7954), used.asItem())
-                        setAttribute(player, "tutorial:stage", 15)
-                        TutorialStage.load(player, 15)
+                        TutorialStage.reach(player, 15)
                     } else {
                         replaceSlot(player, used.asItem().slot, Item(Items.SHRIMPS_315), used.asItem())
                         if (tutStage == 15) {
-                            setAttribute(player, "tutorial:stage", 16)
-                            TutorialStage.load(player, 16)
+                            TutorialStage.reach(player, 16)
                         }
                     }
                     return@queueScript stopExecuting(player)

@@ -200,7 +200,10 @@ object PestControlBots : PopulationController("pc") {
         val p = bot.player
         val s = session(p)
         if (s != null) {
-            if (!s.isActive || !bot.ready()) return
+            if (!s.isActive) return
+            // out of energy the run goes off by itself, and a bot walked for the rest of its games
+            if (!p.settings.isRunToggled && p.settings.runEnergy >= 20) p.settings.isRunToggled = true
+            if (!bot.ready()) return
             if (Pvp.sustain(bot, *Gear.FOOD)) { bot.acted(); return }
             // a fight is a pulse too, but not one that keeps the bot from deciding: a portal bot drops a pest for its portal
             if (bot.busy() && !p.properties.combatPulse.isAttacking) return
@@ -237,8 +240,6 @@ object PestControlBots : PopulationController("pc") {
     private fun play(bot: MinigameBot, s: PestControlSession) {
         val p = bot.player
         rearm(p)
-        // out of energy the run goes off by itself, and a bot walked for the rest of its games
-        if (!p.settings.isRunToggled && p.settings.runEnergy >= 20) p.settings.isRunToggled = true
         boost(bot, s)
         // out of food and nearly dead: back to the knight, and guard it from there
         if (Pvp.beaten(bot, *Gear.FOOD)) bot.memory["fellBack"] = true

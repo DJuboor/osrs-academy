@@ -64,7 +64,7 @@ open class MagicSwingHandler (vararg flags: SwingHandlerFlag)
         for (s in state.targets) {
             var hit = -1
             s.spell = spell
-            if (isAccurateImpact(entity, s.victim, CombatStyle.MAGIC) || content.minigame.fistofguthix.FogRobes.binds(entity, spell)) { // academy: druidic mage robes help binding spells land
+            if (content.area.tutisland.TutorialStage.castLands(entity, s.victim) ?: isAccurateImpact(entity, s.victim, CombatStyle.MAGIC) || content.minigame.fistofguthix.FogRobes.binds(entity, spell)) { // academy: Tutorial Island's two casts; druidic mage robes help binding spells land
                 s.maximumHit = max
                 hit = RandomFunction.random(max)
             }

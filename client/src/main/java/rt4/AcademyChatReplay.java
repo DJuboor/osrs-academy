@@ -27,7 +27,7 @@ public final class AcademyChatReplay {
 		try {
 			long age = Long.parseLong(parts[0]);
 			int icon = Integer.parseInt(parts[1]);
-			JagString name = JagString.concatenate(new JagString[]{AcademyNameIcons.tag(icon), Base37.decode37(Long.parseLong(parts[2])).toTitleCase()});
+			JagString name = AcademyNameIcons.name(icon, Base37.decode37(Long.parseLong(parts[2])).toTitleCase());
 			Chat.insert(2, Font.escape(JagString.parse(parts[3]).encodeMessage()), name, now - age); // as Protocol's public chat: type 2 behind the name icon
 		} catch (NumberFormatException e) {
 			// a malformed line is dropped

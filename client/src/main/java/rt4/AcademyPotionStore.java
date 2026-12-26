@@ -76,7 +76,7 @@ public final class AcademyPotionStore {
 		Component shown = u.make(SHOWN, root, 4, 0, 0, 0, 0);
 		shown.hidden = true;
 		shown.text = JagString.of("");
-		u.padTo(AcademyGroupStorage.CHIP + 1); // the rows' and hearts' ids are the world's, made below once their layer is, and the group tab's
+		u.padTo(AcademyBankSetup.CELLS + 1); // the rows' and hearts' ids are the world's, made below once their layer is, and the group tab's and Sort's setup's
 		face = u.sprite(root, AcademyOsrsUi.osrs(AcademyOsrsUi.BUTTON), 0, 0, AcademyBankWorn.BUTTON, AcademyBankWorn.BUTTON);
 		icon = u.sprite(root, AcademyOsrsUi.osrs(ICON), 4, 0, 28, 28);
 		back = u.sprite(root, AcademyOsrsUi.osrs(BACKING), 19, 79, 475, 206);

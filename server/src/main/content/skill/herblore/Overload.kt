@@ -102,14 +102,13 @@ object Overload {
     }
 
     /** Mixes [amount] overloads of [dose], one every 3 ticks as Herblore's. */
-    fun make(player: Player, dose: Int, amount: Int) {
-        player.pulseManager.run(object : Pulse(1, player) {
-            var left = amount
-            override fun pulse(): Boolean {
-                delay = 3
-                return !mix(player, dose) || --left <= 0
-            }
-        })
+    fun make(player: Player, dose: Int, amount: Int) = player.pulseManager.run(Mixing(player, dose, amount))
+
+    private class Mixing(private val player: Player, private val dose: Int, private var left: Int) : Pulse(1, player) {
+        override fun pulse(): Boolean {
+            delay = 3
+            return !mix(player, dose) || --left <= 0
+        }
     }
 
     /**
@@ -150,6 +149,9 @@ object Overload {
         override fun getFormattedName(item: Item) = "overload potion"
     }
 
+    /** The overload [player] is under ends with their session: set as it starts, and again on the server an update takes them to. */
+    fun endsAtLogout(player: Player) = registerLogoutListener(player, TIMER) { p -> (getTimer(p, TIMER) as? Active)?.end(p) }
+
     object Effect : ConsumableEffect() {
         override fun activate(p: Player) = registerTimer(p, Active())
     }
@@ -169,7 +171,7 @@ object Overload {
         override fun onRegister(entity: Entity) {
             if (entity !is Player) return
             boost(entity)
-            registerLogoutListener(entity, TIMER) { end(it) }
+            endsAtLogout(entity)
         }
 
         override fun onRemoval(entity: Entity) {
@@ -192,7 +194,7 @@ object Overload {
         }
 
         /** The hitpoints it took given back, the boosted skills back at their levels (as OSRS's: none of it enters the Wilderness), and the message. */
-        private fun end(player: Player) {
+        internal fun end(player: Player) {
             for (skill in SKILLS) if (getDynLevel(player, skill) > getStatLevel(player, skill)) setTempLevel(player, skill, getStatLevel(player, skill))
             heal(player, dealt)
             dealt = 0

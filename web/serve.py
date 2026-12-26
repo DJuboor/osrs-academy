@@ -9,7 +9,7 @@ A ranking or page a world answered stays as it was while that world is down (res
     GET  /api/worlds                                  the listed worlds with who is playing now: humans, AI, RL agents, game bots
     GET  /api/hiscores?world=&skill=&who=&page=&name= one page of a ranking (the world's /api/hiscores/table; skill=Wealth: the richest)
     GET  /api/player?world=&name=                     a character's page (the world's /api/hiscores/player): skills, wealth, kills, log, runs
-    GET  /api/speedruns?quest=                        the Questing world's boards: every quest's record, or one quest's fastest runs
+    GET  /api/speedruns?quest=&name=                  the Questing world's boards: every quest's record, one quest's fastest runs, or one runner's best of every quest
     GET  /api/ladder?world=                           the Open ladder's tables (the world's /api/ladder): an arena a kit, each entrant's
                                                       live rating and season fit, its declared model, harness and spend, its replays on
                                                       the map; its rows as a board, the latest matches a pairing, and
@@ -129,7 +129,7 @@ STAFF = {"me": (), "staff": (), "visitors": (), "log": ("target", "limit"), "rep
          "account": ("target",), "reset": ("target", "reason"), "delete": ("target", "confirm", "reason"), "controls": (),
          "verify": ("code",), "totp_begin": (), "totp_confirm": ("code",),
          # passkeys: adding and removing one, and signing in with one (PASSKEY_ENTER, asked before there is a sign-in)
-         "passkey_begin": ("code",), "passkey_add": ("id", "client", "data", "key"), "passkey_remove": ("target",), "passkey_ask": (), "passkey_login": ("id", "client", "data", "signature"),
+         "passkey_begin": ("code", "password"), "passkey_add": ("id", "client", "data", "key"), "passkey_remove": ("target",), "passkey_ask": (), "passkey_login": ("id", "client", "data", "signature"),
          # the Worlds page: the host agent's operation, asked of the agent once the world says the owner may
          "capacity": ("op", "target", "role", "preset"), "bugreports": ("handled",), "bugreport": ("target",), "bugreport_zip": ("target",), "bugreport_done": ("target", "open"),
          # the Players, Bot watch, Gold and Economy tabs (platform.live.StaffTools, where the world has them on)
@@ -264,7 +264,7 @@ IMMUTABLE = "public, max-age=31536000, immutable"
 EXPORT_PATH = re.compile(r"^(item|ui|map)/[A-Za-z0-9_./-]+\.(png|webp|json)$")
 KEPT = 24 * 3600  # seconds a world's last answer stands in for it while it is down
 RANKED = ["skills", "wealth"]  # the boards a listed world keeps unless the config says (a world's "boards")
-RUN = ("rank", "quest", "account", "source", "ticks", "finished", "multi")  # what the site says of a speedrun: never its kit
+RUN = ("rank", "of", "quest", "account", "source", "ticks", "finished", "multi")  # what the site says of a speedrun: never its kit
 # the League's replays (/api/league/*): the Replays tab's views, a replay's id, a bot's or tournament's name and a Ladder
 # format (duel-kits, duel-byok/10m) as a world takes them, and how many replay bodies are kept here (a kept one never changes)
 REPLAY_VIEWS = ("picks", "ladder", "brackets", "bench", "bot")  # brackets: the Ladder list's older name, an old link's
@@ -623,22 +623,27 @@ class Site:
         return hit
 
     def speedruns(self, q: dict[str, str]) -> tuple[int, dict]:
-        """The Questing world's Standard boards as the game ranks them: every quest's record, or with `quest` that
-        quest's fastest runs (each account's best), a run said as its rank, runner, ticks and day."""
+        """The Questing world's Standard boards as the game ranks them: every quest's record, with `quest` that quest's
+        fastest runs (each account's best), or with `name` one runner's best of every quest and its place there. A run is
+        said as its rank, runner, ticks and day."""
         w = next((w for w in self.worlds.values() if "speedruns" in w.get("boards", RANKED)), None)
         if not w:
             return 404, {"error": "no world runs speedruns"}
-        quest = q.get("quest", "")[:64]
-        url = w["url"] + ("/api/questing/board?" + urlencode({"quest": quest, "limit": 50}) if quest else "/api/questing/records")
+        quest, name = q.get("quest", "")[:64], q.get("name", "").strip()
+        if name and not NAME.fullmatch(name):
+            return 404, {"error": "No speedruns by that name"}
+        url = w["url"] + ("/api/questing/runner?" + urlencode({"name": name}) if name
+                          else "/api/questing/board?" + urlencode({"quest": quest, "limit": 50}) if quest else "/api/questing/records")
         try:
             status, d = self.ask(url)
         except Exception as e:
             log.warning("world %s: speedruns failed (%s)", w["id"], e)
             return 502, {"error": "Speedrun boards unavailable"}
         if status != 200:
-            return (404, {"error": "No such quest"}) if status == 400 else (502, {"error": "Speedrun boards unavailable"})
-        rows = [{k: r[k] for k in RUN if k in r} for r in d.get("runs" if quest else "records", [])]
-        return 200, {"world": w["id"], "quest": d.get("quest"), "tickMs": d.get("tickMs", 600), "rows": rows, **({"stale": True} if d.get("stale") else {})}
+            return (404, {"error": "No speedruns by that name" if name else "No such quest"}) if status in (400, 404) else (502, {"error": "Speedrun boards unavailable"})
+        rows = [{k: r[k] for k in RUN if k in r} for r in d.get("records" if not (name or quest) else "runs", [])]
+        return 200, {"world": w["id"], "quest": d.get("quest"), "tickMs": d.get("tickMs", 600), "rows": rows, **({"name": d["account"]} if name else {}),
+                     **({"stale": True} if d.get("stale") else {})}
 
     def ladder(self, q: dict[str, str]) -> tuple[int, dict]:
         """The Ladder's tables from the asked world (the home world unless `world` says): each arena's entrants with
@@ -865,7 +870,8 @@ class Site:
 
     def player(self, q: dict[str, str]) -> tuple[int, dict]:
         """A character's page from the asked world: its skills and ranks, wealth with its top slots, boss kills,
-        collection log and quest speedruns (the world says only what a hiscores page may)."""
+        collection log and quest speedruns (the world says only what a hiscores page may). A character ranked nowhere
+        but on the speedrun boards has those alone."""
         wid = int(q["world"]) if q.get("world", "").isdigit() else self.default_world()
         if wid not in self.worlds or "skills" not in self.worlds[wid].get("boards", RANKED):
             return 404, {"error": "no such world"}
@@ -878,9 +884,11 @@ class Site:
         except Exception as e:
             log.warning("world %s: player failed (%s)", wid, e)
             return 502, {"error": f"{self.worlds[wid]['name']} not answering: hiscores unavailable until it is back"}
-        if status != 200:
-            return (404, {"error": "No such player", "world": wid}) if status in (400, 404) else (502, {"error": "Hiscores unavailable"})
-        return 200, {**d, "world": wid}
+        if status in (400, 404):
+            ran, runs = self.speedruns({"name": name})
+            return (200, {"name": runs["name"], "world": runs["world"], "tickMs": runs["tickMs"], "speedruns": runs["rows"]}) if ran == 200 \
+                else (404, {"error": "No such player", "world": wid})
+        return (200, {**d, "world": wid}) if status == 200 else (502, {"error": "Hiscores unavailable"})
 
     def downloads(self) -> dict:
         """What a visitor can download: the client's build as the last ship placed it."""
@@ -1046,13 +1054,13 @@ class Site:
     def is_staff(self, session: str, address: str) -> bool:
         """Whether the sign-in is a staff account's, as the account home says it (asked once in STAFF_SEEN a sign-in).
         Only for showing the way to /admin: the world reads the role itself on every action there. A sign-in that
-        still owes its two-factor code is staff's too."""
+        still owes its code or its passkey is staff's too."""
         if not session:
             return False
 
         def ask() -> bool:
             status, d = self.staff("me", {}, address, session)
-            return status == 200 or d.get("error") == "code"
+            return status == 200 or d.get("error") in ("code", "passkey_due")
         return self.staffed.get(session[:64], ask)
 
     def deliver(self, mails, address: str = "", staff: bool = False) -> threading.Thread | None:
@@ -1655,7 +1663,7 @@ def results_table(board: dict, rows: list[dict], empty: str, economy: bool = Tru
         card = tip(name, span(x["rating"], x.get("lo", x["rating"]), x.get("hi", x["rating"])), ", ".join(details), e(measure.get("said") or ""))
         if economy and r.get("kind") == "panel" and r.get("name") == "baseline" and (watch := baseline_link(t)):
             card = tip(name, "Baseline · 1000", f'<a href="{e(watch)}">Watch baseline</a>')
-        run = f' data-row="{e(r["name"])}" data-task="{e(t)}"' if r.get("kind") == "bench" else ""
+        run = f' data-row="{e(r["name"])}" data-task="{e(t)}"' if r.get("kind") in ("bench", "reference") else ""
         return f'<td class="{shade(x["rating"], cols[t], level=TIED)}" data-v="{x["rating"]:.1f}" data-tip{run}>{card}{round(x["rating"])}</td>'
 
     def economy_cell(r: dict, of: str = "") -> str:  # its card: each trading task's rating, then one Watch where a session has a trace
@@ -2191,7 +2199,7 @@ class Handler(BaseHTTPRequestHandler):
         fill["account.name"] = html.escape(who)
         fill["account.menu"] = (f'<details class="acct"><summary>{html.escape(who.replace("_", " ").title())} ▾</summary><div class="acct-menu">'
                                 '<a href="/account">Characters</a><a href="/connect">MCP &amp; Bots</a><button type="button" data-signout>Sign out</button></div></details>'
-                                if who else '<a class="signin" href="/account">Sign in</a>')
+                                if who else '<a class="signin" href="/account">Sign in</a><a class="btn quiet signup" href="/signup">Sign up</a>')
         # the way to the staff portal, for a staff account's sign-in only (the header on every page, a line on the Account page)
         staff = bool(who) and s.is_staff(self.cookies().get(SESSION_COOKIE, ""), self.address())
         fill["nav.admin"] = '<a href="/admin" data-nav="admin">Admin</a>' if staff else ""

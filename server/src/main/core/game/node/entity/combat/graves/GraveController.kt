@@ -185,6 +185,7 @@ class GraveController : PersistWorld, TickListener, InteractionListener, Command
 
     override fun parse() {
         deserializeFromServerStore()
+        ServerStore.forget("active-graves")
     }
 
     companion object {

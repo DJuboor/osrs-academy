@@ -49,7 +49,7 @@ object EconomyWatch {
     private val told = ConcurrentHashMap<Key, Long>()
 
     /** [n] of [item] came to [uid] by [way]; below zero, went. Any thread. */
-    @JvmStatic fun flow(uid: Int, way: Way, item: Int, n: Long) { if (uid > 0 && n != 0L && watching) told.merge(Key(uid, way, item), n, Long::plus) }
+    @JvmStatic fun flow(uid: Int, way: Way, item: Int, n: Long) { if (uid > 0 && n != 0L && uid !in StaffTools.house && watching) told.merge(Key(uid, way, item), n, Long::plus) }
     private fun flow(p: Player?, way: Way, item: Int, n: Long) { if (p != null && !p.isArtificial) flow(p.details.uid, way, item, n) }
 
     /** Coins or goods [p] got from the game for something of theirs, or paid it. */

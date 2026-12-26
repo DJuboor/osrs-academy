@@ -132,6 +132,9 @@ class TempleAtSenntisten : Quest(Quests.THE_TEMPLE_AT_SENNTISTEN, 167, 11, 2, VA
         drawReward(player, "The Ancient Hymnal", ln++)
         drawReward(player, "Use of the Altar of Zaros", ln++)
         rewardXP(player, Skills.PRAYER, 10000.0)
+        addItemOrDrop(player, I.COMBAT_LAMP, 2)
+        addItemOrDrop(player, I.XP_LAMP)
+        addItemOrDrop(player, I.HYMNAL)
     }
 
     override fun hasRequirements(player: Player) = meetsRequirements(player)

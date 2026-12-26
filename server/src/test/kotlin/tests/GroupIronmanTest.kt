@@ -304,6 +304,9 @@ class GroupIronmanTest {
         assertEquals(IronmanMode.STANDARD, b.ironmanManager.mode)
         assertFalse(GroupIronman.same(a, b))
         assertEquals(listOf("gi-form-a"), GroupIronman.of(a)!!.members)
+        // so many names are invited at a time, the latest
+        repeat(GroupIronman.MAX_INVITES + 5) { assertTrue(GroupIronman.invite(a, "gi-form-$it").startsWith("You invite")) }
+        assertEquals((5 until GroupIronman.MAX_INVITES + 5).map { "gi-form-$it" }, GroupIronman.of(a)!!.invites.toList())
         a.close(); b.close()
     }
 }

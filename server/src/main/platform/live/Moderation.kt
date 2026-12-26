@@ -545,7 +545,7 @@ object Moderation {
             "twofactor" -> key(target).let { k ->
                 if (!TwoFactor.reset(k)) throw Refused("$k has no two-factor to reset.")
                 record(by, "twofactor", k, 0, reason.trim().ifEmpty { "reset" })
-                "$k's two-factor is off: its password signs it in, and it turns two-factor on again at the Account page."
+                "$k's two-factor is off and its passkeys are removed: its password signs it in, and it turns two-factor on again at the Account page."
             }
             "twofactor_staff" -> Staff.require(by, target.trim().lowercase(), reason)
             "staff" -> mapOf("owners" to WorldPreset.owners, "staff" to WorldPreset.staffList())

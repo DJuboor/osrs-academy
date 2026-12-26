@@ -569,6 +569,26 @@ public class DuelArea extends MapZone {
 		return true;
 	}
 
+	/** academy: whether [player] is in a duel under [rule], and told so when it is. */
+	public static boolean refuses(Player player, DuelRule rule, String message) {
+		final DuelSession session = player.getExtension(DuelSession.class);
+		if (session == null || session.getAcceptState() < 7 || !session.hasRule(rule)) { // 7: past the accept screens, in the arena
+			return false;
+		}
+		player.sendMessage(message);
+		return true;
+	}
+
+	/** academy: whether the duel [player] is in forbids wearing [item], and told so when it does. */
+	public static boolean refusesWearing(Player player, Item item) {
+		final DuelSession session = player.getExtension(DuelSession.class);
+		if (session == null || session.getAcceptState() < 7 || !session.isRestrictedEquipment(item)) {
+			return false;
+		}
+		player.sendMessage("You can't equip that during this duel.");
+		return true;
+	}
+
 	/**
 	 * Gets the duel session for the player.
 	 * @param player the player.

@@ -23,11 +23,14 @@ inputs_key() { { git ls-files -s -- "${inputs[@]}"
 key=$(inputs_key)
 out=server/data/cache; tmp=server/data/cache.build
 if [ "${1:-}" != --force ] && [ "$(cat $out/build.key 2>/dev/null)" = "$key" ]; then echo "cache: up to date ($key)"; exit 0; fi
-# a worktree takes the main checkout's cache when that one was built from the same inputs
 main="$(git rev-parse --path-format=absolute --git-common-dir)/../$out"
-if [ "${1:-}" != --force ] && [ "$(cat "$main/build.key" 2>/dev/null)" = "$key" ]; then
-  rm -rf $tmp; cp -R "$main" $tmp; rm -rf $out; mv $tmp $out; echo "cache: copied from the main checkout's ($key)"; exit 0
-fi
+# another checkout's cache, when it was built from the same inputs (and still was once the copy is whole)
+while [ "${1:-}" != --force ] && IFS= read -r from; do
+  has() { [ "$(cat "$from/$out/build.key" 2>/dev/null)" = "$key" ]; }
+  has || continue
+  rm -rf $tmp; cp -R "$from/$out" $tmp && has || continue
+  rm -rf $out; mv $tmp $out; echo "cache: copied from $(basename "$from")'s ($key)"; exit 0
+done < <(git worktree list --porcelain | sed -n 's/^worktree //p')
 [ "$(wc -c < server/tools/cache/base/main_file_cache.dat2)" -gt 1000000 ] || { echo "cache: server/tools/cache/base is Git LFS pointers: run git lfs pull"; exit 1; }
 # the base never changes: a merge from a branch older than it once wrote that branch's cache edits into it (git took
 # base/ for a rename of data/cache)

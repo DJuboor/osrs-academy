@@ -18,7 +18,8 @@ class BankedXpTest {
     companion object { init { TestUtils.preTestSetup() } }
 
     private fun Player.uses(slot: Int, id: Int) =
-        BankedXp.items(this, slot, bank.toArray().filterNotNull().associate { it.id to it.amount }).associateBy { it.id }.getValue(id).uses
+        BankedXp.items(BankedXp.ask(this, Skills.SKILL_NAME[slot])).associateBy { it.id }.getValue(id).uses
+    private fun answer(p: Player, skill: String) = BankedXp.answer(BankedXp.ask(p, skill))
 
     @Test fun eachSkillReadsItsOwnTablesAtThePlayersRate() = TestUtils.getMockPlayer("bankedxp").use { p ->
         for (s in BankedXp.SKILLS) p.skills.setStaticLevel(s, 99)
@@ -53,13 +54,13 @@ class BankedXpTest {
         p.bank.add(Item(Items.UNICORN_HORN_237, 3))
         p.bank.add(Item(Items.IRIT_POTIONUNF_101, 1))
         p.bank.add(Item(Items.MARRENTILL_POTIONUNF_93, 4))
-        assertTrue("Druidic Ritual" in BankedXp.answer(p, "Herblore")["error"].toString())
+        assertTrue("Druidic Ritual" in answer(p, "Herblore")["error"].toString())
         p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(Quests.DRUIDIC_RITUAL), 100)
-        val answer = JSONValue.parse(JSONValue.toJSONString(BankedXp.answer(p, "Herblore"))) as Map<*, *>
+        val answer = JSONValue.parse(JSONValue.toJSONString(answer(p, "Herblore"))) as Map<*, *>
         // whole horns count for the dust they grind into
         assertEquals(3L, (answer["banked"] as Map<*, *>)[Items.UNICORN_HORN_DUST_235.toString()])
         val item = (answer["items"] as List<*>).map { it as Map<*, *> }.single { it["id"] == Items.MARRENTILL_POTIONUNF_93.toLong() }
         assertEquals(4L, item["amount"])
-        for (s in listOf("Prayer", "Cooking", "Smithing", "Crafting", "Fletching")) assertEquals(emptyList<Any>(), BankedXp.answer(p, s)["items"], s)
+        for (s in listOf("Prayer", "Cooking", "Smithing", "Crafting", "Fletching")) assertEquals(emptyList<Any>(), answer(p, s)["items"], s)
     }
 }

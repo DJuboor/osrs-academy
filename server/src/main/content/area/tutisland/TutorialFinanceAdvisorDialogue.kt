@@ -1,14 +1,13 @@
 package content.area.tutisland
 
 import core.api.getAttribute
-import core.api.setAttribute
+import core.api.openDialogue
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import org.rs09.consts.NPCs
 import content.area.tutisland.TutorialStage
 import core.game.component.Component.setUnclosable
-import core.game.world.GameWorld.settings
 
 /**
  * Handles the finance tutor's dialogue
@@ -25,7 +24,7 @@ class TutorialFinanceAdvisorDialogue(player: Player? = null) : core.game.dialogu
         when(getAttribute(player, "tutorial:stage", 0))
         {
             58 -> setUnclosable(player, playerl(core.game.dialogue.FacialExpression.FRIENDLY, "Hello, who are you?"))
-            59 -> setUnclosable(player, npcl(core.game.dialogue.FacialExpression.FRIENDLY, "Move along, now."))
+            else -> openDialogue(player, FinancialAdvisorAgain(), npc)
         }
         return true
     }
@@ -38,22 +37,36 @@ class TutorialFinanceAdvisorDialogue(player: Player? = null) : core.game.dialogu
                 2 -> setUnclosable(player, npcl(core.game.dialogue.FacialExpression.HALF_THINKING, "How you can make money? Quite."))
                 3 -> setUnclosable(player, npcl(core.game.dialogue.FacialExpression.FRIENDLY, "Well there are three basic ways of making money here: combat, quests, and trading. I will talk you through each of them very quickly."))
                 4 -> setUnclosable(player, npcl(core.game.dialogue.FacialExpression.FRIENDLY, "Let's start with combat as it is probably still fresh in your mind. Many enemies, both human and monster will drop items when they die."))
-                5 -> setUnclosable(player, npcl(core.game.dialogue.FacialExpression.FRIENDLY, "Now, the next way to earn money quickly is by quests. Many people on " + settings!!.name + " have things they need doing, which they will reward you for."))
+                5 -> setUnclosable(player, npcl(core.game.dialogue.FacialExpression.FRIENDLY, "Now, the next way to earn money quickly is by quests. Many people in Gielinor have things they need doing, which they will reward you for."))
                 6 -> setUnclosable(player, npcl(core.game.dialogue.FacialExpression.FRIENDLY, "By getting a high level in skills such as Cooking, Mining, Smithing or Fishing, you can create or catch your own items and sell them for pure profit."))
                 7 -> setUnclosable(player, npcl(core.game.dialogue.FacialExpression.FRIENDLY, "Lastly, we have jobs you can get from tutors in Lumbridge. These pay very handsomely early on!")).also { stage++ }
                 8 -> setUnclosable(player, npcl(core.game.dialogue.FacialExpression.FRIENDLY, "Well, that about covers it. Move along now."))
                 9 -> {
                     end()
-                    setAttribute(player, "tutorial:stage", 59)
-                    TutorialStage.load(player, 59)
+                    TutorialStage.reach(player, 59)
                 }
             }
-            59 -> TutorialStage.load(player, 59)
         }
         return true
     }
 
     override fun getIds(): IntArray {
         return intArrayOf(NPCs.FINANCIAL_ADVISOR_947)
+    }
+}
+
+/** The financial advisor once he has told how money is made. */
+class FinancialAdvisorAgain : InstructorDialogue() {
+    override fun addConversation() {
+        exec { player, _ -> loadLabel(player, if (getAttribute(player, "tutorial:stage", 0) > 58) "recap" else "nowhere") }
+
+        recap(listOf(
+            Lesson("Yes!", "Yes!",
+                "Okay, making money. Quite.",
+                "Well there are three basic ways of making money here: combat, quests, and trading. I will talk you through each of them very quickly.",
+                "Let's start with combat as it is probably still fresh in your mind. Many enemies, both human and monster will drop items when they die.",
+                "Now, the next way to earn money quickly is by quests. Many people in Gielinor have things they need doing, which they will reward you for.",
+                "By getting a high level in skills such as Cooking, Mining, Smithing or Fishing, you can create or catch your own items and sell them for pure profit.",
+                "Well, that about covers it. Come back if you'd like to go over this again.")), "No thanks.", title = "Would you like to hear about making money again?")
     }
 }

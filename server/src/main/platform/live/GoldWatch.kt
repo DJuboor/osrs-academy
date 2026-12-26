@@ -45,9 +45,9 @@ object GoldWatch {
 
     // ---- what passes between players ----
 
-    /** A side of a movement: a bot's uid is negative and its name says so. */
+    /** A side of a movement: a bot's uid is negative and its name says so, the house's own characters' too. */
     private class Side(val uid: Int, val name: String)
-    private fun side(p: Player) = Side(p.details.uid, Live.key(p) + if (p.isArtificial) " (bot)" else "")
+    private fun side(p: Player) = if (StaffTools.person(p)) Side(p.details.uid, Live.key(p)) else Side(-Math.abs(p.details.uid), Live.key(p) + " (bot)")
 
     private fun move(kind: String, a: Side, b: Side, gave: List<Pair<Int, Int>>, back: List<Pair<Int, Int>>, aValue: Long? = null, bValue: Long? = null) {
         val now = System.currentTimeMillis()
@@ -74,18 +74,19 @@ object GoldWatch {
     }
 
     /**
-     * [amount] of [item] sold on the exchange at [price] each, the seller paid less [tax]; a side that is the bots' is null.
+     * [amount] of [item] sold on the exchange at [price] each, the seller paid less [tax]; a side that is the bots' is null or the house's.
      * Between two people it is a movement too: the item against the coins, so a price far from the guide shows as a gift.
      */
-    @JvmStatic fun sold(seller: Int?, buyer: Int?, item: Int, amount: Int, price: Int, tax: Int) {
+    @JvmStatic fun sold(sellerUid: Int?, buyerUid: Int?, item: Int, amount: Int, price: Int, tax: Int) {
         if (!watching || amount < 1) return
         val coins = amount.toLong() * price
-        EconomyWatch.sold(seller?.takeIf { it > 0 }, buyer?.takeIf { it > 0 }, item, amount, coins, tax)
+        val (seller, buyer) = listOf(sellerUid, buyerUid).map { u -> u?.takeIf { it > 0 && it !in StaffTools.house } }
+        EconomyWatch.sold(seller, buyer, item, amount, coins, tax)
         val day = System.currentTimeMillis() / DAY
-        val people = seller != null && buyer != null && seller > 0 && buyer > 0
+        val people = seller != null && buyer != null
         StaffTools.work { StaffTools.db { c ->
             fun book(uid: Int?, sold: Int, coins: Long) {
-                if (uid == null || uid <= 0) return
+                if (uid == null) return
                 c.put("INSERT OR IGNORE INTO sales VALUES (?, ?, ?, ?, ?, 0, 0)", uid, day, item, sold, if (people) 0 else 1)
                 c.put("UPDATE sales SET amount = amount + ?, coins = coins + ? WHERE uid = ? AND day = ? AND item = ? AND sold = ? AND bots = ?", amount, coins, uid, day, item, sold, if (people) 0 else 1)
             }
@@ -107,7 +108,7 @@ object GoldWatch {
 
     /** Coins [uid] gained or lost outside the players, by [source] (platform.market.CoinFlow): gathered here, written once a minute. */
     @JvmStatic fun coins(uid: Int, source: String, amount: Long, gained: Boolean) {
-        if (amount <= 0 || uid <= 0 || !watching) return
+        if (amount <= 0 || uid <= 0 || uid in StaffTools.house || !watching) return
         made.merge(Triple(uid, System.currentTimeMillis() / HOUR, (if (gained) "in:" else "out:") + source), amount, Long::plus)
     }
 
@@ -131,9 +132,9 @@ object GoldWatch {
         if (watching) for (p in people) if (now - (looked[p.details.uid] ?: 0L) >= HOUR) snapshot(p)
     }
 
-    /** What [p] owns now, copied on the game thread and valued and kept on the staff tools'. */
+    /** What [p] owns now, copied on the game thread and valued and kept on the staff tools'; in a kit lent for a fight, at the next look after it. */
     fun snapshot(p: Player) {
-        if (!watching) return
+        if (!watching || !StaffTools.person(p) || platform.rl.Seat.seated(p)) return
         val (uid, name, now) = Triple(p.details.uid, Live.key(p), System.currentTimeMillis())
         looked[uid] = now
         val places = linkedMapOf("bank" to stacks(p.bankPrimary) + stacks(p.bankSecondary), "carried" to stacks(p.inventory), "worn" to stacks(p.equipment))

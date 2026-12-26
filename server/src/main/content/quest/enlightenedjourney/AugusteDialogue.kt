@@ -8,6 +8,7 @@ import content.quest.enlightenedjourney.BalloonExperimentCutscene
 import content.quest.enlightenedjourney.SecondBalloonExperimentCutscene
 import content.quest.enlightenedjourney.EnlightenedJourney
 import core.api.addItem
+import core.api.addItemOrDrop
 import core.api.amountInBank
 import core.api.amountInInventory
 import core.api.finishQuest
@@ -37,6 +38,7 @@ import core.game.world.map.Location
 import core.plugin.Initializable
 import org.rs09.consts.Items
 import org.rs09.consts.NPCs
+import platform.scaling.Batching
 
 /**
  * Dialogue between Auguste and the player for the Enlightened Journey quest.
@@ -656,8 +658,7 @@ class AugusteDialogueFile : DialogueLabeller() {
         label("sapling_replacement_success")
             npc("Here you go. Now be very careful not to lose it again!")
             exec { player, _ ->
-                removeItem(player, Item(Items.COINS_995, 30000))
-                addItem(player, Items.AUGUSTES_SAPLING_9932, 1)
+                if (removeItem(player, Item(Items.COINS_995, 30000))) addItemOrDrop(player, Items.AUGUSTES_SAPLING_9932)
             }
 
         //fallback, no source for what happens when the player has insufficient funds.
@@ -768,7 +769,7 @@ class AugusteDialogueFile : DialogueLabeller() {
                     player.familiarManager.hasFamiliar() -> loadLabel(player, "maiden_voyage_pet") // academy: transcript's pet check
                     player.settings.weight > 40.0 -> loadLabel(player, "maiden_voyage_heavy")
                     amountInInventory(player, Items.TINDERBOX_590) < 1 -> loadLabel(player, "maiden_voyage_tinderbox")
-                    amountInInventory(player, Items.LOGS_1511) < 10 -> loadLabel(player, "maiden_voyage_logs")
+                    Batching.held(player, Items.LOGS_1511) < 10 -> loadLabel(player, "maiden_voyage_logs")
                     else -> loadLabel(player, "maiden_voyage_start")
                 }
             }
@@ -787,7 +788,7 @@ class AugusteDialogueFile : DialogueLabeller() {
 
         label("maiden_voyage_start")
             exec { player, _ ->
-                if (removeItem(player, Item(Items.LOGS_1511, 10))) {
+                if (Batching.take(player, Item(Items.LOGS_1511, 10))) {
                     BalloonFlightInterface.startQuestFlight(player)
                 } else {
                     loadLabel(player, "maiden_voyage_logs")

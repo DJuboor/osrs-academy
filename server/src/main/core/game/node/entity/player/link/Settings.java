@@ -232,6 +232,7 @@ public final class Settings {
 	 * @param enable If the special attack should be enabled.
 	 */
 	public void setSpecialToggled(boolean enable) {
+		if (!specialToggled && content.minigame.duel.DuelArea.refuses(player, content.minigame.duel.DuelRule.NO_SPECIAL_ATTACKS, "You can't use special attacks during a duel.")) return; // academy: whatever armed it
 		specialToggled = !specialToggled;
 		setVarp(player, 301, specialToggled ? 1 : 0);
 	}

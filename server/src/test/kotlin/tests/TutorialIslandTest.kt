@@ -5,11 +5,21 @@ import MockSession
 import TestUtils
 import com.moandjiezana.toml.Toml
 import content.area.tutisland.CharacterDesign
+import content.area.tutisland.CombatInstructorDialogueFile
+import content.area.tutisland.MiningInstructorDialogueFile
+import content.area.tutisland.SurvivalExpertDialogueFile
+import content.area.tutisland.TutorialDialogPreserver
+import content.area.tutisland.TutorialFinanceAdvisorDialogue
 import content.area.tutisland.TutorialFireReceiver
 import content.area.tutisland.TutorialInteractionReceiver
 import content.area.tutisland.TutorialMagicTutorDialogueFile
+import content.area.tutisland.TutorialMasterChefDialogue
+import content.area.tutisland.TutorialPrayerDialogue
+import content.area.tutisland.TutorialQuestGuideDialogue
+import content.area.tutisland.TutorialRSGuideDialogue
 import content.area.tutisland.TutorialStage
 import content.quest.plaguecity.PlagueCityListeners
+import core.api.Event
 import core.api.getAttribute
 import core.api.getVarbit
 import core.api.getVarp
@@ -20,8 +30,12 @@ import core.game.event.LitFireEvent
 import core.game.event.TickEvent
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
+import core.game.node.entity.combat.BattleState
+import core.game.node.entity.combat.CombatStyle
+import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.link.HintIconManager
+import core.game.node.entity.player.link.SpellBookManager.SpellBook
 import core.game.node.entity.player.link.quest.QuestRepository
 import core.game.node.entity.skill.Skills
 import core.game.node.item.GroundItemManager
@@ -35,6 +49,8 @@ import core.game.world.map.RegionManager
 import core.game.world.map.path.Pathfinder
 import core.game.world.repository.Repository
 import content.interfaces.QuestTab
+import core.net.packet.PacketProcessor
+import core.net.packet.`in`.Packet
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -47,7 +63,14 @@ import platform.scaling.Preset
 
 /** Tutorial Island's stages with the academy's conveniences: each way the world offers to do a step passes it. */
 class TutorialIslandTest {
-    companion object { init { TestUtils.preTestSetup(); content.area.tutisland.TutorialListeners().defineListeners() } }
+    companion object {
+        init { TestUtils.preTestSetup(); content.area.tutisland.TutorialListeners().defineListeners() }
+        /** The instructors whose talks are plugins, registered once. */
+        private val talks by lazy {
+            for (talk in listOf(TutorialRSGuideDialogue(), TutorialMasterChefDialogue(), TutorialQuestGuideDialogue(), TutorialFinanceAdvisorDialogue(), TutorialPrayerDialogue())) talk.init()
+            content.area.tutisland.TutorialMagicTutorDialogue().defineListeners()
+        }
+    }
 
     private fun onStage(name: String, stage: Int) = TestUtils.getMockPlayer(name).also {
         it.flagTutComplete(false)
@@ -353,6 +376,32 @@ class TutorialIslandTest {
         }
     }
 
+    /** Who walks away from the tree, the fishing spot or the rock is asked for it again: 'Please wait' lasts as long as the work. */
+    @Test fun walkingAwayFromTheTreeSpotOrRockComesBackToTheStep() {
+        content.skill.woodcutting.WoodcuttingListener().defineListeners()
+        val spot = NPC.create(NPCs.FISHING_SPOT_952, Location.create(3101, 3092, 0)).also { it.init() } // the fishing step's arrow is over it
+        try {
+            onStage("tut-left", 6).use { p ->
+                fun stage() = getAttribute(p, "tutorial:stage", 0)
+                p.location = Location.create(2972, 3530, 0) // an open field
+                p.inventory.add(Item(Items.BRONZE_AXE_1351))
+                TutorialStage.load(p, 6, login = true)
+                val tree = Scenery(1276, p.location.transform(5, 0, 0))
+                InteractionListeners.run(tree.id, IntType.SCENERY, "chop down", p, tree)
+                TestUtils.advanceTicks(2, false)
+                assertEquals(7, stage(), "on the way to the tree")
+                p.scripts.reset(); p.pulseManager.clear() // a click on the ground
+                assertTrue("Cut down a tree" in said(p) { TestUtils.advanceTicks(1, false) }, "the tree's step again")
+                assertEquals(6, stage())
+                for ((waiting, again) in mapOf(13 to 12, 36 to 35)) {
+                    setAttribute(p, "tutorial:stage", waiting)
+                    TestUtils.advanceTicks(1, false)
+                    assertEquals(again, stage())
+                }
+            }
+        } finally { spot.clear() }
+    }
+
     /** The shrimp's step asks for a fire first, and for the shrimp on it once it is lit. */
     @Test fun theShrimpWantsAFireFirst() {
         onStage("tut-shrimp", 14).use { p ->
@@ -509,5 +558,191 @@ class TutorialIslandTest {
             }.any { it in outside }
         }
         assertEquals(emptyList<Location>(), out)
+    }
+
+    /** One click on the line's continue, or on the [n]th answer, as a client sends it. */
+    private fun click(p: MockPlayer, n: Int = 0) {
+        val box = p.interfaceManager.chatbox!!.id
+        PacketProcessor.enqueue(Packet.ContinueOption(p, box, if (n == 0) -1 else n + 1, -1, 132))
+        PacketProcessor.processQueue()
+    }
+
+    private fun talk(p: MockPlayer, id: Int) {
+        val npc = NPC(id, p.location)
+        when (id) {
+            NPCs.SURVIVAL_EXPERT_943 -> DialogueLabeller.open(p, SurvivalExpertDialogueFile(), npc)
+            NPCs.MINING_INSTRUCTOR_948 -> DialogueLabeller.open(p, MiningInstructorDialogueFile(), npc)
+            NPCs.COMBAT_INSTRUCTOR_944 -> DialogueLabeller.open(p, CombatInstructorDialogueFile(), npc)
+            NPCs.MAGIC_INSTRUCTOR_946 -> InteractionListeners.get(id, IntType.NPC.ordinal, "talk-to")!!.invoke(p, npc)
+            else -> p.dialogueInterpreter.open(id, npc)
+        }
+    }
+
+    /** A door, gate or ladder clicked before its step says why it is shut, and the step's hint is back after. */
+    @Test fun whatIsShutSaysWhy() {
+        onStage("tut-shut", 1).use { p ->
+            val words = mapOf(3014 to "RuneScape Guide", 3016 to "Survival Guide and complete", 3018 to "Master Chef's tasks", 3019 to "turning run on",
+                3021 to "Mining and Smithing", 3024 to "open your bank", 3025 to "Financial Advisor", 3026 to "Brother Brace's tasks")
+            val wrong = ArrayList<String>()
+            fun shut(what: Any, step: Int, why: String, click: () -> Unit) {
+                setAttribute(p, "tutorial:stage", step)
+                TutorialStage.load(p, step, login = step == 1)
+                val text = said(p, click)
+                if (why !in text) wrong.add("$what says $text")
+                click(p)
+                if (p.interfaceManager.chatbox?.id != 372) wrong.add("$what: no hint after")
+                if (getAttribute(p, "tutorial:stage", 0) != step) wrong.add("$what moved the step")
+            }
+            p.hook(Event.DialogueClosed, TutorialDialogPreserver)
+            for ((door, why) in words) shut(door, doors[door]!!.second - 1, why) { open(p, door) }
+            shut("the ladder down", 28, "go down there yet") { act(p, Scenery(3029, p.location), "climb-down") }
+            shut("the ladder out", 54, "know about combat") { act(p, Scenery(3030, p.location), "climb-up") }
+            shut("the rat pen", 54, "outside the cage") { act(p, Scenery(3022, p.location), "open") }
+            assertEquals(emptyList<String>(), wrong)
+        }
+    }
+
+    /** An instructor come back to tells what he taught, topic by topic, and lets the player go with the step's hint up. */
+    @Test fun instructorsTellAgainWhatTheyTaught() {
+        talks
+        val lessons = mapOf(NPCs.SURVIVAL_EXPERT_943 to (16 to listOf("Woodcutting", "tinderbox", "Fishing", "cooked", "stats")),
+            NPCs.MASTER_CHEF_942 to (22 to listOf("dough", "range", "music")), NPCs.QUEST_GUIDE_949 to (29 to listOf("star icons")),
+            NPCs.MINING_INSTRUCTOR_948 to (43 to listOf("prospect", "pickaxe", "furnace", "anvil")),
+            NPCs.COMBAT_INSTRUCTOR_944 to (55 to listOf("Strength", "melee", "ranger")), NPCs.FINANCIAL_ADVISOR_947 to (59 to listOf("quests")),
+            NPCs.BROTHER_BRACE_954 to (66 to listOf("prayer", "ignore")))
+        onStage("tut-recap", 16).use { p ->
+            p.inventory.add(Item(Items.BRONZE_PICKAXE_1265), Item(Items.HAMMER_2347))
+            val menus = listOf(228, 230, 232, 234)
+            val wrong = ArrayList<String>()
+            for ((npc, taught) in lessons) {
+                val (step, topics) = taught
+                setAttribute(p, "tutorial:stage", step)
+                TutorialStage.load(p, step)
+                for ((n, topic) in topics.withIndex()) {
+                    talk(p, npc)
+                    fun toMenu(): String = said(p) { for (i in 0..12) { if (p.interfaceManager.chatbox!!.id in menus + 372) break; click(p) } }
+                    toMenu()
+                    if (p.interfaceManager.chatbox!!.id == 372) { wrong.add("$npc has no menu"); break }
+                    click(p, n + 1)
+                    val text = toMenu()
+                    if (!text.contains(topic, true)) wrong.add("$npc's $topic: $text")
+                    if (topics.size > 1) { // the last line lets the player go
+                        click(p, minOf(topics.size + 1, 5))
+                        toMenu()
+                    }
+                    if (p.interfaceManager.chatbox?.id != 372) wrong.add("$npc: no hint after $topic")
+                }
+                if (getAttribute(p, "tutorial:stage", 0) != step) wrong.add("$npc moved the step")
+            }
+            assertEquals(emptyList<String>(), wrong)
+        }
+    }
+
+    /** The bank's hint and Millie name the game's own world, whatever the server is called: the bank's window is headed the same. */
+    @Test fun theWorldKeepsItsName() {
+        content.quest.cooksassistant.MillieMillerDialogue().init()
+        onStage("tut-name", 56).use { p ->
+            assertTrue("RuneScape, where you can store" in said(p) { TutorialStage.load(p, 56) })
+            p.dialogueInterpreter.open(3806, NPC(3806, p.location))
+            p.dialogueInterpreter.dialogue!!.stage = 20
+            assertTrue("Gielinor" in said(p) { p.dialogueInterpreter.dialogue!!.handle(0, 0) })
+        }
+    }
+
+    /** The rocks are prospected in either order, and a rock always answers. */
+    @Test fun eitherRockIsProspectedFirst() {
+        val tin = Scenery(3043, Location(3076, 9504)); val copper = Scenery(3042, Location(3086, 9501))
+        onStage("tut-rocks", 31).use { p ->
+            assertTrue("not ready to mine" in said(p) { TutorialInteractionReceiver.process(p, InteractionEvent(tin, "mine")) })
+            assertTrue("contains" !in said(p) { act(p, copper, "prospect") })
+            assertTrue("copper in the brown rocks" in said(p) { TestUtils.advanceTicks(5, false) })
+            assertTrue("contains copper" in said(p) { act(p, copper, "prospect") })
+            assertEquals(33, getAttribute(p, "tutorial:stage", 0))
+            assertTrue("It's tin" in said(p) { act(p, tin, "prospect") })
+            assertEquals(34, getAttribute(p, "tutorial:stage", 0))
+        }
+    }
+
+    /** An instructor clicked in the middle of his lesson says what to do: none is silent, and the step's hint is back after. */
+    @Test fun noInstructorIsSilent() {
+        talks
+        val steps = mapOf(NPCs.SURVIVAL_EXPERT_943 to (5..15) - 11, NPCs.MASTER_CHEF_942 to 19..20, NPCs.MINING_INSTRUCTOR_948 to (31..42) - 34 - 40,
+            NPCs.COMBAT_INSTRUCTOR_944 to (45..54) - 47 - 53, NPCs.BROTHER_BRACE_954 to listOf(61, 63, 64), NPCs.MAGIC_INSTRUCTOR_946 to listOf(68, 70))
+        onStage("tut-mid", 5).use { p ->
+            for (id in intArrayOf(Items.BRONZE_AXE_1351, Items.TINDERBOX_590, Items.SMALL_FISHING_NET_303, Items.BUCKET_OF_WATER_1929, Items.POT_OF_FLOUR_1933, Items.BRONZE_PICKAXE_1265,
+                Items.HAMMER_2347, Items.BRONZE_SWORD_1277, Items.WOODEN_SHIELD_1171, Items.SHORTBOW_841, Items.BRONZE_ARROW_882, Items.AIR_RUNE_556, Items.MIND_RUNE_558)) p.inventory.add(Item(id))
+            val silent = ArrayList<String>()
+            for ((npc, during) in steps) for (step in during) {
+                setAttribute(p, "tutorial:stage", step)
+                TutorialStage.load(p, step)
+                talk(p, npc)
+                if (p.interfaceManager.chatbox?.id !in 241..244) silent.add("$npc at $step")
+                click(p)
+                if (p.interfaceManager.chatbox?.id !in listOf(372, 421) || getAttribute(p, "tutorial:stage", 0) != step) silent.add("$npc at $step: no hint after")
+            }
+            assertEquals(emptyList<String>(), silent)
+        }
+    }
+
+    /** A step passed stays passed: a click on the hint does not play the end of the talk again. */
+    @Test fun noStepGoesBackwards() {
+        talks
+        onStage("tut-back", 2).use { p ->
+            talk(p, NPCs.RUNESCAPE_GUIDE_945)
+            for (i in 0..5) click(p)
+            assertEquals(3, getAttribute(p, "tutorial:stage", 0))
+            assertEquals(372, p.interfaceManager.chatbox?.id)
+            setAttribute(p, "tutorial:stage", 4) // through the door
+            TutorialStage.load(p, 4)
+            for (i in 0..5) click(p)
+            assertEquals(4, getAttribute(p, "tutorial:stage", 0), "the hint clicked")
+        }
+    }
+
+    /** What an instructor hands over that the pack has no room for is said to lie on the ground. */
+    @Test fun aGiftOnTheGroundIsTold() {
+        onStage("tut-gift", 47).use { p ->
+            p.inventory.add(Item(Items.TIN_ORE_438, p.inventory.freeSlots() - 1))
+            val text = said(p) {
+                DialogueLabeller.open(p, CombatInstructorDialogueFile(), NPC(NPCs.COMBAT_INSTRUCTOR_944, p.location))
+                click(p)
+            }
+            assertTrue("the wooden shield" in text && "under your feet" in text, text)
+            assertTrue(GroundItemManager.get(Items.WOODEN_SHIELD_1171, p.location, p) != null)
+            click(p)
+            assertEquals(48, getAttribute(p, "tutorial:stage", 0))
+        }
+    }
+
+    /** The chickens' step: the first cast has no effect and says to try again, the second lands and ends the step. */
+    @Test fun theSecondWindStrikeLands() {
+        content.skill.magic.AirSpell().newInstance(null)
+        for (n in 1..10) onStage("tut-cast$n", 70).use { p ->
+            p.inventory.add(Item(Items.AIR_RUNE_556, 15), Item(Items.MIND_RUNE_558, 15))
+            val chicken = NPC(NPCs.CHICKEN_41, p.location)
+            fun cast(): Int {
+                p.properties.spell = SpellBook.MODERN.getSpell(1) as CombatSpell
+                val state = BattleState(p, chicken)
+                CombatStyle.MAGIC.swingHandler.swing(p, chicken, state)
+                return state.targets.single().estimatedHit
+            }
+            assertTrue("you cast a spell" in said(p) { assertEquals(-1, cast()) })
+            assertEquals(70, getAttribute(p, "tutorial:stage", 0))
+            assertTrue(cast() >= 0)
+            assertEquals(71, getAttribute(p, "tutorial:stage", 0))
+        }
+    }
+
+    /** The mainland's first chat has no line for a track every account has; the bar's last word fits beside it. */
+    @Test fun leavingSaysWhatIsNews() {
+        onStage("tut-chat", 71).use { p ->
+            assertTrue("98% Done" in said(p) { TutorialStage.load(p, 71) })
+            val d = TutorialMagicTutorDialogueFile()
+            DialogueLabeller.open(p, d, NPC(NPCs.MAGIC_INSTRUCTOR_946, p.location))
+            d.jumpTo = d.labelStageMap["leave:yes"]
+            val text = said(p) { d.handle(0, 0) }
+            assertTrue("Welcome to Lumbridge" in text)
+            assertFalse("new music track" in text, text)
+        }
     }
 }

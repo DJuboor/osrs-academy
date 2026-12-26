@@ -20,6 +20,7 @@ import core.game.interaction.InteractionListeners
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.QuestRepository
+import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
@@ -75,6 +76,23 @@ class FinishedTalksTest {
                 p.dialogueInterpreter.close()
             }
             assertTrue(ZavisticRarveDialogueFile.shown(p, ZavisticRarveDialogueFile.SHOWN_NECRO))
+        }
+    }
+
+    @Test
+    fun a_tower_advisor_names_the_tower_for_the_players_level() {
+        content.area.seers.RangingGuildPlugin().newInstance(null)
+        TestUtils.getMockPlayer("talks-towers").use { p ->
+            for ((level, tower) in listOf(49 to "north", 50 to "east", 60 to "south", 70 to "west")) {
+                p.skills.setStaticLevel(Skills.RANGE, level)
+                assertTrue(p.dialogueInterpreter.open(684, NPC(684)), "no one to talk to")
+                next(p, 3)
+                sent(p)
+                next(p, 1)
+                assertTrue(sent(p).contains("on the $tower tower"), "$tower at $level")
+                next(p, 1)
+                assertEquals(null, p.dialogueInterpreter.dialogue, "still talking")
+            }
         }
     }
 

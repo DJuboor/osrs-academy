@@ -53,7 +53,7 @@ class LunarListeners : SpellListener("lunar"), Commands {
 
         // Level 65
         onCast(Lunar.BAKE_PIE, NONE) { player, _ ->
-            requires(player,65, arrayOf(Item(Items.ASTRAL_RUNE_9075), Item(Items.FIRE_RUNE_554,5), Item(Items.WATER_RUNE_555,4)))
+            requires(player,65, pieRunes)
             bakePie(player)
         }
 
@@ -308,6 +308,8 @@ class LunarListeners : SpellListener("lunar"), Commands {
 
     // Spell handlers
     // Level 65
+    private val pieRunes get() = arrayOf(Item(Items.ASTRAL_RUNE_9075), Item(Items.FIRE_RUNE_554,5), Item(Items.WATER_RUNE_555,4))
+
     private fun bakePie(player: Player){
         val playerPies = ArrayList<Item>()
 
@@ -330,6 +332,10 @@ class LunarListeners : SpellListener("lunar"), Commands {
                 // academy: a pie dropped or banked since the cast is not baked
                 playerPies.removeAll { player.inventory.getAmount(it) == 0 }
                 if(playerPies.isEmpty()) return true
+                SpellUtils.hasRunes(player, pieRunes)?.let { // academy: every pie is a cast of its own
+                    sendMessage(player, "You don't have enough ${it.name.lowercase()}s to cast this spell.")
+                    return true
+                }
 
                 if(counter == 0) delay = animationDuration(Animation(Animations.LUNAR_SPELLBOOK_BAKE_PIE_4413)) + 1
                 val item = playerPies[0]
@@ -341,7 +347,7 @@ class LunarListeners : SpellListener("lunar"), Commands {
                 player.inventory.remove(item)
                 player.inventory.add(Item(pie.cooked))
                 playerPies.remove(item)
-                if(playerPies.isNotEmpty()) removeRunes(player,false) else removeRunes(player,true)
+                removeRunes(player)
                 return false
             }
         })
@@ -613,16 +619,21 @@ class LunarListeners : SpellListener("lunar"), Commands {
         // https://runescape.wiki/w/Dream?oldid=880976 claims Dream makes you heal 1 hp every 20 seconds
         // https://oldschool.runescape.wiki/w/Dream claims that Dream has its own timer, so the Dream heals don't need
         // to align with the natural heals
-        val timer = getOrStartTimer<SkillRestore>(player)
         val dreamStartAnimationTicks = animationDuration(Animation(Animations.LUNAR_SPELLBOOK_DREAM_START_6295))
-        var nextHealTick = getWorldTicks() + dreamStartAnimationTicks + DREAM_HEAL_INTERVAL_TICKS
-        var nextHardResetTick = -1
-        var waitingForHardReset = false
         animate(player, Animations.LUNAR_SPELLBOOK_DREAM_START_6295)
         removeRunes(player, true)
         addXP(player, 82.0)
         delayEntity(player, dreamStartAnimationTicks)
-        queueScript(player, dreamStartAnimationTicks, QueueStrength.WEAK) { stage: Int ->
+        Dream(player, dreamStartAnimationTicks).invoke()
+    }
+
+    /** The dream from its start on, [startTicks] after the cast. */
+    private class Dream(private val player: Player, private val startTicks: Int) {
+        private var nextHealTick = getWorldTicks() + startTicks + DREAM_HEAL_INTERVAL_TICKS
+        private var nextHardResetTick = -1
+        private var waitingForHardReset = false
+
+        fun invoke() = queueScript(player, startTicks, QueueStrength.WEAK, maker = this) { stage: Int ->
             if (stage == 0) {
                 sendGraphics(Graphics.LUNAR_SPELLBOOK_DREAM_1056, player.location)
                 playAudio(player, Sounds.LUNAR_SLEEP_3619)
@@ -643,7 +654,7 @@ class LunarListeners : SpellListener("lunar"), Commands {
             animate(player, Animations.LUNAR_SPELLBOOK_DREAM_MID_6296)
             sendGraphics(Graphics.LUNAR_SPELLBOOK_DREAM_1056, player.location)
             if (getWorldTicks() >= nextHealTick) {
-                val amt = timer.getHealAmount(player) //accounts for regen brace
+                val amt = getOrStartTimer<SkillRestore>(player).getHealAmount(player) //accounts for regen brace
                 heal(player, amt)
                 nextHealTick += DREAM_HEAL_INTERVAL_TICKS
                 if (player.skills.lifepoints >= getStatLevel(player, Skills.HITPOINTS)) {

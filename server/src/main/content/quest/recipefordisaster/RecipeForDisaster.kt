@@ -90,6 +90,7 @@ class RecipeForDisaster : Quest(Quests.RECIPE_FOR_DISASTER, 102, 101, 1, 0, VARB
 
         /** Aris's line after a guest is fed; the eighth guest restarts time (see DiningRoom.timeRestarts). */
         fun freeGuest(player: Player, guest: Guest, npc: NPC?) {
+            if (guest.freed(player)) return
             guest.setStage(player, FREED)
             npc?.let { if (it.isActive) poofClear(it) }
             completeSubquest(player, guest.scrollTitle, guest.rewardLines, guest.xp)

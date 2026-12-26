@@ -10,6 +10,7 @@ import core.game.dialogue.DialogueOption
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
+import platform.scaling.Batching
 
 /*
  * Every conversation of One Small Favour. There is no 2004 script for this quest and the OSRS wiki's transcript could
@@ -343,7 +344,7 @@ class FavourDialogue(private val topic: String, private val ordinary: ((Player, 
                 label("no")
                 npc(ChatAnim.SAD, "*cough* Probably.")
                 label("ok")
-                exec { player, _ -> loadLabel(player, if (removeItem(player, Item(L.STEEL_BAR, 3))) "bars" else "nobars") }
+                exec { player, _ -> loadLabel(player, if (Batching.take(player, Item(L.STEEL_BAR, 3))) "bars" else "nobars") }
                 label("nobars")
                 npc(ChatAnim.SAD, "I'll need those three steel bars first. *cough* Come back with them.")
                 label("bars")

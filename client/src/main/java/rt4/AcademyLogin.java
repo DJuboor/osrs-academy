@@ -2055,6 +2055,7 @@ public final class AcademyLogin {
 	 *  older client the world turns away. */
 	static String loginMessage(int reply, String refused) {
 		switch (reply) {
+			case 0: return "The world could not read that login. Please try again.";
 			case 3: return "Invalid username or password.";
 			// a ban's reason and end are the website's Account page's to say (Account.view): 530's answer is one byte
 			case 4: return "Your account or address is banned.\nWhy, and until when: the website's Account page.";

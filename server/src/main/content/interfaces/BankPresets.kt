@@ -249,6 +249,16 @@ object BankPresets {
         (notes(player, copy) + PresetShares.alternatives(player, copy)).take(4).forEach { sendMessage(player, it) }
     }
 
+    /** What is [worn] (by equipment slot) alone, as a new preset in the first empty one: which, or -1 when all are in use. */
+    fun add(player: Player, name: String, worn: Map<Int, Item>): Int {
+        val presets = of(player)
+        val i = presets.indexOfFirst { it == null }
+        if (i < 0) return -1
+        presets[i] = BankPreset(name, ((worn[3] ?: worn.values.firstOrNull())?.id ?: -1) + 1).also { p -> worn.forEach { (slot, item) -> p.worn[slot] = item } }
+        send(player)
+        return i
+    }
+
     private val BOOKS = mapOf(SpellBook.MODERN.interfaceId to "standard spellbook", SpellBook.ANCIENT.interfaceId to "Ancient Magicks", SpellBook.LUNAR.interfaceId to "Lunar spellbook")
 
     /** The books [preset] was saved with that [player] doesn't have open. */
@@ -433,7 +443,7 @@ object BankPresets {
     }
 
     /** Room in the bank for [item] as a deposit (its unnoted form), as the bank's own deposit checks it. */
-    private fun bankTakes(player: Player, item: Item): Boolean = player.bank.getMaximumAdd(Item(item.id, item.amount)) >= item.amount
+    private fun bankTakes(player: Player, item: Item): Boolean = player.bank.getMaximumAdd(item) >= item.amount
 
     /** Whether the bank takes [item] at all; if not, the bank's own message, and it stays where it is. */
     private fun bankable(player: Player, item: Item): Boolean {
@@ -489,7 +499,7 @@ object BankPresets {
                 else -> 0
             }
             if (n < 1 || !bankable(player, item)) continue
-            if (!bankTakes(player, Item(item.id, n).toUnnotedItem())) { r.stayed++; continue }
+            if (!bankTakes(player, Item(item.id, n, item.charge).toUnnotedItem())) { r.stayed++; continue }
             player.bank.addItem(slot, n)
         }
     }

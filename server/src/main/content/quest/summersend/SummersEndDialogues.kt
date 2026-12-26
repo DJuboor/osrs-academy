@@ -516,7 +516,6 @@ class ShiningSpiritDialogue(private val name: String, private val first: Int) : 
             npc(ChatAnim.NEUTRAL, SUMMER, "Yes, that's correct. And, as I mentioned, they tend to appear in places where the presence of spirits is already strong – like here on the farm or in the village.")
             player("Alright, I'll keep that in mind.")
             npc(ChatAnim.NEUTRAL, MERANEK, "I also have something I want to give you, $name – I want you to have this shield.")
-            exec { player, _ -> addItemOrDrop(player, Items.SPIRIT_SHIELD_13734) }
             npc(ChatAnim.NEUTRAL, MERANEK, "I made it myself a long, long time ago, when I was still alive. It may not be much in its own right, but during our early struggles against the Beast, Jallek came up with a way of making it stronger.")
             npc(ChatAnim.NEUTRAL, MERANEK, "He used a holy elixir and the power of Saradomin to bless the shield, making it more powerful, and then he created a series of sigils to attach to it. Each sigil strengthens the shield with different powers. However,")
             npc(ChatAnim.NEUTRAL, MERANEK, "once one has been attached to a shield, it cannot be removed and no other sigils can be attached with it.")

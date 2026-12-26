@@ -1,6 +1,5 @@
 package content.area.tutisland
 
-import core.api.setAttribute
 import core.game.dialogue.DialoguePlugin
 import core.game.dialogue.FacialExpression
 import core.game.node.entity.npc.NPC
@@ -40,8 +39,8 @@ class TutorialRSGuideDialogue(player: Player? = null) : DialoguePlugin(player) {
             )
             stage = 0
         } else {
-            setUnclosable(player, player.dialogueInterpreter.sendDialogues(npc,FacialExpression.HALF_GUILTY,"Please follow the onscreen instructions!"))
-            stage = 99
+            setUnclosable(player, npcl(FacialExpression.FRIENDLY, "Welcome back. You have already learned the first thing needed to succeed in this world: talking to other people!"))
+            stage = 10
         }
         return true
     }
@@ -103,8 +102,11 @@ class TutorialRSGuideDialogue(player: Player? = null) : DialoguePlugin(player) {
             5 -> {
                 end()
                 player.unlock()
-                setAttribute(player, "tutorial:stage", 3)
-                TutorialStage.load(player, 3)
+                TutorialStage.reach(player, 3)
+            }
+            10 -> {
+                setUnclosable(player, npcl(FacialExpression.FRIENDLY, "You will find many inhabitants of this world have useful things to say to you. By clicking on them, you can talk to them."))
+                stage = 4
             }
             99 -> {
                 end()

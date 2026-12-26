@@ -769,7 +769,7 @@ class RuneboundBehemoth(npc: DungeonMonster) : BossFight(npc) {
         val now = getWorldTicks()
         for (i in 0..2) if (out[i] && now - used[i]!! >= OFF) { out[i] = false; look() }
         if (roaring > 0) { roarOn(); return true }
-        if (now >= trampleAt) {
+        if (now >= trampleAt && now > swungAt) { // never in the tick he swings
             val under = OccultBosses.under(this)
             if (under.isNotEmpty()) { trample(under); return true }
         }
@@ -1326,6 +1326,8 @@ class FleshSpoiler(npc: DungeonMonster) : BossFight(npc) {
     val bursting get() = downAt > 0
     private var pulseAt = 0
     private var slamAt = 0
+    /** The tick he last swung: the blow lands in the next. */
+    private var swungAt = 0
     /** Since when his target has kept out of the eyeball's reach, or 0. */
     private var waits = 0
     /** Whom to turn on, in his own tick: his fight is still at its blow as that lands. */
@@ -1376,6 +1378,7 @@ class FleshSpoiler(npc: DungeonMonster) : BossFight(npc) {
         override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
 
         override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            swungAt = getWorldTicks()
             val melee = victim != null && eyeballs(victim) && beside(victim)
             next = attacks[if (melee) 1 else if (eye) 2 else 0]
             waits = 0
@@ -1440,7 +1443,7 @@ class FleshSpoiler(npc: DungeonMonster) : BossFight(npc) {
         turnTo?.let { turnTo = null; if (it in party && it !== target()) npc.attack(it) }
         if (pulseAt == 0 && party.isNotEmpty()) pulseAt = now + PULSE
         if (pulseAt in 1..now) { pulseAt = now + PULSE; if (party.isNotEmpty()) pulse(party) }
-        if (!eye && now >= slamAt) OccultBosses.under(this).takeIf { it.isNotEmpty() }?.let { slamAt = now + SLAM; slam(it) }
+        if (!eye && now >= slamAt && now > swungAt + 1) OccultBosses.under(this).takeIf { it.isNotEmpty() }?.let { slamAt = now + SLAM; slam(it) }
         if (eye) hunt(party)
         return false
     }

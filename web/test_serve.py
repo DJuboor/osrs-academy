@@ -160,6 +160,26 @@ def test_speedruns_are_the_questing_worlds_boards_without_the_kits():
     assert site.hiscores({"world": "8"})[0] == 404
 
 
+def test_a_runner_is_found_on_the_speedrun_boards_and_has_a_page_of_its_runs():
+    # Given a character of the Questing world alone, with one run there, and Express that ranks another
+    run = {"quest": "Cook's Assistant", "ticks": 250, "rank": 2, "of": 3, "finished": 1765000000000, "source": "player", "multi": 0}
+    world = World({"http://quest/api/questing/runner?name=Anna": (200, {"account": "anna", "tickMs": 400, "runs": [{**run, "kit": {}}]}),
+                   "http://quest/api/questing/runner": (404, {"error": "no runs"}),
+                   "http://express/api/hiscores/player?name=bramble": (200, {"name": "bramble", "skills": [], "speedruns": []}),
+                   "http://express/api/hiscores/player": (404, {"error": "not ranked"})})
+    site = serve.Site({**CONFIG, "worlds": CONFIG["worlds"] + [{"id": 8, "name": "Questing", "url": "http://quest", "boards": ["speedruns"]}]}, fetch=world)
+    # When it is looked for on the boards, Then every quest it finished is there with its time and place, without its kit
+    assert site.speedruns({"name": "Anna"}) == (200, {"world": 8, "quest": None, "tickMs": 400, "rows": [run], "name": "anna"})
+    # And its page, which its name on a board links to, is those runs; a ranked character's page is its world's as before
+    assert site.player({"name": "Anna"}) == (200, {"name": "anna", "world": 8, "tickMs": 400, "speedruns": [run]})
+    assert site.player({"name": "bramble"}) == (200, {"name": "bramble", "skills": [], "speedruns": [], "world": 6})
+    # And someone with neither is found nowhere, and a name the game refuses is never asked
+    asked = len(world.calls)
+    assert site.speedruns({"name": "<script>"}) == (404, {"error": "No speedruns by that name"}) and len(world.calls) == asked
+    assert site.speedruns({"name": "nobody"}) == (404, {"error": "No speedruns by that name"})
+    assert site.player({"name": "nobody"}) == (404, {"error": "No such player", "world": 6})
+
+
 def test_hiscores_default_to_the_home_world_and_say_when_it_is_down():
     site = serve.Site(CONFIG, fetch=World({}))
     status, body = site.hiscores({})
@@ -200,6 +220,9 @@ def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name
             "<span>1500 [1470, 1530]</span><span>64 runs</span><span>88% completed, 4,863 ticks a run</span></span>1500<") in html
     assert '<b>Corp</b><span>crashed</span></span>0<' in html and 'src="/static/logos/claude.svg"' in html and '<i class="logo rl"' in html
     assert ' title=' not in html
+    # And our release's cells name their row and task as a model's do, for the page to link their replays; the baseline's do not
+    board["rows"][4]["tasks"] = {"jad": cell(850)}
+    assert 'data-row="r39-v8k-s1-u00150" data-task="jad"' in serve.results_table(board, rows, "none yet") and 'data-row="baseline"' not in html
     # And a model of several sessions says how many on its card
     board["rows"][0]["tasks"]["corp"] |= {"n_sessions": 3}
     assert "<span>3 sessions, 64 runs</span>" in serve.results_table(board, rows, "none yet")
@@ -1078,11 +1101,13 @@ def test_every_page_is_served_with_its_links_and_the_security_headers(base):
 
 def test_the_pages_offer_the_browser_client_only_where_there_is_one():
     # Given the pages that say how to get into the game
-    for name in ("home", "download"):
+    for name in ("home", "download", "worlds", "shell"):
         text = (serve.HERE / "pages" / f"{name}.html").read_text()
         # Then with the browser client on they link it, and without it they have no word of it, nor a stray mark
         on, off = serve.ai_form(text, True, "play"), serve.ai_form(text, False, "play")
-        assert '<a class="btn big" href="{{link.play}}">Play in browser</a>' in on
+        assert ('<a class="btn play" href="{{link.play}}">Play</a>' if name == "shell" else '<a class="btn big" href="{{link.play}}">Play in browser</a>') in on
+        # And a button that says Play never leads to a new account
+        assert not re.search(r'href="/signup">[^<]*[Pp]lay', on + off)
         assert "browser" not in off.lower() and "link.play" not in off and "play-->" not in on + off
 
 
@@ -1305,9 +1330,9 @@ def test_signing_in_sets_an_httponly_session_cookie_and_the_header_names_the_acc
     assert any(c.startswith("ra_name=greenthumb;") and "HttpOnly" not in c for c in set)
     # And the header says Sign in when signed out, and the account's menu when signed in
     out = ask(base + "/hiscores")[2].decode()
-    assert 'class="signin" href="/account">Sign in</a>' in out and "data-signout" not in out
+    assert 'class="signin" href="/account">Sign in</a>' in out and 'signup" href="/signup">Sign up</a>' in out and "data-signout" not in out
     signed = ask(base + "/hiscores", headers={"Cookie": f"ra_session={'a' * 64}; ra_name=greenthumb"})[2].decode()
-    assert "Greenthumb ▾" in signed and 'href="/account">Characters</a>' in signed and 'href="/connect">MCP &amp; Bots</a>' in signed and "data-signout" in signed
+    assert "Greenthumb ▾" in signed and 'href="/account">Characters</a>' in signed and 'href="/connect">MCP &amp; Bots</a>' in signed and "data-signout" in signed and "Sign up" not in signed
     # And an action without the password carries the cookie's session to the world, and signing out clears both cookies
     cookies_of(base + "/api/account/characters", b'{"name":"greenthumb"}', {"Cookie": f"ra_session={'a' * 64}"})
     assert world.calls[-1][2]["session"] == "a" * 64 and world.calls[-1][2]["password"] == ""
@@ -1586,17 +1611,19 @@ def test_a_passkey_signs_in_to_the_staff_portal_without_a_sign_in_before(base):
     assert status == 200 and world.calls[-1][2]["id"] == "i" * 400
     # And the sign-in is a cookie no script reads, never in the answer
     assert b"d" * 64 not in body and "ra_session=" + "d" * 64 in str(headers) and "HttpOnly" in str(headers)
-    # And every other action still needs the sign-in
+    # And every other action still needs the sign-in; adding a passkey sends the password it was asked for
     assert ask(base + "/api/admin/passkey_begin", b"{}")[0] == 401
+    ask(base + "/api/admin/passkey_begin", json.dumps({"password": "hunter22", "pad": "x"}).encode(), headers={"Cookie": f"ra_session={'b' * 64}"})
+    assert world.calls[-1][2]["password"] == "hunter22" and "pad" not in world.calls[-1][2]
 
 
 def test_the_way_to_the_staff_portal_is_shown_to_a_staff_sign_in_only(base):
-    # Given the account home saying whose sign-in is staff's: an owner's, a moderator's that still owes its two-factor code, a player's
+    # Given the account home saying whose sign-in is staff's: an owner's, a moderator's that still owes its two-factor code, one that owes its passkey, a player's
     asked = []
 
     def home(url, headers=None, body=None):
         asked.append(url)
-        answers = {"a" * 64: (200, {"ok": True, "name": "boss", "role": "owner", "may": ["me"]}), "c" * 64: (401, {"error": "code"})}
+        answers = {"a" * 64: (200, {"ok": True, "name": "boss", "role": "owner", "may": ["me"]}), "c" * 64: (401, {"error": "code"}), "e" * 64: (401, {"error": "passkey_due"})}
         return answers.get(json.loads(body)["session"], (403, {"error": "staff", "role": "player"}))
     serve.Handler.site = serve.Site(CONFIG, token="s3cret", fetch=home)
     link, line = b'<a href="/admin" data-nav="admin">Admin</a>', b'class="staff-link"'
@@ -1605,16 +1632,16 @@ def test_the_way_to_the_staff_portal_is_shown_to_a_staff_sign_in_only(base):
         cookie = {"Cookie": f"ra_session={session}; ra_name={name}"} if session else {}
         return ask(base + "/worlds", headers=cookie)[2], ask(base + "/account", headers=cookie)[2]
     # When each opens a page and the Account page, Then staff get the header's Admin entry and the Account page's link
-    for session, name in (("a" * 64, "boss"), ("c" * 64, "moddy")):
+    for session, name in (("a" * 64, "boss"), ("c" * 64, "moddy"), ("e" * 64, "keyed")):
         home_page, account = pages(session, name)
         assert link in home_page and link in account and line in account and line not in home_page
     # And the world was asked once a sign-in, not once a page
-    assert asked == ["http://express/api/staff/me"] * 2
+    assert asked == ["http://express/api/staff/me"] * 3
     # And a player sees neither, nor does a signed-out visitor, for whom the world is not asked
     for session, name in (("b" * 64, "pleb"), ("", "")):
         home_page, account = pages(session, name)
         assert b'href="/admin"' not in home_page and b'href="/admin"' not in account.replace(b'/account?next=/admin', b'')
-    assert len(asked) == 3
+    assert len(asked) == 4
 
 
 def test_a_staff_reset_link_is_mailed_from_here_and_account_actions_go_to_the_account_home():
@@ -1893,6 +1920,12 @@ def test_every_page_script_parses():
     for js in sorted((Path(__file__).parent / "static").glob("*.js")):
         r = subprocess.run(["node", "--check", str(js)], capture_output=True, text=True)
         assert r.returncode == 0, f"{js.name}: {r.stderr.strip()}"
+
+
+def test_the_rl_page_links_its_results_to_their_replays_as_the_bench_does():
+    js = (Path(serve.__file__).parent / "static/site.js").read_text()
+    for page in ("bench", "research"):
+        assert any("benchRuns()" in line and f"page === '{page}'" in line for line in js.splitlines()), page
 
 
 @pytest.mark.skipif(not __import__("shutil").which("node"), reason="no node here to run the script with")

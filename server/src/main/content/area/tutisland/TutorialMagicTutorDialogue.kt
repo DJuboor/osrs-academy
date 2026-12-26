@@ -28,11 +28,12 @@ class TutorialMagicTutorDialogue : InteractionListener {
     override fun defineListeners() {
         on(NPCs.MAGIC_INSTRUCTOR_946, NPC, "talk-to") { player, _ ->
             val stage = getAttribute(player, "tutorial:stage", 0)
-            if (stage == 70 && inInventory(player, Items.AIR_RUNE_556) && inInventory(player, Items.MIND_RUNE_558)) {
-                // Player should be killing chickens instead, and could be. Instead of opening the dialogue and doing nothing (which will make you lose the tutorial island dialog), do nothing at all
-                return@on true
-            }
-            openDialogue(player, TutorialMagicTutorDialogueFile(), NPC(NPCs.MAGIC_INSTRUCTOR_946))
+            openDialogue(player, when {
+                stage == 68 -> NotYetDialogue(ChatAnim.FRIENDLY, "All you have to do is open the magic interface by clicking on the flashing icon.")
+                stage == 70 && inInventory(player, Items.AIR_RUNE_556) && inInventory(player, Items.MIND_RUNE_558) ->
+                    NotYetDialogue(ChatAnim.FRIENDLY, "Sorry, I don't have any more runes just now. But I do see you have plenty.")
+                else -> TutorialMagicTutorDialogueFile()
+            }, NPC(NPCs.MAGIC_INSTRUCTOR_946))
             return@on true
         }
     }
@@ -43,6 +44,7 @@ class TutorialMagicTutorDialogueFile : DialogueLabeller() {
         const val GROUP_SAID = "tutorial:group-said"
         const val INVITES_SHOWN = 4 // with Back, the five lines an options box holds
     }
+    private var note = emptyArray<String>()
 
     override fun addConversation() {
         exec { player, _ ->
@@ -65,27 +67,23 @@ class TutorialMagicTutorDialogueFile : DialogueLabeller() {
             player(ChatAnim.FRIENDLY, "Hello.", unclosable = true)
             npc(ChatAnim.FRIENDLY, "Good day, newcomer. My name is Terrova. I'm here to tell you about Magic. Let's start by opening your spell list.", unclosable = true)
             exec { player, _ ->
-                setAttribute(player, "tutorial:stage", 68)
-                TutorialStage.load(player, 68)
+                TutorialStage.reach(player, 68)
             }
 
         label("spelllist")
             npc(ChatAnim.FRIENDLY, "Good. This is a list of your spells. Currently you can only cast one offensive spell called Wind Strike. Let's try it out on one of those chickens.", unclosable = true)
             exec { player, _ ->
-                setAttribute(player, "tutorial:stage", 70)
-                addItemOrDrop(player, Items.AIR_RUNE_556, 15)
-                addItemOrDrop(player, Items.MIND_RUNE_558, 15)
+                note = handOver(player, Item(Items.AIR_RUNE_556, 15), Item(Items.MIND_RUNE_558, 15))
             }
-            item(Item(Items.AIR_RUNE_556), Item(Items.MIND_RUNE_558), "Terrova gives you 15 air runes and 15 mind runes!", unclosable = true)
-            exec { player, _ -> TutorialStage.load(player, 70) }
+            item(Item(Items.AIR_RUNE_556), Item(Items.MIND_RUNE_558), "Terrova gives you 15 air runes and 15 mind runes!", *note, unclosable = true)
+            exec { player, _ -> TutorialStage.reach(player, 70) }
 
         label("givemorerunes")
             exec { player, _ ->
-                addItemOrDrop(player, Items.AIR_RUNE_556, 5)
-                addItemOrDrop(player, Items.MIND_RUNE_558, 5)
+                note = handOver(player, Item(Items.AIR_RUNE_556, 5), Item(Items.MIND_RUNE_558, 5))
             }
-            item(Item(Items.AIR_RUNE_556), Item(Items.MIND_RUNE_558), "You receive some spare runes.", unclosable = true)
-            exec { player, _ -> TutorialStage.load(player, 70) }
+            item(Item(Items.AIR_RUNE_556), Item(Items.MIND_RUNE_558), "You receive some spare runes.", *note, unclosable = true)
+            goto("nowhere")
 
         label("finishedtutorial")
             exec { player, _ ->

@@ -314,13 +314,12 @@ object LootingBag {
     @JvmStatic fun takes(player: Player, item: Item): Boolean =
         player.inventory.containsItem(Item(CollectorItems.LOOTING_BAG_OPEN)) && refusal(player, item) == null && fits(player, item)
 
-    /** Moves one of [id] from the inventory into the bag (a stackable's whole stack), as OSRS's use on the bag; returns how many moved. */
-    @JvmStatic fun deposit(player: Player, id: Int): Int {
+    /** Moves one of [id] (the one in [slot], or the first) from the inventory into the bag (a stackable's whole stack), as OSRS's use on the bag; returns how many moved. */
+    @JvmStatic fun deposit(player: Player, id: Int, slot: Int = player.inventory.getSlot(Item(id))): Int {
         val loot = Collectors.of(player).loot
-        val held = player.inventory.getAmount(id)
-        if (held <= 0) return 0
-        val one = Item(id, if (Item(id).definition.isStackable) held else 1)
-        if (!fits(player, one) || !player.inventory.remove(one)) return 0
+        val held = player.inventory.get(slot)?.takeIf { it.id == id } ?: return 0
+        val one = Item(id, held.amount, held.charge)
+        if (!fits(player, one) || !player.inventory.remove(one, slot, true)) return 0
         loot.add(one)
         return one.amount
     }
@@ -330,7 +329,7 @@ object LootingBag {
         if (GearTiers.tier(player, Gear.LOOTING_BAG) < 3 || !WildernessZone.isInZone(player) || refusal(player, item) != null) return false
         if (maxOf(item.definition.getAlchemyValue(true), item.definition.value) * item.amount.toLong() < SCAVENGE_VALUE) return false // its shop value: junk is worth little
         if (!fits(player, item)) return false
-        return Collectors.of(player).loot.add(Item(item.id, item.amount))
+        return Collectors.of(player).loot.add(Item(item.id, item.amount, item.charge))
     }
 
     const val SCAVENGE_VALUE = 1_000
@@ -398,7 +397,7 @@ object LootingBag {
         refusal(player, item)?.let { sendMessage(player, it); return }
         var moved = 0
         while (moved < wanted && player.inventory.getAmount(item.id) > 0) {
-            val n = deposit(player, item.id)
+            val n = if (moved == 0) deposit(player, item.id, slot) else deposit(player, item.id)
             if (n == 0) { if (moved == 0) sendMessage(player, "The bag is full."); break }
             moved += 1
             if (item.definition.isStackable) break
@@ -431,7 +430,7 @@ object LootingBag {
     /** The bag's contents, emptied: on death, or destroyed in the Wilderness, they drop for whoever gets the rest. */
     @JvmStatic fun takeAll(player: Player): List<Item> {
         val loot = Collectors.of(player).loot
-        val items = loot.toArray().filterNotNull().map { Item(it.id, it.amount) }
+        val items = loot.toArray().filterNotNull().map { Item(it.id, it.amount, it.charge) }
         loot.clear()
         return items
     }
@@ -515,7 +514,7 @@ class CollectorsSave : PersistPlayer {
             it["gems"] = c.gems.toJson()
             it["charms"] = c.charms.toJson()
             it["loot"] = JSONArray().also { list ->
-                c.loot.toArray().filterNotNull().forEach { item -> list.add(JSONObject().also { o -> o["id"] = item.id.toString(); o["amount"] = item.amount.toString() }) }
+                c.loot.toArray().filterNotNull().forEach { item -> list.add(JSONObject().also { o -> o["id"] = item.id.toString(); o["amount"] = item.amount.toString(); o["charge"] = item.charge.toString() }) }
             }
         }
     }
@@ -534,7 +533,7 @@ class CollectorsSave : PersistPlayer {
         c.loot.clear()
         (json["loot"] as? JSONArray)?.forEach {
             val o = it as JSONObject
-            c.loot.add(Item(o["id"].toString().toInt(), o["amount"].toString().toInt()))
+            c.loot.add(Item(o["id"].toString().toInt(), o["amount"].toString().toInt(), o["charge"]?.toString()?.toInt() ?: 1000))
         }
     }
 }

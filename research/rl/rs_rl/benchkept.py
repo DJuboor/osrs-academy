@@ -5,8 +5,8 @@ replay). The players' worlds record none (league_bench is a fixtures world's), s
     python -m rs_rl.benchkept --url http://localhost:7797 --board league.json --out DIR
     python -m rs_rl.benchkept --baseline zuk jad --out DIR      the baseline's own recordings of these tasks instead
 
-`just bench export` runs both. Only the board's Bench rows' runs are taken (a run's bot is its row's name after its lab, "gpt-6.2-sol@max": rs_rl.confirm
---name takes no slash), as the world lists them:
+`just bench export` runs both. Only the runs of the board's Bench rows and of our newest release on it are taken (a run's
+bot is its row's name after its lab, "gpt-6.2-sol@max": rs_rl.confirm --name takes no slash), as the world lists them:
 each row's latest of a task. A replay already in the folder is not asked for again; one no longer listed is removed.
 """
 from __future__ import annotations
@@ -58,6 +58,13 @@ def export(url: str, rows: set[str], out: pathlib.Path, get: Callable[[str], byt
     return items
 
 
+def shown(board: dict) -> set[str]:
+    """The rows of [board] whose fights are kept: every Bench row, and the newest of our released checkpoints (the one /bench shows)."""
+    released = [r for r in board["rows"] if r.get("kind") == "reference" and r.get("version")]
+    newest = sorted(released, key=lambda r: [int(x) for x in r["version"].split(".")])[-1:]
+    return {r["name"].split("/")[-1] for r in [r for r in board["rows"] if r.get("kind") == "bench"] + newest}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--url", default="http://localhost:7797", help="the fixtures world's agent HTTP (the dev world's)")
@@ -67,7 +74,7 @@ def main() -> None:
     ap.add_argument("--out", type=pathlib.Path, required=True)
     a = ap.parse_args()
     # the baseline's side a: "baseline-blue" where it meets itself, "baseline" where it plays alone
-    rows = {"baseline", "baseline-blue"} if a.baseline else {r["name"].split("/")[-1] for r in json.loads(a.board.read_text())["rows"] if r.get("kind") == "bench"}
+    rows = {"baseline", "baseline-blue"} if a.baseline else shown(json.loads(a.board.read_text()))
     items = export(a.url, rows, a.out, tasks=a.baseline)
     print(f"{len(items)} fights of {len({i['a'] for i in items})} rows in {a.out}")
 

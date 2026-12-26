@@ -13,9 +13,13 @@
     <junit.version>5.7.0</junit.version>
     <maven.compiler.source>11</maven.compiler.source>
     <maven.compiler.target>11</maven.compiler.target>
-    <test.jvm>-Xmx3g -Xms512m</test.jvm>
+    <!-- the light compiler alone and one collector thread: most of a test class's JVM is start-up, where the optimizing compiler took two
+         thirds of the processor; the whole suite takes about half the time without it -->
+    <test.jvm>-Xmx3g -Xms512m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC</test.jvm>
     <bench.heap>3g</bench.heap>
     <bench.gc></bench.gc>
+    <test.bcrypt>4</test.bcrypt>
+    <test.forks>10</test.forks>
   </properties>
   <profiles>
     <!-- -Dbench: a benchmark's JVM logs its collections (WorldScaleBenchTest);
@@ -24,8 +28,15 @@
       <id>bench</id>
       <activation><property><name>bench</name></property></activation>
       <properties>
+        <test.bcrypt>12</test.bcrypt>
         <test.jvm>-Xmx${bench.heap} -Xms1g -Xlog:gc*:file=target/bench-gc-%p.log:time,uptime:filecount=2,filesize=20m ${bench.gc}</test.jvm>
       </properties>
+    </profile>
+    <!-- the wiki's dump (KnowledgeDumpTest) works for a minute, long enough for the optimizing compiler to pay -->
+    <profile>
+      <id>knowledge</id>
+      <activation><property><name>knowledge.out</name></property></activation>
+      <properties><test.jvm>-Xmx3g -Xms512m</test.jvm></properties>
     </profile>
   </profiles>
   <dependencies>
@@ -211,10 +222,12 @@
         <configuration>
           <useFile>false</useFile>
           <trimStackTrace>false</trimStackTrace>
-          <!-- every test class in a JVM of its own, six at once: no class sees what another left behind (a bot still
-               running, a region asleep, a listener registered, a dial changed), and the suite runs in about 3 minutes -->
-          <forkCount>6</forkCount>
+          <!-- every test class in a JVM of its own, ${test.forks} at once: no class sees what another left behind (a bot still
+               running, a region asleep, a listener registered, a dial changed) -->
+          <forkCount>${test.forks}</forkCount>
           <reuseForks>false</reuseForks>
+          <!-- the longest classes are in the middle of the alphabet: none is left to run by itself at the end -->
+          <runOrder>alphabetical</runOrder>
           <argLine>${test.jvm}</argLine>
           <!-- and its own player saves (TestUtils.preTestSetup): classes running at once log in the same names
                (KernelEpisodeGoldenTest.play's ks50), and a login read the save another fork had written after
@@ -224,6 +237,8 @@
             <!-- and its own player log database (data/logs/playerlogs.db): every logout writes it, and a fork's write
                  waited out SQLite's busy timeout behind another's (KernelPitGoldenTest's SQLITE_BUSY) -->
             <test.logs>target/logs-${surefire.forkNumber}/</test.logs>
+            <!-- a password's hash at the least work there is: at the live strength each is a quarter of a second, and the sign-in tests make hundreds -->
+            <bcrypt.workload>${test.bcrypt}</bcrypt.workload>
           </systemPropertyVariables>
         </configuration>
         <version>3.2.5</version>

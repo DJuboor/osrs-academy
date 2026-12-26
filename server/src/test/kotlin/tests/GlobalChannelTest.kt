@@ -51,6 +51,27 @@ class GlobalChannelTest {
     private fun join(name: String, clan: String) = ManagementEvents.handleEvent(JoinClanRequest.newBuilder().setUsername(name).setClanName(clan).build())
     private fun leave(name: String, clan: String) = ManagementEvents.handleEvent(LeaveClanRequest.newBuilder().setUsername(name).setClanName(clan).build())
 
+    @Test fun whatIsSaidOfAChannelThatIsGoneIsNoError() {
+        val other = me + 1
+        val said = listOf(ClanJoinNotification.newBuilder().setClanName("gcgone").setUsername("gcaway").setWorld(other).build(),
+            ClanLeaveNotification.newBuilder().setClanName("gcgone").setUsername("gcaway").setWorld(other).build(),
+            ClanMessage.newBuilder().setClanName("gcgone").setSender("gcaway").setMessage("hello").setRank(0).build())
+        repeat(2) { said.forEach { ManagementEvents.handleEvent(it) } } // the first only asks for the channel
+        assertNull(ClanRepository.get("gcgone"))
+    }
+
+    /** An event that fails is said in the log, and those after it are handled. */
+    @Test fun aFaultyEventIsLoggedAndTheNextOneHandled() {
+        person("gcfault").use { p ->
+            val contact = proto.management.SendContactInfo.Contact.newBuilder().setUsername("someone").setRank(99)
+            ManagementEvents.publish(proto.management.SendContactInfo.newBuilder().setUsername("gcfault").addContacts(contact).build())
+            ManagementEvents.publish(JoinClanRequest.newBuilder().setUsername("gcfault").setClanName("test_academy").build())
+            for (i in 0 until 1_000) { if (p.communication.clan != null) break; Thread.sleep(10) } // the events' own thread
+            assertSame(global, p.communication.clan)
+            assertTrue(core.tools.SystemLogger.recentWith("Error handling a SendContactInfo", 1).single().contains("OutOfBounds"))
+        }
+    }
+
     @Test fun aLoginJoinsGlobalUnlessTheyAreElsewhereOrLeftIt() {
         assertEquals("test_academy", GlobalChannel.owner)
         channel("gcowner")

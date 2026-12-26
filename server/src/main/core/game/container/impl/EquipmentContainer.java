@@ -145,7 +145,7 @@ public final class EquipmentContainer extends Container {
 			return false;
 		}
 
-		boolean listenersSayWeCanUnequip = runUnequipHooks(current, newItem);
+		if (!runUnequipHooks(current, newItem)) return false; // academy: before anything moves
 
 		boolean allRemoved = true;
 		for(Item item : current) {
@@ -165,7 +165,7 @@ public final class EquipmentContainer extends Container {
 			}
 		}
 
-		if (listenersSayWeCanUnequip && allRemoved && allAdded) return true;
+		if (allRemoved && allAdded) return true;
 		else {
 			//put things back if we couldn't remove everything
 			for(Item item : current) {

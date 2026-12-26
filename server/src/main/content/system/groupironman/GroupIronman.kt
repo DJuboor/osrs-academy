@@ -4,6 +4,7 @@ import core.ServerConstants
 import core.api.PersistWorld
 import core.game.container.Container
 import core.game.container.ContainerType
+import core.game.container.SortType
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.login.PlayerSaver
 import core.game.node.entity.player.link.IronmanMode
@@ -29,11 +30,13 @@ import java.nio.file.StandardCopyOption
  */
 object GroupIronman {
     const val MAX = 5
+    /** The names a group has invited at a time: a new one past them takes the oldest's place. */
+    const val MAX_INVITES = 20
     const val SLOTS = 200
     const val NAME_LENGTH = 12
 
     class Group(var name: String, val members: MutableList<String> = ArrayList(), val invites: MutableSet<String> = LinkedHashSet()) {
-        val storage = Container(SLOTS, ContainerType.ALWAYS_STACK)
+        val storage = Container(SLOTS, ContainerType.ALWAYS_STACK, SortType.HASH)
     }
 
     private val groups = ArrayList<Group>()
@@ -88,7 +91,7 @@ object GroupIronman {
             of(k) != null -> "$who is in another group."
             g.members.size >= MAX -> "Your group is full: a group holds $MAX players."
             !g.invites.add(k) -> "You have invited $who already."
-            else -> { save(); Repository.getPlayerByName(k)?.sendMessage("$by has invited you to the Iron Man group ${g.name}. Accept it at the Magic Tutor.")
+            else -> { if (g.invites.size > MAX_INVITES) g.invites -= g.invites.first(); save(); Repository.getPlayerByName(k)?.sendMessage("$by has invited you to the Iron Man group ${g.name}. Accept it at the Magic Tutor.")
                 "You invite $who to ${g.name}. They accept with the Magic Tutor, before they leave Tutorial Island." }
         }
     }

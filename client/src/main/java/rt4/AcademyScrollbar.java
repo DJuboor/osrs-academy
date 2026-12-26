@@ -49,7 +49,8 @@ public final class AcademyScrollbar {
 		return true;
 	}
 
-	private static void clip(int[] outer, int left, int top, int right, int bottom) {
+	/** Narrows drawing to a box inside the saved clip [outer]. */
+	static void clip(int[] outer, int left, int top, int right, int bottom) {
 		left = Math.max(left, outer[0]);
 		top = Math.max(top, outer[1]);
 		right = Math.min(right, outer[2]);
@@ -61,7 +62,7 @@ public final class AcademyScrollbar {
 		}
 	}
 
-	private static void saveClip(int[] clip) {
+	static void saveClip(int[] clip) {
 		if (GlRenderer.enabled) {
 			clip[0] = GlRaster.clipLeft;
 			clip[1] = GlRaster.clipTop;
@@ -72,7 +73,7 @@ public final class AcademyScrollbar {
 		}
 	}
 
-	private static void restoreClip(int[] clip) {
+	static void restoreClip(int[] clip) {
 		if (GlRenderer.enabled) {
 			GlRaster.setClip(clip[0], clip[1], clip[2], clip[3]);
 		} else {

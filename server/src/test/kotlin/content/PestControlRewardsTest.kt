@@ -1,5 +1,6 @@
 package content
 
+import MockSession
 import TestUtils
 import content.minigame.pestcontrol.PCRewardInterface.Reward
 import content.minigame.pestcontrol.PestControlActivityPlugin
@@ -112,6 +113,27 @@ class PestControlRewardsTest {
             }
             assertEquals((8..12).toSet(), seen)
             activity.end(s, false)
+        }
+    }
+
+    /** The Squire names the points that were paid, on a world that multiplies them too, and to a player who can hold but one more. */
+    @Test
+    fun the_squire_names_what_was_paid() {
+        content.minigame.pestcontrol.SquireDialogue().init()
+        for (start in listOf(0, 499)) TestUtils.getMockPlayer("pcrew-squire$start").use { p ->
+            activity.waitingPlayers.add(p)
+            activity.start()
+            TestUtils.advanceTicks(2, false)
+            p.setAttribute("pc_zeal", 50)
+            p.savedData.activityData.increasePestPoints(start)
+            val had = p.savedData.activityData.pestPoints
+            val session = p.session as MockSession
+            session.receivedPackets.clear()
+            activity.end(p.getExtension<PestControlSession>(PestControlSession::class.java)!!, true)
+            core.net.packet.PacketWriteQueue.flush()
+            val paid = p.savedData.activityData.pestPoints - had
+            val text = session.receivedPackets.joinToString("\n") { String(it.payload, Charsets.ISO_8859_1) }
+            assertTrue(paid > 0 && "We've awarded you $paid Void Knight Commendation" in text, "$paid: $text")
         }
     }
 

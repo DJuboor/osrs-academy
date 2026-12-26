@@ -28,19 +28,21 @@ object Agents {
     @Volatile var tasksNanos = 0L; private set
     fun queued(): Int = tasks.size + playerTasks.size
 
-    /** Closures queued by calls made with a player's own MCP token (PlayerMcp), kept apart so that however many players'
-     *  AIs call, a tick gives them at most [PLAYER_BUDGET_MS]; what is left waits for the next tick. */
+    /** Closures queued by calls made with a player's own MCP token (PlayerMcp) and by every other request that is not the
+     *  operator's (Mcp.fairly), kept apart so that however many call, a tick gives them at most [PLAYER_BUDGET_MS]; what
+     *  is left waits for the next tick. */
     private val playerTasks = ConcurrentLinkedQueue<Runnable>()
     private val fromPlayer = ThreadLocal<Boolean>()
     private val PLAYER_BUDGET_MS = (System.getenv("AGENT_PLAYER_TICK_MS")?.toLongOrNull() ?: 20L).coerceAtLeast(1)
 
-    /** Runs [block] (a tool call, on its HTTP thread) with its game-thread work on the players' budgeted queue. */
+    /** Runs [block] (a request, on its HTTP thread) with its game-thread work on the players' budgeted queue. */
     fun <T> asPlayer(block: () -> T): T {
+        if (byPlayer()) return block()
         fromPlayer.set(true)
         try { return block() } finally { fromPlayer.remove() }
     }
 
-    /** Whether this call was made with a player's own MCP token (PlayerMcp): on its HTTP thread. */
+    /** Whether this call is a player's own ([asPlayer]): on its HTTP thread. */
     fun byPlayer(): Boolean = fromPlayer.get() == true
 
     /** Who hit [p]: the last damage's dealer (a boss's own hits never set the combat pulse's attacker), else whoever is
@@ -391,10 +393,9 @@ class AgentLayer : TickListener, StartupListener {
             val q = platform.live.Http.query(ex)
             if (!platform.live.Access.requirePlayer(ex, q["player"] ?: "")) return@context
             val answer = try {
-                Agents.onGame {
-                    val p = Repository.getPlayerByName(q["player"] ?: "") ?: return@onGame mapOf("error" to "not online")
-                    content.interfaces.BankedXp.answer(p, q["skill"] ?: "")
-                }.get(5, java.util.concurrent.TimeUnit.SECONDS)
+                val asked = Agents.onGame { Repository.getPlayerByName(q["player"] ?: "")?.let { content.interfaces.BankedXp.ask(it, q["skill"] ?: "") } }
+                    .get(5, java.util.concurrent.TimeUnit.SECONDS)
+                if (asked == null) mapOf("error" to "not online") else content.interfaces.BankedXp.answer(asked)
             } catch (e: Exception) {
                 mapOf("error" to (e.cause?.message ?: e.message))
             }

@@ -6,7 +6,7 @@
 // cycles between walk, turn and animate them), and the camera holds the fight from the side (a two-fighter camera,
 // cam.side) as the live map's orbit: turning it circles the fight, the wheel changes the distance, moving it lets go.
 import { AUTO_RENDER_DISTANCE_BASE, AUTO_RENDER_DISTANCE_PER_HEIGHT } from "../mapviewer/MapViewerRenderer";
-import { arenaOf, openYaw } from "./Arena";
+import { arenaOf, openYaw, ringStep } from "./Arena";
 import { clayPiece, dealer, emptyRooms, followZoom, onFloor, onSceneTap, openPassages, throughFloor, used, withFalls } from "./ReplayView";
 import { vec3, vec4 } from "gl-matrix";
 
@@ -288,10 +288,10 @@ export function shortName(raw?: string | null): string {
     if (/^(baseline|scripted bots?)$/i.test(s)) return "Baseline";
     const side = /^baseline-(?:blue|red)(?: (\d+))?$/i.exec(s);
     if (side) return "Baseline" + (side[1] ? " #" + side[1] : "");
-    const rl = /^(r\d+-\S+?)[-/](u\d+)$/.exec(s);
+    const rl = /^(r\d+-\S+?)[-/](u\d+)(?: (\d+))?$/.exec(s);
     if (rl) {
         const v = RELEASES[`${rl[1]}/${rl[2]}`];
-        return v ? `RL v${v}` : `RL (${rl[1]}/${rl[2]})`;
+        return (v ? `RL v${v}` : `RL (${rl[1]}/${rl[2]})`) + (rl[3] ? ` #${rl[3]}` : "");
     }
     const m = MODEL.exec(s);
     if (m)
@@ -2153,32 +2153,22 @@ export class Replay {
 
 // the RL duel's ground: open sand east of the Duel Arena, the fight zone 12 tiles each way of its anchor
 // (platform/rl/Duel.ANCHOR, RING), where no zone of the arena's rules in the way; it stands for an arena duel, so a replay
-// draws it in the arena's first ring (content/minigame/duel/DuelArenaActivity.DUEL_AREAS[0], no obstacles), the anchor
-// at its middle
+// draws it in the arena's ring where the bout fits between its walls (ringStep)
 const RL_DUEL_ANCHOR = [3440, 3140];
 const RL_DUEL_RING = 12;
-const ARENA_MIDDLE = [3345, 3251];
 
 /** [d]'s places where a map draws them: an instance's (recorded where its copy stood, before the world moved them back)
- *  in the region it copies, and the RL duel's ground in the Duel Arena's ring. */
+ *  in the region it copies, and a duel on the RL duel's ground in the Duel Arena's ring. */
 function placed(d: ReplayBody): void {
     const moves: [(x: number, y: number) => boolean, number, number][] = [];
     const c = d.copy;
     // an instance's tiles: its own regions and those beside it (a copy of two regions or more)
     if (c) moves.push([(x, y) => Math.abs(x - c.x - 32) < 160 && Math.abs(y - c.y - 32) < 160, c.of_x - c.x, c.of_y - c.y]);
     if (d.task === "duel-kits" || d.task === "duel-byok") {
-        // Centre the whole recorded bout with one rigid translation.
         const inRing = (x: number, y: number) =>
             Math.max(Math.abs(x - RL_DUEL_ANCHOR[0]), Math.abs(y - RL_DUEL_ANCHOR[1])) <= RL_DUEL_RING + 4;
-        let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
-        for (const f of d.frames) for (const e of f.e) if (e && inRing(e.x, e.y)) {
-            left = Math.min(left, e.x);
-            right = Math.max(right, e.x);
-            bottom = Math.min(bottom, e.y);
-            top = Math.max(top, e.y);
-        }
-        if (left <= right) moves.push([inRing, ARENA_MIDDLE[0] - Math.round((left + right) / 2),
-            ARENA_MIDDLE[1] - Math.round((bottom + top) / 2)]);
+        const step = ringStep(d.frames.flatMap((f) => f.e.filter((e): e is Entity => !!e && inRing(e.x, e.y))));
+        if (step) moves.push([inRing, ...step]);
     }
     if (!moves.length) return;
     const move = (o: { x: number; y: number; toX?: number | null; toY?: number | null }) => {

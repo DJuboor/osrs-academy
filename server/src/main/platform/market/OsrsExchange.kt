@@ -236,8 +236,7 @@ object OsrsExchange {
                 market.updateOfferAmount(player, temp, n)
             }
             QTY_X -> if (chosen) sendInputDialogue(player, InputType.AMOUNT, "How many do you wish to ${if (temp.sell) "sell" else "buy"}?") { value ->
-                market.updateOfferAmount(player, temp, amount(market, player, temp, number(value)))
-                setAttribute(player, "ge-temp", temp)
+                market.settingUp(player)?.let { market.updateOfferAmount(player, it, amount(market, player, it, number(value))) }
             }
             PRICE_MINUS -> if (chosen) market.updateOfferValue(player, temp, max(1, temp.offeredValue - 1))
             PRICE_PLUS -> if (chosen) market.updateOfferValue(player, temp, price(temp.offeredValue.toLong() + 1))
@@ -245,8 +244,7 @@ object OsrsExchange {
             PRICE_UP -> if (chosen) market.updateOfferValue(player, temp, nudge(temp.offeredValue, 1))
             PRICE_GUIDE -> if (chosen) market.updateOfferValue(player, temp, BotMarket.marketPrice(temp.itemID, temp.sell))
             PRICE_X -> if (chosen) sendInputDialogue(player, InputType.AMOUNT, "Set a price for each item:") { value ->
-                market.updateOfferValue(player, temp, price(number(value)))
-                setAttribute(player, "ge-temp", temp)
+                market.settingUp(player)?.let { market.updateOfferValue(player, it, price(number(value))) }
             }
             CONFIRM -> if (chosen && modifying(player) == index) {
                 val why = modify(player, index, temp.amount, temp.offeredValue)

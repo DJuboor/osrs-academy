@@ -487,6 +487,9 @@ public final class DuelSession extends ComponentPlugin {
 		if (hasRule(DuelRule.NO_PRAYER)) {
 			player.getPrayer().reset();
 		}
+		if (hasRule(DuelRule.NO_SPECIAL_ATTACKS) && player.getSettings().isSpecialToggled()) { // academy: one armed before the duel is a special all the same
+			player.getSettings().toggleSpecialBar();
+		}
 	}
 
 	/**

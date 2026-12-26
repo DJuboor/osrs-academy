@@ -168,6 +168,13 @@ public final class WalkingQueue {
 		this.runDir = runDirection;
 	}
 
+	/** academy: it steps no further: what is shown of it is where it stands (platform.relay.Passage). */
+	public void stand() {
+		reset();
+		walkDir = -1;
+		runDir = -1;
+	}
+
 	/**
 	 * Gets the energy drain rate for this player.
 	 * @param player The player.

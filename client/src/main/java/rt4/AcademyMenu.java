@@ -94,6 +94,8 @@ public final class AcademyMenu {
 		}
 		renameRunOrb();
 		AcademySubmenu.fold(); // "Teleport>Rimmington" entries under one "Teleport" entry
+		AcademyBankSetup.menu(); // academy: the bank's setup screen: a group's tabs, an item's own options
+		AcademyBankPattern.menu(); // academy: the sorted bank: an item moved by hand
 		if (MiniMenu.size < 2) {
 			AcademyWiki.lookupMenu();
 			AcademyDriver.menuBuilt();

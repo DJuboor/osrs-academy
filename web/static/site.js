@@ -656,6 +656,7 @@ const stale = d => d.stale ? `World not answering: as it stood${d.at ? ' at ' + 
 const ICON = { Overall: 898, Attack: 197, Strength: 198, Defence: 199, Ranged: 200, Prayer: 201, Magic: 202, Hitpoints: 203, Agility: 204, Herblore: 205, Thieving: 206, Crafting: 207, Fletching: 208, Mining: 209, Smithing: 210, Fishing: 211, Cooking: 212, Firemaking: 213, Woodcutting: 214, Runecraft: 215, Slayer: 216, Farming: 217, Hunter: 220, Construction: 221, Summoning: 222, Dungeoneering: 3028 };
 const ORDER = ['Overall', 'Attack', 'Defence', 'Strength', 'Hitpoints', 'Ranged', 'Prayer', 'Magic', 'Cooking', 'Woodcutting', 'Fletching', 'Fishing', 'Firemaking', 'Crafting', 'Smithing', 'Mining', 'Herblore', 'Agility', 'Thieving', 'Slayer', 'Farming', 'Runecraft', 'Hunter', 'Construction', 'Summoning', 'Dungeoneering'];
 const BOARDS = ['skills', 'wealth', 'speedruns'];
+const placed = r => r.rank ? fmt(r.rank) + (r.of ? ' of ' + fmt(r.of) : '') : '-';  // a run's place on its quest's board
 const RUNNER = AI ? { rl: 'RL', resident: 'AI', copilot: 'AI' } : { rl: 'trained bot', resident: 'resident bot' };
 function hiscores() {
     const q = new URLSearchParams(location.search);
@@ -663,7 +664,7 @@ function hiscores() {
     const table = $('#hs-table'), tbody = $('tbody', table), msg = $('#hs-msg'), pager = $('#hs-pager'), nav = $('#hs-skills');
     const href = over => {
         const s = { ...st, ...over }, p = new URLSearchParams();
-        const keys = s.board === 'speedruns' ? ['board', 'quest'] : s.board === 'wealth' ? ['board', 'world', 'who', 'page', 'name'] : ['world', 'skill', 'who', 'page', 'name'];
+        const keys = s.board === 'speedruns' ? ['board', 'quest', 'name'] : s.board === 'wealth' ? ['board', 'world', 'who', 'page', 'name'] : ['world', 'skill', 'who', 'page', 'name'];
         for (const k of keys) if (s[k] && !(k === 'page' && s[k] === 1)) p.set(k, s[k]);
         return '/hiscores?' + p;
     };
@@ -672,16 +673,17 @@ function hiscores() {
     // a run's time as the game's boards write it (m:ss.t at the world's tick), and the day it finished
     const time = (ticks, tickMs) => { const t = Math.floor(ticks * tickMs / 100); return `${Math.floor(t / 600)}:${String(Math.floor(t / 10) % 60).padStart(2, '0')}.${t % 10}`; };
     const day = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-    const runner = r => profile(r.account) + [RUNNER[r.source], r.multi ? 'multi' : ''].filter(Boolean).map(t => ` <small>${t}</small>`).join('');
+    const tags = r => [RUNNER[r.source], r.multi ? 'multi' : ''].filter(Boolean).map(t => ` <small>${t}</small>`).join('');
+    const runner = r => profile(r.account) + tags(r);
     // a name opens its page on the world it is ranked on
     const profile = (name, world) => `<a href="/player?${new URLSearchParams({ ...(world ? { world } : {}), name })}">${esc(shown(name))}</a>`;
     const fail = d => { tbody.innerHTML = ''; pager.hidden = true; msg.className = 'msg bad'; msg.textContent = d.error || 'Hiscores unavailable.'; };
-    nav.addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); go(st.board === 'speedruns' ? { quest: a.dataset.quest } : { skill: a.dataset.skill, page: 1, name: '' }); } });
-    tbody.addEventListener('click', e => { const a = e.target.closest('a[data-quest]'); if (a) { e.preventDefault(); go({ quest: a.dataset.quest }); } });
+    nav.addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); go(st.board === 'speedruns' ? { quest: a.dataset.quest, name: '' } : { skill: a.dataset.skill, page: 1, name: '' }); } });
+    tbody.addEventListener('click', e => { const a = e.target.closest('a[data-quest]'); if (a) { e.preventDefault(); go({ quest: a.dataset.quest, name: '' }); } });
     $('#hs-board').addEventListener('click', e => { if (e.target.dataset.board) go({ board: e.target.dataset.board, page: 1, name: '' }); });
     $('#hs-who').addEventListener('click', e => { if (e.target.dataset.who) go({ who: e.target.dataset.who, page: 1, name: '' }); });
     $('#hs-worlds').addEventListener('click', e => { if (e.target.dataset.world) go({ world: e.target.dataset.world, page: 1, name: '' }); });
-    $('#hs-search').addEventListener('submit', e => { e.preventDefault(); go({ name: e.target.name.value.trim(), page: 1 }); });
+    $('#hs-search').addEventListener('submit', e => { e.preventDefault(); go({ name: e.target.name.value.trim(), page: 1, quest: '' }); });
     pager.addEventListener('click', e => { if (e.target.dataset.step) go({ page: st.page + Number(e.target.dataset.step), name: '' }); });
     // the worlds that keep rankings are the world tabs; the speedruns are offered when a listed world runs them
     get('/api/worlds').then(([, d]) => {
@@ -691,7 +693,7 @@ function hiscores() {
         mark();
     }).catch(() => {});
     const mark = () => {
-        for (const a of nav.querySelectorAll('a')) a.classList.toggle('on', st.board === 'speedruns' ? a.dataset.quest === st.quest : a.dataset.skill === st.skill);
+        for (const a of nav.querySelectorAll('a')) a.classList.toggle('on', st.board === 'speedruns' ? !st.name && a.dataset.quest === st.quest : a.dataset.skill === st.skill);
         for (const b of document.querySelectorAll('#hs-board button')) b.classList.toggle('on', b.dataset.board === st.board);
         for (const b of document.querySelectorAll('#hs-who button')) b.classList.toggle('on', b.dataset.who === st.who);
         for (const b of document.querySelectorAll('#hs-worlds button')) b.classList.toggle('on', b.dataset.world === String(st.world));
@@ -699,7 +701,7 @@ function hiscores() {
     let listed = '';  // what the side list holds: the skills, or the quests
     function frame() {
         const runs = st.board === 'speedruns';
-        for (const id of ['#hs-worlds', '#hs-who', '#hs-search']) $(id).hidden = runs;
+        for (const id of ['#hs-worlds', '#hs-who']) $(id).hidden = runs;
         nav.hidden = st.board === 'wealth' || (runs && listed !== 'quests');
         $('.hs-body').classList.toggle('one', nav.hidden);
         nav.classList.toggle('quests', runs);
@@ -709,7 +711,7 @@ function hiscores() {
         }
     }
     async function speedruns() {
-        // every quest's record names the quests that have a board; one quest's board is its fastest runs
+        // every quest's record names the quests that have a board; one quest's board is its fastest runs, a found player's its best of every quest
         const [status, all] = await get('/api/speedruns').catch(() => [0, {}]);
         if (st.board !== 'speedruns') return;  // the visitor went to another board meanwhile
         if (status !== 200) return fail(all);
@@ -717,19 +719,20 @@ function hiscores() {
         nav.innerHTML = [''].concat(all.rows.map(r => r.quest)).map(n => `<a href="${href({ quest: n })}" data-quest="${esc(n)}"><span>${n ? esc(n) : 'All records'}</span></a>`).join('');
         frame(); mark();
         pager.hidden = true;
+        $('#hs-title').innerHTML = st.name ? 'Quest speedruns: ' + profile(st.name) : esc(st.quest || 'Quest speedrun records');
+        head(st.name ? ['Quest', 'Time', 'Rank', 'Date'] : st.quest ? ['Rank', 'Player', 'Time', 'Date'] : ['Quest', 'Record', 'Player', 'Date']);
+        table.className = st.quest ? '' : 'records';
         let d = all;
-        if (st.quest) {
-            const [s, one] = await get('/api/speedruns?quest=' + encodeURIComponent(st.quest)).catch(() => [0, {}]);
+        if (st.name || st.quest) {
+            const [s, one] = await get('/api/speedruns?' + new URLSearchParams(st.name ? { name: st.name } : { quest: st.quest })).catch(() => [0, {}]);
             if (st.board !== 'speedruns') return;
             if (s !== 200) return fail(one);
             d = one;
         }
-        $('#hs-title').textContent = st.quest ? d.quest || st.quest : 'Quest speedrun records';
-        head(st.quest ? ['Rank', 'Player', 'Time', 'Date'] : ['Quest', 'Record', 'Player', 'Date']);
-        table.className = st.quest ? '' : 'records';
-        tbody.innerHTML = d.rows.map(r => st.quest
-            ? `<tr><td>${r.rank || '-'}</td><td>${runner(r)}</td><td>${time(r.ticks, d.tickMs)}</td><td>${day(r.finished)}</td></tr>`
-            : `<tr><td><a href="${href({ quest: r.quest })}" data-quest="${esc(r.quest)}">${esc(r.quest)}</a></td><td>${time(r.ticks, d.tickMs)}</td><td>${runner(r)}</td><td>${day(r.finished)}</td></tr>`).join('');
+        const board = r => `<a href="${href({ quest: r.quest, name: '' })}" data-quest="${esc(r.quest)}">${esc(r.quest)}</a>`;
+        tbody.innerHTML = d.rows.map(r => '<tr>' + (st.name ? [board(r), time(r.ticks, d.tickMs) + tags(r), placed(r), r.finished ? day(r.finished) : '-']
+            : st.quest ? [r.rank || '-', runner(r), time(r.ticks, d.tickMs), day(r.finished)]
+            : [board(r), time(r.ticks, d.tickMs), runner(r), day(r.finished)]).map(c => `<td>${c}</td>`).join('') + '</tr>').join('');
         msg.className = 'msg';
         msg.textContent = d.rows.length ? stale(d) : 'No finished runs yet.';
     }
@@ -858,7 +861,7 @@ function chips() {
 document.addEventListener('click', e => { const th = e.target.closest('th[data-sort]'); if (th) sortBy(th); });
 document.addEventListener('keydown', e => { const th = e.target.closest?.('th[data-sort]'); if (th && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sortBy(th); } });
 
-// ---- the Bench (/bench): a result's card links its run on the map, the charts drawn at the panel's width (the game's
+// ---- the Bench (/bench): a result's card links its run on the map (on /rl too), the charts drawn at the panel's width (the game's
 // font is crisp only at its own size, so nothing is scaled), and the Open ladder ----
 async function benchRuns() {
     const [rs, rd] = await get('/api/league/replays?view=bench').catch(() => [0, {}]);
@@ -1190,8 +1193,8 @@ function taskBrowser() {
     const requested = new URLSearchParams(location.search).get('task');
     if (requested && location.hash === '#tasks') showTask(buttons.find(b => b.getAttribute('aria-controls') === 'task-' + requested));
 }
-if (page === 'bench') { taskBrowser(); benchRuns(); benchCharts(); traceChart(); openLadder(); }
-if (page === 'bench' || page === 'research') chips();
+if (page === 'bench') { taskBrowser(); benchCharts(); traceChart(); openLadder(); }
+if (page === 'bench' || page === 'research') { benchRuns(); chips(); }
 
 // a model's trading tasks (/bench/economy): each task's coins at each game hour (net worth, or sourcing's spend) with its
 // reference dashed (the start, or the order's ask), a game day a tick
@@ -1244,6 +1247,16 @@ async function player() {
     const [status, d] = await get('/api/player?' + new URLSearchParams({ ...(q.get('world') ? { world: q.get('world') } : {}), name })).catch(() => [0, {}]);
     if (status !== 200) { msg.className = 'msg bad'; msg.textContent = d.error || 'Hiscores unavailable.'; return; }
     msg.className = 'msg'; msg.textContent = stale(d);
+    const time = t => { const s = Math.floor(t * (d.tickMs || 600) / 100); return `${Math.floor(s / 600)}:${String(Math.floor(s / 10) % 60).padStart(2, '0')}.${s % 10}`; };
+    $('tbody', $('#pl-runs')).innerHTML = d.speedruns.length ? d.speedruns.map(r => `<tr><td><a href="/hiscores?${new URLSearchParams({ board: 'speedruns', quest: r.quest })}">${esc(r.quest)}</a></td>`
+        + `<td>${time(r.ticks)}</td><td>${placed(r)}</td></tr>`).join('') : '<tr><td class="dim">No quest speedruns yet.</td><td></td><td></td></tr>';
+    if (!d.skills) {  // a character of the Questing world alone: its speedruns are its page
+        $('#pl-back').href = '/hiscores?board=speedruns';
+        $('#pl-sub').textContent = 'Ranked on the speedrun boards only';
+        $('#pl-body').replaceChildren($('#pl-speedruns'));
+        $('#pl-body').hidden = false;
+        return;
+    }
     const who = { resident: AI ? 'AI' : 'Resident bot', bot: 'Game bot' }[d.who];
     // what an AI did is counted from a day on (aiSince and the like): a person's is an amount and its share, never a share
     // alone; an AI's or a bot's is all of it
@@ -1264,9 +1277,6 @@ async function player() {
     items('#pl-top', w.top, 'Nothing of value.'); items('#pl-worn', w.worn, 'Nothing worn.'); if (w.bankPrivate) $('#pl-bank').innerHTML = '<span class="dim">Bank private.</span>'; else items('#pl-bank', w.bank, 'Empty bank.');
     $('#pl-kills-since').textContent = AI && d.aiKillsSince ? `with an AI counted since ${day(d.aiKillsSince)}` : '';
     $('tbody', $('#pl-kills')).innerHTML = d.kills.length ? d.kills.map(k => `<tr><td>${esc(k.boss)}</td><td>${fmt(k.count)}</td>${AI ? `<td>${k.ai ? fmt(k.ai) : '-'}</td>` : ''}</tr>`).join('') : '<tr><td class="dim">No boss kills yet.</td><td></td>' + (AI ? '<td></td>' : '') + '</tr>';
-    const time = t => { const s = Math.floor(t * (d.tickMs || 600) / 100); return `${Math.floor(s / 600)}:${String(Math.floor(s / 10) % 60).padStart(2, '0')}.${s % 10}`; };
-    $('tbody', $('#pl-runs')).innerHTML = d.speedruns.length ? d.speedruns.map(r => `<tr><td><a href="/hiscores?${new URLSearchParams({ board: 'speedruns', quest: r.quest })}">${esc(r.quest)}</a></td>`
-        + `<td>${time(r.ticks)}</td><td>${r.rank ? fmt(r.rank) + (r.of ? ' of ' + fmt(r.of) : '') : '-'}</td></tr>`).join('') : '<tr><td class="dim">No quest speedruns yet.</td><td></td><td></td></tr>';
     $('#pl-log-count').textContent = `${fmt(d.log.have)} / ${fmt(d.log.of)}`
         + (AI && d.log.ai ? ` · ${fmt(d.log.ai)} (${pct(Math.floor(100 * d.log.ai / d.log.have), d.log.ai)}) obtained with an AI, counted since ${day(d.log.aiSince)}` : '');
     // an item an AI obtained: marked, and how many on hover
@@ -1290,8 +1300,8 @@ function admin() {
     const everywhere = (action, body = {}) => Promise.all(me.worlds.map(async w => ({ ...await post(action, { ...body, world: w.id }), from: w })));
     const refusal = d => d.why || ({ session: 'Sign-in ended: sign in again on the Account page.', role: 'Role does not allow that.',
         staff: 'Not staff.', limit: 'Too many requests: wait a minute.', closed: 'Portal closed.',
-        passkey: 'Passkey not accepted. Use your password and code.', fresh: 'Enter a two-factor code first.',
-        code: 'Two-factor code needed: reload the page.', twofactor: 'Turn two-factor on first (Security).',
+        passkey: 'Passkey not accepted. Sign in with your password.', passkey_due: 'Your passkey is needed: reload the page.', login: 'That is not your password.',
+        code: 'Two-factor code needed: reload the page.', twofactor: 'Add a passkey or turn codes on first (Security).',
         unavailable: 'World not answering.' })[d.error] || 'Failed.';
     const when = s => s ? String(s).slice(5, 16).replace('T', ' ') : '';
     const may = a => me.may.includes(a);
@@ -1640,14 +1650,16 @@ function admin() {
         commands();
     });
 
-    // security: the signed-in account's two-factor. Its key and its recovery codes are each shown once
+    // security: the signed-in account's passkeys and its codes. The codes' key and the recovery codes are each shown once
     function security() {
-        const t = me.twofactor;
-        $('#tf-state').textContent = t.on ? `Two-factor is on for ${shown(me.name)}: ${t.recovery} recovery codes left.`
-            : `Two-factor is off for ${shown(me.name)}.` + (t.required ? ` As ${me.role === 'owner' ? 'an owner' : 'an administrator'} beside other staff, turn it on to use the portal.` : '');
+        const t = me.twofactor, keys = me.passkeys || [];
+        const need = !t.required ? '' : keys.length ? ' Staff here must have codes on too: turn them on to use the other pages.'
+            : ` As ${me.role === 'owner' ? 'an owner' : 'an administrator'} beside other staff, add a passkey or turn codes on to use the other pages.`;
+        $('#tf-state').textContent = (keys.length && t.on ? 'You sign in here with a passkey, or with your password and a code.' : keys.length ? 'You sign in here with a passkey: your password alone does not open these pages.'
+            : t.on ? 'You sign in here with your password and a code.' : 'Your password alone opens these pages.') + (t.on ? ` ${t.recovery} recovery codes left.` : '') + need;
         $('#tf-start').hidden = t.on || !$('#tf-setup').hidden;
-        $('#pk').hidden = !t.on || !hasPasskeys;
-        const keys = me.passkeys || [];
+        $('#pk-add').hidden = !hasPasskeys; if (!hasPasskeys) say('#pk-msg', 'This browser cannot add a passkey.');
+        $('#pk-add').username.value = me.name;
         $('#pk-list').innerHTML = keys.map(k => `<li><b>${esc(k.label)}</b> <span class="dim">added ${day(k.made)}${k.used ? `, last used ${ago(k.used)}` : ''}</span> <button type="button" class="copy" data-remove="${esc(k.id)}" aria-label="Remove ${esc(k.label)}">Remove</button></li>`).join('') || '<li class="dim">None yet.</li>';
     }
     // passkeys: the browser's bytes go as base64url
@@ -1655,11 +1667,22 @@ function admin() {
     const packed = buffer => btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     const unpacked = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
     const asking = work => work.catch(e => ({ why: e.name === 'InvalidStateError' ? 'This device already has a passkey here.' : 'Passkey cancelled.' })); // or not answered in time
+    /** A sign-in with a passkey this device holds. */
+    async function useKey() {
+        const a = await post('passkey_ask');
+        if (!a.ok) return a;
+        const got = await asking(navigator.credentials.get({ publicKey: { challenge: unpacked(a.challenge), rpId: a.host, userVerification: 'required' } }));
+        if (got.why) return got;
+        const r = got.response;
+        return post('passkey_login', { id: packed(got.rawId), client: packed(r.clientDataJSON), data: packed(r.authenticatorData), signature: packed(r.signature) });
+    }
     $('#pk-add').addEventListener('submit', async e => {
         e.preventDefault();
         const f = e.currentTarget;
         const d = await busy($('button', f), 'Waiting...', async () => {
-            const a = await post('passkey_begin', { code: f.code.value.trim() });
+            const a = await post('passkey_begin', { code: f.code.value.trim(), password: f.password.value });
+            // the one they have says who this is; a browser makes a new one only right after a press
+            if (a.ask === 'passkey') { const again = await useKey(); return again.ok ? { why: 'That was you. Press Add a passkey once more.' } : again; }
             if (!a.ok) return a;
             const made = await asking(navigator.credentials.create({ publicKey: { challenge: unpacked(a.challenge), rp: { id: a.host, name: a.site }, user: { id: unpacked(a.user), name: a.name, displayName: a.name },
                 pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], excludeCredentials: a.have.map(id => ({ type: 'public-key', id: unpacked(id) })),
@@ -1668,9 +1691,9 @@ function admin() {
             const r = made.response, key = r.getPublicKey();
             return key ? post('passkey_add', { id: packed(made.rawId), client: packed(r.clientDataJSON), data: packed(r.getAuthenticatorData()), key: packed(key) }) : { why: 'That kind of passkey does not work here.' };
         });
-        if (d.error === 'fresh') { $('#pk-code').hidden = false; f.code.focus(); }
+        for (const what of ['code', 'password']) if (d.ask === what) { $('#pk-' + what).hidden = false; f[what].focus(); return say('#pk-msg', what === 'code' ? 'Enter a code from your app first.' : 'You signed in a while ago: enter your password first.', 'bad'); }
         if (!d.ok) return say('#pk-msg', refusal(d), 'bad');
-        f.reset(); $('#pk-code').hidden = true;
+        f.reset(); $('#pk-code').hidden = $('#pk-password').hidden = true;
         if (await load()) security();
         say('#pk-msg', 'Passkey added. It signs you in from now on.', 'good');
     });
@@ -1679,34 +1702,28 @@ function admin() {
         if (!b) return;
         const d = await busy(b, 'Removing...', () => post('passkey_remove', { target: b.dataset.remove }));
         if (await load()) security();
-        say('#pk-msg', d.ok ? 'Passkey removed.' : refusal(d), d.ok ? 'good' : 'bad');
+        say('#pk-msg', d.ok ? 'Passkey removed. Take it out of your device\'s passwords too.' : refusal(d), d.ok ? 'good' : 'bad');
     });
     $('#pk-in').hidden = !hasPasskeys;
     $('#pk-enter').addEventListener('click', async e => {
-        const d = await busy(e.currentTarget, 'Waiting...', async () => {
-            const a = await post('passkey_ask');
-            if (!a.ok) return a;
-            const got = await asking(navigator.credentials.get({ publicKey: { challenge: unpacked(a.challenge), rpId: a.host, userVerification: 'required' } }));
-            if (got.why) return got;
-            const r = got.response;
-            return post('passkey_login', { id: packed(got.rawId), client: packed(r.clientDataJSON), data: packed(r.authenticatorData), signature: packed(r.signature) });
-        });
+        const d = await busy(e.currentTarget, 'Waiting...', useKey);
         if (d.ok) location.reload(); else say('#staff-out-msg', refusal(d), 'bad');
     });
     $('#tf-begin').addEventListener('click', async e => {
         const d = await busy(e.currentTarget, 'Starting...', () => post('totp_begin'));
         if (!d.ok) return say('#tf-msg', refusal(d), 'bad');
         $('#tf-secret').textContent = d.secret.replace(/(.{4})/g, '$1 ').trim(); $('#tf-uri').href = d.uri;
+        $('#tf-apple').hidden = !/^(Mac|iP)/.test(navigator.platform); $('#tf-apple a').href = 'apple-' + d.uri; // its own app, whichever other keeps codes
         $('#tf-setup').hidden = false; $('#tf-start').hidden = true; say('#tf-msg', '');
     });
     $('#tf-confirm').addEventListener('submit', async e => {
         e.preventDefault();
         const f = e.currentTarget, d = await busy($('button', f), 'Checking...', () => post('totp_confirm', { code: f.code.value.trim() }));
         if (!d.ok) return say('#tf-msg', refusal(d), 'bad');
-        $('#tf-setup').hidden = true; $('#tf-secret').textContent = ''; $('#tf-uri').removeAttribute('href'); f.reset();
+        $('#tf-setup').hidden = true; $('#tf-secret').textContent = ''; $('#tf-uri').removeAttribute('href'); $('#tf-apple a').removeAttribute('href'); f.reset();
         $('#tf-codes').textContent = d.recovery.join('\n'); $('#tf-recovery').hidden = false;
-        say('#tf-msg', 'Two-factor is on.', 'good');
-        if (await load()) security(); // the tabs a due two-factor held back
+        say('#tf-msg', 'Codes are on.', 'good');
+        if (await load()) security(); // the tabs a due second step held back
     });
 
     const OF_WORLD = new Set(['playerreports', 'attention', 'players', 'botwatch', 'gold', 'economy']); // the pages about one world, picked at the top
@@ -1730,19 +1747,20 @@ function admin() {
         for (const x of document.querySelectorAll('#staff-world button')) x.classList.toggle('on', x === b);
         show(tab);
     });
-    // who is signed in: false when it is nobody's, not staff's, or a sign-in that owes its two-factor code (then asked for)
+    // who is signed in: false when it is nobody's, not staff's, or a sign-in that owes its code or its passkey (then asked for)
     async function load() {
         const d = await post('me');
         $('#staff-code').hidden = d.error !== 'code';
-        $('#staff-out > p').hidden = d.error === 'code'; // signed in already: only the code is asked
+        $('#staff-out > p').hidden = ['code', 'passkey_due'].includes(d.error); // signed in already: only the second step is asked
         if (d.error === 'code') { $('#code').focus(); return false; }
+        if (d.error === 'passkey_due') { say('#staff-out-msg', hasPasskeys ? 'Your password was right. Your passkey opens the staff pages.' : 'This account opens the staff pages with a passkey, which this browser cannot use.'); return false; }
         if (!d.ok) { say('#staff-out-msg', refusal(d), 'bad'); return false; }
         me = d;
         world ??= (d.worlds.find(w => w.home) || d.worlds[0] || {}).id ?? null;
         $('#staff-who').innerHTML = `<b>${esc(shown(d.name))}</b> ${esc(d.role)}`;
         $('#staff-world').innerHTML = d.worlds.map(w => `<button data-world="${w.id}"${w.id === world ? ' class="on"' : ''}>World ${esc(String(w.number))} - ${esc(w.name)}</button>`).join('');
         role.hidden = !may('role');
-        // an owner or administrator who must turn two-factor on gets only that until it is on
+        // an owner or administrator who must add a second step gets only that until it is there
         for (const b of document.querySelectorAll('#staff-tabs button'))
             b.hidden = d.twofactor.required && b.dataset.tab !== 'security' || b.dataset.tab === 'playerreports' && !may('bugreports')
                 || ['attention', 'players', 'botwatch', 'gold', 'economy'].includes(b.dataset.tab) && !may(b.dataset.tab);

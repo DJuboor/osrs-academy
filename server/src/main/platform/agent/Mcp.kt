@@ -42,7 +42,7 @@ object Mcp {
     @Synchronized
     fun context(path: String, handler: com.sun.net.httpserver.HttpHandler) {
         extra[path] = handler
-        server?.createContext(path, clean(handler))
+        server?.createContext(path, clean(shared(handler)))
     }
 
     private val UNPLAIN = Regex("""(^|/)\.{1,2}(/|$)|//|\\""")
@@ -65,8 +65,53 @@ object Mcp {
             AiPlay.refuses(ex) -> 404
             else -> 0
         }
-        if (refused == 0) handler.handle(ex) else { ex.sendResponseHeaders(refused, -1); ex.close() }
+        if (refused == 0) fairly(ex, handler) else { ex.sendResponseHeaders(refused, -1); ex.close() }
     }
+
+    /** The threads there are ([start]) and the requests that hold them, by who sent them. */
+    @Volatile private var size = THREADS
+    private val held = HashMap<String?, Int>()
+
+    /**
+     * [handler], on terms that leave the layer and the tick to everyone: a request holds its thread for as long as its body
+     * takes to come and its answer to be read, so one sender (Access.group) has at most a third as many threads as are free,
+     * and however many senders there are some stay free (past that: 429, its body unread). What it asks of the game thread
+     * waits its turn there (Agents.asPlayer). The operator's and the fight server's are held to neither, and this host's
+     * own (the health check, the website: Access.own) always get a thread.
+     */
+    private fun fairly(ex: HttpExchange, handler: com.sun.net.httpserver.HttpHandler) {
+        val trusted = Access.operator(ex) || Access.research(ex)
+        val sender = if (trusted || Access.own(ex)) null else Access.group(Access.address(ex))
+        val room = synchronized(held) {
+            val has = held[sender] ?: 0
+            (sender == null || has < (size - held.values.sum()) / 3).also { if (it) held[sender] = has + 1 }
+        }
+        if (!room) { ex.responseHeaders.add("Retry-After", "1"); ex.sendResponseHeaders(429, -1); ex.close(); return }
+        try { if (trusted) handler.handle(ex) else Agents.asPlayer { handler.handle(ex) } }
+        finally { synchronized(held) { held.compute(sender) { _, n -> (n!! - 1).takeIf { it > 0 } } } }
+    }
+
+    /** [handler], but what a client asks of a player who is still on the server before this one (?player=, or /api/player/'s ?name=) is answered by that
+     *  one, at its [aside] port: only it knows them, and whether the asker is who they say. What is written goes nowhere else:
+     *  the stores are this server's. */
+    private fun shared(handler: com.sun.net.httpserver.HttpHandler) = com.sun.net.httpserver.HttpHandler { ex ->
+        val port = platform.relay.Crossing.pages
+        if (port == 0 || ex.requestMethod != "GET" || whose(ex)?.let { platform.relay.Crossing.elsewhere(platform.live.Live.key(it)) } != true) return@HttpHandler handler.handle(ex)
+        val c = java.net.URL("http://127.0.0.1:$port${ex.requestURI.rawPath}?${ex.requestURI.rawQuery}").openConnection() as java.net.HttpURLConnection
+        try {
+            c.connectTimeout = ASIDE_MS; c.readTimeout = ASIDE_MS
+            for ((k, v) in ex.requestHeaders) v.forEach { c.addRequestProperty(k, it) }
+            val status = c.responseCode
+            val body = (c.errorStream ?: c.inputStream).readBytes()
+            for ((k, v) in c.headerFields) if (k != null && k.lowercase() !in ITS_OWN) ex.responseHeaders[k] = v
+            ex.sendResponseHeaders(status, if (body.isEmpty()) -1 else body.size.toLong())
+            ex.responseBody.use { it.write(body) }
+        } catch (e: java.io.IOException) { ex.close() } finally { c.disconnect() } // it ended, or the asker is gone: they ask again
+    }
+    private fun whose(ex: HttpExchange) = platform.live.Http.query(ex).let { q -> q["player"] ?: q["name"]?.takeIf { ex.requestURI.path.startsWith("/api/player/") } }
+    private const val ASIDE_MS = 10_000
+    /** Headers of one connection, not of the answer. */
+    private val ITS_OWN = setOf("content-length", "transfer-encoding", "connection", "keep-alive", "date")
 
     private val IP = Regex("""[0-9.]+|\[[0-9A-Fa-f:.]+]""")
 
@@ -111,6 +156,14 @@ object Mcp {
      *  text or form (what another site can send unasked) is not. */
     fun json(ex: HttpExchange): Boolean = ex.requestHeaders.getFirst("Content-Type")?.lowercase()?.let { "application/json" in it } ?: true
 
+    /** A port of this machine's alone, where the server after this one asks what it is asked of a player still here ([shared]). */
+    @Synchronized fun aside(): Int = aside?.address?.port ?: HttpServer.create(InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 1024).also { s ->
+        s.executor = executor(16)
+        for ((path, h) in extra) s.createContext(path, clean(h))
+        s.start(); aside = s
+    }.address.port
+    private var aside: HttpServer? = null
+
     /** The port goes to the server after this one (platform.relay.Crossing). */
     @Synchronized fun stop() { server?.stop(0); server = null }
 
@@ -132,11 +185,11 @@ object Mcp {
         // may take as long as it likes (no maxRspTime)
         if (System.getProperty("sun.net.httpserver.maxReqTime") == null) System.setProperty("sun.net.httpserver.maxReqTime", REQUEST_WITHIN_S.toString())
         val s = HttpServer.create(InetSocketAddress(port), 1024) // a few hundred AI clients may connect at once
-        s.executor = executor(threads)
+        s.executor = executor(threads); size = threads
         s.createContext("/mcp", clean { ex -> handle(ex) })
         s.createContext("/env/step", clean { ex -> if (Access.research(ex) || Access.requireOperator(ex)) platform.rl.Env.serve(ex) }) // an environment's step, binary
         s.createContext("/health", clean { ex -> reply(ex, 200, mapOf("ok" to true, "tick" to GameWorld.ticks, "build" to platform.live.Build.current(), "agents" to if (Access.operator(ex)) Agents.online.keys.toList() else emptyList())) })
-        synchronized(this) { for ((path, h) in extra) s.createContext(path, clean(h)); server = s }
+        synchronized(this) { for ((path, h) in extra) s.createContext(path, clean(shared(h))); server = s }
         s.start()
         log(this::class.java, Log.INFO, "agent MCP on port ${s.address.port}")
         if (!Access.enforced) log(this::class.java, Log.WARN, "agent HTTP on port ${s.address.port} is open (agent_http_open = true in the world's config): /mcp and every route answer anyone who can reach the port")

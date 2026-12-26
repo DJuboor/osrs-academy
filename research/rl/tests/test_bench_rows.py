@@ -45,6 +45,31 @@ def test_a_recording_has_an_opponent_where_the_grader_gives_one():
     assert set(rows.ALONE) == {t for t in RESET if ARENAS[t].kind == "score"}
 
 
+def test_a_reference_row_is_recorded_as_its_checkpoint_against_the_same_rival(tmp_path, monkeypatch):
+    # Given a board with a model's row and one of our checkpoints', which has no session
+    board = {"tasks": ["jad", "clan-wars"], "rows": [
+        {"name": "lab/model@max", "kind": "bench", "model": "lab/model", "tasks": {t: {"sessions": [{"job": f"job-{t}"}]} for t in ("jad", "clan-wars")}},
+        {"name": "r1-s1-u00002", "kind": "reference", "tasks": {"jad": {"rating": 1}, "clan-wars": {"rating": 1}}}]}
+    (tmp_path / "league.json").write_text(json.dumps(board))
+    (tmp_path / "reference.json").write_text(json.dumps({"r1-s1-u00002": {"policy": "/runs/r1-s1/checkpoints/u00002.pt"}}))
+    monkeypatch.setattr(rows, "BOARD", tmp_path / "league.json")
+    monkeypatch.setattr(rows, "REFERENCE", tmp_path / "reference.json")
+    ran = []
+    host = types.SimpleNamespace(tree="t", ready=lambda: None, run=ran.append)
+    # When each is recorded
+    for row in ("r1-s1-u00002", "model@max"):
+        rows.record(host, types.SimpleNamespace(what=[row, "jad", "clan-wars"], seed=[0], at_once=1))
+    played = [script.split("<<'LIST'\n")[1].splitlines()[:2] for script in ran]
+    # Then the checkpoint is its games' bot, on the seeds and the sides a model's bot plays
+    assert played[0] == ["jad /runs/r1-s1/checkpoints/u00002.pt 0 alone", "clan-wars /runs/r1-s1/checkpoints/u00002.pt 0 match"]
+    assert played[1] == ["jad job-jad 0 alone", "clan-wars job-clan-wars 0 match"]
+    # And a row that is not on the board, or whose checkpoint is not listed, is refused
+    (tmp_path / "reference.json").write_text("{}")
+    for row in ("nobody", "r1-s1-u00002"):
+        with pytest.raises(SystemExit):
+            rows.record(host, types.SimpleNamespace(what=[row], seed=[0], at_once=1))
+
+
 @pytest.fixture
 def site(tmp_path):
     (tmp_path / "site").mkdir()

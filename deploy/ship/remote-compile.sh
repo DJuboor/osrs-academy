@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# on the worlds' host (host-compile.sh copies it to <root>/compile/<name>/compile.sh): usage compile.sh <root> <name>.
+# on the worlds' host, for host-compile.sh: usage remote-compile.sh <root> <name>.
 # Compiles <root>/compile/<name>/server in a Maven container, at most six at once.
 root=$1; cd "$root/compile/$2" || exit 2
 while :; do

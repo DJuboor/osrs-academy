@@ -1,8 +1,9 @@
 package java.time;
 import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalAccessor;
 import java.time.temporal.TemporalUnit;
 /** The browser's local time: as much as a clock on a panel asks. */
-public final class LocalDateTime {
+public final class LocalDateTime implements TemporalAccessor {
 	private final long at;
 
 	private LocalDateTime(long at) {

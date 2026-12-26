@@ -1,6 +1,7 @@
 package platform.agent
 
 import content.system.groupfinder.GroupFinder.Kind
+import core.game.dialogue.DialogueInterpreter
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -125,7 +126,7 @@ object Tools {
             if (a.live) throw ToolError("this is the owner's own character in a co-pilot session: end it with copilot_finish")
             game { Agents.logout(a) }; AgentKeys.revoke(a.name); mapOf("result" to "logged out")
         },
-        Tool("observe", "Where the player is and what it has: position and place, hitpoints, skills, inventory, equipment, what is open (dialogue, interface), nearby NPCs, objects, ground items and players with their options (nearest first), randomEvent when one is on you (its name, how to finish it, and what the screen would show), and the messages and events after `since` (the event number of your last call; reading consumes nothing). Also the character's own state: prayer (points, active, quick), special, bonuses, spellbook, effects (poison, skull, Wilderness level, boosts), combat (target and its health), familiar and hintArrow when there is one, dungeon on a Dungeoneering floor (its map as text: each opened room, where its doors lead and what opens them, puzzles, keys held, the party), and instance: true inside a game's own copy of a place. `name` keeps only nearby things with that name and `all` lifts the caps on the nearby lists.",
+        Tool("observe", "Where the player is and what it has: position and place, hitpoints, skills, inventory, equipment, what is open (dialogue, interface), nearby NPCs, objects, ground items and players with their options (nearest first), randomEvent when one is on you (its name, how to finish it, and what the screen would show), and the messages and events after `since` (the event number of your last call; reading consumes nothing). Also the character's own state: prayer (points, active, quick), special, bonuses, spellbook, effects (poison, skull, Wilderness level, boosts), combat (target and its health), slayer and skilling (your tasks), points and unlocks (the masters'), familiar and hintArrow when there is one, dungeon on a Dungeoneering floor (its map as text: each opened room, where its doors lead and what opens them, puzzles, keys held, the party), and instance: true inside a game's own copy of a place. `name` keeps only nearby things with that name and `all` lifts the caps on the nearby lists.",
             player + mapOf("radius" to int("nearby radius, default 12, at most 30"), "since" to int("event number already seen; default: the last 20"),
                 "name" to str("optional: only nearby things whose name contains this, uncapped"), "kinds" to mapOf("type" to "array", "items" to mapOf("type" to "string"), "description" to "optional: which nearby lists to return (npcs, objects, items, players)"),
                 "all" to bool("list everything in the radius, not the nearest few, and objects without options too")), listOf("player")) { args ->
@@ -223,7 +224,7 @@ object Tools {
                 // an object (a charge orb spell on an obelisk, or on the magic gate of Legends' Quest)
                 @Suppress("UNCHECKED_CAST")
                 val o = (near["objects"] as List<Map<String, Any?>>).filter { nameKey(it["name"] as String) == nameKey(target) }.minByOrNull { it["distance"] as Int }
-                    ?: throw ToolError("no \"$target\" in your inventory, or player, NPC, ground item or object within 15 tiles")
+                    ?: throw ToolError("no \"$target\" in your inventory, or player, NPC, ground item or object within 15 tiles" + Names.near(target, around(p, 15) + carried(p)))
                 // named by the map's own id, as the client does: an object that changes shows another
                 val there = sceneryShown(p, o["x"] as Int, o["y"] as Int, o["id"]) ?: throw ToolError("the $target is gone")
                 a.send(Packet.ComponentSceneryAction(p, book, button, there.id, o["x"] as Int, o["y"] as Int))
@@ -272,26 +273,28 @@ object Tools {
         Tool("walk_to", "Walk (or run) to a tile nearby with the game's own pathfinder (up to 25 tiles; farther needs travel_to). The result is idle only when you stand on the tile. When a closed door or gate (or nothing at all) stands between you and the tile, or the tile is not one to stand on, the result is unreachable with the reason (and blockedBy: the thing to open, its tile and option); a walk that ended short of a tile you could reach is stopped_short.",
             player + mapOf("x" to int("tile x"), "y" to int("tile y"), "run" to bool("run this walk (as ctrl-click) even with run off; default: your run toggle decides"), "maxTicks" to int("default 40")), listOf("player", "x", "y")) { args ->
             val a = need(args)
-            game { designing(a.player!!) }
-            val since = a.log.last
             var tx = n(args, "x")!!; var ty = n(args, "y")!!
-            // a tile no one can stand on (an anvil's, a booth's, a wall's): the walk is to the nearest one that can be, as
-            // travel_to's is (the residents aimed at objects' own tiles 402 times in one day, and walked nowhere)
             var note: String? = null
-            game { nearestWalkable(Location.create(tx, ty, a.player!!.location.z)) }?.let { near ->
-                note = "$tx,$ty can't be stood on (water, a wall or an object); walked to the nearest tile that can, ${near.x},${near.y}"
-                tx = near.x; ty = near.y
-            }
-            game {
-                lockedCheck(a.player!!)
+            // all of it on one trip to the game thread: a trip is a tick, and a step off a boss's special has two or three
+            val since = game {
+                val p = a.player!!; val at = p.location
+                designing(p)
+                // a tile no one can stand on (an anvil's, a booth's, a wall's): the walk is to the nearest one that can be, as
+                // travel_to's is (the residents aimed at objects' own tiles 402 times in one day, and walked nowhere)
+                nearestWalkable(Location.create(tx, ty, at.z))?.let { near ->
+                    note = "$tx,$ty can't be stood on (water, a wall or an object); walked to the nearest tile that can, ${near.x},${near.y}"
+                    tx = near.x; ty = near.y
+                }
+                lockedCheck(p)
                 // a floor that drops or hurts a walker off its safe tiles: a click's walk may cross it anywhere, so the walk
                 // is left to travel_to, which steps only the safe ones (residents died on the Underground Pass grid)
-                val at = a.player!!.location
                 platform.agent.nav.Collision.NEVER_WALKED.firstOrNull { it.near(tx, ty, at.z, 0) || it.near(at.x, at.y, at.z, 0) }
                     ?.let { throw ToolError("the ${it.name} has a floor that traps a walker off its safe tiles: travel_to walks only those") }
-                a.send(Packet.WorldspaceWalk(a.player!!, tx, ty, args["run"] == true))
+                a.log.last.also { a.send(Packet.WorldspaceWalk(p, tx, ty, args["run"] == true)) }
             }
-            fun after(r: Map<String, Any?>): Map<String, Any?> = r + (unreachable(a, tx, ty) ?: short(a, r, tx, ty) ?: emptyMap()) + (note?.let { mapOf("note" to it) } ?: emptyMap())
+            // what stopped a walk is asked of the planner, some ticks more: not of one that stands on its tile or is still on its way
+            fun after(r: Map<String, Any?>): Map<String, Any?> = r + (note?.let { mapOf("note" to it) } ?: emptyMap()) +
+                (if (r["x"] == tx && r["y"] == ty || "moving" in r["busy"] as List<*>) emptyMap() else unreachable(a, tx, ty) ?: short(a, r, tx, ty) ?: emptyMap())
             val ticks = (n(args, "maxTicks") ?: 40).coerceIn(1, 300)
             if (platform.rl.Lockstep.on) return@Tool after(settle(a, ticks, since))
             // what the walk came to is read with the planner once it settles, which holds a thread for a tick or two
@@ -376,7 +379,7 @@ object Tools {
                     return@game row.press(if (n == "all") null else if (n.isNullOrEmpty()) 1 else n.toIntOrNull()?.coerceAtLeast(1) ?: throw ToolError("amount: 1, 5, 10, a number or all"))
                 }
                 // the Make-X menu (content.skill.MakeX): smelting, cooking, fletching, crafting and the rest
-                val m = makeMenu(p) ?: throw ToolError("no make menu is open" + (p.interfaceManager.opened?.let { "; interface ${it.id} is: read it with interface" } ?: ": use the item on its tool, fire or bench first"))
+                val m = makeMenu(p) ?: throw ToolError("no make menu is open" + (p.interfaceManager.opened?.let { "; ${RewardWindows.view(p, it.id)?.get("name") ?: "another window"} is, and makes nothing: close it first" } ?: ": use the item on its tool, fire or bench first"))
                 val names = m.items.map { it.name }
                 val index = pick(names)
                 if (index !in names.indices) throw ToolError("no product \"$want\"; this menu makes: ${names.joinToString()}")
@@ -407,12 +410,12 @@ object Tools {
                 // interface 662 is the summoning tab; any button but call (51), dismiss (53) and take items (67) is Cast
                 if (target == null) return@game a.send(Packet.IfAction(p, 155, 0, 662, SPECIAL_BUTTON, -1))
                 val npc = RegionManager.getLocalNPCs(p.location, 15).filter { it.isActive && it.getShownNPC(p).name.equals(target, true) }.minByOrNull { it.location.getDistance(p.location) }
-                    ?: throw ToolError("no NPC \"$target\" within 15 tiles")
+                    ?: throw ToolError("no NPC \"$target\" within 15 tiles" + Names.near(target, around(p, 15)))
                 a.send(Packet.ComponentNpcAction(p, 662, SPECIAL_BUTTON, npc.index))
             }
             settleLater(a, (n(args, "maxTicks") ?: 30).coerceIn(1, 300), since)
         },
-        Tool("dialogue_continue", "Click to continue the open dialogue. With times, keep clicking continue, one click a game tick as a person clicking as fast as they can, until a question (answer it with dialogue_choose), the dialogue closes, or times clicks; `read` lists every line passed.",
+        Tool("dialogue_continue", "Click to continue the open dialogue. With times, keep clicking continue, one click a game tick as a person clicking as fast as they can, until a question (answer it with dialogue_choose), a hint (do what it says), the dialogue closes, or times clicks; `read` lists every line passed.",
             player + mapOf("times" to int("default 1: how many lines to click through, at most a person's pace (one a tick)")), listOf("player")) { args ->
             val a = need(args)
             val since = a.log.last
@@ -422,6 +425,7 @@ object Tools {
                     val p = a.player!!
                     val chat = dialogueBox(p) ?: throw ToolError("no dialogue is open")
                     if (chat.id in OPTION_MENUS || chat.id in PICTURE_MENUS) throw ToolError("this dialogue asks a question: use dialogue_choose")
+                    if (chat.id in DialogueInterpreter.HINT_BOXES) throw ToolError(HINT)
                     a.send(Packet.ContinueOption(p, chat.id, -1, -1, 132))
                 }
                 return@Tool settleLater(a, 10, since)
@@ -434,6 +438,7 @@ object Tools {
                     val p = a.player ?: return@game null to "offline"
                     val chat = dialogueBox(p) ?: return@game null to "closed"
                     if (chat.id in OPTION_MENUS || chat.id in PICTURE_MENUS) return@game null to "question"
+                    if (chat.id in DialogueInterpreter.HINT_BOXES) return@game null to "hint"
                     val text = a.session.texts[chat.id].orEmpty().toSortedMap().values.map { it.replace(TAG, "").trim() }.filter { it.isNotEmpty() }.joinToString(" ")
                     if (text == last && waited < 3) return@game null to null // the line has not turned yet: wait a tick
                     a.send(Packet.ContinueOption(p, chat.id, -1, -1, 132))
@@ -444,6 +449,7 @@ object Tools {
                 pause(1)
             }
             if (clicks == 0 && stopped == "closed") throw ToolError("no dialogue is open")
+            if (clicks == 0 && stopped == "hint") throw ToolError(HINT)
             if (clicks == 0 && stopped == "question") throw ToolError("this dialogue asks a question: use dialogue_choose")
             val r = settleLater(a, 2, since).let { if (it is Parked) it.get() else it }
             @Suppress("UNCHECKED_CAST")
@@ -584,7 +590,11 @@ object Tools {
             val option = args["option"]?.toString()?.trim()?.takeIf { it.isNotEmpty() }
             val want = when (args["kind"]?.toString()?.lowercase()) { "object", "scenery", "loc" -> "loc"; "npc", "monster" -> "npc"; "item" -> "item"; else -> null }
             val pages = Knowledge.rank(args["name"].toString(), want).filter { it.kind in setOf("loc", "npc", "item") && it.where.isNotEmpty() && (option == null || Knowledge.options(it).any { o -> o.equals(option, true) }) }.take(6)
-            if (pages.isEmpty()) throw ToolError("nothing named \"${args["name"]}\"${option?.let { " with the option \"$it\"" } ?: ""} has a known place; try lookup")
+            // a name nothing has is met by whatever shares a word of it: the nearest real ones beside those, or alone
+            val asked = Knowledge.tokens(args["name"].toString())
+            val near = if (option != null || pages.any { Knowledge.tokens(it.name).containsAll(asked) }) "" else
+                Names.near(args["name"].toString(), Knowledge.load().filter { it.where.isNotEmpty() && it.kind in setOf("loc", "npc", "item") && (want == null || it.kind == want) }.map { it.name })
+            if (pages.isEmpty()) throw ToolError("nothing named \"${args["name"]}\"${option?.let { " with the option \"$it\"" } ?: ""} has a known place$near")
             data class Hit(val name: String, val kind: String, val slug: String, val x: Int, val y: Int, val z: Int, val near: String?, val straight: Int, val options: List<String>)
             val under = { y: Int -> if (y >= 6400) y - 6400 else y }
             val hits = pages.flatMap { p -> p.where.map { w ->
@@ -601,7 +611,7 @@ object Tools {
             mapOf("from" to mapOf("x" to here.x, "y" to here.y, "z" to here.z), "nearest" to ranked.take(limit).map { (h, w) ->
                 mapOf("name" to h.name, "type" to h.kind, "slug" to h.slug, "x" to h.x, "y" to h.y, "z" to h.z, "near" to h.near) + (if (h.options.isEmpty()) emptyMap() else mapOf("options" to h.options)) +
                     (if (w != null) mapOf("walk" to w, "reachable" to (w >= 0)) else mapOf("distance" to h.straight))
-            })
+            }) + (if (near.isEmpty()) emptyMap() else mapOf("note" to "nothing has the name \"${args["name"]}\"$near"))
         },
         // the account planner's question (research/agents/agent/planner): which training sites, quest starts and the way
         // back can this character get to as it is, with the travel planner's own requirements (doors' levels, quests,
@@ -698,11 +708,12 @@ object Tools {
         Tool("ge_book", "Grand Exchange, public: an item's guide price and the open offers on each side. Works anywhere.", mapOf("item" to str("item name")), listOf("item")) { args ->
             Economy.book(args["item"].toString())
         },
-        Tool("price", "Grand Exchange, public: this world's prices for an item, the numbers /api/prices serves. \"Name (id)\" or an id gives that item; a name gives exact matches first, then names starting with it (at most 20). Each: guide (the guide price), botBuy and botSell (what the bots pay and the least they sell one for, null where they don't trade it), highAlch and lowAlch (under this world's payout cap), ask and bid (the best open player sell and buy offers, null when none), batch (priced per unit of a batch) and tradeable. Without item, a query over every tradeable item: q (part of the name), category (all of them; see price_categories), sort (guide, botBuy, botSell, highAlch, alchProfit = highAlch less a nature rune and the item at the bots' sell price or else the guide, margin = botBuy - botSell; default guide), order (desc or asc), min and max on the sort field, limit (default 50, at most 500); gives {total, items} with each item's name, id, guide, botBuy, botSell and the sort field. Works anywhere.",
+        Tool("price", "Grand Exchange, public: this world's prices for an item, the numbers /api/prices serves. \"Name (id)\" or an id gives that item; a name gives exact matches first, then names starting with it (at most 20). Each: guide (the guide price), botBuy and botSell (what the bots pay and the least they sell one for, null where they don't trade it), highAlch and lowAlch (under this world's payout cap), ask and bid (the best open player sell and buy offers, null when none), offers (in words, which offers fill at once), batch (priced per unit of a batch) and tradeable. Without item, a query over every tradeable item: q (part of the name), category (all of them; see price_categories), sort (guide, botBuy, botSell, highAlch, alchProfit = highAlch less a nature rune and the item at the bots' sell price or else the guide, margin = botBuy - botSell; default guide), order (desc or asc), min and max on the sort field, limit (default 50, at most 500); gives {total, items} with each item's name, id, guide, botBuy, botSell and the sort field. Works anywhere.",
             mapOf("item" to str("item name, or \"Name (id)\""), "q" to str("part of the name"), "category" to mapOf("type" to "array", "items" to mapOf("type" to "string"), "description" to "categories, all of which an item is in"),
                 "sort" to mapOf("type" to "string", "enum" to platform.market.Prices.SORTS), "order" to mapOf("type" to "string", "enum" to listOf("desc", "asc")),
                 "limit" to int("at most this many (default 50, max 500)"), "min" to int("least value of the sort field"), "max" to int("most value of the sort field")), emptyList()) { args ->
-            if (args["item"] != null) return@Tool platform.market.Prices.lookup(args["item"].toString()).also { if ((it["items"] as List<*>).isEmpty()) throw ToolError("no item named \"${args["item"]}\"") }
+            if (args["item"] != null) return@Tool platform.market.Prices.lookup(args["item"].toString()).also { if ((it["items"] as List<*>).isEmpty()) throw Economy.noItem(args["item"].toString()) }
+                .let { it + ("items" to (it["items"] as List<*>).map { row -> @Suppress("UNCHECKED_CAST") (row as Map<String, Any?>).let { r -> r + ("offers" to Economy.fills(r)) } }) }
             if (listOf("q", "category", "sort", "order", "limit", "min", "max").none { args[it] != null }) throw ToolError("give item, or a query (q, category, sort, ...)")
             val sort = args["sort"]?.toString() ?: "guide"
             if (sort !in platform.market.Prices.SORTS) throw ToolError("sort is one of ${platform.market.Prices.SORTS.joinToString()}")
@@ -742,7 +753,7 @@ object Tools {
         Tool("setup", "Dev fixture (worlds with fixtures = true in their config only): put the player in a known state at once: stats {Attack: 40, ...}, inventory/equipment/bank [{item, count}] (each replaces that container), quests {\"Cook's Assistant\": 100}, varps {id: value}, attributes {key: value}, worn [{item}] (placed straight into its slot, requirements ignored; equipment wears through the requirements), pet (a pet's item name: it follows at once; \"none\" dismisses), bankPin (four digits; \"none\" clears), house [room names] (a house at Rimmington with its garden and up to three rooms), randomEvent (e.g. \"quiz master\": starts that random event, as ::revent does; \"none\" ends a running one and returns the player), x, y, z to move there, and a boss in a named kit: fightCaves {wave: 1-63 (63 TzTok-Jad), kit: ranged or blood} or corp {kit: melee or ranged} or inferno {wave: 1-69 (69 TzKal-Zuk), kit: zcb}; kbd {kit: melee}, dagannothKings {kit: melee}, kalphiteQueen {kit: verac}, chaosElemental {kit: melee}; dungeon {floor: 1-60, boss (a name or any), size (small, medium, large), complexity (1-6, default 6), open (default true: every room built and unlocked), solve (default true: every puzzle solved)}: a fresh Dungeoneering floor, the packs cleared to the ring of kinship.",
             player + mapOf("stats" to mapOf("type" to "object"), "inventory" to mapOf("type" to "array"), "equipment" to mapOf("type" to "array"), "bank" to mapOf("type" to "array"),
                 "quests" to mapOf("type" to "object", "description" to "quest name to stage (100 = done); \"Alfred Grimhand's Barcrawl\": 100 finishes the miniquest"), "varps" to mapOf("type" to "object"), "attributes" to mapOf("type" to "object"), "worn" to mapOf("type" to "array"), "pet" to str("a pet's item name, e.g. Pet kitten"), "bankPin" to str("four digits, or none"), "house" to mapOf("type" to "array", "description" to "room names, e.g. [\"parlour\", \"kitchen\"]; [] for the garden alone"), "randomEvent" to str("a random event to start now"),
-                "hitpoints" to int("current hitpoints"), "prayerPoints" to int("current prayer points"), "runEnergy" to int("run energy 0-100"), "specialEnergy" to int("special attack energy 0-100"), "slayerPoints" to int("Slayer reward points"), "slayerTask" to str("a Slayer task by its name (desert strykewyrms), 50 to kill"), "spellbook" to str("modern, ancient or lunar"), "autocast" to int("a spell id of the spellbook the worn staff autocasts (Blood Barrage 7 on the Ancient book)"), "x" to int("tile x"), "y" to int("tile y"), "z" to int("floor"),
+                "hitpoints" to int("current hitpoints"), "prayerPoints" to int("current prayer points"), "runEnergy" to int("run energy 0-100"), "specialEnergy" to int("special attack energy 0-100"), "slayerPoints" to int("Slayer reward points"), "slayerTask" to str("a Slayer task by its name (desert strykewyrms), 50 to kill"), "skillingPoints" to int("skilling points"), "skillingTask" to str("a Skilling master's task, its count before it or not (21 golden warblers)"), "unlocks" to mapOf("type" to "array", "items" to mapOf("type" to "string"), "description" to "unlocks and gear tiers of the masters' by name (Gold accumulator)"), "spellbook" to str("modern, ancient or lunar"), "autocast" to int("a spell id of the spellbook the worn staff autocasts (Blood Barrage 7 on the Ancient book)"), "x" to int("tile x"), "y" to int("tile y"), "z" to int("floor"),
                 "fightCaves" to mapOf("type" to "object", "description" to "{wave: 1-63, kit: ranged|blood}: a Fight Cave of the player's own at that wave"), "corp" to mapOf("type" to "object", "description" to "{kit: melee|ranged}: the Corporeal Beast's lair"), "inferno" to mapOf("type" to "object", "description" to "{wave: 1-69, kit: zcb}: an Inferno of the player's own at that wave"),
                 "kbd" to mapOf("type" to "object", "description" to "{kit: melee}: the King Black Dragon's lair"), "dagannothKings" to mapOf("type" to "object", "description" to "{kit: melee}: the Dagannoth Kings' lair"),
                 "kalphiteQueen" to mapOf("type" to "object", "description" to "{kit: verac}: the Kalphite Queen's lair"), "chaosElemental" to mapOf("type" to "object", "description" to "{kit: melee}: by the Chaos Elemental"),
@@ -1037,7 +1048,7 @@ object Tools {
                 hit("npcs")?.let { a.send(Packet.NpcExamine(p, it["id"] as Int)); return@game null }
                 hit("objects")?.let { a.send(Packet.SceneryExamine(p, it["id"] as Int)); return@game null }
                 hit("items")?.let { a.send(Packet.ItemExamine(p, it["id"] as Int)); return@game null }
-                throw ToolError("no \"$target\" in your inventory or equipment, or within 15 tiles")
+                throw ToolError("no \"$target\" in your inventory or equipment, or within 15 tiles" + Names.near(target, around(p, 15) + carried(p)))
             }
             if (look != null) return@Tool look
             pause(2)
@@ -1268,6 +1279,35 @@ object Tools {
                 val owned = shop.owned(p); val tiers = shop.trophies(account); val balance = content.minigame.questing.QuestingStore.balance(account)
                 mapOf("balance" to balance, "rewards" to shop.ENTRIES.map { e -> mapOf("id" to e.id, "name" to e.name, "tab" to if (e.tab == shop.SPEEDRUN) "speedrun" else "holiday",
                     "price" to e.price, "status" to shop.status(owned, e, balance, tiers)) }) + said(a, since)
+            }
+        },
+        Tool("rewards", "What the Slayer masters or the Skilling master sell for points: every reward with its price, what it does and whether you own it, and your points (anywhere). `buy` names one to buy, `cancel_task` pays to drop your task: both near a master, through his Rewards window.",
+            player + mapOf("of" to str("slayer or skilling"), "buy" to str("a reward's name (optional)"), "cancel_task" to bool("true to cancel your task")), listOf("player", "of")) { args ->
+            val a = need(args)
+            val since = a.log.last
+            val skilling = when (args["of"].toString().trim().lowercase()) { "slayer" -> false; "skilling" -> true; else -> throw ToolError("of is slayer or skilling", "bad_arguments") }
+            val buy = args["buy"]?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            if (buy == null && args["cancel_task"] != true) return@Tool game { mapOf("have" to RewardWindows.have(a.player!!, skilling), "rewards" to RewardWindows.list(a.player!!, skilling)) }
+            if (!game { RewardWindows.open(a.player!!, skilling) }) {
+                game {
+                    val p = a.player!!
+                    val masters = if (skilling) setOf(content.skill.SkillingMaster.ID) else content.skill.slayer.Master.values().map { it.npc }.toSet()
+                    val npc = RegionManager.getLocalNPCs(p.location, 15).filter { it.isActive && it.id in masters }.minByOrNull { it.location.getDistance(p.location) }
+                        ?: throw ToolError("no ${if (skilling) "Skilling" else "Slayer"} master within 15 tiles: go to one first")
+                    closeTalk(a, p)
+                    click(a, p, npc.name, "Rewards", null, null, 15, npc.index)
+                }
+                settleLater(a, 50, since).let { if (it is Parked) it.get() else it }
+            }
+            game {
+                val p = a.player!!
+                if (!RewardWindows.open(p, skilling)) throw ToolError("the master's window did not open")
+                val before = RewardWindows.have(p, skilling)
+                val from = a.log.last
+                val free = RewardWindows.press(p, skilling, buy)
+                val said = said(a, from)
+                if (!free && RewardWindows.have(p, skilling) == before) throw ToolError((said["messages"] as List<*>).joinToString(" ").ifEmpty { "it was not bought" })
+                mapOf("have" to RewardWindows.have(p, skilling)) + said
             }
         },
         Tool("reclaim", "Diango's holiday items (Draynor Village; Talk-to him, then Holiday items): with his window open, every item in it and whether it is yours to take back (earned, and not held anywhere), free; `item` takes one back into your pack.",
@@ -1566,12 +1606,13 @@ object Tools {
                 out["options"] = (2 until 2 + (chat.id - 224) / 2).mapNotNull { lines[it]?.let(clean) }
             } else {
                 out["text"] = lines.values.map(clean).filter { it.isNotEmpty() && it != "Click here to continue" }.joinToString(" | ")
-                out["canContinue"] = true
+                if (chat.id in DialogueInterpreter.HINT_BOXES) out["hint"] = HINT else out["canContinue"] = true
             }
             out["chatbox"] = chat.id
             makeMenu(p)?.let { m -> out["make"] = m.items.map { it.name }; out["hint"] = "a make menu: answer it with make {item, amount}" }
         }
         if (main != null) out["interface"] = main.id
+        main?.let { RewardWindows.view(p, it.id) }?.let { out["window"] = it }
         Menus.shown(a, p)?.let { rows -> out["make"] = rows; out["hint"] = "a making screen: answer it with make {item, amount}" }
         // the interface beside the main one, where the backpack is (a shop's or the bank's sell and deposit side)
         if (main != null) p.interfaceManager.singleTab?.let { out["tab"] = it.id }
@@ -1580,6 +1621,8 @@ object Tools {
     }
 
     internal val OPTION_MENUS = setOf(228, 230, 232, 234)
+    /** What an agent is told of Tutorial Island's hint box. */
+    private const val HINT = "a hint that stays up: do what it says; it has nothing to continue"
     /** A text's markup (colours, line breaks), as the client draws none of it: compiled once, not a call. */
     private val TAG = Regex("<[^>]+>")
 
@@ -1620,7 +1663,7 @@ object Tools {
     /** One click on the open chat line when it asks nothing (an NPC's line before or after a question); false otherwise. */
     fun continueLine(a: Agent, p: Player): Boolean {
         val chat = dialogueBox(p) ?: return false
-        if (chat.id in OPTION_MENUS || chat.id in PICTURE_MENUS) return false
+        if (chat.id in OPTION_MENUS || chat.id in PICTURE_MENUS || chat.id in DialogueInterpreter.HINT_BOXES) return false
         a.send(Packet.ContinueOption(p, chat.id, -1, -1, 132))
         return true
     }
@@ -1818,6 +1861,10 @@ object Tools {
      *  Candle-maker: a player's AI missed NPCs by a hyphen). */
     internal fun nameKey(name: String) = name.lowercase().replace(Regex("[-_\\s]+"), " ").trim()
 
+    /** The names [p] carries, and of the NPCs, objects and ground items within [radius] tiles. */
+    private fun carried(p: Player) = p.inventory.toArray().filterNotNull().map { it.name }
+    private fun around(p: Player, radius: Int) = nearby(p, radius, optionless = true, capped = false).let { n -> listOf("npcs", "objects", "items").flatMap { k -> (n[k] as List<*>).map { (it as Map<*, *>)["name"].toString() } } }
+
     /** The inventory slot holding [name], or "Name (id)" for one of several items sharing a name (Death Plateau's stone balls). */
     private fun invSlot(p: Player, name: String, except: Int = -1, item: Boolean = false): Int? {
         // an item's exact name first: "Antipoison(4)", "Games necklace(8)" end in a number that is part of the name; with
@@ -1831,7 +1878,7 @@ object Tools {
     }
 
     private fun useItem(a: Agent, p: Player, item: String, target: String, radius: Int, x: Int?, y: Int?) {
-        val slot = invSlot(p, item, item = true) ?: throw ToolError("no \"$item\" in your inventory")
+        val slot = invSlot(p, item, item = true) ?: throw ToolError("no \"$item\" in your inventory" + Names.near(item, carried(p)))
         val used = p.inventory[slot]!!
         // a tile names a thing in the world: an item carried under the same name (Another Slice's dug artefact) is not it
         val other = if (x != null && y != null) null else invSlot(p, target, slot, item = true)
@@ -1860,8 +1907,8 @@ object Tools {
         RegionManager.getLocalPlayers(p.location, radius).firstOrNull { it != p && it.isActive && it.username.replace('_', ' ').equals(target.trim().replace('_', ' '), true) }
             ?.let { other -> return a.send(Packet.UseWithPlayer(p, used.id, other.index, 149, slot)) }
         @Suppress("UNCHECKED_CAST")
-        val any = ((near["npcs"] as List<*>) + (near["objects"] as List<*>) + (near["items"] as List<*>)).map { (it as Map<String, Any?>)["name"] }.distinct().take(20)
-        throw ToolError("no \"$target\" in your inventory or within $radius tiles; nearby: ${any.joinToString()}")
+        val any = ((near["npcs"] as List<*>) + (near["objects"] as List<*>) + (near["items"] as List<*>)).map { (it as Map<String, Any?>)["name"].toString() }.distinct()
+        throw ToolError("no \"$target\" in your inventory or within $radius tiles; nearby: ${any.take(20).joinToString()}" + Names.near(target, any + carried(p)))
     }
 
     internal fun click(a: Agent, p: Player, target: String, option: String, x: Int?, y: Int?, radius: Int, index: Int? = null) {
@@ -1913,6 +1960,6 @@ object Tools {
         @Suppress("UNCHECKED_CAST")
         val same = (any as List<Map<String, Any?>>).filter { nameKey(it["name"] as String) == want }
         if (same.isNotEmpty()) throw ToolError("No nearby \"$target\" has a \"$option\" option; its options: ${same.flatMap { (it["options"] as? List<*>) ?: listOf("Take") }.distinct().joinToString()}")
-        throw ToolError("Nothing named \"$target\" within $radius tiles; nearby: ${any.map { (it as Map<*, *>)["name"] }.distinct().take(20).joinToString()}")
+        throw ToolError("Nothing named \"$target\" within $radius tiles; nearby: ${any.map { it["name"] }.distinct().take(20).joinToString()}" + Names.near(target, any.map { it["name"].toString() }))
     }
 }

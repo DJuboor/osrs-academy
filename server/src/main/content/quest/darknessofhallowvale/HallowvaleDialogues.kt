@@ -295,7 +295,7 @@ class VeliafHallowvaleDialogue : DialogueLabeller() {
         label("lost_tome")
             player("I've lost my Tome of Experience.")
             npc("Hmm, okay, let's see if I have another one for you... Ah, here we go!")
-            exec { player, _ -> if (addItem(player, TOME_3)) removeAttribute(player, ATTR_TOME_OWED) else sendMessage(player, "You don't have enough inventory space.") }
+            exec { player, _ -> if (addItem(player, TOME_3 + DarknessOfHallowvale.pagesRead(player))) removeAttribute(player, ATTR_TOME_OWED) else sendMessage(player, "You don't have enough inventory space.") }
             goto("post2")
         label("post2")
             player("So, what's going to happen now?")
@@ -307,7 +307,7 @@ class VeliafHallowvaleDialogue : DialogueLabeller() {
     }
 
     /** A tome is owed only while one was never handed out: a used-up tome (all three reads) is not replaced. */
-    private fun ownsTome(player: Player) = getAttribute(player, "/save:hallowvale:tome-used", false) ||
+    private fun ownsTome(player: Player) = DarknessOfHallowvale.pagesRead(player) >= 3 ||
         intArrayOf(DarknessOfHallowvale.TOME_3, DarknessOfHallowvale.TOME_2, DarknessOfHallowvale.TOME_1).any { DarknessOfHallowvale.ownsItem(player, it) }
 }
 

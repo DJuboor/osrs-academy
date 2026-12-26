@@ -13,6 +13,7 @@ import core.game.global.action.EquipHandler
 import core.game.interaction.InteractionListener
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
+import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.Rights
 
 class EquipTests {
@@ -164,6 +165,34 @@ class EquipTests {
             impact(p, p.skills.lifepoints)
             TestUtils.advanceTicks(25, false)
             Assertions.assertEquals(true, hookFired)
+        }
+    }
+
+    /** A spoon whose own rule never lets it be taken off, worn as the weapon. */
+    private fun stuckSpoon(p: Player) {
+        object : InteractionListener {
+            override fun defineListeners() { onUnequip(Items.WOODEN_SPOON_7433) { _, _ -> return@onUnequip false } }
+        }.defineListeners()
+        p.equipment.replace(Item(Items.WOODEN_SPOON_7433), EquipmentSlot.WEAPON.ordinal)
+    }
+
+    @Test fun theItemWornDecidesWhetherItComesOff() {
+        TestUtils.getMockPlayer("stuck-off").use { p ->
+            stuckSpoon(p)
+            EquipHandler.unequip(p, EquipmentSlot.WEAPON.ordinal, Items.RUNE_SCIMITAR_1333)
+            Assertions.assertEquals(Items.WOODEN_SPOON_7433, p.equipment.getId(EquipmentSlot.WEAPON.ordinal))
+            Assertions.assertEquals(0, p.inventory.itemCount())
+        }
+    }
+
+    @Test fun aSwapTheWornItemRefusesMovesNothing() {
+        TestUtils.getMockPlayer("stuck-swap").use { p ->
+            p.skills.staticLevels[Skills.ATTACK] = 99
+            stuckSpoon(p)
+            p.inventory.add(Item(Items.RUNE_SCIMITAR_1333))
+            Assertions.assertFalse(p.equipment.add(p.inventory[0], 0, true, true))
+            Assertions.assertEquals(Items.WOODEN_SPOON_7433, p.equipment.getId(EquipmentSlot.WEAPON.ordinal))
+            Assertions.assertEquals(listOf(Items.RUNE_SCIMITAR_1333), p.inventory.toArray().filterNotNull().map { it.id })
         }
     }
 }

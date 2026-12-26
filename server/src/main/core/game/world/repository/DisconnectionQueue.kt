@@ -44,8 +44,8 @@ class DisconnectionQueue {
         //loop through entries and disconnect each
         entries.forEach {
             // academy: its owner is logging back in: dropped now, but a death under way finishes first (dropped mid-death it saved
-            // at 0 hitpoints with everything kept, never dropped nor respawned)
-            if (it.key in hurried && !core.game.node.entity.combat.DeathTask.isDead(it.value!!.player)) { hurried.remove(it.key); finish(it.value, true); remove(it.key); return@forEach }
+            // at 0 hitpoints with everything kept, never dropped nor respawned), and so does a fight with another player
+            if (it.key in hurried && !core.game.node.entity.combat.DeathTask.isDead(it.value!!.player) && !foughtByPlayer(it.value!!.player)) { hurried.remove(it.key); finish(it.value, true); remove(it.key); return@forEach }
             if(finish(it.value,false)) queue.remove(it.key)
             else {
                 //Make sure there's no room for the disconnection queue to stroke out and leave someone logged in for 10 years.
@@ -69,6 +69,9 @@ class DisconnectionQueue {
         }
     }
 
+
+    /** academy: whether another player's last hit on [player] is under ten seconds old. */
+    private fun foughtByPlayer(player: Player) = player.inCombat() && player.getAttribute<Any?>("combat-attacker", null) is Player
 
     /** academy: [player] logs out at once, saved as this returns, whatever they are in (platform.relay.Crossing). */
     fun now(player: Player) {

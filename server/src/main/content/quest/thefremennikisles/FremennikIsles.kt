@@ -192,6 +192,7 @@ class FremennikIsles : Quest(Quests.THE_FREMENNIK_ISLES, 133, 132, 1, 0, VARBIT,
         rewardXP(player, Skills.CONSTRUCTION, 5000.0)
         rewardXP(player, Skills.CRAFTING, 5000.0)
         rewardXP(player, Skills.WOODCUTTING, 10000.0)
+        addItemOrDrop(player, Items.HELM_OF_NEITIZNOT_10828)
         updateVarps(player)
     }
 

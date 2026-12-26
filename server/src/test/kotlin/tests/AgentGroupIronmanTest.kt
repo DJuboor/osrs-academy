@@ -122,6 +122,10 @@ class AgentGroupIronmanTest {
         assertEquals("refused", refused["error"])
         assertTrue("agimthird has no invitation to it" in refused["message"].toString(), refused.toString())
         assertTrue(Characters.worldsOf("agimthird").isEmpty())
+        // nor for one whose group could not hold those it invites
+        val many = create(token, "name" to "agimthird", "mode" to "group", "group" to "Too Many", "invite" to List(GroupIronman.MAX) { "agimmany$it" })
+        assertEquals("bad_arguments", many["error"], many.toString())
+        assertTrue(Characters.worldsOf("agimthird").isEmpty())
         assertEquals("mode group needs group: the name of the group to start, or of one that invited this name", create(token, "name" to "agimfour", "mode" to "group")["message"])
         // the first login takes the mode: two members of one group, under the group's rules
         val lead = TestUtils.getMockPlayer("agimlead"); val mate = TestUtils.getMockPlayer("agimmate"); val ironman = TestUtils.getMockPlayer("agimiron")

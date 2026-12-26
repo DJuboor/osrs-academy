@@ -1524,8 +1524,10 @@ public class LoginManager {
 		AcademyEquipStats.update(); // academy: OSRS's Equipment Stats and Items Kept on Death
 		AcademyKitSearch.update(); // academy: the rated duel's kit builder's search field
 		AcademyWornTab.update(); // academy: the Call follower button's stone frame
+		AcademyBankSetup.read(); // academy: whether Sort's setup or the clean-up covers the bank
 		AcademyBankWorn.update(); // academy: the bank's worn items
 		AcademyBankPresets.update(); // academy: the bank's preset tabs
+		AcademyBankSetup.update(); // academy: that screen, and the sorted bank
 		AcademyFamiliar.update(); // academy: the familiar's inventory pane
 		AcademyRunePouchWindow.update(); // academy: OSRS's rune pouch window
 		AcademySeedVault.update(); // academy: OSRS's seed vault

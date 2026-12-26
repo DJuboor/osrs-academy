@@ -234,7 +234,7 @@ public final class CommunicationInfo {
 	public static void sendMessage(Player player, String target, String message) {
 		PrivateMessage.Builder builder = PrivateMessage.newBuilder();
 		builder.setSender(player.getName());
-		builder.setRank(player.getDetails().getRights().ordinal());
+		builder.setRank(platform.bots.NameIcon.line(player)); // academy: the crown and the ironman's helm
 		builder.setMessage(message);
 		builder.setReceiver(target);
 		ManagementEvents.publish(builder.build());

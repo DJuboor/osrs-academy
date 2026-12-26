@@ -8,6 +8,7 @@ import core.plugin.Initializable
 import org.rs09.consts.Components
 import org.rs09.consts.Items
 import content.data.Quests
+import platform.scaling.Batching
 
 @Initializable
 class DoricsQuest : Quest(Quests.DORICS_QUEST, 17, 16, 1, 31, 0, 1, 100) {
@@ -30,9 +31,9 @@ class DoricsQuest : Quest(Quests.DORICS_QUEST, 17, 16, 1, 31, 0, 1, 100) {
                 line++
                 line(player, "I need to collect the following materials and bring them all", line++)
                 line(player, "to !!Doric??:", line++)
-                line(player, "!!6 Clay.??", line++, inInventory(player, Items.CLAY_434, 6))
-                line(player, "!!4 Copper Ore.??", line++, inInventory(player, Items.COPPER_ORE_436, 4))
-                line(player, "!!2 Iron Ore.??", line++, inInventory(player, Items.IRON_ORE_440, 2))
+                line(player, "!!6 Clay.??", line++, Batching.held(player, Items.CLAY_434) >= 6)
+                line(player, "!!4 Copper Ore.??", line++, Batching.held(player, Items.COPPER_ORE_436) >= 4)
+                line(player, "!!2 Iron Ore.??", line++, Batching.held(player, Items.IRON_ORE_440) >= 2)
             }
 
             if(stage == 100) {

@@ -6,6 +6,7 @@ import content.system.groupironman.GroupIronman
 import content.system.groupironman.GroupStorage
 import core.api.getAttribute
 import core.cache.def.impl.ItemDefinition
+import core.game.container.impl.BankContainer
 import core.game.ge.GrandExchange
 import core.game.ge.GrandExchangeOffer
 import core.game.ge.GrandExchangeRecords
@@ -29,8 +30,19 @@ object Economy {
         name.trim().toIntOrNull()?.let { return it }
         val map = byName ?: ItemDefinition.getDefinitions().values.filter { it.name != null && it.name != "null" }
             .groupBy({ it.name.lowercase() }, { it.id }).also { byName = it }
-        val ids = map[name.trim().lowercase()] ?: throw ToolError("no item named \"$name\"")
+        val ids = map[name.trim().lowercase()] ?: throw noItem(name)
         return ids.sortedWith(compareBy({ !ItemDefinition.forId(it).isTradeable }, { !ItemDefinition.forId(it).isUnnoted }, { it })).first()
+    }
+
+    /** No item is called [name]: the refusal, with the nearest that are. */
+    fun noItem(name: String) = ToolError("no item named \"$name\"" + Names.near(name, ItemDefinition.getDefinitions().values.filter { it.name != null && it.name != "null" && it.isUnnoted }.map { it.name }))
+
+    /** What fills an offer on a price row's item (platform.market.Prices), in words: the world's bots at their prices, else only another player. */
+    fun fills(row: Map<String, Any?>): String {
+        if (row["tradeable"] != true) return "not traded on the Grand Exchange"
+        val buy = row["botBuy"]; val sell = row["botSell"]; val ask = row["ask"]; val bid = row["bid"]
+        return (if (sell != null) "bots sell it at $sell: a buy offer below that waits for a player" else "bots have none to sell: a buy offer waits for a player" + (ask?.let { ", one of whom asks $it" } ?: "")) +
+            "; " + (if (buy != null) "bots buy it at $buy: a sell offer above that waits for a player" else "bots don't buy it: a sell offer waits for a player" + (bid?.let { ", one of whom offers $it" } ?: ""))
     }
 
     // ---- bank ----
@@ -60,7 +72,7 @@ object Economy {
         throw ToolError("the bank is not open and no bank booth or banker is within $range tiles; find \"Bank booth\" and travel_to it")
     }
 
-    fun bankView(p: Player): Map<String, Any?> = mapOf(
+    fun bankView(p: Player): Map<String, Any?> = if (BankContainer.hidden(p)) mapOf("open" to false, "waitsFor" to "the bank PIN: open the bank and enter it") else mapOf(
         "open" to p.bank.isOpen,
         // slot is the bank's own order; tab 1-8 when the item is in one; a placeholder is an emptied slot kept for its item
         "items" to (0 until p.bank.capacity()).mapNotNull { slot -> p.bank[slot]?.let { mapOf("name" to it.name, "id" to it.id, "count" to it.amount, "slot" to slot) +
@@ -232,7 +244,7 @@ object Economy {
         val slot = (0 until p.bank.capacity()).firstOrNull { p.bank[it]?.let { i -> i.amount > 0 && (i.name.equals(what, true) || i.id.toString() == what) } == true }
         if (slot == null) {
             if (withdrawStored(p, what, amount, noted) > 0) return
-            throw ToolError("no \"$what\" in the bank or its potion storage")
+            throw ToolError("no \"$what\" in the bank or its potion storage" + Names.near(what, p.bank.toArray().filter { it != null && it.amount > 0 }.map { it.name }))
         }
         p.bank.isNoteItems = noted
         p.bank.takeItem(slot, amount)
@@ -293,12 +305,12 @@ object Economy {
         fun open() = getAttribute<core.game.container.Container?>(p, "shop-cont", null) ?: throw ToolError("no shop is open")
         val was = shop(p)
         if (slot(open()) == null) was.tabs.filterNotNull().firstOrNull { it !== was && slot(it.getContainer(p)) != null }?.switchTo(p)
-        return outcome(shop(p).buy(p, slot(open()) ?: throw ToolError("the shop has no \"$what\""), amount))
+        return outcome(shop(p).buy(p, slot(open()) ?: throw ToolError("the shop has no \"$what\"" + Names.near(what, was.tabs.filterNotNull().ifEmpty { listOf(was) }.flatMap { t -> t.getContainer(p).toArray().filterNotNull().map { it.name } })), amount))
     }
 
     fun shopSell(p: Player, what: String, amount: Int): String {
         val s = shop(p)
-        val slot = (0 until p.inventory.capacity()).firstOrNull { p.inventory[it]?.name?.equals(what, true) == true } ?: throw ToolError("no \"$what\" in your inventory")
+        val slot = (0 until p.inventory.capacity()).firstOrNull { p.inventory[it]?.name?.equals(what, true) == true } ?: throw ToolError("no \"$what\" in your inventory" + Names.near(what, p.inventory.toArray().filterNotNull().map { it.name }))
         return outcome(s.sell(p, slot, amount))
     }
 
@@ -320,6 +332,7 @@ object Economy {
         val close = RegionManager.getLocalNPCs(p.location, 6).any { it.name.contains("Grand Exchange", true) } ||
             (p.location.x - 6..p.location.x + 6).any { x -> (p.location.y - 6..p.location.y + 6).any { y -> RegionManager.getObject(x, y, p.location.z)?.name?.contains("Grand Exchange", true) == true } }
         if (!close) throw ToolError("not at the Grand Exchange: stand by a Grand Exchange clerk or booth (find \"Grand Exchange clerk\")")
+        if (BankContainer.hidden(p)) throw ToolError("the bank PIN comes first: open the bank or the exchange and enter it")
     }
 
     fun offer(p: Player, side: String, item: String, quantity: Int, price: Int): Map<String, Any?> {

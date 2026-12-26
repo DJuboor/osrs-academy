@@ -5,13 +5,28 @@ import TestUtils
 import content.area.falador.ChestViewer
 import content.area.seers.RangingGuildPlugin
 import content.area.varrock.RomilyWeaklaxDialogue
+import content.boss.zulrah.ZulrahItems
 import content.data.EnchantedJewellery
+import content.quest.dwarfcannon.DMCHandler
 import content.quest.ratcatchers.RatPits
+import content.skill.construction.Servant
+import content.skill.construction.ServantErrands
+import content.skill.construction.ServantType
+import content.skill.hunter.ImpBoxListener
 import content.skill.summoning.BurdenBeast
 import content.skill.summoning.BurdenInterfacePlugin
+import content.skill.summoning.FamiliarSpecial
 import content.skill.summoning.PackYakNPC
 import content.skill.summoning.Pets
+import content.system.CollectorItems
+import content.system.CollectorsSave
+import content.system.LootingBag
+import content.system.groupironman.GroupIronman
 import core.api.amountInInventory
+import core.api.dumpContainer
+import core.game.container.Container
+import core.game.interaction.IntType
+import core.game.interaction.InteractionListeners
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -20,8 +35,11 @@ import core.game.shops.Shops
 import core.game.world.map.Location
 import core.net.packet.PacketProcessor
 import core.net.packet.`in`.Packet
+import org.json.simple.JSONObject
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rs09.consts.Items
 import org.rs09.consts.NPCs
@@ -184,6 +202,109 @@ class ItemCopyTest {
 
     // ---- payouts ------------------------------------------------------------------------------------------------------
 
+    @Test fun anItemIsNotUsedOnItself() {
+        content.npc.DecantListener().defineListeners()
+        val p = player("self-use", Item(Items.PRAYER_POTION2_141), Item(Items.PRAYER_POTION2_141))
+        send(Packet.UseWithItem(p, Items.PRAYER_POTION2_141, Items.PRAYER_POTION2_141, 0, 0, 149, 149, 0, 0))
+        assertEquals(listOf(Items.PRAYER_POTION2_141, Items.PRAYER_POTION2_141), p.pack().take(2))
+        send(Packet.UseWithItem(p, Items.PRAYER_POTION2_141, Items.PRAYER_POTION2_141, 0, 1, 149, 149, 0, 0))
+        assertEquals(listOf(Items.VIAL_229, Items.PRAYER_POTION4_2434), p.pack().take(2))
+    }
+
+    // ---- a click is acted on a tick later, or once its player has walked there ----------------------------------------
+
+    private fun choose(p: Player, slot: Int, option: String) = p.inventory[slot].let { item ->
+        PacketProcessor.enqueue(Packet.ItemAction(p, item.interaction.options.indexOfFirst { it?.name.equals(option, true) }, item.id, slot, 149, 0))
+    }
+    private fun drag(p: Player, from: Int, to: Int) = PacketProcessor.enqueue(Packet.SlotSwitchSingleComponent(p, 149, 0, from, to, false))
+
+    @Test fun aSecondClickOnAnOptionFindsItsItemChanged() {
+        ZulrahItems.Listener().defineListeners()
+        val p = player("ic-twice", Item(ZulrahItems.TRIDENT, 1, 100))
+        repeat(2) { choose(p, 0, "uncharge") }
+        TestUtils.advanceTicks(3, false)
+        assertEquals(100, p.has(Items.DEATH_RUNE_560))
+        assertEquals(ZulrahItems.TRIDENT_UNCHARGED, p.inventory[0].id)
+    }
+
+    @Test fun anItemBankedInTheTickOfItsClickStaysAsItWas() {
+        ZulrahItems.Listener().defineListeners()
+        val p = player("ic-banked", Item(ZulrahItems.TRIDENT, 1, 100))
+        choose(p, 0, "uncharge")
+        PacketProcessor.processQueue()
+        p.bank.addItem(0, 1)
+        TestUtils.advanceTicks(3, false)
+        assertEquals(listOf(100), p.bank.toArray().filterNotNull().filter { it.id == ZulrahItems.TRIDENT }.map { it.charge })
+        assertEquals(0, p.has(Items.DEATH_RUNE_560))
+    }
+
+    @Test fun aNestDraggedAwayFromItsClickIsOneNestStill() {
+        content.item.BirdNestScript().defineListeners()
+        val p = player("ic-nest")
+        p.inventory.replace(Item(Items.BIRDS_NEST_5073), 3)
+        choose(p, 3, "search"); drag(p, 3, 10); drag(p, 10, 15)
+        TestUtils.advanceTicks(3, false)
+        assertEquals(1, p.pack().count { it in Items.BIRDS_NEST_5070..Items.BIRDS_NEST_5075 }, "${p.pack()}")
+    }
+
+    @Test fun jewelleryDraggedAsideOnTheWayToTheFountainIsOnePieceStill() {
+        content.area.burthorpe.HeroGuildPlugin().newInstance(null)
+        val p = player("ic-fountain", Item(Items.AMULET_OF_GLORY_1704))
+        for (q in listOf(content.data.Quests.HEROES_QUEST, content.data.Quests.LEGENDS_QUEST)) p.questRepository.getQuest(q).let { p.questRepository.setStage(it, 100) }
+        val near = Location.create(2918, 9893, 0)
+        fun around(l: Location, r: Int) = (-r..r).flatMap { x -> (-r..r).map { y -> l.transform(x, y, 0) } }
+        val fountain = around(near, 15).firstNotNullOf { core.game.world.map.RegionManager.getObject(it)?.takeIf { s -> s.id == 36695 } }
+        p.location = around(fountain.location, 7).first { it.getDistance(fountain.location) > 5 && core.game.world.map.path.Pathfinder.find(it, fountain).isSuccessful }
+        PacketProcessor.enqueue(Packet.UseWithScenery(p, Items.AMULET_OF_GLORY_1704, 0, fountain.id, fountain.location.x, fountain.location.y))
+        drag(p, 0, 5); drag(p, 5, 6)
+        TestUtils.advanceTicks(20, false)
+        assertEquals(1, p.pack().count { it > 0 }, "${p.pack()}")
+    }
+
+    @Test fun theTokenShopsPriceIsOfTheItemOnTheButton() {
+        content.area.wiztower.TokenExchangeInterface().defineInterfaceListeners()
+        val shop = org.rs09.consts.Components.RCGUILD_REWARDS_779
+        val p = player("ic-tokens", Item(Items.RUNECRAFTING_GUILD_TOKEN_13650, 1000))
+        p.interfaceManager.open(core.game.component.Component(shop))
+        fun button(id: Int, opcode: Int) = send(Packet.IfAction(p, opcode, 0, shop, id, -1))
+        button(9, 196) // a cosmic talisman, 125 each: how many?
+        button(36, 155) // a blue hat, 1,000
+        send(Packet.InputPromptResponse(p, "1"))
+        button(163, 155)
+        assertEquals(1000 - 125 * p.has(Items.COSMIC_TALISMAN_1454) - 1000 * p.has(Items.RUNECRAFTER_HAT_13625), p.has(Items.RUNECRAFTING_GUILD_TOKEN_13650), "${p.pack()}")
+    }
+
+    @Test fun aBankStaysWhereItWasOpened() {
+        val p = player("ic-bank")
+        TestUtils.advanceTicks(1, false) // it moves from the tick after it came in
+        p.bank.open()
+        assertTrue(p.bank.isOpen)
+        p.properties.teleportLocation = Location.create(3200, 3200, 0)
+        TestUtils.advanceTicks(1, false)
+        assertFalse(p.bank.isOpen, "a teleport")
+        p.bank.open()
+        val man = NPC.create(NPCs.MAN_1, p.location.transform(1, 0, 0)).also { it.init() }
+        TestUtils.advanceTicks(1, false)
+        assertTrue(p.bank.isOpen)
+        send(Packet.NpcAction(p, man.interaction.options.indexOfFirst { it?.name == "Talk-to" }, man.index))
+        assertFalse(p.bank.isOpen, "a click on somebody")
+        man.clear()
+    }
+
+    @Test fun aCannonHalfSetUpIsNotALostOne() {
+        for (laid in 0..3) {
+            val p = player("ic-cannon$laid", Item(6), Item(8), Item(10), Item(12))
+            p.location = Location.create(3258, 3270, 0)
+            DMCHandler.construct(p)
+            TestUtils.advanceTicks(2 * laid, false)
+            DMCHandler(p).logout(p)
+            assertEquals(listOf(6, 8, 10, 12), p.pack().filter { it > 0 }.sorted(), "$laid laid")
+            assertFalse(p.savedData.activityData.isLostCannon, "$laid laid")
+            TestUtils.advanceTicks(10, false)
+            p.close()
+        }
+    }
+
     @Test fun theTicketExchangeBuysNothing() {
         if (Shops.shopsById.isEmpty()) Shops().startup()
         val p = player("ic-tickets", *Array(5) { Item(Items.COIF_1169) }, Item(Items.ARCHERY_TICKET_1464, 5000))
@@ -236,10 +357,21 @@ class ItemCopyTest {
         }
     }
 
+    @Test fun aStaffChangesColourOnlyWhereItStillIs() {
+        val p = player("cp-raven", Item(14654))
+        val clicked = p.inventory.get(0)
+        p.inventory.replace(Item(Items.ABYSSAL_WHIP_4151), 0); p.inventory.replace(Item(14654), 1)
+        content.item.StaffOfTheRaven().switchStaff(p, 14655, false, clicked)
+        assertEquals(1, p.has(Items.ABYSSAL_WHIP_4151)); assertEquals(1, p.has(14654))
+        content.item.StaffOfTheRaven().switchStaff(p, 14655, false, p.inventory.get(1))
+        assertEquals(1, p.has(Items.ABYSSAL_WHIP_4151)); assertEquals(1, p.has(14655)); assertEquals(0, p.has(14654))
+    }
+
     // ---- a spell and a chest ------------------------------------------------------------------------------------------
 
     @Test fun onlyPiesStillHeldAreBaked() {
-        val p = player("ic-pies", *Array(5) { Item(Items.RAW_ADMIRAL_PIE_7196) })
+        val runes = arrayOf(Item(Items.ASTRAL_RUNE_9075, 5), Item(Items.FIRE_RUNE_554, 25), Item(Items.WATER_RUNE_555, 20))
+        val p = player("ic-pies", *runes, *Array(5) { Item(Items.RAW_ADMIRAL_PIE_7196) })
         p.skills.setStaticLevel(Skills.COOKING, 99); p.skills.setLevel(Skills.COOKING, 99)
         bake(p)
         TestUtils.advanceTicks(1, false)
@@ -248,7 +380,7 @@ class ItemCopyTest {
         TestUtils.advanceTicks(60, false)
         assertEquals(baked, p.has(Items.ADMIRAL_PIE_7198))
 
-        val q = player("ic-pies2", *Array(5) { Item(Items.RAW_ADMIRAL_PIE_7196) })
+        val q = player("ic-pies2", *runes, *Array(5) { Item(Items.RAW_ADMIRAL_PIE_7196) })
         q.skills.setStaticLevel(Skills.COOKING, 99); q.skills.setLevel(Skills.COOKING, 99)
         bake(q)
         TestUtils.advanceTicks(60, false)
@@ -267,5 +399,59 @@ class ItemCopyTest {
         chest.takeItem(chest.getSlot(Item(WORN)), 1); chest.takeItem(chest.getSlot(Item(Items.FEATHER_314)), 30)
         assertEquals(listOf(10, 1000), p.inventory.toArray().filterNotNull().filter { it.id == WORN }.map { it.charge }.sorted())
         assertEquals(50, p.has(Items.FEATHER_314)); assertEquals(0, chest.itemCount())
+    }
+
+    // ---- an item's charge goes where the item goes --------------------------------------------------------------------
+
+    private fun Container.charges(id: Int) = toArray().filterNotNull().filter { it.id == id && it.amount > 0 }.map { it.charge }.sorted()
+
+    @Test fun whatAYakAnImpOrAServantTakesToTheBankIsAsWornThere() {
+        ImpBoxListener().defineListeners()
+        val p = yakOwner("ic-sent")
+        p.inventory.add(Item(Items.WINTER_STORAGE_SCROLL_12435)); p.inventory.add(Item(Items.IMP_IN_A_BOX2_10027))
+        fun sent(how: (Item) -> Unit) {
+            p.inventory.add(Item(Items.SHARK_385, 1, 10))
+            how(p.inventory.get(p.inventory.getSlot(Item(Items.SHARK_385))))
+            assertEquals(0, p.has(Items.SHARK_385)); assertEquals(listOf(10), p.bank.charges(Items.SHARK_385))
+            p.bank.clear()
+        }
+        sent { p.beast.executeSpecialMove(FamiliarSpecial(it, -1, -1, it)) }
+        val imp = p.inventory.get(p.inventory.getSlot(Item(Items.IMP_IN_A_BOX2_10027)))
+        sent { shark -> repeat(200) { if (p.has(Items.SHARK_385) > 0) InteractionListeners.run(shark, imp, IntType.ITEM, p) } } // it refuses one time in ten
+        sent { ServantErrands.use(p, Servant(ServantType.BUTLER), it); p.dialogueInterpreter.actions.removeLast().handle(p, 2) }
+    }
+
+    @Test fun aLootingBagHoldsWhatIsWornAsWorn() {
+        val p = player("ic-bag", Item(CollectorItems.LOOTING_BAG), Item(Items.SHARK_385, 1, 10))
+        assertEquals(1, LootingBag.deposit(p, Items.SHARK_385))
+        JSONObject().let { save -> CollectorsSave().savePlayer(p, save); CollectorsSave().parsePlayer(p, save) } // a relog
+        LootingBag.bank(p)
+        assertEquals(listOf(10), p.bank.charges(Items.SHARK_385))
+    }
+
+    @Test fun aGroupsStorageKeepsWornAndNewApart() {
+        val storage = GroupIronman.Group("ic").storage
+        storage.add(Item(Items.SHARK_385, 1, 10)); storage.add(Item(Items.SHARK_385))
+        assertEquals(listOf(10, 1000), storage.charges(Items.SHARK_385))
+    }
+
+    @Test fun aFullBankLeavesInThePackWhatItHasNoSlotFor() {
+        val p = player("ic-full", Item(Items.SHARK_385), Item(Items.SHARK_385, 1, 10))
+        p.setAttribute("/save:academy:bank-placeholders", true)
+        p.bank.add(Item(Items.SHARK_385)); p.bank.add(Item(Items.LOBSTER_379))
+        p.bank.takeItem(1, 1) // its place waits for it
+        for (slot in 2 until p.bank.capacity()) p.bank.replace(Item(Items.BUCKET_1925, 1, 2000 + slot), slot, false)
+        p.bank.addItem(1, 1); p.bank.addItem(p.inventory.getSlot(Item(Items.LOBSTER_379)), 1)
+        assertEquals(listOf(10, 1000), p.inventory.charges(Items.SHARK_385)); assertEquals(1, p.bank.getAmount(Items.LOBSTER_379))
+        dumpContainer(p, p.inventory)
+        assertEquals(listOf(10), p.inventory.charges(Items.SHARK_385))
+        assertEquals(listOf(1000), p.bank.charges(Items.SHARK_385)); assertEquals(2, p.bank.getAmount(Items.SHARK_385))
+    }
+
+    @Test fun whatIsLeftOfAStackStaysAsItWas() {
+        val p = player("ic-left")
+        p.bank.add(Item(Items.SHARK_385, 5, 10))
+        p.bank.remove(Item(Items.SHARK_385))
+        assertEquals(listOf(10), p.bank.charges(Items.SHARK_385)); assertEquals(4, p.bank.getAmount(Items.SHARK_385))
     }
 }

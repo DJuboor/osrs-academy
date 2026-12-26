@@ -26,6 +26,7 @@ public final class AcademyBank {
 	private static final int ARRANGE = 14, NOTE = 16, BOB = 18, SEARCH = 20; // 530's buttons, each face then icon
 	// components the client adds; the world knows these ids (BankInterface)
 	public static final int BUTTON_QTY_1 = 103, BUTTON_PLACEHOLDERS = 108, BUTTON_DEPOSIT_INV = 109, BUTTON_DEPOSIT_WORN = 110;
+	static final int RULE = BUTTON_QTY_1 + 16; // the rule over the bar, among the components added here
 	public static final int VARP_QTY = 3400, VARP_PLACEHOLDERS = 3401, VARP_BAR = 3402; // 3402: the world handles the bar
 	private static final int VARP_NEW_TAB = 3403; // the tab new items go to (1-8), 0 none
 	private static final int TAB_ALL = 41, TAB_LAST = 25, TAB_SIZES = 4885; // varbits 4885..4892: the items in tabs 1-8
@@ -131,6 +132,11 @@ public final class AcademyBank {
 		for (int tab = TAB_LAST; tab <= TAB_ALL; tab += 2) {
 			if (old[tab] != null) {
 				baseTabEvents[tab] = InterfaceList.getServerActiveProperties(old[tab]).events;
+			}
+		}
+		for (Component c : old) { // the headings between tabs under View all
+			if (c != null && c.text != null && c.text.toString().matches("Tab [2-9]")) {
+				c.text = counted(c.text, c.text.toString().charAt(4) - '0' - 1);
 			}
 		}
 		java.util.List<Component> add = new java.util.ArrayList<>();
@@ -245,6 +251,7 @@ public final class AcademyBank {
 		if (tipLayer == null || all[TIP] == null) {
 			return;
 		}
+		tipLayer.hidden = AcademyBankSetup.shown(); // a button it covered under the mouse is not told that the mouse leaves
 		Component tip = all[TIP], box = tip.createdComponents == null || tip.createdComponents.length == 0 ? null : tip.createdComponents[0];
 		Component over = null;
 		for (Component c : all) {
@@ -352,7 +359,8 @@ public final class AcademyBank {
 	/**
 	 * With a world that moves tabs: the tabs drag onto each other and each offers "New items here" (View all, to turn it
 	 * off), and a tab Change icon (the server's BankTabIcons: the preset tabs' picker, AcademyBankPresets). The bank's scripts
-	 * rewrite a filled tab's ops ("View tab 2", "Collapse tab 2"), so ours go back on after.
+	 * rewrite a filled tab's ops ("View tab 2", "Collapse tab 2"), so ours go back on after, and its number is OSRS's: 1 for the
+	 * first after View all, where 530's scripts say 2.
 	 */
 	private static void tabs(Component[] all) {
 		if (!tabsMove || baseTabEvents == null) {
@@ -367,6 +375,13 @@ public final class AcademyBank {
 			if (c.ops.length <= last) {
 				c.ops = java.util.Arrays.copyOf(c.ops, last + 1);
 			}
+			for (Object[] words : new Object[][] {c.ops, c.onMouseRepeat}) {
+				for (int i = 0; tab != TAB_ALL && words != null && i < words.length; i++) {
+					if (words[i] instanceof JagString) {
+						words[i] = counted((JagString) words[i], (TAB_ALL - tab) / 2);
+					}
+				}
+			}
 			c.ops[place] = JagString.of(NEW_ITEMS_HERE);
 			c.ops[last] = JagString.of(tab == TAB_ALL ? "Banked Herblore XP" : CHANGE_ICON);
 			int events = baseTabEvents[tab] | 1 << 1 | 1 << 2 | (tab == TAB_ALL ? 1 << 5 : 1 << 3 | 1 << 4 | 1 << 18);
@@ -374,6 +389,13 @@ public final class AcademyBank {
 				c.properties = new ServerActiveProperties(events, -1);
 			}
 		}
+	}
+
+	/** [words] with [tab] for the number they end with ("View tab 2"); others as they are. */
+	static JagString counted(JagString words, int tab) {
+		String s = words.toString();
+		int end = s.length() - 1;
+		return end < 1 || s.charAt(end) < '0' || s.charAt(end) > '9' || s.charAt(end - 1) != ' ' || s.charAt(end) == '0' + tab ? words : JagString.of(s.substring(0, end) + tab);
 	}
 
 	/**
@@ -704,12 +726,12 @@ public final class AcademyBank {
 	/**
 	 * The grid's own script (1451) debounces: an update to the bank within 10 client loops of the one it laid out is
 	 * dropped, so after Deposit inventory or a preset (several updates in a burst) the cells keep the first update's
-	 * items and counts until a tab changes. Once the debounce is over, a grid showing other than container 95 has its
+	 * items and counts until a tab changes. Once the debounce is over, a grid showing other or less than container 95 has its
 	 * script run again, once for each state of the inventories.
 	 */
 	static void refreshIfStale(Component grid) {
 		if (grid == null || grid.onInvTransmit == null || client.loop <= VarcDomain.varcs[VARC_GRID_DUE]
-				|| staleRunAt == Inv.updatedInventoriesWriterIndex || !stale(grid)) {
+				|| staleRunAt == Inv.updatedInventoriesWriterIndex || !stale(grid) && !cutShort(grid)) {
 			return;
 		}
 		staleRunAt = Inv.updatedInventoriesWriterIndex;
@@ -762,6 +784,16 @@ public final class AcademyBank {
 			int type = Inv.getItemType(BANK_INV, c.createdComponentId);
 			if (c.objId != type || type >= 0 && c.objCount != scriptCount(BANK_INV, c.createdComponentId)) {
 				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether an item is left out under View all: the script (1456) stops at a slot that was empty between two updates. */
+	private static boolean cutShort(Component grid) {
+		for (Component c : grid.createdComponents == null ? new Component[0] : grid.createdComponents) {
+			if (c != null && c.hidden && c.createdComponentId >= 0 && Inv.getItemType(BANK_INV, c.createdComponentId) >= 0) {
+				return VarcDomain.varcs[VARC_SEARCHING] != 1 && VarpDomain.getVarbit(VARBIT_TAB) == 1;
 			}
 		}
 		return false;

@@ -55,6 +55,19 @@ object BankTabIcons {
         }
     }
 
+    /**
+     * The icons a sort gives its tabs ([icons]: a bank tab to an item), where the tab holds the item and the player chose none there; the ones the sort
+     * before gave ([was]) go. Which were given.
+     */
+    fun suggest(player: Player, was: Set<Int>, icons: Map<Int, Int>): Set<Int> {
+        val ids = chosen(player)
+        ids.removeAll(was)
+        val given = icons.filter { (tab, item) -> items(player, tab).let { held -> item in held && held.none(ids::contains) } }.values.toSet()
+        keep(player, ids + given)
+        send(player)
+        return given
+    }
+
     /** A tab's Change icon: the picker over the grid, for a tab that holds something. */
     @JvmStatic fun open(player: Player, tab: Int) {
         if (tab in 1..TABS && player.bank.getItemsInTab(tab) > 0) {

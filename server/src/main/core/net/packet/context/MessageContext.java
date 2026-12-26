@@ -1,7 +1,6 @@
 package core.net.packet.context;
 
 import core.game.node.entity.player.Player;
-import core.game.node.entity.player.info.Rights;
 import core.net.packet.Context;
 
 /**
@@ -60,7 +59,7 @@ public final class MessageContext implements Context {
 	public MessageContext(Player player, Player other, int opcode, String message) {
 		this.player = player;
 		this.other = other.getName();
-		this.chatIcon = Rights.getChatIcon(other);
+		this.chatIcon = platform.bots.NameIcon.line(other); // academy: the crown and the ironman's helm
 		this.opcode = opcode;
 		this.message = message;
 	}

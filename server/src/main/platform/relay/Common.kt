@@ -1,5 +1,6 @@
 package platform.relay
 
+import content.area.falador.PartyChest
 import content.system.groupironman.GroupIronman
 import core.ServerStore
 import core.game.ge.GrandExchange
@@ -16,11 +17,12 @@ import core.game.world.map.RegionManager
 import core.game.world.map.build.DynamicRegion
 import core.game.world.repository.Repository
 import org.json.simple.JSONObject
+import platform.bots.minigames.pestcontrol.Lander
 import java.util.IdentityHashMap
 
 /**
  * What the world's players share, on its way from one server to the next ([Crossing]): the server store, the groups, the
- * exchange's waiting offers, graves, items on the ground, and where each NPC stands. All of it goes at the first move, but for the graves and
+ * exchange's waiting offers, graves, items on the ground, when each of the Void Knights' landers sails, the party chest, and where each NPC stands. All of it goes at the first move, but for the graves and
  * ground items of those who stay a little longer: they go with their owner. What goes is taken away here, so nothing can be
  * picked up on both.
  */
@@ -45,6 +47,8 @@ object Common {
         o["graves"] = graves { it !in uids }
         o["ground"] = ground { it.dropperUid !in uids && it !in lying }
         o["npcs"] = standing()
+        o["landers"] = Lander.values().map { it.activity?.ticksToDeparture() }
+        o["party"] = PartyChest.pack()
         return o
     }
     fun standing(): List<List<Int>> = Repository.npcs.filterNotNull().mapNotNull(::stands)
@@ -80,6 +84,8 @@ object Common {
         done("offers")
         lay(o); done("ground")
         place(o["npcs"] as List<*>); done("npcs")
+        (o["landers"] as? List<*>)?.zip(Lander.values()) { left, l -> left?.let { l.activity?.sailsIn(int(it)) } }
+        (o["party"] as? JSONObject)?.let(PartyChest::unpack)
     }
 
     /** Each NPC stands where it stood there. */

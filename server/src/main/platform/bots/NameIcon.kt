@@ -10,8 +10,9 @@ import platform.agent.Copilot
  * The name icon before a player's name (the client's AcademyNameIcons draws it in public chat and the right-click menu): one
  * icon a player, by priority: a staff crown, the machine at the controls (a scripted bot, an RL agent, a resident),
  * the ironman mode (Group Iron Man's helm too), the co-pilot holding the controls, the mobile client, else a person. The appearance block ends
- * with the [kind] and the [attributes] (every one of them, for the client's hover label, so one icon loses nothing);
- * public chat's icon byte is the kind.
+ * with the [kind] and the [attributes] (every one of them, for the client's hover label, so one icon loses nothing, and
+ * for the ironman's helm after a crown); public chat's icon byte is the kind. Clan, private and global lines carry the
+ * crown and the helm ([line]).
  */
 object NameIcon {
     // the kind; 530's chat icon byte keeps its 0 none, 1 mod crown, 2 admin crown
@@ -39,13 +40,30 @@ object NameIcon {
         if (crown != 0) return crown
         val machine = machine(p)
         if (machine != 0) return machine
-        return when (p.ironmanManager.mode) {
-            IronmanMode.STANDARD -> IRONMAN
-            IronmanMode.HARDCORE -> HARDCORE
-            IronmanMode.ULTIMATE -> ULTIMATE
-            IronmanMode.GROUP -> GROUP_IRONMAN
-            else -> if (copilot(p)) COPILOT else if (mobile(p)) MOBILE else HUMAN
-        }
+        val helm = helm(p)
+        return if (helm != 0) helm else if (copilot(p)) COPILOT else if (mobile(p)) MOBILE else HUMAN
+    }
+
+    /** The kind of [p]'s ironman helm, 0 for none. */
+    private fun helm(p: Player): Int = when (p.ironmanManager.mode) {
+        IronmanMode.STANDARD -> IRONMAN
+        IronmanMode.HARDCORE -> HARDCORE
+        IronmanMode.ULTIMATE -> ULTIMATE
+        IronmanMode.GROUP -> GROUP_IRONMAN
+        else -> 0
+    }
+
+    /** What stands before [p]'s name in a clan, private or global line: the crown in the low byte, as 530's lines have it
+     *  (a world of before the helm sends that byte alone), the helm's kind above it. */
+    @JvmStatic fun line(p: Player): Int = Rights.getChatIcon(p) or (helm(p) shl 8)
+
+    /** The game cache's own name icons (sprite group name_icons); the client puts HUMAN's and the rest after them. */
+    const val CACHE_ICONS = 7
+
+    /** A [line]'s icons as a game message's tags. */
+    fun tags(line: Int): String {
+        val crown = line and 0xFF; val helm = line shr 8
+        return (if (crown > 0) "<img=${crown - 1}>" else "") + (if (helm > 0) "<img=${CACHE_ICONS + helm - HUMAN}>" else "")
     }
 
     fun attributes(p: Player): Int =
@@ -55,7 +73,7 @@ object NameIcon {
     @JvmStatic fun filler(p: Player): Boolean = machine(p).let { it == BOT || it == RL_AGENT }
 
     /** The machine at [p]'s controls: an AIPlayer, an RL agent (an env episode's or the arena's character), a resident, or 0 for a person. */
-    private fun machine(p: Player): Int = when {
+    fun machine(p: Player): Int = when {
         p.isArtificial -> BOT
         platform.rl.Duel.arenaCharacter(p) -> RL_AGENT
         p.session !is AgentSession -> 0

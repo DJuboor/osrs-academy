@@ -324,14 +324,14 @@ def _tidy(price: float) -> int:
 
 
 def point_price(d: dict, authentic: float) -> int:
-    """A Slayer or skilling points price paid per task (cancel 30, block 100, ring of slaying 75; Scaling.pointPrice):
+    """A Slayer or skilling points price paid per task (cancel 30, block 100, ring of slaying 75):
     2009's on every preset, whatever the slayer_points dial pays."""
     return _tidy(authentic)
 
 
 def goods_price(d: dict, authentic: float) -> int:
     """A Slayer points price for what turns into coins or XP (Slayer Dart runes, broad bolts or arrows 35, 10,000 Slayer
-    XP 400; Scaling.goodsPrice): 2009's on every preset, as point_price."""
+    XP 400): 2009's on every preset, as point_price."""
     return _tidy(authentic)
 
 

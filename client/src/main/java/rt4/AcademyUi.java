@@ -12,7 +12,19 @@ public final class AcademyUi {
 	// the see-through chat's scrollbar sprites -> the standard ones (track, thumb top/middle/bottom, arrows)
 	private static final int[][] CHAT_SCROLLBAR = {{883, 792}, {881, 790}, {802, 789}, {882, 791}, {641, 773}, {642, 788}};
 	// resizable chat colour -> fixed chat colour, for a text's own colour and its <col=...> tags
-	private static final int[][] CHAT_COLOURS = {{0xffffff, 0x000000}, {0x7fa9ff, 0x0000ff}};
+	private static final int[][] CHAT_COLOURS = {{0xffffff, 0x000000}, {0x7fa9ff, 0x0000ff}, {0xff5256, 0x800000}, {0xff78d9, 0x800080}}; // plain, public, clan, private
+	// the bright colours of the game's own messages -> the same, dark, for <col=...> tags only (the tabs under the box are black): greens, yellow, oranges, cyan
+	private static final int[][] MESSAGE_COLOURS = {{0x66ff33, 0x006000}, {0x00ff00, 0x006000}, {0xffff00, 0x6b4e00}, {0xff6600, 0x8c3700}, {0xff9040, 0x8c3700}, {0x00ffff, 0x005a78}};
+	// both tables' tags, made once: every line of the chat is read each frame
+	private static final String[][] CHAT_TAGS = new String[CHAT_COLOURS.length + MESSAGE_COLOURS.length][];
+	static {
+		int n = 0;
+		for (int[][] table : new int[][][] {CHAT_COLOURS, MESSAGE_COLOURS}) {
+			for (int[] pair : table) {
+				CHAT_TAGS[n++] = new String[] {String.format("<col=%06x>", pair[0]), String.format("<col=%06x>", pair[1])};
+			}
+		}
+	}
 
 	/**
 	 * Called when an interface's components are decoded. The character design window (771) stands on a black box the
@@ -108,9 +120,12 @@ public final class AcademyUi {
 
 	public static JagString chatText(JagString text) {
 		String s = text.toString();
+		if (!s.contains("<col=")) {
+			return text;
+		}
 		String out = s;
-		for (int[] pair : CHAT_COLOURS) {
-			out = out.replace("<col=" + Integer.toHexString(pair[0]) + ">", "<col=" + String.format("%06x", pair[1]) + ">");
+		for (String[] tag : CHAT_TAGS) {
+			out = out.replace(tag[0], tag[1]);
 		}
 		return out.equals(s) ? text : JagString.of(out);
 	}

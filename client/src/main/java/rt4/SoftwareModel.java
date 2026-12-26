@@ -165,6 +165,9 @@ public final class SoftwareModel extends Model {
 	@OriginalMember(owner = "client!w", name = "Cb", descriptor = "I")
 	public static int overflowBucketCount = 0;
 
+	/** The depths between which the model last drawn has faces: the only buckets of bucketCounts that are not empty. */
+	private static int nearestBucket = DEPTH_BUCKETS, farthestBucket = -1;
+
 	@OriginalMember(owner = "client!w", name = "t", descriptor = "[S")
 	private short[] triangleColors;
 
@@ -1619,6 +1622,11 @@ public final class SoftwareModel extends Model {
 		return this.copy(shareAlpha, shareColors, entityCopyTarget, entityCopyAlpha, entityCopyColors, entityCopyFaceColorA, entityCopyFaceColorB, entityCopyFaceColorC);
 	}
 
+	private static void bucketFilled(int depth) {
+		nearestBucket = Math.min(nearestBucket, depth);
+		farthestBucket = Math.max(farthestBucket, depth);
+	}
+
 	@OriginalMember(owner = "client!w", name = "a", descriptor = "(ZZJIILclient!ga;)V")
 	private void draw(@OriginalArg(0) boolean projected, @OriginalArg(1) boolean picking, @OriginalArg(2) long key, @OriginalArg(3) int depthOffset, @OriginalArg(4) int maxDepth, int roofHidePlane, @OriginalArg(5) ParticleSystem particleSystem) {
 		if (maxDepth >= DEPTH_BUCKETS) {
@@ -1628,15 +1636,16 @@ public final class SoftwareModel extends Model {
 		@Pc(7) int deferredCount = 0;
 		@Pc(11) int i;
 		if (!useDepthSort) {
-			// 530's 1600 for every model it drew; all of them for one deeper
-			int used = maxDepth < 1600 ? 1600 : DEPTH_BUCKETS;
-			for (i = 0; i < used; i++) {
+			// academy: those the model before this one filled; 530 emptied all 1600 and 512 for each model it drew
+			for (i = nearestBucket; i <= farthestBucket; i++) {
 				bucketCounts[i] = 0;
 			}
-			for (i = 0; i < OVERFLOW_LISTS; i++) {
+			for (i = 0; i < overflowBucketCount; i++) {
 				overflowBucketCounts[i] = 0;
 			}
 			overflowBucketCount = 0;
+			nearestBucket = DEPTH_BUCKETS;
+			farthestBucket = -1;
 		}
 		@Pc(51) int vertA;
 		@Pc(56) int vertB;
@@ -1681,10 +1690,14 @@ public final class SoftwareModel extends Model {
 							depthTriangles[sortCount++] = i;
 						} else {
 							@Pc(224) int bucketIdx = (vertexDepth[vertA] + vertexDepth[vertB] + vertexDepth[pri]) / 3 + depthOffset;
-							if (bucketCounts[bucketIdx] < 64) {
-								bucketTriangles[bucketIdx][bucketCounts[bucketIdx]++] = i;
+							@Pc(247) int overflow = bucketCounts[bucketIdx];
+							if (overflow < 64) {
+								if (overflow == 0) {
+									bucketFilled(bucketIdx);
+								}
+								bucketTriangles[bucketIdx][overflow] = i;
+								bucketCounts[bucketIdx] = overflow + 1;
 							} else {
-								@Pc(247) int overflow = bucketCounts[bucketIdx];
 								if (overflow == 64) {
 									if (overflowBucketCount == OVERFLOW_LISTS) {
 										continue;
@@ -1713,10 +1726,14 @@ public final class SoftwareModel extends Model {
 							depthTriangles[sortCount++] = i;
 						} else {
 							depth = (vertexDepth[vertA] + vertexDepth[vertB] + vertexDepth[pri]) / 3 + depthOffset;
-							if (bucketCounts[depth] < 64) {
-								bucketTriangles[depth][bucketCounts[depth]++] = i;
+							p = bucketCounts[depth];
+							if (p < 64) {
+								if (p == 0) {
+									bucketFilled(depth);
+								}
+								bucketTriangles[depth][p] = i;
+								bucketCounts[depth] = p + 1;
 							} else {
-								p = bucketCounts[depth];
 								if (p == 64) {
 									if (overflowBucketCount == OVERFLOW_LISTS) {
 										continue;
@@ -1762,7 +1779,7 @@ public final class SoftwareModel extends Model {
 		} else {
 			@Pc(590) int[] triBuffer;
 			if (this.trianglePriorities == null) {
-				for (i = maxDepth - 1; i >= 0; i--) {
+				for (i = Math.min(maxDepth - 1, farthestBucket); i >= nearestBucket; i--) {
 					vertA = bucketCounts[i];
 					if (vertA > 0) {
 						vertB = vertA > 64 ? 64 : vertA;
@@ -1791,7 +1808,7 @@ public final class SoftwareModel extends Model {
 				priorityTriangleCounts[i] = 0;
 				lowTrianglePriority[i] = 0;
 			}
-			for (i = maxDepth - 1; i >= 0; i--) {
+			for (i = Math.min(maxDepth - 1, farthestBucket); i >= nearestBucket; i--) {
 				vertA = bucketCounts[i];
 				@Pc(704) byte triPriority;
 				if (vertA > 0) {

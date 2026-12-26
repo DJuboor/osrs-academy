@@ -24,6 +24,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import platform.accounts.Characters
 import platform.accounts.LoginTokens
+import platform.accounts.McpTokens
 import platform.accounts.Rename
 import platform.accounts.TwoFactor
 import platform.accounts.WebSessions
@@ -399,6 +400,45 @@ class StaffToolsTest {
         assertEquals(listOf("mule"), list().map { it["name"] }, "something new brings it back")
     }
 
+    /** The house's own (its residents, the models that play the Bench) are no players: none of theirs is kept, and what passes to or from one is a bot's. */
+    @Test fun whatTheHousePlaysIsNobodysPlay() {
+        val admin = account("admin", 2); val now = System.currentTimeMillis()
+        val (ours, zan) = player("anchor_bot") to player("zander"); ours.details.accountInfo.uid = 9101; zan.details.accountInfo.uid = 9102
+        // recorded while it was taken for a player
+        for ((at, whips) in listOf(now - HOUR to 0, now to 50)) GoldWatch.keep(9101, "anchor_bot", at, mapOf("bank" to listOf(4151 to whips)), "{}")
+        EconomyWatch.keep(9101, "anchor_bot", now, listOf(4151 to 50)); GoldWatch.keep(9102, "zander", now, emptyMap(), "{}")
+        StaffTools.db { c -> c.put("INSERT INTO moves(time, kind, a, a_name, b, b_name, a_value, b_value, a_items, b_items) VALUES (?, 'trade', 9101, 'anchor_bot', 9102, 'zander', 3000000, 0, '[]', '[]')", now) }
+        assertTrue("anchor_bot" in ok(admin, "attention")["players"].maps().map { it["name"] })
+
+        StaffTools.tidy()
+        val card = ok(admin, "attention")["players"].maps().single()
+        assertEquals("zander" to listOf("anchor_bot (bot)"), card["name"] to card["reasons"].maps().single()["players"], "what a player was given by it stays")
+        assertEquals(listOf("zander"), GoldWatch.view(7, "", 0)["richest"].maps().map { it["name"] })
+        assertEquals(listOf("trade"), moves().map { it[0] }); assertEquals(1, ok(admin, "attention")["played"])
+
+        // and from its login on nothing is
+        val hooks = StaffTools.Hooks(); hooks.login(ours); hooks.login(zan)
+        ours.inventory.add(Item(4151)); hooks.logout(ours)
+        platform.market.CoinFlow.into(ours, "alchemy", 7_000); GoldWatch.sold(9101, 9102, 4151, 1, 2_000_000, 0); GoldWatch.passed("trade", ours, zan, box(Item(4151)))
+        assertEquals(listOf("zander"), GoldWatch.view(7, "", 0)["richest"].maps().map { it["name"] })
+        assertEquals(emptyList<Any>(), GoldWatch.of(9101, 7)["income"].map()["in"]); assertEquals(true, GoldWatch.of(9102, 7)["sales"].maps().single()["bots"])
+        assertEquals(listOf(listOf<Any>("trade", "anchor_bot (bot)", "zander", 3_000_000L, 0L), listOf<Any>("trade", "anchor_bot (bot)", "zander", 2_000_000L, 0L)), moves())
+    }
+
+    /** A kit lent for a fight is not its wearer's wealth, and the world's owner need not be told to look at their own characters. */
+    @Test fun aLentKitIsNoWealthAndTheOwnersOwnAreNoNews() {
+        val boss = owner(); val p = player("fighter"); GoldWatch.snapshot(p); StaffTools.settle()
+        p.setAttribute("/save:rl:seat", "{}"); p.inventory.add(Item(4151, 1)); p.bankPrimary.add(Item(4151, 60))
+        GoldWatch.snapshot(p); StaffTools.settle()
+        assertEquals(emptyList<Any>(), moves())
+        p.removeAttribute("rl:seat")
+        GoldWatch.snapshot(p); StaffTools.settle()
+        assertEquals(listOf("fighter"), ok(boss, "attention")["players"].maps().map { it["name"] })
+        account("fighter"); assertNull(McpTokens.link(boss, "fighter"))
+        assertEquals(emptyList<Any>(), ok(boss, "attention")["players"].maps())
+        assertEquals(1, GoldWatch.view(7, "", 0)["risen"].maps().size, "the Gold tab has them")
+    }
+
     @Test fun coinsAreBookedBySourceAndNetWorthByPlace() {
         val p = player("earner"); val uid = p.details.uid
         platform.market.CoinFlow.into(p, "alchemy", 7_000); platform.market.CoinFlow.into(p, "alchemy", 3_000); platform.market.CoinFlow.outOf(p, "repairs", 400)
@@ -448,20 +488,29 @@ class StaffToolsTest {
     @Test fun theListFindsAccountsAndTakesNoTricks() {
         DriverManager.getConnection("jdbc:sqlite:${db.path}").use { c ->
             c.createStatement().use { s ->
-                s.executeUpdate("CREATE TABLE members(username TEXT, UID INTEGER, rights INTEGER, joined_date TIMESTAMP, lastLogin INTEGER, muteTime INTEGER, banTime INTEGER, online INTEGER)")
+                s.executeUpdate("CREATE TABLE members(username TEXT, UID INTEGER, rights INTEGER, joined_date TIMESTAMP, lastLogin INTEGER, muteTime INTEGER, banTime INTEGER, online INTEGER, lastGameIp TEXT, lastActive TIMESTAMP)")
                 val later = System.currentTimeMillis() + HOUR
-                s.executeUpdate("INSERT INTO members VALUES ('mr_a', 1, 0, 1000, 30, 0, 0, 1), ('mrxa', 2, 1, 3000, 20, $later, 0, 0), ('zed', 3, 2, 2000, 10, 0, $later, 0)")
+                s.executeUpdate("INSERT INTO members VALUES ('mr_a', 1, 0, 1000, 30, 0, 0, 1, '203.0.113.9', 1), ('mrxa', 2, 1, 3000, 20, $later, 0, 0, NULL, 1), ('zed', 3, 2, 2000, 0, 0, $later, 0, '', 15), " +
+                    "('mr_boss', 4, 2, 500, 40, 0, 0, 1, '203.0.113.50', 1), ('mr_bot', 5, 0, 600, 50, 0, 0, 1, 'agent', 1), ('mr_test', 6, 0, 700, 60, 0, 0, 0, '203.0.113.50', 1), ('mr_new', 7, 0, 4000, 0, 0, 0, 0, '127.0.0.1', 12)")
             }
-            fun names(find: String, show: String) = AccountDesk.read(c, find, show).map { it.name }
-            assertEquals(listOf("mr_a", "mrxa", "zed"), names("", "")); assertEquals(listOf("mr_a"), names("Mr A", "")); assertEquals(listOf("mrxa", "mr_a"), names("MR", "new").sortedDescending())
-            assertEquals(listOf("mr_a"), names("", "online")); assertEquals(listOf("mrxa"), names("", "muted")); assertEquals(listOf("zed"), names("", "banned")); assertEquals(listOf("zed", "mrxa"), names("", "staff"))
-            assertEquals(3, names("%' OR '1'='1", "").size.let { 3 - it }, "a quote is no way in")
+            fun rows(find: String, show: String) = AccountDesk.read(c, find, show, setOf("mr_boss"))
+            fun names(find: String, show: String) = rows(find, show).map { it.name }
+            // the last login first; before one was kept, the account's last change stands for it
+            assertEquals(listOf("mr_a", "mrxa", "zed", "mr_new"), names("", "")); assertEquals(listOf(30L, 20L, 15L, 12L), rows("", "").map { it.lastLogin })
+            assertEquals(listOf("mr_a"), names("Mr A", "")); assertEquals(listOf("mr_new", "mrxa", "zed", "mr_a"), names("", "new"))
+            assertEquals(listOf("mr_a"), names("", "online")); assertEquals(listOf("mrxa"), names("", "muted")); assertEquals(listOf("zed"), names("", "banned")); assertEquals(setOf("zed", "mrxa", "mr_boss"), names("", "staff").toSet())
+            // ours: a staff account's characters, what its home plays and what the operator's agents play; a name looked for finds them too
+            assertEquals(listOf("mr_boss" to "staff", "mr_test" to "home", "mr_bot" to "bot"), rows("", "ours").map { it.name to it.ours })
+            assertEquals(listOf("bot"), rows("mr bot", "").map { it.ours }); assertEquals(listOf(null), rows("mr a", "").map { it.ours })
+            assertEquals(6, AccountDesk.read(c, "", "", emptySet()).size, "with no staff only the agents' are ours")
+            assertEquals(7, names("%' OR '1'='1", "").size.let { 7 - it }, "a quote is no way in")
             org.junit.jupiter.api.Assertions.assertThrows(Moderation.Refused::class.java) { names("", "1=1") }
         }
         val admin = account("admin", 2)
-        AccountDesk.accounts = { _, _ -> listOf(AccountDesk.Row("zed", 3, 2, 2000, 10, 0, 5, false)) }
+        AccountDesk.accounts = { _, _ -> listOf(AccountDesk.Row("zed", 3, 2, 2000, 10, 0, 5, false), AccountDesk.Row("anchor_bot", 8, 0, 2000, 0, 0, 0, false)) }
         val row = ok(admin, "players")["accounts"].maps().single()
         assertEquals(listOf("zed", "administrator", null, "1970-01-01T00:00:02Z"), listOf(row["name"], row["role"], row["banned"], row["created"]))
+        assertEquals(listOf(null, "bot"), ok(admin, "players", "find" to "e")["accounts"].maps().map { it["ours"] }, "one of the house's that never played is a bot too")
     }
 
     @Test fun aPlayersPageHasNoSecretAndTheLookIsLogged() {

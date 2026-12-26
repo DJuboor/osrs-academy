@@ -1,12 +1,17 @@
 package content.area.tutisland
 
+import core.api.addItemOrDrop
 import core.api.getAttribute
+import core.api.splitLines
 import core.game.component.Component.setUnclosable
+import core.game.dialogue.ChatAnim
+import core.game.dialogue.DialogueLabeller
+import core.game.dialogue.DialogueOption
 import core.game.event.DialogueCloseEvent
 import core.game.event.EventHook
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
-import core.game.world.GameWorld.settings
+import core.game.node.item.Item
 import kotlin.also
 
 fun sendStageDialog(player: Player, stage: Int) {
@@ -138,8 +143,9 @@ fun sendStageDialog(player: Player, stage: Int) {
         )
         16 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Well done!",
-            "You've just cooked your first meal. When you're ready, click on",
-            "the gate shown and follow the path."
+            "You've just cooked your first meal. If you'd like a recap on",
+            "anything so far, speak to the Survival Expert. When you're ready,",
+            "click on the gate shown and follow the path."
         )
         17 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Find your next instructor",
@@ -180,7 +186,7 @@ fun sendStageDialog(player: Player, stage: Int) {
             "The Music Player",
             "From here you can control the music that plays. As you explore",
             "the world, more tunes are unlocked. When you're done, use the",
-            "next door to continue."
+            "next door to continue. For a recap, speak to the Master Chef."
         )
         23 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Emotes",
@@ -200,7 +206,7 @@ fun sendStageDialog(player: Player, stage: Int) {
             "",
             "It's only a short distance to the next guide.",
             "Why not try running there? To do this, click on the run icon",
-            "next to the minimap."
+            "next to the minimap: it has a boot on it."
         )
         26 -> player.dialogueInterpreter.sendHintWithBlueTitle(
             "Run to the next guide",
@@ -253,14 +259,14 @@ fun sendStageDialog(player: Player, stage: Int) {
             ""
         )
         33 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
-            "It's tin.",
+            if (TutorialStage.copperFirst(player)) "It's copper." else "It's tin.",
             "",
-            "So now you know there's tin in the grey rocks, try prospecting the",
-            "brown ones next.",
+            if (TutorialStage.copperFirst(player)) "So now you know there's copper in the brown rocks, try" else "So now you know there's tin in the grey rocks, try prospecting the",
+            if (TutorialStage.copperFirst(player)) "prospecting the grey ones next." else "brown ones next.",
             ""
         )
         34 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
-            "It's copper.",
+            if (TutorialStage.copperFirst(player)) "It's tin." else "It's copper.",
             "",
             "Talk to the Mining Instructor to find out about these types of",
             "ore and how you can mine them.",
@@ -319,7 +325,7 @@ fun sendStageDialog(player: Player, stage: Int) {
             "",
             "So let's move on. Go through the gates shown by the arrow.",
             "Remember, you may need to move the camera to see your",
-            "surroundings.",
+            "surroundings. Speak to the guide for a recap at any time."
         )
         44 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Combat",
@@ -400,12 +406,14 @@ fun sendStageDialog(player: Player, stage: Int) {
         55 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Moving on.",
             "You have completed the tasks here. To move on, click on the",
-            "ladder shown."
+            "ladder shown. If you need to go over any of what you learnt",
+            "here, just talk to the Combat Instructor and he'll tell you what",
+            "he can."
         )
         56 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Banking.",
             "Follow the path to the front of a building: the Bank of",
-            settings!!.name + ", where you can store your most valued items.",
+            "RuneScape, where you can store your most valued items.",
             "To open your bank, right-click the booth indicated and",
             "select 'Open'."
         )
@@ -500,7 +508,13 @@ fun sendStageDialog(player: Player, stage: Int) {
             "Ask the mage about it.",
             ""
         )
-        70 -> player.dialogueInterpreter.sendHintWithBlueTitle(
+        70 -> if (getAttribute(player, "tutorial:splashed", false)) player.dialogueInterpreter.sendHintWithBlueTitle(
+            "Cast Wind Strike at a chicken.",
+            "That's it, you cast a spell! Sadly it didn't have any effect this",
+            "time, but the more you practice, the better you'll get. Repeat",
+            "this process until you successfully cast the spell. Click the",
+            "Wind Strike icon again and then select one of the chickens."
+        ) else player.dialogueInterpreter.sendHintWithBlueTitle(
             "Cast Wind Strike at a chicken.",
             "Now you have the runes you should see the Wind Strike icon at the",
             "top-left of your spellbook, second in from the left. Walk over",
@@ -532,5 +546,83 @@ fun sendStageDialog(entity: Entity) {
 object TutorialDialogPreserver : EventHook<DialogueCloseEvent> {
     override fun process(entity: Entity, event: DialogueCloseEvent) {
         sendStageDialog(entity)
+    }
+}
+
+/** Hands [items] over, what the pack has no room for at [player]'s feet: what the instructor's box says of those, if any. */
+fun handOver(player: Player, vararg items: Item): Array<String> {
+    val fell = items.filter { gift ->
+        val room = player.inventory.hasSpaceFor(gift)
+        addItemOrDrop(player, gift.id, gift.amount)
+        !room
+    }
+    if (fell.isEmpty()) return emptyArray()
+    val what = when {
+        items.size == 1 -> if (items[0].amount > 1) "they are" else "it is"
+        fell.size > 1 -> "both are"
+        else -> fell[0].let { "the ${it.name.lowercase()}" + if (it.amount > 1) "s are" else " is" }
+    }
+    return splitLines("Your inventory is full: $what on the ground under your feet.")
+}
+
+/** What the island says over the step's hint, as why a door is shut; the hint is back as it closes. */
+class IslandNote(private val why: String) : DialogueLabeller() {
+    override fun addConversation() {
+        line(*splitLines(why))
+        exec { player, _ -> sendStageDialog(player) }
+    }
+}
+
+/** An instructor's words to one who goes where he may not yet, or no longer needs to. */
+class NotYetDialogue(private val mood: ChatAnim, private vararg val words: String) : DialogueLabeller() {
+    override fun addConversation() {
+        npc(mood, *words)
+        exec { player, _ -> sendStageDialog(player) }
+    }
+}
+
+/** What an instructor tells again: the menu's [option], how the player asks for it, and his [words]. */
+class Lesson(val option: String, val asked: String, vararg val words: String)
+
+/** An instructor who can be come back to: what he taught, as 2006's instructors told it again. */
+abstract class InstructorDialogue : DialogueLabeller() {
+    private var told: String? = null
+    private var said = ""
+
+    /** To the label "meanwhile": what he says to one who comes back in the middle of a lesson. */
+    protected fun meanwhile(player: Player, words: String) {
+        said = words
+        loadLabel(player, "meanwhile")
+    }
+
+    /**
+     * The labels "recap", his menu of [lessons], "meanwhile", and "nowhere", which gives the step's hint back. The menu comes again
+     * after each of several, until [enough]; [farewell] answers that. It holds five lines: with five lessons, the one just told
+     * makes room for [enough].
+     */
+    protected fun recap(lessons: List<Lesson>, enough: String, farewell: String? = null, title: String = "What would you like to hear more about?") {
+        goto("recap") // from the greeting before it
+
+        label("recap")
+        options(
+            *lessons.map { DialogueOption("recap:${it.option}", it.option, it.asked) { _, _ -> lessons.size < 5 || it.option != told } }.toTypedArray(),
+            DialogueOption("recap:enough", enough) { _, _ -> lessons.size < 5 || told != null },
+            title = title)
+        for (lesson in lessons) {
+            label("recap:${lesson.option}")
+            for (words in lesson.words) npc(ChatAnim.FRIENDLY, words)
+            exec { _, _ -> told = lesson.option }
+            goto(if (lessons.size > 1) "recap" else "nowhere")
+        }
+        label("recap:enough")
+        if (farewell != null) npc(ChatAnim.FRIENDLY, farewell)
+        goto("nowhere")
+
+        label("meanwhile")
+        npc(ChatAnim.FRIENDLY, said)
+        goto("nowhere")
+
+        label("nowhere")
+        exec { player, _ -> sendStageDialog(player) }
     }
 }

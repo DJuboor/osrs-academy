@@ -95,6 +95,7 @@ class BankInterface : InterfaceListener {
         content.interfaces.BankPresets.opened(player) // academy: the preset tabs
         content.interfaces.PotionStore.opened(player) // academy: OSRS's potion storage
         GroupStorage.opened(player) // academy: a Group Iron Man's chip to the group's storage
+        content.interfaces.banksort.BankSetupScreen.opened(player) // academy: how the bank is sorted, and no setup screen over it
         return false
     }
 

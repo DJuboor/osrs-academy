@@ -23,19 +23,21 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class Guesses(private val perAddress: Int = 5, private val inAll: Int = Int.MAX_VALUE, private val windowMs: Long = 60_000, private val now: () -> Long = System::currentTimeMillis) {
     private val wrong = HashMap<String, ArrayDeque<Long>>()
+    /** What [address] is counted under, whoever asks: a network's block is one address, anything else itself. */
+    private fun key(address: String) = platform.accounts.LoginGuard.net(address)
 
     @Synchronized fun blocked(address: String): Boolean {
         prune()
-        return (wrong[address]?.size ?: 0) >= perAddress || wrong.values.sumOf { it.size } >= inAll
+        return (wrong[key(address)]?.size ?: 0) >= perAddress || wrong.values.sumOf { it.size } >= inAll
     }
 
     @Synchronized fun wrong(address: String) {
         prune()
-        wrong.getOrPut(address) { ArrayDeque() }.addLast(now())
+        wrong.getOrPut(key(address)) { ArrayDeque() }.addLast(now())
     }
 
     /** The last one counted for [address] was no guess: it is taken back. */
-    @Synchronized fun right(address: String) { wrong[address]?.removeLastOrNull() }
+    @Synchronized fun right(address: String) { wrong[key(address)]?.removeLastOrNull() }
 
     private fun prune() {
         val cut = now() - windowMs
@@ -84,8 +86,8 @@ object Access {
 
     val guesses = Guesses()
     private val keys = ConcurrentHashMap<String, String>()
-    /** Each online player's login secret (IoSession.loginSecret), by the same name as [keys]; none for a client that sent none. */
-    private val secrets = ConcurrentHashMap<String, String>()
+    /** Each online player's login secret (IoSession.loginSecret) and when that login was, by the same name as [keys]; none for a client that sent none. */
+    private val secrets = ConcurrentHashMap<String, Pair<String, Long>>()
     private val random = SecureRandom()
 
     /** The token's file on the host (a test puts its own here). */
@@ -221,11 +223,12 @@ object Access {
         return false
     }
 
-    /** Whether the request carries [player]'s login secret in [LOGIN_HEADER] (answers nothing). */
+    /** Whether the request carries [player]'s login secret in [LOGIN_HEADER] (answers nothing), of a login since the name
+     *  joined its account, if it is on one (McpTokens.link). */
     fun hasLogin(ex: HttpExchange, player: String): Boolean {
-        val want = secrets[Live.key(player)]
-        val got = header(ex, LOGIN_HEADER)
-        return want != null && got != null && same(got, want)
+        val (want, at) = secrets[Live.key(player)] ?: return false
+        val got = header(ex, LOGIN_HEADER) ?: return false
+        return same(got, want) && (platform.accounts.McpTokens.joined(player) ?: 0L) <= at
     }
 
     /** For a player's own route: true to go on; otherwise the request has been answered 401. */
@@ -242,7 +245,7 @@ object Access {
         val key = "%08x%08x".format(hi, lo)
         keys[Live.key(p)] = key
         val secret = p.session?.loginSecret
-        if (secret.isNullOrEmpty()) secrets.remove(Live.key(p)) else secrets[Live.key(p)] = secret
+        if (secret.isNullOrEmpty()) secrets.remove(Live.key(p)) else secrets[Live.key(p)] = secret to System.currentTimeMillis()
         p.setAttribute(KEY_ATTR, key)
         setVarp(p, VARP_KEY_HI, hi)
         setVarp(p, VARP_KEY_LO, lo)
@@ -261,7 +264,7 @@ object Access {
     /** [p], come from another server while they play, keeps the [key] their client signs with. */
     internal fun keep(p: Player, key: String) {
         keys[Live.key(p)] = key
-        p.session?.loginSecret?.takeIf { it.isNotEmpty() }?.let { secrets[Live.key(p)] = it }
+        p.session?.loginSecret?.takeIf { it.isNotEmpty() }?.let { secrets[Live.key(p)] = it to p.details.lastLogin }
         p.setAttribute(KEY_ATTR, key)
     }
 
@@ -322,6 +325,9 @@ object Access {
         return if (told != null && proxy(peer)) told else peer.hostAddress
     }
 
+    /** Whether the request is from this host itself (the health check, the website), not one a proxy passed on, which names its visitor. */
+    fun own(ex: HttpExchange): Boolean = ex.requestHeaders.getFirst("X-Forwarded-For") == null && proxy(ex.remoteAddress.address)
+
     /** Whether [peer] is one of [trustedProxies]. */
     fun proxy(peer: java.net.InetAddress): Boolean = trustedProxies().split(',').map { it.trim() }.filter { it.isNotEmpty() }.any { within(peer, it) }
 
@@ -335,16 +341,8 @@ object Access {
         return true
     }
 
-    /** [address] as a per-address limit counts it: an IPv6 address by its /64 (a host is handed a whole /64, and would
-     *  otherwise have a fresh address for every guess), an IPv4 one whole. */
-    fun group(address: String): String {
-        if (':' !in address) return address
-        // a literal with ':' is parsed, never looked up (one that is no IPv6 address throws)
-        val a = try { java.net.InetAddress.getByName(address) } catch (e: Exception) { return address }
-        if (a !is java.net.Inet6Address) return a.hostAddress
-        val b = a.address
-        return (0 until 4).joinToString(":") { "%x".format(((b[2 * it].toInt() and 0xff) shl 8) or (b[2 * it + 1].toInt() and 0xff)) } + "::/64"
-    }
+    /** [address] as a per-address limit counts it (LoginGuard.net). */
+    fun group(address: String): String = platform.accounts.LoginGuard.net(address)
 
     /** Too many wrong guesses lately: answers 429 and returns true. */
     fun throttled(ex: HttpExchange): Boolean {

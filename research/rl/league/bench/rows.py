@@ -6,8 +6,9 @@
                                                   then web/league.json: the board without its stale rows, the self-check's
                                                   and models short of a task
     just bench record <row>|baseline [task...]    the bot each of the row's scores on web/league.json came from ("gpt-6.3-astra@max"),
-                                                  or the baseline against itself: one graded practice game a task, kept on
-                                                  the dev world as a replay (the trading tasks have trades instead)
+                                                  a reference row's checkpoint ("r39-v22-s1-u00168"), or the baseline
+                                                  against itself: one graded practice game a task, kept on the dev world as
+                                                  a replay (the trading tasks have trades instead)
     just bench export [traces|trades|replays]     web/traces, web/trades and the map's Bench list from the board's sessions
     just bench export baseline <task...>          the baseline's latest recording of each task into web/baselines
     just bench export replays --publish           and that list onto the public host, where the site reads it at once
@@ -28,6 +29,7 @@ import tempfile
 BENCH = pathlib.Path(__file__).resolve().parent
 ROOT = BENCH.parents[3]
 BOARD = ROOT / "web/league.json"
+REFERENCE = BENCH / "reference.json"  # our checkpoints on the board, by row
 TASKS = sorted(p.parent.name for p in BENCH.glob("*/task.toml"))
 TRADING = ("flip", "merch", "source", "craft")  # played in the market, not on a world
 ALONE = ("jad", "zuk", "graardor", "zilyana", "corp", "kalphite-king", "rise-of-the-six")  # no bot on the other side
@@ -110,32 +112,37 @@ def record(h: Host, a: argparse.Namespace) -> None:
     row, tasks = a.what[0], a.what[1:] or [t for t in TASKS if t not in TRADING]
     if bad := [t for t in tasks if t not in TASKS or t in TRADING]:
         sys.exit(f"just bench record: {bad[0]} is not a task played on a world")
-    lines, model = [], ""
+    lines, model, policy = [], "", ""
     if row != "baseline":
-        rows = {r["name"].split("/")[-1]: r for r in json.loads(BOARD.read_text())["rows"] if r["kind"] == "bench"}
+        rows = {r["name"].split("/")[-1]: r for r in json.loads(BOARD.read_text())["rows"] if r["kind"] in ("bench", "reference")}
         row = row.split("/")[-1]  # a recording's name takes no slash
         if row not in rows:
             sys.exit(f"just bench record: no row {row} on web/league.json ({', '.join(rows)})")
-        model = rows[row]["model"]
+        if rows[row]["kind"] == "bench":
+            model = rows[row]["model"]
+        elif not (policy := json.loads(REFERENCE.read_text()).get(row, {}).get("policy", "")):
+            sys.exit(f"just bench record: no checkpoint {row} in {REFERENCE.name}")
     for t in tasks:
-        job = rows[row]["tasks"][t]["sessions"][-1]["job"] if model else "-"
+        job = rows[row]["tasks"][t]["sessions"][-1]["job"] if model else policy or "-"
         lines += [f"{t} {job} {seed} {'alone' if t in ALONE else 'match'}" for seed in a.seed]
     h.ready()
-    # a model's bot is run as the grader runs it (its own process as nobody, no network): that needs SYS_ADMIN
+    # a model's bot is run as the grader runs it (its own process as nobody, no network): that needs SYS_ADMIN;
+    # a checkpoint (its job: its path under /runs) on the CPU, as the board plays it
     h.run(f"""export ACADEMY_TOKEN=$(cat $R/dev/data/academy/operator.token) R L row={shlex.quote(row)} model={shlex.quote(model)} O="$L/recorded/{row}"
 mkdir -p "$O"
 one() {{ local task=$1 job=$2 seed=$3 side=$4 bot
-  if [ "$row" = baseline ]; then bot=$PWD/league/bench/$task/tests/panel; else bot=$(ls -dt "$L/jobs/$job"/*/artifacts/app | head -n 1); fi
+  if [ "$row" = baseline ]; then bot=$PWD/league/bench/$task/tests/panel; elif [ -z "$model" ]; then bot=$R/rl-runs; else bot=$(ls -dt "$L/jobs/$job"/*/artifacts/app | head -n 1); fi
   for try in 1 2; do
     docker run --rm --name "bench.{h.tree}.record.${{row//[^A-Za-z0-9._-]/_}}.$task.$seed" --network host --cap-add SYS_ADMIN --cpu-shares 128 -e OMP_NUM_THREADS=1 --memory 16g -e ACADEMY_TOKEN \\
       -v "$PWD:/rl:ro" -v rlpool-uv:/root/.cache/uv -v "$bot:/sub:ro" -w /rl rlpool-train sh -c '
-      task=$1 seed=$2 side=$3 row=$4 model=$5 panel=league/bench/$1/tests/panel/baseline.py; mkdir -p /tmp/m
-      if [ "$row" != baseline ]; then bot=/tmp/m/bot.py rival=/tmp/m/baseline.py; cp /sub/bot.py $bot; set -- --name "$row" --model "$model"
+      task=$1 seed=$2 side=$3 row=$4 model=$5 job=$6 panel=league/bench/$1/tests/panel/baseline.py; mkdir -p /tmp/m
+      if [ "$row" != baseline ] && [ -z "$model" ]; then bot=/sub/${{job#/runs/}} rival=/tmp/m/baseline.py; set -- --name "$row" --device cpu
+      elif [ "$row" != baseline ]; then bot=/tmp/m/bot.py rival=/tmp/m/baseline.py; cp /sub/bot.py $bot; set -- --name "$row" --model "$model"
       elif [ "$side" = alone ]; then bot=/tmp/m/baseline.py rival=; cp $panel $bot; set -- --scripted
       else bot=/tmp/m/baseline-blue.py rival=/tmp/m/baseline-red.py; cp $panel $bot; set -- --scripted; fi
       if [ "$side" = match ]; then cp $panel $rival; set -- "$@" --against $rival; fi
       exec uv run -q --no-sync python -m rs_rl.confirm $bot $task "$@" --seeds league/bench/$task/environment/practice/seeds.json --seed $seed --which practice --graded --url {WORLD}
-      ' _ "$task" "$seed" "$side" "$row" "$model" > "$O/$task-$seed.json" 2> "$O/$task-$seed.err" &&
+      ' _ "$task" "$seed" "$side" "$row" "$model" "$job" > "$O/$task-$seed.json" 2> "$O/$task-$seed.err" &&
       {{ python3 -c 'import json, sys; r = json.load(open(sys.argv[1]))["result"]; print(sys.argv[2], "seed", sys.argv[3], r["id"], r["ticks"], "ticks, won by", r.get("winner"))' "$O/$task-$seed.json" "$task" "$seed"; return; }}
   done
   echo "FAILED $task seed $seed: $(tail -n 1 "$O/$task-$seed.err" | cut -c1-200)"; return 1; }}

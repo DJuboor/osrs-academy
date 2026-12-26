@@ -126,7 +126,7 @@ class RecruitmentDrive : Quest(Quests.RECRUITMENT_DRIVE, 103, 102, 1, 496, 0, 1,
         rewardXP(player, Skills.PRAYER, 1000.0)
         rewardXP(player, Skills.HERBLORE, 1000.0)
         rewardXP(player, Skills.AGILITY, 1000.0)
-        addItem(player, Items.INITIATE_SALLET_5574)
+        addItemOrDrop(player, Items.INITIATE_SALLET_5574)
     }
 
     override fun newInstance(`object`: Any?): Quest {

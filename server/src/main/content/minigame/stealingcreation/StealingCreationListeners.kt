@@ -1,5 +1,6 @@
 package content.minigame.stealingcreation
 
+import content.item.ItemOps
 import content.minigame.stealingcreation.StealingCreation.Kind
 import core.api.*
 import core.game.dialogue.DialogueFile
@@ -198,13 +199,11 @@ class StealingCreationListeners : InteractionListener {
             return@on true
         }
         on(StealingCreation.SACRED_TOOL_FORMS, IntType.ITEM, "revert", "transform", "operate") { player, node ->
-            player.inventory.replace(Item(StealingCreation.PROTO_TOOL), (node as Item).slot)
-            sendMessage(player, "The tool reverts to its proto form.")
+            if (revert(player, node as Item, StealingCreation.PROTO_TOOL)) sendMessage(player, "The tool reverts to its proto form.")
             return@on true
         }
         on(StealingCreation.VOLATILE_TOOL_FORMS, IntType.ITEM, "revert", "transform", "operate") { player, node ->
-            player.inventory.replace(Item(StealingCreation.VOLATILE_TOOL), (node as Item).slot)
-            sendMessage(player, "The tool reverts to its volatile form.")
+            if (revert(player, node as Item, StealingCreation.VOLATILE_TOOL)) sendMessage(player, "The tool reverts to its volatile form.")
             return@on true
         }
 
@@ -249,6 +248,13 @@ class StealingCreationListeners : InteractionListener {
         if (StealingCreationRewards.charge(player, base) > 0) return false
         sendMessage(player, "Your ${getItemName(base).lowercase()} has no charge left. The Rewards mystic can recharge it.")
         return true
+    }
+
+    /** [tool], carried or worn, as its first form [base], which can't be worn: a worn one needs a slot in the pack for it. */
+    private fun revert(player: Player, tool: Item, base: Int): Boolean {
+        if (!ItemOps.isWorn(player, tool)) return player.inventory.replace(Item(base), tool.slot) != null
+        if (!hasSpaceFor(player, Item(base))) { sendMessage(player, "You don't have enough inventory space."); return false }
+        return player.equipment.remove(tool, tool.slot, true) && addItem(player, base)
     }
 
     private fun allClayItems() = Kind.values().flatMap { k -> (1..5).map { k.item(it) } }.distinct().toIntArray()

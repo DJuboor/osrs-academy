@@ -64,10 +64,7 @@ class Zygomites : NPCBehavior(*FUNGI, *ZYGOMITES), InteractionListener {
             sendMessage(player, "The zygomite isn't weak enough to be affected by the fungicide.")
             return true
         }
-        if (inInventory(player, used.id)) { // from the Slayer belt there is no can to empty
-            removeItem(player, used.id)
-            addItem(player, afterUse(used.id))
-        }
+        if (removeItem(player, used.id)) addItem(player, afterUse(used.id)) // from the Slayer belt there is no can to empty
         player.animate(Animation(SPRAY_ANIM))
         sendMessage(player, "The zygomite is covered in fungicide. It bubbles away to nothing!")
         zygomite.impactHandler.manualHit(player, zygomite.skills.lifepoints, ImpactHandler.HitsplatType.NORMAL)

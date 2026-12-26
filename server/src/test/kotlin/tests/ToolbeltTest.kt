@@ -257,6 +257,12 @@ class ToolbeltTest {
         GearTiers.setTier(player, Gear.SLAYER_BELT, 1)
         rewards.tools.add(Items.FUNGICIDE_SPRAY_10_7421)
         Assertions.assertEquals(10, hit(), "the belt's spray")
+        // used on it from the belt, the spray stays there and no other comes of it
+        content.skill.slayer.Zygomites().defineListeners()
+        player.inventory.clear()
+        zygomite.skills.lifepoints = 5
+        InteractionListeners.run(Item(Items.FUNGICIDE_SPRAY_10_7421), zygomite, IntType.NPC, player)
+        Assertions.assertEquals(0, player.inventory.itemCount())
     }
 
     @Test fun thePanelAndTheClientsBitsFollowTheBelt() {

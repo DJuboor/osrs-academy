@@ -138,7 +138,7 @@ The containers and belts are shared with the Slayer masters: each has one tier, 
 |-
 | Green thumb || 120, once: nothing you plant can become diseased, on a task or not, until the patch is cleared (harvested or dug up). It covers what you plant after buying it
 |-
-| Gold accumulator || 150, once: the coins your kills drop go straight into your inventory when it has room for them. It is the [[Slayer rewards|Slayer masters']] unlock of the same name; buy it from either
+| Gold accumulator || 150, once: picks up gold automatically. The coins your kills drop go straight into your inventory when it has room for them, with no looting by hand. It is the [[Slayer rewards|Slayer masters']] unlock of the same name; buy it from either
 |-
 | Ring bling || 300, once: learn to craft [[Gatherer's ring|gatherer's rings]] and [[Ring of slaying|rings of slaying]] (Crafting 75). It is the Slayer masters' unlock of the same name; buy it from either
 |-
@@ -147,7 +147,7 @@ The containers and belts are shared with the Slayer masters: each has one tier, 
 | Rich veins / Ancient groves / Deep waters || 80 each: runite ore / magic logs / raw sharks and raw monkfish tasks
 |}
 === Extend tab ===
-"I'd like more ''skill''", 100 points each, for Mining, Woodcutting, Fishing, Hunter, Farming, Thieving, Runecrafting, Agility, Firemaking, Cooking and Smithing: that skill's tasks are 1.5 times as long and pay 1.5 times the points.
+"I'd like more ''skill''", 100 points each, for Mining, Woodcutting, Fishing, Hunter, Farming, Thieving, Runecrafting, Agility, Firemaking, Cooking and Smithing: longer tasks in that skill, 1.5 times as long, which pay 1.5 times the points.
 
 === Choosing the skill ===
 "I'd like a task in a skill of my choosing." in his dialogue lists the skills you can get a task in; choosing one costs 25 points and gives a task in that skill. He refuses while you still have a task.

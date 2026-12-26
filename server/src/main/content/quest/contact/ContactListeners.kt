@@ -272,6 +272,8 @@ class ContactListeners : InteractionListener {
             player.setAttribute("caller") { skill: Int, p: Player ->
                 if (skill !in COMBAT || (skill == Skills.SUMMONING && getStatLevel(p, Skills.SUMMONING) < 30)) {
                     sendMessage(p, "The lamp grants its wishes only in Attack, Strength, Defence, Hitpoints, Ranged and Magic.")
+                } else if (getAttribute(p, Contact.ATTR_WISHES, 2) <= 0) {
+                    if (removeItem(p, COMBAT_LAMP)) sendDialogue(p, "Both wishes have been granted. The lamp dissipates into smoke that drifts away.")
                 } else if (inInventory(p, COMBAT_LAMP)) {
                     val left = getAttribute(p, Contact.ATTR_WISHES, 2) - 1
                     setAttribute(p, Contact.ATTR_WISHES, left)

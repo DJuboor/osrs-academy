@@ -9,6 +9,7 @@ import core.game.node.item.Item
 import core.tools.END_DIALOGUE
 import org.rs09.consts.Items
 import content.data.Quests
+import platform.scaling.Batching
 
 class DoricDoricsQuestDialogue(private val dStage: Int) : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
@@ -52,7 +53,7 @@ class DoricDoricsQuestDialogue(private val dStage: Int) : DialogueFile() {
         when(stage) {
             0 -> npcl(FacialExpression.OLD_NORMAL, "Have you got my materials yet, traveller?").also { stage++ }
             1 -> {
-                if(inInventory(player, Items.CLAY_434, 6) && inInventory(player, Items.COPPER_ORE_436, 4) && inInventory(player, Items.IRON_ORE_440, 2)) {
+                if(Batching.held(player, Items.CLAY_434) >= 6 && Batching.held(player, Items.COPPER_ORE_436) >= 4 && Batching.held(player, Items.IRON_ORE_440) >= 2) {
                     playerl(FacialExpression.HAPPY, "I have everything you need.")
                     stage++
                 } else {
@@ -62,7 +63,7 @@ class DoricDoricsQuestDialogue(private val dStage: Int) : DialogueFile() {
             }
             2 -> npcl("Many thanks. Pass them here, please. I can spare you some coins for your trouble, and please use my anvils any time you want.").also { stage++ }
             3 -> {
-                if(removeItem(player, Item(Items.CLAY_434, 6)) && removeItem(player, Item(Items.COPPER_ORE_436, 4)) && removeItem(player, Item(Items.IRON_ORE_440, 2))) {
+                if(Batching.take(player, Item(Items.CLAY_434, 6)) && Batching.take(player, Item(Items.COPPER_ORE_436, 4)) && Batching.take(player, Item(Items.IRON_ORE_440, 2))) {
                     sendItemDialogue(player, Items.COPPER_ORE_436, "You hand the clay, copper, and iron to Doric.")
                     finishQuest(player, Quests.DORICS_QUEST)
                     stage = END_DIALOGUE

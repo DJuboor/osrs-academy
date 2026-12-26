@@ -32,10 +32,10 @@ class CraftItemWithLogScript(
     // src https://gitlab.com/2009scape/2009scape/-/merge_requests/1960#note_2702231552
     private val subsequentDelay = 3
 
-    private val carveLogAnimation = Animation(1248)
+    private val carveLogAnimation get() = Animation(1248)
 
     fun invoke() {
-        queueScript(player, initialDelay) { stage ->
+        queueScript(player, initialDelay, maker = this) { stage ->
             if (!clockReady(player, Clocks.SKILLING)) return@queueScript keepRunning(player)
 
             if (getDynLevel(player, Skills.FLETCHING) < logCraftInfo.level) {

@@ -74,6 +74,7 @@ public final class GroundItemManager {
 		if (!item.getDefinition().isTradeable() && item.getDropperUid() != -1) { // academy: nobody's is everyone's
 			item.setRemainPrivate(true);
 		}
+		platform.rl.Seat.dropped(item); // academy: a kit the world lent for a duel leaves nothing on the floor for anyone
 		if (item.getDropper() != null && item.hasItemPlugin()) {
 			item.getPlugin().remove(item.getDropper(), item, ItemPlugin.DROP);
 		}
@@ -126,6 +127,12 @@ public final class GroundItemManager {
 			}
 		}
 		return publicItem;
+	}
+
+	/** academy: whether [item] itself still lies there; get() answers with any of its kind on the tile. */
+	public static boolean lies(GroundItem item) {
+		RegionChunk chunk = RegionManager.peekRegionChunk(item.getLocation());
+		return chunk != null && !item.isRemoved() && chunk.getItems().stream().anyMatch(i -> i == item);
 	}
 
 	/**

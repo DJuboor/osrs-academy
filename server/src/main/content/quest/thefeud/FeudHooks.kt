@@ -152,7 +152,7 @@ object FeudHooks {
 
     fun act(p: Player, n: NPC, key: String) {
         when (key) {
-            "s0.a23", "s0.a42", "s0.a51", "s0.a53", "s2.a65", "s114.a1642" -> runTask(p, 1) { findNPC(ALI_MORRISANE)?.openShop(p) }
+            "s0.a23", "s0.a42", "s0.a51", "s0.a53", "s2.a65" -> runTask(p, 1) { findNPC(ALI_MORRISANE)?.openShop(p) }
             "s7.a257", "s111.a1540" -> runTask(p, 1) { n.openShop(p) }
             "s21.b463" -> { removeItem(p, Item(Items.COINS_995, 500)); addItemOrDrop(p, F.RECEIPT, 2) }
             "s21.b480" -> { removeItem(p, Item(Items.COINS_995, 1000)); addItemOrDrop(p, F.RECEIPT, 2) }
@@ -181,8 +181,9 @@ object FeudHooks {
             "s89.a1309" -> FeudFights.leaderLeaves(p)
             "s100.a1428", "s101.a1432" -> FeudFights.champion(p)
             "s111.b1563" -> addItemOrDrop(p, Items.BEER_1917)
-            "s114.b1616" -> platform.market.CoinFlow.pay(p, "quests", 500)
+            // "Ali Morrisane gives you 500 coins." (s114.b1616): among the quest's rewards (TheFeud.finish), whichever way he is answered
             "s114.a1640" -> finishQuest(p, Quests.THE_FEUD)
+            "s114.a1642" -> { setAttribute(p, F.ATTR_WARES, true); finishQuest(p, Quests.THE_FEUD) }
             "s128.a1823" -> removeItem(p, Item(Items.COINS_995, 20))
         }
     }

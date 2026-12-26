@@ -42,7 +42,7 @@ import money
 import presets
 import training
 from world import DEFAULTS, SKILLS, fill, formula
-from render import Context, norm, render, search_links, sections, tile_link, url
+from render import Context, norm, render, search_links, sections, table_rows, tile_link, url
 
 log = logging.getLogger("build")
 HERE = Path(__file__).resolve().parent
@@ -913,6 +913,7 @@ def main() -> None:
         create table pages (title text primary key, html text, toc text, json text);
         create table redirects (title text primary key, target text);
         create virtual table search using fts5(title, body, tokenize='porter unicode61');
+        create virtual table rows using fts5(name, text, page unindexed, section unindexed, tokenize='porter unicode61');
         create table meta (k text primary key, v text);
         create table kinds (title text primary key, kind text);
         create table guides (quest text primary key, title text, json text);
@@ -932,7 +933,10 @@ def main() -> None:
         db.execute("insert into pages values (?,?,?,?)", (t, page_html, toc, stored))
         if not t.startswith("Category:"):
             db.execute("insert into search values (?,?)", (t, full))
-            db.execute("insert into kinds values (?,?)", (t, kinds.kind(t, text[t], source.get(t), bool(by_title.get(t)))))
+            kind = kinds.kind(t, text[t], source.get(t), bool(by_title.get(t)))
+            db.execute("insert into kinds values (?,?)", (t, kind))
+            if kind == "ours":  # what a 2009 article's tables name has a page
+                db.executemany("insert into rows values (?,?,?,?)", [(name, line, t, sec) for name, sec, line in table_rows(json.loads(stored)["sections"])])
         if diffs:
             notes[t] = diffs
         links.append(page_links)

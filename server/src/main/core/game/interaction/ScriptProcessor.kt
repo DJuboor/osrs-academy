@@ -315,8 +315,34 @@ class ScriptProcessor(val entity: Entity) {
         queue.add(script)
     }
 
-    /** academy: whether any script of theirs is set or queued, soft ones too (platform.relay.Passage). */
-    fun busy(): Boolean = opScript != null || apScript != null || queue.isNotEmpty()
+    /** academy: whether any script of theirs is set or queued, soft ones too, but for one set for [LATER_TICKS] on (platform.relay.Passage). */
+    fun busy(): Boolean = opScript != null || apScript != null || queue.any(::soon)
+
+    /** academy: what they gather from and its script, where that is all they do: it is run every tick till it ends, and all of it is in its count and its next tick. */
+    fun gathering(): Pair<Node, Interaction>? {
+        val script = (opScript ?: apScript) as? Interaction ?: return null
+        val target = interactTarget?.takeIf { it.isActive } ?: return null
+        return if (script.persist && targetDestination != null && queue.none(::soon)) target to script else null
+    }
+
+    /** academy: [script] on [target] goes on from where it was on another server, [destination] being where it is worked from. */
+    fun goOn(target: Node, script: Interaction, destination: Location) {
+        interactTarget = target
+        if (script.distance == -1) opScript = script else apScript = script
+        apRange = script.distance
+        persistent = script.persist
+        targetDestination = destination
+        interacted = script.state > 0 || script.nextExecution > 0 // one that has run waits for its next tick; it is not out of reach
+    }
+
+    /** academy: the scripts queued for now where they are all they do and one maker's ([QueuedScript.maker]), else none. */
+    fun making(): List<QueuedScript> {
+        if (opScript != null || apScript != null) return emptyList()
+        val now = queue.filter(::soon).map { it as? QueuedScript ?: return emptyList() }
+        return if (now.isNotEmpty() && now.all { it.maker != null && it.maker === now[0].maker }) now else emptyList()
+    }
+
+    private fun soon(script: Script<*>) = script.nextExecution - GameWorld.ticks < LATER_TICKS
 
     /**
      * academy: whether the entity's own action is under way in a script, which no pulse shows: an interaction (a tree
@@ -355,5 +381,7 @@ class ScriptProcessor(val entity: Entity) {
     companion object {
         /** academy: the longest an action waits between two of its steps ([working]). */
         const val STEP_TICKS = 10
+        /** academy: a script set for later than this is no part of what they do now, and its maker sets it again at a login: two minutes. */
+        val LATER_TICKS get() = core.tools.secondsToTicks(120)
     }
 }

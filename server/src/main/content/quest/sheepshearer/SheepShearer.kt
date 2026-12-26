@@ -9,6 +9,7 @@ import core.plugin.Initializable
 import org.rs09.consts.Items
 import kotlin.math.min
 import content.data.Quests
+import platform.scaling.Batching
 
 @Initializable
 class SheepShearer : Quest(Quests.SHEEP_SHEARER, 28, 27, 1, 179, 0, 20, 21) {
@@ -42,7 +43,7 @@ class SheepShearer : Quest(Quests.SHEEP_SHEARER, 28, 27, 1, 179, 0, 20, 21) {
          * and delivered to Fred the Farmer
          */
         fun getBallsOfWoolToRemove(player: Player): Int {
-            return min(getBallsOfWoolRequired(player), amountInInventory(player, Items.BALL_OF_WOOL_1759))
+            return min(getBallsOfWoolRequired(player), Batching.held(player, Items.BALL_OF_WOOL_1759))
         }
 
         /**
@@ -65,7 +66,7 @@ class SheepShearer : Quest(Quests.SHEEP_SHEARER, 28, 27, 1, 179, 0, 20, 21) {
          */
         fun deliverBallsOfWool(player: Player): Int {
             val removeAmount = getBallsOfWoolToRemove(player)
-            if (removeItem(player, Item(Items.BALL_OF_WOOL_1759, removeAmount))) {
+            if (Batching.take(player, Item(Items.BALL_OF_WOOL_1759, removeAmount))) {
                 setAttribute(player, ATTR_NUM_BALLS_OF_WOOL_DELIVERED, getBallsOfWoolDelivered(player) + removeAmount)
                 return removeAmount
             }

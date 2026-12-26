@@ -70,6 +70,18 @@ class AgentBusyTest {
         return f.get() as Map<String, Any?>
     }
 
+    /** A boss's special lands two or three ticks after its shout: a step asked of walk_to is taken on the first tick the call reaches,
+     *  and once the character stands there the answer waits for nothing more. */
+    @Test fun aStepIsTakenAtOnce() = at("busystep") { p ->
+        val from = p.location
+        val f = pool.submit<Any?> { Tools.all.first { it.name == "walk_to" }.run(mapOf("player" to p.username, "x" to from.x + 1, "y" to from.y)) }
+        var ticks = 0; var moved = 0
+        while (!f.isDone) { Thread.sleep(20); tick(1); ticks++; if (moved == 0 && p.location != from) moved = ticks }
+        assertEquals(1, moved, "the tick its step was taken on")
+        assertEquals("idle", (f.get() as Map<String, Any?>)["result"])
+        assertTrue(ticks <= 5, "answered after $ticks ticks")
+    }
+
     private fun idles(p: Player) = Agents.get(p.username)!!.log.since(0, setOf("idle")).size
     private fun xp(p: Player) = Skills.SKILL_NAME.indices.sumOf { p.skills.getExperience(it) }
 

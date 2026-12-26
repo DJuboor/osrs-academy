@@ -342,14 +342,8 @@ object TempleTalk : WgsHooks {
                 text.startsWith("Azzanadra receives Zaros's power") || text.startsWith("Scene changes to") ||
                 text.startsWith("The Zamorak statue is broken") -> TempleScenes.direction(p, text)
             // the reward
-            text.startsWith("Azzanadra hands you an ancient hymnal as well as your reward lamps.") -> {
-                if (Q.stage(p) == Q.CONTACT) {
-                    addItemOrDrop(p, I.COMBAT_LAMP, 2)
-                    addItemOrDrop(p, I.XP_LAMP)
-                    addItemOrDrop(p, I.HYMNAL)
-                    dialogue.after = { p.questRepository.getQuest(Quests.THE_TEMPLE_AT_SENNTISTEN).finish(p) }
-                }
-            }
+            text.startsWith("Azzanadra hands you an ancient hymnal as well as your reward lamps.") ->
+                if (Q.stage(p) == Q.CONTACT) dialogue.after = { p.questRepository.getQuest(Quests.THE_TEMPLE_AT_SENNTISTEN).finish(p) }
             text == "Azzanadra gives you a copy of the ancient hymnal." -> addItemOrDrop(p, I.HYMNAL)
         }
     }

@@ -31,13 +31,25 @@ object BankedXp {
     class Use(val name: String, val level: Int, val xp: Double, val take: Int, val makes: Stack?, val with: List<Stack>)
     class Entry(val id: Int, val name: String, val amount: Int, val uses: List<Use>)
 
-    /** The panel's answer for the skill called [skill]: its items, and [banked]: how many of each secondary the bank holds. */
-    fun answer(player: Player, skill: String): Map<String, Any> {
-        val slot = SKILLS.firstOrNull { Skills.SKILL_NAME[it].equals(skill, true) } ?: return mapOf("error" to "no banked XP for this skill")
-        if (slot == Skills.HERBLORE && !isQuestComplete(player, Quests.DRUIDIC_RITUAL)) return mapOf("error" to "Finish Druidic Ritual to start Herblore.")
+    /** What an answer needs of the player: the skill's [slot] (null: none of this panel's), their level and rate in it, their
+     *  bank, and the potions they can't mix yet. */
+    class Asked(val slot: Int?, val level: Int, val rate: Double, val bank: Map<Int, Int>, val locked: Set<String>, val druid: Boolean)
+
+    /** [player]'s for the skill called [skill], read on the game thread; the [answer] is worked out off it. */
+    fun ask(player: Player, skill: String): Asked {
+        val slot = SKILLS.firstOrNull { Skills.SKILL_NAME[it].equals(skill, true) } ?: return Asked(null, 0, 0.0, emptyMap(), emptySet(), false)
         val bank = HashMap<Int, Int>()
         for (i in player.bank.toArray()) if (i != null && i.amount > 0) bank.merge(i.id, i.amount, Int::plus)
-        val items = items(player, slot, bank)
+        return Asked(slot, player.skills.getStaticLevel(slot), XpRate.of(player, slot), bank,
+            if (slot == Skills.HERBLORE) FinishedPotion.values().filter { !it.canMake(player) }.map { "mix ${it.name}" }.toSet() else emptySet(), isQuestComplete(player, Quests.DRUIDIC_RITUAL))
+    }
+
+    /** The panel's answer: the skill's items, and [banked]: how many of each secondary the bank holds. */
+    fun answer(a: Asked): Map<String, Any> {
+        val slot = a.slot ?: return mapOf("error" to "no banked XP for this skill")
+        if (slot == Skills.HERBLORE && !a.druid) return mapOf("error" to "Finish Druidic Ritual to start Herblore.")
+        val bank = a.bank
+        val items = items(a)
         val banked = items.flatMap { it.uses }.flatMap { it.with }.associate { it.id to (bank[it.id] ?: 0) + ground(it.id, bank) }
         return mapOf("skill" to Skills.SKILL_NAME[slot], "items" to items.map { json(it) }, "banked" to banked)
     }
@@ -47,9 +59,9 @@ object BankedXp {
     private fun json(s: Stack) = mapOf("id" to s.id, "name" to s.name, "amount" to s.amount)
 
     /** The items of [slot] in [bank] and all that can be made of them, each with its uses: those of the player's level first, a quest's own things after the rest, the most XP an item first, then the most with what its product makes (bones as listed: burying them). */
-    fun items(player: Player, slot: Int, bank: Map<Int, Int>): List<Entry> {
-        val uses = if (slot == Skills.PRAYER) prayer(player) else recipes(player, slot)
-        val level = player.skills.getStaticLevel(slot)
+    fun items(a: Asked): List<Entry> {
+        val slot = a.slot!!; val level = a.level; val bank = a.bank
+        val uses = if (slot == Skills.PRAYER) prayer(a.rate) else recipes(slot, a.rate, a.locked)
         val worth = HashMap<Int, Double>()
         fun total(u: Use): Double = (u.xp + (u.makes?.let { m -> m.amount * worth.getOrPut(m.id) {
             worth[m.id] = 0.0 // an item made of itself adds nothing
@@ -67,9 +79,7 @@ object BankedXp {
     }
 
     /** Each item's uses in [slot], in the tables' order; a use that leads to no XP is none. */
-    private fun recipes(player: Player, slot: Int): Map<Int, List<Use>> {
-        val rate = XpRate.of(player, slot)
-        val locked = FinishedPotion.values().filter { !it.canMake(player) }.map { "mix ${it.name}" }.toSet()
+    private fun recipes(slot: Int, rate: Double, locked: Set<String>): Map<Int, List<Use>> {
         // a conversion counts where it gives XP itself: filling pies and stews would count the bank's cooked food
         val all = (Recipes.all + Recipes.conversions.filter { it.xp > 0 }).filter { r -> r.skill == slot && r.inputs.none { it.rune } && r.name !in locked }
         val uses = LinkedHashMap<Int, MutableList<Use>>()
@@ -85,8 +95,7 @@ object BankedXp {
         return uses.mapValues { (id, list) -> list.filter { pays(it, setOf(id)) } }.filterValues { it.isNotEmpty() }
     }
 
-    private fun prayer(player: Player): Map<Int, List<Use>> {
-        val rate = XpRate.of(player, Skills.PRAYER)
+    private fun prayer(rate: Double): Map<Int, List<Use>> {
         fun uses(first: String, xp: Double, ecto: Boolean) = listOfNotNull(
             Use(first, 1, xp * rate, 1, null, emptyList()),
             Use("Gilded altar, both burners lit", 1, xp * BoneOfferPlugin.getMod(GILDED_ALTAR, true, true) * rate, 1, null, emptyList()),

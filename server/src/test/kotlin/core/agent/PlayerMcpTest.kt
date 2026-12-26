@@ -234,11 +234,12 @@ class PlayerMcpTest {
         }
         assertTrue(PlayerMcp.awaitGone("pmhand", 5_000), "the client's login goes on once the AI's character is gone")
         TestUtils.getMockPlayer("pmhand").use { client ->
-            until { Copilot.session("pmhand")?.state == "running" }
+            val told = { messages(client).any { "your AI has the controls: fishing shrimp at Draynor" in it } }
+            until(told) // the last thing its AI's return does
             val s = Copilot.session("pmhand")!!
             assertTrue(s.own); assertEquals("fishing shrimp at Draynor", s.goal)
             assertTrue(Agents.get("pmhand")!!.live, "on the client's connection")
-            assertTrue(messages(client).any { "your AI has the controls: fishing shrimp at Draynor" in it })
+            assertTrue(told())
             assertFalse(call(token, "run", mapOf("on" to true)).startsWith("your"), "the AI's calls carry on")
             Copilot.command(client, "stop")
         }
@@ -462,6 +463,20 @@ class PlayerMcpTest {
         } finally { Fights.service = was.first; Fights.max = was.second }
     }
 
+    /** A target no NPC is named starts no session: the answer names the nearest that can be fought. */
+    @Test fun aFightAtANameNothingHasIsAnsweredWithTheNearest() {
+        TestUtils.getMockPlayer("pmcows").use { _ ->
+            val token = McpTokens.issue("pmcows", "")!!
+            for ((asked, meant) in listOf("Cows" to "Cow", "Steel dragn" to "Steel dragon", "General Grardor" to "General Graardor")) {
+                val r = (rpc(token, "tools/call", mapOf("name" to "fight", "arguments" to mapOf("target" to asked))).second["result"] as Map<*, *>).toString()
+                assertTrue("nearest: $meant" in r, "$asked: $r")
+            }
+            assertNull(Fights.sessions["pmcows"])
+            assertTrue(call(token, "fight", mapOf("target" to "cow")).contains("running"))
+            call(token, "fight", mapOf("stop" to true)); Fights.sessions.remove("pmcows")
+        }
+    }
+
     /** fight stop ends a boss session at once, its trip still under way (the fight service walking the character in): the
      *  answer says ended, the walk stops where the character stands, and the service's next call for it is refused until
      *  that trip answers; the player's own AI's calls never are. */
@@ -597,6 +612,19 @@ class PlayerMcpTest {
         } finally { McpTokens.guesses = was.first; McpTokens.targets = was.second }
     }
 
+    /** By account too, as at the game's login: guesses from ever new addresses still run out, at the password routes and at a link. */
+    @Test fun guessesAtAPasswordRunOutWhereverTheyComeFrom() {
+        val was = platform.accounts.LoginGuard.tries
+        platform.accounts.LoginGuard.tries = platform.live.Guesses(platform.accounts.LoginGuard.PER_ACCOUNT, Int.MAX_VALUE, platform.accounts.LoginGuard.WINDOW_MS)
+        try {
+            fun list(password: String, from: Int) = post("/api/mcp-token/list", mapOf("player" to "pm_spread", "password" to password), mapOf("X-Forwarded-For" to "198.51.100.$from")).first
+            repeat(platform.accounts.LoginGuard.PER_ACCOUNT) { assertEquals(401, list("guess$it", it)) }
+            assertEquals(429, list("hunter22", 99))
+            val who = mapOf("player" to "pmguesser2", "password" to "hunter22")
+            assertEquals(429, post("/api/mcp-token/link", who + mapOf("character" to "pm_spread", "characterPassword" to "hunter22")).first)
+        } finally { platform.accounts.LoginGuard.tries = was }
+    }
+
     @Test fun aVisitorNamesItsOwnAddressOnlyThroughAProxy() {
         val direct = java.net.InetAddress.getByName("203.0.113.9")
         val proxy = java.net.InetAddress.getByName("127.0.0.1")
@@ -699,7 +727,7 @@ class PlayerMcpTest {
             assertTrue(listed().containsAll(PlayerMcp.BETA) && listed().none { it in PlayerMcp.QUESTING }, "${listed()}")
             assertTrue("This is Beta" in told())
             world("questing = false")
-            assertTrue(listed().none { it in PlayerMcp.QUESTING || it in PlayerMcp.BETA } && "questing_shop" in listed(), "${listed()}")
+            assertTrue(listed().none { it in PlayerMcp.QUESTING || it in PlayerMcp.BETA } && listed().containsAll(listOf("questing_shop", "rewards")), "${listed()}")
             assertTrue("This is express" in told(), told())
             for ((tool, there) in listOf("questing" to "quest", "beta_start" to "beta")) {
                 val r = refused(tool)
@@ -837,7 +865,7 @@ class PlayerMcpTest {
         // the old world's client left with it: its session ended there
         until { Copilot.session("pmride")?.state == "stopped" }
         Restart.restore()
-        assertFalse(File(core.ServerConstants.DATA_PATH, "academy/ai-restart.json").exists(), "read once")
+        assertFalse(Restart.file().exists(), "read once")
         TestUtils.getMockPlayer("pmride").use { p ->
             until { Copilot.session("pmride")?.state == "running" }
             val s = Copilot.session("pmride")!!

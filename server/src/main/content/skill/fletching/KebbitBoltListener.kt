@@ -60,9 +60,13 @@ class KebbitBoltListener : InteractionListener {
             return true
         }
 
-        /** One spike into six bolts per action; stops when out of spikes, space or the level (a boost wearing off). */
-        fun fletch(player: Player, bolt: HuntingBolt, amount: Int) {
-            queueScript(player, 0) { stage ->
+        fun fletch(player: Player, bolt: HuntingBolt, amount: Int) = SpikeFletch(player, bolt, amount).invoke()
+    }
+
+    /** One spike into six bolts per action; stops when out of spikes, space or the level (a boost wearing off). */
+    private class SpikeFletch(private val player: Player, private val bolt: HuntingBolt, private val amount: Int) {
+        fun invoke() {
+            queueScript(player, 0, maker = this) { stage ->
                 if (!clockReady(player, Clocks.SKILLING)) return@queueScript keepRunning(player)
                 if (!inInventory(player, Items.CHISEL_1755) || !canFletch(player, bolt)) return@queueScript stopExecuting(player)
                 if (!platform.scaling.Batching.ready(player, Item(bolt.spike)) || !removeItem(player, Item(bolt.spike))) return@queueScript stopExecuting(player)

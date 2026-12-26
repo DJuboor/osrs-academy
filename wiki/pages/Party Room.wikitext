@@ -1,0 +1,30 @@
+{{Academy note|The Party Room in this world: what the chest takes, what the lever costs, how long the balloons wait and who can win. The 2009 article below describes the original game; where they differ, this note is right.}}
+The '''Party Room''' ({{Tile|3045|3378|0}}, inside [[Falador]]'s north wall) is where players give things away: what goes in its chest comes down in balloons for whoever bursts them.
+
+== The chest ==
+* "Deposit" takes anything that can be traded, eight slots at a time. Until you accept them you can take them back; after that they are for the room.
+* It holds 215 stacks. What nobody has won stays in it, through updates and restarts too.
+
+== The lever ==
+* '''Balloon Bonanza''' (1,000 coins): [[Party Pete]] counts down, then balloons fall all over the room. The wait follows what all the gifts are worth together, by their shop value:
+{| class="wikitable"
+! Worth !! Wait
+|-
+| up to 50,000 || {{World|duration|10}}
+|-
+| up to 150,000 || {{World|duration|100}}
+|-
+| up to 1,000,000 || {{World|duration|500}}
+|-
+| more || {{World|duration|1000}}
+|}
+* '''Nightly Dance''' (500 coins): six knights dance on the table and sing.
+* No more balloons can be called while some of the last still lie about.
+
+== Winning ==
+* Burst a balloon and one time in three a gift lies under it, yours to pick up first, for as long as the chest has any. A stack may come in several parts.
+* [[Ironman|Iron Men]] can give but never win: their balloons are empty.
+
+The room is closed on the Questing world.
+
+{{2009 article}}
