@@ -259,7 +259,7 @@ final class Touch {
 		phase = IDLE;
 		AcademyPhone.holding = false;
 		if (!sheet && !menu) {
-			park();
+			park(press, rt4.client.loop);
 		}
 	}
 
@@ -267,17 +267,24 @@ final class Touch {
 	private static void tap(int x, int y, int mine, int tries) {
 		if (press != mine || tries >= 25 || rt4.client.gameState != 30 || AcademyPhone.builtAt(x, y) >= 2) { // the login builds no menu
 			click(x, y, MouseEvent.BUTTON1);
-			if (press == mine) {
-				park();
-			}
+			park(mine, rt4.client.loop);
 		} else {
 			after(10, () -> tap(x, y, mine, tries + 1));
 		}
 	}
 
-	/** No pointer rests on a touch screen: with the finger gone nothing is hovered. */
-	private static void park() {
-		mouse(MouseEvent.MOUSE_EXITED, -1, -1, 0, MouseEvent.NOBUTTON);
+	/**
+	 * No pointer rests on a touch screen: with the finger gone nothing is hovered. It goes two of the client's loops after
+	 * the release: what can be dragged (a bank's item or tab) is clicked or dropped a loop late, where the pointer is then.
+	 */
+	private static void park(int mine, int from) {
+		after(10, () -> {
+			if (press == mine && rt4.client.loop - from >= 2) {
+				mouse(MouseEvent.MOUSE_EXITED, -1, -1, 0, MouseEvent.NOBUTTON);
+			} else if (press == mine) {
+				park(mine, from);
+			}
+		});
 	}
 
 	private static void cancel() {

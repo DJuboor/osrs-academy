@@ -50,6 +50,7 @@ class BankStore
 	private static final class Kept
 	{
 		String account;
+		int world;
 		String saveName;
 		String dateTime;
 		String items;
@@ -88,7 +89,7 @@ class BankStore
 		{
 			for (Kept k : gson.fromJson(json, Kept[].class))
 			{
-				into.add(new BankSave(k.account, k.saveName, k.dateTime, BankSave.parseItems(k.items)));
+				into.add(new BankSave(k.account, k.world, k.saveName, k.dateTime, BankSave.parseItems(k.items)));
 			}
 		}
 		catch (RuntimeException e)
@@ -104,6 +105,7 @@ class BankStore
 		{
 			Kept k = new Kept();
 			k.account = s.getAccount();
+			k.world = s.getWorld();
 			k.saveName = s.getSaveName();
 			k.dateTime = s.getDateTimeString();
 			k.items = s.itemString();
@@ -154,9 +156,9 @@ class BankStore
 	}
 
 	/** An account's current bank, or null. */
-	synchronized BankSave current(String account)
+	synchronized BankSave current(String account, int world)
 	{
-		return currentBanks.stream().filter(s -> s.isOf(account)).findFirst().orElse(null);
+		return currentBanks.stream().filter(s -> s.isOf(account, world)).findFirst().orElse(null);
 	}
 
 	/** The save with this id, or null when it is no more. */
@@ -175,10 +177,10 @@ class BankStore
 		return null;
 	}
 
-	/** In the place of the account's last one, at the top. */
+	/** In the place of the account's last one, at the top; one that did not note its world goes too. */
 	synchronized void saveCurrent(BankSave save)
 	{
-		currentBanks.removeIf(s -> s.isOf(save.getAccount()));
+		currentBanks.removeIf(s -> s.isOf(save.getAccount(), save.getWorld()) || s.isOf(save.getAccount(), 0));
 		currentBanks.add(0, save);
 		changed(true);
 	}

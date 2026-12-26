@@ -159,7 +159,7 @@ class BankDiffPanel extends JPanel
 			return null;
 		}
 		return was.getSaveName() == null
-			? currentBanks.stream().filter(s -> s.isOf(was.getAccount())).findFirst().orElse(null)
+			? currentBanks.stream().filter(s -> s.isOf(was.getAccount(), was.getWorld())).findFirst().orElse(null)
 			: snapshots.stream().filter(s -> s.getId() == was.getId()).findFirst().orElse(null);
 	}
 
@@ -233,7 +233,7 @@ class BankDiffPanel extends JPanel
 			if (value instanceof BankSave)
 			{
 				BankSave save = (BankSave) value;
-				text = save.getSaveName() == null ? save.getAccount() : save.getSaveName();
+				text = save.getSaveName() == null ? save.owner() : save.getSaveName();
 			}
 			Component comp = wrapped.getListCellRendererComponent(list, text, index, isSelected, cellHasFocus);
 			Font font = FontManager.getRunescapeFont();

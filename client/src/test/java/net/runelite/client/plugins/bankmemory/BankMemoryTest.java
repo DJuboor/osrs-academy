@@ -121,7 +121,7 @@ public class BankMemoryTest
 	@Test
 	public void aBankIsItsItemsWithoutEmptySlotsAndPlaceholders()
 	{
-		BankSave save = BankSave.fromCurrentBank("Zezima", new Item[]{new Item(995, 100), new Item(-1, 0), new Item(4151, 0), new Item(379, 3)});
+		BankSave save = BankSave.fromCurrentBank("Zezima", 5, new Item[]{new Item(995, 100), new Item(-1, 0), new Item(4151, 0), new Item(379, 3)});
 		assertEquals(List.of(i(995, 100), i(379, 3)), save.getItemData());
 		assertEquals("995,100,379,3", save.itemString());
 		assertEquals(save.getItemData(), BankSave.parseItems(save.itemString()));
@@ -160,7 +160,7 @@ public class BankMemoryTest
 		{
 			slots[k] = new Item(items[2 * k], items[2 * k + 1]);
 		}
-		return BankSave.fromCurrentBank(name, slots);
+		return BankSave.fromCurrentBank(name, 5, slots);
 	}
 
 	@Test
@@ -171,16 +171,32 @@ public class BankMemoryTest
 		store.saveCurrent(bank("Bob", 995, 2));
 		store.saveCurrent(bank("ann", 995, 3)); // the same character
 		assertEquals(2, store.currentBanks().size());
-		assertEquals(List.of(i(995, 3)), store.current("Ann").getItemData());
+		assertEquals(List.of(i(995, 3)), store.current("Ann", 5).getItemData());
 		int before = writes;
-		assertFalse(store.viewed(store.current("Ann")));
+		assertFalse(store.viewed(store.current("Ann", 5)));
 		assertEquals("nothing moved, nothing written", before, writes);
-		assertTrue(store.viewed(store.current("Bob")));
+		assertTrue(store.viewed(store.current("Bob", 5)));
 
 		BankStore again = store();
 		assertEquals("Bob", again.currentBanks().get(0).getAccount());
-		assertEquals(List.of(i(995, 3)), again.current("Ann").getItemData());
-		assertNull(again.current("Cat"));
+		assertEquals(List.of(i(995, 3)), again.current("Ann", 5).getItemData());
+		assertNull(again.current("Cat", 5));
+	}
+
+	@Test
+	public void charactersOfOneNameOnTwoWorldsHaveABankEach()
+	{
+		kept.put("bankMemory.currentList", "[{\"account\":\"Ann\",\"items\":\"995,9\"}]"); // it did not note its world
+		BankStore store = store();
+		assertNull("another world's, for all it says", store.current("Ann", 5));
+		store.saveCurrent(bank("Ann", 995, 1));
+		store.saveCurrent(BankSave.fromCurrentBank("Ann", 6, new Item[]{new Item(995, 2)}));
+
+		BankStore again = store();
+		assertEquals(2, again.currentBanks().size());
+		assertEquals(List.of(i(995, 1)), again.current("Ann", 5).getItemData());
+		assertEquals(List.of(i(995, 2)), again.current("Ann", 6).getItemData());
+		assertEquals("Ann, world 6", again.currentBanks().get(0).owner());
 	}
 
 	@Test
@@ -188,7 +204,7 @@ public class BankMemoryTest
 	{
 		BankStore store = store();
 		store.saveCurrent(bank("Ann", 995, 1));
-		store.saveSnapshot("Before the trip", store.current("Ann"));
+		store.saveSnapshot("Before the trip", store.current("Ann", 5));
 		store.saveCurrent(bank("Ann", 995, 2));
 
 		BankStore again = store();

@@ -47,12 +47,14 @@ class BankSave
 	long id = IDS.incrementAndGet();
 	/** academy: the character's name (530 has no account ids to look a name up for). */
 	String account;
+	/** academy: each world has its own characters; 0 for a save that did not note its world. */
+	int world;
 	String saveName;
 	String dateTimeString;
 	List<BankItem> itemData;
 
 	/** The bank's container as the world sent it, without its empty slots and placeholders (an item at amount 0). */
-	static BankSave fromCurrentBank(String account, Item[] contents)
+	static BankSave fromCurrentBank(String account, int world, Item[] contents)
 	{
 		List<BankItem> items = new ArrayList<>();
 		for (Item item : contents)
@@ -62,17 +64,23 @@ class BankSave
 				items.add(new BankItem(item.getId(), item.getQuantity()));
 			}
 		}
-		return new BankSave(account, null, DATE_FORMATTER.format(LocalDateTime.now()), List.copyOf(items));
+		return new BankSave(account, Math.max(0, world), null, DATE_FORMATTER.format(LocalDateTime.now()), List.copyOf(items));
 	}
 
 	BankSave snapshot(String name)
 	{
-		return new BankSave(account, name, dateTimeString, itemData);
+		return new BankSave(account, world, name, dateTimeString, itemData);
 	}
 
-	boolean isOf(String name)
+	boolean isOf(String name, int world)
 	{
-		return account.equalsIgnoreCase(name);
+		return account.equalsIgnoreCase(name) && this.world == world;
+	}
+
+	/** Whose bank it is, as the lists show it. */
+	String owner()
+	{
+		return world == 0 ? account : account + ", world " + world;
 	}
 
 	/** How many of each item, by id: a bank here can hold one item in two stacks (their charges differ). */
