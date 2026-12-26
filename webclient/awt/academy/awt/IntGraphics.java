@@ -29,6 +29,10 @@ import java.awt.image.ImageObserver;
  */
 public final class IntGraphics extends Graphics2D {
 	private static final ThreadLocal<float[]> SCRATCH = new ThreadLocal<>();
+	/** The one picture whose drawn part is asked for (see touched), and the first and last pixel drawn on since it was. */
+	private static int[] watched;
+	private static int first, last;
+	private final boolean watch;
 	private final int[] dst;
 	private final int dw, dh;
 	private final boolean screen, alphaDst;
@@ -47,6 +51,7 @@ public final class IntGraphics extends Graphics2D {
 
 	public IntGraphics(int[] dst, int dw, int dh, int tx, int ty, int cw, int ch, boolean screen, boolean alphaDst) {
 		this.dst = dst;
+		watch = dst == watched;
 		this.dw = dw;
 		this.dh = dh;
 		this.m02 = tx;
@@ -57,6 +62,22 @@ public final class IntGraphics extends Graphics2D {
 		cy0 = Math.max(0, ty);
 		cx1 = Math.min(dw, tx + cw);
 		cy1 = Math.min(dh, ty + ch);
+	}
+
+	/** The rows of [px], [w] wide and [h] high, drawn on since this was last asked: {first, the one after the last}. */
+	public static int[] touched(int[] px, int w, int h) {
+		int[] rows = watched != px ? new int[] {0, h} : last < 0 ? new int[] {0, 0} : new int[] {first / w, last / w + 1};
+		watched = px;
+		first = Integer.MAX_VALUE;
+		last = -1;
+		return rows;
+	}
+
+	private void touch(int from, int to) {
+		if (watch) {
+			first = Math.min(first, from);
+			last = Math.max(last, to);
+		}
 	}
 
 	private void drawn() {
@@ -317,6 +338,7 @@ public final class IntGraphics extends Graphics2D {
 
 	/** The colour (its alpha bits ignored) onto pixel o with alpha a (0 to 255), by the composite's rule. */
 	private void put(int o, int rgb, int a) {
+		touch(o, o);
 		if (rule == AlphaComposite.SRC_OVER) {
 			if (a <= 0) {
 				return;
@@ -365,6 +387,7 @@ public final class IntGraphics extends Graphics2D {
 		}
 		int rgb = color.getRGB() & 0xffffff, a = alpha();
 		if (rule == AlphaComposite.SRC_OVER && a >= 255) {
+			touch(y0 * dw + x0, (y1 - 1) * dw + x1 - 1);
 			for (int y = y0; y < y1; y++) {
 				java.util.Arrays.fill(dst, y * dw + x0, y * dw + x1, 0xff000000 | rgb);
 			}
@@ -815,7 +838,8 @@ public final class IntGraphics extends Graphics2D {
 		int[] sp = src.pixels();
 		int sw = src.getWidth(), sh = src.getHeight(), left = x + ox(), top = y + oy();
 		int x0 = Math.max(cx0, left), y0 = Math.max(cy0, top), x1 = Math.min(cx1, left + sw), y1 = Math.min(cy1, top + sh);
-		if (x1 > x0) {
+		if (x1 > x0 && y1 > y0) {
+			touch(y0 * dw + x0, (y1 - 1) * dw + x1 - 1);
 			boolean alpha = src.hasAlpha(), fast = rule == AlphaComposite.SRC_OVER && extra >= 256;
 			for (int py = y0; py < y1; py++) {
 				int so = (py - top) * sw + (x0 - left), o = py * dw + x0;

@@ -68,6 +68,21 @@ PATCHES = {
         Objects.requireNonNull(c);
 """),
     ],
+    # Every part of a text put together was appended as an object, a string and a constant too, so it asked for its text; some
+    # object's text waits for a lock, and so every method that names what went wrong (each with an array index in it, by way
+    # of the exception's class) was built to be stopped halfway and carried on: a third of the code, all that draws a frame too
+    "org/teavm/classlib/impl/StringConcatFactorySubstitutor.java": [
+        ("""        } else {
+            type = ValueType.object("java.lang.Object");
+        }
+        MethodReference""", """        } else if (!type.equals(ValueType.object("java.lang.String"))) {
+            type = ValueType.object("java.lang.Object");
+        }
+        MethodReference"""),
+        ("""appendArgument(sb, ValueType.object("java.lang.Object"),
+                    sb.getProgramEmitter().constant(acc.toString()));""", """appendArgument(sb, ValueType.object("java.lang.String"),
+                    sb.getProgramEmitter().constant(acc.toString()));"""),
+    ],
 }
 
 out = pathlib.Path(sys.argv[-1])

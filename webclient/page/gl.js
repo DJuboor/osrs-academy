@@ -13,13 +13,87 @@ function academyGlOpen(samples) {
   return true;
 }
 
+// The client's calls come together (Web.java's CALLS): each a number, then what it is given.
+let glInts = new Int32Array(0), glFloats = null;
+function academyGlCalls(memory, at, size) { glInts = new Int32Array(memory, at, size / 4); glFloats = new Float32Array(memory, at, size / 4); }
+/** Does the first [n] numbers of them; false: they are not here (yet, or any more). */
+function academyGlRun(n) {
+  const I = glInts, F = glFloats;
+  if (!I.length) return false;
+  let g = academyGl;
+  for (let i = 0; i < n;) {
+    switch (I[i]) {
+      case 0: g.ambient(F[i + 1], F[i + 2], F[i + 3]); i += 4; break;
+      case 1: g.activeTexture(I[i + 1]); i += 2; break;
+      case 2: g.alphaRef(F[i + 1]); i += 2; break;
+      case 3: g.begin(I[i + 1]); i += 2; break;
+      case 4: g.bindBuffer(I[i + 1], I[i + 2]); i += 3; break;
+      case 5: g.bindTexture(I[i + 1], I[i + 2]); i += 3; break;
+      case 6: g.blendFunc(I[i + 1], I[i + 2]); i += 3; break;
+      case 7: g.callList(I[i + 1]); i += 2; break;
+      case 8: g.clear(I[i + 1]); i += 2; break;
+      case 9: g.clearColor(F[i + 1], F[i + 2], F[i + 3], F[i + 4]); i += 5; break;
+      case 10: g.clearDepth(F[i + 1]); i += 2; break;
+      case 11: g.clientUnit(I[i + 1]); i += 2; break;
+      case 12: g.cullFace(I[i + 1]); i += 2; break;
+      case 13: g.deleteList(I[i + 1], I[i + 2]); i += 3; break;
+      case 14: g.depthFunc(I[i + 1]); i += 2; break;
+      case 15: g.depthMask(I[i + 1] !== 0); i += 2; break;
+      case 16: g.end(); i += 1; break;
+      case 17: g.endList(); g = academyGl; i += 1; break;
+      case 18: g.fog(I[i + 1], F[i + 2], F[i + 3], F[i + 4]); i += 5; break;
+      case 19: g.generateMipmap(I[i + 1]); i += 2; break;
+      case 20: g.light(I[i + 1], I[i + 2], F[i + 3], F[i + 4], F[i + 5], F[i + 6]); i += 7; break;
+      case 21: g.lineWidth(F[i + 1]); i += 2; break;
+      case 22: g.identity(); i += 1; break;
+      case 23: g.matrixMode(I[i + 1]); i += 2; break;
+      case 24: g.newList(I[i + 1]); g = academyGl; i += 2; break;
+      case 25: g.texCoord(I[i + 1], F[i + 2], F[i + 3]); i += 4; break;
+      case 26: g.ortho(F[i + 1], F[i + 2], F[i + 3], F[i + 4], F[i + 5], F[i + 6]); i += 7; break;
+      case 27: g.pixelZoom(F[i + 1], F[i + 2]); i += 3; break;
+      case 28: g.pop(); i += 1; break;
+      case 29: g.popMatrix(); i += 1; break;
+      case 30: g.push(I[i + 1]); i += 2; break;
+      case 31: g.pushMatrix(); i += 1; break;
+      case 32: g.local(I[i + 1], F[i + 2], F[i + 3], F[i + 4], F[i + 5]); i += 6; break;
+      case 33: g.rasterPos(I[i + 1], I[i + 2]); i += 3; break;
+      case 34: g.rotate(F[i + 1], F[i + 2], F[i + 3], F[i + 4]); i += 5; break;
+      case 35: g.scale(F[i + 1], F[i + 2], F[i + 3]); i += 4; break;
+      case 36: g.scissor(I[i + 1], I[i + 2], I[i + 3], I[i + 4]); i += 5; break;
+      case 37: g.texEnv(I[i + 1], F[i + 2]); i += 3; break;
+      case 38: g.texEnvColor(F[i + 1], F[i + 2], F[i + 3], F[i + 4]); i += 5; break;
+      case 39: g.texGen(I[i + 1], I[i + 2]); i += 3; break;
+      case 40: g.texGenPlane(I[i + 1], I[i + 2], F[i + 3], F[i + 4], F[i + 5], F[i + 6]); i += 7; break;
+      case 41: g.texParameter(I[i + 1], I[i + 2], I[i + 3]); i += 4; break;
+      case 42: g.texStorage(I[i + 1], I[i + 2], I[i + 3], I[i + 4]); i += 5; break;
+      case 43: g.translate(F[i + 1], F[i + 2], F[i + 3]); i += 4; break;
+      case 44: g.vertex(F[i + 1], F[i + 2]); i += 3; break;
+      case 45: g.viewport(I[i + 1], I[i + 2], I[i + 3], I[i + 4]); i += 5; break;
+      case 46: g.color(F[i + 1], F[i + 2], F[i + 3], F[i + 4]); i += 5; break;
+      case 47: g.enable(I[i + 1], I[i + 2] !== 0); i += 3; break;
+      case 48: g.clientState(I[i + 1], I[i + 2] !== 0); i += 3; break;
+      case 49: g.pointer(I[i + 1], I[i + 2], I[i + 3], I[i + 4], I[i + 5]); i += 6; break;
+      case 50: g.interleaved(I[i + 1], I[i + 2], I[i + 3]); i += 4; break;
+      case 51: g.drawElements(I[i + 1], I[i + 2], I[i + 3], I[i + 4]); i += 5; break;
+      case 52: g.deleteTexture(I[i + 1]); i += 2; break;
+      case 53: g.deleteBuffer(I[i + 1]); i += 2; break;
+      case 54: g.load(F[i + 1], F[i + 2], F[i + 3], F[i + 4], F[i + 5], F[i + 6], F[i + 7], F[i + 8], F[i + 9], F[i + 10], F[i + 11], F[i + 12], F[i + 13], F[i + 14], F[i + 15], F[i + 16]); i += 17; break;
+      default: throw new Error("HD: no call " + I[i]);
+    }
+  }
+  return true;
+}
+
 function academyGlOn(c) {
   const UNITS = 3, LIGHTS = 8;
   const I = () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
   const T1D = 0x0DE0, T2D = 0x0DE1, T3D = 0x806F, CUBE = 0x8513;
   const TEXTURE = 0x1702, PREVIOUS = 0x8578, CONSTANT = 0x8576, PRIMARY = 0x8577, MODULATE = 0x2100, REPLACE = 0x1E01, ADD = 0x0104;
   let clock = 1; // each change of a uniform's value takes the next number; a program knows the number it last sent
-  const stack = () => ({ at: [I()], v: ++clock, push() { this.at.push(this.at[this.at.length - 1].slice()); }, pop() { if (this.at.length > 1) { this.at.pop(); this.v = ++clock; } }, get m() { return this.at[this.at.length - 1]; } });
+  // a frame puts some 3,000 matrices aside: each depth's stays, to be written over
+  const copy = (to, from) => { for (let i = 0; i < 16; i++) to[i] = from[i]; };
+  const stack = (first = I()) => ({ at: [first], top: 0, m: first, v: ++clock,
+    push() { const m = this.at[++this.top] || (this.at[this.top] = I()); copy(m, this.m); this.m = m; }, pop() { if (this.top) { this.m = this.at[--this.top]; this.v = ++clock; } } });
   const units = [], view = stack(), project = stack();
   for (let i = 0; i < UNITS; i++) units.push({
     bound: { [T1D]: 0, [T2D]: 0, [T3D]: 0, [CUBE]: 0 }, on: { [T1D]: false, [T2D]: false, [T3D]: false, [CUBE]: false }, real: { [T2D]: 0, [T3D]: 0, [CUBE]: 0 }, m: stack(),
@@ -163,12 +237,14 @@ void main() {
     if (on.fog) f += "  r.rgb = mix(F.rgb, r.rgb, clamp((R.y - z) / (R.y - R.x), 0., 1.));\n";
     f += "  o = r;\n}";
     const p = compile(v, f), at = (n) => c.getUniformLocation(p, n);
-    const made = { p, targets, sent: {}, at: Object.fromEntries(["M", "P", "T", "A", "L", "O", "E", "Z", "C", "F", "R", "Q"].map((n) => [n, at(n)])) };
+    const made = { p, targets, sent: unsent(), at: Object.fromEntries(["M", "P", "T", "A", "L", "O", "E", "Z", "C", "F", "R", "Q"].map((n) => [n, at(n)])) };
     c.useProgram(p);
     targets.forEach((t, i) => t && c.uniform1i(at("s" + i), i));
     programs.set(key, made);
     return made;
   }
+  /** What a program has been sent: its matrices as they were, and the number each other uniform had. */
+  const unsent = () => ({ m: new Float32Array(16), p: new Float32Array(16), t: new Float32Array(48) });
   function compile(v, f) {
     const p = c.createProgram();
     for (const [t, s] of [[c.VERTEX_SHADER, v], [c.FRAGMENT_SHADER, f]]) { const o = c.createShader(t); c.shaderSource(o, s); c.compileShader(o); c.attachShader(p, o); }
@@ -190,10 +266,18 @@ layout(location=0) in vec4 place; layout(location=3) in vec4 coord; uniform mat4
 void main() { tex0 = T[0] * coord; gl_Position = P * M * place; }`, `#version 300 es
 precision highp float; in vec4 tex0; out vec4 shown;
 ` + source.replaceAll("gl_TexCoord[0]", "tex0").replaceAll("gl_FragColor", "shown").replaceAll("texture2D", "texture"));
-    return { p, targets: [T2D, 0, 0], sent: {}, at: Object.fromEntries(["M", "P", "T"].map((n) => [n, c.getUniformLocation(p, n)])) };
+    return { p, targets: [T2D, 0, 0], sent: unsent(), at: Object.fromEntries(["M", "P", "T"].map((n) => [n, c.getUniformLocation(p, n)])) };
   }
 
   let used = null, alphaRef = 0, alphaV = ++clock;
+  /** Sends the matrices [m] where they are not what the program has [had] already: most changes put one back as it was. */
+  function matrices(at, had, m) {
+    let i = 0;
+    while (i < m.length && had[i] === m[i]) i++;
+    if (i === m.length) return;
+    for (; i < m.length; i++) had[i] = m[i];
+    c.uniformMatrix4fv(at, false, m);
+  }
   const T = new Float32Array(48), O = new Float32Array(48), E = new Float32Array(48), C = new Float32Array(12);
   /** The program for the state as it is, its uniforms sent. Immediate vertices ([flat]) are already where the view puts them. */
   function ready(flat) {
@@ -217,10 +301,10 @@ precision highp float; in vec4 tex0; out vec4 shown;
     if (used !== p.p) c.useProgram(used = p.p);
     for (let i = 0; i < UNITS; i++) if (p.targets[i]) hold(i, p.targets[i]);
     const m = flat ? -1 : view.v;
-    if (s.M !== m) { s.M = m; c.uniformMatrix4fv(at.M, false, flat ? ONE : view.m); }
-    if (s.P !== project.v) { s.P = project.v; c.uniformMatrix4fv(at.P, false, project.m); }
+    if (s.M !== m) { s.M = m; matrices(at.M, s.m, flat ? ONE : view.m); }
+    if (s.P !== project.v) { s.P = project.v; matrices(at.P, s.p, project.m); }
     let v = Math.max(units[0].m.v, units[1].m.v, units[2].m.v);
-    if (at.T && s.T !== v) { s.T = v; units.forEach((u, i) => T.set(u.m.m, i * 16)); c.uniformMatrix4fv(at.T, false, T); }
+    if (at.T && s.T !== v) { s.T = v; for (let i = 0; i < UNITS; i++) T.set(units[i].m.m, i * 16); matrices(at.T, s.t, T); }
     v = Math.max(units[0].genV, units[1].genV, units[2].genV);
     if ((at.O || at.E) && s.G !== v) {
       s.G = v;
@@ -313,13 +397,16 @@ precision highp float; in vec4 tex0; out vec4 shown;
   /** The arrays and indices as they are now, bound as a piece of their own; false: they are not kept (yet). */
   function piece() {
     if (!arrays[0].on || !elementBuffer) return false;
-    for (const a of arrays) if (a.on && a.buffer <= 0) return false;
+    for (let i = 0; i < 6; i++) if (arrays[i].on && arrays[i].buffer <= 0) return false;
     let of = kept.get(arrays[0].buffer);
     if (!of) kept.set(arrays[0].buffer, of = new Map());
     let list = of.get(elementBuffer);
     if (!list) of.set(elementBuffer, list = []);
     let k = null;
-    for (const x of list) if (same(x)) { k = x; break; }
+    for (let n = list.length, i = 0, j = list.next || 0; i < n; i++, j++) { // from the one after the last found: they come in the same order each frame
+      if (j >= n) j = 0;
+      if (same(list[j])) { k = list[j]; list.next = j + 1; break; }
+    }
     if (!k) {
       k = { seen: 0, vao: null, element: elementBuffer, arrays: arrays.map((a) => ({ on: a.on, buffer: a.buffer, size: a.size, type: a.type, stride: a.stride, at: a.at })), list };
       list.push(k);
@@ -440,8 +527,10 @@ void main() { o = texelFetch(s, ivec2(v), 0).bgra; if (o.a <= Q) discard; }`);
   // ---- matrices
   const current = () => mode === 0x1700 ? view : mode === 0x1701 ? project : units[unit].m;
   function changing(s) { if (s !== view) flush(); s.v = ++clock; return s.m; }
+  const before = I(), by = new Float64Array(16);
   function multiply(s, b) {
-    const m = changing(s), a = m.slice();
+    const m = changing(s), a = before;
+    copy(a, m);
     for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) m[i * 4 + j] = a[j] * b[i * 4] + a[4 + j] * b[i * 4 + 1] + a[8 + j] * b[i * 4 + 2] + a[12 + j] * b[i * 4 + 3];
   }
   /** Row vector [p] times the inverse of the view (a turn, a scale and a move). */
@@ -538,17 +627,23 @@ void main() { o = texelFetch(s, ivec2(v), 0).bgra; if (o.a <= Q) discard; }`);
     uniform2f(at, x, y) { flush(); c.uniform2f(uniforms[at], x, y); },
     // matrices
     matrixMode(m) { mode = m; },
-    identity() { changing(current()).set(ONE); },
-    load(...m) { changing(current()).set(m); },
+    identity() { copy(changing(current()), ONE); },
+    load(a, b, d, e, f, g, h, i, j, k, l, n, o, p, q, r) {
+      const m = changing(current());
+      m[0] = a; m[1] = b; m[2] = d; m[3] = e; m[4] = f; m[5] = g; m[6] = h; m[7] = i; m[8] = j; m[9] = k; m[10] = l; m[11] = n; m[12] = o; m[13] = p; m[14] = q; m[15] = r;
+    },
     pushMatrix() { current().push(); },
     popMatrix() { if (current() !== view) flush(); current().pop(); },
     translate(x, y, z) { const m = changing(current()); for (let i = 0; i < 4; i++) m[12 + i] += m[i] * x + m[4 + i] * y + m[8 + i] * z; },
     scale(x, y, z) { const m = changing(current()); for (let i = 0; i < 4; i++) { m[i] *= x; m[4 + i] *= y; m[8 + i] *= z; } },
     rotate(a, x, y, z) {
-      const l = Math.hypot(x, y, z), r = a * Math.PI / 180, s = Math.sin(r), k = Math.cos(r), n = 1 - k;
+      if (a === 0) return; // four of five
+      const l = x * x + y * y + z * z === 1 ? 1 : Math.hypot(x, y, z), r = a * Math.PI / 180, s = Math.sin(r), k = Math.cos(r), n = 1 - k, b = by;
       if (!l) return;
       x /= l; y /= l; z /= l;
-      multiply(current(), [x * x * n + k, y * x * n + z * s, x * z * n - y * s, 0, x * y * n - z * s, y * y * n + k, y * z * n + x * s, 0, x * z * n + y * s, y * z * n - x * s, z * z * n + k, 0, 0, 0, 0, 1]);
+      b[0] = x * x * n + k; b[1] = y * x * n + z * s; b[2] = x * z * n - y * s; b[4] = x * y * n - z * s; b[5] = y * y * n + k; b[6] = y * z * n + x * s;
+      b[8] = x * z * n + y * s; b[9] = y * z * n - x * s; b[10] = z * z * n + k; b[15] = 1;
+      multiply(current(), b);
     },
     ortho(l, r, b, t, n, f) { multiply(current(), [2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, 0, 0, -2 / (f - n), 0, -(r + l) / (r - l), -(t + b) / (t - b), -(f + n) / (f - n), 1]); },
     // light and fog
