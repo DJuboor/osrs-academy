@@ -288,10 +288,10 @@ export function shortName(raw?: string | null): string {
     if (/^(baseline|scripted bots?)$/i.test(s)) return "Baseline";
     const side = /^baseline-(?:blue|red)(?: (\d+))?$/i.exec(s);
     if (side) return "Baseline" + (side[1] ? " #" + side[1] : "");
-    const rl = /^(r\d+-\S+?)[-/](u\d+)$/.exec(s);
+    const rl = /^(r\d+-\S+?)[-/](u\d+)(?: (\d+))?$/.exec(s);
     if (rl) {
         const v = RELEASES[`${rl[1]}/${rl[2]}`];
-        return v ? `RL v${v}` : `RL (${rl[1]}/${rl[2]})`;
+        return (v ? `RL v${v}` : `RL (${rl[1]}/${rl[2]})`) + (rl[3] ? ` #${rl[3]}` : "");
     }
     const m = MODEL.exec(s);
     if (m)
