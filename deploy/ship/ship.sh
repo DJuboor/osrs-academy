@@ -222,7 +222,7 @@ make_jar() {
   natives_signed() {
     local d r; d=$(mktemp -d)
     unzip -qo "$jar" natives/macosx-universal/libjogl_desktop.dylib -d "$d" 2>/dev/null \
-      && codesign -dv "$d/natives/macosx-universal/libjogl_desktop.dylib" 2>&1 | grep -q 'TeamIdentifier=[A-Z0-9]'; r=$?
+      && codesign -dv "$d/natives/macosx-universal/libjogl_desktop.dylib" 2>&1 | grep 'TeamIdentifier=[A-Z0-9]' >/dev/null; r=$?   # (read to its end: grep -q ends codesign with a broken pipe, and a signed jar was built and notarized again)
     rm -rf "$d"; return $r
   }
   built=$(unzip -p "$jar" academy-build.txt 2>/dev/null | tr -d '[:space:]' || true)
