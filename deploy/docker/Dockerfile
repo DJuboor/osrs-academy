@@ -27,15 +27,14 @@ FROM --platform=$BUILDPLATFORM maven:3-openjdk-11-slim@sha256:2cb7c73ba2fd0f7ae6
 # memory) gives on a 16 GB machine: it ran out there at 3.9 GB
 ENV MAVEN_OPTS=-Xmx6g
 WORKDIR /app/server
-# Maven builds the jar and compiles the dump test from these inputs. World data is
-# mounted at runtime. Keep it out of this layer so editing a shop or NPC skips compilation.
+# Maven builds the jar from these inputs. World data is mounted at runtime and the tests run elsewhere: both stay
+# out of this layer, so editing a shop, an NPC or a test skips compilation.
 COPY server/.mvn .mvn
 COPY server/libs libs
 COPY server/pom.xml .
-COPY server/src src
-# compile at image build, not at container start; the Maven repository is a build cache mount, so rebuilds are
-# incremental. -DskipTests compiles the tests without running them: the knowledge stage runs one of them.
-RUN --mount=type=cache,target=/root/.m2 unset MAVEN_CONFIG && mvn -q -B -DskipTests package \
+COPY server/src/main src/main
+# compile at image build, not at container start; the Maven repository is a build cache mount
+RUN --mount=type=cache,target=/root/.m2 unset MAVEN_CONFIG && mvn -q -B -Dmaven.test.skip=true package \
     && mkdir -p builddir && cp target/server-1.0.0-jar-with-dependencies.jar builddir/server.jar
 
 # the world: a JRE, the jar and what the server reads beside its mounted data (the bot scripts' sources, for the
@@ -54,7 +53,13 @@ USER $UID:$GID
 CMD ["java", "-Dnashorn.args=--no-deprecation-warning", "-jar", "builddir/server.jar"]
 
 FROM build AS dump
-# The dump starts the game. Supply its data and world properties here, after compilation.
+# The dump is one of the server's tests: it is compiled alone, with what it uses of the others.
+COPY server/src/test/resources/test.conf src/test/resources/
+COPY server/src/test/kotlin/TestUtils.kt server/src/test/kotlin/ClientView.kt src/test/kotlin/
+COPY server/src/test/kotlin/tests/MapSquares.kt src/test/kotlin/tests/
+COPY server/src/test/kotlin/tests/knowledge/KnowledgeDumpTest.kt src/test/kotlin/tests/knowledge/
+RUN --mount=type=cache,target=/root/.m2 unset MAVEN_CONFIG && mvn -q -B resources:testResources kotlin:test-compile@test-compile
+# It starts the game. Supply its data and world properties here, after compilation.
 COPY server/data data
 COPY server/worldprops worldprops
 RUN --mount=type=cache,target=/root/.m2 unset MAVEN_CONFIG && mkdir -p target/knowledge \
