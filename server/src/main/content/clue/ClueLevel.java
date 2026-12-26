@@ -21,21 +21,31 @@ import static core.api.ContentAPIKt.addItemOrDrop;
  * A clue scroll level: its reward casket and how many steps its trails take (academy: OSRS's, both ends included).
  */
 public enum ClueLevel {
-	EASY(Items.CASKET_2714, 2, 4),
-	MEDIUM(Items.CASKET_2717, 3, 5),
-	HARD(Items.CASKET_2720, 4, 6),
-	UNKNOWN(0, 0, 0)
+	EASY(Items.CASKET_2714, 2, 4, 2, 4),
+	MEDIUM(Items.CASKET_2717, 3, 5, 3, 5),
+	HARD(Items.CASKET_2720, 4, 6, 4, 6),
+	UNKNOWN(0, 0, 0, 0, 0)
 	;
 
 	/** academy: a hard casket's rare roll is a discontinued rare 1 time in this many. */
 	public static final int DISCONTINUED_IN = 10;
 
-	public int casketId, minSteps, maxSteps;
+	/**
+	 * academy: a hard casket rolls the rare table 1 time in this many. OSRS's chances over its five rewards: the glory (t)
+	 * 1 in 325, gilded 1 in 650, third age 1 in 3,250 (clue_rewards.json's rare weights hold their shares).
+	 */
+	public static final int RARE_IN = 203;
 
-	private ClueLevel(int casketId, int minSteps, int maxSteps) {
+	public int casketId, minSteps, maxSteps;
+	/** academy: how many rewards its casket holds (OSRS's, both ends included, each as likely). */
+	public final int minRewards, maxRewards;
+
+	private ClueLevel(int casketId, int minSteps, int maxSteps, int minRewards, int maxRewards) {
 		this.casketId = casketId;
 		this.minSteps = minSteps;
 		this.maxSteps = maxSteps;
+		this.minRewards = minRewards;
+		this.maxRewards = maxRewards;
 	}
 
 	private static ClueLevel getLevelForCasket(Item casket) {
@@ -118,11 +128,7 @@ public enum ClueLevel {
 
 	public static List<Item> rollLoot(Player player, ClueLevel level) {
 		ArrayList<Item> loot = new ArrayList();
-		int itemCount = RandomFunction.random(1,6);
-
-		if (level == ClueLevel.HARD) {
-			itemCount = Math.max(itemCount, RandomFunction.random(4,6));
-		}
+		int itemCount = RandomFunction.random(level.minRewards, level.maxRewards + 1); // academy: OSRS's 2-4, 3-5 and 4-6
 
 		for (; itemCount > 0; itemCount--) {
 			switch (level) {
@@ -138,7 +144,7 @@ public enum ClueLevel {
 			}
 		}
 
-		if (level == ClueLevel.HARD && platform.scaling.Drops.roll(100)) { // academy: the rare table's 1 in 100, boosted by the drop dials
+		if (level == ClueLevel.HARD && platform.scaling.Drops.roll(RARE_IN)) { // academy: boosted by the drop dials
 			// academy: 1 rare roll in DISCONTINUED_IN gives a discontinued rare in place of the third-age or dyed-hide one
 			// (none with the holiday seasons on: content.event.holiday.Seasons)
 			if (!core.ServerConstants.HOLIDAY_SEASONS && RandomFunction.random(DISCONTINUED_IN) == 0) loot.addAll(ClueRewardParser.getDiscontinuedTable().roll(player));
