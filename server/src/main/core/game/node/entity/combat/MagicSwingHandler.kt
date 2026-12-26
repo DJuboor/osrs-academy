@@ -226,7 +226,7 @@ open class MagicSwingHandler (vararg flags: SwingHandlerFlag)
     override fun getSetMultiplier(e: Entity?, skillId: Int): Double {
         if(skillId == Skills.MAGIC) {
             if(e is Player && e.isWearingVoid(CombatStyle.MAGIC)) {
-                return 1.3
+                return 1.45 // academy: OSRS's 45% accuracy (2009: 30%); no damage in either
             }
         }
         return 1.0

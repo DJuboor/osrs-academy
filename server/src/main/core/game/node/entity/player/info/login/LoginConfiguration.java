@@ -196,6 +196,7 @@ public final class LoginConfiguration {
         if(!player.isArtificial())
             log(LoginConfiguration.class, Log.INFO, "configuring player " + player.getUsername());
         player.getInventory().refresh();
+        if (!player.isArtificial()) player.getBank().send(); // academy: for the client's Bank Memory
         player.getEquipment().refresh();
         player.getSkills().refresh();
         player.getSkills().configure();

@@ -322,9 +322,9 @@ object TroubleBrewingBots : PopulationController("tb") {
         val s = TroubleBrewing.stills.getValue(team)
         if (count(bot, TroubleBrewing.BOWL) + count(bot, team.water) < want) { take(bot, team, TroubleBrewing.BOWL); return true }
         if (s.kettle > 0) { if (floor(bot, team, 0)) use(bot, TroubleBrewing.BOWL, team.kettle); return true }
-        // the patch is by the other still: as many flowers as there is a use for, while it is there
+        // the patch is by the other still: all the flowers one can carry (five) while it is there, for whoever is at the kettle next
         val patch = FLOWER_PATCH.getValue(team)
-        val picking = count(bot, team.flowers) < want.coerceAtMost(5) && bot.near(patch, 1)
+        val picking = count(bot, team.flowers) < 5 && bot.near(patch, 1)
         if (has(bot, team.flowers) && !picking) { if (floor(bot, team, 0)) use(bot, team.flowers, team.kettle); return true }
         if (!floor(bot, team, 0)) return true
         val obj = getScenery(patch) ?: return true
@@ -339,22 +339,26 @@ object TroubleBrewingBots : PopulationController("tb") {
         colouredWater(bot, team, 5)
     }
 
+    /** Two bitternuts a trip, the most one can carry: two bowls of dye taken along, the monkeys caught, dyed and sent up at the trees. */
     private fun nuts(bot: MinigameBot, team: Team) {
         val p = bot.player
         val dyed = team.monkeys.firstOrNull { has(bot, it) }
+        val nuts = count(bot, TroubleBrewing.BITTERNUT)
+        val up = TroubleBrewing.monkeysUp.count { it.owner === p }
+        val wild = count(bot, TroubleBrewing.MONKEY)
+        val coming = nuts + up + team.monkeys.sumOf { count(bot, it) } + wild
         when {
-            has(bot, TroubleBrewing.BITTERNUT) && (count(bot, TroubleBrewing.BITTERNUT) >= 2 || dyed == null && !has(bot, TroubleBrewing.MONKEY)) ->
-                deposit(bot, team, TroubleBrewing.BITTERNUT, Ingredient.BITTERNUT)
+            nuts >= 2 || nuts > 0 && coming == nuts && !has(bot, team.water) -> deposit(bot, team, TroubleBrewing.BITTERNUT, Ingredient.BITTERNUT)
             dyed != null -> { if (floor(bot, team, 0)) use(bot, dyed, nearestOf(bot, BITTERNUT_TREES)) }
-            has(bot, TroubleBrewing.MONKEY) -> {
-                if (colouredWater(bot, team, 1)) return
-                val monkey = p.inventory.get(p.inventory.getSlot(Item(TroubleBrewing.MONKEY)))
-                bot.useItemOn(team.water, monkey)
-            }
+            wild > 0 && has(bot, team.water) -> bot.useItemOn(team.water, p.inventory.get(p.inventory.getSlot(Item(TroubleBrewing.MONKEY))))
+            coming >= 2 -> bot.idleAround(p.location, 1)
+            // two bowls of dye taken along: the kettle is a long walk from the trees
+            !has(bot, team.water) && colouredWater(bot, team, 2) -> {}
+            count(bot, team.water) < 2 && coming == 0 && !bot.near(nearestOf(bot, BITTERNUT_TREES), 12) && colouredWater(bot, team, 2) -> {}
             !floor(bot, team, 0) -> {}
             else -> {
-                val wild = core.api.findLocalNPCs(p, intArrayOf(TroubleBrewing.WILD_MONKEY), 40).filter { !it.isInvisible }.minByOrNull { it.location.getDistance(p.location) }
-                if (wild == null) bot.walkTo(nearestOf(bot, BITTERNUT_TREES)) else bot.interact(wild, "catch")
+                val npc = core.api.findLocalNPCs(p, intArrayOf(TroubleBrewing.WILD_MONKEY), 40).filter { !it.isInvisible }.minByOrNull { it.location.getDistance(p.location) }
+                if (npc == null) bot.walkTo(nearestOf(bot, BITTERNUT_TREES)) else bot.interact(npc, "catch")
             }
         }
     }

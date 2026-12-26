@@ -50,7 +50,7 @@ public final class VoidSealPlugin extends OptionHandler {
 		player.graphics(Graphics.create(1177));
 		for (NPC npc : RegionManager.getLocalNPCs(player.getLocation(), 2)) {
 			if (canTarget(npc)) {
-				npc.getImpactHandler().manualHit(player, 7 + RandomFunction.randomize(5), HitsplatType.NORMAL, 1);
+				npc.getImpactHandler().manualHit(player, 8 + RandomFunction.randomize(5), HitsplatType.NORMAL, 1); // academy: 8 to 12
 				npc.graphics(Graphics.create(1176));
 			}
 		}

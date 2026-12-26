@@ -28,7 +28,7 @@ pub struct Rolls<'a> {
     pub prayers: &'a [u8],
     /// the hitpoints a swing in Dharok's set is short of its most (a hundredth of its strength each), else 0
     pub dharok: i32,
-    /// the void ranger set worn (RangeSwingHandler.getSetMultiplier: a fifth more ranged level, accuracy and strength)
+    /// the void ranger set worn (RangeSwingHandler.getSetMultiplier: a tenth more ranged level, accuracy and strength)
     pub void_range: bool,
     /// the Ancient Curses' share of each skill's bonus (AncientCurses.skillBonus: Turmoil, its leeches' boosts, the drains
     /// on it), by data::ATT..MAG; zeros off the curses
@@ -86,7 +86,7 @@ impl Rolls<'_> {
         }
         e += 8.0;
         if self.void_range {
-            e *= 1.2;
+            e *= 1.1;
         }
         (e.floor() * (self.bonus[self.bonus_type as usize] + 64) as f64) as i32
     }
@@ -102,7 +102,7 @@ impl Rolls<'_> {
         }
         e += 8.0;
         if self.void_range {
-            e *= 1.2;
+            e *= 1.1;
         }
         e = e.floor() * (self.bonus[14] + 64) as f64;
         ((0.5 + e / 640.0).floor() * modifier) as i32

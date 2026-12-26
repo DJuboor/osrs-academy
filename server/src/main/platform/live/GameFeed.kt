@@ -1,5 +1,6 @@
 package platform.live
 
+import content.clue.ClueLevel
 import content.data.Quests
 import core.api.Event
 import core.api.LoginListener
@@ -194,18 +195,17 @@ class GameFeed : LoginListener, LogoutListener, TickListener {
         }
 
         /** The chance that a clue casket holds [item], when one level's table alone has it: over the casket's number of
-         *  rewards (ClueLevel.rollLoot: one to five, a hard one four or five), or the hard casket's 1 in 100 rare roll. */
+         *  rewards (ClueLevel.rollLoot), or the hard casket's rare roll (ClueLevel.RARE_IN). */
         @JvmStatic fun casketChance(item: Int): Double {
-            val few = listOf(0.2, 0.2, 0.2, 0.2, 0.2)
-            val tables = listOf(ClueRewardParser.easyTable to few, ClueRewardParser.medTable to few, ClueRewardParser.hardTable to listOf(0.0, 0.0, 0.0, 0.4, 0.6))
-            val held = tables.map { (t, n) -> share(t, item) to n }.filter { it.first > 0.0 }
+            val tables = listOf(ClueRewardParser.easyTable to ClueLevel.EASY, ClueRewardParser.medTable to ClueLevel.MEDIUM, ClueRewardParser.hardTable to ClueLevel.HARD)
+            val held = tables.map { (t, level) -> share(t, item) to level }.filter { it.first > 0.0 }
             if (held.size > 1) return 0.0 // a reward every level gives: which casket this was is not known here
             if (held.size == 1) {
-                val (p, n) = held[0]
-                return n.withIndex().sumOf { (k, chance) -> chance * (1.0 - Math.pow(1.0 - p, (k + 1).toDouble())) }
+                val (p, level) = held[0]
+                return (level.minRewards..level.maxRewards).map { 1.0 - Math.pow(1.0 - p, it.toDouble()) }.average()
             }
-            val rare = platform.scaling.Drops.chance(100)
-            val old = if (content.event.holiday.Seasons.on) 0.0 else 1.0 / content.clue.ClueLevel.DISCONTINUED_IN
+            val rare = platform.scaling.Drops.chance(ClueLevel.RARE_IN)
+            val old = if (content.event.holiday.Seasons.on) 0.0 else 1.0 / ClueLevel.DISCONTINUED_IN
             return rare * (1 - old) * share(ClueRewardParser.rareTable, item) + rare * old * share(ClueRewardParser.discontinuedTable, item)
         }
 

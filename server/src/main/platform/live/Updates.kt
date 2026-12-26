@@ -49,8 +49,8 @@ class Updates : LoginListener, LogoutListener {
 
         private fun time(ship: Map<*, *>): Long = try { OffsetDateTime.parse(ship["time"].toString()).toInstant().toEpochMilli() } catch (e: Exception) { 0L }
 
-        /** The newest [SHOWN] of [ships] (oldest first), newest first; new: shipped after [since] (null: nobody's list, nothing is). */
-        internal fun list(ships: List<Map<*, *>>, since: Long?): List<Map<String, Any?>> = ships.takeLast(SHOWN).asReversed().map { s ->
+        /** The newest [SHOWN] of [ships] (oldest first) that say what they changed, newest first; new: shipped after [since] (null: nobody's list, nothing is). */
+        internal fun list(ships: List<Map<*, *>>, since: Long?): List<Map<String, Any?>> = ships.filter { !it["line"]?.toString().isNullOrBlank() }.takeLast(SHOWN).asReversed().map { s ->
             val at = time(s)
             mapOf("time" to at, "version" to s["version"], "title" to s["line"], "notes" to bullets(s["notes"]), "new" to (since != null && at > since))
         }
