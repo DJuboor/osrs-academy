@@ -125,7 +125,6 @@ class AlongTest {
     private object Game : PopulationController("fog") {
         override val spawnArea = FistOfGuthixBots.spawnArea
         override fun population() = 3
-        override fun peopleAround() = false
         override fun newProfile() = FistOfGuthixBots.newProfile()
         override fun think(bot: MinigameBot) {}
         override fun committed(bot: MinigameBot) = bot.memory["in"] == true
