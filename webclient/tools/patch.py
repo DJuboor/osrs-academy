@@ -68,6 +68,12 @@ PATCHES = {
         Objects.requireNonNull(c);
 """),
     ],
+    # An exception's name was put together by a StringBuilder, which may ask any object for its text, and somewhere one of
+    # those waits. Every index and null check makes an exception, so every method with one was built to be stopped in the
+    # middle and carried on: a third of the code, and all that draws a frame
+    "org/teavm/classlib/java/lang/TClass.java": [
+        ('itemType.itemType() != null ? "[" + itemName : "[L" + itemName + ";"', 'itemType.itemType() != null ? "[".concat(itemName) : "[L".concat(itemName).concat(";")'),
+    ],
 }
 
 out = pathlib.Path(sys.argv[-1])

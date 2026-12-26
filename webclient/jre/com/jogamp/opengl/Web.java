@@ -12,8 +12,8 @@ import org.teavm.jso.JSBufferType;
 /** The client's OpenGL as the page has it (page/gl.js): calls passed on, arrays and buffers as the browser takes them. */
 public final class Web implements GL2 {
 	static final Web GL = new Web();
-	private static final java.util.Set<String> HAS = new java.util.HashSet<>(java.util.Arrays.asList("GL_ARB_multitexture", "GL_ARB_texture_env_combine",
-		"GL_ARB_vertex_buffer_object", "GL_ARB_multisample", "GL_ARB_texture_cube_map", "GL_ARB_vertex_program", "GL_EXT_texture3D"));
+	/** One text and no set: a set's making may wait, for all TeaVM knows, and then so may every call here. */
+	private static final String HAS = " GL_ARB_multitexture GL_ARB_texture_env_combine GL_ARB_vertex_buffer_object GL_ARB_multisample GL_ARB_texture_cube_map GL_ARB_vertex_program GL_EXT_texture3D ";
 	/** What a buffer outside the memory the page sees is copied to, and where in what bytes() returned the bytes are. */
 	private static ByteBuffer copy = ByteBuffer.allocateDirect(1 << 20).order(ByteOrder.nativeOrder());
 	private static int from, size;
@@ -63,7 +63,7 @@ public final class Web implements GL2 {
 
 	@Override
 	public boolean isExtensionAvailable(String name) {
-		return HAS.contains(name);
+		return HAS.contains(" " + name + " ");
 	}
 
 	@Override

@@ -218,6 +218,9 @@ public final class Port {
 		ClassVisitor calls = new ClassVisitor(Opcodes.ASM9, new ClassRemapper(w, NAMES)) {
 			@Override
 			public MethodVisitor visitMethod(int access, String n, String d, String s, String[] e) {
+				if (n.equals("fillInStackTrace")) {
+					access &= ~Opcodes.ACC_SYNCHRONIZED; // a lock may wait, and so would every method that checks an index (tools/patch.py, TClass)
+				}
 				return new MethodVisitor(Opcodes.ASM9, super.visitMethod(access, n, d, s, e)) {
 					@Override
 					public void visitMethodInsn(int op, String owner, String name, String desc, boolean itf) {
