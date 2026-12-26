@@ -35,8 +35,8 @@ export type ReplayRow = {
     tier?: number;
 };
 /** The list a replay was played from, for Prev and Next, and the bot whose page it is; a tournament's (`chain`) plays
- *  on from each replay to the next, its `bracket` shown over the map. */
-export type Queue = { items: ReplayRow[]; bot?: string; chain?: boolean; bracket?: Bracket };
+ *  on from each replay to the next, its `bracket` shown over the map, all of them kept by `world`. */
+export type Queue = { items: ReplayRow[]; bot?: string; chain?: boolean; bracket?: Bracket; world?: number };
 
 /** A tournament's every pair with a replay, in the order they were fought: its whole bracket, played through. */
 export async function tournamentQueue(world: number, id: string): Promise<Queue | undefined> {
@@ -46,7 +46,7 @@ export async function tournamentQueue(world: number, id: string): Promise<Queue 
     const bracket = d?.bracket as Bracket | undefined;
     if (!bracket?.rounds) return undefined;
     const items = playOrder(bracket).map(([r, i]) => bracket.rounds[r][i]).filter((x) => x.id);
-    return items.length ? { items, chain: true, bracket } : undefined;
+    return items.length ? { items, chain: true, bracket, world: Number(d.world) || world } : undefined;
 }
 export type ListView = "picks" | "ladder" | "bench" | "bot";
 /** The Ladder list's two halves: its anytime rated matches, and its tournaments' rounds. */

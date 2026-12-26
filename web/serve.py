@@ -18,7 +18,8 @@ A ranking or page a world answered stays as it was while that world is down (res
     GET  /api/league/releases                         the released RL checkpoints' versions ({"<run>/<update>": "1.0.0"}:
                                                       research/rl/league/releases.json), which the map names them by
     GET  /api/league/replays?world=&view=&name=&tournament=  the map's Replays tab (the world's /api/league/replays): picks,
-                                                      a bracket, the Bench's leaders or one bot's
+                                                      a bracket (without a world, of the first that kept it), the Bench's leaders or one
+                                                      bot's
     GET  /api/league/replay?world=&id=                one kept League replay, tick by tick (the world's /api/league/replay; without a
                                                       world, the first that kept it)
     GET  /bench/traces?trace=&task=                   the Bench's Traces panel alone for a model and a task (traces/<job>.json beside
@@ -677,7 +678,15 @@ class Site:
         (on now, and those worth watching with why), ladder (brackets, its older name: a format's rated 1v1s and its
         tournaments with their rounds, `format` one Ladder ladder or every one, `tournament` one of them), bench (graded practice recordings) or bot (`name`'s picked replays, Bench runs and the bots rated near it).
         Kept like a ranking page, and the last answer stands while the world is down."""
-        wid = int(q["world"]) if q.get("world", "").isdigit() else self.default_world()
+        wid = int(q["world"]) if q.get("world", "").isdigit() else 0
+        if not wid and q.get("tournament"):  # a link that names no world, as league_replay's
+            answers = []
+            for w in sorted(self.worlds, key=lambda w: w != self.default_world()):
+                answers.append(self.league_replays({**q, "world": str(w)}))
+                if answers[-1][1].get("bracket"):
+                    return answers[-1]
+            return max(answers, key=lambda a: a[0])
+        wid = wid or self.default_world()
         view, name, tournament, fmt = q.get("view", "picks"), q.get("name", "").strip(), q.get("tournament", ""), q.get("format", "")
         if wid not in self.worlds:
             return 404, {"error": "no such world"}

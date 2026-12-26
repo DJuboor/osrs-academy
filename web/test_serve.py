@@ -623,6 +623,27 @@ def test_a_replays_link_without_a_world_finds_the_world_that_kept_it():
     assert site.league_replay({"world": "6", "id": "n1"})[0] == 404
 
 
+def test_every_prayer_over_a_head_has_its_picture():
+    # Given the cache's 27 frames of headicons_prayer (440), the curses' from 12 on, one of which a recording names by its number
+    ui = serve.HERE.parent / "server/data/academy/sprites/ui"
+    # Then the map's /sprite/ui/440_<n>.png is there for each
+    assert [n for n in range(27) if not (ui / f"440_{n}.png").is_file()] == []
+
+
+def test_a_tournaments_link_without_a_world_finds_the_world_that_kept_it():
+    # Given a tournament only Normal kept, and Express (the home) answering without its bracket
+    at = "/api/league/replays?view=ladder&tournament=t1"
+    kept = {"items": [], "bracket": {"rounds": [[{"id": "n1"}]]}}
+    site = serve.Site(CONFIG, fetch=World({f"http://express{at}": (200, {"items": []}), f"http://normal{at}": (200, kept),
+                                           "http://express/api/league/replays?view=picks": (200, {"items": []})}))
+    # When its link names no world, or 0, Then Normal's bracket comes back
+    asked = {"view": "ladder", "tournament": "t1"}
+    assert site.league_replays(asked) == site.league_replays({**asked, "world": "0"}) == (200, {**kept, "world": 5})
+    # And a world that is named is the only one asked; any other list without one is the home's
+    assert site.league_replays({**asked, "world": "6"})[1]["world"] == 6
+    assert site.league_replays({"world": "0"}) == (200, {"items": [], "world": 6})
+
+
 def test_the_bench_list_and_its_replays_are_the_sites_own_kept_folder(tmp_path, monkeypatch):
     monkeypatch.setattr(serve, "BASELINE_ROWS", {})
     # Given a folder of the Bench's fights exported from the world that played them, and Express, which keeps none
