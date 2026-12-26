@@ -276,11 +276,18 @@ val KALGER_SPOTS = listOf(
     NewSpot(3719, 54707, 11461, scaleX = 60, scaleY = 70, ambient = 30, contrast = 255, recolour = mapOf(8485 to 36826, 8381 to 36811, 7468 to 36796)),
 )
 /**
- * The dark spirit of a Prayer door (its idle, 13555, came with its loc): it strikes back at a failed prayer (13556, its eyes' beams)
- * and is driven out (13557), each with its own sound (8813, 8838).
+ * The skill doors' own seqs (SkillDoor.kt), a door's on opening and on a failed try and its player's: Agility's chain, Crafting's
+ * pulley, Magic's barrier, the runed door, the dark spirit, the rocks, the debris, Strength's bar (the player's in two hands'
+ * looks), the vines, the padlock, the liquid lock, the barricade, the key's hammering and the ramokee's punch and fall; a pickaxe's at the
+ * rocks (13085 on) and a hatchet's at the barricade (13129 on), opening and failing, one a tier. Their idle ones came with the locs.
  */
-val SPIRIT_SEQS: List<Int> = listOf(13556, 13557)
-val SPIRIT_IDS = DUNGEONEERING_IDS.copy(models = 163600..163619, seqs = 14640..14659, spots = 3720..3729, framesets = 4980..4989, bases = 4570..4579, bass = IntRange.EMPTY)
+val SKILL_DOOR_SEQS: List<Int> = listOf(13556, 13557, 13543, 13544, 13545, 13588, 13547, 13548, 13550, 13551, 13553, 13554, 13559, 13562, 13563, 13564, 13565,
+    13566, 13568, 13569, 13572, 13573, 13574, 13578, 13581, 13582, 13755, 13756, 13759, 13207, 13208) + (13085..13106) + (13129..13150)
+/** The chain's handle in the player's hand, held and let go (2411, 2412), and the rocks that fall on a failed miner (2420). */
+val SKILL_DOOR_SPOTS: List<Int> = listOf(2411, 2412, 2420)
+/** The doorframe's and the padlock's players, mending and failing: 634's, 601 has none. */
+val SKILL_DOOR_SEQS_634: List<Int> = listOf(14566, 14567, 14568, 14569)
+val SKILL_DOOR_IDS = DUNGEONEERING_IDS.copy(models = 163600..163619, seqs = 14640..14739, spots = 3720..3729, framesets = 4980..4989, bases = 4570..4579, bass = IntRange.EMPTY)
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 
@@ -292,7 +299,7 @@ fun rs601(dir: Path): List<Rs575Port> = FROZEN_LOCS.map { Rs575Loc(it, DUNGEONEE
     RESOURCE_LOCS.map { Rs575Loc(it, RESOURCE_IDS, note = "Frozen resource") } + RESOURCE_SEQS.map { Rs575Seq(it, RESOURCE_IDS) } +
     RESOURCE_SPOTS.map { Rs575Spot(it, RESOURCE_IDS) } + RESOURCE_NPCS.map { Rs575Npc(it, RESOURCE_IDS) } +
     DG_OBJS.map { Rs575Obj(it, DG_IDS, note = "bound copy or cape") } + DG_GUIDE_OBJS.map { Rs575Obj(it, DG_IDS, note = "Dungeoneering skill guide icon") } +
-    DG_REWARD_OBJS.map { Rs575Obj(it, DG_IDS, note = "Dungeoneering reward") } + SPIRIT_SEQS.map { Rs575Seq(it, SPIRIT_IDS, note = "Dark spirit") } +
+    DG_REWARD_OBJS.map { Rs575Obj(it, DG_IDS, note = "Dungeoneering reward") } + SKILL_DOOR_SEQS.map { Rs575Seq(it, SKILL_DOOR_IDS, note = "Skill doors") } + SKILL_DOOR_SPOTS.map { Rs575Spot(it, SKILL_DOOR_IDS, note = "Skill doors") } +
     PUZZLE_LOCS2.map { Rs575Loc(it, PUZZLE_IDS, note = "Frozen puzzle") } + PUZZLE_SEQS2.map { Rs575Seq(it, PUZZLE_IDS) } +
     PUZZLE_SPOTS2.map { Rs575Spot(it, PUZZLE_IDS) } + PUZZLE_NPCS2.map { Rs575Npc(it, PUZZLE_IDS) } + puzzles3() + lateSquares() +
     abandoned(dir) + furnished(dir) + occult(dir) + warped(dir) +
@@ -365,7 +372,8 @@ fun rs634(dir: Path): List<Rs575Port> = ((12125..12132) + (13024..13028)).map { 
     DREADNAUT_SPOTS_634.map { Rs575Spot(it, DREADNAUT_IDS, note = "Dreadnaut's scream") } +
     GULEGA_SPOTS_634.map { Rs575Spot(it, GULEGA_IDS, note = "Warped Gulega") } +
     KALGER_SEQS_634.map { Rs575Seq(it, KALGER_IDS, note = "Kal'Ger the Warmonger") } + KALGER_SPOTS_634.map { Rs575Spot(it, KALGER_IDS, note = "Kal'Ger the Warmonger") } +
-    WORLD_GORGER_SPOTS_634.map { Rs575Spot(it, WORLD_GORGER_IDS, note = "World-gorger Shukarhazh's magic") }
+    WORLD_GORGER_SPOTS_634.map { Rs575Spot(it, WORLD_GORGER_IDS, note = "World-gorger Shukarhazh's magic") } +
+    SKILL_DOOR_SEQS_634.map { Rs575Seq(it, SKILL_DOOR_IDS, note = "Skill doors") }
 
 /**
  * The Daemonheim familiars (content.minigame.dungeoneering.DgFamiliars): 634's npcs 11106-11225, 601's ids too, six

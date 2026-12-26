@@ -266,16 +266,17 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
             if (puzzles[room]?.tryDoor(p) != true) sendMessage(p, "The door is locked. You can't see any obvious keyhole or mechanism.")
             return
         }
+        // a skill door still moving; the room beyond shows once it is done: the scene drawn again would cut it short
+        if (GameWorld.ticks < (moving[beyond] ?: 0)) return
         if (inward && beyond !in unlocked && !unlock(p, room, beyond, door)) return
-        // the room beyond shows once its dark spirit has gone: the scene drawn again would cut it short
-        if (GameWorld.ticks < (going[beyond] ?: 0)) return
+        if (GameWorld.ticks < (moving[beyond] ?: 0)) return
         if (beyond !in map.opened) { open(beyond); shown[beyond] = Shown(p, GameWorld.ticks); return }
         if (shown[beyond]?.let { it.by !== p && clicked <= it.tick + SEEN_TICKS } == true) return
         pass(p, room, side, beyond)
     }
 
-    /** The tick the dark spirit before a room, driven out, has gone by. */
-    private val going = HashMap<Int, Int>()
+    /** The tick by which the skill door before a room has done moving, opened or failed. */
+    private val moving = HashMap<Int, Int>()
 
     /** Who showed each room by its door, and when. */
     private class Shown(val by: Player, val tick: Int)
@@ -421,14 +422,12 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
             is Door.Skill -> {
                 val side = Side.values().first { layout.neighbour(room, it) == beyond }
                 val obstacle = if (SkillDoor.of(d.skill)?.opened != null) door else obstacle(room, side)
-                if (obstacle != null && !SkillDoor.open(p, d, obstacle)) {
+                var ticks = 0
+                if (obstacle != null && !SkillDoor.open(p, d, obstacle) { ticks = it; moving[beyond] = GameWorld.ticks + it }) {
                     askForHelp(p, room, beyond, d)
                     return false
                 }
-                if (d.skill == SkillDoor.DARK_SPIRIT.skill) {
-                    going[beyond] = GameWorld.ticks + SkillDoor.GONE
-                    runWorldTask(SkillDoor.GONE) { if (players.isNotEmpty() && beyond !in map.opened) { open(beyond); shown[beyond] = Shown(p, GameWorld.ticks) } }
-                }
+                if (ticks > 0) runWorldTask(ticks) { if (players.isNotEmpty() && beyond !in map.opened) { open(beyond); shown[beyond] = Shown(p, GameWorld.ticks) } }
             }
             // hard mode: every door holds until the room's monsters are dead (2013's message)
             Door.Open -> if (settings.hard && guardians(room) > 0) { sendMessage(p, "The door won't unlock until all the guardians in the room have been slain."); return false }
