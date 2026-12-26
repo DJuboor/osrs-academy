@@ -30,10 +30,11 @@ python3 pieces.py remove rs601/model/52274.dat         # out of its archive
 python3 pieces.py pack                      # every loose piece into its archive (just server cache-pack)
 ```
 
-- **Add a piece:** run its exporter, or put the file at its path (`rs601/model/52274.dat`), then `just server cache`. An
-  exporter writes only what is not here yet, loose.
+- **Add a piece:** run its exporter, or put the file at its path (`rs601/model/52274.dat`), then `just server cache`. The
+  exporters write loose files, and all but `osrs_cache.py` leave out what is here already, loose or packed.
 - **On a branch, commit the loose files.** Two branches that both rewrote one archive cannot be merged; loose files can.
-  After the merge, `just server cache-pack` packs them: commit the archives and the loose files' removal together.
+  After the merge, `just server cache-pack` packs them: commit the archives and the loose files' removal together. A
+  piece a branch deleted is taken out with `pieces.py remove`.
 - **A new build's folder** gets one archive. `pieces.py pack rs700/frames` gives a folder its own, which an archive over
   40 MB must be split into (the public host of the repository warns at 50).
 - The same pieces always pack to the same bytes. A changed piece, loose or packed, makes `build.sh` build again.
