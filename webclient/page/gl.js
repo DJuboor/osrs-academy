@@ -13,6 +13,77 @@ function academyGlOpen(samples) {
   return true;
 }
 
+// The client's calls come together (Web.java's CALLS): each a number, then what it is given.
+let glInts = new Int32Array(0), glFloats = null;
+function academyGlCalls(memory, at, size) { glInts = new Int32Array(memory, at, size / 4); glFloats = new Float32Array(memory, at, size / 4); }
+/** Does the first [n] numbers of them; false: they are not here (yet, or any more). */
+function academyGlRun(n) {
+  const I = glInts, F = glFloats;
+  if (!I.length) return false;
+  let g = academyGl;
+  for (let i = 0; i < n;) {
+    switch (I[i]) {
+      case 0: g.ambient(F[i + 1], F[i + 2], F[i + 3]); i += 4; break;
+      case 1: g.activeTexture(I[i + 1]); i += 2; break;
+      case 2: g.alphaRef(F[i + 1]); i += 2; break;
+      case 3: g.begin(I[i + 1]); i += 2; break;
+      case 4: g.bindBuffer(I[i + 1], I[i + 2]); i += 3; break;
+      case 5: g.bindTexture(I[i + 1], I[i + 2]); i += 3; break;
+      case 6: g.blendFunc(I[i + 1], I[i + 2]); i += 3; break;
+      case 7: g.callList(I[i + 1]); i += 2; break;
+      case 8: g.clear(I[i + 1]); i += 2; break;
+      case 9: g.clearColor(F[i + 1], F[i + 2], F[i + 3], F[i + 4]); i += 5; break;
+      case 10: g.clearDepth(F[i + 1]); i += 2; break;
+      case 11: g.clientUnit(I[i + 1]); i += 2; break;
+      case 12: g.cullFace(I[i + 1]); i += 2; break;
+      case 13: g.deleteList(I[i + 1], I[i + 2]); i += 3; break;
+      case 14: g.depthFunc(I[i + 1]); i += 2; break;
+      case 15: g.depthMask(I[i + 1] !== 0); i += 2; break;
+      case 16: g.end(); i += 1; break;
+      case 17: g.endList(); g = academyGl; i += 1; break;
+      case 18: g.fog(I[i + 1], F[i + 2], F[i + 3], F[i + 4]); i += 5; break;
+      case 19: g.generateMipmap(I[i + 1]); i += 2; break;
+      case 20: g.light(I[i + 1], I[i + 2], F[i + 3], F[i + 4], F[i + 5], F[i + 6]); i += 7; break;
+      case 21: g.lineWidth(F[i + 1]); i += 2; break;
+      case 22: g.identity(); i += 1; break;
+      case 23: g.matrixMode(I[i + 1]); i += 2; break;
+      case 24: g.newList(I[i + 1]); g = academyGl; i += 2; break;
+      case 25: g.texCoord(I[i + 1], F[i + 2], F[i + 3]); i += 4; break;
+      case 26: g.ortho(F[i + 1], F[i + 2], F[i + 3], F[i + 4], F[i + 5], F[i + 6]); i += 7; break;
+      case 27: g.pixelZoom(F[i + 1], F[i + 2]); i += 3; break;
+      case 28: g.pop(); i += 1; break;
+      case 29: g.popMatrix(); i += 1; break;
+      case 30: g.push(I[i + 1]); i += 2; break;
+      case 31: g.pushMatrix(); i += 1; break;
+      case 32: g.local(I[i + 1], F[i + 2], F[i + 3], F[i + 4], F[i + 5]); i += 6; break;
+      case 33: g.rasterPos(I[i + 1], I[i + 2]); i += 3; break;
+      case 34: g.rotate(F[i + 1], F[i + 2], F[i + 3], F[i + 4]); i += 5; break;
+      case 35: g.scale(F[i + 1], F[i + 2], F[i + 3]); i += 4; break;
+      case 36: g.scissor(I[i + 1], I[i + 2], I[i + 3], I[i + 4]); i += 5; break;
+      case 37: g.texEnv(I[i + 1], F[i + 2]); i += 3; break;
+      case 38: g.texEnvColor(F[i + 1], F[i + 2], F[i + 3], F[i + 4]); i += 5; break;
+      case 39: g.texGen(I[i + 1], I[i + 2]); i += 3; break;
+      case 40: g.texGenPlane(I[i + 1], I[i + 2], F[i + 3], F[i + 4], F[i + 5], F[i + 6]); i += 7; break;
+      case 41: g.texParameter(I[i + 1], I[i + 2], I[i + 3]); i += 4; break;
+      case 42: g.texStorage(I[i + 1], I[i + 2], I[i + 3], I[i + 4]); i += 5; break;
+      case 43: g.translate(F[i + 1], F[i + 2], F[i + 3]); i += 4; break;
+      case 44: g.vertex(F[i + 1], F[i + 2]); i += 3; break;
+      case 45: g.viewport(I[i + 1], I[i + 2], I[i + 3], I[i + 4]); i += 5; break;
+      case 46: g.color(F[i + 1], F[i + 2], F[i + 3], F[i + 4]); i += 5; break;
+      case 47: g.enable(I[i + 1], I[i + 2] !== 0); i += 3; break;
+      case 48: g.clientState(I[i + 1], I[i + 2] !== 0); i += 3; break;
+      case 49: g.pointer(I[i + 1], I[i + 2], I[i + 3], I[i + 4], I[i + 5]); i += 6; break;
+      case 50: g.interleaved(I[i + 1], I[i + 2], I[i + 3]); i += 4; break;
+      case 51: g.drawElements(I[i + 1], I[i + 2], I[i + 3], I[i + 4]); i += 5; break;
+      case 52: g.deleteTexture(I[i + 1]); i += 2; break;
+      case 53: g.deleteBuffer(I[i + 1]); i += 2; break;
+      case 54: g.load(F[i + 1], F[i + 2], F[i + 3], F[i + 4], F[i + 5], F[i + 6], F[i + 7], F[i + 8], F[i + 9], F[i + 10], F[i + 11], F[i + 12], F[i + 13], F[i + 14], F[i + 15], F[i + 16]); i += 17; break;
+      default: throw new Error("HD: no call " + I[i]);
+    }
+  }
+  return true;
+}
+
 function academyGlOn(c) {
   const UNITS = 3, LIGHTS = 8;
   const I = () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);

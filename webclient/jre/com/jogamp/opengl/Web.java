@@ -5,9 +5,11 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
+import org.teavm.interop.Address;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.JSBuffer;
 import org.teavm.jso.JSBufferType;
+import org.teavm.runtime.heap.Heap;
 
 /** The client's OpenGL as the page has it (page/gl.js): calls passed on, arrays and buffers as the browser takes them. */
 public final class Web implements GL2 {
@@ -608,207 +610,357 @@ public final class Web implements GL2 {
 
 	// ---- page/gl.js
 
+	/** Calls are put down here, a number each (gl.js's academyGlRun has the same ones) and what it is given, and the page does
+	 *  them together: a frame in a crowd makes 80,000, and going out to the page for each was a fifth of it. */
+	private static final int ROOM = 1 << 16;
+	private static final Address CALLS = Heap.alloc(ROOM), FULL = CALLS.add(ROOM - 17 * 4);
+	private static Address at = CALLS;
+
+	private static void op(int n) {
+		if (!at.isLessThan(FULL)) {
+			run();
+		}
+		put(n);
+	}
+
+	private static void put(int v) {
+		at.putInt(v);
+		at = at.add(4);
+	}
+
+	private static void put(float v) {
+		at.putFloat(v);
+		at = at.add(4);
+	}
+
+	/** Has the page do what is put down: before anything it is asked, or given a buffer for, and at a frame's end. */
+	private static void run() {
+		int n = (int) at.diff(CALLS) >> 2;
+		at = CALLS;
+		if (n > 0 && !run(n)) { // the memory grew, so what the page knew it by is gone
+			calls(copy, CALLS.toInt(), ROOM);
+			run(n);
+		}
+	}
+
+	@JSBody(params = "n", script = "return academyGlRun(n);")
+	private static native boolean run(int n);
+
+	/** [any]: a buffer in the memory the calls are in. */
+	@JSBody(params = {"any", "at", "size"}, script = "academyGlCalls(any.buffer, at, size);")
+	private static native void calls(@JSBuffer(JSBufferType.UINT8) ByteBuffer any, int at, int size);
+
 	@JSBody(params = "samples", script = "return academyGlOpen(samples);")
 	static native boolean open(int samples);
 
 	@JSBody(params = "n", script = "return academyGl.name(n);")
 	private static native int name(int n);
 
+	private static boolean isEnabled(int k) {
+		run();
+		return isEnabled0(k);
+	}
+
 	@JSBody(params = "k", script = "return academyGl.isEnabled(k);")
-	private static native boolean isEnabled(int k);
+	private static native boolean isEnabled0(int k);
 
-	@JSBody(params = {"r", "g", "b"}, script = "academyGl.ambient(r, g, b);")
-	private static native void ambient(float r, float g, float b);
+	private static void ambient(float r, float g, float b) {
+		op(0); put(r); put(g); put(b);
+	}
 
-	@JSBody(params = "u", script = "academyGl.activeTexture(u);")
-	static native void activeTexture(int u);
+	static void activeTexture(int u) {
+		op(1); put(u);
+	}
 
-	@JSBody(params = "r", script = "academyGl.alphaRef(r);")
-	static native void alphaRef(float r);
+	static void alphaRef(float r) {
+		op(2); put(r);
+	}
 
-	@JSBody(params = "m", script = "academyGl.begin(m);")
-	static native void begin(int m);
+	static void begin(int m) {
+		op(3); put(m);
+	}
 
-	@JSBody(params = {"t", "id"}, script = "academyGl.bindBuffer(t, id);")
-	static native void bindBuffer(int t, int id);
+	static void bindBuffer(int t, int id) {
+		op(4); put(t); put(id);
+	}
 
-	@JSBody(params = {"t", "id"}, script = "academyGl.bindTexture(t, id);")
-	static native void bindTexture(int t, int id);
+	static void bindTexture(int t, int id) {
+		op(5); put(t); put(id);
+	}
 
-	@JSBody(params = {"a", "b"}, script = "academyGl.blendFunc(a, b);")
-	static native void blendFunc(int a, int b);
+	static void blendFunc(int a, int b) {
+		op(6); put(a); put(b);
+	}
 
-	@JSBody(params = "id", script = "academyGl.callList(id);")
-	static native void callList(int id);
+	static void callList(int id) {
+		op(7); put(id);
+	}
 
-	@JSBody(params = "bits", script = "academyGl.clear(bits);")
-	static native void clear(int bits);
+	static void clear(int bits) {
+		op(8); put(bits);
+	}
 
-	@JSBody(params = {"r", "g", "b", "a"}, script = "academyGl.clearColor(r, g, b, a);")
-	static native void clearColor(float r, float g, float b, float a);
+	static void clearColor(float r, float g, float b, float a) {
+		op(9); put(r); put(g); put(b); put(a);
+	}
 
-	@JSBody(params = "d", script = "academyGl.clearDepth(d);")
-	static native void clearDepth(float d);
+	static void clearDepth(float d) {
+		op(10); put(d);
+	}
 
-	@JSBody(params = "u", script = "academyGl.clientUnit(u);")
-	static native void clientUnit(int u);
+	static void clientUnit(int u) {
+		op(11); put(u);
+	}
 
-	@JSBody(params = "f", script = "academyGl.cullFace(f);")
-	static native void cullFace(int f);
+	static void cullFace(int f) {
+		op(12); put(f);
+	}
 
-	@JSBody(params = {"id", "n"}, script = "academyGl.deleteList(id, n);")
-	static native void deleteList(int id, int n);
+	static void deleteList(int id, int n) {
+		op(13); put(id); put(n);
+	}
 
-	@JSBody(params = "f", script = "academyGl.depthFunc(f);")
-	static native void depthFunc(int f);
+	static void depthFunc(int f) {
+		op(14); put(f);
+	}
 
-	@JSBody(params = "on", script = "academyGl.depthMask(on);")
-	static native void depthMask(boolean on);
+	static void depthMask(boolean on) {
+		op(15); put(on ? 1 : 0);
+	}
 
-	@JSBody(script = "academyGl.end();")
-	static native void end();
+	static void end() {
+		op(16);
+	}
 
-	@JSBody(script = "academyGl.endList();")
-	static native void endList();
+	static void endList() {
+		op(17);
+	}
 
-	@JSBody(params = {"k", "a", "b", "d"}, script = "academyGl.fog(k, a, b, d);")
-	static native void fog(int k, float a, float b, float d);
+	static void fog(int k, float a, float b, float d) {
+		op(18); put(k); put(a); put(b); put(d);
+	}
 
-	@JSBody(params = "t", script = "academyGl.generateMipmap(t);")
-	static native void generateMipmap(int t);
+	static void generateMipmap(int t) {
+		op(19); put(t);
+	}
 
-	@JSBody(params = {"l", "k", "a", "b", "d", "e"}, script = "academyGl.light(l, k, a, b, d, e);")
-	static native void light(int l, int k, float a, float b, float d, float e);
+	static void light(int l, int k, float a, float b, float d, float e) {
+		op(20); put(l); put(k); put(a); put(b); put(d); put(e);
+	}
 
-	@JSBody(params = "w", script = "academyGl.lineWidth(w);")
-	static native void lineWidth(float w);
+	static void lineWidth(float w) {
+		op(21); put(w);
+	}
 
-	@JSBody(script = "academyGl.identity();")
-	static native void identity();
+	static void identity() {
+		op(22);
+	}
 
-	@JSBody(params = "m", script = "academyGl.matrixMode(m);")
-	static native void matrixMode(int m);
+	static void matrixMode(int m) {
+		op(23); put(m);
+	}
 
-	@JSBody(params = "id", script = "academyGl.newList(id);")
-	static native void newList(int id);
+	static void newList(int id) {
+		op(24); put(id);
+	}
 
-	@JSBody(params = {"u", "s", "t"}, script = "academyGl.texCoord(u, s, t);")
-	static native void texCoord(int u, float s, float t);
+	static void texCoord(int u, float s, float t) {
+		op(25); put(u); put(s); put(t);
+	}
 
-	@JSBody(params = {"l", "r", "b", "t", "n", "f"}, script = "academyGl.ortho(l, r, b, t, n, f);")
-	static native void ortho(float l, float r, float b, float t, float n, float f);
+	static void ortho(float l, float r, float b, float t, float n, float f) {
+		op(26); put(l); put(r); put(b); put(t); put(n); put(f);
+	}
 
-	@JSBody(params = {"x", "y"}, script = "academyGl.pixelZoom(x, y);")
-	static native void pixelZoom(float x, float y);
+	static void pixelZoom(float x, float y) {
+		op(27); put(x); put(y);
+	}
 
-	@JSBody(script = "academyGl.pop();")
-	static native void pop();
+	static void pop() {
+		op(28);
+	}
 
-	@JSBody(script = "academyGl.popMatrix();")
-	static native void popMatrix();
+	static void popMatrix() {
+		op(29);
+	}
 
-	@JSBody(params = "bits", script = "academyGl.push(bits);")
-	static native void push(int bits);
+	static void push(int bits) {
+		op(30); put(bits);
+	}
 
-	@JSBody(script = "academyGl.pushMatrix();")
-	static native void pushMatrix();
+	static void pushMatrix() {
+		op(31);
+	}
 
-	@JSBody(params = {"i", "a", "b", "d", "e"}, script = "academyGl.local(i, a, b, d, e);")
-	static native void local(int i, float a, float b, float d, float e);
+	static void local(int i, float a, float b, float d, float e) {
+		op(32); put(i); put(a); put(b); put(d); put(e);
+	}
 
-	@JSBody(params = {"x", "y"}, script = "academyGl.rasterPos(x, y);")
-	static native void rasterPos(int x, int y);
+	static void rasterPos(int x, int y) {
+		op(33); put(x); put(y);
+	}
 
-	@JSBody(params = {"a", "x", "y", "z"}, script = "academyGl.rotate(a, x, y, z);")
-	static native void rotate(float a, float x, float y, float z);
+	static void rotate(float a, float x, float y, float z) {
+		op(34); put(a); put(x); put(y); put(z);
+	}
 
-	@JSBody(params = {"x", "y", "z"}, script = "academyGl.scale(x, y, z);")
-	static native void scale(float x, float y, float z);
+	static void scale(float x, float y, float z) {
+		op(35); put(x); put(y); put(z);
+	}
 
-	@JSBody(params = {"x", "y", "w", "h"}, script = "academyGl.scissor(x, y, w, h);")
-	static native void scissor(int x, int y, int w, int h);
+	static void scissor(int x, int y, int w, int h) {
+		op(36); put(x); put(y); put(w); put(h);
+	}
 
-	@JSBody(params = {"k", "v"}, script = "academyGl.texEnv(k, v);")
-	static native void texEnv(int k, float v);
+	static void texEnv(int k, float v) {
+		op(37); put(k); put(v);
+	}
 
-	@JSBody(params = {"r", "g", "b", "a"}, script = "academyGl.texEnvColor(r, g, b, a);")
-	static native void texEnvColor(float r, float g, float b, float a);
+	static void texEnvColor(float r, float g, float b, float a) {
+		op(38); put(r); put(g); put(b); put(a);
+	}
 
-	@JSBody(params = {"c", "v"}, script = "academyGl.texGen(c, v);")
-	static native void texGen(int c, int v);
+	static void texGen(int c, int v) {
+		op(39); put(c); put(v);
+	}
 
-	@JSBody(params = {"c", "k", "a", "b", "d", "e"}, script = "academyGl.texGenPlane(c, k, a, b, d, e);")
-	static native void texGenPlane(int c, int k, float a, float b, float d, float e);
+	static void texGenPlane(int c, int k, float a, float b, float d, float e) {
+		op(40); put(c); put(k); put(a); put(b); put(d); put(e);
+	}
 
-	@JSBody(params = {"t", "k", "v"}, script = "academyGl.texParameter(t, k, v);")
-	static native void texParameter(int t, int k, int v);
+	static void texParameter(int t, int k, int v) {
+		op(41); put(t); put(k); put(v);
+	}
 
-	@JSBody(params = {"t", "levels", "w", "h"}, script = "academyGl.texStorage(t, levels, w, h);")
-	static native void texStorage(int t, int levels, int w, int h);
+	static void texStorage(int t, int levels, int w, int h) {
+		op(42); put(t); put(levels); put(w); put(h);
+	}
 
-	@JSBody(params = {"x", "y", "z"}, script = "academyGl.translate(x, y, z);")
-	static native void translate(float x, float y, float z);
+	static void translate(float x, float y, float z) {
+		op(43); put(x); put(y); put(z);
+	}
 
-	@JSBody(params = {"x", "y"}, script = "academyGl.vertex(x, y);")
-	static native void vertex(float x, float y);
+	static void vertex(float x, float y) {
+		op(44); put(x); put(y);
+	}
 
-	@JSBody(params = {"x", "y", "w", "h"}, script = "academyGl.viewport(x, y, w, h);")
-	static native void viewport(int x, int y, int w, int h);
+	static void viewport(int x, int y, int w, int h) {
+		op(45); put(x); put(y); put(w); put(h);
+	}
 
-	@JSBody(params = {"r", "g", "b", "a"}, script = "academyGl.color(r, g, b, a);")
-	static native void color(float r, float g, float b, float a);
+	static void color(float r, float g, float b, float a) {
+		op(46); put(r); put(g); put(b); put(a);
+	}
 
-	@JSBody(params = {"k", "on"}, script = "academyGl.enable(k, on);")
-	static native void enable(int k, boolean on);
+	static void enable(int k, boolean on) {
+		op(47); put(k); put(on ? 1 : 0);
+	}
 
-	@JSBody(params = {"k", "on"}, script = "academyGl.clientState(k, on);")
-	static native void clientState(int k, boolean on);
+	static void clientState(int k, boolean on) {
+		op(48); put(k); put(on ? 1 : 0);
+	}
 
-	@JSBody(params = {"what", "n", "t", "stride", "at"}, script = "academyGl.pointer(what, n, t, stride, at);")
-	static native void pointer(int what, int n, int t, int stride, int at);
+	static void pointer(int what, int n, int t, int stride, int at) {
+		op(49); put(what); put(n); put(t); put(stride); put(at);
+	}
 
-	@JSBody(params = {"f", "stride", "at"}, script = "academyGl.interleaved(f, stride, at);")
-	static native void interleaved(int f, int stride, int at);
+	static void interleaved(int f, int stride, int at) {
+		op(50); put(f); put(stride); put(at);
+	}
 
-	@JSBody(params = {"m", "n", "t", "at"}, script = "academyGl.drawElements(m, n, t, at);")
-	static native void drawElements(int m, int n, int t, int at);
+	static void drawElements(int m, int n, int t, int at) {
+		op(51); put(m); put(n); put(t); put(at);
+	}
 
-	@JSBody(params = "id", script = "academyGl.deleteTexture(id);")
-	static native void deleteTexture(int id);
+	static void deleteTexture(int id) {
+		op(52); put(id);
+	}
 
-	@JSBody(params = "id", script = "academyGl.deleteBuffer(id);")
-	static native void deleteBuffer(int id);
+	static void deleteBuffer(int id) {
+		op(53); put(id);
+	}
+
+	static void canvas(int w, int h) {
+		run();
+		canvas0(w, h);
+	}
 
 	@JSBody(params = {"w", "h"}, script = "academyGl.canvas(w, h);")
-	static native void canvas(int w, int h);
+	private static native void canvas0(int w, int h);
+
+	static void show() {
+		run();
+		show0();
+	}
 
 	@JSBody(script = "academyGl.show();")
-	static native void show();
+	private static native void show0();
+
+	static void close() {
+		run();
+		close0();
+	}
 
 	@JSBody(script = "academyGl.close();")
-	static native void close();
+	private static native void close0();
 
-	@JSBody(params = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p"}, script = "academyGl.load(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p);")
-	static native void load(float a, float b, float c, float d, float e, float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p);
+	static void load(float a, float b, float c, float d, float e, float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p) {
+		op(54); put(a); put(b); put(c); put(d); put(e); put(f); put(g); put(h); put(i); put(j); put(k); put(l); put(m); put(n); put(o); put(p);
+	}
+
+	private static void drawIndices(int m, int n, int t, ByteBuffer b, int from, int size) {
+		run();
+		drawIndices0(m, n, t, b, from, size);
+	}
 
 	@JSBody(params = {"m", "n", "t", "b", "from", "size"}, script = "academyGl.drawIndices(m, n, t, b.subarray(from, from + size));")
-	private static native void drawIndices(int m, int n, int t, @JSBuffer(JSBufferType.UINT8) ByteBuffer b, int from, int size);
+	private static native void drawIndices0(int m, int n, int t, @JSBuffer(JSBufferType.UINT8) ByteBuffer b, int from, int size);
+
+	private static void pointerTo(int what, int n, int t, int stride, int at, ByteBuffer b, int from, int size) {
+		run();
+		pointerTo0(what, n, t, stride, at, b, from, size);
+	}
 
 	@JSBody(params = {"what", "n", "t", "stride", "at", "b", "from", "size"}, script = "academyGl.pointerTo(what, n, t, stride, at, b.subarray(from, from + size));")
-	private static native void pointerTo(int what, int n, int t, int stride, int at, @JSBuffer(JSBufferType.UINT8) ByteBuffer b, int from, int size);
+	private static native void pointerTo0(int what, int n, int t, int stride, int at, @JSBuffer(JSBufferType.UINT8) ByteBuffer b, int from, int size);
+
+	private static void bufferData(int t, ByteBuffer b, int from, int size, int use) {
+		run();
+		bufferData0(t, b, from, size, use);
+	}
 
 	@JSBody(params = {"t", "b", "from", "size", "use"}, script = "academyGl.bufferData(t, b.subarray(from, from + size), use);")
-	private static native void bufferData(int t, @JSBuffer(JSBufferType.UINT8) ByteBuffer b, int from, int size, int use);
+	private static native void bufferData0(int t, @JSBuffer(JSBufferType.UINT8) ByteBuffer b, int from, int size, int use);
+
+	private static void texImage(int t, int level, int w, int h, int d, int f, ByteBuffer b, int from, int size) {
+		run();
+		texImage0(t, level, w, h, d, f, b, from, size);
+	}
 
 	@JSBody(params = {"t", "level", "w", "h", "d", "f", "b", "from", "size"}, script = "academyGl.texImage(t, level, w, h, d, f, b.subarray(from, from + size));")
-	private static native void texImage(int t, int level, int w, int h, int d, int f, @JSBuffer(JSBufferType.UINT8) ByteBuffer b, int from, int size);
+	private static native void texImage0(int t, int level, int w, int h, int d, int f, @JSBuffer(JSBufferType.UINT8) ByteBuffer b, int from, int size);
+
+	private static void texSubImage(int t, int level, int x, int y, int w, int h, ByteBuffer b, int from, int size) {
+		run();
+		texSubImage0(t, level, x, y, w, h, b, from, size);
+	}
 
 	@JSBody(params = {"t", "level", "x", "y", "w", "h", "b", "from", "size"}, script = "academyGl.texSubImage(t, level, x, y, w, h, b.subarray(from, from + size));")
-	private static native void texSubImage(int t, int level, int x, int y, int w, int h, @JSBuffer(JSBufferType.UINT8) ByteBuffer b, int from, int size);
+	private static native void texSubImage0(int t, int level, int x, int y, int w, int h, @JSBuffer(JSBufferType.UINT8) ByteBuffer b, int from, int size);
+
+	private static void drawPixels(int w, int h, ByteBuffer b, int from, int size) {
+		run();
+		drawPixels0(w, h, b, from, size);
+	}
 
 	@JSBody(params = {"w", "h", "b", "from", "size"}, script = "academyGl.drawPixels(w, h, b.subarray(from, from + size));")
-	private static native void drawPixels(int w, int h, @JSBuffer(JSBufferType.UINT8) ByteBuffer b, int from, int size);
+	private static native void drawPixels0(int w, int h, @JSBuffer(JSBufferType.UINT8) ByteBuffer b, int from, int size);
+
+	private static void read(ByteBuffer b, int w, int h) {
+		run();
+		read0(b, w, h);
+	}
 
 	@JSBody(params = {"b", "w", "h"}, script = "academyGl.read(b.subarray(0, w * h * 4), w, h);")
-	private static native void read(@JSBuffer(JSBufferType.UINT8) ByteBuffer b, int w, int h);
+	private static native void read0(@JSBuffer(JSBufferType.UINT8) ByteBuffer b, int w, int h);
 }
