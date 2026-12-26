@@ -27,7 +27,7 @@ The fight has two parts: the Flesh-Spoiler himself, then the great eye he bursts
 * From then on he goes by what you prayed as he last struck: the eyeball for someone who prayed against magic, the light for someone who prayed against melee, either for someone who prayed against neither. He walks up to you to use the eyeball, but after 8 ticks out of reach he uses his light.
 * One attack in five is a light on everyone in the room.
 * In a party he goes from one player to another. But '''if you have Protect from Melee on as the eyeball lands, he stays on you''': he uses only the eyeball on you, with his light on the whole room one time in five, until an eyeball lands without that prayer or you die or leave.
-* '''The slam''': anyone who stands under him is hit at once, through prayer, and every 5 ticks while they stay ("The creature slams down on you from above!").
+* '''The slam''': anyone who stands under him is hit at once (or as soon as an attack he has begun has landed), through prayer, and about every 5 ticks while they stay ("The creature slams down on you from above!").
 
 '''In both forms''', every 25 ticks (15 seconds) his '''flesh-spoiling''' hits everyone in the room for anything from 1 up to his highest hit, whatever they pray.
 

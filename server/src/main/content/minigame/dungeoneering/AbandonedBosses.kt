@@ -894,6 +894,7 @@ class Ballak(npc: DungeonMonster) : BossFight(npc) {
         override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
             val t = player(victim) ?: return -1
             keepPrayersOff()
+            if (hammerBeneath()) { npc.properties.combatPulse.setCombatFlags(t); return -1 } // in the swing's place, here: by his own tick he has always swung
             val beside = CombatStyle.MELEE.swingHandler.canSwing(npc, t) == InteractionType.STILL_INTERACT
             when {
                 pools.isEmpty() && opensAt < 0 && npc.inCombat() && RandomFunction.random(ROAR_IN) == 0 -> roar() // only as he is attacked
@@ -919,7 +920,10 @@ class Ballak(npc: DungeonMonster) : BossFight(npc) {
         lastTick = now
         keepPrayersOff()
         choose(party)
-        hammerBeneath(now)
+        val under = OccultBosses.under(this)
+        beneath.keys.retainAll(under.toSet())
+        under.forEach { beneath.merge(it, 1, Int::plus) }
+        if (npc.properties.combatPulse.getNextAttack() <= now) hammerBeneath() // a turn gone by without a swing
         return false
     }
 
@@ -980,17 +984,16 @@ class Ballak(npc: DungeonMonster) : BossFight(npc) {
 
     private fun defending(p: Player) = p.properties.combatPulse.getVictim() === npc && p.properties.attackStyle?.style in DEFENSIVE
 
-    /** Whoever stays under him takes both hammers, through prayer. */
-    private fun hammerBeneath(now: Int) {
-        val under = OccultBosses.under(this)
-        beneath.keys.retainAll(under.toSet())
-        under.forEach { beneath.merge(it, 1, Int::plus) }
-        val hurt = under.filter { beneath.getValue(it) > GRACE }
-        if (hurt.isEmpty() || now < hammerAt) return
+    /** Whoever stays under him takes both hammers, through prayer, in an attack's place; false with nobody there, or too soon. */
+    private fun hammerBeneath(): Boolean {
+        val now = getWorldTicks()
+        val hurt = OccultBosses.under(this).filter { beneath.getOrDefault(it, 0) > GRACE }
+        if (hurt.isEmpty() || now < hammerAt) return false
         hammerAt = now + 2 * npc.properties.attackSpeed
         npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
         animate(npc, Bosses.anim(SLAM))
         for (p in hurt) repeat(2) { p.impactHandler.manualHit(npc, RandomFunction.random((most + 1) / 2, most + 1), HitsplatType.NORMAL) }
+        return true
     }
 
     /** What [style] takes from [p] now, up to [of], by the usual rolls. */
