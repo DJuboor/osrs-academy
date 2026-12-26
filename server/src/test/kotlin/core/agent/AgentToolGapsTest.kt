@@ -1315,6 +1315,22 @@ class AgentToolGapsTest {
                 sql().use { it.createStatement().executeUpdate("INSERT INTO ${content.minigame.questing.QuestingStore.POINTS} (account, earned, spent) VALUES ('gapqshop', 100000, 0)") }
                 content.minigame.questing.QuestingWindow.open(p, content.minigame.questing.QuestingWindow.SHOP_PAGE)
                 val e = content.minigame.questing.QuestingShop.HOLIDAY_ENTRIES.first { !core.cache.def.impl.ItemDefinition.forId(it.items[0]).isTradeable }
+                // observe names the window and its rows, as any that sells for points; its buttons buy
+                fun window() = (call("observe", "gapqshop")["open"] as Map<String, Any?>)["window"] as Map<String, Any?>?
+                assertEquals("100,000 Questing Points", window()!!["have"])
+                val watch = rows(window()!!, "rewards").single { it["name"] == "Giant stopwatch" }
+                assertTrue(watch["price"].toString().startsWith("1,200 Questing Points"), "$watch")
+                assertTrue(rows(window()!!, "rewards").single { it["name"] == "Bronze speedrun trophy" }["price"].toString().startsWith("free"))
+                assertTrue(rows(screen("gapqshop", "main"), "buttons").single { it["component"] == watch["button"] }["label"].toString().startsWith("Giant stopwatch: 1,200"))
+                content.minigame.questing.QuestingWindow.click(p, 196, watch["button"] as Int) // option 1
+                assertEquals(true, rows(window()!!, "rewards").single { it["name"] == "Giant stopwatch" }["owned"])
+                assertEquals("98,800 Questing Points", window()!!["have"])
+                content.minigame.questing.QuestingWindow.click(p, 155, content.minigame.questing.QuestingWindow.TAB + 1)
+                assertTrue(rows(window()!!, "rewards").any { it["name"] == "Jangles the Monkey Backpack" }, "the Holiday tab's")
+                content.minigame.questing.QuestingWindow.open(p, content.minigame.questing.QuestingWindow.SELECT)
+                assertNull(window(), "its other pages sell nothing")
+                content.minigame.questing.QuestingWindow.open(p, content.minigame.questing.QuestingWindow.SHOP_PAGE)
+                sql().use { it.createStatement().executeUpdate("UPDATE ${content.minigame.questing.QuestingStore.POINTS} SET spent = 0") }
                 assertEquals(100000, call("questing_shop", "gapqshop")["balance"])
                 val after = call("questing_shop", "gapqshop", "buy" to e.id)
                 assertEquals(100000 - e.price, after["balance"])
@@ -1650,6 +1666,13 @@ class AgentToolGapsTest {
             assertEquals(0, coins(emptyList()), "off, as ever")
             assertEquals(7, coins(listOf("coins")))
             assertEquals(0, p.inventory.getAmount(Items.COWHIDE_1739), "only what was named")
+            // a drop of several that don't stack falls as one each: every one is picked up
+            val s = platform.agent.Fights.start("gaploot", "Nothing here", platform.agent.Fights.Until(null, null, null, false), listOf("Steel bar"))
+            val dragon = NPC(org.rs09.consts.NPCs.STEEL_DRAGON_1592, p.location.transform(2, row++, 0))
+            dragon.definition.dropTables.createDrop(Item(Items.STEEL_BAR_2353, 5), p, dragon, dragon.location)
+            repeat(30) { Agents.tick(); TestUtils.advanceTicks(1, false) }
+            assertEquals(5, p.inventory.getAmount(Items.STEEL_BAR_2353), "${s.ended}")
+            platform.agent.Fights.stop("gaploot"); repeat(5) { Agents.tick(); TestUtils.advanceTicks(1, false) }
             p.inventory.clear(); while (p.inventory.freeSlots() > 0) p.inventory.add(Item(Items.SHARK_385))
             assertEquals(0, coins(listOf("coins")))
             assertEquals(28, p.inventory.getAmount(Items.SHARK_385), "nothing given up for a common drop")

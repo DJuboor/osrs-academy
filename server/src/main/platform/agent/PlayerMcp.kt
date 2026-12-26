@@ -594,7 +594,7 @@ object PlayerMcp {
         val until = Fights.Until((args["until_kills"] as? Number)?.toInt()?.coerceAtLeast(1), skill, (args["until_level"] as? Number)?.toInt() ?: skill?.let { 99 }, args["until_out_of_food"] == true)
         val loot = (args["loot"] as? List<*>)?.map { it.toString() } ?: listOfNotNull(args["loot"]?.toString())
         loot.forEach { Economy.itemId(it) } // a name no item has is refused, with the nearest
-        game { connect(account, false) }
+        game { Fights.named(target); connect(account, false) }
         return mapOf("fight" to Fights.start(account, target, until, loot).view())
     }
 

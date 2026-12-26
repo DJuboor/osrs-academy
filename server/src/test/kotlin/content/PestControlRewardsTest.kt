@@ -116,15 +116,16 @@ class PestControlRewardsTest {
         }
     }
 
-    /** The Squire names the points that were paid, on a world that multiplies them too. */
+    /** The Squire names the points that were paid, on a world that multiplies them too, and to a player who can hold but one more. */
     @Test
     fun the_squire_names_what_was_paid() {
         content.minigame.pestcontrol.SquireDialogue().init()
-        TestUtils.getMockPlayer("pcrew-squire").use { p ->
+        for (start in listOf(0, 499)) TestUtils.getMockPlayer("pcrew-squire$start").use { p ->
             activity.waitingPlayers.add(p)
             activity.start()
             TestUtils.advanceTicks(2, false)
             p.setAttribute("pc_zeal", 50)
+            p.savedData.activityData.increasePestPoints(start)
             val had = p.savedData.activityData.pestPoints
             val session = p.session as MockSession
             session.receivedPackets.clear()
