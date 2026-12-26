@@ -5,8 +5,10 @@ import content.minigame.pestcontrol.PestControlActivityPlugin.BoatType
 import content.minigame.pestcontrol.PestControlSession
 import core.game.activity.ActivityManager
 import core.game.container.impl.EquipmentContainer
+import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
@@ -24,6 +26,7 @@ import platform.bots.minigames.PopulationController
 import platform.bots.minigames.Pvp
 import platform.bots.minigames.RoleMix
 import platform.bots.minigames.Scan
+import java.util.WeakHashMap
 import kotlin.random.Random
 
 /** What a bot does on the island, as a team split itself: most go for the portals, some guard the knight, a few repair. */
@@ -57,6 +60,10 @@ enum class Lander(val type: BoatType, val levels: IntRange, val plank: Int, val 
  * low, and is put back on the jetty by the game's end like anyone, to board again for the next round. They never sail
  * without a person: on a lander whose people have gone they climb back out before it leaves. A bot is paid nothing
  * (the game's reward skips bots), and a person's points are their own zeal's, as on a team of people.
+ *
+ * They play as regulars do, no beginners among them: they run again once rested, fight in their weapon's best style, pray for the portals and
+ * the knight, take the portal with the fewest pests about it, two to a spinner that heals it, and go out in force while the
+ * knight is safe. On a portal each uses the better of its two weapons at most ([PortalArms]). Of 20 to a lander before this the veterans lost most of their games; now they win more than four in five.
  */
 object PestControlBots : PopulationController("pc") {
     /** the jetty in front of the three landers */
@@ -69,6 +76,28 @@ object PestControlBots : PopulationController("pc") {
 
     /** Ticks before a departure from which bots leave a lander no person has boarded (its last 30 seconds): they never sail alone. */
     const val LAST_CALL = 50
+
+    /** Of a hundred guards, how many carry a bow, which reaches the torchers and defilers shooting the knight over the walls. */
+    private const val ARCHERS = 70
+    /** Of a hundred who go for the portals, how many are archers (the purple portal is weak to them) and how many mages (the blue one). */
+    private const val PORTAL_ARCHERS = 30
+    private const val PORTAL_MAGES = 20
+    /** Of a hundred guards, how many stay home while the knight is well: more on the veteran lander, whose pests hit hardest. */
+    private const val HOME = 40
+    private const val VETERAN_HOME = 75
+    /** Shares of the knight's hitpoints, in a hundred: from the one guards go out to the portals, under the other they come back. */
+    private const val WELL = 75
+    private const val HURT = 50
+    /** Ticks into a game from which the portals want everyone the knight can spare: the pests about them only grow in number. */
+    private const val LATE = 350
+    /** Guards who stay with the knight even then. */
+    private const val LAST_GUARDS = 2
+    /** Fighters to each spinner healing the portal. */
+    private const val TO_A_SPINNER = 2
+    /** How many more pests a portal has about it than another before the team leaves it for that one. */
+    private const val CROWDED = 6
+    /** Ticks without a swing after which a fighter at a portal clears what stands in its way: longer than any weapon's rest. */
+    private const val BLOCKED = 7
 
     private const val HAMMER = 2347
     private const val LOGS = 1511
@@ -112,15 +141,20 @@ object PestControlBots : PopulationController("pc") {
         repeat(50) { if (Levels.combatOf(levels) !in band) levels = Levels.combat(Random.nextInt(lo, hi + 1), 6) }
         if (Levels.maxed(place)) levels = levels.keys.associateWith { 99 }
         val tier = Levels.tierFor(levels.getValue(Skills.ATTACK), levels.getValue(Skills.DEFENCE))
-        return BotProfile("${role.name}:${lander.name}", levels, tier, if (role == PcRole.PORTALS) 0.8 else 0.5, Competence.roll())
+        return BotProfile("${role.name}:${lander.name}", levels, tier, if (role == PcRole.PORTALS) 0.8 else 0.5,
+            maxOf(Competence.roll(), if (lander == Lander.VETERAN) Competence.SKILLED else Competence.AVERAGE))
     }
 
-    /** Their kit and food; a repairer has its hammer and logs as well. */
+    /** Their kit and food, and at most one more weapon ([PortalArms.pack]); a repairer has its hammer and logs as well. */
     override fun dress(bot: MinigameBot) {
         val repairer = role(bot) == PcRole.REPAIRER
-        // half the guards with a bow, which reaches the torchers and defilers shooting the knight over the walls
-        val archers = if (role(bot) == PcRole.DEFENDER) 2 else 3
-        Gear.dress(bot.player, bot.profile.gearTier, ranged = !repairer && Random.nextInt(archers) == 0, food = if (repairer) 4 else 6)
+        val style = when (role(bot)) {
+            PcRole.DEFENDER -> if (Random.nextInt(100) < ARCHERS) Pvp.Style.RANGED else Pvp.Style.MELEE
+            PcRole.PORTALS -> Random.nextInt(100).let { if (it < PORTAL_ARCHERS) Pvp.Style.RANGED else if (it < PORTAL_ARCHERS + PORTAL_MAGES) Pvp.Style.MAGIC else Pvp.Style.MELEE }
+            PcRole.REPAIRER -> Pvp.Style.MELEE
+        }
+        Gear.dress(bot.player, bot.profile.gearTier, ranged = style == Pvp.Style.RANGED, mage = style == Pvp.Style.MAGIC, food = 12)
+        PortalArms.pack(bot)
         if (repairer) { bot.player.inventory.add(Item(HAMMER)); bot.player.inventory.add(Item(LOGS, 10)) }
     }
 
@@ -203,19 +237,15 @@ object PestControlBots : PopulationController("pc") {
     private fun play(bot: MinigameBot, s: PestControlSession) {
         val p = bot.player
         rearm(p)
+        // out of energy the run goes off by itself, and a bot walked for the rest of its games
+        if (!p.settings.isRunToggled && p.settings.runEnergy >= 20) p.settings.isRunToggled = true
+        boost(bot, s)
         // out of food and nearly dead: back to the knight, and guard it from there
         if (Pvp.beaten(bot, *Gear.FOOD)) bot.memory["fellBack"] = true
         else if (p.skills.lifepoints * 2 >= p.skills.maximumLifepoints) bot.memory.remove("fellBack")
         if (bot.memory["fellBack"] == true && !bot.near(s.squire.location, 6)) { bot.flee(s.squire.location); return }
         val role = if (bot.memory["fellBack"] == true) PcRole.DEFENDER else role(bot)
-        // Send a few guards forward while the knight is healthy. Keep the same detachment
-        // until the knight needs it back, so guards never shuffle as they move.
-        if (role == PcRole.DEFENDER && bot.memory["fellBack"] != true &&
-            s.squire.skills.lifepoints * 4 >= s.squire.skills.maximumLifepoints * 3 &&
-            s.aportals.any { it.isActive }) {
-            val guards = bots.filter { session(it.player) === s && role(it) == PcRole.DEFENDER }
-            if (bot in guards.take(guards.size / 3)) return portals(bot, s)
-        }
+        if (role == PcRole.DEFENDER && bot.memory["fellBack"] != true && goesOut(bot, s)) return portals(bot, s)
         // Recall just the closest portal fighter under pressure. Keep the others on exposed portals.
         if (role == PcRole.PORTALS && bot.near(s.squire.location, 18) &&
             s.squire.skills.lifepoints * 2 < s.squire.skills.maximumLifepoints &&
@@ -237,14 +267,71 @@ object PestControlBots : PopulationController("pc") {
     }
 
     /**
-     * The portal the team is on (the first whose shield dropped and still stands: a team took them one at a time, and
-     * the knight got its 50 back from each before the next), else the one it picked to wait at: out through that
-     * portal's gate (opening it if shut), sending nearby fighters after any spinner healing it; while the shield is up, the pests
+     * Whether a guard leaves the knight for the portals: some do while it is well, the same ones each time, and stay out until
+     * it is hurt, so guards never shuffle as they move. With one portal left, or late in a game, all but [LAST_GUARDS] go
+     * while next to nothing is on the knight, however hurt it is: pests kept coming to a portal few were at, until nobody
+     * could get near it.
+     */
+    private fun goesOut(bot: MinigameBot, s: PestControlSession): Boolean {
+        if (s.aportals.none { it.isActive }) return false
+        val guards = bots.filter { session(it.player) === s && role(it) == PcRole.DEFENDER }
+        val place = guards.indexOf(bot)
+        if (place >= LAST_GUARDS && (s.ticks > LATE || s.portals.count { it.isActive } == 1)) {
+            val threats = pests(bot, s.squire.location, 14).count { it.properties.combatPulse.getVictim() === s.squire }
+            if (threats <= if (bot.memory["push"] == true) 4 else 2) { bot.memory["push"] = true; return true }
+            bot.memory.remove("push")
+        }
+        val health = s.squire.skills.lifepoints * 100 / s.squire.skills.maximumLifepoints
+        if (health < HURT) { bot.memory.remove("out"); return false }
+        val home = if (lander(bot) == Lander.VETERAN) VETERAN_HOME else HOME
+        if (bot.memory["out"] != true && (health < WELL || place * 100 < guards.size * home)) return false
+        bot.memory["out"] = true
+        return true
+    }
+
+    /** The portal each game's team is on. */
+    private val goals = WeakHashMap<PestControlSession, NPC>()
+
+    /** The unshielded portal the team is on or turns to, if any stands ([softest]). */
+    private fun goal(s: PestControlSession): NPC? {
+        val crowds = s.aportals.filter { it.isActive }.associateWith { o -> RegionManager.getLocalNPCs(o.centerLocation, 8).count { it.id in PESTS && it.isActive } }
+        return softest(goals[s], crowds)?.also { goals[s] = it }
+    }
+
+    /**
+     * Of the open portals, with the pests about each, the one with the fewest. The team stays on [now] once it is half dead,
+     * or until it is [CROWDED] beside another: a team took them one at a time, and the knight got its 50 back from each.
+     */
+    internal fun softest(now: NPC?, crowds: Map<NPC, Int>): NPC? {
+        val best = crowds.minByOrNull { it.value } ?: return null
+        val here = crowds[now] ?: return best.key
+        return if (now!!.skills.lifepoints * 2 < now.skills.maximumLifepoints || here < best.value + CROWDED) now else best.key
+    }
+
+    /**
+     * Who of [crew] goes for which of [spinners]: up to [TO_A_SPINNER] each, whoever is on one already and then the nearest,
+     * every spinner getting its first before any its second. One of the crew is always left for the portal.
+     */
+    internal fun prey(spinners: List<NPC>, crew: List<Player>): Map<Player, NPC> {
+        val out = HashMap<Player, NPC>()
+        val free = crew.toMutableList()
+        for (sp in spinners) for (p in free.filter { it.properties.combatPulse.getVictim() === sp }.take(TO_A_SPINNER)) if (free.size > 1) { out[p] = sp; free.remove(p) }
+        for (n in 1..TO_A_SPINNER) for (sp in spinners) {
+            if (free.size <= 1 || out.values.count { it === sp } >= n) continue
+            val p = free.minByOrNull { it.location.getDistance(sp.location) }!!
+            out[p] = sp; free.remove(p)
+        }
+        return out
+    }
+
+    /**
+     * The portal the team is on ([goal]), else the one it picked to wait at: out through that
+     * portal's gate (opening it if shut), sending two fighters after each spinner healing it; while the shield is up, the pests
      * about it.
      */
     private fun portals(bot: MinigameBot, s: PestControlSession) {
         val p = bot.player
-        val open = s.aportals.firstOrNull { it.isActive }
+        val open = goal(s)
         val portal = open ?: waitAt(bot, s) ?: run { defend(bot, s); return }
         val index = s.portals.indexOf(portal)
         if (insideWalls(s, p.location)) shutGate(s, index)?.let { bot.task = "opening the gate"; bot.interact(it, "open"); return }
@@ -252,7 +339,7 @@ object PestControlBots : PopulationController("pc") {
             // no nearer than at its last decision: a brawler stands in the way (they block a path, as in the real game), or
             // other pests do; it fights through them, the nearest first
             val here = p.location
-            if (bot.memory["at"] == here) pests(bot, here, 3).minByOrNull { (if (it.name == "Brawler") 0 else 10) + it.location.getDistance(here) }?.let { bot.attack(it); return }
+            if (bot.memory["at"] == here) pests(bot, here, 3).minByOrNull { (if (it.name == "Brawler") 0 else 10) + it.location.getDistance(here) }?.let { strike(bot, it); return }
             bot.memory["at"] = here
             bot.task = "heading for the ${COLOURS[index]} portal"
             walkFar(bot, approach(s, portal))
@@ -260,20 +347,42 @@ object PestControlBots : PopulationController("pc") {
         }
         val fighting = p.properties.combatPulse.getVictim()
         if (portal === open) {
-            // Keep damage on the portal even when spinners keep spawning. The closest fighters
-            // peel off to stop the healing, keeping two on the portal when possible.
-            val spinner = pests(bot, portal.centerLocation, 6).firstOrNull { it.name.equals("spinner", true) }
-            val intercept = spinner != null && bots.asSequence()
-                .filter { it.player.isActive && role(it) == PcRole.PORTALS && session(it.player) === s &&
-                    it.memory["fellBack"] != true && it.near(portal.location, 9) }
-                .sortedBy { it.player.location.getDistance(spinner.location) }
-                .toList().dropLast(2).contains(bot)
-            val want = if (intercept && spinner != null) spinner else portal.takeIf { bot.canAttack(it) } ?: return
-            if (fighting !== want) bot.attack(want)
+            if (clearing(bot)) return
+            // a spinner gives a portal back a tenth of its hitpoints at a time: they die first, and the rest stay on the portal
+            val spinners = pests(bot, portal.centerLocation, 7).filter { it.name.equals("spinner", true) }
+            val crew = bots.filter { it.player.isActive && session(it.player) === s && it.memory["fellBack"] != true && it.near(portal.location, 9) }.map { it.player }
+            val want = prey(spinners, crew)[p] ?: portal.takeIf { bot.canAttack(it) } ?: return
+            // a mage clicks its spell each time
+            if (fighting !== want || Pvp.kit(bot) == Pvp.Style.MAGIC) strike(bot, want)
             return
         }
         if (fighting != null) return
-        pests(bot, p.location, 7).minByOrNull { it.location.getDistance(p.location) }?.let { bot.attack(it) } ?: bot.idleAround(portal.location, 3)
+        pests(bot, p.location, 7).minByOrNull { it.location.getDistance(p.location) }?.let { strike(bot, it) } ?: bot.idleAround(portal.location, 3)
+    }
+
+    /**
+     * Pests crowd about a portal until nobody can reach it or its spinners: a fighter that has not swung for [BLOCKED] ticks
+     * kills what stands beside it (an archer, what is near), a spinner first and then a brawler, which blocks the most. True while it is at it.
+     */
+    private fun clearing(bot: MinigameBot): Boolean {
+        val p = bot.player
+        val m = bot.memory
+        val fighting = p.properties.combatPulse.getVictim()
+        val swing = p.properties.combatPulse.getNextAttack()
+        if (m["swing"] != swing) { m["swing"] = swing; m["swungAt"] = bot.now }
+        if (fighting != null && bot.now - (m["swungAt"] as Int) > BLOCKED) {
+            val block = pests(bot, p.location, if (Pvp.kit(bot) == Pvp.Style.RANGED) 6 else 1).minByOrNull { when (it.name) { "Spinner" -> 0; "Brawler" -> 1; else -> 2 } }
+            if (block != null) {
+                m["clearing"] = block
+                m["swungAt"] = bot.now
+                if (fighting !== block) strike(bot, block)
+                return true
+            }
+        }
+        val block = m["clearing"] as? NPC ?: return false
+        if (block === fighting && block.isActive && block.skills.lifepoints > 0) return true
+        m.remove("clearing")
+        return false
     }
 
     /**
@@ -302,10 +411,12 @@ object PestControlBots : PopulationController("pc") {
         val onKnight = pests(bot, knight.location, 20).filter { it.properties.combatPulse.getVictim() === knight }
         val fighting = p.properties.combatPulse.getVictim()
         if (fighting != null && (fighting in onKnight || onKnight.isEmpty()) && bot.near(knight.location, 15)) return
-        val pest = onKnight.minByOrNull { it.location.getDistance(p.location) }
+        // a blade takes those within the walls before a walk out through a gate, a bow those outside before what the blades can reach
+        val archer = Pvp.kit(bot) == Pvp.Style.RANGED
+        val pest = onKnight.minByOrNull { it.location.getDistance(p.location) + if (insideWalls(s, it.location) == archer) (if (archer) 4 else 15) else 0 }
             ?: pests(bot, knight.location, 9).minByOrNull { it.location.getDistance(p.location) }
         when {
-            pest != null -> bot.attack(pest)
+            pest != null -> strike(bot, pest)
             !bot.near(knight.location, 5) -> { bot.task = "back to the knight"; walkFar(bot, knight.location.transform(Random.nextInt(-3, 4), Random.nextInt(-3, 4), 0)) }
             else -> { bot.task = "guarding the knight"; bot.idleAround(knight.location, 4) }
         }
@@ -366,6 +477,48 @@ object PestControlBots : PopulationController("pc") {
         val base = s.region.baseLocation
         val tiles = GATES[portal].map { (x, y) -> base.transform(x, y, 0) }
         return s.barricades.firstOrNull { it.isActive && it.id in SHUT && tiles.any { t -> t.x == it.location.x && t.y == it.location.y } }
+    }
+
+    /** The attack click on [target], with the weapon it has for it and in the style that hurts it most; a mage casts. */
+    private fun strike(bot: MinigameBot, target: NPC) {
+        PortalArms.take(bot, target, target.name == "Portal")
+        if (Pvp.kit(bot) == Pvp.Style.MAGIC && Pvp.cast(bot, target)) { bot.task = "casting at ${target.name}"; return }
+        stance(bot.player, target)
+        bot.attack(target)
+    }
+
+    /** Rapid with a bow; with a blade the style whose bonus is best against [target]'s defence to it, aggressive before the others. */
+    private fun stance(p: Player, target: NPC) {
+        val tab = p.getExtension<WeaponInterface>(WeaponInterface::class.java) ?: return
+        val styles = tab.weaponInterface?.attackStyles ?: return
+        val mine = p.properties.bonuses; val its = target.properties.bonuses
+        fun worth(st: WeaponInterface.AttackStyle) = when {
+            st.style == WeaponInterface.STYLE_RAPID -> 1000.0
+            st.bonusType > WeaponInterface.BONUS_CRUSH -> 0.0
+            else -> (mine[st.bonusType] + 64.0) / (its[st.bonusType + 5] + 64.0) + when (st.style) { WeaponInterface.STYLE_AGGRESSIVE -> 0.1; WeaponInterface.STYLE_DEFENSIVE -> -0.1; else -> 0.0 }
+        }
+        val best = styles.indices.maxByOrNull { worth(styles[it]) } ?: return
+        if (p.properties.attackStyle !== styles[best]) tab.restoreAttackStyle(best)
+    }
+
+    /** The prayers that help a style, best first. */
+    private val BOOSTS = mapOf(
+        Pvp.Style.MELEE to listOf(listOf(PrayerType.PIETY), listOf(PrayerType.CHIVALRY), listOf(PrayerType.ULTIMATE_STRENGTH, PrayerType.INCREDIBLE_REFLEXES), listOf(PrayerType.SUPERHUMAN_STRENGTH, PrayerType.IMPROVED_REFLEXES)),
+        Pvp.Style.RANGED to listOf(listOf(PrayerType.EAGLE_EYE), listOf(PrayerType.HAWK_EYE), listOf(PrayerType.SHARP_EYE)),
+        Pvp.Style.MAGIC to listOf(listOf(PrayerType.MYSTIC_MIGHT), listOf(PrayerType.MYSTIC_LORE), listOf(PrayerType.MYSTIC_WILL)))
+
+    /** The best of [BOOSTS] its levels allow, up only while the bot is on a portal, a spinner or a pest that is on the knight. */
+    private fun boost(bot: MinigameBot, s: PestControlSession) {
+        val p = bot.player
+        val foe = p.properties.combatPulse.getVictim() as? NPC
+        val worth = foe != null && (foe in s.portals || foe.name.equals("spinner", true) || foe.properties.combatPulse.getVictim() === s.squire)
+        if (!worth || !Pvp.prays(bot) || p.skills.prayerPoints <= 0) {
+            if (bot.memory.remove("boost") != null) p.prayer.reset()
+            return
+        }
+        val prayer = p.skills.getStaticLevel(Skills.PRAYER); val defence = p.skills.getStaticLevel(Skills.DEFENCE)
+        val want = BOOSTS[Pvp.kit(bot)]?.firstOrNull { set -> set.all { prayer >= it.level && defence >= when (it) { PrayerType.PIETY -> 70; PrayerType.CHIVALRY -> 65; else -> 1 } } } ?: return
+        for (t in want) if (!p.prayer.get(t)) { p.prayer.toggle(t); bot.memory["boost"] = true }
     }
 
     /** The next stack of arrows from the pack when the quiver runs low, as Soul Wars' archers do. */

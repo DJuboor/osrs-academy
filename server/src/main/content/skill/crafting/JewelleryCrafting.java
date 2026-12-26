@@ -42,8 +42,11 @@ public class JewelleryCrafting {
 		DRAGONSTONE_NECKLACE(72, 105, 51, 1664, 1615, 2357),
 		ONYX_NECKLACE(82, 120, 53, 6577, 6573, 2357),
 		SLAYER_RING(75, 15, 34, 13281, 4155, GOLD_BAR),
-		// academy: OSRS's eternal slayer ring, from the superiors' eternal gem; it shares the slayer ring's slot (makesEternal)
+		// academy: OSRS's eternal slayer ring, from the superiors' eternal gem; it shares the slayer ring's slot (gemRing)
 		ETERNAL_SLAYER_RING(75, 15, 34, 14709, 14701, GOLD_BAR),
+		// academy: the Skilling master's twins of the two (content.skill.SkillingRing), from the gatherer's gem and the harvest gem, in the same slot
+		GATHERERS_RING(75, 15, 34, 14725, 14710, GOLD_BAR),
+		ETERNAL_GATHERERS_RING(75, 15, 34, 14733, 14734, GOLD_BAR),
 
 
 		//Amulet
@@ -161,11 +164,46 @@ public class JewelleryCrafting {
 	}
 
 	/**
-	 * academy: whether the slayer ring's slot makes the eternal ring for this player: an eternal gem carried and no
-	 * enchanted gem, so the rare gem is never the one used while the ordinary one is there.
+	 * academy: the rings that share the slayer ring's slot, in the order it makes them: the first whose gem is carried, so a
+	 * rare gem is never the one used while its ordinary one is there.
 	 */
-	public static boolean makesEternal(Player player) {
-		return player.getInventory().contains(14701, 1) && !player.getInventory().contains(4155, 1);
+	private static final JewelleryItem[] GEM_RINGS = {JewelleryItem.SLAYER_RING, JewelleryItem.ETERNAL_SLAYER_RING, JewelleryItem.GATHERERS_RING, JewelleryItem.ETERNAL_GATHERERS_RING};
+
+	/** academy: the ring the slayer ring's slot makes for this player: the slayer ring with none of the gems. */
+	public static JewelleryItem gemRing(Player player) {
+		for (JewelleryItem ring : GEM_RINGS) {
+			if (player.getInventory().contains(ring.getItems()[0], 1)) {
+				return ring;
+			}
+		}
+		return JewelleryItem.SLAYER_RING;
+	}
+
+	/** academy: whether [data] is one of the four rings Ring bling teaches; if it hasn't been bought, tells the player where to. */
+	public static boolean untaught(Player player, JewelleryItem data) {
+		if (!java.util.Arrays.asList(GEM_RINGS).contains(data) || content.skill.slayer.SlayerManager.getInstance(player).flags.isRingUnlocked()) {
+			return false;
+		}
+		if (data == JewelleryItem.GATHERERS_RING || data == JewelleryItem.ETERNAL_GATHERERS_RING) {
+			player.sendMessages("You don't know how to make this. Talk to the Skilling master in order to learn the", "ability that creates gatherer's rings.");
+		} else {
+			player.sendMessages("You don't know how to make this. Talk to any Slayer master in order to learn the", "ability that creates Slayer rings.");
+		}
+		return true;
+	}
+
+	/** academy: a gatherer's or harvest gem used on a furnace: its ring, whatever other gems are carried. */
+	public static void makeFromGem(Player player, int gem) {
+		JewelleryItem data = gem == JewelleryItem.GATHERERS_RING.getItems()[0] ? JewelleryItem.GATHERERS_RING : JewelleryItem.ETERNAL_GATHERERS_RING;
+		if (player.getSkills().getLevel(Skills.CRAFTING) < data.getLevel()) {
+			player.getPacketDispatch().sendMessage("You need a crafting level of " + data.getLevel() + " to craft a gatherer's ring.");
+		} else if (!player.getInventory().contains(RING_MOULD, 1)) {
+			player.getPacketDispatch().sendMessage("You don't have the required mould to make this.");
+		} else if (!player.getInventory().contains(GOLD_BAR, 1)) {
+			player.getPacketDispatch().sendMessage("You need a gold bar to make a gatherer's ring.");
+		} else if (!untaught(player, data)) {
+			make(player, data, 1);
+		}
 	}
 
 	/**
@@ -191,8 +229,8 @@ public class JewelleryCrafting {
 			/** hides the mould and text. */
 		}
 		for (JewelleryItem data : JewelleryItem.values()) {
-			if (data == (makesEternal(player) ? JewelleryItem.SLAYER_RING : JewelleryItem.ETERNAL_SLAYER_RING)) {
-				continue; // academy: one slot for the two slayer rings, drawn for the one it makes
+			if (data.getComponentId() == JewelleryItem.SLAYER_RING.getComponentId() && data != gemRing(player)) {
+				continue; // academy: one slot for the slayer and gatherer's rings, drawn for the one it makes
 			}
 			int length = 0;
 			for (int i = 0; i < data.items.length; i++) {

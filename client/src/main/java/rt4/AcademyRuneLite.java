@@ -301,6 +301,14 @@ public final class AcademyRuneLite {
 		RuneLite.eventBus().post(new StatChanged(s, rl.getSkillExperience(s), rl.getRealSkillLevel(s), rl.getBoostedSkillLevel(s)));
 	}
 
+	/** A container the world sent, once it has been sent whole: ItemContainerChanged. A change to one not held yet tells of its slots alone. */
+	static void containerChanged(int id) {
+		Inv inv = (Inv) Inv.objectContainerCache.get(id);
+		if (RuneLite.isRunning() && inv != null && inv.whole) {
+			RuneLite.eventBus().post(new net.runelite.api.events.ItemContainerChanged(id, rl.getItemContainer(id)));
+		}
+	}
+
 	/** A varp the world set: VarbitChanged. */
 	public static void varpChanged(int id, int value) {
 		if (RuneLite.isRunning()) {

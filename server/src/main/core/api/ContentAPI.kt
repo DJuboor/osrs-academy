@@ -2972,6 +2972,7 @@ fun toggleBankAccount(player: Player) {
         }
 
         player.useSecondaryBank = !player.useSecondaryBank
+        player.bank.send() // academy: the client holds the account in use
     }
 }
 

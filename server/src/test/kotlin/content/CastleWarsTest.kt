@@ -526,13 +526,14 @@ class CastleWarsTest {
         val cases = listOf(
             Triple(Items.ZAMORAK_PLATEBODY_2653, CastleWars.joinSaradominTeamPortal, CastleWars.rabbit),
             Triple(Items.VOID_KNIGHT_TOP_8839, CastleWars.joinZamorakTeamPortal, CastleWars.imp),
+            Triple(Items.VOID_SEAL8_11666, CastleWars.joinSaradominTeamPortal, CastleWars.rabbit),
             Triple(Items.SARADOMIN_STAFF_2415, CastleWars.joinGuthixTeamPortal, CastleWars.sheep),
             Triple(Items.RUNE_PLATEBODY_1127, CastleWars.joinZamorakTeamPortal, -1))
         for ((worn, portal, creature) in cases) {
             CastleWarsGame.reset()
             TestUtils.getMockPlayer("cw-creature-$worn").use { p ->
                 lobby(p)
-                val slot = if (worn == Items.SARADOMIN_STAFF_2415) core.game.container.impl.EquipmentContainer.SLOT_WEAPON else core.game.container.impl.EquipmentContainer.SLOT_CHEST
+                val slot = ItemDefinition.forId(worn).getConfiguration(core.game.system.config.ItemConfigParser.EQUIP_SLOT, -1)
                 p.equipment.replace(Item(worn), slot)
                 click(p, portal, Location(2438, 3089, 0), "Enter")
                 assertNotNull(CastleWarsGame.waitingTeamOf(p), "$worn: in a waiting room, got ${p.location}")

@@ -116,7 +116,7 @@ class CollectionLogTest {
         val all = CollectionLog.ITEMS
         // the academy's own collectibles (server/tools/cache Edits.kt NEW_OBJS)
         val academy = listOf(DragonPickaxe.ID, Defenders.DRAGON, Defenders.AVERNIC, SuperiorItems.IMBUED_HEART, SuperiorItems.ETERNAL_GEM,
-            SkillingItems.CAPE, SkillingItems.CAPE_TRIMMED, SkillingItems.HAT, SkillingItems.TOP, SkillingItems.LEGS, SkillingItems.BOOTS, Satchel.ID)
+            SkillingItems.CAPE, SkillingItems.CAPE_TRIMMED, SkillingItems.HAT, SkillingItems.TOP, SkillingItems.LEGS, SkillingItems.BOOTS, Satchel.ID, content.skill.SkillingRing.GEM)
         assertEquals(emptyList<Int>(), academy.filter { it !in all }, "academy items missing")
         // the minigame lists as the code hands them out
         fun items(name: String) = CollectionLog.CATEGORIES.single { it.name == name }.items

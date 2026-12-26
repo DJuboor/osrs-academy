@@ -63,6 +63,7 @@ Every range is listed in [[Cooking training#Ranges|Cooking training]].
 
 == See also ==
 * [[Cooking training]]
+* [[Skilling master]]: tasks and points for Cooking, once you have Broader horizons; the full [[Gatherer's outfit]] makes them a little shorter
 * [[Fishing]] and [[Fishing training]]
 * [[Food]] and [[Combo eating]]
 

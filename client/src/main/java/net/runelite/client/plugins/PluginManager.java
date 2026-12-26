@@ -80,6 +80,7 @@ public class PluginManager
 		net.runelite.client.plugins.woodcutting.WoodcuttingPlugin.class,
 		net.runelite.client.plugins.mining.MiningPlugin.class,
 		net.runelite.client.plugins.slayer.SlayerPlugin.class,
+		net.runelite.client.plugins.skillingtask.SkillingSlayerPlugin.class, // academy: the Skilling master's tasks
 		net.runelite.client.plugins.barrows.BarrowsPlugin.class,
 		net.runelite.client.plugins.cannon.CannonPlugin.class,
 		net.runelite.client.plugins.fairyring.FairyRingPlugin.class,
@@ -99,11 +100,13 @@ public class PluginManager
 		net.runelite.client.plugins.droptable.DropTablePlugin.class,
 		net.runelite.client.plugins.hiscores.HiscoresPlugin.class,
 		net.runelite.client.plugins.cluescrolls.ClueScrollPlugin.class,
+		net.runelite.client.plugins.emoteclueitems.EmoteClueItemsPlugin.class, // academy: larsvansoest's Emote Clue Items, on this world's clues
 		net.runelite.client.plugins.puzzlesolver.PuzzleSolverPlugin.class,
 		net.runelite.client.plugins.runecraft.RunecraftPlugin.class,
 		net.runelite.client.plugins.blastfurnace.BlastFurnacePlugin.class,
 		net.runelite.client.plugins.skillcalculator.SkillCalculatorPlugin.class,
 		net.runelite.client.plugins.bankedexperience.BankedExperiencePlugin.class, // academy: the hub's Banked Experience on this world's bank and recipes
+		net.runelite.client.plugins.bankmemory.BankMemoryPlugin.class, // academy: the hub's Bank Memory on this world's bank
 		net.runelite.client.plugins.timetracking.TimeTrackingPlugin.class, // academy: RuneLite's Time Tracking on this world's farming
 		net.runelite.client.plugins.entityhider.EntityHiderPlugin.class,
 		net.runelite.client.plugins.playerindicators.PlayerIndicatorsPlugin.class,

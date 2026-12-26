@@ -9,6 +9,6 @@ Every [[Slayer]] master sells it: use Trade.
 * '''Get new task''': a new task from the master who gave your last one. If you still have a task, you can cancel it for {{World|point_price|30}} Slayer points. Turael replaces another master's task for free.
 
 == Things that do the same ==
-The [[Slayer helmet]], the [[Ring of slaying]] and the [[Eternal gem]] show and get your tasks too. The eternal gem also teleports you to your master.
+The [[Slayer helmet]], the [[Ring of slaying]] and the [[Eternal gem]] show and get your tasks too. The eternal gem also teleports you to your master. The [[Gatherer's gem]] is the same for the Skilling master's tasks.
 
 [[Category:Academy pages]] [[Category:Slayer]]

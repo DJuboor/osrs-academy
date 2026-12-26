@@ -65,6 +65,7 @@ import net.runelite.client.ui.components.IconTextField;
  * academy: RuneLite's calculator on this world's terms. Levels and XP are on the world's curve (Experience follows
  * config.json's xp_curve_divisor), and the XP multiplier starts at the rate this player's actions pay (the world sends
  * it in XP_RATE_VARP, in hundredths: their own multiplier times the world's), to two places; it can still be changed.
+ * Where the skill pays plain 1x there is no multiplier to show, and its box is left out.
  * Every action listed is one the world has, so there is no F2P filter (530's academy worlds are all members) and no end goal
  * (OSRS's XP drop goals; the target starts a level up).
  */
@@ -75,6 +76,8 @@ class SkillCalculator extends JPanel
 	static final int XP_RATE_VARP = 3458;
 	/** The first of the world's rates by skill, in the skills' order: a world can pay some skills more than the rest. */
 	static final int SKILL_RATE_VARPS = 3920;
+	/** 1x, in the hundredths the world sends. */
+	static final int PLAIN_RATE = 100;
 
 	private final UICalculatorInputArea uiInput;
 	private final Client client;
@@ -151,19 +154,31 @@ class SkillCalculator extends JPanel
 		return own > 0 ? own : client.getVarpValue(XP_RATE_VARP);
 	}
 
+	/** Takes the world's rate for [skill] whenever it is new to the calculator (a rate typed in stays until the world's changes). */
+	void showRate(Skill skill)
+	{
+		int rate = worldRate(client, skill);
+		if (rate > 0 && rate != worldRate)
+		{
+			worldRate = rate;
+			xpMultiplier = rate / 100.0;
+		}
+		uiInput.showXPMultiplier(worldRate > 0 && worldRate != PLAIN_RATE);
+	}
+
+	@VisibleForTesting
+	double xpMultiplier()
+	{
+		return xpMultiplier;
+	}
+
 	void openCalculator(CalculatorType calculatorType, boolean forceReload)
 	{
 		// Update internal skill/XP values.
 		currentXP = client.getSkillExperience(calculatorType.getSkill());
 		currentLevel = Experience.getLevelForXp(currentXP);
 
-		// the world's rate, whenever it is new to the calculator (a rate typed in stays until the world's changes)
-		int rate = worldRate(client, calculatorType.getSkill());
-		if (rate > 0 && rate != worldRate)
-		{
-			worldRate = rate;
-			xpMultiplier = rate / 100.0;
-		}
+		showRate(calculatorType.getSkill());
 
 		if (forceReload || currentCalculator != calculatorType)
 		{

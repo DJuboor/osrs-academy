@@ -663,6 +663,10 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
 
 	}
 
+	/** academy: a hit has just hurt the owner, who lives, outside a safe zone (ImpactHandler). */
+	public void ownerHurt() {
+	}
+
 	/**
 	 * Starts following the owner.
 	 */

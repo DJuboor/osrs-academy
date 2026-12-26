@@ -62,7 +62,7 @@ final class SkillCalculatorPhone implements AcademyPhonePanel
 		double multiplier = rate > 0 ? rate / 100.0 : 1;
 		out.add(new Row("Skill").right(type.getSkill().getName(), null).tap(() -> type = null));
 		out.add(new Row("Your level").right(level + "   (" + QuantityFormatter.formatNumber(xp) + " xp)", Color.LIGHT_GRAY));
-		out.add(new Row("Target level").note(QuantityFormatter.formatNumber(Math.max(0, goalXp - xp)) + " xp to go, at x" + multiplier + " XP").right(String.valueOf(goal), null)
+		out.add(new Row("Target level").note(QuantityFormatter.formatNumber(Math.max(0, goalXp - xp)) + " xp to go" + (multiplier == 1 ? "" : ", at x" + multiplier + " XP")).right(String.valueOf(goal), null)
 			.ask("Target level (" + (level + 1) + " to " + Experience.MAX_VIRT_LEVEL + ")", text ->
 			{
 				try

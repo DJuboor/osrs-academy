@@ -26,6 +26,7 @@ None of these is a quick way to train, but each is useful to have:
 * '''[[Accursed urn]]''' (26): two soft clay, {{XP here|25}} xp to shape and {{XP here|37.5}} to fire. It turns the accursed ashes your kills drop into [[Prayer]] experience.
 * '''Polypore armour''', for Magic, from the flakes of the [[Polypore Dungeon]]'s creatures: [[Fungal armour]] (3 to 21), [[Grifolic armour]] (65 to 78) and [[Ganodermic armour]] (86 to 98). A Ganodermic poncho pays {{XP here|1000}} xp.
 * '''[[Slayer ring (eternal)]]''' (75): a gold bar and an [[eternal gem]], with the Ring bling unlock from [[Slayer rewards]]. Its teleports never run out.
+* '''[[Gatherer's ring]]''' (75): a gold bar and a [[Gatherer's gem]], or a [[Harvest gem]] for the one that never runs out, with the same unlock.
 
 == Stations ==
 Jewellery, silver and glass are made at a furnace:

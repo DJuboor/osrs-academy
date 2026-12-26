@@ -31,7 +31,7 @@ After [[Otto Godblessed]] teaches you, a [[barbarian rod]] catches leaping fish 
 Otto also teaches fishing with bare hands: tuna at 55 Fishing and 35 Strength, swordfish at 70 and 50, sharks at 96 and 76.
 
 == Gear that helps ==
-* [[Gatherer's outfit]]: 2.5% more experience.
+* [[Gatherer's outfit]]: 2.5% more experience, and on a [[Skilling master]] task, the full set makes anything count twice 5% of the time.
 * [[Skilling master's satchel]]: on a [[Skilling master]] task, the fish go straight to your bank.
 * Swordfish gloves and shark gloves: 100 more experience for each swordfish or shark.
 * [[Fishing cape]]: a 5% chance of an extra fish, and teleports to the [[Fishing Guild]] and Otto's Grotto.
