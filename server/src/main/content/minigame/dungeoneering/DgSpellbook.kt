@@ -329,11 +329,14 @@ object DgSpellbook {
         return (d.players.firstOrNull { inInventory(it, GROUP_GATESTONE) } ?: d.players.firstOrNull())?.location
     }
 
-    /** No teleport leaves the luminescent icefiend's room (the 2010 wiki), and Yk'Lagor's only from behind one of its pillars (the same, from 2010-08-27 on). */
+    /**
+     * No teleport, the home one among them, leaves the luminescent icefiend's room (wiki, 2011-10 to 2013-05) or any boss's in hard mode (2013-09 on), and
+     * Yk'Lagor's only from behind one of its pillars (2010-08-27 on).
+     */
     internal fun held(p: Player, d: Dungeon): Boolean {
         if (d.map.roomAt(p.location) != d.layout.boss) return false
         val yk = d.bossMonster?.takeIf { it.isActive }?.fight as? YkLagor
-        if (d.boss != Boss.LUMINESCENT_ICEFIEND && (yk == null || yk.hidden(p))) return false
+        if (!d.settings.hard && d.boss != Boss.LUMINESCENT_ICEFIEND && (yk == null || yk.hidden(p))) return false
         sendMessage(p, if (yk != null) "You can't teleport here." else "You cannot teleport here.")
         return true
     }
@@ -359,7 +362,7 @@ object DgSpellbook {
             // delay set after it cancelled its queued walk-out, so the button moved no one)
             onCast(HOME, NONE) { player, _ ->
                 val d = Dungeon.of(player) ?: return@onCast
-                if (d.boss == Boss.YKLAGOR_THE_THUNDEROUS && held(player, d)) return@onCast
+                if (held(player, d)) return@onCast
                 homeTeleport(player, d.home)
             }
             onCast(CREATE, NONE) { player, _ -> create(player) }

@@ -600,9 +600,11 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         const val EXIT = 51156
 
         fun of(p: Player): Dungeon? = p.getAttribute(ATTR, null)
-        /** The best level in [skill] a floor asks its [party] for: the people's in a trade, so no companion's puts a door or a puzzle past them. */
+        /** Those of [party] a person plays: all of it where nobody does. */
+        fun people(party: List<Player>): List<Player> = party.filter { !it.isArtificial }.ifEmpty { party }
+        /** The best level in [skill] a floor asks its [party] for: the people's in a trade, so no companion's puts a door past them; the combat ones' companions open doors by, and wear and wield by. */
         fun best(party: List<Player>, skill: Int): Int =
-            (if (skill <= core.game.node.entity.skill.Skills.MAGIC) party else party.filter { !it.isArtificial }.ifEmpty { party }).maxOfOrNull { getStatLevel(it, skill) } ?: 1
+            (if (skill <= core.game.node.entity.skill.Skills.MAGIC) party else people(party)).maxOfOrNull { getStatLevel(it, skill) } ?: 1
         /** The boss of a floor [floor] made from [seed]. */
         fun pickBoss(floor: Int, seed: Long): Boss? = Floors.bosses(floor).filter { it in Monsters.BOSS_NAMES }.randomOrNull(Random(seed xor 0xb055))
 

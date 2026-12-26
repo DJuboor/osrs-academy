@@ -9,9 +9,12 @@ import content.minigame.dungeoneering.Dg
 import content.minigame.dungeoneering.Door
 import content.minigame.dungeoneering.Dungeon
 import content.minigame.dungeoneering.DungeonListeners
+import content.minigame.dungeoneering.DungeonParty
+import content.minigame.dungeoneering.DungeonProgress
 import content.minigame.dungeoneering.DungeonSettings
 import content.minigame.dungeoneering.DungeonSize
 import content.minigame.dungeoneering.Dungeoneering
+import content.minigame.dungeoneering.FloorEnd
 import content.minigame.dungeoneering.HardMode
 import content.minigame.dungeoneering.KinshipListeners
 import content.minigame.dungeoneering.Monsters
@@ -109,6 +112,22 @@ class DaemonheimTasksTest {
         assertTrue(95 in tests.guide(3355).getValue(0).map { it.first }) // the skill guide lists it under Floors
         HardMode.completed(p, 2)
         assertEquals(0b10L, HardMode.done(p))
+    }
+
+    @Test fun the_floor_after_a_hard_mode_floor_is_hard_too() {
+        val p = dungeoneer("goon")
+        for (set in 0..3) { Task.values().filter { it.set == set }.forEach { DaemonheimTasks.complete(p, it) }; assertTrue(DaemonheimTasks.claim(p)) }
+        p.skills.setStaticLevel(Skills.DUNGEONEERING, 95)
+        Dungeoneering.save(p, DungeonProgress(unlocked = 20, complexity = 6))
+        val d = Dungeoneering.start(listOf(p), DungeonSettings(3, 6, HardMode.size(1), 1, hard = true))!!
+        TestUtils.advanceTicks(2, false)
+        FloorEnd.end(d)
+        FloorEnd.choose(p, FloorEnd.READY)
+        TestUtils.advanceTicks(2, false)
+        assertEquals(DungeonSettings(4, 6, HardMode.size(1), 1, hard = true), Dungeon.of(p)?.settings)
+        // whoever leads on without the tasks leads a normal floor
+        val party = DungeonParty(Dungeoneering.member(p))
+        assertFalse(FloorEnd.following(d.settings, party, 1, leaderMay = false).hard)
     }
 
     @Test fun the_auras_tiers_work_in_daemonheim() {

@@ -5,18 +5,25 @@ import content.minigame.dungeoneering.Dg
 import platform.bots.minigames.daemonheim.DaemonheimBots
 import content.minigame.dungeoneering.Door
 import content.minigame.dungeoneering.Dungeon
+import content.minigame.dungeoneering.DungeonGenerator
+import content.minigame.dungeoneering.DungeonLayout
 import content.minigame.dungeoneering.DungeonListeners
 import content.minigame.dungeoneering.DungeonMap
 import content.minigame.dungeoneering.DungeonSettings
 import content.minigame.dungeoneering.DungeonSize
+import content.minigame.dungeoneering.Floors
 import content.minigame.dungeoneering.Puzzle
+import content.minigame.dungeoneering.PuzzleRoom
 import content.minigame.dungeoneering.RoomKind
+import content.minigame.dungeoneering.RoomRole
 import content.minigame.dungeoneering.Rooms
 import content.minigame.dungeoneering.Side
 import content.minigame.dungeoneering.SkillDoor
+import core.api.getStatLevel
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
 import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
@@ -324,6 +331,41 @@ class DungeonDoorwaysTest {
                 }
             }
         }
+    }
+
+    /**
+     * Whatever the companions' levels, on floors of every theme and size: nothing on the way to the boss or a key asks a skill
+     * the people there lack (no skill door stands on it, and no puzzle on it is past them), and no trade door is made to a
+     * companion's level.
+     */
+    @Test fun noCompanionsLevelShutsAFloorToItsPeople() {
+        TestUtils.getMockPlayer("dg-weak").use { p -> TestUtils.getMockPlayer("dg-strong", isBot = true).use { bot ->
+            for (s in 0 until Skills.NUM_SKILLS) { p.skills.setStaticLevel(s, 20 + s); bot.skills.setStaticLevel(s, 99) }
+            val party = listOf(p, bot)
+            var doors = 0; var puzzles = 0
+            fun onTheWay(l: DungeonLayout) = l.criticalPath.toSet() + l.doors.values.filterIsInstance<Door.Key>().flatMap { l.pathTo(it.keyRoom) }
+            for (floor in listOf(1, 12, 18, 36, 48)) for (size in DungeonSize.values()) for (seed in 0L until 200L) {
+                val l = DungeonGenerator.generate(Floors.rules(DungeonSettings(floor, 6, size, 2)) { Dungeon.best(party, it) }, seed)
+                assertTrue(onTheWay(l).none { l.doors[it] is Door.Skill }, "floor $floor $size $seed")
+                for (d in l.doors.values) if (d is Door.Skill) {
+                    doors++
+                    val opener = if (d.skill <= Skills.MAGIC) bot else p
+                    assertTrue(d.level <= getStatLevel(opener, d.skill) + 20, "$d")
+                }
+            }
+            for (seed in 1L..12L) {
+                val d = Dungeon(DungeonSettings(1, 6, DungeonSize.MEDIUM, 2), party, seed)
+                try {
+                    val way = onTheWay(d.layout)
+                    for (room in d.layout.rooms) if (d.layout.role[room] == RoomRole.PUZZLE && room in way) {
+                        puzzles++
+                        val z = object : PuzzleRoom(d, room) { override val solvedMessage = ""; override fun start() {} }
+                        for (s in 0 until Skills.NUM_SKILLS) assertTrue(z.level(s) <= getStatLevel(p, s), "a puzzle asks ${z.level(s)} ${Skills.SKILL_NAME[s]} of one with ${getStatLevel(p, s)}")
+                    }
+                } finally { d.leave(bot, false); d.leave(p, false) }
+            }
+            assertTrue(doors > 1000 && puzzles > 12, "$doors doors, $puzzles puzzles")
+        } }
     }
 
     @Test fun theBossDoorOpens() = opens("boss", { it == Door.Boss })

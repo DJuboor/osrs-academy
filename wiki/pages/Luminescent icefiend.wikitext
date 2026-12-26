@@ -40,7 +40,7 @@ The combat level follows the floor, as above. Each level a floor can give, its l
 * '''Icicles''': from the 6th tick of the ice, an icicle falls each tick on the tile where each player stood a tick before. From the 7th tick to the 17th they hurt whoever is on such a tile, their own or a teammate's.
 * An icicle '''throws you down''' a tile further on for 3 ticks. Each of those ticks you take a twentieth to three twentieths of your maximum life points, through any prayer. Then you are up again, and can walk on or be struck once more.
 * The icicles cannot kill, and they leave you alone while you are below a tenth of your maximum life points.
-* Icicles fall only on players in its room. You can walk out through the door while it is in the ice, but a gatestone does not take you out ("You cannot teleport here.").
+* Icicles fall only on players in its room. You can walk out through the door while it is in the ice, but no teleport takes you out, gatestone or home ("You cannot teleport here.").
 
 == Killing it ==
 * When the message comes, start walking. Be on a new tile every tick from the 6th tick until it breaks out, and no icicle touches you.
