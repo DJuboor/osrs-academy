@@ -427,7 +427,7 @@ can ssh to the host: `just mod`) stands above them. Only owners grant rights:
 just mod rights <name> moderator       # or player, administrator; at once if the account is online
 just mod role <name> owner             # an owner of the staff portal beside config.yaml's
 just mod staff                         # the owners and every account with rights
-just mod twofactor <name> "lost phone" # turns an account's two-factor off
+just mod twofactor <name> "lost phone" # turns an account's two-factor off and removes its passkeys
 just mod twofactor_staff               # whether staff must have two-factor on, and what that does
 just mod ban <name> 7d "luring"        # mute, unmute, unban, kick, ipban, unipban alike, logged as operator
 just mod reports                       # this world's Report Abuse reports; MOD_WORLD=normal for another
@@ -436,8 +436,8 @@ just mod log [name]                    # who did what to whom
 
 or, signed in as an owner, the website's staff portal (`/admin`: roles, world settings, moderation, accounts, the audit
 log, capacity). No in-game command grants rights, and the `dev` flag must stay off on any world strangers reach: a dev world runs
-every command for everyone. Staff need two-factor at the portal: an owner or administrator while other staff exist, and
-anyone above moderator.
+every command for everyone. Staff need a second step at the portal, a passkey or codes from an app: an owner or
+administrator while other staff exist, and anyone above moderator.
 
 ### Two-factor, and getting back in
 
@@ -469,8 +469,9 @@ echo "UPDATE members a JOIN members b ON b.username = '<new>' SET a.password = b
 The apps' keys are encrypted under the host's `SIGNUP_TOKEN` (`secrets.env`): a new token makes every app's codes wrong
 (recovery codes still work), so keep it through a move or a restore.
 
-Staff may add passkeys at /admin's Security tab: one signs in to the website in place of the password and the code. It answers
-for the config's `domain` only, so changing that address means adding them again. Resetting two-factor removes them.
+Staff add passkeys at /admin's Security tab, with no authenticator app: one signs in to the website in place of the password and
+a code, and with one the password alone opens no staff page. The game and an AI's sign-in cannot ask for a passkey: codes guard
+those. It answers for the config's `domain` only, so changing that address means adding them again. Resetting two-factor removes them.
 
 `just mod twofactor_staff on` requires it of every staff account. It is off unless turned on, refuses while a staff
 account lacks it (and names them), and once on: nobody is made staff without it, staff cannot turn it off, and one
@@ -497,7 +498,7 @@ a new machine stays `just aws up`.
   and its group's), mounted into the website's container alone, which runs with that group. Every request carries
   `HOSTAGENT_TOKEN` (made in `secrets.env` like the others), compared in constant time.
 - **What reaches it**: the website asks only after the account home says the signed-in account is an owner with
-  two-factor on and this sign-in past its code, and has logged the change in the audit log (`Staff.kt`, `capacity`). The
+  a passkey or two-factor on and this sign-in past it, and has logged the change in the audit log (`Staff.kt`, `capacity`). The
   agent checks its token, the operation and every name against fixed patterns and the known roles, presets and added
   worlds, and runs commands as argument lists, never through a shell.
 - **Add**: a role (express, normal, quest, beta, dev) and a preset at the next free id, named `<role><id>` (`express10`),

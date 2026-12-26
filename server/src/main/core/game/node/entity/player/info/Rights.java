@@ -24,7 +24,7 @@ public enum Rights {
 		if (c != Rights.REGULAR_PLAYER && c != null) {
 			return c.toInteger();
 		}
-		return 0;
+		return player.getAttribute(platform.live.Staff.CROWN, 0); // academy: a staff login's other characters show one without the rights
 	}
 
 	/**

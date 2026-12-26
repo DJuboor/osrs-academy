@@ -9,6 +9,7 @@ import core.api.setVarp
 import core.api.getVarp
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.info.Rights
 import core.game.node.entity.player.link.TeleportManager
 import core.game.system.communication.ClanRank
 import core.game.system.communication.ClanRepository
@@ -165,11 +166,10 @@ object GroupFinder {
     fun clock(seconds: Long): String = "%d:%02d".format(seconds / 60, seconds % 60)
 
     /** The kind a player's places count as. */
-    fun kindOf(p: Player): Kind = when (NameIcon.kind(p)) {
+    fun kindOf(p: Player): Kind = when (if (p.details.rank == Rights.REGULAR_PLAYER) NameIcon.machine(p) else NameIcon.kind(p)) { // past a crown that is only shown (platform.live.Staff.crown)
         NameIcon.BOT -> Kind.BOT
         NameIcon.RL_AGENT -> Kind.RL
         NameIcon.RESIDENT -> Kind.RESIDENT
-        NameIcon.COPILOT -> Kind.COPILOT
         else -> if ((NameIcon.attributes(p) and NameIcon.ATTR_COPILOT) != 0) Kind.COPILOT else Kind.PEOPLE
     }
 

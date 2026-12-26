@@ -60,6 +60,7 @@ class LoginParser(val details: PlayerDetails) {
                         parser.runContentHooks() //Run our saved-content-parsing hooks
                         player.details.session.setObject(player)
                         player.getDetails().accountInfo.lastUsedIp = player.getDetails().getIpAddress()
+                        player.getDetails().accountInfo.lastLogin = platform.clock.GameClock.wallMillis() // academy: nothing wrote it (the staff's account list, Explorer Jack's pay)
                         if (reconnect) {
                             reconnect(player)
                         } else {

@@ -85,36 +85,50 @@ object AccountDesk {
 
     // ---- the list ----
 
-    /** An account's line in the list. */
-    class Row(val name: String, val uid: Int, val rights: Int, val created: Long, val lastLogin: Long, val muted: Long, val banned: Long, val online: Boolean)
+    /** An account's line in the list. [ours]: "staff", "bot" or "home" ([read]); null for a player's. */
+    class Row(val name: String, val uid: Int, val rights: Int, val created: Long, val lastLogin: Long, val muted: Long, val banned: Long, val online: Boolean, val ours: String? = null)
 
     const val LIST_MAX = 200
-    private val SHOW = mapOf("" to ("" to "lastLogin DESC"), "online" to ("online = 1" to "username"), "banned" to ("banTime > ?" to "lastLogin DESC"), "muted" to ("muteTime > ?" to "lastLogin DESC"),
-        "new" to ("" to "joined_date DESC"), "staff" to ("rights > 0" to "rights DESC, username"))
+    private const val LATEST = "lastLogin DESC, lastActive DESC"
+    private val SHOW = mapOf("" to ("" to LATEST), "online" to ("online = 1" to "username"), "banned" to ("banTime > ?" to LATEST), "muted" to ("muteTime > ?" to LATEST),
+        "new" to ("" to "joined_date DESC"), "staff" to ("rights > 0" to "rights DESC, username"), "ours" to ("ours <> ''" to "ours = 'bot', ours = 'home', username"))
+    /** The lists of players: ours are out of them until a name is looked for. */
+    private val PLAYERS = setOf("", "online", "new")
 
     /** The accounts whose name holds [find], those [show] asks for (a test's own store has no table). */
     @Volatile internal var accounts: (find: String, show: String) -> List<Row> = { find, show ->
-        (Auth.storageProvider as? SQLStorageProvider)?.getConnection()?.use { c -> read(c, find, show) } ?: emptyList()
+        (Auth.storageProvider as? SQLStorageProvider)?.getConnection()?.use { c -> read(c, find, show, Staff.characters()) } ?: emptyList()
     }
 
-    internal fun read(c: Connection, find: String, show: String): List<Row> {
-        val (only, order) = SHOW[show] ?: refused("No such list.")
-        val where = listOf("username LIKE ? ESCAPE '!'", only).filter { it.isNotEmpty() }.joinToString(" AND ")
+    /**
+     * An account is ours when it is one of [staff]'s characters ("staff"), when the operator's own agents were the last to
+     * play it, which its address says ("bot": the residents, the models that play the Bench), or when it was last played from a home one of [staff] plays from ("home").
+     */
+    internal fun read(c: Connection, find: String, show: String, staff: Set<String>): List<Row> {
+        val (kind, order) = SHOW[show] ?: refused("No such list.")
+        val only = listOf(kind, if (show in PLAYERS && find.isBlank()) "ours = ''" else "").filter { it.isNotEmpty() }.joinToString(" AND ")
+        fun among(of: Collection<String>) = of.joinToString(prefix = "(", postfix = ")") { "?" }
+        val homes = if (staff.isEmpty()) emptyList() else c.rows("SELECT DISTINCT lastGameIp FROM members WHERE username IN ${among(staff)}", *staff.toTypedArray()) { it.getString(1).orEmpty() }.filter(Visitors::home)
+        val ours = "CASE" + (if (staff.isEmpty()) "" else " WHEN username IN ${among(staff)} THEN 'staff'") + " WHEN lastGameIp = 'agent' THEN 'bot'" + (if (homes.isEmpty()) "" else " WHEN lastGameIp IN ${among(homes)} THEN 'home'") + " ELSE '' END AS ours"
         // a name is letters, digits and _, which LIKE reads as any letter
         val like = "%" + find.lowercase().replace(' ', '_').filter { it.isLetterOrDigit() || it == '_' }.replace("_", "!_") + "%"
-        val args = listOfNotNull(like, System.currentTimeMillis().takeIf { "?" in only }).toTypedArray()
-        return c.rows("SELECT username, UID, rights, joined_date, lastLogin, muteTime, banTime, online FROM members WHERE $where ORDER BY $order LIMIT ${LIST_MAX + 1}", *args) { r ->
-            Row(r.getString(1), r.getInt(2), r.getInt(3), r.getTimestamp(4)?.time ?: 0L, r.getLong(5), r.getLong(6), r.getLong(7), r.getBoolean(8)) }
+        val args = staff.toList() + homes + like + listOfNotNull(System.currentTimeMillis().takeIf { "?" in kind })
+        return c.rows("SELECT username, UID, rights, joined_date, lastLogin, muteTime, banTime, online, lastActive, ours FROM (SELECT username, UID, rights, joined_date, lastLogin, muteTime, banTime, online, lastActive, $ours FROM members WHERE username LIKE ? ESCAPE '!') m " +
+            (if (only.isEmpty()) "" else "WHERE $only ") + "ORDER BY $order LIMIT ${LIST_MAX + 1}", *args.toTypedArray()) { r ->
+            // an account that has not signed in since last logins are kept: when its row last changed
+            Row(r.getString(1), r.getInt(2), r.getInt(3), r.getTimestamp(4)?.time ?: 0L, r.getLong(5).takeIf { it > 0 } ?: r.getTimestamp(9)?.time ?: 0L, r.getLong(6), r.getLong(7), r.getBoolean(8), r.getString(10).ifEmpty { null }) }
     }
 
     private fun list(find: String, show: String): Map<String, Any?> {
-        val all = accounts(find, show)
+        // one of the house's that never signed in has no address to say so
+        val all = accounts(find, show).map { if (it.ours == null && Visitors.house(it.name)) Row(it.name, it.uid, it.rights, it.created, it.lastLogin, it.muted, it.banned, it.online, "bot") else it }
+            .filter { it.ours == null || show !in PLAYERS || find.isNotBlank() }
         val now = System.currentTimeMillis()
         val (worth, flagged) = StaffTools.db { c -> c.rows("SELECT uid, total FROM holdings") { it.getInt(1) to it.getLong(2) }.toMap() to c.rows("SELECT uid, points FROM flags WHERE state = 'open'") { it.getInt(1) to it.getInt(2) }.toMap() }
         fun at(ms: Long) = ms.takeIf { it > 0 }?.let { Instant.ofEpochMilli(it).toString() }
         return mapOf("ok" to true, "more" to (all.size > LIST_MAX), "accounts" to all.take(LIST_MAX).map { r ->
             linkedMapOf("name" to r.name, "role" to Staff.ROLES[if (WorldPreset.ownerName(r.name)) 3 else r.rights.coerceIn(0, 2)], "created" to at(r.created), "lastLogin" to at(r.lastLogin), "online" to r.online,
-                "muted" to r.muted.takeIf { it > now }, "banned" to r.banned.takeIf { it > now }, "worth" to worth[r.uid], "flag" to flagged[r.uid]) })
+                "muted" to r.muted.takeIf { it > now }, "banned" to r.banned.takeIf { it > now }, "worth" to worth[r.uid], "flag" to flagged[r.uid], "ours" to r.ours) })
     }
 
     // ---- one player ----

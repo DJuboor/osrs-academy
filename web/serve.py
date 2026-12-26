@@ -129,7 +129,7 @@ STAFF = {"me": (), "staff": (), "visitors": (), "log": ("target", "limit"), "rep
          "account": ("target",), "reset": ("target", "reason"), "delete": ("target", "confirm", "reason"), "controls": (),
          "verify": ("code",), "totp_begin": (), "totp_confirm": ("code",),
          # passkeys: adding and removing one, and signing in with one (PASSKEY_ENTER, asked before there is a sign-in)
-         "passkey_begin": ("code",), "passkey_add": ("id", "client", "data", "key"), "passkey_remove": ("target",), "passkey_ask": (), "passkey_login": ("id", "client", "data", "signature"),
+         "passkey_begin": ("code", "password"), "passkey_add": ("id", "client", "data", "key"), "passkey_remove": ("target",), "passkey_ask": (), "passkey_login": ("id", "client", "data", "signature"),
          # the Worlds page: the host agent's operation, asked of the agent once the world says the owner may
          "capacity": ("op", "target", "role", "preset"), "bugreports": ("handled",), "bugreport": ("target",), "bugreport_zip": ("target",), "bugreport_done": ("target", "open"),
          # the Players, Bot watch, Gold and Economy tabs (platform.live.StaffTools, where the world has them on)
@@ -1046,13 +1046,13 @@ class Site:
     def is_staff(self, session: str, address: str) -> bool:
         """Whether the sign-in is a staff account's, as the account home says it (asked once in STAFF_SEEN a sign-in).
         Only for showing the way to /admin: the world reads the role itself on every action there. A sign-in that
-        still owes its two-factor code is staff's too."""
+        still owes its code or its passkey is staff's too."""
         if not session:
             return False
 
         def ask() -> bool:
             status, d = self.staff("me", {}, address, session)
-            return status == 200 or d.get("error") == "code"
+            return status == 200 or d.get("error") in ("code", "passkey_due")
         return self.staffed.get(session[:64], ask)
 
     def deliver(self, mails, address: str = "", staff: bool = False) -> threading.Thread | None:

@@ -113,7 +113,7 @@ object Account {
     }
 
     /** The account [raw] names when [password] is its password; else the refusal. */
-    private fun password(raw: String, password: String, address: String): Pair<String?, Pair<Int, Map<String, Any?>>> {
+    internal fun password(raw: String, password: String, address: String): Pair<String?, Pair<Int, Map<String, Any?>>> {
         if (LoginGuard.wrong.blocked(address)) return null to LIMIT
         val n = Signup.name(raw)
         if (!LoginGuard.mayTry(n, address)) return null to LIMIT // its guesses are counted with the game's logins, by account too
@@ -295,15 +295,20 @@ object Account {
         val (n, no) = password(raw, password, address)
         if (n == null) return no
         Characters.owner(n).takeIf { it != n }?.let { return refused("$n is a character of $it: sign in as $it, whose two-factor covers it") }
+        keyed(n)?.let { return it }
         val (secret, uri) = TwoFactor.begin(n, OAuth.name()) ?: return refused("two-factor is on already")
         return 200 to mapOf("ok" to true, "secret" to secret, "uri" to uri)
     }
+
+    /** Staff whose second step is a passkey turn codes on where it is asked for: here the password alone would get past it. */
+    private fun keyed(n: String) = if (Staff.keyed(n)) refused("$n has a passkey: turn codes on in the staff portal, under Security") else null
 
     /** The app's first code, from the browser that holds [session] and the token [computer]: it has given one now. */
     fun confirmTwoFactor(raw: String, session: String, code: String, computer: String, device: String, address: String): Pair<Int, Map<String, Any?>> {
         val (n, no) = signedIn(raw, "", session, address)
         if (n == null) return no
         if (TwoFactor.on(n)) return refused("two-factor is on already")
+        keyed(n)?.let { return it }
         val c = TwoFactor.counted(n, address) { TwoFactor.confirm(n, code) }
         val codes = c.got ?: return codeRefusal(if (c.wait) TwoFactor.Answer.WAIT else TwoFactor.Answer.WRONG)!!
         TwoFactor.pass(session, n)
@@ -317,7 +322,7 @@ object Account {
         if (!TwoFactor.on(n)) return refused("two-factor is not on")
         if (Staff.required() && Staff.isStaff(n)) return refused("staff accounts must have two-factor on")
         codeRefusal(TwoFactor.answer(n, code, address))?.let { return it }
-        TwoFactor.reset(n)
+        TwoFactor.off(n)
         return 200 to security(n, computer) + ("mail" to listOfNotNull(proven(AccountEmail.of(n))?.let { mail(it.email, "totp_off", n) }))
     }
 

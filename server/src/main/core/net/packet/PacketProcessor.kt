@@ -282,7 +282,7 @@ object PacketProcessor {
                         for (message in messages) {
                             if (message.isNotBlank())
                                 PlayerMonitor.logChat(pkt.player, "global", message)
-                                GlobalChat.process(pkt.player.username, message, Rights.getChatIcon(pkt.player))
+                                GlobalChat.process(pkt.player.username, message, platform.bots.NameIcon.line(pkt.player)) // academy: the crown and the ironman's helm
                         }
                         return
                     }
@@ -294,7 +294,7 @@ object PacketProcessor {
                             builder.sender = pkt.player.name
                             builder.clanName = pkt.player.communication.clan.owner.lowercase().replace(" ", "_")
                             builder.message = message
-                            builder.rank = Rights.getChatIcon(pkt.player)
+                            builder.rank = platform.bots.NameIcon.line(pkt.player) // academy: as the global line above
                             PlayerMonitor.logChat(pkt.player, "clan", message)
                             ManagementEvents.publish(builder.build())
                             platform.bots.BotTalk.clan(pkt.player, message) // academy: bots in this clan chat may answer

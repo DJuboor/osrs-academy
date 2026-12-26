@@ -104,6 +104,16 @@ class StaffTest {
         assertEquals(0, store.getAccountInfo(boss).rights)
         val code = TwoFactor.code(secret, System.currentTimeMillis() / 30_000 + 1)
         assertEquals(200, post("""{"username":"codeboss","password":"hunter22","code":"$code"}"""), "the password and the code")
+
+        // an owner whose second step is a passkey: nothing here can ask for one
+        val keyed = account("keyboss"); val site = "site" to "https://example.org"
+        Moderation.record(Moderation.By.OPERATOR, "owner", keyed, 1, ""); WorldPreset.forgetGrants()
+        assertEquals(200, post("""{"username":"keyboss","password":"hunter22"}"""))
+        sessions[keyed] = WebSessions.issue(keyed)
+        val begun = act(keyed, "passkey_begin", site)
+        assertEquals(200, act(keyed, "passkey_add", *TwoFactorTest.Device().made(begun.second["challenge"])).first, begun.toString())
+        assertEquals(403, post("""{"username":"keyboss","password":"hunter22","account":"keyboss","rights":2}"""))
+        assertEquals(0, store.getAccountInfo(keyed).rights)
     }
 
     /** A player is refused everything; a moderator moderates but sets no role and no preset; each change is logged by name. */

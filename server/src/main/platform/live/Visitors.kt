@@ -20,7 +20,7 @@ object Visitors {
     fun house(name: String): Boolean = Academy.kind(name) == "resident" || Ladder.house(name) || LOAD.matches(name)
 
     /** An address that tells a home: the agent layer's own logins ("agent") and this machine's do not. */
-    private fun home(address: String) = address.count { it == '.' } == 3 && !address.startsWith("127.") || address.count { it == ':' } > 1 && address != "::1"
+    internal fun home(address: String) = address.count { it == '.' } == 3 && !address.startsWith("127.") || address.count { it == ':' } > 1 && address != "::1"
 
     private fun how(person: Boolean, ai: Boolean) = when { person && ai -> "both"; person -> "person"; ai -> "ai"; else -> null }
 

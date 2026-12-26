@@ -2,7 +2,8 @@ package rt4;
 
 /**
  * academy: the name icons (set C, badges and shields), one before each player's name in public chat and in the right-click
- * menu's player rows, as OSRS puts the ironman helm there. The world picks it by priority (the server's platform/bots
+ * menu's player rows, as OSRS puts the ironman helm there; the helm also stands after a staff crown, and in clan, private
+ * and global lines. The world picks it by priority (the server's platform/bots
  * NameIcon: a staff crown, a scripted bot, an RL agent, a resident, the ironman modes, the co-pilot, mobile, a person)
  * and sends its kind at the appearance block's end (the kind, then the attributes) and as public chat's icon byte.
  * The nine sprites (sprites/academy/name_icons, ids 50601-50609) and Group Iron Man's helm (50612, Old School RuneScape's own:
@@ -27,6 +28,7 @@ public final class AcademyNameIcons {
 	private static final String[] MODE = {null, "ironman", "hardcore ironman", "ultimate ironman"};
 	private static final String SEP = " · ";
 	private static final int BG = 0xFFFFA0; // Cs1ScriptRunner's tooltip
+	private static final JagString IMG = JagString.parse("<img=");
 
 	/** The name icon index of HUMAN's sprite (the cache's count), -1 until loaded. */
 	public static int base = -1;
@@ -77,7 +79,33 @@ public final class AcademyNameIcons {
 
 	/** [name] with [player]'s icon before it. */
 	public static JagString name(Player player, JagString name) {
-		return player.nameKind == 0 ? name : JagString.concatenate(new JagString[]{tag(player.nameKind), name});
+		return name(player.nameKind, name);
+	}
+
+	/** [name] behind the icon of [kind], and behind a crown the ironman's helm of who was seen under that name. */
+	static JagString name(int kind, JagString name) {
+		Integer attributes = kind == MOD || kind == ADMIN ? seen.get(name.toString()) : null;
+		return line(kind, attributes == null ? 0 : helm(attributes), name);
+	}
+
+	/** [name] behind the icon of [kind] and an ironman's [helm] (its kind, 0 for none), as clan and private lines come with. */
+	static JagString line(int kind, int helm, JagString name) {
+		return JagString.concatenate(new JagString[]{tag(kind), tag(helm), name});
+	}
+
+	/** The helm's kind of a player's attributes, 0 for none. */
+	private static int helm(int attributes) {
+		int mode = attributes & 0x3;
+		return mode != 0 ? IRONMAN + mode - 1 : (attributes & ATTR_GROUP) != 0 ? GROUP_IRONMAN : 0;
+	}
+
+	/** A chat line's name without the icons before it. */
+	static JagString bare(JagString name) {
+		JagString s = name;
+		for (int end; s.startsWith(IMG) && (end = s.indexOf('>', 0)) > 0; ) {
+			s = s.substring(end + 1);
+		}
+		return s;
 	}
 
 	/** Player.decodeAppearance: what the label says for [name]. */

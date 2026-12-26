@@ -142,6 +142,7 @@ object WorldPreset {
         // the public proxy passes this route: the password is a sign-in like any other, so it asks for the owner's code
         val login = name.trim().lowercase().replace(' ', '_')
         if (Staff.mustTurnOn(login)) { Http.json(ex, mapOf("error" to "turn two-factor on for this account first"), 403); return false }
+        if (Staff.keyed(login)) { Http.json(ex, mapOf("error" to "this account has a passkey: use the staff portal, or turn codes on there"), 403); return false }
         if (!platform.accounts.McpTokens.coded(ex, b, login, "the owner's two-factor code is needed: send it as code")) return false
         platform.accounts.LoginGuard.succeeded(name, Access.address(ex))
         return true
