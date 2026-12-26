@@ -162,6 +162,7 @@ object Crossing {
             if (why != waiting) { waiting = why; if (why.isNotEmpty()) log(Crossing::class.java, Log.INFO, "crossing: waiting for $why") }
             val may = reasons.filter { it.second == null }.map { it.first }.sortedBy { it.location.regionId }.take(atOnce) // neighbours together
             if (may.isNotEmpty()) {
+                may.forEach(Passage::leave)
                 asked += may.map { Asked(it, it.session) }
                 move.move(may.map { it.session }, next)
             }

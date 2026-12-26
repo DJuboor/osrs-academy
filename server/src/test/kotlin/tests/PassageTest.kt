@@ -3,6 +3,10 @@ package tests
 import MockPlayer
 import MockSession
 import TestUtils
+import content.quest.dwarfcannon.CannonTimer
+import content.quest.dwarfcannon.DMCHandler
+import content.skill.hunter.HunterManager
+import content.skill.hunter.Traps
 import content.system.groupfinder.GroupFinder
 import core.api.registerTimer
 import core.api.spawnTimer
@@ -11,13 +15,17 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.login.PlayerSaver
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.entity.skill.Skills
+import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
+import core.game.node.scenery.Scenery
+import core.game.node.scenery.SceneryBuilder
 import core.game.system.task.Pulse
 import core.game.system.timer.TimerRegistry
 import core.game.system.timer.impl.PoisonImmunity
 import core.game.system.timer.impl.Skulled
 import core.game.world.GameWorld
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
 import core.game.world.repository.Repository
 import core.game.world.update.MapChunkRenderer
 import core.game.world.update.NPCRenderer
@@ -37,7 +45,7 @@ import platform.relay.Passage
 
 /** A player goes from one server to another while they play (platform.relay.Passage); here both are this one. */
 class PassageTest {
-    companion object { init { TestUtils.preTestSetup(); for (t in listOf(Skulled(), PoisonImmunity())) if (TimerRegistry.getTimerInstance(t.identifier) == null) TimerRegistry.registerTimer(t) } }
+    companion object { init { TestUtils.preTestSetup(); for (t in listOf(Skulled(), PoisonImmunity(), CannonTimer())) if (TimerRegistry.getTimerInstance(t.identifier) == null) TimerRegistry.registerTimer(t) } }
 
     private val here = ArrayList<Player>()
     private val npcs = ArrayList<NPC>()
@@ -197,6 +205,19 @@ class PassageTest {
         assertNull(Passage.busy(p, Passage.held()))
     }
 
+    @Test fun aPulseThatRunsAsLongAsTheyPlayHoldsOneForFiveMinutes() {
+        val p = player("pass_timer")
+        TestUtils.advanceTicks(10, false)
+        class Timer : Pulse(1) { val whose = p; override fun pulse() = false }
+        val timer = Timer(); val step = Timer()
+        fun ask(ticks: Int, vararg running: Pulse): String? { var why: String? = null; repeat(ticks) { why = Passage.busy(p, Passage.held(arrayOf(*running))); GameWorld.ticks++ }; return why }
+        assertEquals("a pulse: ${timer.javaClass.name}", ask(Passage.LONG, timer))
+        assertNull(ask(1, timer))
+        assertNotNull(ask(1, timer, step), "a step of what they do now")
+        assertNull(ask(1, timer))
+        ask(1); assertNotNull(ask(1, timer), "it stopped and began again")
+    }
+
     @Test fun nothingButAnAttributeHoldsOneForTwoMinutes() {
         val p = player("pass_marked")
         TestUtils.advanceTicks(10, false)
@@ -260,6 +281,51 @@ class PassageTest {
         val there = q.familiarManager.familiar
         assertEquals(yak.id, there.id); assertEquals(index, there.index); assertEquals(at, there.location)
         assertNull(Passage.busy(q, Passage.held()))
+    }
+
+    /** One in the cows' field with a cannon standing and 40 cannonballs. */
+    private fun cannoneer(name: String) = player(name, Location.create(3258, 3272, 0)).also { p ->
+        for (part in listOf(6, 8, 10, 12)) p.inventory.add(Item(part))
+        p.inventory.add(Item(2, 40))
+        DMCHandler.construct(p); TestUtils.advanceTicks(12, false)
+    }
+
+    @Test fun aCannonStandsThereAsItDidHere() {
+        val p = cannoneer("pass_cannon")
+        val was = p.getAttribute<DMCHandler>("dmc"); was.startFiring()
+        fun timer(p: Player) = p.timers.activeTimers.filterIsInstance<CannonTimer>().single()
+        val at = was.cannon.location; val left = timer(p).ticksUntilDecay
+        assertNull(Passage.busy(p, Passage.held()))
+
+        val (q) = move(p)
+        val now = q.getAttribute<DMCHandler>("dmc")
+        assertEquals(at, now.cannon.location); assertSame(now.cannon, RegionManager.getObject(at)); assertEquals(30, now.cannonballs)
+        assertTrue(timer(q).isFiring); assertEquals(left, timer(q).ticksUntilDecay)
+        TestUtils.advanceTicks(5, false)
+        assertTrue(timer(q).ticksUntilDecay < left, "it goes on there")
+        val balls = now.cannonballs
+        now.clear(true)
+        assertEquals(listOf(1, 1, 1, 1, 10 + balls), listOf(6, 8, 10, 12, 2).map { q.inventory.getAmount(it) }); assertNotSame(now.cannon, RegionManager.getObject(at))
+        assertFalse(q.savedData.activityData.isLostCannon)
+    }
+
+    @Test fun aCannonLeftOnAServerThatCarriesNoneIsNulodions() {
+        val p = cannoneer("pass_older")
+        val state = JSONParser().parse(Passage.pack(p).toJSONString()) as JSONObject
+        state.remove("cannon"); Passage.gone(p); here -= p
+        val (q) = Passage.arrive(listOf(state)) { MockSession() }.also { here += it }
+        TestUtils.advanceTicks(5, false)
+        assertTrue(q.savedData.activityData.isLostCannon); assertNull(q.getAttribute<DMCHandler?>("dmc", null)); assertTrue(q.timers.activeTimers.none { it is CannonTimer })
+    }
+
+    @Test fun aLaidTrapIsOnTheGroundForThemWhenTheyGo() {
+        val p = player("pass_trapper"); HunterManager().login(p)
+        val at = p.location.transform(1, 0, 0)
+        HunterManager.getInstance(p).register(Traps.BIRD_SNARE, null, SceneryBuilder.add(Scenery(19175, at)))
+        Passage.leave(p)
+        assertEquals(0, HunterManager.getInstance(p).trapAmount)
+        assertEquals(p.details.uid, GroundItemManager.get(10006, at, p)?.dropperUid)
+        assertNotEquals(19175, RegionManager.getObject(at)?.id)
     }
 
     @Test fun aHolidaysVisitorKeepsThemWaitingOnlyWhileItIsThere() {

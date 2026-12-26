@@ -22,6 +22,8 @@ import core.game.node.entity.combat.CombatSwingHandler;
 import core.game.world.GameWorld;
 import org.rs09.consts.Sounds;
 
+import java.util.List;
+
 import static core.api.ContentAPIKt.*;
 
 /**
@@ -62,6 +64,27 @@ public final class DMCHandler implements LogoutListener {
 	 */
 	public DMCHandler(final Player player) {
 		this.player = player;
+	}
+
+	/**
+	 * academy: a cannon as it stood on the server before an update's ([carried]); its timer came with its owner's others.
+	 */
+	public DMCHandler(final Player player, final List<Integer> was, final CannonTimer timer) {
+		this(player);
+		configure(SceneryBuilder.add(new Scenery(6, Location.create(was.get(0), was.get(1), was.get(2)))));
+		this.cannonballs = was.get(3);
+		this.direction = DMCRevolution.values()[was.get(4)];
+		this.timer = timer;
+		timer.setDmcHandler(this);
+		player.setAttribute("dmc", this);
+	}
+
+	/**
+	 * academy: where it stands, its cannonballs and the way it faces, for an update's next server (platform.relay.Passage).
+	 */
+	public List<Integer> carried() {
+		final Location l = cannon.getLocation();
+		return List.of(l.getX(), l.getY(), l.getZ(), cannonballs, direction.ordinal());
 	}
 
 	/**

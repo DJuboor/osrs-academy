@@ -1,5 +1,7 @@
 package platform.relay
 
+import content.quest.dwarfcannon.CannonTimer
+import content.quest.dwarfcannon.DMCHandler
 import content.system.groupfinder.GroupFinder
 import content.skill.hunter.HunterManager
 import core.api.log
@@ -20,6 +22,7 @@ import core.game.node.entity.player.info.login.PlayerSaver
 import core.game.node.entity.player.link.HintIconManager
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.item.Item
+import core.game.node.scenery.SceneryBuilder
 import core.game.system.communication.ClanEntry
 import core.game.system.communication.ClanRank
 import core.game.system.communication.ClanRepository
@@ -89,7 +92,7 @@ object Passage {
     /** Attributes whose value is an object: those the save holds, or a login or [over] makes again. */
     private val MADE_AGAIN = setOf("watch:seen", "ge-records", "tt-manager", "academy:skilling", "slayer-manager", "academy:slayer-rewards", "academy:scroll-store",
         "academy:headgear-scrolls", "barcrawl-inst", "job-manager", "academy:collectors", "academy:collection-log", "questing:paused", "bg-manager", "academy:holiday",
-        "academy:presents", "academy:bank-presets", "academy:potion-store", "deepwild-value-listener", "autocast_component", "route:drawn", AncientCurses.ATTR_STATE)
+        "academy:presents", "dmc", "academy:bank-presets", "academy:potion-store", "deepwild-value-listener", "autocast_component", "route:drawn", AncientCurses.ATTR_STATE)
     /** Those a finished window, talk or fight leaves behind and the next one writes anew. */
     private val LEFT_OVER = setOf("ge-temp", "shop", "shop-cont", "shop-listener", "smith-bar", "lastRequest", "guide-price", "combat-attacker", "aggressor", "lamp", "caller",
         "itemselect-callback", "itemselect-keepalive", "gf:window", "academy:questing-window", "myths:safe")
@@ -152,19 +155,34 @@ object Passage {
     /** The players the world's running pulses have in hand, each with the pulse's name for the log: one they check, one in a field, one a lambda of theirs took along. */
     fun held(pulses: Array<Pulse> = GameWorld.Pulser.currentPulses): Map<Player, String> {
         val out = IdentityHashMap<Player, String>()
-        var by = ""
+        val held = IdentityHashMap<Pulse, Int>()
+        val hand = ArrayList<Player>()
         fun look(o: Any, deep: Boolean) {
             for (f in holders(o.javaClass)) when (val v = f.get(o)) {
                 null -> {}
-                is Player -> out[v] = by
-                is Array<*> -> v.forEach { if (it is Player) out[it] = by }
-                is Collection<*> -> if (v.size <= 64) v.toList().forEach { if (it is Player) out[it] = by }
+                is Player -> hand += v
+                is Array<*> -> v.forEach { if (it is Player) hand += it }
+                is Collection<*> -> if (v.size <= 64) v.toList().forEach { if (it is Player) hand += it }
                 else -> if (deep && (v.javaClass.isSynthetic || '$' in v.javaClass.name)) look(v, false)
             }
         }
-        for (p in pulses) if (p.isRunning && p !is PacketProcessor.Walk && (p as? MovementPulse)?.mover !is Familiar) { by = p.javaClass.name; look(p, true) } // a walk goes along, and a familiar follows on there
+        for (p in pulses) if (p.isRunning && p !is PacketProcessor.Walk && (p as? MovementPulse)?.mover !is Familiar) { // a walk goes along, and a familiar follows on there
+            hand.clear(); look(p, true)
+            if (hand.isEmpty()) continue
+            val from = since[p] ?: GameWorld.ticks
+            held[p] = from
+            val long = GameWorld.ticks - from
+            if (long == LONG) log(Passage::class.java, Log.INFO, "${p.javaClass.name} keeps nobody any longer: ${hand.map { it.name }}")
+            if (long < LONG) hand.forEach { out[it] = p.javaClass.name }
+        }
+        since = held
         return out
     }
+
+    /** Ticks after which a pulse that still has somebody in hand is no step of what they do, but one that runs as long as they are in the world: it stays behind as at a logout. Five minutes. */
+    val LONG: Int get() = core.tools.secondsToTicks(300)
+    /** Since when each pulse has had somebody in hand, tick after tick. */
+    private var since: Map<Pulse, Int> = IdentityHashMap()
 
     // ---- plain values as text, their kind kept ----
 
@@ -257,6 +275,7 @@ object Passage {
             listOf(i.slot, i.targetType, i.arrowId, i.modelId, i.height, i.index) + (i.location?.let { listOf(it.x, it.y, it.z) } ?: emptyList())
         }
         out["overlay"] = p.interfaceManager.overlay?.id
+        cannon(p)?.let { out["cannon"] = it.carried() }
         p.familiarManager.familiar?.let { f -> out["familiar"] = listOf(f.index, f.location.x, f.location.y, f.location.z, f.direction.ordinal) }
         out["sees"] = JSONObject().also { o ->
             val r = p.renderInfo
@@ -275,6 +294,9 @@ object Passage {
         "look" to { p -> p.appearance }, "prayer" to { p -> p.prayer }, "properties" to { p -> p.properties }, "fight" to { p -> p.properties.combatPulse as CombatPulse },
         "hits" to { p -> p.impactHandler }, "path" to { p -> p.walkingQueue })
 
+    /** [p] is about to go, and their client still hears of it: a trap they laid stays behind as at a logout, on the ground for them. */
+    fun leave(p: Player) { HunterManager.getInstance(p)?.logout(p) }
+
     /** [p], packed, is no more here: taken out of the world without a logout, and no save of theirs is written from here again. */
     fun gone(p: Player) {
         p.details.saveParsed = false
@@ -282,6 +304,7 @@ object Passage {
         unseen(p) {
             p.isPlaying = false
             p.familiarManager.familiar?.clear()
+            cannon(p)?.let { SceneryBuilder.remove(it.cannon) }
             p.communication.clan?.players?.removeIf { it.player === p }
             GroupFinder.crossed(p)
             UpdateSequence.renderablePlayers.remove(p)
@@ -379,6 +402,11 @@ object Passage {
         p.timers.clearTimers()
         for ((timer, new) in timers) (if (new) p.timers.newTimers else p.timers.activeTimers) += timer // a new one's first run is counted from its first tick
 
+        timers.firstNotNullOfOrNull { it.first as? CannonTimer }?.let { t ->
+            val was = st["cannon"]
+            if (was != null) DMCHandler(p, ints(was), t) else { p.timers.removeTimer(t); p.savedData.activityData.isLostCannon = true } // left on a server that carries none: Nulodion has it
+        }
+
         p.prayer.active.clear()
         (st["prayers"] as List<String>).forEach { n -> PrayerType.values().firstOrNull { it.name == n }?.let { p.prayer.active += it } }
         PARTS.forEach { (name, of) -> fill(of(p), st[name] as JSONObject, if (name == "fight") Pulse::class.java else Any::class.java) }
@@ -415,6 +443,9 @@ object Passage {
         p.updateMasks.reset()
         p.properties.isTeleporting = false
     }
+
+    /** The cannon [p] has standing. */
+    private fun cannon(p: Player): DMCHandler? = p.getAttribute<DMCHandler?>("dmc", null)
 
     /** The arrows [p]'s client shows, each still theirs to take away; one on somebody who is not here is left out. */
     private fun icons(p: Player, was: List<*>) = unseen(p) {
