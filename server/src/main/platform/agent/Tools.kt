@@ -1,6 +1,7 @@
 package platform.agent
 
 import content.system.groupfinder.GroupFinder.Kind
+import core.game.dialogue.DialogueInterpreter
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -412,7 +413,7 @@ object Tools {
             }
             settleLater(a, (n(args, "maxTicks") ?: 30).coerceIn(1, 300), since)
         },
-        Tool("dialogue_continue", "Click to continue the open dialogue. With times, keep clicking continue, one click a game tick as a person clicking as fast as they can, until a question (answer it with dialogue_choose), the dialogue closes, or times clicks; `read` lists every line passed.",
+        Tool("dialogue_continue", "Click to continue the open dialogue. With times, keep clicking continue, one click a game tick as a person clicking as fast as they can, until a question (answer it with dialogue_choose), a hint (do what it says), the dialogue closes, or times clicks; `read` lists every line passed.",
             player + mapOf("times" to int("default 1: how many lines to click through, at most a person's pace (one a tick)")), listOf("player")) { args ->
             val a = need(args)
             val since = a.log.last
@@ -422,6 +423,7 @@ object Tools {
                     val p = a.player!!
                     val chat = dialogueBox(p) ?: throw ToolError("no dialogue is open")
                     if (chat.id in OPTION_MENUS || chat.id in PICTURE_MENUS) throw ToolError("this dialogue asks a question: use dialogue_choose")
+                    if (chat.id in DialogueInterpreter.HINT_BOXES) throw ToolError(HINT)
                     a.send(Packet.ContinueOption(p, chat.id, -1, -1, 132))
                 }
                 return@Tool settleLater(a, 10, since)
@@ -434,6 +436,7 @@ object Tools {
                     val p = a.player ?: return@game null to "offline"
                     val chat = dialogueBox(p) ?: return@game null to "closed"
                     if (chat.id in OPTION_MENUS || chat.id in PICTURE_MENUS) return@game null to "question"
+                    if (chat.id in DialogueInterpreter.HINT_BOXES) return@game null to "hint"
                     val text = a.session.texts[chat.id].orEmpty().toSortedMap().values.map { it.replace(TAG, "").trim() }.filter { it.isNotEmpty() }.joinToString(" ")
                     if (text == last && waited < 3) return@game null to null // the line has not turned yet: wait a tick
                     a.send(Packet.ContinueOption(p, chat.id, -1, -1, 132))
@@ -444,6 +447,7 @@ object Tools {
                 pause(1)
             }
             if (clicks == 0 && stopped == "closed") throw ToolError("no dialogue is open")
+            if (clicks == 0 && stopped == "hint") throw ToolError(HINT)
             if (clicks == 0 && stopped == "question") throw ToolError("this dialogue asks a question: use dialogue_choose")
             val r = settleLater(a, 2, since).let { if (it is Parked) it.get() else it }
             @Suppress("UNCHECKED_CAST")
@@ -1600,7 +1604,7 @@ object Tools {
                 out["options"] = (2 until 2 + (chat.id - 224) / 2).mapNotNull { lines[it]?.let(clean) }
             } else {
                 out["text"] = lines.values.map(clean).filter { it.isNotEmpty() && it != "Click here to continue" }.joinToString(" | ")
-                out["canContinue"] = true
+                if (chat.id in DialogueInterpreter.HINT_BOXES) out["hint"] = HINT else out["canContinue"] = true
             }
             out["chatbox"] = chat.id
             makeMenu(p)?.let { m -> out["make"] = m.items.map { it.name }; out["hint"] = "a make menu: answer it with make {item, amount}" }
@@ -1615,6 +1619,8 @@ object Tools {
     }
 
     internal val OPTION_MENUS = setOf(228, 230, 232, 234)
+    /** What an agent is told of Tutorial Island's hint box. */
+    private const val HINT = "a hint that stays up: do what it says; it has nothing to continue"
     /** A text's markup (colours, line breaks), as the client draws none of it: compiled once, not a call. */
     private val TAG = Regex("<[^>]+>")
 
@@ -1655,7 +1661,7 @@ object Tools {
     /** One click on the open chat line when it asks nothing (an NPC's line before or after a question); false otherwise. */
     fun continueLine(a: Agent, p: Player): Boolean {
         val chat = dialogueBox(p) ?: return false
-        if (chat.id in OPTION_MENUS || chat.id in PICTURE_MENUS) return false
+        if (chat.id in OPTION_MENUS || chat.id in PICTURE_MENUS || chat.id in DialogueInterpreter.HINT_BOXES) return false
         a.send(Packet.ContinueOption(p, chat.id, -1, -1, 132))
         return true
     }

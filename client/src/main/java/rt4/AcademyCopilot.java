@@ -27,6 +27,7 @@ public final class AcademyCopilot {
 	private static final int TAB_SELECTED = 1030; // a tab button's sprite while its tab is shown
 	public static final int ICON = 39001; // sprites/sprites.json: academy/copilot.png, a ship's wheel
 	private static final int[] IGNORE = {50, 65}; // the Ignore list's button and icon
+	private static final int IGNORE_LIST = 551;
 	private static final int W = 190, H = 261, GOAL_MAX = 240, POLL_MS = 1500;
 	private static final int ORANGE = 0xff981f, WHITE = 0xffffff, MUTED = 0x9f9f9f, GREEN = 0x00ff00, YELLOW = 0xffff00, CYAN = 0x7fd8d8;
 	private static final int BOX = 0x554c41, BOX_ON = 0x6e1f17, LIGHT = 0x726451, DARK = 0x2e2b23, FIELD = 0x2a251e, FIELD_EDGE = 0x1a1612, DISABLED = 0x6b5d45;
@@ -189,9 +190,10 @@ public final class AcademyCopilot {
 		}
 		Component[] top = InterfaceList.components[RESIZABLE];
 		boolean on = on();
+		boolean ignore = !on && ignoreTab();
 		for (int i : IGNORE) { // the Ignore list's own tab button is hidden (AcademyFriends clicks it); ours is in its place
 			if (top != null && top.length > i && top[i] != null) {
-				top[i].hidden = on;
+				top[i].hidden = !ignore;
 			}
 		}
 		tab.hidden = icon.hidden = !on;
@@ -209,6 +211,16 @@ public final class AcademyCopilot {
 				}
 			}
 		}
+	}
+
+	/** The world has given the player the Ignore list's tab, which Tutorial Island does at Brother Brace's step. */
+	static boolean ignoreTab() {
+		for (ComponentPointer p = (ComponentPointer) InterfaceList.openInterfaces.head(); p != null; p = (ComponentPointer) InterfaceList.openInterfaces.next()) {
+			if (p.interfaceId == IGNORE_LIST) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** The side panel's place on screen: its container (746:77) and the layers above it. */

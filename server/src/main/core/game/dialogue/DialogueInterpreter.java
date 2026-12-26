@@ -311,6 +311,9 @@ public final class DialogueInterpreter {
         return box;
     }
 
+    /** The two hint boxes, plain and scrolling: they stay up while the player does as they say, and have no continue. */
+    public static final java.util.Set<Integer> HINT_BOXES = java.util.Set.of(372, 421);
+
     /** 372's rows: the title's y, the first line's, the step between lines, a row's height; the chat box's slot is 124 tall. */
     private static final int HINT_TITLE_Y = 5, HINT_LINE_Y = 26, HINT_STEP = 16, HINT_ROW = 17, HINT_SLOT = 124;
 

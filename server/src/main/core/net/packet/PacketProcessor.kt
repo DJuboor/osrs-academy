@@ -338,6 +338,7 @@ object PacketProcessor {
                 player.debug("Child: ${pkt.child}")
                 player.debug("Slot: ${pkt.slot}")
                 player.debug("------------------------")
+                if (player.interfaceManager.chatbox?.id in core.game.dialogue.DialogueInterpreter.HINT_BOXES) return // academy: a hint has nothing to continue, and the talk under it is over
                 if (player.dialogueInterpreter.dialogue == null) {
                     val action = player.dialogueInterpreter.actions.removeFirstOrNull() // taken before the close, which drops what is left
                     player.interfaceManager.closeChatbox()

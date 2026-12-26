@@ -352,6 +352,17 @@ class AgentToolGapsTest {
         }
     }
 
+    /** Tutorial Island's hint stays up and has no continue: the tool says so and no click is sent. */
+    @Test fun aHintIsNotContinued() {
+        agent("gaphint").use { p ->
+            content.area.tutisland.sendStageDialog(p, 6)
+            val open = call("observe", "gaphint")["open"] as Map<*, *>
+            assertTrue("canContinue" !in open && "do what it says" in open["hint"].toString(), "$open")
+            for (args in listOf(emptyArray(), arrayOf<Pair<String, Any?>>("times" to 5)))
+                assertTrue("do what it says" in assertThrows(ToolError::class.java) { call("dialogue_continue", "gaphint", *args) }.message!!)
+        }
+    }
+
     /** A cutscene's player can't walk, so its dialogue isn't closed by a walk: closing it would strand the scene. */
     @Test fun aCutscenesDialogueIsNotClosed() {
         agent("gapscene").use { p ->

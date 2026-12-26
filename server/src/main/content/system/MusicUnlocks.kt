@@ -88,11 +88,11 @@ object MusicUnlocks {
         16453 to intArrayOf(584),
     )
 
-    /** At login: the automatic tracks and the holiday tracks the account has earned. */
+    /** At login: the automatic tracks, without a line in the chat, and the holiday tracks the account has earned. */
     @JvmStatic fun login(player: Player) {
         // on Tutorial Island the island's own track is all there is: the rest come as it ends (TutorialMagicTutorDialogue, platform.agent.Tutorial)
         if (!player.isArtificial && !core.api.getAttribute(player, "tutorial:complete", false)) return
-        for (id in AUTOMATIC) unlock(player, id)
+        for (id in AUTOMATIC) if (!player.musicPlayer.hasUnlocked(id)) player.musicPlayer.unlock(id, false, false)
         content.event.holiday.HolidayUnlocks.tracksOwed(player).forEach { unlock(player, it) }
     }
 

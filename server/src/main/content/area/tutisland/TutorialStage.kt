@@ -4,6 +4,7 @@ import core.api.*
 import core.game.component.Component
 import content.area.tutisland.CharacterDesign
 import core.game.node.Node
+import core.game.node.entity.Entity
 import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.npc.NPC
@@ -35,6 +36,13 @@ object TutorialStage {
         if (stage !in GATHERING || player.scripts.working() || player.dialogueInterpreter.dialogue != null) return
         setAttribute(player, "tutorial:stage", WAITING.getValue(stage))
         load(player, WAITING.getValue(stage))
+    }
+
+    /** Takes [player] on to [step] and shows it. A step passed stays passed: whatever asks for an earlier one shows the player's own again. */
+    fun reach(player: Player, step: Int) {
+        val now = maxOf(step, getAttribute(player, "tutorial:stage", 0))
+        setAttribute(player, "/save:tutorial:stage", now)
+        load(player, now)
     }
 
     /**
@@ -256,8 +264,7 @@ object TutorialStage {
                 sendStageDialog(player, stage)
                 Pulser.submit(object : Pulse(3) {
                     override fun pulse(): Boolean {
-                        setAttribute(player, "tutorial:stage", 33)
-                        load(player, 33)
+                        reach(player, 33)
                         return true
                     }
                 })
@@ -265,7 +272,7 @@ object TutorialStage {
             33 -> {
                 hideTabs(player, login)
                 removeHintIcon(player)
-                registerHintIcon(player, Location.create(3086, 9501, 0), 50)
+                registerHintIcon(player, if (copperFirst(player)) Location.create(3076, 9504, 0) else Location.create(3086, 9501, 0), 50)
                 sendStageDialog(player, stage)
             }
             34 -> {
@@ -510,9 +517,27 @@ object TutorialStage {
     @JvmStatic fun equipLocked(player: Player): Boolean =
         !player.isArtificial && !getAttribute(player, "tutorial:complete", false) && getAttribute(player, "tutorial:stage", 0) < 46
 
+    /** Whether [player] prospected the brown rocks before the grey ones. */
+    fun copperFirst(player: Player): Boolean = getAttribute(player, "tutorial:copper-first", false)
+
     /** academy: the island's anvil makes the dagger it teaches and nothing else. */
     @JvmStatic fun smithingLocked(player: Player, product: Int): Boolean =
         !player.isArtificial && !getAttribute(player, "tutorial:complete", false) && product != Items.BRONZE_DAGGER_1205
+
+    /**
+     * academy: the Magic Instructor's chickens, as in 2006: the first cast has no effect and the second lands and ends the
+     * step. Whether [entity]'s cast at [victim] lands, or null where the usual roll says so.
+     */
+    @JvmStatic fun castLands(entity: Entity, victim: Entity): Boolean? {
+        if (entity !is Player || victim !is NPC || victim.id != NPCs.CHICKEN_41 || getAttribute(entity, "tutorial:stage", 0) != 70) return null
+        if (getAttribute(entity, "tutorial:splashed", false)) {
+            reach(entity, 71)
+            return true
+        }
+        setAttribute(entity, "/save:tutorial:splashed", true)
+        sendStageDialog(entity)
+        return false
+    }
 
     @JvmStatic
     fun hideTabs(player: Player, login: Boolean)
@@ -559,7 +584,7 @@ object TutorialStage {
     private fun updateProgressBar(player: Player)
     {
         val stage = getAttribute(player, "tutorial:stage", 0)
-        val percent = if(stage == 0) 0 else ((stage.toDouble() / 71.0) * 100.0).toInt()
+        val percent = if(stage == 0) 0 else ((stage.toDouble() / 72.0) * 100.0).toInt() // the last step is leaving, which takes the bar away
         val barPercent = if(stage == 0) 0 else (((percent.toDouble() / 100.0) * 20.0).toInt() + 1)
         setVarp(player, 406, barPercent)
         setInterfaceText(player, "$percent% Done", 371, 1)

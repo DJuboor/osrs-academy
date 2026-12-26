@@ -60,4 +60,40 @@ public class AcademyFriendsTest {
 			Player.inTutorialIsland = 0;
 		}
 	}
+
+	/** On Tutorial Island the Ignore list's stone is there once the world has opened that tab, not from the first step. */
+	@Test
+	public void theIgnoreStoneWaitsForItsTab() {
+		Component[][] components = InterfaceList.components;
+		HashTable open = InterfaceList.openInterfaces;
+		int top = InterfaceList.topLevelInterface;
+		Component tab = AcademyCopilot.tab, icon = AcademyCopilot.icon;
+		try {
+			InterfaceList.topLevelInterface = 746;
+			InterfaceList.components = new Component[747][];
+			InterfaceList.components[746] = new Component[66];
+			Component stone = InterfaceList.components[746][50] = new Component(), face = InterfaceList.components[746][65] = new Component();
+			AcademyCopilot.tab = new Component();
+			AcademyCopilot.icon = new Component();
+			InterfaceList.openInterfaces = new HashTable(8);
+			Player.inTutorialIsland = 1;
+			AcademyCopilot.update();
+			assertTrue("not taught yet", stone.hidden && face.hidden && AcademyCopilot.tab.hidden);
+			ComponentPointer list = new ComponentPointer();
+			list.interfaceId = 551;
+			InterfaceList.openInterfaces.put(list, 746L << 16 | 88);
+			AcademyCopilot.update();
+			assertFalse("its step", stone.hidden || face.hidden);
+			Player.inTutorialIsland = 0;
+			AcademyCopilot.update();
+			assertTrue("the co-pilot's place", stone.hidden && face.hidden && !AcademyCopilot.tab.hidden);
+		} finally {
+			Player.inTutorialIsland = 0;
+			InterfaceList.components = components;
+			InterfaceList.openInterfaces = open;
+			InterfaceList.topLevelInterface = top;
+			AcademyCopilot.tab = tab;
+			AcademyCopilot.icon = icon;
+		}
+	}
 }
