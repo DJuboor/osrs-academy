@@ -121,7 +121,7 @@ b=$data/builds/$sha
 # Its files are the commit's alone, from git: the host keeps a bare copy of the repository (<data_dir>/repo.git) that
 # fetches origin over its own link, and this checkout pushes it only what origin lacks (a dev ship's unpushed branch,
 # under refs/builds/), so a ship's tree crosses the network from here only as its new objects. The game cache is no
-# commit's (built from its base, server/tools/cache) and goes as before: built here, copied over the host's last one.
+# commit's (built from its base, server/tools/cache, which stays here) and goes as before: built here, copied over the host's last one.
 tree_here() {
   server/tools/cache/build.sh   # the game cache goes with the tree: built here from its base when this tree's is stale
   local repo=$data/repo.git full url
@@ -137,7 +137,7 @@ tree_here() {
   on "set -o pipefail; [ -e $b/server/data/academy/build.txt ] || { rm -rf $b; mkdir -p $b/server/data; p=\$(ls -td $data/builds/*/ 2>/dev/null | grep -v '/$sha/\$' | head -1); \
       [ -z \"\$p\" ] || [ ! -d \"\$p/server/data/cache\" ] || cp -a \"\$p/server/data/cache\" $b/server/data/; \
       git -C $repo archive $full -- . ':(exclude)client' ':(exclude)docs' ':(exclude)research' ':(exclude)server/src/test/kernel-golden' \
-        ':(exclude)server/tools/cache/base' | tar -x -C $b && git -C $repo archive $full -- research/rl/league/releases.json research/rl/league/bench/models.json client/sprites | tar -x -C $b; }" || { echo "up: no tree of $sha on $host"; exit 1; }
+        ':(exclude)server/tools/cache' | tar -x -C $b && git -C $repo archive $full -- research/rl/league/releases.json research/rl/league/bench/models.json client/sprites | tar -x -C $b; }" || { echo "up: no tree of $sha on $host"; exit 1; }
   sync -a --delete server/data/cache/ "$b/server/data/cache/"
   on "echo $sha > $b/server/data/academy/build.txt"   # world_info's build: the commit the image was made from
 }
