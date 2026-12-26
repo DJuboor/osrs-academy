@@ -3,6 +3,8 @@ package platform.relay
 import content.system.groupfinder.PartyStatus
 import core.api.log
 import core.game.ge.GrandExchange
+import core.game.node.entity.Entity
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.login.PlayerSaver
 import core.game.system.SystemManager
@@ -52,6 +54,10 @@ object Crossing {
     /** How many are written down in one tick for the try. */
     private const val PACKED = 50
     private const val WARM_MS = 40_000L
+    /** A monster of so many life points is no quick kill, and the next server would have it anew. */
+    private const val LONG_FIGHT = 200
+    /** How long the move waits to begin for the fights of characters the AIs play: some never stop fighting. */
+    internal const val AIS_MS = 600_000L
 
     enum class State { NONE, BOOTING, MOVING, DONE, FAILED }
     @Volatile var state = State.NONE; internal set
@@ -121,7 +127,7 @@ object Crossing {
     fun start(to: Int, target: IoSessionTarget = IoSessionTarget { l, port -> RelayLine.move(l, port) }): String? = synchronized(this) {
         if (!RelayLine.on) return "this world has no relay"
         if (state == State.BOOTING || state == State.MOVING) return "under way already"
-        state = State.BOOTING; why = ""; move = target
+        state = State.BOOTING; why = ""; move = target; aisSince = 0L
         Thread({
             try {
                 val l = Line(Socket().also { it.tcpNoDelay = true; it.connect(InetSocketAddress(InetAddress.getLoopbackAddress(), to), STEP_MS) })
@@ -194,6 +200,7 @@ object Crossing {
         val l = line ?: return
         try {
             l.listen(); l.alive()
+            if (!handed && asked.isEmpty() && aisFight()) return
             val ready = asked.filter { it.handled }
             asked.removeAll(ready.toSet())
             asked.removeIf { !it.p.isActive }
@@ -232,6 +239,25 @@ object Crossing {
             }
         }
     }
+
+    /**
+     * Whether the move waits for a character an AI plays, with no client, in a long fight or fighting in an instance. Such a one
+     * goes by a logout the moment the world does ([drop]), and its fight would end there. Nobody has gone yet, so waiting costs
+     * nobody anything; after [AIS_MS] it begins all the same.
+     */
+    internal fun aisFight(now: Long = System.currentTimeMillis()): Boolean {
+        val fighting = Repository.players.filter { it != null && !it.isArtificial && it.session is platform.agent.AgentSession && longFight(it) }
+        if (fighting.isEmpty()) return false
+        if (aisSince == 0L) {
+            aisSince = now
+            log(Crossing::class.java, Log.INFO, "crossing: waiting for the fights of ${fighting.joinToString { it.name }}")
+        }
+        return now - aisSince < AIS_MS
+    }
+    private var aisSince = 0L
+
+    private fun longFight(p: Player): Boolean = p.inCombat() && (p.location.region is core.game.world.map.build.DynamicRegion ||
+        listOf(p.properties.combatPulse.getVictim(), p.getAttribute<Entity>("combat-attacker")).any { it is NPC && it.skills.maximumLifepoints >= LONG_FIGHT })
 
     /** The shared state goes, but for what belongs to those who stay: it goes with them. */
     private fun hand(l: Line, go: List<Player>) {
