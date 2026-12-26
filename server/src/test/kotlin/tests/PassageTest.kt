@@ -343,54 +343,36 @@ class PassageTest {
         } finally { Crossing.state = Crossing.State.NONE; Crossing.coming = false; theirs.set(Crossing, emptyMap<String, Int>()); GroupFinder.clear() }
     }
 
-    /** The agents' port is the next server's from the first move on: it answers the Party Panel of those still on the one before. */
-    @Test fun thePanelOfOneStillOnTheOldServerIsAnsweredByTheNext() {
-        val (a, b) = listOf("pass_ahead", "pass_behind").map { player(it) }
-        fun field(name: String) = Crossing::class.java.getDeclaredField(name).also { it.isAccessible = true }
-        val line = Class.forName("platform.relay.Crossing\$Line").getDeclaredConstructor(java.net.Socket::class.java).also { it.isAccessible = true }
+    /** The agents' port is the next server's from the first move on: what a client asks of one still on the one before is answered by that one. */
+    @Test fun whatTheClientOfOneStillOnTheOldServerAsksIsAnsweredByThatOne() {
+        val b = player("pass_behind")
         val (wasFile, wasOpen) = Access.file to Access.open
         val token = java.io.File.createTempFile("pass", ".token")
-        val at = java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress())
-        val old = java.net.Socket(at.inetAddress, at.localPort); val new = at.accept()
-        fun panel(name: String, key: String): Any {
-            val c = java.net.URL("http://127.0.0.1:${Mcp.port}/api/client/party?player=$name").openConnection() as java.net.HttpURLConnection
-            c.setRequestProperty(Access.KEY_HEADER, key)
-            return if (c.responseCode != 200) c.responseCode else ((JSONParser().parse(c.inputStream.reader()) as JSONObject)["members"] as List<*>)
-                .associate { m -> (m as Map<*, *>).let { (it["name"] as String) to (it["hp"] as Number).toInt() } }
+        /** Who answers [name]'s panel: the port it was asked at last, or the status. */
+        fun panel(name: String, key: String, how: String = "GET"): Int {
+            val c = java.net.URL("http://127.0.0.1:${Mcp.port}/api/pass/panel?player=$name&quest=a%20b").openConnection() as java.net.HttpURLConnection
+            c.requestMethod = how; c.setRequestProperty(Access.KEY_HEADER, key)
+            return if (c.responseCode != 200) c.responseCode else ((JSONParser().parse(c.inputStream.reader()) as JSONObject)["at"] as Number).toInt()
         }
         try {
             Access.file = { token }; Access.open = { false }
-            Mcp.context("/api/client/party") { content.system.groupfinder.PartyStatus.handle(it) }; Mcp.start(0)
-            val key = Access.issue(b)
-            val g = GroupFinder.create(a, content.system.groupfinder.Activities.get("dg")!!, size = 5, first = -1)!!
-            assertNull(GroupFinder.join(b, g))
-            a.skills.lifepoints = 6; b.skills.lifepoints = 4
-            // the server left: the first is gone and the port with them, the other can't go yet
-            Crossing.state = Crossing.State.MOVING; field("line").set(Crossing, line.newInstance(old)); Crossing.handed = true; field("ais").set(Crossing, true)
-            val text = Passage.pack(a).toJSONString(); Passage.gone(a); here -= a
-            b.locks.lockMovement(100)
-            GroupFinder.tick(); Crossing.tickEnd()
-            b.skills.lifepoints = 3; GroupFinder.tick(); Crossing.tickEnd()
-            assertEquals(Crossing.State.MOVING, Crossing.state, Crossing.why)
-            val later = Passage.pack(b).toJSONString(); Passage.gone(b); here -= b
-            // the server they go to
-            Crossing.state = Crossing.State.NONE; Crossing.handed = false
-            Crossing.coming = true; field("theirs").set(Crossing, mapOf("pass_behind" to b.index)); field("up").set(Crossing, true); field("from").set(Crossing, line.newInstance(new))
-            fun come(t: String) = Passage.arrive(listOf(JSONParser().parse(t) as JSONObject)) { MockSession() }.single().also { here += it }
-            come(text); GroupFinder.tick(); Crossing.tickStart()
-            assertEquals(mapOf("Pass Behind" to 3, "Pass Ahead" to 6), panel("Pass%20Behind", key))
+            Mcp.context("/api/pass/panel") { ex -> val q = platform.live.Http.query(ex); if (Access.requirePlayer(ex, q["player"]!!)) platform.live.Http.json(ex, mapOf("at" to if (q["quest"] == "a b") ex.localAddress.port else 0)) }
+            Mcp.start(0)
+            val key = Access.issue(b); val there = Mcp.aside()
+            assertNotEquals(there, Mcp.port)
+            assertEquals(Mcp.port, panel("Pass%20Behind", key))
+            Crossing.coming = true; set("theirs", mapOf("pass_behind" to b.index)); Crossing.pages = there
+            assertEquals(there, panel("Pass%20Behind", key))
             assertEquals(401, panel("Pass%20Behind", "0123456789abcdef"), "theirs alone")
-            field("theirs").set(Crossing, emptyMap<String, Int>())
-            assertEquals(401, panel("Pass%20Behind", key), "one who logged out there")
-            come(later).skills.lifepoints = 5; GroupFinder.tick()
-            assertEquals(mapOf("Pass Ahead" to 6, "Pass Behind" to 5), panel("Pass%20Behind", key), "here, as they are now")
+            assertEquals(Mcp.port, panel("Pass%20Behind", key, "POST"), "what is written is the next server's")
+            Crossing.pages = 0
+            assertEquals(Mcp.port, panel("Pass%20Behind", key), "an older server answers nothing")
         } finally {
-            Crossing.state = Crossing.State.NONE; Crossing.coming = false; Crossing.handed = false
-            field("theirs").set(Crossing, emptyMap<String, Int>()); for (f in listOf("ais", "up")) field(f).set(Crossing, false); for (f in listOf("line", "from")) field(f).set(Crossing, null)
+            Crossing.coming = false; Crossing.pages = 0; set("theirs", emptyMap<String, Int>())
             Mcp.stop(); Access.file = wasFile; Access.open = wasOpen; token.delete()
-            listOf(old, new, at).forEach { it.close() }; GroupFinder.clear()
         }
     }
+    private fun set(field: String, v: Any?) = Crossing::class.java.getDeclaredField(field).also { it.isAccessible = true }.set(Crossing, v)
 
     @Test fun oneWhoseGroupDidNotComeIsShownNone() {
         val p = player("pass_alone")

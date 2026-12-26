@@ -171,11 +171,10 @@ object Access {
         return false
     }
 
-    /** Whether the request may read [player]'s own data: the operator, or that player's client with its session key ([key]:
-     *  of one who plays on another server yet). */
-    fun player(ex: HttpExchange, player: String, key: String? = null): Boolean {
+    /** Whether the request may read [player]'s own data: the operator, or that player's client with its session key. */
+    fun player(ex: HttpExchange, player: String): Boolean {
         if (operator(ex)) return true
-        val want = key ?: keys[Live.key(player)] ?: return false
+        val want = keys[Live.key(player)] ?: return false
         val got = header(ex, KEY_HEADER)
         if (got != null && same(got, want)) return true
         resend(player, want)
@@ -229,8 +228,8 @@ object Access {
     }
 
     /** For a player's own route: true to go on; otherwise the request has been answered 401. */
-    fun requirePlayer(ex: HttpExchange, player: String, key: String? = null): Boolean {
-        if (player(ex, player, key)) return true
+    fun requirePlayer(ex: HttpExchange, player: String): Boolean {
+        if (player(ex, player)) return true
         Http.json(ex, mapOf("error" to "this player's session key is needed ($KEY_HEADER)"), 401)
         return false
     }

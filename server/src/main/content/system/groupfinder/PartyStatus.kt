@@ -32,19 +32,11 @@ object PartyStatus {
 
     fun answer(player: String): String = answers[Live.key(player)] ?: EMPTY
 
-    /** What [told] was, a moment ago, of those still on the server before this one: the port their client asks is this one's. */
-    @Volatile var there = emptyMap<String, List<String?>>()
-
     /** GET /api/client/party?player=. */
     fun handle(ex: HttpExchange) {
         val player = Http.query(ex)["player"] ?: ""
-        val (key, said) = there[Live.key(player)]?.takeIf { Crossing.elsewhere(Live.key(player)) } ?: listOf(null, null)
-        if (Access.requirePlayer(ex, player, key)) Http.jsonText(ex, said ?: answer(player))
+        if (Access.requirePlayer(ex, player)) Http.jsonText(ex, answer(player))
     }
-
-    /** The session key and the answer of each player in a group here, for the server that has the port ([there]). */
-    fun told(): Map<String, List<String?>> = GroupFinder.groups.values.flatMap { it.members }.filter { !it.bot }.mapNotNull { it.player }
-        .associate { Live.key(it) to listOf(it.getAttribute<String?>(Access.KEY_ATTR, null), answer(it.name)) }
 
     /** The bars of [g]'s people as they are now, those another server has as they last were, by name: for the server one of them goes to. */
     fun bars(g: GroupFinder.Group): Map<String, Map<String, Any?>> = g.bars + g.members.mapNotNull { m -> m.player?.takeIf { !m.bot }?.let { m.name to bars(it) } }

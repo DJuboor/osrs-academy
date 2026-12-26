@@ -1,6 +1,5 @@
 package platform.relay
 
-import content.system.groupfinder.PartyStatus
 import core.api.log
 import core.game.ge.GrandExchange
 import core.game.node.entity.player.Player
@@ -33,10 +32,9 @@ import java.util.concurrent.TimeUnit
  *   rest of both, as many as it has room for ([room]), and nobody's tick is late. Said only to a server whose `boot` asks for
  *   it; to a next one that never says it they go as they are ready.
  * - `world`, with the first players, or a tick before them where they are many: the shared state goes whole ([Common]) and is the next server's from there on; each bot is
- *   where it stands now.
+ *   where it stands now. The agents' port goes with it; what a client asks of one still here is asked at `pages` (platform.agent.Mcp).
  * - `players`: those who go this tick. It makes them, answers `here`, and waits: only on `go` do they live there, and only after
  *   `go` are they gone here, so at every moment one server has a player. Both game threads stand still between the two.
- * - `parties`: what those still here are told of their group, whose client asks the agents' port: the next server's by now.
  * - `left`: those who logged out here meanwhile, so they may log in there; `end`: nobody is left here.
  * The one before is an older build: what it does not know to send is missing, and the next one does without.
  */
@@ -135,6 +133,7 @@ object Crossing {
                 timed { l.say("try", all, "npcs" to npcs, *bots) }
                 took += (l.expect("ready", TRY_MS)["ms"] as Number).toLong()
                 atOnce = if (all.isEmpty()) 1 else fits(all.size, took)
+                platform.agent.Mcp.aside()
                 line = l
                 state = State.MOVING
                 log(Crossing::class.java, Log.INFO, "crossing: the next server is up at $next and takes $atOnce at once")
@@ -202,7 +201,6 @@ object Crossing {
             if (now > 0) cross(l, go.take(now))
             asked += go.drop(now)
             left(l)
-            parties(l)
             if (theirPort) { ais = true; l.say("ais") }
             val pending = asked.mapTo(HashSet()) { it.p }
             val reasons = Repository.players.filter { it != null && !it.isArtificial && it !in pending }.map { it to Passage.busy(it, held) }
@@ -240,7 +238,7 @@ object Crossing {
         handed = true
         RelayLine.give()
         val closed = ms()
-        l.say("world", "began" to this.began, "ticks" to GameWorld.ticks, "clock" to platform.clock.GameClock.millis(), "world" to Common.pack(stay), *platform.bots.Along.written(), "theirs" to JSONObject(stay.associate { it.name to it.index }), "more" to go.isNotEmpty())
+        l.say("world", "began" to this.began, "ticks" to GameWorld.ticks, "clock" to platform.clock.GameClock.millis(), "world" to Common.pack(stay), *platform.bots.Along.written(), "theirs" to JSONObject(stay.associate { it.name to it.index }), "more" to go.isNotEmpty(), "pages" to platform.agent.Mcp.aside())
         val said = ms()
         here = stay.associate { it.name to it.index }
         l.expect("here", STEP_MS)
@@ -289,14 +287,6 @@ object Crossing {
         here = here - gone.toSet()
     }
 
-    /** What those still here are told of their group (PartyStatus), when it changed. */
-    private fun parties(l: Line) {
-        if (!handed) return
-        val now = PartyStatus.told()
-        if (now != told) { l.say("parties", "told" to now); told = now }
-    }
-    private var told = emptyMap<String, List<String?>>()
-
     /** One who can't go after all keeps their place: their connection comes back to this server. */
     private fun back(a: Asked) {
         val old = a.session
@@ -331,6 +321,8 @@ object Crossing {
     @Volatile @JvmField var coming = false
     /** Those still on the other server: name to index. */
     @Volatile var theirs: Map<String, Int> = emptyMap(); private set
+    /** Where the other server answers what a client asks of one of them (platform.agent.Mcp.aside); 0: it does not. */
+    @Volatile @JvmField var pages = 0
     private val mine = CountDownLatch(1)
     private val aisCome = CountDownLatch(1)
     private var from: Line? = null
@@ -433,6 +425,7 @@ object Crossing {
                         due = (m["began"] as Number).toLong() + core.ServerConstants.TICK_MS * 5 / 6 // a little before the other's: this one rests when players come
                         theirs = (m["theirs"] as Map<String, Number>).mapValues { it.value.toInt() }
                         Repository.players.reserved = theirs.values.toSet()
+                        pages = (m["pages"] as? Number)?.toInt() ?: 0
                         Common.unpack(m["world"] as JSONObject, ::done)
                         state = State.MOVING
                         RelayLine.take(); done("connections")
@@ -445,7 +438,6 @@ object Crossing {
                         holding = m["more"] == true // the players come at once
                     }
                     "players" -> { done("read"); players(l, m, ::done); log(Crossing::class.java, Log.INFO, "crossing: ${(m["players"] as List<*>).size} came, in ms:$parts") }
-                    "parties" -> PartyStatus.there = m["told"] as Map<String, List<String?>>
                     "left" -> { Common.add(m["with"] as JSONObject); not(m["names"] as List<String>) }
                     "ais" -> aisCome.countDown()
                     "end" -> {
