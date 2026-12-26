@@ -1,8 +1,10 @@
 package rt4;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -82,6 +84,25 @@ public class AcademyItemOpsTest {
 			VarpDomain.varp[AcademyItemOps.HELD_VARP] = AcademyItemOps.HEART_BIT;
 			assertTrue(AcademyItemOps.shown(invigorate, plain) && AcademyItemOps.shown(heart, plain));
 			assertFalse(AcademyItemOps.shown(gem, plain));
+		} finally {
+			VarpDomain.varp[AcademyItemOps.HELD_VARP] = saved;
+		}
+	}
+
+	@Test
+	public void noItemListsGetNewTaskWhereOnlyTheMastersGiveOne() {
+		JagString task = JagString.of("Get new task");
+		JagString[] gem = {JagString.of("Activate"), JagString.of("Check"), task, null, JagString.of("Drop")};
+		int saved = VarpDomain.varp[AcademyItemOps.HELD_VARP];
+		try {
+			VarpDomain.varp[AcademyItemOps.HELD_VARP] = 0;
+			assertTrue(AcademyItemOps.shown(task, gem));
+			assertSame("nothing to hide", gem, AcademyItemOps.listed(gem));
+			assertNull(AcademyItemOps.listed(null));
+			VarpDomain.varp[AcademyItemOps.HELD_VARP] = AcademyItemOps.IN_PERSON_BIT;
+			assertFalse(AcademyItemOps.shown(task, gem));
+			assertArrayEquals(new JagString[]{gem[0], gem[1], null, null, gem[4]}, AcademyItemOps.listed(gem));
+			assertSame("the item's own options stay", task, gem[2]);
 		} finally {
 			VarpDomain.varp[AcademyItemOps.HELD_VARP] = saved;
 		}

@@ -33,8 +33,8 @@ public final class ImplingNode extends BNetNode {
 	 * @param reward the reward.
 	 * @param loot the loot.
 	 */
-	public ImplingNode(int[] npcs, int level, double exp, double puroExp, Item reward, final int respawnTime, final ChanceItem... loot) {
-		super(npcs, new int[] { level }, new double[] { exp, puroExp }, null, reward);
+	public ImplingNode(int[] npcs, int level, double exp, double puroExp, Item reward, CatchRate rate, final int respawnTime, final ChanceItem... loot) {
+		super(npcs, new int[] { level }, new double[] { exp, puroExp }, null, reward, rate);
 		this.loot = loot;
 		this.respawnTime = respawnTime;
 	}
@@ -48,8 +48,8 @@ public final class ImplingNode extends BNetNode {
 	 * @param reward the reward.
 	 * @param loot the loot.
 	 */
-	public ImplingNode(int[] npcs, int level, double exp, double puroExp, Item reward, final ChanceItem... loot) {
-		this(npcs, level, exp, puroExp, reward, 16, loot);
+	public ImplingNode(int[] npcs, int level, double exp, double puroExp, Item reward, CatchRate rate, final ChanceItem... loot) {
+		this(npcs, level, exp, puroExp, reward, rate, 16, loot);
 	}
 
 	/**
@@ -89,7 +89,7 @@ public final class ImplingNode extends BNetNode {
 	}
 
 	@Override
-	public void message(Player player, int type, boolean success) {
+	public void message(Player player, int type, boolean success, boolean bareHand) {
 		if (!success) {
 			return;
 		}

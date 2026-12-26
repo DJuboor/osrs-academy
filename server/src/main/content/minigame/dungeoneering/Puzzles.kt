@@ -1,6 +1,7 @@
 package content.minigame.dungeoneering
 
 import core.api.*
+import core.game.interaction.MovementPulse
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
@@ -11,6 +12,9 @@ import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Animation
+import core.net.packet.PacketRepository
+import core.net.packet.context.PlayerContext
+import core.net.packet.out.ClearMinimapFlag
 import kotlin.random.Random
 
 /**
@@ -191,7 +195,7 @@ abstract class PuzzleRoom(val dungeon: Dungeon, val room: Int) {
     /**
      * The level a skill action of the room asks (ours: the wiki gives none): on the way to the boss or a key, the party's
      * best level less up to 10, and never over the best of those still on the floor, so the way on is never shut; off it, 30
-     * to 105 (99 in Prayer, which no potion raises). The people's best: a companion works few of the puzzles, and none by a combat level.
+     * to 105 (99 in Prayer, which no potion raises). The people's best, so that no companion's puts a puzzle past them.
      */
     fun level(skill: Int): Int {
         val best = Dungeon.best(Dungeon.people(dungeon.players), skill)
@@ -342,10 +346,12 @@ class FlipTilesPuzzle(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
 
 /**
  * Icy pressure pad (Frozen only): the floor is a sheet of ice with four pads; a step slides you on, in any of eight
- * directions, until you land on a pad, come within a tile of an obstacle or meet a wall; land on all four (wiki,
- * Dungeoneering/puzzles). The pads and obstacles are not in the template, so ours: each floor's layout is drawn at
- * random (6 to 10 of 601's barrels, chairs and crates) and kept only when, sliding, every pad and the way out can be
- * reached from wherever one can stop; a pad stays down once landed on; the ice holds only until the puzzle is solved.
+ * directions, until you land on a pad, come within a tile of an obstacle, reach snow or meet a wall; land on all four (wiki,
+ * Dungeoneering/puzzles). The snow is the template's, in the corners and before each door: a live game's bot of 2011 stops
+ * on it, and makes for it once the pads are down, so the ice stays slippery then too. The pads and obstacles are not in the
+ * template, so ours: each floor's layout is drawn at random (6 to 10 of 601's barrels, chairs and crates) and kept only
+ * when, sliding, every pad and doorway can be reached from wherever one can stop; a pad stays down once landed on; the
+ * party's bots keep their feet once the puzzle is solved, as they cannot plan a slide.
  */
 class IcyPadPuzzle(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     override val solvedMessage = "As the last pad sinks into the ice, you hear a click. All the doors in the room are now unlocked."
@@ -353,11 +359,14 @@ class IcyPadPuzzle(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     val obstacles = HashSet<Pair<Int, Int>>()
     val pads = ArrayList<Pair<Int, Int>>()
     val down = BooleanArray(4)
+    /** The template's snow, which stops a slide. */
+    val snow = HashSet<Pair<Int, Int>>()
 
     override fun start() {
+        locs(*SNOW).mapNotNullTo(snow) { local(it.location) }
         do layout() while (!fair())
         for (o in obstacles) SceneryBuilder.add(Scenery(loc(OBSTACLES[rnd.nextInt(OBSTACLES.size)]), tile(o.first, o.second), 10, rnd.nextInt(4)))
-        pads.forEachIndexed { k, (x, y) -> SceneryBuilder.add(Scenery(loc(PAD_UP + k), tile(x, y), 22, 0)) }
+        pads.forEachIndexed { k, (x, y) -> SceneryBuilder.add(Scenery(loc(PAD_UP + k), tile(x, y), PAD_TYPE, 0)) }
     }
 
     private fun layout() {
@@ -368,10 +377,11 @@ class IcyPadPuzzle(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         repeat(4) { pads += free.removeAt(0) }
     }
 
-    /** From the way in, all four pads can be reached, and from anywhere one can stop, the way in again. */
+    /** From the way in, all four pads and every doorway can be reached, and from anywhere one can stop, the way in again. */
     private fun fair(): Boolean {
         val stops = reach(ENTRIES)
         if (!stops.keys.containsAll(pads)) return false
+        if (DOORWAYS.any { mats -> mats.any { it in snow } && mats.none { it in stops } }) return false
         // back from the way in over the slides found
         val back = HashMap<Pair<Int, Int>, MutableList<Pair<Int, Int>>>()
         for (a in stops.keys) for (t in moves(a)) back.getOrPut(t) { ArrayList() } += a
@@ -389,7 +399,7 @@ class IcyPadPuzzle(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
             val nx = cx + dx; val ny = cy + dy
             if (nx !in 1..14 || ny !in 1..14 || (nx to ny) in obstacles) break
             cx = nx; cy = ny
-            if ((cx to cy) in pads || near(cx, cy)) break
+            if ((cx to cy) in pads || (cx to cy) in snow || near(cx, cy)) break
         }
         return cx to cy
     }
@@ -408,15 +418,33 @@ class IcyPadPuzzle(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         return seen
     }
 
-    /** [p] steps from [from] to [to] on the ice: the step becomes a slide (IceSlide), its pad going down where they stop. */
+    /**
+     * [p] steps from [from] to [to] on the ice: the step becomes a slide (IceSlide), its pad going down where they stop.
+     * One click is one slide: a walk that would find its way on from where it ended, or that was clicked during it, is over.
+     */
     override fun step(p: Player, from: Location, to: Location): Boolean {
-        if (solved) return true
+        if (solved && p.isArtificial) return true
         val (x, y) = local(from)?.takeIf { (x, y) -> x in 1..14 && y in 1..14 } ?: return true
         val next = local(to) ?: return true
+        if (!IceSlide.sliding(p)) {
+            val walk = p.pulseManager.current?.takeIf { it is MovementPulse && it.isRunning }
+            if (walk != null && p.getAttribute<Any?>(SLID, null) === walk) {
+                walk.stop(); p.walkingQueue.reset()
+                PacketRepository.send(ClearMinimapFlag::class.java, PlayerContext(p))
+                return false
+            }
+            had(p, walk)
+        }
         // the slide in the template's own axes: a turned room's east is not the world's
         val dx = (next.first - x).coerceIn(-1, 1); val dy = (next.second - y).coerceIn(-1, 1)
-        return IceSlide.step(p, from, to, { _, _ -> slide(x, y, dx, dy).let { tile(it.first, it.second) } }) { at -> local(at)?.let { land(it) } }
+        return IceSlide.step(p, from, to, { _, _ -> slide(x, y, dx, dy).let { tile(it.first, it.second) } }) { at ->
+            had(p, p.pulseManager.current)
+            local(at)?.let { land(it) }
+        }
     }
+
+    /** [walk] has had its slide. */
+    private fun had(p: Player, walk: Pulse?) = if (walk == null) p.removeAttribute(SLID) else p.setAttribute(SLID, walk)
 
     /** Someone stopped on [at]: a pad there goes down. */
     fun land(at: Pair<Int, Int>) {
@@ -424,18 +452,25 @@ class IcyPadPuzzle(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         if (k < 0 || down[k]) return
         down[k] = true
         val l = tile(at.first, at.second)
-        RegionManager.getObject(l.x, l.y, l.z, loc(PAD_UP + k))?.let { SceneryBuilder.replace(it, Scenery(loc(PAD_DOWN + k), l, 22, 0)) }
+        RegionManager.getObject(l.x, l.y, l.z, loc(PAD_UP + k))?.let { SceneryBuilder.replace(it, Scenery(loc(PAD_DOWN + k), l, PAD_TYPE, 0)) }
         if (down.all { it }) solve()
     }
 
     companion object {
-        /** Four pads, each with its own up and down loc. */
+        /** The walk whose slide a player has had. */
+        private const val SLID = "dg:slid"
+        /** Four pads, each with its own up and down loc; their one shape is a centrepiece, and as any other type they cannot be seen. */
         const val PAD_UP = 49320
         const val PAD_DOWN = 49324
+        const val PAD_TYPE = 10
+        /** The snow before the doors (two looks) and in the corners. */
+        val SNOW = intArrayOf(49332, 49333, 49334)
         val OBSTACLES = listOf(49328, 49329, 49330)
         /** The way in: the two tiles before the template's south door. */
         val ENTRIES = listOf(7 to 1, 8 to 1)
-        /** The tiles before each doorway stay clear. */
-        private val KEEP_CLEAR = setOf(7 to 1, 8 to 1, 7 to 14, 8 to 14, 1 to 7, 1 to 8, 14 to 7, 14 to 8)
+        /** The two tiles before each doorway. */
+        private val DOORWAYS = listOf(ENTRIES, listOf(7 to 14, 8 to 14), listOf(1 to 7, 1 to 8), listOf(14 to 7, 14 to 8))
+        /** The tiles before each doorway and the corners stay clear. */
+        private val KEEP_CLEAR = (DOORWAYS.flatten() + listOf(1 to 1, 1 to 14, 14 to 1, 14 to 14)).toSet()
     }
 }

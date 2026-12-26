@@ -18,6 +18,9 @@ class SuspiciousGrooves(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room)
     /** The safe column (0-3, template x 6-9) of each row, south to north. */
     val safe = IntArray(3)
 
+    /** What the party knows of each set, by row and column: whether it is safe (investigated, or stepped onto). */
+    val told = HashMap<Pair<Int, Int>, Boolean>()
+
     override fun start() {
         for (r in 0 until 3) safe[r] = rnd.nextInt(4)
     }
@@ -26,16 +29,21 @@ class SuspiciousGrooves(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room)
         val id = Dg.loc601(s.id) ?: return
         val at = (0 until 3).flatMap { r -> (0 until 4).map { c -> r to c } }.firstOrNull { (r, c) -> tile(6 + c, 3 + 2 * r) == s.location } ?: return
         val (row, col) = at
-        if (option == "investigate") { investigate(p, id, col == safe[row]); return }
+        if (option == "investigate") {
+            if (investigate(p, id, col == safe[row]) in TELLS) told[at] = col == safe[row]
+            return
+        }
         if (p.location.getDistance(s.location) > 1.0 || p.location.x != s.location.x && p.location.y != s.location.y) {
             sendMessage(p, "You need to stand next to the grooves to step onto them."); return
         }
         if (id in SPIKED || col != safe[row]) {
             if (id !in SPIKED) SceneryBuilder.replace(s, Scenery(loc(id + 1), s.location, s.type, s.rotation))
+            told[at] = false
             sendMessage(p, "Spikes shoot up from the grooves!")
             impact(p, p.skills.maximumLifepoints / 5)
             return
         }
+        told[at] = true
         forceMove(p, p.location, s.location, 0, 30)
         if (row == 2) solve()
     }
@@ -48,14 +56,17 @@ class SuspiciousGrooves(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room)
         val msg = when {
             id in SPIKED -> "The spikes are up: these grooves are trapped."
             roll >= chance(getDynLevel(p, core.game.node.entity.skill.Skills.THIEVING)) -> "You can't tell whether these grooves are trapped."
-            safe -> "You find no trap in these grooves: they look safe to step onto."
-            else -> "You find a trap in these grooves: spikes would shoot up."
+            safe -> TELLS[0]
+            else -> TELLS[1]
         }
         sendMessage(p, msg)
         return msg
     }
 
     companion object {
+        /** What an Investigate says when it tells: safe, or trapped. */
+        private val TELLS = listOf("You find no trap in these grooves: they look safe to step onto.", "You find a trap in these grooves: spikes would shoot up.")
+
         /** Percent chance an Investigate tells: a quarter, and a half-point a Thieving level, at most 95 (ours). */
         fun chance(thieving: Int) = (25 + thieving / 2).coerceAtMost(95)
 

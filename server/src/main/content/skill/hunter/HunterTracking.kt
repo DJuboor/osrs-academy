@@ -38,6 +38,7 @@ abstract class HunterTracking : OptionHandler(){
     var hidingSpots = listOf<Location>() // academy: the bushes a kebbit can hide in; a trail must end at one
     open fun levelFor(player: Player): Int = requiredLevel // academy: per-player gate
     open fun rewardsFor(player: Player): Array<Item> = rewards // academy: per-player catch
+    open fun misses(player: Player): Boolean = false // academy: the noose always catches, but for the polar kebbit
     open fun experienceFor(player: Player): Double = experience // academy: per-player catch XP
 
     /**
@@ -231,7 +232,7 @@ abstract class HunterTracking : OptionHandler(){
                     return true
                 }
                 if(currentIndex == trail.lastIndex && currentTrail.endLocation.equals(node.location)){
-                    reward(player,true)
+                    reward(player, !misses(player)) // academy: a polar kebbit can slip a beginner
                 } else {
                     reward(player,false)
                 }

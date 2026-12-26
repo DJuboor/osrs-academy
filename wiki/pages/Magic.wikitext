@@ -201,7 +201,7 @@ You change to this book, and back, at the altar on [[Lunar Isle]], at 65 Magic. 
 |-
 | 66 || Monster Examine || shows a monster's stats || {{XP here|66|Magic}} || 1 astral, 1 mind, 1 cosmic
 |-
-| 67 || NPC Contact || talks to a [[Slayer]] master and others from anywhere || {{XP here|63|Magic}} || 1 astral, 1 cosmic, 2 air
+| 67 || NPC Contact || talks to a [[Slayer]] master, the [[Skilling master]] and others from anywhere, for a new task too || {{XP here|63|Magic}} || 1 astral, 1 cosmic, 2 air
 |-
 | 68 || Humidify || fills everything in your pack that holds water || {{XP here|65|Magic}} || 1 astral, 3 water, 1 fire
 |-

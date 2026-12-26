@@ -733,6 +733,8 @@ val LOC_ADDITIONS = listOf(
     // on the chest's own tile the server's override found the marker there and left the deposit box in place
     // (each of these shape-22 markers goes on the world map's own icon layer too: WorldMap.kt)
     LocAddition(2738, 0, 3139, 3628, type = 22),
+    // the Skilling master's icon (MapIcon.kt) beside him in Falador Park
+    LocAddition(SKILLING_ICON_LOC, 0, 2995, 3368, type = 22),
     // the Grand Exchange desk before the clerks, as 530 placed GE_DESK there: the corners (shape 1) and the straight runs (shape 0)
     LocAddition(GE_CLERKS_DESK, 1, 3163, 3487, type = 1, rotation = 1),
     LocAddition(GE_CLERKS_DESK, 1, 3164, 3487, type = 0, rotation = 1),
@@ -1539,6 +1541,15 @@ val IF_COPIES = listOf(
     IfCopy(402, from = 180, to = 201, dy = 183),
 )
 val IF_SCROLLS = listOf(IfScroll(402, 79, 1279 + 183))
+
+/**
+ * NPC Contact's window (429): the Skilling master, a picture and a name after its 53 components, in the place of Honest
+ * Jimmy (10 and 38), whom the server always hides there. The server puts his head on 53 (content.interfaces.NPCContactInterface).
+ */
+val CONTACT_COPIES = listOf(
+    If3Copy(429, from = 10, to = 53, texts = mapOf("Honest Jimmy" to "Skilling master")),
+    If3Copy(429, from = 38, to = 54, texts = mapOf("Honest<br>Jimmy" to "Skilling<br>master", "Honest Jimmy" to "Skilling master")),
+)
 
 /**
  * Body type A and B, as OSRS words it, for male and female: the character design screen (771; 1566 is the script that titles

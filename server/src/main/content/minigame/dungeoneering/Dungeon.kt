@@ -111,7 +111,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         FloorMusic.left(p)
         arrows.remove(p.name)?.let { HintIconManager.removeHintIcon(p, it) }
         // what a puzzle still needs stays with the party, where its bearer stood
-        val needed = puzzles.values.filter { !it.solved }.flatMap { it.once }
+        val needed = needed()
         if (players.isNotEmpty()) for (i in p.inventory.toArray()) if (i != null && i.id in needed) DungeonDrops.place(i.id, i.amount, if (map.roomAt(p.location) != null) p.location else home)
         stripDungeonItems(p)
         // out of Daemonheim's floor with hitpoints and prayer full, as the game sends a player out
@@ -182,6 +182,9 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
 
     /** 601's loc [id601] (Frozen's) in the floor's theme, as ours. */
     fun loc(id601: Int): Int = Dg.loc(id601, theme)
+
+    /** What the floor's unsolved puzzles gave out once and still need. */
+    fun needed(): List<Int> = puzzles.values.filter { !it.solved }.flatMap { it.once }
 
     /** The puzzle of the room [l] is in, if any. */
     fun puzzleAt(l: Location): PuzzleRoom? = map.roomAt(l)?.let { puzzles[it] }
@@ -266,11 +269,17 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
             if (puzzles[room]?.tryDoor(p) != true) sendMessage(p, "The door is locked. You can't see any obvious keyhole or mechanism.")
             return
         }
+        // a skill door still moving; the room beyond shows once it is done: the scene drawn again would cut it short
+        if (GameWorld.ticks < (moving[beyond] ?: 0)) return
         if (inward && beyond !in unlocked && !unlock(p, room, beyond, door)) return
+        if (GameWorld.ticks < (moving[beyond] ?: 0)) return
         if (beyond !in map.opened) { open(beyond); shown[beyond] = Shown(p, GameWorld.ticks); return }
         if (shown[beyond]?.let { it.by !== p && clicked <= it.tick + SEEN_TICKS } == true) return
         pass(p, room, side, beyond)
     }
+
+    /** The tick by which the skill door before a room has done moving, opened or failed. */
+    private val moving = HashMap<Int, Int>()
 
     /** Who showed each room by its door, and when. */
     private class Shown(val by: Player, val tick: Int)
@@ -416,10 +425,12 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
             is Door.Skill -> {
                 val side = Side.values().first { layout.neighbour(room, it) == beyond }
                 val obstacle = if (SkillDoor.of(d.skill)?.opened != null) door else obstacle(room, side)
-                if (obstacle != null && !SkillDoor.open(p, d, obstacle)) {
+                var ticks = 0
+                if (obstacle != null && !SkillDoor.open(p, d, obstacle) { ticks = it; moving[beyond] = GameWorld.ticks + it }) {
                     askForHelp(p, room, beyond, d)
                     return false
                 }
+                if (ticks > 0) runWorldTask(ticks) { if (players.isNotEmpty() && beyond !in map.opened) { open(beyond); shown[beyond] = Shown(p, GameWorld.ticks) } }
             }
             // hard mode: every door holds until the room's monsters are dead (2013's message)
             Door.Open -> if (settings.hard && guardians(room) > 0) { sendMessage(p, "The door won't unlock until all the guardians in the room have been slain."); return false }
@@ -454,7 +465,9 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         if (room == layout.start) Smuggler.spawn(this)
         if (layout.role[room] != RoomRole.NORMAL) return
         val guardian = settings.hard || layout.rooms.any { layout.parent[it] == room && layout.doors[it] == Door.Guardian }
-        for ((i, picked) in Monsters.room(theme, monsterLevel, guardian, rnd, players.maxOf { it.skills.getStaticLevel(core.game.node.entity.skill.Skills.SLAYER) }, players.size).withIndex()) {
+        // the Slayer creatures are the people's: none comes that only a companion could hurt
+        val hunters = players.filter { !it.isArtificial }.ifEmpty { players }
+        for ((i, picked) in Monsters.room(theme, monsterLevel, guardian, rnd, hunters.maxOf { it.skills.getStaticLevel(core.game.node.entity.skill.Skills.SLAYER) }, players.size).withIndex()) {
             val def = core.cache.def.impl.NPCDefinition.forId(picked)
             val x = 4 + 3 * (i % 3); val y = 4 + 4 * (i / 3)
             // one too big for what the room has free gives its place to a forgotten warrior of its level

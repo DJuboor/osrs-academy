@@ -366,6 +366,11 @@ class ServerConstants {
         @JvmField
         var UPDATE_CHAT_LINE = true
 
+        /** academy: whether a Zulrah kill leaves OSRS's scroll back to Zul-Andra on the island (world.zulrah_exit_scroll;
+         *  content.boss.zulrah.Zulrah): off, players leave the shrine by their own teleport */
+        @JvmField
+        var ZULRAH_EXIT_SCROLL = true
+
         /** academy: coin shops price from the item's value (world.shop_prices_from_value), not its 2009 store price */
         @JvmField
         var SHOP_PRICES_FROM_VALUE = false
@@ -379,6 +384,14 @@ class ServerConstants {
          *  member and the pack's tier-1 gear as well */
         @JvmField
         var DG_START_ONE_SET = false
+        /** academy: whether a new Slayer or skilling task comes only from the masters, in person or by NPC Contact
+         *  (world.tasks_in_person): on, no gem, ring, helmet, satchel, cape or hood offers "Get new task"; off, they all do */
+        @JvmField
+        var TASKS_IN_PERSON = false
+        /** academy: whether the Skilling master's Green thumb protects only what is planted while on a Farming task
+         *  (world.green_thumb_on_task; content.skill.GreenThumb); off, everything planted once it is bought */
+        @JvmField
+        var GREEN_THUMB_ON_TASK = false
         /** academy: the staff portal's Player reports tab (world.player_reports): an administrator reads the world's bug
          *  reports and feature requests from its outbox and marks them handled (platform.live.PlayerReports), for a host
          *  whose reports stay on it (no reports_s3) */

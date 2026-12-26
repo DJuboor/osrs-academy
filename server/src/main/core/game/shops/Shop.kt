@@ -44,7 +44,8 @@ class ShopListener(val player: Player, private val itemView: ShopItemView = defa
     }
 }
 
-class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean = false, val currency: Int = Items.COINS_995, highAlch: Boolean = false, val forceShared: Boolean = false)
+class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean = false, val currency: Int = Items.COINS_995, highAlch: Boolean = false, val forceShared: Boolean = false,
+    /** academy: buying never takes this shop's own stock under its level (the Smuggler's) */ val endless: Boolean = false)
 {
     // academy: a general store never pays more than low alchemy (Bandit Duty Free was a free high alchemy)
     val highAlch = highAlch && !general
@@ -399,7 +400,10 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
                     return TransactionStatus.Failure("Not enough inventory space")
                 }
 
-                if (!content.minigame.questing.QuestingRules.staticShops()) cont[slot].amount -= item.amount // academy: Questing's shops never sell out
+                if (!content.minigame.questing.QuestingRules.staticShops()) { // academy: Questing's shops never sell out
+                    val left = cont[slot].amount - item.amount
+                    cont[slot].amount = if (endless) max(left, stockAmount(slot)) else left
+                }
                 // academy: a shop's own stock never runs out: at least one stays, at the low-stock price;
                 // what players sold it does run out
                 if (cont[slot].amount < 1 && slot >= stock.size) cont.replace(null, slot)

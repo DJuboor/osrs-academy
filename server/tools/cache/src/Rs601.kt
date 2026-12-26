@@ -207,6 +207,11 @@ val NIGHT_GAZER_IDS = DUNGEONEERING_IDS.copy(models = 163340..163359, seqs = 143
  * block (its cast, 14209, and its spots are the necrolord's). Daemonheim's own seqs, on 601's as on 634's players.
  */
 val TRIO_SEQS: List<Int> = listOf(13052, 13051, 13037, 11974, 12806)
+/**
+ * The forgotten warriors' swings by weapon, of the trio's frameset (3218): a sword's cut (13048) and lunge (13049) and a
+ * maul's blow (13055), each with its own sounds; a two-handed sword's is the trio's 13052 (content's ForgottenWeapon).
+ */
+val WARRIOR_SEQS: List<Int> = listOf(13048, 13049, 13055)
 /** The archer's arrow, the sagittarian: on the string (601 puts 366 on it, which is here) and in flight. */
 val TRIO_SPOTS: List<Int> = listOf(2486, 2487)
 val TRIO_IDS = DUNGEONEERING_IDS.copy(models = 163360..163379, seqs = 14400..14419, spots = 3600..3609, framesets = 4860..4869, bases = 4450..4459, bass = IntRange.EMPTY)
@@ -270,6 +275,19 @@ val KALGER_SPOTS = listOf(
     NewSpot(3718, 54552, 6271, scaleX = 160, scaleY = 160, ambient = 60, recolour = mapOf(52162 to 36816, 52159 to 36806, 52156 to 36796)),
     NewSpot(3719, 54707, 11461, scaleX = 60, scaleY = 70, ambient = 30, contrast = 255, recolour = mapOf(8485 to 36826, 8381 to 36811, 7468 to 36796)),
 )
+/**
+ * The skill doors' own seqs (SkillDoor.kt), a door's on opening and on a failed try and its player's: Agility's chain, Crafting's
+ * pulley, Magic's barrier, the runed door, the dark spirit, the rocks, the debris, Strength's bar (the player's in two hands'
+ * looks), the vines, the padlock, the liquid lock, the barricade, the key's hammering and the ramokee's punch and fall; a pickaxe's at the
+ * rocks (13085 on) and a hatchet's at the barricade (13129 on), opening and failing, one a tier. Their idle ones came with the locs.
+ */
+val SKILL_DOOR_SEQS: List<Int> = listOf(13556, 13557, 13543, 13544, 13545, 13588, 13547, 13548, 13550, 13551, 13553, 13554, 13559, 13562, 13563, 13564, 13565,
+    13566, 13568, 13569, 13572, 13573, 13574, 13578, 13581, 13582, 13755, 13756, 13759, 13207, 13208) + (13085..13106) + (13129..13150)
+/** The chain's handle in the player's hand, held and let go (2411, 2412), and the rocks that fall on a failed miner (2420). */
+val SKILL_DOOR_SPOTS: List<Int> = listOf(2411, 2412, 2420)
+/** The doorframe's and the padlock's players, mending and failing: 634's, 601 has none. */
+val SKILL_DOOR_SEQS_634: List<Int> = listOf(14566, 14567, 14568, 14569)
+val SKILL_DOOR_IDS = DUNGEONEERING_IDS.copy(models = 163600..163619, seqs = 14640..14739, spots = 3720..3729, framesets = 4980..4989, bases = 4570..4579, bass = IntRange.EMPTY)
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 
@@ -281,7 +299,7 @@ fun rs601(dir: Path): List<Rs575Port> = FROZEN_LOCS.map { Rs575Loc(it, DUNGEONEE
     RESOURCE_LOCS.map { Rs575Loc(it, RESOURCE_IDS, note = "Frozen resource") } + RESOURCE_SEQS.map { Rs575Seq(it, RESOURCE_IDS) } +
     RESOURCE_SPOTS.map { Rs575Spot(it, RESOURCE_IDS) } + RESOURCE_NPCS.map { Rs575Npc(it, RESOURCE_IDS) } +
     DG_OBJS.map { Rs575Obj(it, DG_IDS, note = "bound copy or cape") } + DG_GUIDE_OBJS.map { Rs575Obj(it, DG_IDS, note = "Dungeoneering skill guide icon") } +
-    DG_REWARD_OBJS.map { Rs575Obj(it, DG_IDS, note = "Dungeoneering reward") } +
+    DG_REWARD_OBJS.map { Rs575Obj(it, DG_IDS, note = "Dungeoneering reward") } + SKILL_DOOR_SEQS.map { Rs575Seq(it, SKILL_DOOR_IDS, note = "Skill doors") } + SKILL_DOOR_SPOTS.map { Rs575Spot(it, SKILL_DOOR_IDS, note = "Skill doors") } +
     PUZZLE_LOCS2.map { Rs575Loc(it, PUZZLE_IDS, note = "Frozen puzzle") } + PUZZLE_SEQS2.map { Rs575Seq(it, PUZZLE_IDS) } +
     PUZZLE_SPOTS2.map { Rs575Spot(it, PUZZLE_IDS) } + PUZZLE_NPCS2.map { Rs575Npc(it, PUZZLE_IDS) } + puzzles3() + lateSquares() +
     abandoned(dir) + furnished(dir) + occult(dir) + warped(dir) +
@@ -297,7 +315,8 @@ fun rs601(dir: Path): List<Rs575Port> = FROZEN_LOCS.map { Rs575Loc(it, DUNGEONEE
     BALLAK_SPOTS.map { Rs575Spot(it, BALLAK_IDS, note = "Bal'lak the Pummeller") } +
     SAGITTARE_SEQS.map { Rs575Seq(it, SAGITTARE_IDS, note = "Sagittare") } +
     NIGHT_GAZER_SEQS.map { Rs575Seq(it, NIGHT_GAZER_IDS, note = "Night-gazer Khighorahk") } + NIGHT_GAZER_SPOTS.map { Rs575Spot(it, NIGHT_GAZER_IDS, note = "Night-gazer Khighorahk") } +
-    TRIO_SEQS.map { Rs575Seq(it, TRIO_IDS, note = "Skeletal trio") } + TRIO_SPOTS.map { Rs575Spot(it, TRIO_IDS, note = "Skeletal trio") }
+    TRIO_SEQS.map { Rs575Seq(it, TRIO_IDS, note = "Skeletal trio") } + TRIO_SPOTS.map { Rs575Spot(it, TRIO_IDS, note = "Skeletal trio") } +
+    WARRIOR_SEQS.map { Rs575Seq(it, TRIO_IDS, note = "Forgotten warriors' swings") }
 
 /**
  * The Dungeoneering capes' Skillcape emote (content.skill.skillcapes.CapeEmote; ids from a fan server's emote table, read
@@ -353,7 +372,8 @@ fun rs634(dir: Path): List<Rs575Port> = ((12125..12132) + (13024..13028)).map { 
     DREADNAUT_SPOTS_634.map { Rs575Spot(it, DREADNAUT_IDS, note = "Dreadnaut's scream") } +
     GULEGA_SPOTS_634.map { Rs575Spot(it, GULEGA_IDS, note = "Warped Gulega") } +
     KALGER_SEQS_634.map { Rs575Seq(it, KALGER_IDS, note = "Kal'Ger the Warmonger") } + KALGER_SPOTS_634.map { Rs575Spot(it, KALGER_IDS, note = "Kal'Ger the Warmonger") } +
-    WORLD_GORGER_SPOTS_634.map { Rs575Spot(it, WORLD_GORGER_IDS, note = "World-gorger Shukarhazh's magic") }
+    WORLD_GORGER_SPOTS_634.map { Rs575Spot(it, WORLD_GORGER_IDS, note = "World-gorger Shukarhazh's magic") } +
+    SKILL_DOOR_SEQS_634.map { Rs575Seq(it, SKILL_DOOR_IDS, note = "Skill doors") }
 
 /**
  * The Daemonheim familiars (content.minigame.dungeoneering.DgFamiliars): 634's npcs 11106-11225, 601's ids too, six

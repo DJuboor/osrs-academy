@@ -3,6 +3,7 @@ package content.skill.slayer
 import content.skill.slayer.Master
 import content.skill.slayer.SlayerManager
 import content.skill.slayer.SlayerUtils
+import core.ServerConstants
 import core.api.openDialogue
 import core.api.sendMessage
 import core.api.sendNPCDialogue
@@ -46,8 +47,13 @@ object SlayerItems {
     /**
      * Get new task: [assign] by the master who gave the last task, who answers through the gem as they would in person.
      * Still hunting, the master offers to cancel it for the Tasks tab's price ([Replace]), or says what it costs.
+     * Where tasks come only from the masters (world.tasks_in_person), no item lists it and one asked anyway says so.
      */
     fun newTask(player: Player) {
+        if (ServerConstants.TASKS_IN_PERSON) {
+            sendMessage(player, "You need to speak to a Slayer master to get a new task.")
+            return
+        }
         val slayer = SlayerManager.getInstance(player)
         if (!slayer.hasStarted()) {
             sendMessage(player, "You need to speak to a Slayer master to start Slayer.")

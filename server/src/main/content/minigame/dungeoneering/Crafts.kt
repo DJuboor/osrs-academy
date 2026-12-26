@@ -142,16 +142,16 @@ object Crafts {
     fun arrows(t: Int) = Craft(Skills.FLETCHING, maxOf(1, 11 * t), 19.5 + (if (t == 0) 0.0 else 18.0 + 37.5 * (t - 1)), listOf(17885 + 5 * t to 15, HEADLESS to 15), 16427 + 5 * t, 15)
 
     /**
-     * Runes from essence at the altar: each rune's level, a tenth of the overworld's XP an essence (Runecrafting page,
-     * 2010-04), and the overworld's multiples.
+     * Runes from essence at the altar: each rune's level, a fiftieth of the overworld's XP an essence (Runecrafting
+     * page from 2010-04-15 on: Jagex cut the first days' tenth), and the overworld's multiples.
      */
     data class Rune(val obj601: Int, val level: Int, val xp: Double, val multiples: List<Int>)
     val RUNES = listOf(
-        Rune(17780, 1, 0.5, listOf(11, 22, 33, 44, 55, 66, 77, 88, 99)), Rune(17781, 5, 0.6, listOf(19, 38, 57, 76, 95)),
-        Rune(17782, 9, 0.65, listOf(26, 52, 78)), Rune(17783, 14, 0.7, listOf(35, 70)), Rune(17784, 2, 0.55, listOf(14, 28, 42, 56, 70, 84, 98)),
-        Rune(17785, 35, 0.85, listOf(74)), Rune(17786, 65, 1.0, emptyList()), Rune(17787, 77, 1.05, emptyList()),
-        Rune(17788, 20, 0.75, listOf(46, 92)), Rune(17789, 27, 0.8, listOf(59)), Rune(17790, 40, 0.87, listOf(82)),
-        Rune(17791, 44, 0.9, listOf(91)), Rune(17792, 54, 0.95, emptyList()),
+        Rune(17780, 1, 0.1, listOf(11, 22, 33, 44, 55, 66, 77, 88, 99)), Rune(17781, 5, 0.12, listOf(19, 38, 57, 76, 95)),
+        Rune(17782, 9, 0.13, listOf(26, 52, 78)), Rune(17783, 14, 0.14, listOf(35, 70)), Rune(17784, 2, 0.11, listOf(14, 28, 42, 56, 70, 84, 98)),
+        Rune(17785, 35, 0.17, listOf(74)), Rune(17786, 65, 0.2, emptyList()), Rune(17787, 77, 0.21, emptyList()),
+        Rune(17788, 20, 0.15, listOf(46, 92)), Rune(17789, 27, 0.16, listOf(59)), Rune(17790, 40, 0.174, listOf(82)),
+        Rune(17791, 44, 0.18, listOf(91)), Rune(17792, 54, 0.19, emptyList()),
     )
 
     /** Runes an essence makes at [level]: one, and one more for each multiple reached. */

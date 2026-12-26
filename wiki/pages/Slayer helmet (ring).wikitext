@@ -14,7 +14,7 @@ A [[Slayer ring (eternal)]] also fits a plain helmet, including one inside a hoo
 
 == Options ==
 Worn, the options are listed directly; in the backpack, the places are under '''Teleport >'''.
-* '''Check''' and '''Get new task''', as the [[Enchanted gem]]'s: your task, kills left and master, or a new task (cancelling the current one costs {{World|point_price|30}} Slayer points).
+* ⟦when tasks_in_person⟧'''Check''', as the [[Enchanted gem]]'s: your task, kills left and master.⟦else⟧'''Check''' and '''Get new task''', as the [[Enchanted gem]]'s: your task, kills left and master, or a new task (cancelling the current one costs {{World|point_price|30}} Slayer points).⟦end⟧
 * '''Teleport > Task master''': to the master who gave your task (Sumona if you've never had one). It uses no charge but has the 10-minute cooldown shared with the [[Eternal gem]]'s teleport, unless you have an eternal gem set (then it has none). '''Remove gem''' appears while one is set.
 * '''Teleport > Slayer Tower''', '''Fremennik Dungeon''' (the Rellekka Slayer caves) and '''Tarn's Lair''' (needs [[Haunted Mine]]): the ring's places, one charge each with an ordinary ring. The ring's teleport rules apply, including the Wilderness limit of level 30.
 

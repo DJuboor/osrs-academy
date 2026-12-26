@@ -4,6 +4,7 @@ import content.minigame.dungeoneering.FightRoom
 import content.minigame.dungeoneering.FollowTheLeader
 import content.minigame.dungeoneering.GhostsPuzzle
 import content.minigame.dungeoneering.MercenaryLeader
+import content.minigame.dungeoneering.Monsters
 import core.game.node.entity.player.link.emote.Emotes
 import content.minigame.dungeoneering.Binds
 import content.minigame.dungeoneering.Bosses
@@ -28,7 +29,9 @@ import content.minigame.dungeoneering.WarpedGulega
 import content.minigame.dungeoneering.WorldGorger
 import content.minigame.dungeoneering.FamishedEye
 import content.minigame.dungeoneering.YkLagor
+import content.minigame.dungeoneering.SeekerSentinel
 import content.minigame.dungeoneering.Side
+import content.minigame.dungeoneering.SleepingGuards
 import content.minigame.dungeoneering.WaitingRooms
 import content.system.groupfinder.Activities
 import content.system.groupfinder.GroupFinder
@@ -86,6 +89,7 @@ object DaemonheimBots : PopulationController("dg") {
             // for a team short of a companion: no level of it holds them back or makes the floor's monsters too much for them
             val levels = Levels.combat(Levels.centreFor(team.minOf { it.properties.currentCombatLevel } + Random.nextInt(-5, 11)), 4).toMutableMap()
             levels += trades(team.maxOf { it.skills.getStaticLevel(Skills.DUNGEONEERING) })
+            levels[Skills.SLAYER] = team.maxOf { it.skills.getStaticLevel(Skills.SLAYER) }
             levels[Skills.DUNGEONEERING] = (team.maxOf { it.skills.getStaticLevel(Skills.DUNGEONEERING) } + Random.nextInt(0, 11)).coerceAtMost(120)
             return BotProfile("delver", levels, 0, 0.5, Competence.roll())
         }
@@ -97,6 +101,8 @@ object DaemonheimBots : PopulationController("dg") {
         val centre = Levels.matched(around, place)?.let { Levels.centreFor(it).coerceAtLeast(35) } ?: (40 + dg / 2).coerceAtMost(99)
         val levels = Levels.combat(centre, 8).toMutableMap()
         levels += trades(dg)
+        // the Slayer creatures of a floor come by the Slayer level of the person it is made for: a companion can fight them too
+        levels[Skills.SLAYER] = if (around.isEmpty()) Levels.around(dg.coerceAtMost(90), 12) else around[place % around.size].skills.getStaticLevel(Skills.SLAYER)
         levels[Skills.DUNGEONEERING] = dg
         return BotProfile("delver", levels, 0, 0.5, Competence.roll())
     }
@@ -270,10 +276,12 @@ object DaemonheimBots : PopulationController("dg") {
         if (FloorEnd.ended(d)) { FloorEnd.choice(d, person.name)?.let { FloorEnd.choose(p, it) }; return }
         val sense = BossSense.of(bot, d)
         if (sense != null) sense.pray() else BossSense.rest(bot)
+        tiptoe(bot, d)
         if (hide(bot, d) || sidestep(bot, d) || dodge(bot, d) || sense?.clear() == true) return
         if (eat(bot)) return
         if (!bot.ready()) return
-        val mine = d.map.roomAt(p.location) ?: return
+        // out through a gap in some room's wall: there is no way back but the book's home teleport
+        val mine = d.map.roomAt(p.location) ?: run { if (!bot.busy()) { bot.task = "teleporting to the start room"; homeTeleport(p, d.home); bot.acted(HOME_TICKS) }; return }
         val his = d.map.roomAt(person.location) ?: mine
         if (d.cleared && mine == d.layout.boss && FloorEnd.ready(d, person.name)) { climb(bot, d); return }
         if (mine == his) bot.memory.remove(HOMEWARD)
@@ -291,7 +299,7 @@ object DaemonheimBots : PopulationController("dg") {
         // beside the person his fight is the party's; in another room the fight is the companion's who has been here longest
         val lead = if (his == mine) person else d.players.first { it.isArtificial && d.map.roomAt(it.location) == mine }
         // a boss may be out of all reach for a while: its own ways say what to do then
-        val target = if (left) null else foe(d, mine, lead, archer(p), sense)?.takeIf { mine == d.layout.boss || gettingAt(bot, it) }
+        val target = if (left) null else foe(d, mine, p, lead, archer(p), sense)?.takeIf { mine == d.layout.boss || gettingAt(bot, it) }
         if (target != null) {
             // together on one monster; what fell while the rest of the room stands is left for later
             val on = p.properties.combatPulse.getVictim()
@@ -314,12 +322,12 @@ object DaemonheimBots : PopulationController("dg") {
                 if (bot.near(tool.location, 1)) d.collectTool(p, help) else bot.walkTo(tool.location)
             } else if (item != null) {
                 bot.task = "fetching a party key"
-                if (bot.near(item.location, 1)) bot.pickUp(item) else bot.walkTo(item.location)
+                if (DungeonWays.there(bot, d, mine, item.location, 1)) bot.pickUp(item) else DungeonWays.go(bot, d, mine, item.location)
             } else {
                 val side = Side.values().first { d.layout.neighbour(mine, it) == help.beyond }
                 val tile = d.front(mine, side)
                 bot.task = "helping with a locked door"
-                if (bot.near(tile, 1)) d.tryObstacle(p, help) else bot.walkTo(tile)
+                if (DungeonWays.there(bot, d, mine, tile, 1)) d.tryObstacle(p, help) else DungeonWays.go(bot, d, mine, tile)
             }
             return
         }
@@ -331,9 +339,11 @@ object DaemonheimBots : PopulationController("dg") {
             if (p.location != spot) bot.walkTo(spot)
             return
         }
-        // wanted in this very room, back on its way to the person by the portal, or hurt with nothing to eat: that before anything else
-        if (rally == null && bot.memory[HOMEWARD] != true && !spent(p, 7) && DungeonExplorer.act(bot, d, mine, his) { to -> follow(bot, d, mine, to, his) }) return
+        // wanted in this very room, back on its way to the person by the portal, or hurt with nothing to eat: that before anything else but this room's puzzle
+        if (rally == null && bot.memory[HOMEWARD] != true && (!spent(p, 7) || mine == his && !spent(p, 4)) && DungeonExplorer.act(bot, d, mine, his, spent(p, 7)) { to -> follow(bot, d, mine, to, his) }) return
         if (mine != his) { bot.task = "going to ${person.username}"; follow(bot, d, mine, his, his); return }
+        // behind the stone wall, out of the sentinel's sight, till someone is past it
+        if (d.puzzles[mine] is SeekerSentinel && d.puzzles[mine]?.solved == false) { bot.task = "keeping out of sight"; return }
         bot.task = "with ${person.username}"
         bot.idleAround(person.location, 4)
     }
@@ -420,7 +430,8 @@ object DaemonheimBots : PopulationController("dg") {
      */
     private fun arm(bot: MinigameBot, d: Dungeon, person: Player, room: Int): Boolean {
         val p = bot.player
-        val carried = p.inventory.toArray().filterNotNull()
+        val needed = d.needed() // a puzzle's shield or fish is not for wearing or eating
+        val carried = p.inventory.toArray().filterNotNull().filter { it.id !in needed }
         // on with what it took
         val worn = bot.memory.getOrPut(WORN) { HashSet<Int>() } as HashSet<Int> // one try at each: some it may not wear after all
         carried.firstOrNull { lacks(p, it.id) && worn.add(it.id) }?.let { bot.task = "putting on ${it.name}"; if (bot.wield(it.id)) return true }
@@ -428,7 +439,7 @@ object DaemonheimBots : PopulationController("dg") {
         val shooting = p.equipment[EquipmentSlot.AMMO.ordinal]?.id
         fun arrows(id: Int) = if (shooting != null) id == shooting else ItemDefinition.forId(id).name.contains("arrows")
         if (short) carried.firstOrNull { arrows(it.id) }?.let { bot.task = "filling its quiver"; if (bot.wield(it.id)) return true }
-        val lying = GroundItemManager.getItems().filter { it.isActive && !it.isRemoved && it.location.z == p.location.z && d.map.roomAt(it.location) == room &&
+        val lying = GroundItemManager.getItems().filter { it.isActive && !it.isRemoved && it.id !in needed && it.location.z == p.location.z && d.map.roomAt(it.location) == room &&
             !person.location.withinMaxnormDistance(it.location, 1) }
         val skip = bot.memory.getOrPut(LEFT) { HashSet<Location>() } as HashSet<Location>
         val taken = bot.memory[TAKEN] as? Int ?: 0
@@ -484,21 +495,22 @@ object DaemonheimBots : PopulationController("dg") {
         is GhostsPuzzle -> listOfNotNull(z.spirit)
         is MercenaryLeader -> listOf(z.leader)
         is FightRoom -> z.monsters
+        is SleepingGuards -> if (z.awake) z.guards.map { it.npc } else emptyList()
         else -> emptyList()
     }
 
     /** Whether hitting [n] in [room] does anything: a ghost the spirit has left is let be. */
     private fun hurtable(d: Dungeon, room: Int, n: NPC) = (d.puzzles[room] as? GhostsPuzzle)?.let { it.spirit === n } ?: true
 
-    /** The monster to fight in [room]: the one [person] fights or that fights them, then the party's, then the most hurt and nearest. */
-    private fun foe(d: Dungeon, room: Int, person: Player, archer: Boolean, sense: BossSense?): NPC? {
+    /** The monster for [me] to fight in [room], of those its Slayer level lets it hurt: the one [person] fights or that fights them, then the party's, then the most hurt and nearest. */
+    private fun foe(d: Dungeon, room: Int, me: Player, person: Player, archer: Boolean, sense: BossSense?): NPC? {
         val boss = d.bossMonster?.takeIf { it.room == room }
         // the Necrolord stands behind a barrier: only a bow reaches him, not past the dead he raises, and a blade has those
         val lord = boss?.fight as? Necrolord
         val trio = (boss?.fight as? TrioMember)?.trio.orEmpty()
         // nothing touches Yk'Lagor while his mages hold him: they are the ones to fight
         val yk = (boss?.fight as? YkLagor)?.takeIf { it.channelling }
-        val here = (d.guards[room].orEmpty() + (trio.ifEmpty { listOfNotNull(boss?.takeIf { yk == null && sense?.spared() != true && (lord == null || archer && !lord.shielded(person)) }) }) + lord?.minions.orEmpty() + yk?.mages.orEmpty() + fought(d, room)).filter { it.isActive && it.skills.lifepoints > 0 }
+        val here = (d.guards[room].orEmpty() + (trio.ifEmpty { listOfNotNull(boss?.takeIf { yk == null && sense?.spared() != true && (lord == null || archer && !lord.shielded(person)) }) }) + lord?.minions.orEmpty() + yk?.mages.orEmpty() + fought(d, room)).filter { it.isActive && it.skills.lifepoints > 0 && me.skills.getLevel(Skills.SLAYER) >= Monsters.slayerLevel(it.id) }
         sense?.pick()?.let { return it }
         if (here.isEmpty()) return null
         (boss?.fight as? WorldGorger)?.let { g ->
@@ -586,6 +598,14 @@ object DaemonheimBots : PopulationController("dg") {
         return true
     }
 
+    /** A walk, not a run, over the bottles by the sleeping guards. */
+    private fun tiptoe(bot: MinigameBot, d: Dungeon) {
+        val quiet = (d.puzzleAt(bot.player.location) as? SleepingGuards)?.let { !it.awake && !it.solved } == true
+        if (quiet) { if (bot.player.settings.isRunToggled) { bot.player.settings.isRunToggled = false; bot.memory[QUIET] = true } }
+        else if (bot.memory.remove(QUIET) != null) bot.player.settings.isRunToggled = true
+    }
+    private const val QUIET = "dg:quiet"
+
     /** The room after [from] on the way to [to] along the floor's tree. */
     private fun step(d: Dungeon, from: Int, to: Int): Int = d.layout.pathTo(to).let { if (from in it) it[it.indexOf(from) + 1] else d.layout.parent[from] }
 
@@ -596,17 +616,24 @@ object DaemonheimBots : PopulationController("dg") {
         val side = Side.values().firstOrNull { d.layout.neighbour(from, it) == next } ?: return false
         val door = d.door(from, side) ?: return false
         val front = d.front(from, side)
-        // the same room after a good many tries: something between is not to be crossed (a gap he has jumped, a wall of
-        // rock), so back to him by the book's home teleport and the start room's portal
+        // the same room after a good many tries: something between is not to be crossed (a gap it has not the Agility for), so back to him by the book's home teleport and the start room's portal
         val key = from to next
         if (bot.memory[CUT_AT] != key) { bot.memory[CUT_AT] = key; bot.memory[CUT] = 0 }
-        val tries = (bot.memory[CUT] as Int) + 1
-        bot.memory[CUT] = tries
+        val tries = bot.memory[CUT] as Int
+        // an errand to the start room has the same teleport
+        if (tries > CUT_TRIES && to == d.layout.start && to != his) { bot.memory.remove(CUT_AT); homeTeleport(bot.player, d.home); bot.acted(HOME_TICKS); return true }
         if (tries > CUT_TRIES || bot.memory[HOMEWARD] == true && from == d.layout.start) {
             if (from == his || step(d, from, his) != next) { bot.memory.remove(CUT_AT); bot.memory.remove(HOMEWARD); return false }
             rejoin(bot, d, from); return true
         }
-        if (!bot.near(front, 1)) { bot.walkTo(front); return true }
+        if (!DungeonWays.there(bot, d, from, front, 1)) {
+            // a room of crossings takes many: they count for little
+            val steps = (bot.memory[STEPS] as? Int ?: 0) + 1
+            bot.memory[STEPS] = steps
+            if (DungeonWays.go(bot, d, from, front) != DungeonWays.Going.CROSSING || steps % 10 == 0) bot.memory[CUT] = tries + 1
+            return true
+        }
+        bot.memory[CUT] = tries + 1
         val option = door.definition.options.firstOrNull { it != null }?.lowercase() ?: return false
         bot.interact(door, option)
         return true
@@ -625,6 +652,7 @@ object DaemonheimBots : PopulationController("dg") {
     /** The home teleport's channel: a step or a click before it is over ends it. */
     private const val HOME_TICKS = 20
     private const val CUT = "dg:cut"
+    private const val STEPS = "dg:steps"
     private const val HOMEWARD = "dg:homeward"
     private const val CUT_AT = "dg:cutAt"
     /** Decisions spent on one doorway before it is given up: a long room's walk takes a handful. */
@@ -641,7 +669,8 @@ object DaemonheimBots : PopulationController("dg") {
     private fun eat(bot: MinigameBot): Boolean {
         if (bot.hp >= bot.maxHp * bot.profile.competence.eatAt) return false
         // the most a bite can do for it, and nothing better than it needs
-        val food = bot.player.inventory.toArray().filter { it != null && edible(it.id) }.maxByOrNull { minOf(heals(it.id), bot.maxHp - bot.hp) * 100 - heals(it.id) } ?: return false
+        val needed = Dungeon.of(bot.player)?.needed().orEmpty()
+        val food = bot.player.inventory.toArray().filter { it != null && edible(it.id) && it.id !in needed }.maxByOrNull { minOf(heals(it.id), bot.maxHp - bot.hp) * 100 - heals(it.id) } ?: return false
         // one bite, then on with it: a fish takes three ticks to go down
         if (now - (bot.memory[BITE] as? Int ?: -9) < 3) return false
         bot.memory[BITE] = now

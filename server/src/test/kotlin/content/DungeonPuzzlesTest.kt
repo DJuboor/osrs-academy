@@ -12,6 +12,7 @@ import content.minigame.dungeoneering.DungeonSize
 import content.minigame.dungeoneering.FishingFerret
 import content.minigame.dungeoneering.FlipTilesPuzzle
 import content.minigame.dungeoneering.FremennikCamp
+import content.minigame.dungeoneering.IceSlide
 import content.minigame.dungeoneering.IcyPadPuzzle
 import content.minigame.dungeoneering.LeverPuzzle
 import content.minigame.dungeoneering.LodestonePower
@@ -32,6 +33,7 @@ import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
+import core.net.packet.PacketProcessor
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import kotlin.random.Random
@@ -138,8 +140,11 @@ class DungeonPuzzlesTest {
         assertEquals(4, puzzle.pads.size)
         assertEquals(4, (0 until 4).count { k ->
             val (x, y) = puzzle.pads[k]; val l = d.map.tile(room, x, y)
-            RegionManager.getObject(l.x, l.y, l.z, Dg.loc(IcyPadPuzzle.PAD_UP + k)) != null
+            // a loc drawn as a type it has no shape for cannot be seen
+            RegionManager.getObject(l.x, l.y, l.z, Dg.loc(IcyPadPuzzle.PAD_UP + k))?.let { it.type == 10 } == true
         })
+        // the template's snow: the four corners, and two tiles before each doorway
+        assertEquals(4 + 2 * d.plan.getValue(room).template.doors.size, puzzle.snow.size)
         val (side, beyond) = onward(d, room)
         var at = IcyPadPuzzle.ENTRIES[0]
         p.properties.teleportLocation = d.map.tile(room, at.first, at.second); TestUtils.advanceTicks(1, false)
@@ -160,6 +165,94 @@ class DungeonPuzzlesTest {
         assertTrue(puzzle.solved)
         tryDoor(p, d, room, side)
         assertTrue(beyond in d.map.opened)
+        assertEquals(4, (0 until 4).count { k ->
+            val (x, y) = puzzle.pads[k]; val l = d.map.tile(room, x, y)
+            RegionManager.getObject(l.x, l.y, l.z, Dg.loc(IcyPadPuzzle.PAD_DOWN + k))?.let { it.type == 10 } == true
+        })
+    }
+
+    /** One click a tile away takes them on to the slide's end at a run, arms out all the way and not after, solved or not. */
+    @Test fun a_step_on_the_ice_is_a_slide_in_the_ice_stance() = withPuzzle(Puzzle.ICY_PADS) { p, d, room ->
+        val puzzle = d.puzzles.getValue(room) as IcyPadPuzzle
+        fun long(from: Collection<Pair<Int, Int>>) = puzzle.reach(from).keys.flatMap { a ->
+            (-1..1).flatMap { dx -> (-1..1).map { dy -> Triple(a, dx to dy, if (dx == 0 && dy == 0) a else puzzle.slide(a.first, a.second, dx, dy)) } }
+        }.maxByOrNull { (a, _, b) -> maxOf(Math.abs(a.first - b.first), Math.abs(a.second - b.second)) }!!
+        fun slide() {
+            val (a, way, b) = long(IcyPadPuzzle.ENTRIES)
+            val length = maxOf(Math.abs(a.first - b.first), Math.abs(a.second - b.second))
+            assertTrue(length >= 5, "the longest slide is $length")
+            p.properties.teleportLocation = d.map.tile(room, a.first, a.second); TestUtils.advanceTicks(1, false)
+            val next = d.map.tile(room, a.first + way.first, a.second + way.second)
+            p.walkingQueue.reset(false); p.walkingQueue.addPath(next.x, next.y)
+            var ticks = 0; var stance = 0
+            while (p.location != d.map.tile(room, b.first, b.second) && ticks < 20) {
+                TestUtils.advanceTicks(1, false); ticks++
+                if (p.getAttribute("render-anim-override", -1) == IceSlide.STANCE) stance++
+            }
+            assertTrue(ticks <= length / 2 + 2, "$length tiles in $ticks ticks")
+            assertTrue(stance >= ticks - 1, "in the stance $stance of $ticks ticks")
+            TestUtils.advanceTicks(2, false)
+            assertFalse(IceSlide.sliding(p))
+            assertEquals(-1, p.getAttribute("render-anim-override", -1))
+        }
+        slide()
+        puzzle.solve()
+        slide()
+    }
+
+    /** One click is one slide: the walk does not find its way on from where the slide ends, nor does one clicked on the way. */
+    @Test fun one_click_on_the_ice_is_one_slide() = withPuzzle(Puzzle.ICY_PADS) { p, d, room ->
+        val puzzle = d.puzzles.getValue(room) as IcyPadPuzzle
+        for (solved in listOf(false, true)) {
+            if (solved) puzzle.solve()
+            var tried = 0
+            for (a in puzzle.reach(IcyPadPuzzle.ENTRIES).keys.toList()) for ((dx, dy) in listOf(1 to 0, 0 to 1, -1 to 0, 0 to -1, 1 to 1, -1 to -1)) {
+                val b = puzzle.slide(a.first, a.second, dx, dy)
+                val length = maxOf(Math.abs(a.first - b.first), Math.abs(a.second - b.second))
+                // a click past where the slide ends
+                val goal = b.first + dx to b.second + dy
+                if (length < 3 || goal.first !in 1..14 || goal.second !in 1..14 || goal in puzzle.obstacles) continue
+                p.properties.teleportLocation = d.map.tile(room, a.first, a.second); TestUtils.advanceTicks(1, false)
+                val to = d.map.tile(room, goal.first, goal.second)
+                p.pulseManager.run(PacketProcessor.Walk(p, to, true))
+                TestUtils.advanceTicks(1, false)
+                if (tried % 2 == 0 && IceSlide.sliding(p)) p.pulseManager.run(PacketProcessor.Walk(p, to, true))
+                TestUtils.advanceTicks(12, false)
+                // the path to the goal may start another way; wherever it went, it was one slide from [a]
+                val ends = (-1..1).flatMap { x -> (-1..1).map { y -> x to y } }.filter { it != 0 to 0 }.map { (x, y) -> puzzle.slide(a.first, a.second, x, y) }.map { (x, y) -> d.map.tile(room, x, y) }
+                assertTrue(p.location in ends, "from $a to $goal: stopped at ${p.location}, not one of $ends")
+                assertFalse(IceSlide.sliding(p))
+                if (++tried == 8) break
+            }
+            assertTrue(tried > 0)
+        }
+    }
+
+    /** Sliding along a wall ends on the snow, and every doorway can be come to by sliding. */
+    @Test fun snow_stops_a_slide_and_every_doorway_can_be_reached() = withPuzzle(Puzzle.ICY_PADS) { _, _, room ->
+        assertTrue(room >= 0)
+        for (seed in 1L..150L) {
+            val p = TestUtils.getMockPlayer("dg-ice-$seed")
+            var d: Dungeon? = null
+            try {
+                val floor = Dungeon(DungeonSettings(1, 6, DungeonSize.SMALL, 1), listOf(p), seed).also { it.start() }
+                d = floor
+                for (r in floor.layout.rooms.filter { Puzzle.of(floor.plan.getValue(it).template) == Puzzle.ICY_PADS }) {
+                    floor.open(r)
+                    val puzzle = floor.puzzles.getValue(r) as IcyPadPuzzle
+                    val stops = puzzle.reach(IcyPadPuzzle.ENTRIES).keys
+                    for (side in Side.values().filter { s -> floor.layout.neighbour(r, s).let { it >= 0 && it in floor.layout.rooms && it in floor.layout.rooms && s in floor.layout.sides(r) } }) {
+                        val front = floor.front(r, side)
+                        assertTrue(stops.any { (x, y) -> floor.map.tile(r, x, y).let { it.getDistance(front) <= 1.0 } }, "seed $seed: no slide ends at the $side door")
+                    }
+                    for (s in puzzle.snow) for (dx in -1..1) for (dy in -1..1) {
+                        val from = s.first - dx to s.second - dy
+                        if ((dx != 0 || dy != 0) && from.first in 1..14 && from.second in 1..14 && from !in puzzle.obstacles)
+                            assertEquals(s, puzzle.slide(from.first, from.second, dx, dy))
+                    }
+                }
+            } finally { d?.leave(p, false); p.close() }
+        }
     }
 
     @Test fun every_toxin_maze_has_one_way_through_to_the_centre_and_the_other_doors() {

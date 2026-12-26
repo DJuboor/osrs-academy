@@ -26,7 +26,7 @@ class WorldDialsTest {
     private fun <T> dial(set: () -> Unit, reset: () -> Unit, block: () -> T): T = try { set(); block() } finally { reset() }
 
     @Test fun theDialsAreTodaysBehaviourUnlessSet() {
-        assertTrue(ServerConstants.STRANGE_BOX && ServerConstants.UPDATE_CHAT_LINE && !ServerConstants.SHOP_PRICES_FROM_VALUE)
+        assertTrue(ServerConstants.STRANGE_BOX && ServerConstants.UPDATE_CHAT_LINE && ServerConstants.ZULRAH_EXIT_SCROLL && !ServerConstants.SHOP_PRICES_FROM_VALUE)
     }
 
     @Test fun withTheStrangeBoxOffItIsNeverRolledAndAHeldOneOpensToAPrizeOrDropsAway() =

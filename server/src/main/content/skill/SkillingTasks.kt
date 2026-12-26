@@ -223,11 +223,11 @@ object SkillingBoard : TaskBoard {
  * The Skilling master's one-off unlocks, on the skilling mode's Unlock tab. [targets] are the assignments an unlock lets
  * the master give, as Slayer's Capability.tasks ([allows]).
  */
-enum class SkillingUnlock(override val label: String, override val icon: Int, override val text: String, override val cost: Int,
+enum class SkillingUnlock(override val label: String, override val icon: Int, private val line: String, override val cost: Int,
     val targets: List<Target> = emptyList()) : OneOff {
     RICH_PICKINGS("Rich pickings", org.rs09.consts.Items.GOLD_ORE_444, "On-task gathers may bring a bountiful node, yours for 2 minutes, worth 10 gathers and a task's points.", 150),
     BIRDS_EYE("Bird's eye", org.rs09.consts.Items.BIRDS_NEST_5073, "Bird's nests from on-task chopping go into your inventory, or their seeds into a carried seed box.", SkillingPerks.BIRDS_EYE_COST),
-    GREEN_THUMB("Green thumb", org.rs09.consts.Items.PLANT_CURE_6036, "Nothing you plant can become diseased.", SkillingPerks.GREEN_THUMB_COST),
+    GREEN_THUMB("Green thumb", org.rs09.consts.Items.PLANT_CURE_6036, "", SkillingPerks.GREEN_THUMB_COST),
     /** The Slayer master's unlock of the same name, for skilling points: one unlock, whichever points bought it (kept with Slayer's). */
     GOLD_ACCUMULATOR(Capability.GOLD_ACCUMULATOR.label, Capability.GOLD_ACCUMULATOR.icon, Capability.GOLD_ACCUMULATOR.text, Capability.GOLD_ACCUMULATOR.cost),
     /** The Slayer master's too, shared the same way: it teaches the slayer rings and the gatherer's rings (JewelleryCrafting.untaught). */
@@ -238,6 +238,7 @@ enum class SkillingUnlock(override val label: String, override val icon: Int, ov
     ANCIENT_GROVES("Ancient groves", org.rs09.consts.Items.MAGIC_LOGS_1513, "The Skilling master may assign magic logs.", SkillingPerks.TOP_TIER_COST, listOf(Target.MAGIC_LOGS)),
     DEEP_WATERS("Deep waters", org.rs09.consts.Items.RAW_SHARK_383, "The Skilling master may assign sharks and monkfish.", SkillingPerks.TOP_TIER_COST, listOf(Target.SHARKS, Target.MONKFISH));
 
+    override val text: String get() = if (this == GREEN_THUMB) GreenThumb.says else line
     /** The panel's two lines ([text] is the confirm box's). */
     override val cell: String get() = if (this == GOLD_ACCUMULATOR) Capability.GOLD_ACCUMULATOR.cell else CELLS[this] ?: text
     override val gear: Boolean get() = false
@@ -263,7 +264,6 @@ enum class SkillingUnlock(override val label: String, override val icon: Int, ov
         private val CELLS: Map<SkillingUnlock, String> by lazy { mapOf(
             RICH_PICKINGS to "On-task gathers may bring a bountiful node, worth 10 gathers.",
             BIRDS_EYE to "On-task nests go to your pack, or seeds to a carried seed box.",
-            GREEN_THUMB to "Nothing you plant can become diseased.",
             BROADER_HORIZONS to "Adds Agility, Firemaking, Cooking and Smithing tasks.",
         ) }
 

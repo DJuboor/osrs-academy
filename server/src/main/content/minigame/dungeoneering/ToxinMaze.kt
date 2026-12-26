@@ -97,7 +97,7 @@ class ToxinMaze(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
             sendMessage(p, "The barrier won't let you pass, I wonder what that lever is for...")
             return
         }
-        val beyond = s.location.transform(DX[s.rotation and 3], DY[s.rotation and 3], 0)
+        val beyond = beyond(s)
         val to = if (p.location == s.location) beyond else if (p.location == beyond) s.location
             else if (p.location.getDistance(beyond) < p.location.getDistance(s.location)) s.location else beyond
         crossTo(p, to)
@@ -129,6 +129,9 @@ class ToxinMaze(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         // a type-0 wall's rotation faces west, north, east, south
         private val DX = intArrayOf(-1, 0, 1, 0)
         private val DY = intArrayOf(0, 1, 0, -1)
+
+        /** The tile barrier [s] faces, the other side of it from its own. */
+        fun beyond(s: Scenery): Location = s.location.transform(DX[s.rotation and 3], DY[s.rotation and 3], 0)
     }
 }
 

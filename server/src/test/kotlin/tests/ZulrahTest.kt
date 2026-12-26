@@ -469,6 +469,29 @@ class ZulrahTest {
         }
     }
 
+    @Test fun aKillLeavesTheScrollOnlyWhereTheWorldHasIt() {
+        val saved = core.ServerConstants.ZULRAH_EXIT_SCROLL
+        try {
+            for (on in listOf(true, false)) {
+                core.ServerConstants.ZULRAH_EXIT_SCROLL = on
+                TestUtils.getMockPlayer("zul-scroll-$on").use { p ->
+                    p.location = ZulAndra.SHORE
+                    Zulrah.enter(p) { 0 }
+                    val fight = Zulrah.fight(p)!!
+                    TestUtils.advanceTicks(8, false)
+                    Assertions.assertTrue(fight.inShrine(p))
+                    fight.killed()
+                    val scrolls = (-5..5).flatMap { x -> (-5..5).map { y -> p.location.transform(x, y, 0) } }
+                        .count { core.game.world.map.RegionManager.getObject(it)?.id == Zulrah.EXIT_SCROLL }
+                    Assertions.assertEquals(if (on) 1 else 0, scrolls, "world.zulrah_exit_scroll $on")
+                    Assertions.assertEquals(1, Zulrah.killCount(p), "the kill counts either way")
+                    Assertions.assertTrue(p.zoneMonitor.teleport(0, null), "their own teleport works on the island")
+                    fight.end()
+                }
+            }
+        } finally { core.ServerConstants.ZULRAH_EXIT_SCROLL = saved }
+    }
+
     @Test fun aPlayerCanFinishTheFightWithARuneCrossbow() {
         for (b in listOf(Zulrah.Behavior(), Zulrah.SnakelingBehavior()))
             core.game.node.entity.npc.NPCBehavior.register(b.ids, b)

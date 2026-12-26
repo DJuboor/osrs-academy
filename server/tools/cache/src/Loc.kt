@@ -77,6 +77,15 @@ class Loc(val id: Int, private val ops: List<Pair<Int, ByteArray>>) {
         return out.toByteArray()
     }
 
+    /** The definition byte for byte with its map icon (opcode 60) [icon]. */
+    fun withMapIcon(icon: Int): ByteArray {
+        check(ops.count { it.first == 60 } == 1) { "loc $id has no map icon" }
+        val out = ByteArrayOutputStream()
+        for ((op, payload) in ops) { out.write(op); out.write(if (op == 60) byteArrayOf((icon ushr 8).toByte(), icon.toByte()) else payload) }
+        out.write(0)
+        return out.toByteArray()
+    }
+
     /**
      * The definition byte for byte with each model of opcodes 1 and 5 that [swap] names replaced, and its recolours
      * (opcode 40) replaced by [recolour] when that is given.

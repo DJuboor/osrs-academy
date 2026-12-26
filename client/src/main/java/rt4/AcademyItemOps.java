@@ -26,6 +26,9 @@ package rt4;
  * (the server's content.slayer.SuperiorItems.VARP). An obj with param 9508 lists its options only while those bits of that
  * varp are set: the Skilling master's cape while the satchel is in it (the server's content.skilling.Satchel.BIT), a Max or
  * skillcape hood while a hood holds a slayer helmet (SuperiorItems.HOOD_BIT).
+ *
+ * No item lists Get new task, 530's own option or the academy's, on a world whose tasks come only from the masters: the
+ * world sets [IN_PERSON_BIT] of that varp (SuperiorItems.IN_PERSON_BIT).
  */
 public final class AcademyItemOps {
 	/** A menu action no 530 entry uses, below 1000 so the sort keeps these rows among the item's own. */
@@ -34,7 +37,7 @@ public final class AcademyItemOps {
 	/** Where options 8-23, then 24-31, are, worn and in the backpack. */
 	static final int WORN_MORE_PARAM = 9460, INVENTORY_MORE_PARAM = 9476, WORN_LAST_PARAM = 9492, INVENTORY_LAST_PARAM = 9500;
 	static final int EQUIPMENT = 387 << 16 | 28, EQUIP_STATS = 667 << 16 | 14, BACKPACK = 149 << 16;
-	static final int HELD_VARP = 3428, GEM_BIT = 1, HEART_BIT = 2, HELD_PARAM = 9508;
+	static final int HELD_VARP = 3428, GEM_BIT = 1, HEART_BIT = 2, IN_PERSON_BIT = 16, HELD_PARAM = 9508;
 	/** The IF button packets for ops 1..8 (ClientProt.sendComponentClickPacket). */
 	private static final int[] OPCODES = {155, 196, 124, 199, 234, 168, 166, 64};
 
@@ -113,13 +116,30 @@ public final class AcademyItemOps {
 	 * it or beside a ring's places, Invigorate and Remove heart only with the heart.
 	 */
 	static boolean shown(JagString op, JagString[] ops) {
-		if (op == null) {
+		if (op == null || hidesNewTask(op)) {
 			return false;
 		}
 		String s = op.toString();
 		boolean gem = s.equalsIgnoreCase("Remove gem") || isPlace(s, "Task master") && !hasPlace(ops, "Slayer Tower");
 		int bit = gem ? GEM_BIT : s.equalsIgnoreCase("Invigorate") || s.equalsIgnoreCase("Remove heart") ? HEART_BIT : 0;
 		return (VarpDomain.varp[HELD_VARP] & bit) == bit;
+	}
+
+	/** Whether the option is Get new task on a world where only the masters give one. */
+	static boolean hidesNewTask(JagString op) {
+		return (VarpDomain.varp[HELD_VARP] & IN_PERSON_BIT) != 0 && op.toString().equalsIgnoreCase("Get new task");
+	}
+
+	/** An obj's own options [ops] without the ones this world hides ([hidesNewTask]); the same array when it hides none. */
+	static JagString[] listed(JagString[] ops) {
+		JagString[] listed = ops;
+		for (int i = 0; ops != null && i < ops.length; i++) {
+			if (ops[i] != null && hidesNewTask(ops[i])) {
+				listed = listed == ops ? ops.clone() : listed;
+				listed[i] = null;
+			}
+		}
+		return listed;
 	}
 
 	/** Whether the option is the teleport to place, worn or in the backpack's sub-menu. */

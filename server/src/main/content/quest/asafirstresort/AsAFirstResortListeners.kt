@@ -82,7 +82,7 @@ class AsAFirstResortListeners : InteractionListener, LoginListener {
 
         private val KEBBIT_NODE: TrapNode by lazy { Traps.DEAD_FALL.nodes.first { 7039 in it.npcIds } }
         private val BIRD_NODE: TrapNode by lazy { Traps.BIRD_SNARE.nodes.first { 7031 in it.npcIds } }
-        private val PLATYPUS_NODE: TrapNode by lazy { BoxTrapNode(PLATYPUS_NPCS, 48, 0.0, arrayOf(Item(Items.PLATYPUS_12547)), 1) }
+        private val PLATYPUS_NODE: TrapNode by lazy { BoxTrapNode(PLATYPUS_NPCS, 48, 0.0, arrayOf(Item(Items.PLATYPUS_12547)), 1, content.skill.hunter.CatchRate(6, 268)) }
 
         private enum class React { FOLLOW, ATTACK, FLEE, NONE }
 

@@ -5,9 +5,9 @@
 # Kill them anywhere. Each kill pays Slayer experience equal to the monster's hitpoints, times this world's rate, on top of your combat experience.
 # When the count reaches zero you are paid '''[[Slayer rewards|Slayer points]]'''. Get another task.
 
-Carry an '''[[enchanted gem]]''' (from any master). Its '''Check''' says what is left, and '''Get new task''' gives you the next one from the same master wherever you are. A [[slayer helmet]] does both as well.
+Carry an '''[[enchanted gem]]''' (from any master). Its '''Check''' says what is left⟦when tasks_in_person⟧. A [[slayer helmet]] does as well. For your next task go back to a master, or cast [[Magic#Lunar spells|NPC Contact]].⟦else⟧, and '''Get new task''' gives you the next one from the same master wherever you are. A [[slayer helmet]] does both as well.⟦end⟧
 
-If you don't like a task, the gem offers to cancel it for {{World|point_price|30}} points. [[Turael]] changes a harder master's task for free, if it isn't one he gives himself.
+⟦when tasks_in_person⟧If you don't like a task, any master's [[Slayer rewards]] cancel it for {{World|point_price|30}} points.⟦else⟧If you don't like a task, the gem offers to cancel it for {{World|point_price|30}} points.⟦end⟧ [[Turael]] changes a harder master's task for free, if it isn't one he gives himself.
 
 == Masters ==
 {| class="wikitable"

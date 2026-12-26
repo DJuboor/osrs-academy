@@ -1,6 +1,7 @@
 package content
 
 import TestUtils
+import content.minigame.dungeoneering.Bosses
 import content.minigame.dungeoneering.Dg
 import platform.bots.minigames.daemonheim.DaemonheimBots
 import content.minigame.dungeoneering.Door
@@ -12,6 +13,7 @@ import content.minigame.dungeoneering.DungeonMap
 import content.minigame.dungeoneering.DungeonSettings
 import content.minigame.dungeoneering.DungeonSize
 import content.minigame.dungeoneering.Floors
+import content.minigame.dungeoneering.Moves
 import content.minigame.dungeoneering.Puzzle
 import content.minigame.dungeoneering.PuzzleRoom
 import content.minigame.dungeoneering.RoomKind
@@ -122,11 +124,11 @@ class DungeonDoorwaysTest {
                 val target: Scenery = front ?: floor.door(room, side)!!
                 val option = target.definition.options.first { it != null }
                 assertTrue(InteractionListeners.run(target.id, IntType.SCENERY, option, p, target), "${target.name} ${target.id} '$option' has no handler")
-                TestUtils.advanceTicks(10, false)
+                TestUtils.advanceTicks(20, false)
                 if (front != null && beyond !in floor.map.opened) { // the obstacle cleared, the door behind it
                     val door = floor.door(room, side)!!
                     InteractionListeners.run(door.id, IntType.SCENERY, door.definition.options.first { it != null }, p, door)
-                    TestUtils.advanceTicks(10, false)
+                    TestUtils.advanceTicks(20, false)
                 }
                 assertTrue(beyond in floor.map.opened, "${target.name} '$option' left room $beyond shut")
                 return
@@ -251,6 +253,113 @@ class DungeonDoorwaysTest {
         for (tool in listOf(1265, 1351, 590, 2347, 946, 229)) p.inventory.add(Item(tool)) // pickaxe, hatchet, tinderbox, hammer, knife, vial
     }
 
+    /** The dice told: 0 fails a door of one's own level, 99 never does. */
+    private class Dice(val roll: Int) : kotlin.random.Random() { override fun nextBits(bitCount: Int) = 0; override fun nextInt(until: Int) = roll }
+
+    /** Every skill door, tried by a player on either of its tiles: what it plays is in the cache; failed, it stands and hurts; opened, it is open or gone once it has played. */
+    @Test fun everySkillDoorPlaysItsOwnOpeningAndFailure() {
+        val p = TestUtils.getMockPlayer("dg-moves")
+        val floor = Dungeon(DungeonSettings(60, 6, DungeonSize.MEDIUM, 1), listOf(p), 5L).also { it.start() }
+        try {
+            TestUtils.advanceTicks(2, false)
+            for (s in 0 until 25) { p.skills.setStaticLevel(s, 99); p.skills.setLevel(s, 99) }
+            for (tool in listOf(1265, 1351, 590, 2347, 946, 229)) p.inventory.add(Item(tool))
+            // before a tile with nothing on it
+            val at = (3..12).flatMap { x -> (3..12).map { y -> floor.map.tile(floor.layout.start, x, y) } }.first { l ->
+                (-1..0).all { dx -> (0..1).all { dy -> RegionManager.getObject(l.x + dx, l.y + dy, l.z, -1, 10) == null && !Bosses.blocked(l.transform(dx, dy, 0)) } } }
+            fun there() = RegionManager.getObject(at.x - 1, at.y, at.z, -1, 10)
+            for (kind in SkillDoor.values()) for (failed in listOf(true, false)) {
+                val m = kind.moves
+                for (id in listOf(m.open, m.fail, m.doorOpen, m.doorFail).filter { it != -1 }) assertTrue(Moves.ticks(Moves.seq(id)) in 1..8, "$kind seq $id takes ${Moves.ticks(Moves.seq(id))}")
+                for (id in listOf(m.spot, m.failSpot).filter { it != -1 }) assertTrue(Moves.spot(id) >= 0)
+                val obstacle = Scenery(Dg.loc(kind.closed), at.transform(-1, 0, 0), 10, 0)
+                core.game.node.scenery.SceneryBuilder.add(obstacle)
+                p.properties.teleportLocation = at; TestUtils.advanceTicks(1, false)
+                p.skills.lifepoints = 99
+                var ticks = 0
+                val xp = p.skills.getExperience(kind.skill)
+                assertEquals(!failed, SkillDoor.open(p, Door.Skill(kind.skill, 99), obstacle, Dice(if (failed) 0 else 99)) { ticks = it })
+                assertTrue(ticks in 2..8, "$kind takes $ticks")
+                assertTrue(p.locks.isMovementLocked, "$kind: not held")
+                TestUtils.advanceTicks(ticks - 1, false)
+                assertEquals(obstacle.id, there()?.id, "$kind went before it had played")
+                TestUtils.advanceTicks(3, false)
+                assertFalse(p.locks.isMovementLocked, "$kind: still held")
+                if (failed) {
+                    assertTrue(p.skills.lifepoints in (if (kind == SkillDoor.DARK_SPIRIT) 60..70 else 85..95), "$kind left ${p.skills.lifepoints}")
+                    assertEquals(obstacle.id, there()?.id, "$kind failed and gone")
+                    core.game.node.scenery.SceneryBuilder.remove(obstacle)
+                } else {
+                    assertTrue(p.skills.getExperience(kind.skill) > xp || kind.skill == Skills.PRAYER || p.skills.getExperience(kind.skill) >= 200_000_000, "$kind gave no XP")
+                    val now = there()
+                    assertEquals(kind.opened?.let { Dg.loc(it) }, now?.id, "$kind opened")
+                    now?.let { core.game.node.scenery.SceneryBuilder.remove(it) }
+                }
+            }
+        } finally { floor.leave(p, false); p.close() }
+    }
+
+    /** The bar of a door is taken towards the door's middle, whichever of its two tiles the player stands before. */
+    @Test fun theBarIsTakenAtTheMiddleOfTheDoor() {
+        val o = core.game.world.map.Location.create(3200, 3200, 0)
+        val bar = Dg.loc(SkillDoor.BARRED_DOOR.closed)
+        for (rot in 0..3) {
+            val door = Scenery(bar, o, 10, rot)
+            val upright = rot and 1 == 0 // two tiles north and south, or east and west
+            for (n in 0..1) for (back in listOf(false, true)) {
+                val at = if (upright) o.transform(if (back) -1 else 1, n, 0) else o.transform(n, if (back) -1 else 1, 0)
+                val (dx, dy) = SkillDoor.facing(at, door)
+                assertEquals(if (upright) (if (back) 1 else -1) to 0 else 0 to (if (back) 1 else -1), dx to dy, "rotation $rot from $at")
+                val other = if (upright) 0 to (if (n == 0) 1 else -1) else (if (n == 0) 1 else -1) to 0
+                assertEquals(other == (-dy to dx), SkillDoor.middleOnLeft(at, door, dx, dy), "rotation $rot from $at")
+            }
+        }
+    }
+
+    /** A dark spirit: examined, it tells the level; failed, it stays and takes a third of your life; exorcised, it is gone before the room beyond shows. */
+    @Test fun aDarkSpiritIsExorcised() {
+        val spirit = SkillDoor.DARK_SPIRIT
+        for (seed in 1L..300L) {
+            val p = TestUtils.getMockPlayer("dg-spirit-$seed")
+            var d: Dungeon? = null
+            try {
+                val floor = Dungeon(DungeonSettings(1, 6, DungeonSize.MEDIUM, 1), listOf(p), seed).also { it.start() }
+                d = floor
+                val beyond = floor.layout.rooms.firstOrNull { (floor.layout.doors[it] as? Door.Skill)?.skill == spirit.skill } ?: continue
+                val door = floor.layout.doors.getValue(beyond) as Door.Skill
+                val room = floor.layout.parent[beyond]
+                val side = Side.values().first { floor.layout.neighbour(room, it) == beyond }
+                floor.open(room)
+                TestUtils.advanceTicks(2, false)
+                p.properties.teleportLocation = floor.keyTile(room); TestUtils.advanceTicks(1, false)
+                val front = doors(floor.front(room, side)).single()
+                assertEquals("A dark spirit is blocking your path. (Prayer level ${door.level})", SkillDoor.examine(p, front.id))
+                p.skills.setStaticLevel(spirit.skill, 99); p.skills.setLevel(spirit.skill, 99)
+                p.skills.setStaticLevel(3, 90); p.skills.lifepoints = 90
+                val own = Door.Skill(spirit.skill, 99)
+                assertFalse(SkillDoor.open(p, own, front, Dice(0)))
+                TestUtils.advanceTicks(3, false)
+                assertTrue(p.skills.lifepoints in 58..62, "a third of 90 lost: ${p.skills.lifepoints} left")
+                assertEquals(front, doors(floor.front(room, side)).single())
+                val option = front.definition.options.first { it != null }
+                assertEquals("Exorcise", option)
+                val xp = p.skills.getExperience(spirit.skill)
+                for (i in 1..20) { // it can fail at its level
+                    p.skills.lifepoints = 90
+                    if (beyond !in floor.unlocked) InteractionListeners.run(front.id, IntType.SCENERY, option, p, front)
+                    TestUtils.advanceTicks(1, false)
+                    if (beyond in floor.unlocked && beyond !in floor.map.opened) assertTrue(p.skills.getExperience(spirit.skill) > xp)
+                    TestUtils.advanceTicks(6, false)
+                    if (beyond in floor.map.opened) break
+                }
+                assertTrue(beyond in floor.map.opened, "the room beyond never showed")
+                assertEquals(emptyList<Scenery>(), doors(floor.front(room, side)), "the spirit is still there")
+                return
+            } finally { d?.leave(p, false); p.close() }
+        }
+        fail<Unit>("no seed in 300 has a dark spirit")
+    }
+
     @Test fun aCompanionReturnsTheSharedToolWhenTheLeaderLeaves() = toolTrip(cancel = true)
 
     @Test fun aCompanionBringsTheSharedToolAndUsesItAtTheDoor() = toolTrip(cancel = false)
@@ -288,7 +397,7 @@ class DungeonDoorwaysTest {
                         assertTrue(runner.inventory.contains(tool.id, 1))
                         assertEquals(room, h.destination)
                         runner.location = p.location
-                        if (cancel) d.leave(p, false) else d.tryObstacle(runner, h)
+                        if (cancel) d.leave(p, false) else { d.tryObstacle(runner, h); TestUtils.advanceTicks(10, false) }
                         assertNull(d.helpFor(runner))
                         assertFalse(runner.inventory.contains(tool.id, 1))
                         val back = core.game.node.item.GroundItemManager.get(tool.id, runner.location, runner)
@@ -395,7 +504,7 @@ class DungeonDoorwaysTest {
                     p.properties.teleportLocation = floor.keyTile(room); TestUtils.advanceTicks(1, false)
                     val option = obstacle.definition.options.first { it != null }
                     InteractionListeners.run(obstacle.id, IntType.SCENERY, option, p, obstacle)
-                    TestUtils.advanceTicks(10, false)
+                    TestUtils.advanceTicks(20, false)
                     assertEquals(emptyList<Scenery>(), doors(at), "${obstacle.name} cleared")
                     assertEquals(under, RegionManager.getObject(at.x, at.y, at.z, under.id, under.type), "the ${under.type} beneath it kept")
                     return

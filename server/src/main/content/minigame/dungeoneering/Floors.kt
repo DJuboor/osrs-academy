@@ -75,15 +75,37 @@ object Floors {
     fun bosses(floor: Int): List<Boss> = Boss.values().filter { it.theme == theme(floor) && it.guards(floor) }
 
     /**
-     * A floor's worth with every room open (the end screen's "Floor XP"), and a prestige's with [floor] the prestige.
-     * The wiki never printed the table, only that it grows "in a complicated way" with the floor and that size adds to
-     * it; ours is fitted to the two numbers it gives: floor 1 "about 1,000 at max", and prestige 60, floor 60, C6,
-     * large, full completion "about 200K". Small x1, medium x2, large x3 ("large ... only about 50% more" than medium),
-     * which counts [SIZE] in, so it is taken out again here: a clean floor comes to the wiki's numbers with it added.
+     * What each floor is worth in a small dungeon of complexity 1, before the end screen's gains and losses. Floors 1 to 35
+     * are what a player wrote down floor by floor (Talk:Dungeoneering/Prestige, April and July 2011: rooms, kills and time
+     * made no difference); 36 to 60 carry on their growth, 6.5% a floor falling to 4.7%, through the two prestiges the
+     * same table holds (42 and 44) and an end screen of July 2011 (floor 37).
      */
-    fun floorXp(floor: Int, size: DungeonSize, opened: Double = 1.0): Double =
-        if (floor <= 0) 0.0 else (250 + 80.0 * floor + 0.22 * floor * floor * floor) * (size.ordinal + 1) * opened *
-            1.23 / (1 + SIZE[size.ordinal] + BONUS_ROOMS + LEVEL_MOD)
+    private val WORTH = intArrayOf(
+        101, 123, 144, 166, 188, 210, 232, 254, 277, 299, 322, 345, 367, 390, 413,
+        436, 460, 483, 510, 538, 575, 627, 681, 738, 799, 863, 930, 1000, 1074, 1152,
+        1230, 1316, 1405, 1499, 1597, 1701, 1809, 1922, 2039, 2161, 2288, 2419, 2554, 2693, 2839,
+        2991, 3150, 3316, 3489, 3669, 3856, 4051, 4254, 4465, 4684, 4912, 5148, 5393, 5647, 5911)
+    /**
+     * A size's worth at complexity 6, by complexity 1's small: small from the end screens of spring 2010 (floor 19: 1,903),
+     * medium from those of July 2011 (floor 37: 11,734 with some rooms shut), large from the wiki's "about 200K" for
+     * prestige 60, floor 60 with five players (2010-12), and "40k-50k" for floors 30 to 35 (2010-06).
+     */
+    private val SIZE_WORTH = doubleArrayOf(3.73, 7.2, 21.8)
+    /** A complexity's share of complexity 6's worth: 1's is known (small, 1 in 3.73), those between are ours, in even steps. */
+    private fun complexityWorth(complexity: Int): Double = (1 + 2.73 * (complexity.coerceIn(1, 6) - 1) / 5) / 3.73
+    /** What a prestige above the floor loses for each floor between them (the same table: 42's 2,427 shows as 2,189 on floor 1). */
+    private const val PRESTIGE_GAP = 0.0024
+
+    /**
+     * A floor's worth with every room open (the end screen's "Floor XP"), as in 2010 and 2011: Jagex at least doubled what
+     * a lone player gets on 13 November 2012, so later numbers are no guide.
+     */
+    fun floorXp(floor: Int, size: DungeonSize, opened: Double = 1.0, complexity: Int = 6): Double =
+        if (floor <= 0) 0.0 else WORTH[minOf(floor, WORTH.size) - 1] * SIZE_WORTH[size.ordinal] * complexityWorth(complexity) * opened
+
+    /** The end screen's "Prestige XP": the floor the prestige names, a little less the further it is above [floor]. */
+    fun prestigeXp(prestige: Int, floor: Int, size: DungeonSize, opened: Double = 1.0, complexity: Int = 6): Double =
+        floorXp(prestige, size, opened, complexity) * (1 - PRESTIGE_GAP * maxOf(0, prestige - floor))
 
     /** A floor's gains and losses as the end screen's own clientscripts hold them (634's 3267 and 3273 to 3275): medium and large. */
     private val SIZE = doubleArrayOf(0.0, 0.0792, 0.1583)
@@ -112,8 +134,8 @@ object Floors {
 
     /** [xp] line by line, as the end screen shows it. */
     fun breakdown(r: FloorResult): FloorXp {
-        val floor = floorXp(r.floor, r.size, r.opened)
-        val prestige = floorXp(if (r.repeat) 0 else r.prestige, r.size, r.opened)
+        val floor = floorXp(r.floor, r.size, r.opened, r.complexity)
+        val prestige = prestigeXp(if (r.repeat) 0 else r.prestige, r.floor, r.size, r.opened, r.complexity)
         val base = (floor + prestige) / 2
         val x = FloorXp(r, floor.toInt(), prestige.toInt(), base.toInt(), SIZE[r.size.ordinal], BONUS_ROOMS * r.bonusOpened,
             difficulty(r.partySize, r.difficulty), LEVEL_MOD * minOf(1.0, r.killed / 0.75),

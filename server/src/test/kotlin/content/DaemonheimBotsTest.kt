@@ -105,6 +105,7 @@ class DaemonheimBotsTest {
             val rock = rock(d)!!
             val beyond = d.layout.rooms.first { it != d.layout.boss && d.layout.parent[it] == rock }
             d.start(); repeat(3) { settle(p) }
+            bot.player.inventory.toArray().filter { it != null && it.name.contains("pickaxe") }.forEach { bot.player.inventory.remove(it) } // it would dig its way through
             for (r in d.layout.pathTo(beyond)) if (r != d.layout.start) { d.unlocked += r; d.open(r); for (g in d.guards[r].orEmpty().toList()) g.clear() }
             d.puzzles[rock]!!.solve()
             p.location = d.keyTile(beyond)
@@ -142,12 +143,12 @@ class DaemonheimBotsTest {
         } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
     }
 
-    /** The way on waits for a key left far behind, and nothing nearer is left to do. */
+    /** The way on waits for a key left far behind, and nothing nearer is left to do. No puzzle room on the way: solved by the test's hand, its bridge or its doors would stand unmade. */
     @Test fun companions_fetch_the_key_the_way_on_waits_for_from_any_distance() {
         val p = delver("dg-farkey", 50, 65)
         try {
             val bots = (0 until 3).map { DaemonheimBots.spawn(p.location.transform(it - 1, 1, 0)) }
-            fun far(l: DungeonLayout) = l.rooms.firstOrNull { c -> (l.doors[c] as? Door.Key)?.let { k -> c !in l.pathTo(k.keyRoom) && l.pathTo(k.keyRoom).size > 5 } == true }
+            fun far(l: DungeonLayout) = l.rooms.firstOrNull { c -> (l.doors[c] as? Door.Key)?.let { k -> c !in l.pathTo(k.keyRoom) && l.pathTo(k.keyRoom).size > 5 && l.pathTo(k.keyRoom).none { l.role[it] == RoomRole.PUZZLE } } == true }
             val d = (1L..300L).asSequence().map { Dungeon(DungeonSettings(8, 4, DungeonSize.MEDIUM, 4), listOf(p) + bots.map { it.player }, it) }.first { far(it.layout) != null }
             val door = far(d.layout)!!
             d.start(); repeat(3) { settle(p) }
@@ -228,6 +229,7 @@ class DaemonheimBotsTest {
             val boss = d.layout.boss
             for (r in d.layout.pathTo(boss)) if (r != d.layout.start) { d.unlocked += r; d.open(r); d.entered += r; d.puzzles[r]?.solve(); d.guards[r].orEmpty().toList().forEach { it.clear() } }
             p.location = d.map.tile(boss, 7, 7); bots.forEach { it.player.location = d.map.tile(boss, 8, 8) }
+            d.bossMonster?.clear() // alive, he stands in the way to the ladder now and then
             d.bossKilled()
             repeat(100) { tick(); for (b in bots) assertEquals(boss, roomOf(d, b.player), "${b.name} ${b.task}") }
             bots.forEach { it.player.location = d.home }

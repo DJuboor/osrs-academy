@@ -49,7 +49,8 @@ object MonsterSounds {
         "Frost dragon" to DRAGON, "Icefiend" to ICEFIEND,
         "Hydra" to s(S.BIG_SEASNAKE_ATTACK_791, S.BIG_SEASNAKE_HIT_793, S.BIG_SEASNAKE_DEATH_792),
         // abandoned, furnished, occult, warped
-        "Animated pickaxe" to ANIMATED, "Earth warrior" to HUMAN, "Hobgoblin" to s(S.GOBLIN_ATTACK_469, S.GOBLIN_HIT_472, S.GOBLIN_DEATH_471),
+        "Earth warrior" to s(S.WARHAMMER_CRUSH_2567, S.BLADE5_1972, S.HUMAN_DEATH_512), // the surface one's, who holds the same mace
+        "Animated pickaxe" to ANIMATED, "Hobgoblin" to s(S.GOBLIN_ATTACK_469, S.GOBLIN_HIT_472, S.GOBLIN_DEATH_471),
         "Zombie" to ZOMBIE, "Giant skeleton" to SKELETON, "Skeleton" to SKELETON, "Dungeon spider" to INSECT, "Green dragon" to DRAGON,
         "Hill giant" to GIANT, "Bat" to BAT, "Giant bat" to BAT, "Guard dog" to DOG, "Brute" to OGRE, "Iron dragon" to DRAGON,
         "Animated book" to BAT, "Fire giant" to s(S.FIRE_GIANT_ATTACK_447, S.GIANT_HIT_451, S.GIANT_DEATH_450), "Hellhound" to DOG,
@@ -61,7 +62,8 @@ object MonsterSounds {
         "Cave crawler" to s(S.CAVE_CRAWLER_ATTACK_341, S.CAVE_CRAWLER_HIT_343, S.CAVE_CRAWLER_DEATH_342),
         "Cave slime" to s(S.SLIME_ATTACK_784, S.SLIME_HIT_786, S.SLIME_DEATH_785),
         "Pyrefiend" to s(S.PYREFIEND_ATTACK_696, S.PYREFIEND_HIT_698, S.PYREFIEND_DEATH_697), "Night spider" to INSECT,
-        "Jelly" to s(S.JELLY_ATTACK_547, S.JELLY_HIT_550, S.JELLY_DEATH_549), "Spiritual guardian" to HUMAN,
+        "Spiritual guardian" to s(S.WARHAMMER_CRUSH_2567, S.HUMAN_HIT_513, S.HUMAN_DEATH_512), // he holds a hammer
+        "Jelly" to s(S.JELLY_ATTACK_547, S.JELLY_HIT_550, S.JELLY_DEATH_549),
         "Seeker" to s(S.ABYSSAL_ATTACK_276, S.ABYSSAL_HIT_278, S.ABYSSAL_DEATH_277),
         "Nechryael" to s(S.NECHRAYEL_ATTACK_645, S.NECHRAYEL_HIT_647, S.NECHRAYEL_DEATH_646), "Edimmu" to GHOST, "Soulgazer" to DARK_BEAST,
         "Death spawn" to GHOST,

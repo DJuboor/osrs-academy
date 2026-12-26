@@ -1,13 +1,18 @@
 package content.area.desert;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import content.data.consumables.Consumables;
 import core.cache.def.impl.ItemDefinition;
+import core.game.container.impl.EquipmentContainer;
 import core.game.node.entity.Entity;
 import core.game.node.entity.combat.ImpactHandler.HitsplatType;
 import core.game.node.entity.player.Player;
 import core.game.node.item.Item;
+import core.game.system.config.ItemConfigParser;
 import core.game.system.task.Pulse;
 import core.game.world.GameWorld;
 import core.game.world.map.zone.MapZone;
@@ -42,6 +47,44 @@ public final class DesertZone extends MapZone implements Plugin<Object> {
     private static final int[][] VESSILS = new int[][] { { 1937, 1935 }, { 1929, 1925 }, { 1921, 1923 }, { 227, 229 }, { 4458, 1980} };
 
     /**
+     * academy: the choc-ice, which the desert's heat makes a player eat when no waterskin holds water.
+     */
+    private static final int CHOC_ICE = 6794;
+
+    /**
+     * academy: ticks between drinks in ordinary clothes. Mod Ash, 16 June 2020: "The base time is 150 ticks (1:30).
+     * It's reduced by having armour in these slots: -10 for hat -40 for torso -10 for hands -30 for legs -10 for shield
+     * -10 for boots".
+     */
+    static final int BASE_DELAY = 150;
+
+    /**
+     * academy: the slots armour traps heat in, and the ticks each takes off.
+     */
+    private static final int[][] ARMOUR_SLOTS = new int[][] { { EquipmentContainer.SLOT_HAT, 10 }, { EquipmentContainer.SLOT_CHEST, 40 }, { EquipmentContainer.SLOT_HANDS, 10 }, { EquipmentContainer.SLOT_LEGS, 30 }, { EquipmentContainer.SLOT_SHIELD, 10 }, { EquipmentContainer.SLOT_FEET, 10 } };
+
+    /**
+     * academy: clothes that keep a player cool, and the ticks each adds (the OSRS wiki's Desert heat table, in seconds there).
+     */
+    private static final Map<Integer, Integer> COOL_CLOTHES = new HashMap<>();
+
+    static {
+        final int[] twenty = {
+            1833, 1835, 4611, // desert shirt, robe and disguise
+            6382, 6384, 6386, 6388, 6390, // desert outfit: fez, top, robes, overcoat, legs
+            6392, 6394, 6396, 6398, 6400, 6402, 6404, 6406, // Menaphite headgear, top, robe and kilt, purple and red
+            6786, 6787 // robes of Elidinis
+        };
+        for (int id : twenty) {
+            COOL_CLOTHES.put(id, 20);
+        }
+        COOL_CLOTHES.put(1837, 10); // desert boots
+        COOL_CLOTHES.put(1844, 10); // slave shirt
+        COOL_CLOTHES.put(1845, 10); // slave robe
+        COOL_CLOTHES.put(1846, 5); // slave boots
+    }
+
+    /**
      * Represents the animation of drinking water.
      */
     private static final Animation ANIMATION = new Animation(829);
@@ -54,14 +97,14 @@ public final class DesertZone extends MapZone implements Plugin<Object> {
     /**
      * The water draining pulse.
      */
-    private static Pulse pulse = new Pulse(3) {
+    private static Pulse pulse = new Pulse(1) {
         @Override
         public boolean pulse() {
             for (Player player : PLAYERS) {
                 if (!player.getAttribute("tutorial:complete", false) || player.getInterfaceManager().isOpened() || player.getInterfaceManager().hasChatbox() || player.getLocks().isMovementLocked()) {
                     continue;
                 }
-                if (player.getAttribute("desert-delay", -1) < GameWorld.getTicks()) {
+                if (player.getAttribute("desert-delay", -1) <= GameWorld.getTicks()) {
                     effect(player);
                 }
             }
@@ -80,7 +123,7 @@ public final class DesertZone extends MapZone implements Plugin<Object> {
         if (drink(p)) {
             return;
         }
-        impact(p, RandomFunction.random(1, p.getLocation().getY() < 2990 ? 12 : 8), HitsplatType.NORMAL);
+        impact(p, RandomFunction.random(1, 11), HitsplatType.NORMAL); // academy: 1 to 10 everywhere (random leaves its top value out)
         p.getPacketDispatch().sendMessage("You start dying of thirst while you're in the desert.");
     }
 
@@ -113,6 +156,12 @@ public final class DesertZone extends MapZone implements Plugin<Object> {
                 return true;
             }
         }
+        // academy: with no waterskin left, a choc-ice quenches the thirst and heals as when eaten; Mod Ash, 2 December 2022: "the waterskins are checked first"
+        final Item chocIce = p.getInventory().get(new Item(CHOC_ICE));
+        if (chocIce != null) {
+            Consumables.getConsumableById(CHOC_ICE).getConsumable().consume(chocIce, p);
+            return true;
+        }
         if (p.getInventory().contains(1831, 1)) {
             p.getPacketDispatch().sendMessage("Perhaps you should fill up one of your empty waterskins.");
         } else {
@@ -126,18 +175,46 @@ public final class DesertZone extends MapZone implements Plugin<Object> {
      * @param player the player.
      * @return <code>Long</code> the amount of the delay.
      */
-    private static int getDelay(Player player) {
-        int delay = 116;
-        if (player.getEquipment().contains(1833, 1)) {
-            delay += 17;
-        }
-        if (player.getEquipment().contains(1835, 1)) {
-            delay += 17;
-        }
-        if (player.getEquipment().contains(1837, 1)) {
-            delay += 17;
+    static int getDelay(Player player) {
+        int delay = BASE_DELAY;
+        for (int[] slot : ARMOUR_SLOTS) {
+            final Item worn = player.getEquipment().get(slot[0]);
+            if (worn == null) {
+                continue;
+            }
+            final Integer cooling = COOL_CLOTHES.get(worn.getId());
+            if (cooling != null) {
+                delay += cooling;
+            } else if (trapsHeat(worn, slot[0])) {
+                delay -= slot[1];
+            }
         }
         return delay;
+    }
+
+    /**
+     * academy: whether a worn item is armour that traps the heat: it defends against blades or blows, and is not magic
+     * robes, vambraces or bracers, a bracelet, or boots that are not of metal (fancy and fighting boots count as metal).
+     * @param worn the worn item.
+     * @param slot the equipment slot it is worn in.
+     * @return {@code True} if so.
+     */
+    private static boolean trapsHeat(Item worn, int slot) {
+        final int[] bonus = worn.getDefinition().getConfiguration(ItemConfigParser.BONUS);
+        if (bonus == null || bonus.length < 8 || Math.max(bonus[5], Math.max(bonus[6], bonus[7])) <= 0) {
+            return false;
+        }
+        final int magicAttack = bonus[3];
+        if (slot == EquipmentContainer.SLOT_FEET) {
+            final String name = worn.getName().toLowerCase();
+            return magicAttack < 0 && !name.contains("leather") && !name.contains("snakeskin") && !name.contains("ranger")
+                || name.equals("fancy boots") || name.equals("fighting boots");
+        }
+        if (slot == EquipmentContainer.SLOT_HANDS) {
+            final String name = worn.getName().toLowerCase();
+            return !name.contains("vamb") && !name.contains("brace"); // "Snakeskin v'brace", bracers and bracelets too
+        }
+        return magicAttack <= 0;
     }
 
     /**
@@ -160,7 +237,17 @@ public final class DesertZone extends MapZone implements Plugin<Object> {
 
     @Override
     public void configure() {
-        ZoneBorders borders = new ZoneBorders(3063, 2725, 3544, 3115);
+        // academy: the desert runs north past Shantay Pass (3115) on both sides of it: to 3134 in the west, 3158 by the River
+        // Elid and 3170 at the Uzer Hunter area (its golden warblers, 3395, 3143). One border with exceptions, so that
+        // walking about inside never leaves the zone, which would start the wait for a drink anew.
+        ZoneBorders borders = new ZoneBorders(3063, 2725, 3544, 3170);
+        borders.addException(new ZoneBorders(3063, 3116, 3202, 3170)); // Tutorial Island, Lumbridge Swamp
+        borders.addException(new ZoneBorders(3203, 3135, 3327, 3170)); // Lumbridge Swamp, Al Kharid
+        borders.addException(new ZoneBorders(3328, 3137, 3330, 3170)); // the foot of the cliffs east of Al Kharid
+        borders.addException(new ZoneBorders(3331, 3139, 3331, 3170));
+        borders.addException(new ZoneBorders(3332, 3146, 3333, 3170));
+        borders.addException(new ZoneBorders(3334, 3159, 3394, 3170));
+        borders.addException(new ZoneBorders(3291, 3116, 3318, 3134)); // Shantay Pass
         borders.addException(new ZoneBorders(3152, 2961, 3191, 2999));// Bandit
         // camp
         borders.addException(new ZoneBorders(3398, 2914, 3450, 2941));//Nardah
