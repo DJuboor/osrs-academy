@@ -2715,6 +2715,7 @@ public class Protocol {
 		}
 		WorldMap.component = null;
 		AcademyZoom.reset(); // academy: the wheel zooms when no interface scrolls with it
+		AcademyBankSetup.pointer(); // academy: the bank's setup screen: its wheel, its drags, and presses that click when let go
 		AcademyBank.consumeDragClick(); // academy: Alt on the bank's drag bands drags, not clicks the button under it
 		AcademyDropAll.pump(); // academy: a drop-all's drops, and again for any the world has not taken
 		AcademyWorldMap.shield(); // academy: the floating world map's clicks and wheel are not the interfaces' under it
@@ -3613,7 +3614,8 @@ public class Protocol {
 			mouseY = Mouse.lastMouseY;
 			menuX = Mouse.lastMouseX;
 			int stray = AcademyPhone.on ? 36 : 10; // academy: a finger sliding down the menu wanders further than a mouse
-			if ((menuX < InterfaceList.menuX - stray || menuX > InterfaceList.menuWidth + InterfaceList.menuX + stray || InterfaceList.menuY - stray > mouseY || mouseY > InterfaceList.menuHeight + InterfaceList.menuY + stray) && !AcademySubmenu.near(menuX, mouseY, stray)) { // academy: or its open sub-menu
+			boolean gone = AcademyPhone.on && menuX < 0; // academy: no finger on the screen: a menu that a tap opened waits for the next
+			if (!gone && (menuX < InterfaceList.menuX - stray || menuX > InterfaceList.menuWidth + InterfaceList.menuX + stray || InterfaceList.menuY - stray > mouseY || mouseY > InterfaceList.menuHeight + InterfaceList.menuY + stray) && !AcademySubmenu.near(menuX, mouseY, stray)) { // academy: or its open sub-menu
 				Cs1ScriptRunner.isMenuOpen = false;
 				InterfaceList.redrawScreen(InterfaceList.menuX, InterfaceList.menuWidth, InterfaceList.menuY, InterfaceList.menuHeight);
 			}
