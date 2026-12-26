@@ -1398,7 +1398,7 @@ public class MiniMenu {
 	 */
 	static void addObjEntries(Component component, ObjType objType, int slotIndex, ServerActiveProperties serverProps) {
 		JagString name = JagString.concatenate(new JagString[]{COLOR_ITEM_ORANGE, objType.name});
-		JagString[] options = objType.iops;
+		JagString[] options = AcademyItemOps.listed(objType.iops);
 		if (DEBUG_OPS) {
 			options = annotateOps(options);
 		}

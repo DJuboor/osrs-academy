@@ -10,7 +10,7 @@ You need 10 Defence and [[Smoking Kills]]. ⟦when quests_complete⟧The quest i
 
 == Options ==
 * '''Check''': your task, how many are left and who gave it.
-* '''Get new task''': the next one from the same master, wherever you are. If you still have a task, it offers to cancel it for {{World|point_price|30}} points.
+* ⟦when tasks_in_person⟧'''New tasks''' come only from your Slayer master: go back to them, or cast [[Magic#Lunar spells|NPC Contact]].⟦else⟧'''Get new task''': the next one from the same master, wherever you are. If you still have a task, it offers to cancel it for {{World|point_price|30}} points.⟦end⟧
 
 == Making it better ==
 * Add a '''[[ring of slaying]]''' for the [[Slayer helmet (ring)]], which teleports to the Slayer Tower, the Fremennik Slayer Dungeon and Tarn's Lair.

@@ -184,6 +184,7 @@ object ServerConfigParser {
         ServerConstants.SHOP_PRICES_FROM_VALUE = data.getBoolean("world.shop_prices_from_value", false)
         ServerConstants.CLOSED_ECONOMY_VALUES = data.getBoolean("world.closed_economy_values", false)
         ServerConstants.DG_START_ONE_SET = data.getBoolean("world.dg_start_one_set", false)
+        ServerConstants.TASKS_IN_PERSON = data.getBoolean("world.tasks_in_person", false)
         ServerConstants.PLAYER_REPORTS = data.getBoolean("world.player_reports", false)
         ServerConstants.STAFF_TOOLS = data.getBoolean("world.staff_tools", false)
         ServerConstants.BOT_WATCH = data.getBoolean("world.bot_watch", true)

@@ -379,6 +379,10 @@ class ServerConstants {
          *  member and the pack's tier-1 gear as well */
         @JvmField
         var DG_START_ONE_SET = false
+        /** academy: whether a new Slayer or skilling task comes only from the masters, in person or by NPC Contact
+         *  (world.tasks_in_person): on, no gem, ring, helmet, satchel, cape or hood offers "Get new task"; off, they all do */
+        @JvmField
+        var TASKS_IN_PERSON = false
         /** academy: the staff portal's Player reports tab (world.player_reports): an administrator reads the world's bug
          *  reports and feature requests from its outbox and marks them handled (platform.live.PlayerReports), for a host
          *  whose reports stay on it (no reports_s3) */

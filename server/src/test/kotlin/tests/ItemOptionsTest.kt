@@ -5,6 +5,9 @@ import content.data.EnchantedJewellery
 import content.skill.slayer.Master
 import content.skill.slayer.SlayerManager
 import content.skill.slayer.Tasks
+import content.skill.slayer.SlayerHelmetRing
+import content.skill.slayer.SuperiorItems
+import core.ServerConstants
 import core.cache.def.impl.ItemDefinition
 import core.cache.def.impl.NPCDefinition
 import core.game.container.impl.EquipmentContainer
@@ -187,6 +190,31 @@ class ItemOptionsTest {
         Assertions.assertEquals("Check", ItemDefinition.forId(Items.SLAYER_HELMET_13263).options[2])
         Assertions.assertEquals(listOf("Get new task", "Teleport>Task master", "Remove gem"), ItemOps.options(Items.SLAYER_HELMET_13263, ItemOps.BACKPACK))
         Assertions.assertEquals(listOf("Check", "Get new task", "Task master"), ItemOps.options(Items.SLAYER_HELMET_13263, ItemOps.WORN))
+    }
+
+    @Test fun noItemGivesATaskWhereTheyComeOnlyFromTheMasters() {
+        Assertions.assertFalse(ServerConstants.TASKS_IN_PERSON, "off unless a host asks for it")
+        val player = TestUtils.getMockPlayer("in-person-task")
+        val slayer = SlayerManager(player).also { player.setAttribute("slayer-manager", it) }
+        slayer.flags.completedTasks = 3
+        slayer.master = Master.VANNAKA
+        for (skill in 0 until Skills.NUM_SKILLS) player.skills.setStaticLevel(skill, 99)
+        player.properties.combatLevel = 126
+        val bit = { SuperiorItems.sendHeld(player); core.api.getVarp(player, SuperiorItems.VARP) and SuperiorItems.IN_PERSON_BIT }
+        Assertions.assertEquals(0, bit(), "the client lists Get new task")
+        try {
+            ServerConstants.TASKS_IN_PERSON = true
+            Assertions.assertEquals(SuperiorItems.IN_PERSON_BIT, bit(), "the client lists it no more")
+            for (id in SlayerItems.GEM_AND_HELMETS + SlayerItems.RINGS + intArrayOf(SlayerHelmetRing.HELM, SuperiorItems.ETERNAL_GEM, SuperiorItems.ETERNAL_RING)) {
+                player.inventory.clear()
+                player.inventory.add(Item(id))
+                InteractionListeners.run(id, IntType.ITEM, "Get new task", player, player.inventory[0])
+                Assertions.assertFalse(slayer.hasTask(), "item $id")
+            }
+            Assertions.assertEquals(SlayerItems.Assignment.ASSIGNED, SlayerItems.assign(player, Master.VANNAKA), "the master still does")
+        } finally {
+            ServerConstants.TASKS_IN_PERSON = false
+        }
     }
 
     @Test fun getNewTaskFollowsTheMastersRule() {

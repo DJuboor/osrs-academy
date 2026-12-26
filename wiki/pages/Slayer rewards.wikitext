@@ -131,7 +131,7 @@ Each item can be bought 1, 5, 10 or 50 times at once. '''Value''' shows the pric
 The tab shows your current assignment, with two buttons:
 * '''Cancel''' ({{World|point_price|30}} points): the task is cleared and you can ask a master for a new one. You may be given the same monster again later.
 * '''Block''' ({{World|point_price|100}} points): the task is cleared and no master assigns it again while it stays blocked.
-Neither one resets your task streak. The same cancel is offered from an [[Enchanted gem]], a [[Slayer helmet]] or an [[Eternal gem]]: '''Get new task''' while you still have a task offers to cancel it for {{World|point_price|30}} points and gives you a new task from the same master.
+Neither one resets your task streak. ⟦when tasks_in_person⟧New tasks come only from the masters: go back to one, or cast [[Magic#Lunar spells|NPC Contact]].⟦else⟧The same cancel is offered from an [[Enchanted gem]], a [[Slayer helmet]] or an [[Eternal gem]]: '''Get new task''' while you still have a task offers to cancel it for {{World|point_price|30}} points and gives you a new task from the same master.⟦end⟧
 
 '''Block slots''': up to 8. Each slot opens at a share of the quest points this world's quests give: the first at an eighth of the total, the second at a quarter, and so on, so the eighth needs every quest point. A locked slot shows the quest points it needs. Click a blocked task to '''Unblock''' it. The points you paid are not refunded.
 

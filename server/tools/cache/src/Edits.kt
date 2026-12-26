@@ -1541,6 +1541,15 @@ val IF_COPIES = listOf(
 val IF_SCROLLS = listOf(IfScroll(402, 79, 1279 + 183))
 
 /**
+ * NPC Contact's window (429): the Skilling master, a picture and a name after its 53 components, in the place of Honest
+ * Jimmy (10 and 38), whom the server always hides there. The server puts his head on 53 (content.interfaces.NPCContactInterface).
+ */
+val CONTACT_COPIES = listOf(
+    If3Copy(429, from = 10, to = 53, texts = mapOf("Honest Jimmy" to "Skilling master")),
+    If3Copy(429, from = 38, to = 54, texts = mapOf("Honest<br>Jimmy" to "Skilling<br>master", "Honest Jimmy" to "Skilling master")),
+)
+
+/**
  * Body type A and B, as OSRS words it, for male and female: the character design screen (771; 1566 is the script that titles
  * its tabs, 1585 and 1586 the facial hair's arrows) and the make-over mage's (205).
  */

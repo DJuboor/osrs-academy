@@ -5,6 +5,8 @@ You find the Skilling master by the tree west of the pond in [[Falador Park]] {{
 == Getting a task ==
 Ask for one with Assignment, or Talk-to and "I need another assignment.". He picks a target you have the level for, weighted towards your level: a target at your level is 21 times as likely as one 20 or more levels below it. Targets behind a quest need it done. If you still have a task he tells you what is left; if everything you could get is blocked, he asks you to unblock something first.
 
+You don't have to walk back for the next one: with 67 [[Magic]] and the Lunar spellbook, cast [[Magic#Lunar spells|NPC Contact]] and choose the Skilling master. He answers as he does in person.
+
 "Got any tips for me?", once he has given you a task, tells you where to do it and what to bring. The first time you talk to him, "Who are you?" leads to your first task.
 
 === Seeing what is left ===
@@ -94,7 +96,7 @@ A spent [[Rich pickings]] node or bumper haul also pays {{World|task_points|10}}
 |-
 | Extends || 100 each || tasks 1.5 times as long, for 1.5 times the points || the skill you buy it for
 |-
-| [[Gatherer's ring]] || {{World|point_price|75}} || teleports you to him, 8 times; Get new task from anywhere || every task
+| [[Gatherer's ring]] || {{World|point_price|75}} || teleports you to him, 8 times⟦when tasks_in_person⟧⟦else⟧; Get new task from anywhere⟦end⟧ || every task
 |}
 They all work together.
 
@@ -107,7 +109,7 @@ Both cost the same as at a Slayer master.
 * '''Block''' it for {{World|point_price|100}} points; you won't get it again while it is blocked. Unblock a row for free. Block slots open with quest points, as Slayer's do: up to eight, the first four at 50, 100, 150 and 200 quest points (less on a world with fewer quests), the last with every quest done. Skilling and Slayer tasks are blocked separately.
 * '''Block skill''' blocks every task of your task's skill for {{World|point_price|250}} points, in one block slot: you get no task of that skill again until you unblock it.
 * Neither breaks your run of tasks in a row.
-The satchel's (or cape's) Get new task offers the same cancel, for {{World|point_price|30}} points, when you still have a task.
+⟦when tasks_in_person⟧New tasks come only from him, in person or by NPC Contact: no gem, ring, satchel or cape gets one.⟦else⟧The satchel's (or cape's) Get new task offers the same cancel, for {{World|point_price|30}} points, when you still have a task.⟦end⟧
 
 === Unlock tab ===
 The containers and belts are shared with the Slayer masters: each has one tier, whichever points bought it. The prices are the same in skilling points.

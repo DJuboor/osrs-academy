@@ -10,7 +10,7 @@ The '''Skilling master's cape''' is a cape for people who do skilling tasks. It 
 == The satchel in the cape ==
 Use the [[Skilling master's satchel]] on the cape (or the cape on the satchel) to fasten it in: "You fasten the satchel to your Skilling master's cape." The satchel leaves your backpack and the cape, carried or worn, then does everything the satchel does: your task's resources go to the bank with the chance of a bonus haul. The cape gets three options while it holds the satchel:
 * '''Check''': your task, what is left, and your tasks in a row.
-* '''Get new task''': a new task, or with one still going, the offer to cancel it for {{World|point_price|30}} skilling points.
+* ⟦when tasks_in_person⟧'''New tasks''' come only from the [[Skilling master]]: go back to him, or cast [[Magic#Lunar spells|NPC Contact]].⟦else⟧'''Get new task''': a new task, or with one still going, the offer to cancel it for {{World|point_price|30}} skilling points.⟦end⟧
 * '''Remove satchel''': gives the satchel back to your backpack (needs a free space).
 The satchel stays set when the cape trims, and goes with whichever Skilling master's cape you carry.
 

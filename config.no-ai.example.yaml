@@ -53,6 +53,7 @@ defaults:
   holiday_zone: America/New_York     # the time zone their days start in (unset: the container's, UTC)
   closed_economy_values: true        # item values where nothing bought turns into more coins than it cost, made into anything or not
   dg_start_one_set: true             # a Dungeoneering start room holds one set for the whole party, a pack no arms or armour
+  tasks_in_person: true              # new Slayer and skilling tasks only from the masters (or by NPC Contact), as in OSRS: no "Get new task" on gems, rings, helmets
   player_reports: true               # the staff portal's Player reports tab: the world's bug reports and ideas, kept on this host
   staff_tools: true                  # its Overview, Players, Bot watch and Gold tabs: who needs a look, account controls, likely bots flagged, whose wealth came from where
   new_account_posts: false           # true: each new account and character to a staff-only Discord channel, coloured by how many share its address
