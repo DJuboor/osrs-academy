@@ -80,7 +80,6 @@ object MiscKingdom {
     fun workers(player: Player, w: Work) = if (w.extended && !extended(player)) 0 else getAttribute(player, w.attr, 0)
     fun totalWorkers(player: Player) = if (extended(player)) 15 else 10
     fun idle(player: Player) = totalWorkers(player) - Work.values().sumOf { workers(player, it) }
-    fun maxWage(player: Player) = if (extended(player)) 75_000 else 50_000
     fun maxCoffer(player: Player) = if (extended(player)) 7_500_000 else 5_000_000
     fun active(player: Player) = Q.complete(player)
 

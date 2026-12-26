@@ -69,6 +69,7 @@ class NPCTalkListener : InteractionListener {
                 return@on true
             }
             if (content.quest.deathtothedorgeshuun.DttdZanik.intercept(player, npc)) return@on true // academy: Death to the Dorgeshuun's tour and Mistag's favour
+            if (content.quest.landofthegoblins.LotgCompanion.talk(player, npc)) return@on true // academy: Dorgesh-Kaan's people on Grubfoot
             if (!npc.getAttribute("facing_booth", false)) {
                 npc.faceLocation(player.location)
             }

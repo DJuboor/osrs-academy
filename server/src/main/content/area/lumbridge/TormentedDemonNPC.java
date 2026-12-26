@@ -118,8 +118,9 @@ public class TormentedDemonNPC extends AbstractNPC {
 			}
 		}
 		// academy: the style changes on its timer while the demon fights, whether or not it is being hit; and a demon that
-		// cannot reach its target (melee from a distance, a ranged shot round a pillar) turns to magic, which goes
-		// through the pillars (Jagex's 4 December 2008 fix; "a magic attack that hits through objects")
+		// cannot reach its target turns to one that does: from melee "randomly to a magic or ranged attack" (the OSRS wiki's
+		// strategy page), but only to magic round a pillar, which it goes through (Jagex's 4 December 2008 fix; "a magic
+		// attack that hits through objects")
 		Entity victim = getProperties().getCombatPulse().getVictim();
 		if (victim == null || !getProperties().getCombatPulse().isAttacking() || !isActive()) {
 			blockedTicks = 0;
@@ -128,7 +129,8 @@ public class TormentedDemonNPC extends AbstractNPC {
 		if (TD_SWING_HANDLER.style != CombatStyle.MAGIC && TD_SWING_HANDLER.canSwing(this, victim) == InteractionType.NO_INTERACT) {
 			if (++blockedTicks >= BLOCKED_TICKS) {
 				blockedTicks = 0;
-				transformDemon(CombatStyle.MAGIC, null);
+				boolean ranged = TD_SWING_HANDLER.style == CombatStyle.MELEE && CombatStyle.RANGE.getSwingHandler().canSwing(this, victim) != InteractionType.NO_INTERACT;
+				transformDemon(ranged && RandomFunction.nextBool() ? CombatStyle.RANGE : CombatStyle.MAGIC, null);
 				lastSwitch = platform.clock.GameClock.millis() + 15000; // academy: game clock
 			}
 			return;
@@ -144,7 +146,7 @@ public class TormentedDemonNPC extends AbstractNPC {
 	/** How near a player must come before a demon attacks on sight. */
 	public static final int AGGRO_RADIUS = 8; // academy
 
-	/** Ticks out of reach before the demon gives up on melee or ranged and casts instead. */
+	/** Ticks out of reach before the demon gives up on melee or ranged. */
 	public static final int BLOCKED_TICKS = 4; // academy
 
 	/** The style the demon attacks with. */

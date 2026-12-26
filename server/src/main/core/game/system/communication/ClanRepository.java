@@ -36,7 +36,7 @@ public final class ClanRepository {
 	/**
 	 * The clan repository.
 	 */
-	private static final Map<String, ClanRepository> CLAN_REPOSITORY = new HashMap<>();
+	private static final Map<String, ClanRepository> CLAN_REPOSITORY = new java.util.concurrent.ConcurrentHashMap<>(); // academy: clan events (ManagementEvents) run on a thread of their own
 
 	/**
 	 * The name of the clan owner.
@@ -86,7 +86,7 @@ public final class ClanRepository {
 	/**
 	 * The players who are currently in the friends chat.
 	 */
-	private List<ClanEntry> players = new ArrayList<>(MAX_MEMBERS);
+	private final List<ClanEntry> players = new java.util.concurrent.CopyOnWriteArrayList<>(); // academy: joins and leaves come on the clan events' thread while the game's goes through the list
 
 	/**
 	 * The current clan wars activity.
@@ -154,8 +154,7 @@ public final class ClanRepository {
 		if (WorldCommunicator.isEnabled()) {
 			return;
 		}
-		for (Iterator<ClanEntry> it = players.iterator(); it.hasNext();) {
-			ClanEntry entry = it.next();
+		for (ClanEntry entry : players) {
 			Player player = entry.getPlayer();
 			boolean remove = disable;
 			if (!remove) {
@@ -164,7 +163,7 @@ public final class ClanRepository {
 			if (remove) {
 				leave(player, false);
 				player.getCommunication().setClan(null);
-				it.remove();
+				players.remove(entry);
 			}
 		}
 		if (players.isEmpty()) {

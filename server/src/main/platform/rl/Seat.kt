@@ -93,6 +93,11 @@ object Seat {
         p.questRepository.syncPoints()
         p.skills.updateCombatLevel()
         if (live) {
+            // the combat tab opened afresh at their own style: with their weapon of the kit's kind it would keep the one used in the kit
+            p.getExtension<WeaponInterface>(WeaponInterface::class.java)?.let {
+                p.properties.attackStyle = WeaponInterface.getWeaponInterface(p.equipment.get(3)).attackStyles.getOrNull(p.settings.attackStyleIndex)
+                it.open(p)
+            }
             p.inventory.refresh(); p.equipment.refresh()
             p.properties.combatPulse.updateStyle()
             p.skills.refresh()
