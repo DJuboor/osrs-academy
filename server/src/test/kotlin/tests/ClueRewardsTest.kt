@@ -12,12 +12,16 @@ import platform.live.GameFeed
 import platform.scaling.Drops
 import platform.scaling.Preset
 
-/** Reward caskets by OSRS's odds: how many rewards one holds, and how often a unique, a page and a rare come. */
+/** Reward caskets by OSRS's odds, and by Express's even ones: how many rewards one holds, and how often a unique, a page and a rare come. */
 class ClueRewardsTest {
     companion object { init { TestUtils.preTestSetup() } }
 
     private fun chance(table: WeightBasedTable, vararg ids: Int) = table.filter { it.id in ids }.sumOf { it.weight } / table.totalWeight
     private fun assertOneIn(n: Double, p: Double, what: String) = assertEquals(n, 1 / p, n * 0.01, what)
+    private fun on(preset: String, body: () -> Unit) {
+        Preset.apply(Toml().read("[world]\npreset = \"$preset\""))
+        try { body() } finally { Preset.apply(ServerConfigParser.tomlData!!) }
+    }
 
     @Test fun aCasketHoldsAsManyRewardsAsOSRSs() {
         TestUtils.getMockPlayer("clue-rewards").use { p ->
@@ -45,17 +49,26 @@ class ClueRewardsTest {
     }
 
     /** The roll that reaches the rare table is the one the drop dials raise: inside it the shares stay as they are, on every world. */
-    @Test fun theDropDialsRaiseARareOnce() {
+    @Test fun theDropDialsRaiseARareOnce() = on("classic") {
         val third = (10330..10352 step 2).toList()
-        try {
-            Preset.apply(Toml().read("[world]\npreset = \"express\""))
-            assertOneIn(203 / 10.0, Drops.chance(ClueLevel.RARE_IN), "the rare roll at ten times the drops")
-            assertOneIn(16.0, third.sumOf { GameFeed.share(ClueRewardParser.rareTable, it) }, "third age of the rares, as the feed says it")
-            val rolls = 60_000
-            val got = (1..rolls).count { ClueRewardParser.rareTable.roll(null).single().id in third }
-            assertEquals(rolls / 16.0, got.toDouble(), rolls / 16.0 * 0.1, "third age of the rares, rolled")
-        } finally {
-            Preset.apply(ServerConfigParser.tomlData!!)
+        assertOneIn(203 / 2.1, Drops.chance(ClueLevel.rareIn()), "the rare roll at 2.1 times the drops")
+        assertOneIn(16.0, third.sumOf { GameFeed.share(ClueRewardParser.rareTable, it) }, "third age of the rares, as the feed says it")
+        val rolls = 60_000
+        val got = (1..rolls).count { ClueRewardParser.rareTable.roll(null).single().id in third }
+        assertEquals(rolls / 16.0, got.toDouble(), rolls / 16.0 * 0.1, "third age of the rares, rolled")
+    }
+
+    @Test fun expressGivesEachRewardAsOftenAsTheNext() = on("express") {
+        for ((table, n) in listOf(ClueRewardParser.easyTable to 125, ClueRewardParser.medTable to 104, ClueRewardParser.hardTable to 116)) {
+            assertEquals(n, table.size)
+            assertEquals(1, table.map { it.weight }.toSet().size, "a level's rewards are alike")
+        }
+        assertOneIn(10.0, Drops.chance(ClueLevel.rareIn()), "the rare roll, 1 in 100 at ten times the drops")
+        assertOneIn(6.4, chance(ClueRewardParser.rareTable, 10362), "the amulet of glory (t) of the rares")
+        assertOneIn(32.0, chance(ClueRewardParser.rareTable, 10330), "one third age piece of the rares")
+        TestUtils.getMockPlayer("clue-even").use { p ->
+            assertEquals((1..5).toSet(), (1..2000).map { ClueLevel.rollLoot(p, ClueLevel.MEDIUM).size }.toSet())
+            assertEquals(4.66, (1..3000).map { ClueLevel.rollLoot(p, ClueLevel.HARD).size }.average(), 0.1, "4 or 5, and a rare one time in ten")
         }
     }
 

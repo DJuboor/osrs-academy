@@ -12,11 +12,18 @@ import java.io.FileReader
 
 class ClueRewardParser {
     companion object {
-        @JvmStatic var easyTable = WeightBasedTable()
-        @JvmStatic var medTable = WeightBasedTable()
-        @JvmStatic var hardTable = WeightBasedTable()
-        @JvmStatic var rareTable = WeightBasedTable()
-        @JvmStatic var discontinuedTable = WeightBasedTable() // academy: the discontinued rares
+        private var osrs = emptyMap<String, WeightBasedTable>()
+        private var evens = emptyMap<String, WeightBasedTable>()
+
+        /** academy: the even_clue_odds dial (Express): each reward of a level comes as often as the next, not at OSRS's odds. */
+        @JvmStatic val even: Boolean get() = platform.scaling.Preset.dials["even_clue_odds"] == true
+        private fun table(name: String) = (if (even) evens else osrs)[name] ?: WeightBasedTable()
+
+        @JvmStatic val easyTable get() = table("easy")
+        @JvmStatic val medTable get() = table("medium")
+        @JvmStatic val hardTable get() = table("hard")
+        @JvmStatic val rareTable get() = table("rare")
+        @JvmStatic val discontinuedTable get() = table("discontinued") // academy: the discontinued rares
     }
 
 
@@ -27,15 +34,15 @@ class ClueRewardParser {
         reader = FileReader(ServerConstants.CONFIG_PATH + "clue_rewards.json")
 
         val rawData = parser.parse(reader) as JSONObject
-        easyTable = parseClueTable(rawData["easy"] as JSONArray)
-        medTable  = parseClueTable(rawData["medium"] as JSONArray)
-        hardTable = parseClueTable(rawData["hard"] as JSONArray)
-        // academy: ClueLevel's rare roll, which the drop dials raise, leads to these two
-        rareTable = parseClueTable(rawData["rare"] as JSONArray).also { it.dialled = false }
-        discontinuedTable = parseClueTable(rawData["discontinued"] as JSONArray).also { it.dialled = false }
+        fun tables(weight: String) = listOf("easy", "medium", "hard", "rare", "discontinued").associateWith { name ->
+            // academy: ClueLevel's rare roll, which the drop dials raise, leads to the last two
+            parseClueTable(rawData[name] as JSONArray, if (name == "discontinued") "weight" else weight).also { it.dialled = name != "rare" && name != "discontinued" }
+        }
+        osrs = tables("weight")
+        evens = tables("even") // only the rares have one: the rest are alike
     }
 
-    private fun parseClueTable(data: JSONArray) : WeightBasedTable {
+    private fun parseClueTable(data: JSONArray, weight: String) : WeightBasedTable {
         val table = WeightBasedTable()
 
         for (element in data) {
@@ -45,7 +52,7 @@ class ClueRewardParser {
                 itemData["id"].toString().toInt(),
                 itemData["minAmount"].toString().toInt(),
                 itemData["maxAmount"].toString().toInt(),
-                itemData["weight"].toString().toDouble(),
+                (itemData[weight] ?: 1).toString().toDouble(),
                 false
             ))
 

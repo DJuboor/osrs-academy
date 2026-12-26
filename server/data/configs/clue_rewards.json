@@ -3,108 +3,126 @@
     {
       "minAmount": 1,
       "weight": 600,
+      "even": 50,
       "id": 10362,
       "maxAmount": 1
     },
     {
       "minAmount": 1,
       "weight": 60,
+      "even": 30,
       "id": 3486,
       "maxAmount": 1
     },
     {
       "minAmount": 1,
       "weight": 60,
+      "even": 30,
       "id": 3481,
       "maxAmount": 1
     },
     {
       "minAmount": 1,
       "weight": 60,
+      "even": 30,
       "id": 3483,
       "maxAmount": 1
     },
     {
       "minAmount": 1,
       "weight": 60,
+      "even": 30,
       "id": 3485,
       "maxAmount": 1
     },
     {
       "minAmount": 1,
       "weight": 60,
+      "even": 30,
       "id": 3488,
       "maxAmount": 1
     },
     {
       "minAmount": 1,
       "weight": 5,
+      "even": 10,
       "id": 10330,
       "maxAmount": 1
     },
     {
       "minAmount": 1,
       "weight": 5,
+      "even": 10,
       "id": 10332,
       "maxAmount": 1
     },
     {
       "minAmount": 1,
       "weight": 5,
+      "even": 10,
       "id": 10334,
       "maxAmount": 1
     },
     {
       "minAmount": 1,
       "weight": 5,
+      "even": 10,
       "id": 10336,
       "maxAmount": 1
     },
     {
       "minAmount": 1,
       "weight": 5,
+      "even": 10,
       "id": 10338,
       "maxAmount": 1
     },
     {
       "minAmount": 1,
       "weight": 5,
+      "even": 10,
       "id": 10340,
       "maxAmount": 1
     },
     {
       "minAmount": 1,
       "weight": 5,
+      "even": 10,
       "id": 10342,
       "maxAmount": 1
     },
     {
       "minAmount": 1,
       "weight": 5,
+      "even": 10,
       "id": 10344,
       "maxAmount": 1
     },
     {
       "minAmount": 1,
       "weight": 5,
+      "even": 10,
       "id": 10346,
       "maxAmount": 1
     },
     {
       "minAmount": 1,
       "weight": 5,
+      "even": 10,
       "id": 10348,
       "maxAmount": 1
     },
     {
       "minAmount": 1,
       "weight": 5,
+      "even": 10,
       "id": 10350,
       "maxAmount": 1
     },
     {
       "minAmount": 1,
       "weight": 5,
+      "even": 10,
       "id": 10352,
       "maxAmount": 1
     }

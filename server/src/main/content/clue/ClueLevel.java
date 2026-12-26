@@ -36,6 +36,11 @@ public enum ClueLevel {
 	 */
 	public static final int RARE_IN = 203;
 
+	/** academy: a hard casket rolls the rare table 1 time in this many here: at even odds in 100. */
+	public static int rareIn() {
+		return ClueRewardParser.getEven() ? 100 : RARE_IN;
+	}
+
 	public int casketId, minSteps, maxSteps;
 	/** academy: how many rewards its casket holds (OSRS's, both ends included, each as likely). */
 	public final int minRewards, maxRewards;
@@ -128,7 +133,9 @@ public enum ClueLevel {
 
 	public static List<Item> rollLoot(Player player, ClueLevel level) {
 		ArrayList<Item> loot = new ArrayList();
-		int itemCount = RandomFunction.random(level.minRewards, level.maxRewards + 1); // academy: OSRS's 2-4, 3-5 and 4-6
+		// academy: OSRS's 2-4, 3-5 and 4-6; at even odds 1-5, a hard one the more of that and 4-5
+		int itemCount = !ClueRewardParser.getEven() ? RandomFunction.random(level.minRewards, level.maxRewards + 1)
+			: Math.max(RandomFunction.random(1, 6), level == ClueLevel.HARD ? RandomFunction.random(4, 6) : 1);
 
 		for (; itemCount > 0; itemCount--) {
 			switch (level) {
@@ -144,7 +151,7 @@ public enum ClueLevel {
 			}
 		}
 
-		if (level == ClueLevel.HARD && platform.scaling.Drops.roll(RARE_IN)) { // academy: boosted by the drop dials
+		if (level == ClueLevel.HARD && platform.scaling.Drops.roll(rareIn())) { // academy: boosted by the drop dials
 			// academy: 1 rare roll in DISCONTINUED_IN gives a discontinued rare in place of the third-age or dyed-hide one
 			// (none with the holiday seasons on: content.event.holiday.Seasons)
 			if (!core.ServerConstants.HOLIDAY_SEASONS && RandomFunction.random(DISCONTINUED_IN) == 0) loot.addAll(ClueRewardParser.getDiscontinuedTable().roll(player));

@@ -195,16 +195,21 @@ class GameFeed : LoginListener, LogoutListener, TickListener {
         }
 
         /** The chance that a clue casket holds [item], when one level's table alone has it: over the casket's number of
-         *  rewards (ClueLevel.rollLoot), or the hard casket's rare roll (ClueLevel.RARE_IN). */
+         *  rewards (ClueLevel.rollLoot), or the hard casket's rare roll (ClueLevel.rareIn). */
         @JvmStatic fun casketChance(item: Int): Double {
             val tables = listOf(ClueRewardParser.easyTable to ClueLevel.EASY, ClueRewardParser.medTable to ClueLevel.MEDIUM, ClueRewardParser.hardTable to ClueLevel.HARD)
             val held = tables.map { (t, level) -> share(t, item) to level }.filter { it.first > 0.0 }
             if (held.size > 1) return 0.0 // a reward every level gives: which casket this was is not known here
             if (held.size == 1) {
                 val (p, level) = held[0]
-                return (level.minRewards..level.maxRewards).map { 1.0 - Math.pow(1.0 - p, it.toDouble()) }.average()
+                val counts = when {
+                    !ClueRewardParser.even -> (level.minRewards..level.maxRewards).toList()
+                    level == ClueLevel.HARD -> listOf(4, 4, 5, 5, 5)
+                    else -> (1..5).toList()
+                }
+                return counts.map { 1.0 - Math.pow(1.0 - p, it.toDouble()) }.average()
             }
-            val rare = platform.scaling.Drops.chance(ClueLevel.RARE_IN)
+            val rare = platform.scaling.Drops.chance(ClueLevel.rareIn())
             val old = if (content.event.holiday.Seasons.on) 0.0 else 1.0 / ClueLevel.DISCONTINUED_IN
             return rare * (1 - old) * share(ClueRewardParser.rareTable, item) + rare * old * share(ClueRewardParser.discontinuedTable, item)
         }
