@@ -94,11 +94,13 @@ class AlongTest {
         val o = sent()
         games.forEach { it.clear() }
         val others = listOf(FistOfGuthixBots, ClanWarsBots, WorldBots).map { it.spawn() }
+        val named = ((o["residents"] as List<*>)[0] as MutableMap<Any?, Any?>); named["name"] = others[0].name // as one of the other server's own is called
 
         repeat(2) { // as they come ahead, and again with the world
             Along.carryOn(o)
             val now = games.sortedBy { listOf(FistOfGuthixBots, BountyHunterBots, ClanWarsBots, WorldBots).indexOf(it) }.flatMap { it.bots }
-            assertEquals(were.toSet(), now.map { who(it) }.toSet()); assertEquals(old.size, now.size)
+            assertEquals(were.map { if (it[0] == old.last().name) listOf(others[0].name) + it.drop(1) else it }.toSet(), now.map { who(it) }.toSet()); assertEquals(old.size, now.size)
+            assertTrue(now.all { b -> Repository.players.filter { it != null && it.username == b.name } == listOf(b.player) }, "one of each name")
         }
         assertTrue(others.none { it.player.isActive })
         assertTrue(ClanWarsBots.bots.all { it.side === clan && it.player.communication.clan === clan.repo && clan.repo != null }); assertEquals(1, ClanWarsBots.bots.count { clan.leader === it })

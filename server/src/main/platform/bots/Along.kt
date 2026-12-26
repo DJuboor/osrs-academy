@@ -53,17 +53,17 @@ object Along {
     /** Those of [m] ([written]) are this server's, in place of those it began with. */
     @Suppress("UNCHECKED_CAST")
     fun carryOn(m: JSONObject) {
-        val numbers = ArrayList<Pair<Player, JSONObject>>()
-        if (MinigameBots.enabled) {
-            val residents = (m["residents"] as? List<JSONObject>)?.takeIf { it.isNotEmpty() }
-            val crowds = m["crowds"] as? Map<String, List<JSONObject>> ?: emptyMap()
-            for (c in MinigameBots.controllers) {
-                val come = (if (c === WorldBots) residents else crowds[c.key]) ?: continue
-                numbers += try { c.comeAlong(come) } catch (e: Exception) { MinigameBots.failed(c.key, e); continue }
-            }
-        }
+        val residents = (m["residents"] as? List<JSONObject>)?.takeIf { it.isNotEmpty() }
+        val crowds = m["crowds"] as? Map<String, List<JSONObject>> ?: emptyMap()
         val walkers = (m["walkers"] as? List<JSONObject>).orEmpty()
+        val come = if (!MinigameBots.enabled) emptyList() else
+            MinigameBots.controllers.mapNotNull { c -> (if (c === WorldBots) residents else crowds[c.key])?.let { c to it } }
+        val kinds = HashMap<Any?, PopulationController?>() // each one's name, and whose bot it is there
+        walkers.forEach { kinds[it["name"]] = null }; for ((c, l) in come) l.forEach { kinds[it["name"]] = c }
+        for (c in MinigameBots.controllers) for (b in c.bots.toList()) if (b.name in kinds && kinds[b.name] !== c) c.despawn(b) // one of this server's own by the same name
+        val numbers = ArrayList<Pair<Player, JSONObject>>()
         if (walkers.isNotEmpty() && ImmerseWorld.on) numbers += walk(walkers, (m["adventurers"] as? Number)?.toInt() ?: 0)
+        for ((c, l) in come) numbers += try { c.comeAlong(l) } catch (e: Exception) { MinigameBots.failed(c.key, e); continue }
         for ((p, o) in numbers) (o["index"] as? Number)?.toInt()?.let { i ->
             if (Repository.players[i]?.isArtificial != false) Repository.players.exchange(p, i) // a player keeps theirs
         }
