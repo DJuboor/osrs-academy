@@ -2,6 +2,7 @@ package content.quest.ratcatchers
 
 import content.data.Quests
 import content.interfaces.BookInterface
+import content.interfaces.wrapWords
 import content.interfaces.BookLine
 import content.interfaces.Page
 import content.interfaces.PageSet
@@ -254,13 +255,7 @@ class RatcatchersListeners : InteractionListener {
 
         /** The manual (OSRS wiki Transcript:Book (Ratpits)), wrapped onto the 11-line pages of book 49. */
         val MANUAL_PAGES: Array<PageSet> by lazy {
-            val lines = ArrayList<String>()
-            for (para in MANUAL) {
-                var cur = ""
-                for (w in para.split(" ")) { if (cur.isNotEmpty() && cur.length + w.length + 1 > 27) { lines.add(cur); cur = w } else cur = if (cur.isEmpty()) w else "$cur $w" }
-                lines.add(cur); lines.add("")
-            }
-            val pages = lines.chunked(11)
+            val pages = MANUAL.flatMap { wrapWords(it, 27) + "" }.chunked(11)
             pages.chunked(2).map { pair ->
                 PageSet(*pair.mapIndexed { side, page -> Page(*page.mapIndexed { i, t -> BookLine(t, 55 + side * 11 + i) }.toTypedArray()) }.toTypedArray())
             }.toTypedArray()

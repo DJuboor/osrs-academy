@@ -1,6 +1,7 @@
 package content.quest.scabaras
 
 import content.interfaces.BookInterface
+import content.interfaces.wrapWords
 import content.interfaces.BookLine
 import content.interfaces.Page
 import content.interfaces.PageSet
@@ -188,18 +189,6 @@ class ScabarasListeners : InteractionListener {
         fun noteIndex(id: Int) = id - FIRST_NOTE
         fun copied(player: Player, index: Int) = getAttribute(player, ATTR_NOTES, 0) and (1 shl index) != 0
 
-        private fun wrap(text: String, width: Int = 30): List<String> {
-            val out = ArrayList<String>()
-            var line = StringBuilder()
-            for (word in text.split(" ")) {
-                if (line.isNotEmpty() && line.length + 1 + word.length > width) { out.add(line.toString()); line = StringBuilder() }
-                if (line.isNotEmpty()) line.append(' ')
-                line.append(word)
-            }
-            if (line.isNotEmpty()) out.add(line.toString())
-            return out
-        }
-
         private val LEFT_IDS = intArrayOf(97, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81)
         private val RIGHT_IDS = intArrayOf(82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96)
 
@@ -210,7 +199,7 @@ class ScabarasListeners : InteractionListener {
             if (getAttribute(player, ATTR_PRIEST_NOTES, false)) entries.addAll(ScabarasBook.PRIEST)
             if (entries.isEmpty()) entries.add("I have no notes yet.")
             val lines = ArrayList<String>()
-            entries.forEach { lines.addAll(wrap(it)); lines.add("") }
+            entries.forEach { lines.addAll(wrapWords(it, 30)); lines.add("") }
             val pages = lines.chunked(15)
             val sets = ArrayList<PageSet>()
             var i = 0

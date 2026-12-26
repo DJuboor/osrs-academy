@@ -1,6 +1,7 @@
 package content.quest.kingsransom
 
 import content.data.Quests
+import content.quest.onesmallfavour.OneSmallFavour.Companion.wrap
 import core.api.*
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
@@ -95,29 +96,6 @@ class KingsRansom : Quest(Quests.KINGS_RANSOM, 141, 140, 1, VARP, VARBIT, 0, 5, 
             ARTHUR_FREE to ("King Arthur is flesh again." to "I should give !!King Arthur?? a !!bronze med helm?? and !!iron chainbody?? to escape in."),
             DISGUISED to ("King Arthur is disguised as a fortress guard." to "I should meet !!King Arthur?? at !!Camelot??."),
         )
-
-        fun wrap(text: String, width: Int = 50): List<String> {
-            val lines = ArrayList<String>()
-            var current = StringBuilder()
-            var visible = 0
-            var open = false
-            for (word in text.split(" ")) {
-                val length = word.replace("!!", "").replace("??", "").length
-                if (visible > 0 && visible + 1 + length > width) {
-                    if (open) current.append("??")
-                    lines.add(current.toString())
-                    current = StringBuilder(if (open) "!!" else "")
-                    visible = 0
-                }
-                if (visible > 0) { current.append(' '); visible++ }
-                current.append(word)
-                visible += length
-                if (word.lastIndexOf("!!") > word.lastIndexOf("??")) open = true
-                else if (word.contains("??")) open = false
-            }
-            if (visible > 0) lines.add(current.toString())
-            return lines
-        }
     }
 
     override fun drawJournal(player: Player, stage: Int) {

@@ -2,8 +2,8 @@ package content.quest.cabinfever
 
 import content.data.Quests
 import content.interfaces.BookInterface
-import content.interfaces.BookLine
-import content.interfaces.Page
+import content.interfaces.wrapWords
+import content.interfaces.bookPages
 import content.interfaces.PageSet
 import content.quest.cabinfever.CabinFeverItems as I
 import core.api.*
@@ -71,10 +71,6 @@ class CabinFeverListeners : InteractionListener, InterfaceListener {
         fun needsBook(player: Player) = !inInventory(player, I.BOOK) &&
             !content.quest.rockingout.RockingOut.needsNoBook(player) // academy: Rocking Out lets you understand pirates without the book
 
-        private const val LEFT = 55
-        private const val RIGHT = 66
-        private const val WIDTH = 26
-        private const val LINES = 11
 
         /** The Little Book o' Piracy (OSRS Transcript:Book o' Piracy), wrapped to the eleven-line pages of book 49. */
         private val BOOK_TEXT = listOf(
@@ -117,27 +113,7 @@ class CabinFeverListeners : InteractionListener, InterfaceListener {
             "Davy's Grip -> Popular drinking game involving mangoes, a hammer, and all the corkscrews that players can get their hands on.",
         )
 
-        fun wrap(text: String, width: Int): List<String> {
-            if (text.isEmpty()) return listOf("")
-            val out = ArrayList<String>()
-            var line = StringBuilder()
-            for (word in text.split(' ')) {
-                if (line.isNotEmpty() && line.length + 1 + word.length > width) { out.add(line.toString()); line = StringBuilder() }
-                if (line.isNotEmpty()) line.append(' ')
-                line.append(word)
-            }
-            if (line.isNotEmpty()) out.add(line.toString())
-            return out
-        }
-
-        val BOOK_PAGES: Array<PageSet> by lazy {
-            val lines = BOOK_TEXT.flatMap { wrap(it, WIDTH) }
-            val pages = lines.chunked(LINES)
-            pages.chunked(2).map { pair ->
-                fun page(first: Int, ls: List<String>?) = Page(*(ls ?: emptyList()).mapIndexed { i, l -> BookLine(l, first + i) }.toTypedArray())
-                PageSet(page(LEFT, pair[0]), page(RIGHT, pair.getOrNull(1)))
-            }.toTypedArray()
-        }
+        val BOOK_PAGES: Array<PageSet> by lazy { bookPages(BOOK_TEXT.flatMap { if (it.isEmpty()) listOf("") else wrapWords(it, 26) }) }
 
         private fun inBattle(player: Player) = CabinFeverBattle.current(player) != null
     }

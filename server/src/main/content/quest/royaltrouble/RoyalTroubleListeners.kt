@@ -1,8 +1,8 @@
 package content.quest.royaltrouble
 
 import content.interfaces.BookInterface
-import content.interfaces.BookLine
-import content.interfaces.Page
+import content.interfaces.wrapWords
+import content.interfaces.bookPages
 import content.interfaces.PageSet
 import content.quest.royaltrouble.RoyalTrouble.Companion.ATTR_FIRES
 import content.quest.royaltrouble.RoyalTrouble.Companion.DIARIES
@@ -184,22 +184,8 @@ class RoyalTroubleListeners : InteractionListener {
         }
 
         /** Paragraphs wrapped to the fancy book's 26-character lines, eleven a page, a blank line between paragraphs. */
-        fun pages(paragraphs: List<String>): Array<PageSet> {
-            val lines = ArrayList<String>()
-            for (para in paragraphs) {
-                if (lines.isNotEmpty()) lines.add("")
-                var current = ""
-                for (word in para.split(" ")) {
-                    if (current.isNotEmpty() && current.length + 1 + word.length > 26) { lines.add(current); current = word }
-                    else current = if (current.isEmpty()) word else "$current $word"
-                }
-                if (current.isNotEmpty()) lines.add(current)
-            }
-            return lines.chunked(22).map { set ->
-                PageSet(Page(*set.take(11).mapIndexed { i, l -> BookLine(l, 55 + i) }.toTypedArray()),
-                    Page(*set.drop(11).mapIndexed { i, l -> BookLine(l, 66 + i) }.toTypedArray()))
-            }.toTypedArray()
-        }
+        fun pages(paragraphs: List<String>): Array<PageSet> =
+            bookPages(paragraphs.flatMapIndexed { i, p -> (if (i > 0) listOf("") else emptyList()) + wrapWords(p, 26) })
 
         fun openBook(player: Player, title: String, text: Array<PageSet>, onLast: (Player) -> Unit = {}) {
             BookInterface.openBook(player, BookInterface.FANCY_BOOK_3_49) { reader, page, _ ->
