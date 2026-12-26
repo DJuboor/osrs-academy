@@ -2715,6 +2715,7 @@ public class Protocol {
 		}
 		WorldMap.component = null;
 		AcademyZoom.reset(); // academy: the wheel zooms when no interface scrolls with it
+		AcademyBankSetup.pointer(); // academy: the bank's setup screen: its wheel, its drags, and presses that click when let go
 		AcademyBank.consumeDragClick(); // academy: Alt on the bank's drag bands drags, not clicks the button under it
 		AcademyDropAll.pump(); // academy: a drop-all's drops, and again for any the world has not taken
 		AcademyWorldMap.shield(); // academy: the floating world map's clicks and wheel are not the interfaces' under it

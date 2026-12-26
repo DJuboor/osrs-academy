@@ -90,7 +90,7 @@ public final class AcademyBankPresets {
 	private static final Component[] labels = new Component[3], famFaces = new Component[FAM_SLOTS], invFaces = new Component[28];
 	private static final Component[] wornFaces = new Component[AcademyOsrsUi.SLOTS.length], pouchFaces = new Component[5];
 	private static Component preview0, switchInv, switchFam, famNone, pouchLock, pouchFace4, pouchLock5, pouchFace5;
-	private static int gridX = -1, gridW, searchX, searchW;
+	private static int gridX = -1, gridW, gridShift, searchX, searchW;
 	private static String bankTitle;
 	private static boolean covered;
 	private static final boolean[] topTabHidden = new boolean[43];
@@ -260,9 +260,9 @@ public final class AcademyBankPresets {
 		return on() && (VarpDomain.varp[VARP_PREVIEW] & 0xFF) > 0;
 	}
 
-	/** Whether the picker or the preview stands in place of the grid, tabs and bar (AcademyBankWorn hides its own). */
+	/** Whether the picker, the preview or Sort's setup stands in place of the grid, tabs and bar (AcademyBankWorn hides its own). */
 	static boolean covering() {
-		return picking() || previewing();
+		return picking() || previewing() || AcademyBankSetup.shown();
 	}
 
 	/** The tab shown open: the one being previewed or given an icon; -1 for none. */
@@ -288,7 +288,7 @@ public final class AcademyBankPresets {
 		boolean on = on(), outside = on && resizable(), inside = on && !outside;
 		root.x = root.baseX = outside ? OUTSIDE : 0;
 		reach = outside ? OUTSIDE : 0;
-		strip.hidden = !on;
+		strip.hidden = !on || AcademyBankSetup.shown();
 		// fixed mode: the grid starts right of the strip (the strip stands under the bank's top tabs, beside the grid);
 		// resizable mode's wider window (AcademyBank.wide) makes it wider
 		int shift = inside ? IN_DEPTH : 0, wide = AcademyBank.wide;
@@ -296,9 +296,10 @@ public final class AcademyBankPresets {
 		grid.width = grid.baseWidth = gridW - shift + wide;
 		search.x = search.baseX = searchX + shift;
 		search.width = search.baseWidth = searchW - shift + wide;
-		squeeze(grid, gridW, shift - wide); // the script lays out ten 44 px columns for 530's width: closer together, or further apart
+		gridShift = shift - wide;
+		squeeze(grid, gridW, gridShift); // the script lays out ten 44 px columns for 530's width: closer together, or further apart
 		squeeze(search, searchW, shift - wide);
-		cover(all, on && covering());
+		cover(all, covering());
 		if (!on) {
 			preview.hidden = picker.hidden = true;
 			return;
@@ -465,7 +466,7 @@ public final class AcademyBankPresets {
 		int shown = selected(), bankTab = pickingTab();
 		JagString name = shown >= 0 ? all[NAME + shown].text : null;
 		String n = bankTab > 0 ? "tab " + (bankTab + 1) : name == null || name.length() == 0 ? "Preset " + (shown + 1) : name.toString();
-		title.text = JagString.of(picking() ? "Choose an icon for " + n : n);
+		title.text = JagString.of(AcademyBankSetup.shown() ? AcademyBankSetup.title() : picking() ? "Choose an icon for " + n : n);
 	}
 
 	private static void updatePreview(Component[] all, int pw, int ph, int inset) {
@@ -963,6 +964,11 @@ public final class AcademyBankPresets {
 				c.x = squeezed(c.baseX, width, shift);
 			}
 		}
+	}
+
+	/** Where a column the script puts at [x] is drawn this frame (AcademyBankPattern). */
+	static int column(int x) {
+		return squeezed(x, gridW, gridShift);
 	}
 
 	static int squeezed(int x, int width, int shift) {

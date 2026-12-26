@@ -436,6 +436,9 @@ public class MiniMenu {
 		if (AcademyItemOps.doAction(actionIndex)) { // academy: an item's options from its params, sent as the component's IF ops
 			return;
 		}
+		if (AcademyBankSetup.doAction(actionIndex)) { // academy: the bank's setup screen: a group sent to a tab
+			return;
+		}
 		if (AcademyToolbelt.doAction(actionIndex)) { // academy: a toolbelt slot's Use picks its tool
 			return;
 		}

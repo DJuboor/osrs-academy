@@ -68,6 +68,7 @@ public class ClientProt {
 			return;
 		}
 		AcademyDriver.sent(componentId, childId, op); // academy: the test client's log
+		AcademyBankSetup.sent(componentId, childId, op); // academy: shown pressed until the world answers
 		if (op == 1) {
 			Protocol.outboundBuffer.p1isaac(155);
 			Protocol.outboundBuffer.p4(componentId);
