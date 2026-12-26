@@ -90,7 +90,7 @@ def board(h: Host, a: argparse.Namespace) -> None:
     tasks, out = " ".join(a.what or TASKS), shlex.quote(a.out)
     h.ready()
     h.run(f"python3 -m rs_rl.benchcheck --bench league/bench --seeds $L/seeds-{version} {tasks}\n"
-          + (f"cp $L/{shlex.quote(a.start)} $L/{out}\n" if a.start else "")
+          + (f"cp -f $L/{shlex.quote(a.start)} $L/{out}\n" if a.start else "")
           + f"docker run --rm --name bench.{h.tree}.board --network none --cpu-shares 128 {f'--cpus {a.cpus} ' if a.cpus else ''}--memory 48g "
           + ("--gpus all " if a.gpu else "")
           + f'-v "$PWD:/rl" -v "$L/jobs:/jobs:ro" -v "$L/seeds-{version}:/seeds:ro" -v "$L:/out" -v "$R/rl-runs:/runs:ro" {UV} \\\n'

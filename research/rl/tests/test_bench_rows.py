@@ -2,7 +2,10 @@
 import gzip
 import importlib.util
 import json
+import os
 import pathlib
+import subprocess
+import types
 
 import pytest
 
@@ -19,6 +22,20 @@ def test_the_site_shows_whole_current_rows_only():
         row("oracle", "check", "jad", "zuk"), row("starter", "panel", "jad")]}
     shown = rows.published(board)
     assert [r["name"] for r in shown["rows"]] == ["whole@max", "starter"] and shown["bench"] == "1" and len(board["rows"]) == 5
+
+
+@pytest.mark.skipif(os.getuid() == 0, reason="root may write any file")
+def test_a_refit_starts_from_a_chosen_board_over_the_graders_own(tmp_path):
+    """The grading container writes the board as root: the login user may replace that file, not write into it."""
+    (tmp_path / "chosen.json").write_text("chosen")
+    (tmp_path / "board.json").write_text("old")
+    (tmp_path / "board.json").chmod(0o444)
+    ran = []
+    host = types.SimpleNamespace(tree="t", dry=True, ready=lambda: None, run=ran.append, path=str)
+    rows.board(host, types.SimpleNamespace(what=["jad"], out="board.json", start="chosen.json", cpus=None, gpu=False))
+    copy = next(line for line in ran[0].splitlines() if line.startswith("cp "))
+    subprocess.run(["bash", "-c", copy], check=True, env=os.environ | {"L": str(tmp_path)})
+    assert (tmp_path / "board.json").read_text() == "chosen"
 
 
 def test_a_recording_has_an_opponent_where_the_grader_gives_one():
