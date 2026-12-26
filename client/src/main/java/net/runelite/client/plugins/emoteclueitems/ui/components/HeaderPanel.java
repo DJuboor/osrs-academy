@@ -58,7 +58,7 @@ public class HeaderPanel extends JPanel {
         c.insets.bottom = 9;
 
         c.insets.top = 6;
-        super.add(getTitle(title), c);
+        super.add(new JShadowedLabel(title), c);
         c.weightx = 0;
         c.insets.left = 11;
         c.gridx++;
@@ -72,11 +72,5 @@ public class HeaderPanel extends JPanel {
         c.gridx++;
 
         super.add(new LinkButton(EmoteClueItemsImages.Icons.PAYPAL, payPalUrl, "Buy me a coffee!", 1.3f), c);
-    }
-
-    private JLabel getTitle(final String title) {
-        final JLabel label = new JShadowedLabel(title);
-        label.setHorizontalTextPosition(SwingConstants.LEFT);
-        return label;
     }
 }

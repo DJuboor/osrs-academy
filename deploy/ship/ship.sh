@@ -14,7 +14,8 @@
 #   (deploy/stack.sh moved: the server, its data and cache, the deploy files of its image and host, its configuration),
 #   the dev world first and its boot read; the client is built, notarized, released and placed only when client/ or the
 #   game cache (server/tools/cache) moved since the last shipped client; the services rebuild only what moved (stack.sh up services). WORLDS=1 restarts every
-#   world and CLIENT=1 ships the client all the same; PARITY=0 skips the kernel and engine check.
+#   world and CLIENT=1 ships the client all the same; PARITY=0 skips the kernel and engine check. BEHIND=1 ships a main that
+#   lacks what was merged on GitHub meanwhile, so a tested batch never waits for it: the next ship has both and pushes both.
 # A research image (rl, agents) whose folder moved since deploy/published.json's pin is published from main first and
 #   its pin committed (config.py stale; deploy/publish.sh), so the services never run an older fight.json or model.
 # --prepare: what a ship of main makes from the commit alone, made ahead and touching no world: the server's and the
@@ -183,10 +184,14 @@ if [ "$(pwd -P)" != "$(cd "$tree" 2>/dev/null && pwd -P)" ]; then
   # what was merged on GitHub (a maintainer's merge) first: main fast-forwarded to origin's, once its authors are checked:
   # the scripts run from here on are its own
   if [ "$prepare" = false ] && git remote get-url origin >/dev/null 2>&1 && git fetch -q origin main && ! git merge-base --is-ancestor origin/main main; then
-    authors origin/main
-    if git merge-base --is-ancestor main origin/main && [ "$(git symbolic-ref -q --short HEAD)" = main ] && [ -z "$(git status --porcelain --untracked-files=no)" ]; then
-      git merge -q --ff-only origin/main && echo "ship: main fast-forwarded to GitHub's ($(git rev-parse --short main))"
-    else echo "ship: GitHub's main has commits this main lacks: merge origin/main into main here first"; exit 1; fi
+    if [ "${BEHIND:-}" = 1 ]; then
+      echo "ship: BEHIND=1: main as it is; GitHub's main ($(git rev-parse --short origin/main)) goes with the next ship, which pushes both"
+    else
+      authors origin/main
+      if git merge-base --is-ancestor main origin/main && [ "$(git symbolic-ref -q --short HEAD)" = main ] && [ -z "$(git status --porcelain --untracked-files=no)" ]; then
+        git merge -q --ff-only origin/main && echo "ship: main fast-forwarded to GitHub's ($(git rev-parse --short main))"
+      else echo "ship: GitHub's main has commits this main lacks: merge origin/main into main here first (BEHIND=1 ships main without them)"; exit 1; fi
+    fi
   fi
   authors main
   # a research image behind main's folder is published from main and pinned first: the ship then runs main with that pin
@@ -222,7 +227,7 @@ make_jar() {
   natives_signed() {
     local d r; d=$(mktemp -d)
     unzip -qo "$jar" natives/macosx-universal/libjogl_desktop.dylib -d "$d" 2>/dev/null \
-      && codesign -dv "$d/natives/macosx-universal/libjogl_desktop.dylib" 2>&1 | grep -q 'TeamIdentifier=[A-Z0-9]'; r=$?
+      && codesign -dv "$d/natives/macosx-universal/libjogl_desktop.dylib" 2>&1 | grep 'TeamIdentifier=[A-Z0-9]' >/dev/null; r=$?   # (read to its end: grep -q ends codesign with a broken pipe, and a signed jar was built and notarized again)
     rm -rf "$d"; return $r
   }
   built=$(unzip -p "$jar" academy-build.txt 2>/dev/null | tr -d '[:space:]' || true)
@@ -265,7 +270,7 @@ if [ "$prepare" = true ]; then
     if [ -n "$(cfg get web_play)" ]; then webclient/scripts/place.sh --local target/ahead; fi
   }
   server/tools/cache/build.sh   # every part reads it
-  [ -z "$last" ] || [ -z "$(parity_moved "$last" "$SHA")" ] || part parity deploy/ship/parity.sh --remembered
+  [ "${PARITY:-}" = 0 ] || [ -z "$last" ] || [ -z "$(parity_moved "$last" "$SHA")" ] || part parity deploy/ship/parity.sh --remembered
   part images images
   part clients clients
   for p in $parts; do if wait "${p#*:}"; then echo "ship: ${p%%:*} ready"; else bad="$bad ${p%%:*}"; tail -n 5 "$logs/prepare-${p%%:*}-$SHA.log"; fi; done

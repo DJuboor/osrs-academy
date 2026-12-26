@@ -33,7 +33,7 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             "random_events": False, "quest_xp_multiplier": 1.0, "alch_payout_cap": 500_000,
             # the rest of prod's preset (server/data/academy/presets.json; world_info's "dials")
             "slayer_task_size": 0.153, "slayer_points": 40.0, "minigame_points": 5.0, "batch": 5.0, "drop_multiplier": 10.0,
-            "drop_cap": 4.0, "clue_floor": 32.0, "farming_growth": 30.0, "respawn": 2.0, "wait_scale": 1.0,
+            "drop_cap": 4.0, "clue_floor": 32.0, "even_clue_odds": True, "farming_growth": 30.0, "respawn": 2.0, "wait_scale": 1.0,
             "ge_bot_bid": 0.8, "ge_bot_premium": 3.0, "ge_bot_hourly_cap": 200_000, "ge_tax": 0.02, "coin_drops": 10.0, "avernic_one_in": 200.0, "kiteshield_one_in": 45.0, "potion_doses": 4.0,
             "time_gates": 10.0, "skip_errands": True, "superior_unique_one_in": 1.0, "fog_tokens": 10.0, "bolt_effects": 2.0,
             "dg_xp": 5.0, "dg_tokens": 10.0, "dg_floors_by_level": True,
@@ -51,7 +51,7 @@ WORLD_DIALS = {7: {"skill_success_multiplier": 2.0, "slayer_points": 20.0, "farm
                    "rune_saving": 0.0, "smithing_ticks": 0.0, "mining_ticks": 0.0,
                    "ammo_retention": 0.0, "player_attack_speed": 1.0, "superior_unique_one_in": 0.0, "fog_tokens": 1.0, "bolt_effects": 1.0,
                    "dg_xp": 1.0, "dg_tokens": 1.0, "dg_floors_by_level": False,
-                   "kill_coins": False, "starting_coins": 0, "quests_complete": False, "fairy_rings_no_staff": False}}
+                   "kill_coins": False, "starting_coins": 0, "quests_complete": False, "fairy_rings_no_staff": False, "even_clue_odds": False}}
 SKILLS = ["Attack", "Defence", "Strength", "Hitpoints", "Ranged", "Prayer", "Magic", "Cooking", "Woodcutting", "Fletching", "Fishing",
           "Firemaking", "Crafting", "Smithing", "Mining", "Herblore", "Agility", "Thieving", "Slayer", "Farming", "Runecrafting",
           "Hunter", "Construction", "Summoning", "Dungeoneering"]  # Skills.SKILL_NAME: a skill's slot is its index

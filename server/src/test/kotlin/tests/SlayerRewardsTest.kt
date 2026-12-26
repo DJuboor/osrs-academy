@@ -163,11 +163,12 @@ class SlayerRewardsTest {
         rewards.pouch.add(Items.LAW_RUNE_563, 40)
         rewards.seeds.add(Items.POTATO_SEED_5318, 30) // the box is in the bank: what it holds stays
         player.bank.add(Item(RewardItems.SEED_BOX))
+        fun laws() = core.game.node.item.GroundItemManager.getItems().filter { it.location == player.location && it.id == Items.LAW_RUNE_563 }.sumOf { it.amount }
+        val lay = laws() // another test's, on the same tile
         GearTiers.onDeath(player, player)
         Assertions.assertTrue(rewards.pouch.contents.isEmpty())
         Assertions.assertEquals(30, rewards.seeds.amount(Items.POTATO_SEED_5318))
-        val dropped = core.game.node.item.GroundItemManager.getItems().filter { it.location == player.location && it.id == Items.LAW_RUNE_563 }
-        Assertions.assertEquals(40, dropped.sumOf { it.amount })
+        Assertions.assertEquals(lay + 40, laws())
     }
 
     @Test fun aContainerDroppedJustBeforeADeathStillDropsWhatItHolds() {

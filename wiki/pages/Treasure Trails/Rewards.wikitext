@@ -1,7 +1,7 @@
 This is everything a [[Treasure Trails|Treasure Trail]]'s reward casket can hold, for each level.
 
 == How many rewards ==
-The final casket holds 2 to 4 rewards for easy, 3 to 5 for medium and 4 to 6 for hard. The chances are OSRS's: most rewards are plain armour, weapons, runes, food and other supplies. One given unique is about 1 in 1,404 a reward on easy, 1 in 1,133 on medium and 1 in 1,625 on hard; one given god book page is 1 in 864, 1 in 818 and 1 in 650. The compound bows, the amulet of magic (t) and the strength amulet (t) come more often. A hard casket also has a 1 in 203 chance of one extra reward from the rare table. Rewards that do not fit in your inventory are dropped at your feet. Coins (500 to 7,000), elemental runes (up to 228), firelighters, purple sweets and god book pages are in all three tables.
+⟦when even_clue_odds⟧On this world the final casket holds 1 to 5 rewards for easy and medium, and 4 or 5 for hard. Every reward in a level's table is as likely as the next: 1 in 125 on easy, 1 in 104 on medium and 1 in 116 on hard. A hard casket also has a 1 in 100 chance of one extra reward from the rare table.⟦else⟧The final casket holds 2 to 4 rewards for easy, 3 to 5 for medium and 4 to 6 for hard. The chances are OSRS's: most rewards are plain armour, weapons, runes, food and other supplies. One given unique is about 1 in 1,404 a reward on easy, 1 in 1,133 on medium and 1 in 1,625 on hard; one given god book page is 1 in 864, 1 in 818 and 1 in 650. The compound bows, the amulet of magic (t) and the strength amulet (t) come more often. A hard casket also has a 1 in 203 chance of one extra reward from the rare table.⟦end⟧ The world's rare drop multiplier ([[World presets]]) raises the uniques and the rare roll from there. Rewards that do not fit in your inventory are dropped at your feet. Coins (500 to 7,000), elemental runes (up to 228), firelighters, purple sweets and god book pages are in all three tables.
 
 === Easy rewards ===
 {| class="wikitable"
@@ -702,41 +702,41 @@ The final casket holds 2 to 4 rewards for easy, 3 to 5 for medium and 4 to 6 for
 {| class="wikitable"
 ! Item !! Amount !! Chance when the rare roll hits
 |-
-| Amulet of glory(t) || 1 || 5/8
+| Amulet of glory(t) || 1 || ⟦when even_clue_odds⟧1/6⟦else⟧5/8⟦end⟧
 |-
-| Gilded full helm || 1 || 1/16
+| Gilded full helm || 1 || ⟦when even_clue_odds⟧1/11⟦else⟧1/16⟦end⟧
 |-
-| Gilded platebody || 1 || 1/16
+| Gilded platebody || 1 || ⟦when even_clue_odds⟧1/11⟦else⟧1/16⟦end⟧
 |-
-| Gilded platelegs || 1 || 1/16
+| Gilded platelegs || 1 || ⟦when even_clue_odds⟧1/11⟦else⟧1/16⟦end⟧
 |-
-| Gilded plateskirt || 1 || 1/16
+| Gilded plateskirt || 1 || ⟦when even_clue_odds⟧1/11⟦else⟧1/16⟦end⟧
 |-
-| Gilded kiteshield || 1 || 1/16
+| Gilded kiteshield || 1 || ⟦when even_clue_odds⟧1/11⟦else⟧1/16⟦end⟧
 |-
-| 3rd age range top || 1 || 1/192
+| 3rd age range top || 1 || ⟦when even_clue_odds⟧1/32⟦else⟧1/192⟦end⟧
 |-
-| 3rd age range legs || 1 || 1/192
+| 3rd age range legs || 1 || ⟦when even_clue_odds⟧1/32⟦else⟧1/192⟦end⟧
 |-
-| 3rd age range coif || 1 || 1/192
+| 3rd age range coif || 1 || ⟦when even_clue_odds⟧1/32⟦else⟧1/192⟦end⟧
 |-
-| 3rd age vambraces || 1 || 1/192
+| 3rd age vambraces || 1 || ⟦when even_clue_odds⟧1/32⟦else⟧1/192⟦end⟧
 |-
-| 3rd age robe top || 1 || 1/192
+| 3rd age robe top || 1 || ⟦when even_clue_odds⟧1/32⟦else⟧1/192⟦end⟧
 |-
-| 3rd age robe || 1 || 1/192
+| 3rd age robe || 1 || ⟦when even_clue_odds⟧1/32⟦else⟧1/192⟦end⟧
 |-
-| 3rd age mage hat || 1 || 1/192
+| 3rd age mage hat || 1 || ⟦when even_clue_odds⟧1/32⟦else⟧1/192⟦end⟧
 |-
-| 3rd age amulet || 1 || 1/192
+| 3rd age amulet || 1 || ⟦when even_clue_odds⟧1/32⟦else⟧1/192⟦end⟧
 |-
-| 3rd age platelegs || 1 || 1/192
+| 3rd age platelegs || 1 || ⟦when even_clue_odds⟧1/32⟦else⟧1/192⟦end⟧
 |-
-| 3rd age platebody || 1 || 1/192
+| 3rd age platebody || 1 || ⟦when even_clue_odds⟧1/32⟦else⟧1/192⟦end⟧
 |-
-| 3rd age full helmet || 1 || 1/192
+| 3rd age full helmet || 1 || ⟦when even_clue_odds⟧1/32⟦else⟧1/192⟦end⟧
 |-
-| 3rd age kiteshield || 1 || 1/192
+| 3rd age kiteshield || 1 || ⟦when even_clue_odds⟧1/32⟦else⟧1/192⟦end⟧
 |}
 
 [[Category:Academy pages]] [[Category:Guides]]
