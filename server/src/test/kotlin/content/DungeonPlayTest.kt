@@ -162,6 +162,22 @@ class DungeonPlayTest {
         assertNull(ForgottenWeapon.of(Monsters.byName.getValue("Forgotten ranger").first().first))
     }
 
+    /** Earth warriors and spiritual guardians hit with the mace and hammer they hold, not with a grunt; a reborn warrior's swing carries its own sounds. */
+    @Test fun monsters_with_a_hammer_sound_like_one() = with("hammers", DungeonSettings(1, 1, DungeonSize.SMALL, 1)) { _, d ->
+        for (name in listOf("Earth warrior", "Reborn warrior", "Spiritual guardian")) for ((id, _) in Monsters.byName.getValue(name)) {
+            val m = DungeonMonster(id, d.map.tile(d.layout.start, 8, 8), d, d.layout.start).also { it.init() }
+            m.animator.animate(m.properties.attackAnimation)
+            val sound = m.getAttackAudio(core.game.node.entity.combat.CombatStyle.MELEE)?.id
+            if (name == "Reborn warrior") {
+                assertNull(sound, "$name $id")
+                val own = core.cache.def.impl.AnimationDefinition.forId(m.properties.attackAnimation.id).handledSounds.filterNotNull().flatMap { s -> listOf(s[0] shr 8) + s.drop(1) }
+                for (s in own) assertNotNull(core.cache.Cache.getIndexes()[4].getFileData(s, 0), "$name sound $s")
+            } else assertEquals(org.rs09.consts.Sounds.WARHAMMER_CRUSH_2567, sound, "$name $id")
+            if (name != "Reborn warrior") for (i in 1..2) assertNotNull(m.getAudio(i), "$name $id $i")
+            m.clear()
+        }
+    }
+
     /** From inside the boss room the way back out is the floor's plain door, not a black gap. */
     @Test fun the_boss_room_shows_its_way_out() = with("bossdoor", DungeonSettings(1, 1, DungeonSize.SMALL, 1)) { _, d ->
         val boss = d.layout.boss
