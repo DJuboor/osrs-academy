@@ -56,7 +56,7 @@ object Common {
     private var uids = emptyMap<String, Int>()
     fun named(names: List<String>): JSONObject = by(names.mapNotNull { n -> uids[n] }.toSet())
     private fun by(who: Set<Int>): JSONObject {
-        for (p in Repository.players) if (p != null && !p.isArtificial) uids = uids + (p.name to p.details.uid)
+        uids = uids + Repository.players.filter { it != null && !it.isArtificial }.associate { it.name to it.details.uid }
         val o = JSONObject()
         o["graves"] = graves { it in who }
         o["ground"] = ground { it.dropperUid in who }
