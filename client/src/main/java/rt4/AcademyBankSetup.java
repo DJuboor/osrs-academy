@@ -926,7 +926,9 @@ final class AcademyBankSetup {
 			pressed(Mouse.clickX, Mouse.clickY);
 		}
 		if (press != null) {
-			hold(x, y);
+			if (!AcademyPhone.on || Mouse.pressedButton != 0) { // a finger that is gone has taken the pointer off the screen
+				hold(x, y);
+			}
 			if (Mouse.pressedButton == 0) {
 				letGo();
 			}
@@ -953,6 +955,7 @@ final class AcademyBankSetup {
 				scroll += CELL_H;
 			} else {
 				thumb = true;
+				y = Mouse.clickY - originY;
 			}
 		}
 		if (thumb) {
@@ -1034,7 +1037,7 @@ final class AcademyBankSetup {
 	}
 
 	private static void letGo() {
-		Box from = press, at = under(Mouse.lastMouseX, Mouse.lastMouseY);
+		Box from = press, at = under(pointX(), pointY());
 		boolean wasDrag = drag != null;
 		Drop to = wasDrag ? drop(drag) : null;
 		press = drag = null;
@@ -1073,10 +1076,19 @@ final class AcademyBankSetup {
 		}
 	}
 
-	/** Where [what] would go with the mouse where it is; null for nowhere. */
+	/** Where what is held is let go: under the mouse, or where a finger tapped, whose pointer leaves the screen with it. */
+	private static int pointX() {
+		return AcademyPhone.on ? originX + pressX : Mouse.lastMouseX;
+	}
+
+	private static int pointY() {
+		return AcademyPhone.on ? originY + pressY : Mouse.lastMouseY;
+	}
+
+	/** Where [what] would go if it were let go now; null for nowhere. */
 	private static Drop drop(Box what) {
-		Box at = under(Mouse.lastMouseX, Mouse.lastMouseY);
-		return at == null || at.kind >= ANSWERS.length ? null : drop(screen, what, at, Mouse.lastMouseX - originX - LEFT >= at.x + at.w / 2);
+		Box at = under(pointX(), pointY());
+		return at == null || at.kind >= ANSWERS.length ? null : drop(screen, what, at, pointX() - originX - LEFT >= at.x + at.w / 2);
 	}
 
 	/** Where [what] goes when it is let go on [at], the mouse in its [right] half or not. */

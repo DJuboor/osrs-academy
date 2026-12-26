@@ -395,6 +395,8 @@ final class AcademyBankPattern {
 		c.properties = real.properties;
 		c.ops = real.ops;
 		c.optionBase = real.optionBase;
+		c.dragDeadzone = real.dragDeadzone; // how far and how long a press goes before it is a drag, not a click
+		c.dragDeadtime = real.dragDeadtime;
 		c.objId = real.objId;
 		c.objCount = real.objCount;
 		c.outlineThickness = real.outlineThickness;

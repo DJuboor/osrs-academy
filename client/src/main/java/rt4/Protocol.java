@@ -3614,7 +3614,8 @@ public class Protocol {
 			mouseY = Mouse.lastMouseY;
 			menuX = Mouse.lastMouseX;
 			int stray = AcademyPhone.on ? 36 : 10; // academy: a finger sliding down the menu wanders further than a mouse
-			if ((menuX < InterfaceList.menuX - stray || menuX > InterfaceList.menuWidth + InterfaceList.menuX + stray || InterfaceList.menuY - stray > mouseY || mouseY > InterfaceList.menuHeight + InterfaceList.menuY + stray) && !AcademySubmenu.near(menuX, mouseY, stray)) { // academy: or its open sub-menu
+			boolean gone = AcademyPhone.on && menuX < 0; // academy: no finger on the screen: a menu that a tap opened waits for the next
+			if (!gone && (menuX < InterfaceList.menuX - stray || menuX > InterfaceList.menuWidth + InterfaceList.menuX + stray || InterfaceList.menuY - stray > mouseY || mouseY > InterfaceList.menuHeight + InterfaceList.menuY + stray) && !AcademySubmenu.near(menuX, mouseY, stray)) { // academy: or its open sub-menu
 				Cs1ScriptRunner.isMenuOpen = false;
 				InterfaceList.redrawScreen(InterfaceList.menuX, InterfaceList.menuWidth, InterfaceList.menuY, InterfaceList.menuHeight);
 			}

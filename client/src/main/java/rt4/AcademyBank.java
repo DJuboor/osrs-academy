@@ -246,6 +246,7 @@ public final class AcademyBank {
 		if (tipLayer == null || all[TIP] == null) {
 			return;
 		}
+		tipLayer.hidden = AcademyBankSetup.shown(); // a button it covered under the mouse is not told that the mouse leaves
 		Component tip = all[TIP], box = tip.createdComponents == null || tip.createdComponents.length == 0 ? null : tip.createdComponents[0];
 		Component over = null;
 		for (Component c : all) {
