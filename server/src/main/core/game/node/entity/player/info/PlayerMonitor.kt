@@ -197,7 +197,8 @@ object PlayerMonitor {
 
     // academy: what is queued, oldest first. A row the database is too busy to take (another server's, over the same file) stays
     // first in the queue for the next time; one that fails for any other reason is left out, so those behind it are written.
-    private fun write(conn: Connection) {
+    // One writer at a time: the background one may still be at it when the last flush comes.
+    @Synchronized private fun write(conn: Connection) {
         while (true) {
             val event = eventQueue.peek() ?: return
             try { process(event, conn) } catch (e: SQLException) {
