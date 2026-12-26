@@ -1103,7 +1103,7 @@ class HopeDevourer(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * World-gorger Shukarhazh (floors 48 to 60), as Jagex's files of 2010, 2011 and 2013, the wiki of 2010 to 2012 (its best-tested account,
+ * World-gorger Shukarhazh (floors 54 to 60), as Jagex's files of 2010, 2011 and 2013, the wiki of 2010 to 2012 (its best-tested account,
  * 2012-05), pictures of 2011-09 and 2012-04, Tip.It, and a live-game bot of 2011 to 2013 have him. Three famished eyes look in from the walls, the
  * mage's, the warrior's and the ranger's, and he has the same three on his body ("The creature shifts, and one of its many eyes opens").
  * - What an open eye sees by, he has no defence to at all but against crushing blows (Jagex's parameters 5 to 9: -64, and 115 to 363 once it is shut),

@@ -24,10 +24,12 @@ Journals lie in the dungeons: pick one up and it is kept for good, and you will 
 |-
 | Astea frostweb's journal, Troll scrawlings, Environmental effects (part 1) || Astea Frostweb's, Icy Bones's, the Luminescent icefiend's
 |-
+| Divine skinweaver's journal || The Skeletal Horde's
+|-
 | Hobgoblin scrawlings, The price of betrayal || The Hobgoblin Geomancer's, the Unholy cursebearer's
 |-
 | Equipment requisition receipts, Lexicus runewright's journal, Ammunition requisition orders || Rammernaut's, Lexicus Runewright's, Sagittare's
 |}
-A boss's journal lies by its ladder, 1 in 4, once it is dead. Divine skinweaver's journal is not found in this world.
+A boss's journal lies by its ladder, 1 in 4, once it is dead.
 
 [[Category:Academy pages]] [[Category:Dungeoneering]]

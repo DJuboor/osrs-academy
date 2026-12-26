@@ -81,10 +81,10 @@ object DungeonDrops {
     /**
      * Each boss's drop (its 2011-10 page; Stomp's, which served no capture, the wiki's page of today): one piece of its
      * own kind, "random" among tiers 1 to 11. Ours: one kill in [ANY_TIER] any of the eleven, so every boss can drop
-     * its tier 11 (the primal, sagittarian or celestial piece, each "only obtainable" from it: no boss's level reaches
-     * 143), else the tier of its level (as a monster's, tier 11 at level 143 on). Sagittare and the skeletal trio also
+     * its tier 11 (the primal, sagittarian or celestial piece, each "only obtainable" from it) at any level, else the tier
+     * of its level (as a monster's, but tier 11 at level 143 on). Sagittare and the skeletal trio also
      * drop 125 arrows of the piece's tier, one time in two ("randomly"; tier 11's the sagittarian). The journals the
-     * pages list are Dungeoneering's later lore, not in this cache.
+     * pages list fall by the ladder ([Journals.bossDrops]).
      */
     val BOSS: Map<String, (Int) -> String> = mapOf(
         "Gluttonous behemoth" to { t -> "${M[t]} boots" }, "Astea Frostweb" to { t -> "${C[t]} shoes" },
