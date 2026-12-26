@@ -29,6 +29,7 @@ import { PHONE } from "./Entity";
 import "./InfoPanel.css";
 import { LiveMap, MIN_CAMERA_HEIGHT, typing } from "./LiveMap";
 import "./LivePanel.css";
+import { keepPlace, keptPlace } from "./Lost";
 import { Players } from "./Players";
 import { Replay, fetchEarly, shortName, taskOf } from "./Replay";
 import { BracketPanel } from "./BracketPanel";
@@ -172,6 +173,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
     const [mine, setMine] = useState<Mine[]>([]);
     const [replay, setReplay] = useState<Replay>();
     const [queue, setQueue] = useState<Queue>();
+    const [lost, setLost] = useState(false);
 
     // a signed-in visitor's own characters (the shell names the sign-in; the session cookie is the proof), every world's
     useEffect(() => {
@@ -207,7 +209,12 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
         let r: Replay | undefined;
         if (asked) {
             l.loadWorlds();
-            r = watch(l, asked, l.world);
+            const kept = keptPlace(asked);
+            r = watch(l, asked, kept?.world || l.world);
+            if (kept) {
+                setQueue(kept.queue);
+                resume(r, kept.tick, kept.playing);
+            }
         } else if (first) {
             l.loadWorlds();
             r = watch(l, first.id, first.world);
@@ -227,6 +234,22 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
             renderer.canvas.remove();
         };
     }, [mapViewer, players, renderer]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // the browser took the graphics away: the page is opened again where it was, once it is looked at
+    useEffect(() => {
+        const reopen = (): void => {
+            if (document.hidden) return document.addEventListener("visibilitychange", reopen, { once: true });
+            if (!keepPlace(replay && { id: replay.id, world: replay.world, queue, tick: replay.i, playing: replay.playing })) return setLost(true);
+            if (live && !replay && !live.followName) {
+                const u = new URL(window.location.href);
+                u.searchParams.set("tile", live.lookAt().map(Math.floor).join(","));
+                window.history.replaceState(null, "", u);
+            }
+            window.location.reload();
+        };
+        renderer.canvas.addEventListener("webglcontextlost", reopen);
+        return () => renderer.canvas.removeEventListener("webglcontextlost", reopen);
+    }, [renderer, live, replay, queue]);
 
     // Direct links to the bundled Bench games should page through the other baselines,
     // including when the world's live Picks feed is offline.
@@ -385,6 +408,11 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
                     onMapClick={(x, z) => (replay ? undefined : live?.lookOver(x, z))}
                 />
             </div>
+            {lost && (
+                <button type="button" className="live-button lm-lost" onClick={() => window.location.reload()}>
+                    The browser stopped the 3D view. Reload
+                </button>
+            )}
             {replay && <SceneLoading key={replay.id} replay={replay} />}
             {live && !replay && <GroundLoading live={live} />}
             {replay && <ReplayBar replay={replay} />}
@@ -431,6 +459,17 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
             <div ref={holder} style={{ width: "100%", height: "100%" }} tabIndex={0} />
         </div>
     );
+}
+
+/** Goes to [tick] of a replay just opened, once its scene is there. */
+function resume(replay: Replay, tick: number, playing: boolean): void {
+    const id = setInterval(() => {
+        if (!replay.error && !(replay.frames.length && replay.sceneReady())) return;
+        clearInterval(id);
+        if (replay.error) return;
+        replay.seek(tick);
+        if (playing) replay.toggle();
+    }, 100);
 }
 
 /** The game's own box while a region loads (rt4 Fonts.drawTextOnScreen): "Loading - please wait." in white on black
