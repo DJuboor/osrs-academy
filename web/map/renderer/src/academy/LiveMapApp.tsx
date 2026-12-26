@@ -144,9 +144,9 @@ async function taskFirst(q: URLSearchParams): Promise<First | undefined> {
 /** A tournament's link (?tournament=<id>&world=<w>, the Open ladder's Replay): its whole bracket, round by round, played
  *  through from its first round; none where none of its rounds kept a replay. */
 async function tournamentFirst(q: URLSearchParams): Promise<First | undefined> {
-    const world = Number(q.get("world")) || 0;
-    const queue = await tournamentQueue(world, q.get("tournament")!);
+    const queue = await tournamentQueue(Number(q.get("world")) || 0, q.get("tournament")!);
     if (!queue) return undefined;
+    const world = queue.world || 0; // a link may name none: the one that kept it
     fetchEarly(world, queue.items[0].id!);
     return { id: queue.items[0].id!, world, queue };
 }
