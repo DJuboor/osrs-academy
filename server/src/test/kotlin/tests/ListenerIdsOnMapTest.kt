@@ -17,6 +17,7 @@ import org.json.simple.JSONObject
 import org.json.simple.parser.JSONParser
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestInstance
 import java.io.File
 
 /**
@@ -31,8 +32,11 @@ import java.io.File
  * target/listener-ids-on-map.txt with its owner, the line that names it, and the map's same-named ids nearby; squares the
  * decoder could not read (no XTEA key) are listed, as ids there are unknown. Quest content may not add to the list.
  */
+@TestInstance(TestInstance.Lifecycle.PER_CLASS) // what is loaded and read below serves every test
 class ListenerIdsOnMapTest {
+    init { TestUtils.preTestSetup(); ClassScanner.scanClasspath(); ClassScanner.loadPureInterfaces(); ClassScanner.loadSideEffectfulPlugins() }
     private val sceneryType = IntType.SCENERY.ordinal
+    private val source by lazy { File("src/main").walkTopDown().filter { it.extension == "kt" || it.extension == "java" }.associate { it.invariantSeparatorsPath to it.readText() } }
 
     @Suppress("UNCHECKED_CAST")
     private fun <T> field(owner: Any, cls: Class<*>, name: String): T = cls.getDeclaredField(name).apply { isAccessible = true }.get(owner) as T
@@ -74,22 +78,21 @@ class ListenerIdsOnMapTest {
      * with, any number among replaceScenery's arguments, or an UPPER_CASE constant (a number or an int array) set in the
      * same file, or in the file its qualifier names (`DttdListeners.DOORS`). Loose on purpose (any such id on the line
      * counts), so an id here may still be unreachable; an id reached only through a variable is missed and shows below. */
-    private fun spawnedInSource(): Set<Int> {
+    private val spawnedInSource: Set<Int> by lazy {
         val out = HashSet<Int>()
-        val files = File("src/main").walkTopDown().filter { it.isFile && (it.name.endsWith(".kt") || it.name.endsWith(".java")) }.toList()
         val consts = HashMap<String, HashMap<String, List<Int>>>() // file stem -> constant -> ids
-        for (f in files) for (line in f.readLines()) named.findAll(line).forEach { m ->
+        for ((path, text) in source) for (line in text.lineSequence()) named.findAll(line).forEach { m ->
             val v = m.groupValues[2]
-            consts.getOrPut(f.nameWithoutExtension) { HashMap() }[m.groupValues[1]] = (number.findAll(v) + constant.findAll(v)).map { it.groupValues[1].toInt() }.toList()
+            consts.getOrPut(File(path).nameWithoutExtension) { HashMap() }[m.groupValues[1]] = (number.findAll(v) + constant.findAll(v)).map { it.groupValues[1].toInt() }.toList()
         }
-        for (f in files) for (line in f.readLines()) {
+        for ((path, text) in source) for (line in text.lineSequence()) {
             if (!spawning.containsMatchIn(line)) continue
             constant.findAll(line).forEach { out.add(it.groupValues[1].toInt()) }
             literal.findAll(line).forEach { out.add(it.groupValues[1].toInt()) }
             replaceArgs.findAll(line).forEach { m -> number.findAll(m.groupValues[1]).forEach { out.add(it.groupValues[1].toInt()) } }
-            upper.findAll(line).forEach { m -> consts[m.groupValues[1].ifEmpty { f.nameWithoutExtension }]?.get(m.groupValues[2])?.let { out.addAll(it) } }
+            upper.findAll(line).forEach { m -> consts[m.groupValues[1].ifEmpty { File(path).nameWithoutExtension }]?.get(m.groupValues[2])?.let { out.addAll(it) } }
         }
-        return out
+        out
     }
 
     private fun overrides(): Set<Int> = (JSONParser().parse(File(ServerConstants.CONFIG_PATH + "object_overrides.json").readText()) as JSONArray)
@@ -108,21 +111,17 @@ class ListenerIdsOnMapTest {
 
     @Test
     fun everySceneryListenerIdCanBeClicked() {
-        TestUtils.preTestSetup()
-        ClassScanner.scanClasspath()
-        ClassScanner.loadPureInterfaces()
-        ClassScanner.loadSideEffectfulPlugins()
         val defs = SceneryDefinition.getDefinitions()
         val listened = listened()
 
-        val squares = MapSquares.all()
+        val squares = MapSquares.all
         val placed = HashSet<Int>()
         val unreadPlaced = HashSet<Int>()
         for (s in squares) for (i in s.objects.indices step 4) (if (s.clean) placed else unreadPlaced).add(s.objects[i])
         val unread = squares.count { !it.clean }
 
         val overrides = overrides()
-        val spawned = spawnedInSource()
+        val spawned = spawnedInSource
         fun children(id: Int) = defs[id]?.childrenIds?.filter { it >= 0 } ?: emptyList()
         // what can be on the map: placed or added, then their shown forms and door twins, to a fixed point
         val reach = HashSet<Int>().apply { addAll(placed); addAll(overrides); addAll(spawned) }
@@ -195,16 +194,16 @@ class ListenerIdsOnMapTest {
     }
 
     /** Every object the map and the overrides place: id to tiles ([x, y, z]), and the squares that could not be read. */
-    private fun placements(): Pair<Map<Int, List<IntArray>>, Set<Int>> {
+    private val placements: Pair<Map<Int, List<IntArray>>, Set<Int>> by lazy {
         val out = HashMap<Int, MutableList<IntArray>>(); val unread = HashSet<Int>()
-        for (s in MapSquares.all()) {
+        for (s in MapSquares.all) {
             if (!s.clean) unread.add((s.rx shl 8) or s.ry)
             for (i in s.objects.indices step 4) out.getOrPut(s.objects[i]) { ArrayList() }.add(intArrayOf(s.objects[i + 1], s.objects[i + 2], s.objects[i + 3]))
         }
         for (o in JSONParser().parse(File(ServerConstants.CONFIG_PATH + "object_overrides.json").readText()) as JSONArray) { o as JSONObject
             if (o["mode"] == "add") out.getOrPut(o["id"].toString().toInt()) { ArrayList() }.add(o["location"].toString().split(",").map { it.trim().toInt() }.toIntArray())
         }
-        return out to unread
+        out to unread
     }
 
     private fun guides(): List<JSONObject> = File("../wiki/pages").walkTopDown().filter { it.name == "Quick guide.wikitext" }
@@ -215,8 +214,7 @@ class ListenerIdsOnMapTest {
      * one the quest puts there itself says `spawned`. */
     @Test
     fun everyObjectAGuideClicksStandsWhereItSays() {
-        TestUtils.preTestSetup()
-        val defs = SceneryDefinition.getDefinitions(); val (placed, unread) = placements()
+        val defs = SceneryDefinition.getDefinitions(); val (placed, unread) = placements
         val names = HashMap<Triple<Int, Int, Int>, MutableSet<String>>()
         for ((id, spots) in placed) {
             val forms = listOf(id) + (defs[id]?.childrenIds?.toList() ?: emptyList()) + listOfNotNull(DoorConfigLoader.forId(id)?.replaceId)
@@ -245,11 +243,9 @@ class ListenerIdsOnMapTest {
      * an object that changes with a variable has that variable named in the source, or nobody ever sees the form. */
     @Test
     fun aQuestsObjectsStandWhereTheQuestIs() {
-        TestUtils.preTestSetup(); ClassScanner.scanClasspath(); ClassScanner.loadPureInterfaces(); ClassScanner.loadSideEffectfulPlugins()
-        val defs = SceneryDefinition.getDefinitions(); val (placed, _) = placements(); val spawned = spawnedInSource()
+        val defs = SceneryDefinition.getDefinitions(); val (placed, _) = placements; val spawned = spawnedInSource
         val shownBy = HashMap<Int, MutableList<Int>>()
         for (id in placed.keys) defs[id]?.childrenIds?.forEachIndexed { i, c -> if (c >= 0 && i < defs[id]!!.childrenIds.size - 1) shownBy.getOrPut(c) { ArrayList() }.add(id) }
-        val source = File("src/main").walkTopDown().filter { it.extension == "kt" || it.extension == "java" }.associate { it.invariantSeparatorsPath to it.readText() }
         val numbers = source.values.flatMapTo(HashSet()) { t -> Regex("""(?<![\w.])\d{2,5}(?![\w.])|(?<=_)\d{2,5}\b""").findAll(t).map { it.value.toInt() } }
         val guideTiles = guides().associate { g -> g["name"].toString().lowercase().replace(Regex("[^a-z0-9]"), "") to Regex(""""x":(\d+)[^{}]*?"y":(\d+)|"y":(\d+)[^{}]*?"x":(\d+)""").findAll(g.toString())
             .map { m -> if (m.groupValues[1] != "") m.groupValues[1].toInt() to m.groupValues[2].toInt() else m.groupValues[4].toInt() to m.groupValues[3].toInt() }.toList() }
@@ -278,9 +274,7 @@ class ListenerIdsOnMapTest {
      * Guild's master, who stands there as 8267 and shows as 4286. */
     @Test
     fun whoeverAQuestListensToIsInTheWorld() {
-        TestUtils.preTestSetup(); ClassScanner.scanClasspath(); ClassScanner.loadPureInterfaces(); ClassScanner.loadSideEffectfulPlugins()
         val defs = core.cache.def.impl.NPCDefinition.getDefinitions()
-        val source = File("src/main").walkTopDown().filter { it.extension == "kt" || it.extension == "java" }.associate { it.invariantSeparatorsPath to it.readText() }
         val quests = source.filterKeys { "/content/quest/" in it }
         fun pkg(path: String) = path.substringAfter("/content/quest/").substringBefore('/')
         // each quest's own constants, by name
