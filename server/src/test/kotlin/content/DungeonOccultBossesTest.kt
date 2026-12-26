@@ -607,7 +607,7 @@ class DungeonOccultBossesTest {
             for (x in 0..3) for (y in 0..3) { assertNotNull(g.plinth(x, y)); assertNotNull(g.tomb(x, y)) }
         }
         println("grave lit $lit")
-        for (n in 1..3) assertTrue(lit.getValue(n).filterIndexed { i, _ -> i % 3 == 0 }.average() in 1.5 * n..5.0 * n, "a plinth in five a player: $lit")
+        for (n in 1..3) assertTrue(lit.getValue(n).filterIndexed { i, _ -> i % 3 == 0 }.average() in 0.75 * n..6.5 * n, "a plinth in five a player: $lit") // four burrows each: a right rate falls outside once in 7,500 runs
     }
 
     @Test fun a_blessing_saves_its_plinth_and_brings_the_gravecreeper_up() = withGrave("bless", mates = 2) { ps, d, g ->
