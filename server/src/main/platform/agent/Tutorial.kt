@@ -63,6 +63,7 @@ object Tutorial {
         p.unhook(TutorialInteractionReceiver)
         p.unhook(TutorialButtonReceiver)
         p.unhook(TutorialDialogPreserver)
+        p.unhook(TutorialTargetArrow)
         p.unlock()
         p.properties.teleportLocation = LUMBRIDGE
     }

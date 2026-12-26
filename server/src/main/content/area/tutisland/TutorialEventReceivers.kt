@@ -317,3 +317,11 @@ object TutorialKillReceiver : EventHook<NPCKillEvent>
         }
     }
 }
+
+/** Moves the fighting steps' arrow as the fight, the rats and the other players do. */
+object TutorialTargetArrow : EventHook<TickEvent>
+{
+    override fun process(entity: Entity, event: TickEvent) {
+        if(entity is Player) TutorialStage.pointAtTarget(entity)
+    }
+}

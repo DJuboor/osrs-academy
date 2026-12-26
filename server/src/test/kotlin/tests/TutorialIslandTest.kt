@@ -14,13 +14,20 @@ import core.api.setAttribute
 import core.game.dialogue.DialogueLabeller
 import core.game.event.InteractionEvent
 import core.game.event.LitFireEvent
+import core.game.event.TickEvent
 import core.game.node.entity.npc.NPC
+import core.game.node.entity.player.link.HintIconManager
 import core.game.node.entity.player.link.quest.QuestRepository
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
+import core.game.system.config.NPCSpawner
 import core.game.system.config.ServerConfigParser
+import core.game.world.map.Direction
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
+import core.game.world.map.path.Pathfinder
+import core.game.world.repository.Repository
 import content.interfaces.QuestTab
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -222,5 +229,92 @@ class TutorialIslandTest {
     @Test fun learningTheRopesIsCompleteOnlyOffTheIsland() {
         assertTrue(QuestTab.tutorialLines(false).none { "COMPLETE" in it || "<str>" in it })
         assertTrue(QuestTab.tutorialLines(true).any { "QUEST COMPLETE" in it })
+    }
+
+    /** What each of [p]'s arrows is over: the NPC's name, or the scenery's on its tile and beside it (a door is on its wall's tile). */
+    private fun over(p: MockPlayer): List<Set<String>> = arrows(p).map { icon ->
+        if (icon.index >= 0) setOf(Repository.npcs[icon.index]!!.name)
+        else (listOf(icon.location) + Direction.values().map { icon.location.transform(it) }).mapNotNull { RegionManager.getObject(it)?.name }.toSet()
+    }
+    private fun arrows(p: MockPlayer) = (0 until HintIconManager.MAXIMUM_SIZE).mapNotNull { p.hintIconManager.getIcon(it) }
+
+    /** Every step's arrow is over what its text sends the player to, for one who logs in on that step too. */
+    @Test fun everyStepsArrowIsOverWhatItsTextSays() {
+        val steps = mapOf(
+            2 to "RuneScape guide", 3 to "Door", 4 to "Survival expert", 11 to "Survival expert", 12 to "Fishing spot",
+            16 to "Gate", 17 to "Door", 18 to "Master chef", 20 to "Range", 22 to "Door", 26 to "Door", 27 to "Quest guide",
+            28 to "Quest guide", 29 to "Ladder", 30 to "Mining instructor", 31 to "Rocks", 33 to "Rocks",
+            34 to "Mining instructor", 35 to "Rocks", 37 to "Rocks", 38 to "Furnace", 40 to "Mining instructor", 41 to "Anvil",
+            43 to "Gate", 44 to "Combat instructor", 47 to "Combat instructor", 50 to "Gate", 51 to "Giant rat",
+            52 to "Giant rat", 53 to "Combat instructor", 54 to "Giant rat", 55 to "Ladder", 56 to "Bank booth", 57 to "Door",
+            58 to "Financial advisor", 59 to "Door", 60 to "Brother Brace", 62 to "Brother Brace", 65 to "Brother Brace",
+            66 to "Door", 67 to "Magic instructor", 69 to "Magic instructor", 70 to "Chicken", 71 to "Magic instructor")
+        onStage("tut-arrows", 1).use { p ->
+            val wrong = ArrayList<String>()
+            for (stage in (1..71) - 45) { // 45 is locked into the interface it opens
+                p.location = if (stage == 70) Location(3140, 3091, 0) else Location(3107, 9511, 0)
+                p.hintIconManager.clear(); p.removeAttribute("tutorial:hinticon")
+                setAttribute(p, "tutorial:stage", stage)
+                TutorialStage.load(p, stage)
+                val over = over(p)
+                if (over.size != (if (stage in steps) 1 else 0) || over.any { steps[stage] !in it }) wrong.add("$stage: $over, not ${steps[stage]}")
+            }
+            assertEquals(emptyList<String>(), wrong)
+        }
+    }
+
+    /** The arrow of the fighting steps: the nearest rat nobody else fights, the next one when somebody takes it, and the
+     *  one the player fights while they do, on the melee step and the ranged one. */
+    @Test fun theArrowIsOverARatThePlayerCanGoFor() {
+        onStage("tut-rat", 54).use { p -> TestUtils.getMockPlayer("tut-rat-other").use { other ->
+            val from = other.location
+            other.location = Location(3107, 9511, 0)
+            RegionManager.move(other, from, other.location)
+            for (stage in listOf(51, 54)) {
+                p.location = Location(3107, 9511, 0)
+                setAttribute(p, "tutorial:stage", stage)
+                TutorialStage.load(p, stage, login = stage == 51) // logging in hooks the tick
+                fun target() = arrows(p).single().index.let { Repository.npcs[it]!! }
+                val nearest = target()
+                val rats = RegionManager.getLocalNPCs(p.location).filter { it.id == NPCs.GIANT_RAT_86 }
+                assertEquals(rats.minOf { it.location.getDistance(p.location) }, nearest.location.getDistance(p.location))
+                other.properties.combatPulse.setVictim(nearest)
+                p.dispatch(TickEvent(0))
+                val next = target()
+                assertTrue(next.id == NPCs.GIANT_RAT_86 && next !== nearest, "a rat somebody else fights is not pointed at")
+                other.properties.combatPulse.stop()
+                p.dispatch(TickEvent(0))
+                assertEquals(next, target(), "the arrow stays where it is while that rat is free")
+                val mine = rats.first { it !== next && it !== nearest }
+                p.properties.combatPulse.setVictim(mine)
+                p.dispatch(TickEvent(0))
+                assertEquals(mine, target(), "the rat being fought")
+                p.properties.combatPulse.stop()
+            }
+            setAttribute(p, "tutorial:stage", 53)
+            TutorialStage.load(p, 53)
+            p.dispatch(TickEvent(0))
+            assertEquals(listOf(setOf("Combat instructor")), over(p), "told to go back")
+        } }
+    }
+
+    /** No walk of a rat's takes it from where it spawns to the instructor's side of the fence. */
+    @Test fun theRatsStayInTheirPen() {
+        fun from(start: Location, steps: List<Direction>, passes: (Location, Direction) -> Boolean): Set<Location> {
+            val seen = hashSetOf(start); val next = ArrayDeque(seen)
+            while (next.isNotEmpty()) { val at = next.removeFirst()
+                for (d in steps) at.transform(d).takeIf { it.getDistance(start) < 25 && passes(at, d) && seen.add(it) }?.let(next::add) }
+            return seen
+        }
+        val outside = from(Location(3107, 9511, 0), listOf(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST)) { at, d -> d.canMove(at.transform(d)) }
+        val spawns = NPCSpawner.spawns().filter { it.id == NPCs.GIANT_RAT_86 && it.location.regionId == 12436 }.map { it.location }
+        assertEquals(15, spawns.size)
+        val out = spawns.filter { spawn ->
+            from(spawn, Direction.values().toList()) { at, d ->
+                val path = Pathfinder.DUMB.find(at, 2, at.transform(d), 0, 0, 0, 0, 0, false, RegionManager::getClippingFlag)
+                path.isSuccessful && path.points.size == 1
+            }.any { it in outside }
+        }
+        assertEquals(emptyList<Location>(), out)
     }
 }

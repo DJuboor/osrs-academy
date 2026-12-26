@@ -4,11 +4,14 @@ import core.api.*
 import core.game.component.Component
 import content.area.tutisland.CharacterDesign
 import core.game.node.Node
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.combat.equipment.WeaponInterface
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.HintIconManager
 import core.game.system.task.Pulse
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
 import org.rs09.consts.Components
 import core.game.world.GameWorld.Pulser
 import core.game.world.repository.Repository
@@ -35,6 +38,7 @@ object TutorialStage {
             player.hook(Event.FireLit, TutorialFireReceiver)
             player.hook(Event.NPCKilled, TutorialKillReceiver)
             player.hook(Event.DialogueClosed, TutorialDialogPreserver)
+            player.hook(Event.Tick, TutorialTargetArrow)
             openOverlay(player, Components.TUTORIAL_PROGRESS_371)
             player.packetDispatch.sendInterfaceConfig(371, 4, true)
         }
@@ -210,7 +214,7 @@ object TutorialStage {
             }
             26 -> {
                 hideTabs(player, login)
-                registerHintIcon(player, Repository.findNPC(NPCs.QUEST_GUIDE_949)!!)
+                registerHintIcon(player, Location.create(3086, 3126, 0), 125)
                 player.locks.unlockMovement()
                 sendStageDialog(player, stage)
             }
@@ -223,6 +227,8 @@ object TutorialStage {
             28 -> {
                 hideTabs(player, login)
                 setVarbit(player, 3756, 0)
+                removeHintIcon(player)
+                registerHintIcon(player, Repository.findNPC(NPCs.QUEST_GUIDE_949)!!)
                 sendStageDialog(player, stage)
             }
             29 -> {
@@ -382,13 +388,12 @@ object TutorialStage {
             51 -> {
                 hideTabs(player, login)
                 removeHintIcon(player)
-                //FIXME: add a hint arrow over the rat closest to you that is not in combat with somebody else. https://www.youtube.com/watch?v=FGQ2BZrJIug. The below should work but doesn't.
-                registerHintIcon(player, Repository.findNPC(NPCs.GIANT_RAT_86)!!)
+                pointAtTarget(player)
                 sendStageDialog(player, stage)
             }
             52 -> {
                 hideTabs(player, login)
-                //FIXME: add a hint arrow over the rat you're in combat with (also in the ranging part btw). https://www.youtube.com/watch?v=FGQ2BZrJIug
+                pointAtTarget(player)
                 sendStageDialog(player, stage)
             }
             53 -> {
@@ -399,6 +404,8 @@ object TutorialStage {
             }
             54 -> {
                 hideTabs(player, login)
+                removeHintIcon(player)
+                pointAtTarget(player)
                 sendStageDialog(player, stage)
             }
             55 -> {
@@ -499,8 +506,7 @@ object TutorialStage {
             70 -> {
                 hideTabs(player, login)
                 removeHintIcon(player)
-                //FIXME: as with the rats, the below should work, but doesn't
-                registerHintIcon(player, Repository.findNPC(NPCs.CHICKEN_41)!!)
+                pointAtTarget(player)
                 sendStageDialog(player, stage)
             }
             71 -> {
@@ -581,6 +587,29 @@ object TutorialStage {
         }
         player.removeAttribute("tutorial:hinticon")
         HintIconManager.removeHintIcon(player, slot)
+    }
+
+    /**
+     * The steps that send the player to fight keep their arrow over what they fight, else over the nearest one that
+     * nobody else fights: the one pointed at stays so until somebody else takes it.
+     * https://www.youtube.com/watch?v=FGQ2BZrJIug
+     */
+    fun pointAtTarget(player: Player) {
+        val id = when (getAttribute(player, "tutorial:stage", 0)) {
+            51, 52, 54 -> NPCs.GIANT_RAT_86
+            70 -> NPCs.CHICKEN_41
+            else -> return
+        }
+        val slot = player.getAttribute("tutorial:hinticon", -1)
+        val shown = if (slot < 0) null else player.hintIconManager.getIcon(slot)?.takeIf { it.targetType == 1 }?.index
+        val taken = RegionManager.getLocalPlayers(player.location).filter { it !== player }.map { it.properties.combatPulse.getVictim() }
+        val free = findLocalNPCs(player, intArrayOf(id)).filter { !it.isInvisible && !DeathTask.isDead(it) && it !in taken }
+        val target = player.properties.combatPulse.getVictim()?.takeIf { it is NPC && it.id == id }
+            ?: free.firstOrNull { it.index == shown }
+            ?: free.minByOrNull { it.location.getDistance(player.location) }
+        if (target != null && target.index == shown) return
+        removeHintIcon(player)
+        if (target != null) registerHintIcon(player, target)
     }
 
     private fun registerHintIcon(player: Player, node: Node)
