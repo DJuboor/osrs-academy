@@ -6,6 +6,7 @@ import core.api.removeItem
 import core.game.dialogue.SkillDialogueHandler
 import core.game.interaction.NodeUsageEvent
 import core.game.interaction.UseWithHandler
+import core.game.node.entity.player.Player
 import core.game.node.entity.skill.SkillPulse
 import core.game.node.item.Item
 import core.game.world.update.flag.context.Animation
@@ -37,50 +38,7 @@ class GrindItemPlugin : UseWithHandler(233) {
         val grind = GrindingItem.forItem(if (event.usedItem.id == 233) event.baseItem else event.usedItem)
         val handler = object : SkillDialogueHandler(event.player,SkillDialogue.ONE_OPTION,grind.product) {
             override fun create(amount: Int, index: Int) {
-                player.pulseManager.run(object : SkillPulse<Item>(player,event.usedItem) {
-                    var amt = 0
-                    init {
-                        amt = amount
-                        if(amt > platform.scaling.Batching.held(player, node.id)) { // academy: noted ones too
-                            amt = platform.scaling.Batching.held(player, node.id)
-                        }
-                        if (node.id == FISHING_BAIT) {
-                            if(amt > (amountInInventory(player, node.id) / 10)) {
-                                amt = ceil(amountInInventory(player, node.id).toDouble() / 10).roundToInt()
-                            }
-                        }
-                        super.setDelay(2)
-                    }
-                    override fun checkRequirements(): Boolean {
-                        return true
-                    }
-
-                    override fun animate() {
-                        player.animator.animate(ANIMATION)
-                    }
-
-                    override fun reward(): Boolean {
-                        if (node.id == Items.FISHING_BAIT_313) {
-                            val quantity: Int = if (amountInInventory(player, FISHING_BAIT) >= 10) {
-                                10
-                            } else {
-                                amountInInventory(player, FISHING_BAIT)
-                            }
-                            if (removeItem(player, Item(node.id, quantity))) {
-                                addItem(player, GrindingItem.forItem(node).product.id, quantity)
-                            }
-                        } else {
-                            if (!platform.scaling.Batching.ready(player, Item(node.id))) return true
-                            if (removeItem(player, Item(node.id, 1))) {
-                                addItem(player, GrindingItem.forItem(node).product.id)
-                                platform.scaling.Batching.process(player, listOf(Item(node.id)), GrindingItem.forItem(node).product.id, 1) // academy: a batch an action from a batch of them
-                            }
-                        }
-                        amt--
-                        return amt <= 0
-                    }
-                })
-
+                player.pulseManager.run(Grinding(player, event.usedItem, amount))
             }
 
             override fun getAll(index: Int): Int {
@@ -98,5 +56,49 @@ class GrindItemPlugin : UseWithHandler(233) {
          */
         private val ANIMATION = Animation(364)
         private const val FISHING_BAIT = Items.FISHING_BAIT_313
+    }
+
+    private class Grinding(player: Player, used: Item, amount: Int) : SkillPulse<Item>(player, used) {
+        var amt = 0
+        init {
+            amt = amount
+            if(amt > platform.scaling.Batching.held(player, node.id)) { // academy: noted ones too
+                amt = platform.scaling.Batching.held(player, node.id)
+            }
+            if (node.id == FISHING_BAIT) {
+                if(amt > (amountInInventory(player, node.id) / 10)) {
+                    amt = ceil(amountInInventory(player, node.id).toDouble() / 10).roundToInt()
+                }
+            }
+            super.setDelay(2)
+        }
+        override fun checkRequirements(): Boolean {
+            return true
+        }
+
+        override fun animate() {
+            player.animator.animate(ANIMATION)
+        }
+
+        override fun reward(): Boolean {
+            if (node.id == Items.FISHING_BAIT_313) {
+                val quantity: Int = if (amountInInventory(player, FISHING_BAIT) >= 10) {
+                    10
+                } else {
+                    amountInInventory(player, FISHING_BAIT)
+                }
+                if (removeItem(player, Item(node.id, quantity))) {
+                    addItem(player, GrindingItem.forItem(node).product.id, quantity)
+                }
+            } else {
+                if (!platform.scaling.Batching.ready(player, Item(node.id))) return true
+                if (removeItem(player, Item(node.id, 1))) {
+                    addItem(player, GrindingItem.forItem(node).product.id)
+                    platform.scaling.Batching.process(player, listOf(Item(node.id)), GrindingItem.forItem(node).product.id, 1) // academy: a batch an action from a batch of them
+                }
+            }
+            amt--
+            return amt <= 0
+        }
     }
 }

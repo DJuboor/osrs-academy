@@ -197,7 +197,7 @@ public final class CyclopesRoom extends MapZone implements Plugin<Object> {
 	 * Enters the cyclopes room.
 	 * @param player The player.
 	 */
-	private static void enter(Player player) {
+	public static void enter(Player player) {
 		if (!PLAYERS.contains(player)) {
 			PLAYERS.add(player);
 		}

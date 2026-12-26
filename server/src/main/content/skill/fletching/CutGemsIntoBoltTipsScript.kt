@@ -11,12 +11,12 @@ import core.game.node.item.Item
  * @author Ceikry
  * @param player the player.
  * @param gemBoltCraftInfo represents the crafting info for the gem we're cutting.
- * @param amount the amount to make.
+ * @param left the amount to make.
  */
 class CutGemsIntoBoltTipsScript(
     private val player: Player,
     private val gemBoltCraftInfo: GemBoltsCraftInfo,
-    private val amount: Int
+    private var left: Int
 ) {
 
     private val initialDelay = 1
@@ -26,7 +26,7 @@ class CutGemsIntoBoltTipsScript(
     private var craftingFinished = false
 
     private fun invokeAnimationLoop() {
-        queueScript(player, 0) {
+        queueScript(player, 0, maker = this) {
             if (craftingFinished) {
                 return@queueScript stopExecuting(player)
             }
@@ -36,7 +36,7 @@ class CutGemsIntoBoltTipsScript(
     }
 
     private fun invokeCraftLoop() {
-        queueScript(player, 0) { stage ->
+        queueScript(player, 0, maker = this) {
             if (!clockReady(player, Clocks.SKILLING)) return@queueScript keepRunning(player)
 
             if (getDynLevel(player, Skills.FLETCHING) < gemBoltCraftInfo.level) {
@@ -57,7 +57,7 @@ class CutGemsIntoBoltTipsScript(
                 return@queueScript stopExecuting(player)
             }
 
-            if (stage >= amount - 1) {
+            if (--left <= 0) {
                 craftingFinished = true
                 return@queueScript stopExecuting(player)
             }
@@ -67,9 +67,11 @@ class CutGemsIntoBoltTipsScript(
     }
 
     fun invoke() {
-        queueScript(player, initialDelay) {
-            invokeAnimationLoop()
-            invokeCraftLoop()
+        queueScript(player, initialDelay, maker = this) {
+            if (!craftingFinished) { // academy: the last may be made already when it goes on on the next server (platform.relay.Doing)
+                invokeAnimationLoop()
+                invokeCraftLoop()
+            }
             return@queueScript stopExecuting(player)
         }
     }

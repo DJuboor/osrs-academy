@@ -129,6 +129,11 @@ public class Player extends Entity {
 
 	public Boolean isAfkLogout;
 
+	/** academy: on the other server of an update (platform.relay.Passage): whoever has them in view keeps them there, as they last stood, till this tick. */
+	public int standsTill = 0;
+	/** academy: the tick of their last click. */
+	public int clicked = 0;
+
 	private StorageState POHStorageState;
 
 	public final Container POHStorageProxyContainer = new POHStorageProxyContainer(this);

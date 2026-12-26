@@ -132,18 +132,29 @@ object Passage {
             p.location.region is DynamicRegion -> "an instance"
             p.skills.lifepoints < 1 -> "dying"
             p.inCombat() || p.properties.combatPulse.isAttacking || p.impactHandler.impactQueue.isNotEmpty() -> "a fight"
-            im.opened != null || im.singleTab != null || im.hasChatbox() -> // not a talk whose box a window took off the screen: it is over
+            window(p) != null && !leftOpen(p) -> // not a talk whose box a window took off the screen: it is over
                 "a window or a talk: ${(im.opened ?: im.singleTab ?: im.chatbox).id}"
             p.requestManager.target != null -> "a request"
             p.properties.teleportLocation != null || p.properties.isTeleporting || p.playerFlags.isUpdateSceneGraph -> "a teleport"
             p.locks.isMovementLocked || p.locks.isInteractionLocked || p.locks.isTeleportLocked || p.locks.isComponentLocked -> "locked"
-            p.scripts.busy() -> "a script"
-            pulse != null && pulse.isRunning && pulse !is PacketProcessor.Walk -> "a pulse: ${pulse.javaClass.name}"
+            p.scripts.busy() && Doing.script(p) == null -> "a script"
+            pulse != null && pulse.isRunning && pulse !is PacketProcessor.Walk && Doing.pulse(p, pulse) == null -> "a pulse: ${pulse.javaClass.name}"
             p in held -> "a pulse: ${held[p]}"
-            p.getAttribute<AncientCurses.CurseState?>(AncientCurses.ATTR_STATE, null)?.let { c -> c.boost.any { it != 0 } || c.drain.values.any { it != 0 } } == true -> "a curse's boost or drain"
-            p.logoutListeners.isNotEmpty() -> "something a logout ends: ${p.logoutListeners.keys.first()}"
+            !Doing.known && Doing.cursed(p) -> "a curse's boost or drain"
+            Doing.ends(p) != null -> "something a logout ends: ${Doing.ends(p)}"
             else -> null
         }
+    }
+
+    private fun window(p: Player): Component? = p.interfaceManager.let { im -> im.opened ?: im.singleTab ?: im.chatbox.takeIf { im.hasChatbox() } }
+    /** The window or talk each was last seen with, and since when. */
+    private val windows = WeakHashMap<Player, Pair<Component, Int>>()
+
+    /** Whether [p] has left their window or talk alone for as long as [PATIENCE]: it closes as they go ([leave]), as a step away would close it. */
+    private fun leftOpen(p: Player): Boolean {
+        val now = window(p) ?: return false
+        val (_, since) = windows[p]?.takeIf { it.first === now } ?: (now to GameWorld.ticks).also { windows[p] = it }
+        return GameWorld.ticks - maxOf(since, p.clicked) >= PATIENCE
     }
 
     private val FIELDS = ConcurrentHashMap<Class<*>, List<Field>>()
@@ -156,6 +167,7 @@ object Passage {
     /** The players the world's running pulses have in hand, each with the pulse's name for the log: one they check, one in a field, one a lambda of theirs took along. */
     fun held(pulses: Array<Pulse> = GameWorld.Pulser.currentPulses): Map<Player, String> {
         val out = IdentityHashMap<Player, String>()
+        goes.clear()
         val held = IdentityHashMap<Pulse, Int>()
         val hand = ArrayList<Player>()
         fun look(o: Any, deep: Boolean) {
@@ -170,6 +182,8 @@ object Passage {
         for (p in pulses) if (p.isRunning && p !is PacketProcessor.Walk && (p as? MovementPulse)?.mover.let { it !is Familiar && it !is StrayDogNPC }) { // a walk goes along, a familiar follows on there, and a stray dog finds somebody else
             hand.clear(); look(p, true)
             if (hand.isEmpty()) continue
+            val one = hand[0]
+            if (hand.all { it === one } && Doing.pulse(one, p) != null) { goes.getOrPut(one) { ArrayList() } += p; continue }
             val from = since[p] ?: GameWorld.ticks
             held[p] = from
             val long = GameWorld.ticks - from
@@ -179,6 +193,9 @@ object Passage {
         since = held
         return out
     }
+
+    /** Each player's pulses that go with them ([Doing.pulse]), as [held] last found them. */
+    private val goes = IdentityHashMap<Player, ArrayList<Pulse>>()
 
     /** Ticks after which a pulse that still has somebody in hand is no step of what they do, but one that runs as long as they are in the world: it stays behind as at a logout. Five minutes. */
     val LONG: Int get() = core.tools.secondsToTicks(300)
@@ -265,6 +282,7 @@ object Passage {
         out["timers"] = JSONArray().also { a -> (p.timers.activeTimers + p.timers.newTimers).filter { it !in p.timers.toRemoveTimers }.forEach { t -> a += fields(t).also { it["id"] = t.identifier; it["new"] = t in p.timers.newTimers } } }
         out["prayers"] = p.prayer.active.map { it.name }
         PARTS.forEach { (name, of) -> out[name] = fields(of(p), if (name == "fight") Pulse::class.java else Any::class.java) }
+        out["doing"] = Doing.pack(p, goes[p].orEmpty())
         out["shown"] = Watch.carried(p)
         out["direction"] = p.direction.ordinal
         out["walk"] = walk(p)
@@ -294,10 +312,15 @@ object Passage {
     /** The parts whose plain fields go as they are: over what the save and the login set. */
     private val PARTS: Map<String, (Player) -> Any> = linkedMapOf("skills" to { p -> p.skills }, "settings" to { p -> p.settings }, "skull" to { p -> p.skullManager },
         "look" to { p -> p.appearance }, "prayer" to { p -> p.prayer }, "properties" to { p -> p.properties }, "fight" to { p -> p.properties.combatPulse as CombatPulse },
-        "hits" to { p -> p.impactHandler }, "path" to { p -> p.walkingQueue })
+        "hits" to { p -> p.impactHandler }, "path" to { p -> p.walkingQueue }, "pin" to { p -> p.bankPinManager })
 
-    /** [p] is about to go, and their client still hears of it: a trap they laid stays behind as at a logout, on the ground for them. */
-    fun leave(p: Player) { HunterManager.getInstance(p)?.logout(p) }
+    /** [p] is about to go, and their client still hears of it: a trap they laid stays behind as at a logout, on the ground for them, and a window they left open closes. */
+    fun leave(p: Player) {
+        HunterManager.getInstance(p)?.logout(p)
+        if (window(p) == null) return
+        core.api.closeAllInterfaces(p); p.interfaceManager.closeSingleTab()
+        windows.remove(p) // one that does not close keeps them for as long again
+    }
 
     /** [p], packed, is no more here: taken out of the world without a logout, and no save of theirs is written from here again. */
     fun gone(p: Player) {
@@ -311,6 +334,7 @@ object Passage {
             GroupFinder.crossed(p)
             UpdateSequence.renderablePlayers.remove(p)
             for (row in p.playerFlags.lastViewport) row.filterNotNull().map { it.currentBase.region }.distinct().forEach { it.decrementViewAmount(p.name) }
+            goes.remove(p)?.forEach { it.stop() }
             p.isActive = false
             p.location.chunk.removePlayer(p)
             RegionManager.playersChanged(p.location)
@@ -322,8 +346,13 @@ object Passage {
             Repository.playerNames.remove(p.name)
             Access.revoke(p)
         }
+        p.walkingQueue.stand(); p.updateMasks.reset()
+        p.standsTill = GameWorld.ticks + STAND
         s.leave()
     }
+
+    /** Ticks one who is on the other server stays in view here, as they last stood: twenty seconds, longer than a crowd takes to go. One who comes sooner takes their place (core.game.world.update.PlayerRenderer.view). */
+    private val STAND: Int get() = core.tools.secondsToTicks(20)
 
     // ---- in ----
 
@@ -331,7 +360,8 @@ object Passage {
     fun arrive(states: List<JSONObject>, session: (JSONObject) -> IoSession = ::awaited): List<Player> {
         val came = states.map { st -> make(st, session(st["session"] as JSONObject)) to st }
         UpdateSequence.renderablePlayers.sync()
-        for ((p, st) in came) { icons(p, st["icons"] as List<*>); sees(p, st["sees"] as JSONObject) }
+        val stood = HashMap<Any, Player>()
+        for ((p, st) in came) { icons(p, st["icons"] as List<*>); sees(p, st["sees"] as JSONObject, stood) }
         for ((p, st) in came) { (st["group"] as? JSONObject)?.let { GroupFinder.arrived(p, it) }; GroupFinder.lost(p) }
         return came.map { it.first }
     }
@@ -411,11 +441,13 @@ object Passage {
 
         p.prayer.active.clear()
         (st["prayers"] as List<String>).forEach { n -> PrayerType.values().firstOrNull { it.name == n }?.let { p.prayer.active += it } }
-        PARTS.forEach { (name, of) -> fill(of(p), st[name] as JSONObject, if (name == "fight") Pulse::class.java else Any::class.java) }
+        PARTS.forEach { (name, of) -> (st[name] as? JSONObject)?.let { fill(of(p), it, if (name == "fight") Pulse::class.java else Any::class.java) } }
         Watch.carry(p, st["shown"] as List<List<Any?>>)
         p.direction = Direction.values()[int(st["direction"])]
         walkOn(p, st["walk"] as List<*>)
         (st["to"] as? List<*>)?.let { p.pulseManager.run(PacketProcessor.Walk(p, Location.create(int(it[0]), int(it[1]), int(it[2])), it[3] as Boolean)) }
+
+        (st["doing"] as? JSONObject)?.let { Doing.goOnAll(p, it) }
 
         val im = p.interfaceManager
         (st["tabs"] as List<Number?>).forEachIndexed { i, id -> if (im.tabs[i]?.id != id?.toInt()) im.tabs[i] = id?.let { Component(it.toInt()) } }
@@ -465,14 +497,27 @@ object Passage {
         }
     }
 
-    /** [p]'s client holds what [v] says: [p]'s own view is that, and what is otherwise here is sent as any change is. */
+    /**
+     * [p]'s client holds what [v] says: [p]'s own view is that, and what is otherwise here is sent as any change is. A player
+     * it holds who is still on the other server, or has moved here since, stands where the client has them until they are here
+     * for it (core.game.world.update.PlayerRenderer.view); [stood]: those made so far, shared by all who come at once.
+     */
     @Suppress("UNCHECKED_CAST")
-    private fun sees(p: Player, v: JSONObject) {
+    private fun sees(p: Player, v: JSONObject, stood: HashMap<Any, Player>) {
         val r = RenderInfo(p)
         (v["looks"] as Map<String, Number>).forEach { (i, s) -> r.setAppearanceStamp(i.toInt(), s.toLong()) }
         p.updateMasks.appearanceStamp = (v["look"] as Number).toLong()
         val stand = v["stand"] as? List<List<*>>
-        ints(v["players"]).forEachIndexed { n, i -> r.localPlayers.add(Repository.players[i]?.takeIf { p -> stand == null || stand[n].let { p.username == it[0] && p.location == Location.create(int(it[1]), int(it[2]), int(it[3])) } } ?: nobody(i)) }
+        ints(v["players"]).forEachIndexed { n, i ->
+            val here = Repository.players[i]; val was = stand?.get(n)
+            val at = was?.let { Location.create(int(it[1]), int(it[2]), int(it[3])) }
+            r.localPlayers.add(when {
+                here != null && (was == null || here.username == was[0] && here.location == at) -> here
+                was != null && (here?.username == was[0] || here == null && i in Repository.players.reserved) ->
+                    stood.getOrPut(listOf(i, at)) { Player(PlayerDetails(was[0] as String)).also { it.index = i; it.location = at; it.isActive = false; it.standsTill = GameWorld.ticks + STAND } }
+                else -> nobody(i)
+            })
+        }
         for (n in v["npcs"] as List<List<*>>) {
             val (index, id, x, y, z) = ints(n)
             val here = Repository.npcs[index]

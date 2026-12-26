@@ -66,6 +66,17 @@ public final class PulseManager {
 		}
 	}
 
+	/** academy: whether it is the one run by [run(Pulse)]. */
+	public boolean isStandard(Pulse pulse) {
+		return currentPulses.get(PulseType.STANDARD) == pulse;
+	}
+
+	/** academy: a pulse that ran on the server before this one, at the tick it was at (platform.relay.Doing): it is not started again. */
+	public void goOn(Pulse pulse) {
+		currentPulses.put(PulseType.STANDARD, pulse);
+		GameWorld.getPulser().submit(pulse);
+	}
+
 	public void clear() {
 		entity.scripts.removeWeakScripts();
 		entity.scripts.removeNormalScripts();

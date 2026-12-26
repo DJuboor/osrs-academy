@@ -132,6 +132,9 @@ object DaemonheimBots : PopulationController("dg") {
 
     override fun committed(bot: MinigameBot): Boolean = Dungeon.of(bot.player) != null || Parties.group(bot.player)?.let { g -> Parties.members(g).any { !it.isArtificial } } == true
 
+    /** One in a party goes with it, and sits in it there (GroupFinder.arrived). */
+    override fun inGame(bot: MinigameBot): Boolean = Dungeon.of(bot.player) != null
+
     override fun remember(bot: MinigameBot, o: org.json.simple.JSONObject) { for (k in listOf(TO, ROOM)) o[k] = (bot.memory[k] as? WaitingRooms.Room)?.group }
     override fun recall(bot: MinigameBot, o: org.json.simple.JSONObject) { for (k in listOf(TO, ROOM)) (o[k] as? String)?.let { bot.memory[k] = WaitingRooms.of(it) } }
 

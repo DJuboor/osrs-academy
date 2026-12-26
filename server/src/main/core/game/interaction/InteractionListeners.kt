@@ -231,6 +231,10 @@ object InteractionListeners {
         return true
     }
 
+    /** academy: how [option] on [id] is run as a script, or null. */
+    fun interaction(id: Int, type: IntType, option: String): InteractionListener.InteractionMetadata? =
+        interactions["${type.ordinal}:$id:${option.lowercase()}"] ?: interactions["${type.ordinal}:${option.lowercase()}"]
+
     @JvmStatic
     fun run(id: Int, type: IntType, option: String, player: Player, node: Node): Boolean{
         player.scripts.removeWeakScripts()
@@ -251,7 +255,7 @@ object InteractionListeners {
         player.dispatch(InteractionEvent(node, option.toLowerCase()))
 
         if (method == null) {
-            val inter = interactions["${type.ordinal}:$id:${option.lowercase()}"] ?: interactions["${type.ordinal}:${option.lowercase()}"] ?: return false
+            val inter = interaction(id, type, option) ?: return false
             val script = Interaction(inter.handler, inter.distance, inter.persist)
             player.scripts.setInteractionScript(node, script)
             player.pulseManager.run(object : MovementPulse(player, node, flag) {

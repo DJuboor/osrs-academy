@@ -21,5 +21,6 @@ open class Script<T> (val execution: T, val persist: Boolean) {
 
 class Interaction(execution: InteractExecutor, val distance: Int, persist: Boolean) : Script<InteractExecutor>(execution, persist)
 class UseWithInteraction(execution: UseWithExecutor, val distance: Int, persist: Boolean, val used: Node, val with: Node) : Script<UseWithExecutor>(execution, persist)
-class QueuedScript(executor: VoidExecutor, val strength: QueueStrength, persist: Boolean) : Script<VoidExecutor>(executor, persist)
+/** [maker]: academy: what queued it and holds all it goes by, its `invoke()` queueing it again (platform.relay.Doing). */
+class QueuedScript(executor: VoidExecutor, val strength: QueueStrength, persist: Boolean, val maker: Any? = null) : Script<VoidExecutor>(executor, persist)
 class QueuedUseWith(executor: UseWithExecutor, val strength: QueueStrength, persist: Boolean, val used: Node, val with: Node) : Script<UseWithExecutor>(executor, persist)

@@ -52,6 +52,44 @@ class CrossingTest {
         } finally { GameWorld.loginListeners.remove(login); set("from", null); set("up", false); Crossing.coming = false; Crossing.ahead = false; Crossing.state = Crossing.State.NONE; old.close(); at.close() }
     }
 
+    @Test fun thoseWhoGoDoSoInARestOfBothServers() {
+        val at = ServerSocket(0, 1, InetAddress.getLoopbackAddress())
+        val next = Socket(at.inetAddress, at.localPort)
+        val line = Class.forName("platform.relay.Crossing\$Line").getDeclaredConstructor(Socket::class.java).also { it.isAccessible = true }.newInstance(at.accept())
+        val method = Crossing::class.java.getDeclaredMethod("room", line.javaClass, Int::class.java).also { it.isAccessible = true }
+        fun room(want: Int) = method.invoke(Crossing, line, want) as Int
+        fun rest(until: Long) { next.getOutputStream().write("{\"t\":\"rest\",\"until\":$until}\n".toByteArray()); Thread.sleep(50); line.javaClass.getMethod("listen").also { it.isAccessible = true }.invoke(line) }
+        val tick = core.ServerConstants.TICK_MS.toInt()
+        try {
+            set("atOnce", tick / 2) // one a millisecond
+            Crossing.began = System.currentTimeMillis()
+            assertEquals(1000, room(1000), "a next server that says nothing of its rests takes them as they come")
+            rest(System.currentTimeMillis() + 10L * tick)
+            Crossing.began = System.currentTimeMillis()
+            assertTrue(room(tick * 2) in tick / 2 until tick, "as many as there is time for before this server's next tick")
+            assertEquals(3, room(3))
+            rest(System.currentTimeMillis() - 1)
+            repeat(5) { assertEquals(0, room(3), "the next one is in the middle of a tick, and this one's is due") }
+            assertEquals(3, room(3), "but not for ever")
+        } finally { set("atOnce", Int.MAX_VALUE); set("full", 0); next.close(); at.close() }
+    }
+
+    @Test fun theNextServerSaysWhenItRests() {
+        val at = ServerSocket(0, 1, InetAddress.getLoopbackAddress())
+        val old = Socket(at.inetAddress, at.localPort).also { it.soTimeout = 1_000 }
+        try {
+            set("from", Class.forName("platform.relay.Crossing\$Line").getDeclaredConstructor(Socket::class.java).also { it.isAccessible = true }.newInstance(at.accept())); set("up", true); Crossing.coming = true
+            val said = old.getInputStream().bufferedReader()
+            Crossing.rest(50)
+            assertThrows(java.net.SocketTimeoutException::class.java, { said.readLine() }, "an older server hears nothing it does not know")
+            set("asks", true)
+            val now = System.currentTimeMillis()
+            Crossing.rest(50)
+            val rest = JSONParser().parse(said.readLine()) as JSONObject
+            assertEquals("rest", rest["t"]); assertTrue(rest["until"] as Long in now + 50..now + 150)
+        } finally { set("from", null); set("up", false); set("asks", false); set("rested", 0L); Crossing.coming = false; old.close(); at.close() }
+    }
+
     @Test fun whatTheTryStoppedStartsAgainForThoseWhoCome() {
         core.game.world.map.zone.ZoneBuilder.configure(Mansion())
         val p = TestUtils.getMockPlayer("cross_mansion").also { it.location = Location.create(2830, 5062, 0); it.details.saveParsed = true; TestUtils.advanceTicks(4, false) }

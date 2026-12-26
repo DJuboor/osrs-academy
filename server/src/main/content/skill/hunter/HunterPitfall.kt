@@ -59,6 +59,19 @@ val pitVarps = hashMapOf(
     Location.create(2777,3001) to Pit(2972, false),
     Location.create(2784,3001) to Pit(2973, true),
     )
+/** The trap at [pit] falls in two minutes after it was set. academy: named, so it goes with its hunter at an update (platform.relay.Doing). */
+internal class PitCollapse(private val player: Player, private val pit: Location) : Pulse(201, player) {
+    override fun pulse(): Boolean {
+        val oldTime = player.getAttribute("pitfall:timestamp:${pit.x}:${pit.y}", platform.clock.GameClock.millis()) // academy: game clock
+        if(platform.clock.GameClock.millis() - oldTime >= TimeUnit.MINUTES.toMillis(2)) { // academy: game clock
+            player.sendMessage("Your pitfall trap has collapsed.")
+            setVarbit(player, pitVarps[pit]!!.varbitId, 0)
+            player.incrementAttribute("pitfall:count", -1)
+        }
+        return true
+    }
+}
+
 fun pitJumpSpots(loc: Location): HashMap<Location, Direction>? {
     val pit = pitVarps[loc] ?: return null
     if(pit.horizontal) {
@@ -130,18 +143,7 @@ class PitfallListeners : InteractionListener {
             player.setAttribute("pitfall:timestamp:${pit.location.x}:${pit.location.y}", platform.clock.GameClock.millis()) // academy: game clock
             setPitState(player, pit.location, 1)
             playAudio(player, Sounds.HUNTING_PLACEBRANCHES_2639)
-            val collapsePulse = object : Pulse(201, player) {
-                override fun pulse(): Boolean {
-                    val oldTime = player.getAttribute("pitfall:timestamp:${pit.location.x}:${pit.location.y}", platform.clock.GameClock.millis()) // academy: game clock
-                    if(platform.clock.GameClock.millis() - oldTime >= TimeUnit.MINUTES.toMillis(2)) { // academy: game clock
-                        player.sendMessage("Your pitfall trap has collapsed.")
-                        setPitState(player, pit.location, 0)
-                        player.incrementAttribute("pitfall:count", -1)
-                    }
-                    return true
-                }
-            }
-            GameWorld.Pulser.submit(collapsePulse)
+            GameWorld.Pulser.submit(PitCollapse(player, pit.location))
             return@on true
         }
         on(SPIKED_PIT, IntType.SCENERY, "jump") { player, node ->

@@ -88,6 +88,13 @@ class RumDealListeners : InteractionListener {
             sendMessage(player, "I wonder how my Blindweed is coming along...")
         }
 
+        /** academy: looks at a planted patch once it is due to have grown, set again at each login (platform.relay.Passage: it keeps nobody from an update's next server). */
+        fun growLater(player: Player) {
+            if (getVarbit(player, VARBIT_PATCH) != 4) return
+            val left = getAttribute(player, RumDeal.ATTR_PLANTED_AT, 0L) + GROW_MS - platform.clock.GameClock.millis()
+            queueScript(player, secondsToTicks((left / 1000).toInt() + 1).coerceAtLeast(1)) { growCheck(player); return@queueScript stopExecuting(player) }
+        }
+
         /** Through 50% Luke's gate (the door handler swings it and walks the player across). */
         fun passLukesGate(player: Player) {
             val gate = RegionManager.getObject(LUKES_GATE_TILE) ?: return
@@ -276,7 +283,7 @@ class RumDealListeners : InteractionListener {
                     setAttribute(player, RumDeal.ATTR_PLANTED_AT, platform.clock.GameClock.millis()) // academy: game clock
                     RumDeal.setStage(player, PLANTED)
                     sendDialogue(player, "You plant a seed in the blindweed patch.")
-                    queueScript(player, secondsToTicks(300), persist = true) { growCheck(player); return@queueScript stopExecuting(player) }
+                    growLater(player)
                 }
             }
             return@onUseWith true
@@ -466,6 +473,6 @@ class RumDealListeners : InteractionListener {
 /** A blindweed seed planted before logging out may have grown meanwhile. */
 class RumDealLogin : LoginListener {
     override fun login(player: Player) {
-        runTask(player, 2) { RumDealListeners.growCheck(player) }
+        runTask(player, 2) { RumDealListeners.growCheck(player); RumDealListeners.growLater(player) }
     }
 }
