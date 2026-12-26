@@ -171,6 +171,23 @@ class PassageTest {
         assertTrue(q.renderInfo.localPlayers.isEmpty())
     }
 
+    /** The same number, but not who the client drew there, or not where: its client is told, not left with one out of place. */
+    @Test fun anotherUnderTheSameNumberIsNotTakenForThem() {
+        val at = Location.create(3222, 3218, 0)
+        val p = player("pass_sees", at); val o = player("pass_stands", at.transform(1, 0, 0))
+        repeat(2) { PlayerRenderer.build(p) }
+        for (sent in listOf(true, false)) {
+            val st = JSONParser().parse(Passage.pack(here.first { it.name == "pass_sees" }).toJSONString()) as JSONObject
+            if (!sent) (st["sees"] as JSONObject).remove("stand") // an older server's
+            here.first { it.name == "pass_sees" }.let { Passage.gone(it); here -= it }
+            o.location = at.transform(3, 0, 0)
+            val (q) = Passage.arrive(listOf(st)) { MockSession() }.also { here += it }
+            assertEquals(listOf(o.index), q.renderInfo.localPlayers.map { it.index }, "the client counts them")
+            assertEquals(!sent, o in q.renderInfo.localPlayers)
+            repeat(2) { PlayerRenderer.build(q) }
+        }
+    }
+
     @Test fun aWalkGoesOnThere() {
         val p = player("pass_walk")
         content.skill.hunter.HunterManager().login(p) // as every login leaves one: no trap is laid

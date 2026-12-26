@@ -104,6 +104,8 @@ object BarbAssaultBots : PopulationController("ba") {
     override fun committed(bot: MinigameBot): Boolean =
         BASessions.of(bot.player) != null || BALobby.teamOf(bot.player) != null || bot.memory[DRAFTED] == true
 
+    override fun recall(bot: MinigameBot, o: org.json.simple.JSONObject) = dress(bot) // what of it is no item: the waves it has seen, and that it hits nobody back
+
     /** A bot for [role]: an idle one from the lobby, or a fresh one logged in at [near]. Works with the world's bots off. */
     fun draft(role: Role, near: Location): Player? {
         val room = BarbAssault.roomAt(near)

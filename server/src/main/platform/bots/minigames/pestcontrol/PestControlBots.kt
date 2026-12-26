@@ -129,6 +129,8 @@ object PestControlBots : PopulationController("pc") {
         return session(p) != null || (bot.side != null && Lander.values().any { it.activity?.waitingPlayers?.contains(p) == true })
     }
 
+    override fun inGame(bot: MinigameBot) = session(bot.player) != null
+
     /** A person stands at [a]'s plank (on the jetty in front of it). */
     private fun personAt(a: PestControlActivityPlugin) = people().any { it.location.withinDistance(a.leaveLocation, 6) }
 
@@ -154,7 +156,7 @@ object PestControlBots : PopulationController("pc") {
             val mine = bots.filter { it.side == l && session(it.player) == null }
             if (mine.size < wanted) {
                 bots.filter { it.side == null && !it.retiring && lander(it) == l && session(it.player) == null }.take(wanted - mine.size).forEach { it.side = l }
-            } else if (mine.size > wanted) {
+            } else if (mine.size > wanted && !(platform.relay.Crossing.coming && a.ticksToDeparture() > LAST_CALL)) { // whom they wait with may still be on their way here
                 mine.sortedBy { if (it.player in aboard) 1 else 0 }.take(mine.size - wanted).forEach { it.side = null }
             }
         }

@@ -215,12 +215,12 @@ object Passage {
     private fun plain(c: Class<*>) = c.declaredFields.filter { !Modifier.isStatic(it.modifiers) && (it.type.isPrimitive || it.type in PLAIN) }.onEach { it.isAccessible = true }
 
     /** The plain fields [o]'s class [c] and those above it, up to [top], declare. */
-    private fun fields(o: Any, top: Class<*> = Any::class.java): JSONObject = JSONObject().also { out ->
+    internal fun fields(o: Any, top: Class<*> = Any::class.java): JSONObject = JSONObject().also { out ->
         generateSequence<Class<*>>(o.javaClass) { it.superclass }.takeWhile { it != top && it != Any::class.java }.forEach { c -> for (f in plain(c)) out["${c.simpleName}.${f.name}"] = text(f.get(o)) }
     }
 
     /** [from]'s values into [o]; a field this build does not have is left out, one it alone has keeps its own. */
-    private fun fill(o: Any, from: Map<*, *>, top: Class<*> = Any::class.java) {
+    internal fun fill(o: Any, from: Map<*, *>, top: Class<*> = Any::class.java) {
         generateSequence<Class<*>>(o.javaClass) { it.superclass }.takeWhile { it != top && it != Any::class.java }.forEach { c ->
             for (f in plain(c)) {
                 val v = value(from["${c.simpleName}.${f.name}"] as? String ?: continue)
@@ -267,7 +267,7 @@ object Passage {
         PARTS.forEach { (name, of) -> out[name] = fields(of(p), if (name == "fight") Pulse::class.java else Any::class.java) }
         out["shown"] = Watch.carried(p)
         out["direction"] = p.direction.ordinal
-        out["walk"] = p.walkingQueue.queue.map { listOf(it.x, it.y, it.direction?.ordinal ?: -1, it.diffX, it.diffY, it.isRunDisabled) }
+        out["walk"] = walk(p)
         (p.pulseManager.current as? PacketProcessor.Walk)?.takeIf { it.isRunning }?.let { out["to"] = listOf(it.to.x, it.to.y, it.to.z, it.run) }
         out["tabs"] = p.interfaceManager.tabs.map { it?.id }
         out["tab"] = p.interfaceManager.currentTabIndex
@@ -284,6 +284,7 @@ object Passage {
             o["look"] = p.updateMasks.appearanceStamp
             o["looks"] = JSONObject().also { l -> r.appearanceStamps.forEachIndexed { i, v -> if (v != 0L) l[i.toString()] = v } }
             o["players"] = r.localPlayers.map { it.index }
+            o["stand"] = r.localPlayers.map { listOf(it.username, it.location.x, it.location.y, it.location.z) }
             o["npcs"] = r.localNPCs.map { listOf(it.index, it.id, it.location.x, it.location.y, it.location.z) }
             o["chunks"] = p.playerFlags.lastViewport.flatMap { row -> row.map { c -> c?.content(p) ?: 0 } }
         }
@@ -413,11 +414,7 @@ object Passage {
         PARTS.forEach { (name, of) -> fill(of(p), st[name] as JSONObject, if (name == "fight") Pulse::class.java else Any::class.java) }
         Watch.carry(p, st["shown"] as List<List<Any?>>)
         p.direction = Direction.values()[int(st["direction"])]
-        p.walkingQueue.queue.clear()
-        for (w in st["walk"] as List<List<*>>) {
-            val at = int(w[2]).takeIf { it >= 0 }?.let { Direction.values()[it] }
-            p.walkingQueue.queue.add(if (at == null) Point(int(w[0]), int(w[1])) else Point(int(w[0]), int(w[1]), at, int(w[3]), int(w[4]), w[5] as Boolean))
-        }
+        walkOn(p, st["walk"] as List<*>)
         (st["to"] as? List<*>)?.let { p.pulseManager.run(PacketProcessor.Walk(p, Location.create(int(it[0]), int(it[1]), int(it[2])), it[3] as Boolean)) }
 
         val im = p.interfaceManager
@@ -448,6 +445,17 @@ object Passage {
     /** The cannon [p] has standing. */
     private fun cannon(p: Player): DMCHandler? = p.getAttribute<DMCHandler?>("dmc", null)
 
+    /** The steps [p] has yet to take, and those steps on the other server. */
+    internal fun walk(p: Player) = p.walkingQueue.queue.map { listOf(it.x, it.y, it.direction?.ordinal ?: -1, it.diffX, it.diffY, it.isRunDisabled) }
+    internal fun walkOn(p: Player, steps: List<*>) {
+        p.walkingQueue.queue.clear()
+        for (w in steps) {
+            w as List<*>
+            val at = int(w[2]).takeIf { it >= 0 }?.let { Direction.values()[it] }
+            p.walkingQueue.queue.add(if (at == null) Point(int(w[0]), int(w[1])) else Point(int(w[0]), int(w[1]), at, int(w[3]), int(w[4]), w[5] as Boolean))
+        }
+    }
+
     /** The arrows [p]'s client shows, each still theirs to take away; one on somebody who is not here is left out. */
     private fun icons(p: Player, was: List<*>) = unseen(p) {
         for (v in was) {
@@ -463,7 +471,8 @@ object Passage {
         val r = RenderInfo(p)
         (v["looks"] as Map<String, Number>).forEach { (i, s) -> r.setAppearanceStamp(i.toInt(), s.toLong()) }
         p.updateMasks.appearanceStamp = (v["look"] as Number).toLong()
-        ints(v["players"]).forEach { i -> r.localPlayers.add(Repository.players[i] ?: nobody(i)) }
+        val stand = v["stand"] as? List<List<*>>
+        ints(v["players"]).forEachIndexed { n, i -> r.localPlayers.add(Repository.players[i]?.takeIf { p -> stand == null || stand[n].let { p.username == it[0] && p.location == Location.create(int(it[1]), int(it[2]), int(it[3])) } } ?: nobody(i)) }
         for (n in v["npcs"] as List<List<*>>) {
             val (index, id, x, y, z) = ints(n)
             val here = Repository.npcs[index]
