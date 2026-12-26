@@ -332,6 +332,7 @@ class ScriptProcessor(val entity: Entity) {
         apRange = script.distance
         persistent = script.persist
         targetDestination = destination
+        interacted = script.state > 0 || script.nextExecution > 0 // one that has run waits for its next tick; it is not out of reach
     }
 
     /** academy: the scripts queued for now where they are all they do and one maker's ([QueuedScript.maker]), else none. */

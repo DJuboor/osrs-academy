@@ -600,6 +600,7 @@ class PassageTest {
         val p = player("pass_chop", listOf(-1 to 0, 2 to 0, 0 to -1, 0 to 2).map { (x, y) -> tree.location.transform(x, y, 0) }.first { !RegionManager.isClipped(it) })
         TestUtils.advanceTicks(10, false)
         p.inventory.add(Item(1351)); p.skills.setStaticLevel(Skills.WOODCUTTING, 15); p.skills.setLevel(Skills.WOODCUTTING, 15)
+        p.clocks[core.game.interaction.Clocks.SKILLING] = GameWorld.ticks + 9 // no log before they go: an oak may fall with one
         assertTrue(core.game.interaction.InteractionListeners.run(tree.id, core.game.interaction.IntType.SCENERY, "chop down", p, tree))
         TestUtils.advanceTicks(8, false)
         val (_, was) = p.scripts.gathering()!!; val logs = p.inventory.getAmount(1521); val xp = p.skills.getExperience(Skills.WOODCUTTING)
@@ -618,6 +619,7 @@ class PassageTest {
         p.inventory.add(Item(303)); p.skills.setStaticLevel(Skills.FISHING, 15); p.skills.setLevel(Skills.FISHING, 15)
         assertTrue(core.game.interaction.InteractionListeners.run(320, core.game.interaction.IntType.NPC, "net", p, spot))
         TestUtils.advanceTicks(6, false)
+        p.scripts.gathering()!!.second.nextExecution = GameWorld.ticks + 1 // as the tick after a catch leaves it: nothing to do yet
         val state = p.scripts.gathering()!!.second.state; val had = p.inventory.freeSlots()
         val q = goes(p)
         assertSame(spot, q.scripts.gathering()!!.first); assertEquals(state, q.scripts.gathering()!!.second.state)
