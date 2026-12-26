@@ -1,5 +1,5 @@
 '''Plugins''' are the extras built into the [[Game client|game client]]: timers, highlights, calculators, a quest helper and more, most of them RuneLite's own. There is nothing to download. Open the wrench in the side bar at the right of the window, find a plugin by name, and switch it on or off; the cog beside it opens its settings.
-<!--also: Plugin; Plugin list; List of plugins; Client plugins; RuneLite; Runelite plugins; Plugin hub; Overlays; Addons; HD; HD mode; GPU; 117 HD; Graphics card; Stretched mode; Bigger interface; Make the game bigger; Camera zoom; FPS; Unlock FPS; Ground items; Ground markers; Tile markers; Object markers; Loot tracker; XP tracker; Xp drops; Skill calculator; Banked experience; Boosts; Status bars; Idle notifier; Entity hider; Key remapping; WASD; Inventory tags; Party panel; NPC indicators; Player indicators; Clue helper; Clue solver; Clue scroll plugin; Puzzle solver; Zulrah helper; Drop table; Item charges; Menu entry swapper; Fight cave waves; Time tracking; Farming timer; World hopper; Slayer plugin; Skilling Slayer plugin-->
+<!--also: Plugin; Plugin list; List of plugins; Client plugins; RuneLite; Runelite plugins; Plugin hub; Overlays; Addons; HD; HD mode; GPU; 117 HD; Graphics card; Stretched mode; Bigger interface; Make the game bigger; Camera zoom; FPS; Unlock FPS; Ground items; Ground markers; Tile markers; Object markers; Loot tracker; XP tracker; Xp drops; Skill calculator; Banked experience; Boosts; Status bars; Idle notifier; Entity hider; Key remapping; WASD; Inventory tags; Party panel; NPC indicators; Player indicators; Clue helper; Clue solver; Clue scroll plugin; Puzzle solver; Zulrah helper; Drop table; Item charges; Menu entry swapper; Fight cave waves; Time tracking; Farming timer; World hopper; Slayer plugin; Skilling Slayer plugin; Bank Memory; Bank viewer; Emote Clue Items; Emote clues-->
 
 Plugins read this world, not Old School RuneScape: respawn timers follow this world's respawns, the XP tools its rates, the drop viewer its drops. In a browser and on a phone you have the same list. Your settings belong to your account, so they follow you to any computer.
 
@@ -128,6 +128,8 @@ The ones people ask for most:
 |-
 <!--ai-->| AI Spectator || Watch your own AI play, and the [[Fleet view]] of all your characters || on<!--/ai-->
 <!--ai-->|-<!--/ai-->
+| Bank Memory || Your [[bank]] on a panel wherever you are, with a search, and copies you save to compare with it later || on
+|-
 | Bug Report || The panels that send a bug report or a request || on
 |-
 | Camera || A wider zoom, a freer angle and mouse camera controls || off
@@ -137,6 +139,8 @@ The ones people ask for most:
 | Drop Table || "Drops" on a monster's right-click menu: what it drops here and how often || on
 |-
 | Dungeoneering || Your party's keys on a [[Daemonheim]] floor, and what its rocks, trees and plants give || on
+|-
+| Emote Clue Items || Marks what emote [[clue scroll]]s ask you to wear, in your pack, bank and shops, with a panel of what you hold and still need || on
 |-
 | Fairy Rings || Where the code you dialled leads, and a search in the travel log || on
 |-
