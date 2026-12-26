@@ -1,5 +1,6 @@
 package content.system.groupfinder
 
+import content.minigame.dungeoneering.Parties
 import content.system.CoinShare
 import content.system.groupfinder.Activities.Activity
 import core.api.isQuestComplete
@@ -14,6 +15,7 @@ import core.game.system.communication.ClanRepository
 import core.game.world.repository.Repository
 import platform.agent.AgentSession
 import platform.bots.NameIcon
+import org.json.simple.JSONObject
 
 /**
  * The Group Finder's groups (content.system.groupfinder.GroupFinderWindow draws them on 807). A group
@@ -108,6 +110,10 @@ object GroupFinder {
         val asked = HashSet<String>()
         /** Each member's share of the fights so far: damage dealt plus half the damage taken (CoinShare.weight). */
         val shares = LinkedHashMap<String, Double>()
+        /** People of a group on its way from one server to the next, there or not yet ([crossed], [arrived]): their places are kept meanwhile. */
+        var coming = emptyList<String>()
+        /** Who led it when the first of them went. */
+        var led: String? = null
 
         val room: Int get() = size - members.size - invited.size
         fun member(p: Player): Member? = members.firstOrNull { it.player === p || it.name == p.name }
@@ -209,13 +215,7 @@ object GroupFinder {
                kinds: Int = Kind.PEOPLE.bit, first: Int = 30, role: String? = null): Group? {
         if (refuse(leader, a) != null) return null
         val id = nextId++
-        val clan = ClanRepository("group $id").also {
-            it.name = "Group $id"
-            it.joinRequirement = ClanRank.RECRUIT // members only: nobody joins it by typing its name
-            it.kickRequirement = ClanRank.OWNER
-            ClanRepository.getClans()[it.owner] = it
-        }
-        val g = Group(id, a, leader.name, clan)
+        val g = Group(id, a, leader.name, channel(id))
         g.size = size.coerceIn(a.min, a.max)
         g.tanks = if (a.places.isEmpty() && tanks >= 0) tanks.coerceAtMost(g.size) else -1
         g.combat = combat
@@ -227,6 +227,13 @@ object GroupFinder {
         setLoot(g, if (a.loot) loot else LOOT_OFF, null)
         leader.sendMessage("You lead ${g.name}: ${a.name}, ${g.size} places. It is listed under Open groups.")
         return g
+    }
+
+    private fun channel(id: Int) = ClanRepository("group $id").also {
+        it.name = "Group $id"
+        it.joinRequirement = ClanRank.RECRUIT // members only: nobody joins it by typing its name
+        it.kickRequirement = ClanRank.OWNER
+        ClanRepository.getClans()[it.owner] = it
     }
 
     /** Why [p] cannot start or join a group for [a], or null. */
@@ -457,7 +464,7 @@ object GroupFinder {
             }
             if (!groups.containsKey(g.id)) continue
             if (g.invited.values.removeIf { it < now() }) changed(g)
-            if (g.state == FORMING && unheld(g) > 0 && g.firstLeft() == 0L && now() >= g.nextFill) {
+            if (g.state == FORMING && unheld(g) > 0 && g.firstLeft() == 0L && now() >= g.nextFill && g.coming.none { platform.relay.Crossing.elsewhere(it) }) {
                 g.nextFill = now() + FILL_EVERY_MS
                 fill(g)
             }
@@ -515,6 +522,52 @@ object GroupFinder {
 
     /** The activity's scripted bots that are free (in the lobby, not retiring); tests set it. */
     var idleBots: (Activity) -> List<Player> = { a -> a.bots?.invoke()?.bots?.filter { !it.retiring && it.player.isActive }?.map { it.player } ?: emptyList() }
+
+    // ---- from one server to the next (platform.relay.Passage) ----
+
+    /** [p]'s group and their place in it, for the server they go to; null in none. Its bots and agents stay behind. */
+    fun carried(p: Player): JSONObject? {
+        val g = groupOf(p) ?: return null
+        val m = g.member(p)!!
+        return JSONObject(mapOf("id" to g.id, "activity" to g.activity.key, "leader" to (g.led ?: g.leader), "size" to g.size, "tanks" to g.tanks, "combat" to g.combat, "needs" to g.needs,
+            "loot" to g.loot, "kinds" to g.kinds, "first" to g.first, "people" to (g.coming + g.members.filter { human(it) }.map { it.name }).distinct(), "role" to m.role, "home" to m.home, "own" to m.lootShare,
+            "dungeon" to Parties.carried(g)))
+    }
+
+    /** [p] has gone to the next server: out of their group here without a word, the others of it to follow. */
+    fun crossed(p: Player) {
+        val g = groupOf(p) ?: return
+        g.led = g.led ?: g.leader
+        g.coming += p.name
+        g.members.remove(g.member(p))
+        g.clan.rank(p.name, ClanRank.NONE)
+        val next = g.members.firstOrNull { human(it) } ?: return end(g, "")
+        if (g.leader == p.name) g.leader = next.name
+    }
+
+    /** [p] is here with what [carried] wrote: in the same group with those who came before them, its leader leading it. */
+    fun arrived(p: Player, o: JSONObject) {
+        fun int(k: String) = (o[k] as Number).toInt()
+        val a = Activities.get(o["activity"] as String) ?: return
+        val people = (o["people"] as List<*>).map { it as String }
+        val id = int("id")
+        val here = groups[id]?.takeIf { it.activity === a && p.name in it.coming }
+        val g = here ?: (if (id in groups) nextId else id).let { n ->
+            nextId = maxOf(nextId, n + 1)
+            Group(n, a, o["leader"] as String, channel(n)).also {
+                it.size = int("size"); it.tanks = int("tanks"); it.combat = int("combat"); it.needs = o["needs"] as Boolean
+                it.kinds = int("kinds"); it.first = int("first"); it.coming = people
+                groups[n] = it
+                Parties.arrived(it, o["dungeon"] as? List<*>)
+            }
+        }
+        if (g.members.size >= g.size) return p.sendMessage("${g.name} is full.")
+        val m = Member(p.name, p, kindOf(p), (o["role"] as String).takeIf { it in g.places() } ?: g.freePlace(), o["home"] as String?, o["own"] as Boolean)
+        g.members.add(m)
+        if (o["leader"] == p.name || g.members.none { it.name == g.leader } && !platform.relay.Crossing.elsewhere(g.leader)) g.leader = p.name
+        talkIn(g, p)
+        if (here == null) setLoot(g, int("loot"), null) else { lootShare(p, g.loot != LOOT_OFF || m.lootShare); changed(g) }
+    }
 
     // ---- kills, and the clan tab's share column ----
 

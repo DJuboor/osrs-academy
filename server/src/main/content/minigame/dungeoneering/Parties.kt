@@ -142,6 +142,15 @@ object Parties {
         return null
     }
 
+    /** What the leader of [g] set, for the server the party goes to: floor, complexity, guide mode ([GroupFinder.carried]). */
+    fun carried(g: GroupFinder.Group): List<Any?> = listOf(chosen[g.id]?.first, chosen[g.id]?.second, g.id in guided)
+    fun arrived(g: GroupFinder.Group, set: List<*>?) {
+        chosen.remove(g.id); guided.remove(g.id)
+        if (set == null) return
+        (set[0] as Number?)?.let { chosen[g.id] = it.toInt() to (set[1] as Number).toInt() }
+        if (set[2] == true) guided += g.id
+    }
+
     /** Tests: every party gone. */
     fun clear() { chosen.clear(); guided.clear() }
 }
