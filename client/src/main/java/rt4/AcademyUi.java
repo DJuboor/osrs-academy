@@ -12,7 +12,7 @@ public final class AcademyUi {
 	// the see-through chat's scrollbar sprites -> the standard ones (track, thumb top/middle/bottom, arrows)
 	private static final int[][] CHAT_SCROLLBAR = {{883, 792}, {881, 790}, {802, 789}, {882, 791}, {641, 773}, {642, 788}};
 	// resizable chat colour -> fixed chat colour, for a text's own colour and its <col=...> tags
-	private static final int[][] CHAT_COLOURS = {{0xffffff, 0x000000}, {0x7fa9ff, 0x0000ff}};
+	private static final int[][] CHAT_COLOURS = {{0xffffff, 0x000000}, {0x7fa9ff, 0x0000ff}, {0xff5256, 0x800000}, {0xff78d9, 0x800080}}; // plain, public, clan, private
 
 	/**
 	 * Called when an interface's components are decoded. The character design window (771) stands on a black box the
