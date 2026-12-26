@@ -54,7 +54,10 @@ class LoginParser(val details: PlayerDetails) {
                 if (!budget.take(agent)) return false // next tick
                 val began = System.nanoTime()
                 try {
-                    if (details.session.isActive) {
+                    if (!platform.relay.Crossing.takes(player.name)) { // academy: the world went to the next server as this login was read
+                        flag(AuthResponse.Updating)
+                        Repository.removePlayer(player)
+                    } else if (details.session.isActive) {
                         player.properties.spawnLocation = getAttribute(player, "/save:spawnLocation", ServerConstants.HOME_LOCATION)
                         loginListeners.forEach(Consumer { listener: LoginListener -> listener.login(player) }) //Run our login hooks
                         parser.runContentHooks() //Run our saved-content-parsing hooks

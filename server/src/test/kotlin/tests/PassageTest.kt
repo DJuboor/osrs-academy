@@ -8,10 +8,13 @@ import content.quest.dwarfcannon.DMCHandler
 import content.skill.hunter.HunterManager
 import content.skill.hunter.Traps
 import content.system.groupfinder.GroupFinder
+import core.auth.AuthResponse
+import core.auth.UserAccountInfo
 import core.api.registerTimer
 import core.api.spawnTimer
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.info.PlayerDetails
 import core.game.node.entity.player.info.login.PlayerSaver
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.entity.skill.Skills
@@ -32,6 +35,7 @@ import core.game.world.update.NPCRenderer
 import core.game.world.update.PlayerRenderer
 import core.net.packet.PacketWriteQueue
 import core.net.packet.PacketProcessor
+import core.net.packet.`in`.Login
 import core.net.packet.`in`.LoginInfo
 import core.net.packet.`in`.Packet
 import org.json.simple.JSONObject
@@ -417,6 +421,38 @@ class PassageTest {
         val (q) = Passage.arrive(listOf(state)) { MockSession() }.also { here += it }
         TestUtils.advanceTicks(5, false)
         assertTrue(q.savedData.activityData.isLostCannon); assertNull(q.getAttribute<DMCHandler?>("dmc", null)); assertTrue(q.timers.activeTimers.none { it is CannonTimer })
+    }
+
+    /** The server that has the world takes the logins; one on its way in here as the world went, and told to the next server with it, ends here. */
+    @Test fun aLoginIsForTheServerThatHasTheWorld() {
+        class Asking : MockSession() {
+            val answers = ArrayList<AuthResponse>()
+            override fun write(context: Any, instant: Boolean) { if (context is AuthResponse) answers += context else super.write(context, instant) }
+        }
+        var uid = 950_000
+        fun login(name: String) = Asking().also { s ->
+            Login.proceedWith(s, PlayerDetails(name).also { it.accountInfo = UserAccountInfo.createDefault().also { i -> i.username = name; i.uid = ++uid } }, 16)
+        }
+        val told = Crossing::class.java.getDeclaredField("here").also { it.isAccessible = true }
+        try {
+            val before = login("pass_early"); val during = login("pass_during")
+            told.set(Crossing, mapOf("pass_early" to 1)); Crossing.handed = true
+            val after = login("pass_later")
+            TestUtils.advanceTicks(5, false)
+            assertEquals(listOf(AuthResponse.Success), before.answers); assertTrue(Repository.getPlayerByName("pass_early")!!.isPlaying)
+            for ((s, name) in listOf(during to "pass_during", after to "pass_later")) { assertEquals(listOf(AuthResponse.Updating), s.answers, name); assertNull(Repository.getPlayerByName(name), name) }
+        } finally {
+            Crossing.handed = false; told.set(Crossing, emptyMap<String, Int>())
+            Repository.getPlayerByName("pass_early")?.let { here += it }
+        }
+    }
+
+    @Test fun oneWhoLoggedOutIsTheNextServersOnceTheirSaveIsWritten() {
+        val saving = Repository.disconnectionQueue.pendingSaves
+        saving += "pass_saving"
+        try { assertFalse(Crossing.out("pass_saving")) } finally { saving -= "pass_saving" }
+        assertTrue(Crossing.out("pass_saving"))
+        assertFalse(Crossing.out(player("pass_playing").name))
     }
 
     @Test fun aLaidTrapIsOnTheGroundForThemWhenTheyGo() {

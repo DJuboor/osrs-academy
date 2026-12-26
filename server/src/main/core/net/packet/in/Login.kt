@@ -182,6 +182,11 @@ object Login {
     private fun noop(buffer: ByteBuffer, amount: Int = 1) {buffer.get(ByteArray(amount))}
 
     fun proceedWith(session: IoSession, details: PlayerDetails, opcode: Int) {
+        // academy: the next server has the world and takes the logins (platform.relay.Crossing): a new connection goes to it
+        if (platform.relay.Crossing.handed) {
+            session.write(AuthResponse.Updating)
+            return
+        }
         if (Repository.uid_map.contains(details.uid) || platform.relay.Crossing.elsewhere(details.username)) {
             session.write(AuthResponse.AlreadyOnline)
             return
