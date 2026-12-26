@@ -4,6 +4,7 @@ import MockSession
 import TestUtils
 import content.quest.ratcatchers.Mansion
 import core.api.LoginListener
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
@@ -13,6 +14,7 @@ import org.json.simple.JSONObject
 import org.json.simple.parser.JSONParser
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import platform.agent.AgentSession
 import platform.relay.Common
 import platform.relay.Crossing
 import platform.relay.Passage
@@ -104,5 +106,26 @@ class CrossingTest {
             repeat(10) { TestUtils.advanceTicks(1, false); stood.forEach { (g, at) -> if (g.location != at) walked.add(g) } }
             assertEquals(stood.keys, walked, "the guards walk their rounds")
         } finally { q.details.saveParsed = false; Passage.gone(q); TestUtils.advanceTicks(2, false) }
+    }
+
+    @Test fun theMoveBeginsOnceTheAisLongFightsAreOver() {
+        val p = TestUtils.getMockPlayer("cross_boss").also { it.location = Location.create(3222, 3218, 0) }
+        val beast = NPC.create(8133, p.location.transform(2, 0, 0)); val cow = NPC.create(81, p.location.transform(2, 0, 0)); listOf(beast, cow).forEach { it.init() }
+        val fight = { foe: NPC -> p.setAttribute("combat-attacker", foe); p.setAttribute("combat-time", platform.clock.GameClock.millis() + 60_000) }
+        val at = ServerSocket(0, 1, InetAddress.getLoopbackAddress()); val next = Socket(at.inetAddress, at.localPort)
+        try {
+            set("aisSince", 0L); fight(beast)
+            assertFalse(Crossing.aisFight(1_000), "one with a client goes when their own fight is over (Passage.busy)")
+            p.details.session = AgentSession("cross_boss")
+            fight(cow); assertFalse(Crossing.aisFight(1_000), "a cow is soon found again")
+            fight(beast)
+            val line = Class.forName("platform.relay.Crossing\$Line").getDeclaredConstructor(Socket::class.java).also { it.isAccessible = true }
+            set("line", line.newInstance(at.accept())); Crossing.state = Crossing.State.MOVING
+            Crossing.tickEnd()
+            assertFalse(Crossing.handed, "the world stays while the fight is on"); assertEquals(Crossing.State.MOVING, Crossing.state, Crossing.why)
+            set("aisSince", 0L); assertTrue(Crossing.aisFight(1_000)); assertTrue(Crossing.aisFight(Crossing.AIS_MS))
+            assertFalse(Crossing.aisFight(1_000 + Crossing.AIS_MS), "but not for ever")
+            p.removeAttribute("combat-time"); set("aisSince", 0L); assertFalse(Crossing.aisFight(1_000), "over")
+        } finally { set("line", null); set("aisSince", 0L); Crossing.state = Crossing.State.NONE; Crossing.handed = false; next.close(); at.close(); listOf(beast, cow).forEach { it.clear() }; Passage.gone(p) }
     }
 }
