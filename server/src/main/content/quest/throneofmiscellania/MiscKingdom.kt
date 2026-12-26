@@ -9,6 +9,7 @@ import core.game.node.entity.player.link.diary.DiaryType
 import content.quest.throneofmiscellania.ThroneOfMiscellania.Companion as Q
 import core.api.*
 import core.game.container.access.InterfaceContainer
+import core.game.container.impl.BankContainer
 import core.game.dialogue.ChatAnim
 import core.game.event.EventHook
 import core.game.event.NPCKillEvent
@@ -292,6 +293,7 @@ object MiscKingdom {
     fun withdraw(player: Player) {
         val held = coffer(player)
         if (held <= 0) { sendDialogue(player, "There are no coins to withdraw."); return }
+        if (BankContainer.asksPin(player)) return
         sendInputDialogue(player, InputType.AMOUNT, "The coffers contain $held coins. Enter an amount to withdraw from the coffers.") { value ->
             val asked = (value as? Int) ?: value.toString().toIntOrNull() ?: 0
             val space = if (inInventory(player, Items.COINS_995) || player.inventory.freeSlots() > 0) Int.MAX_VALUE - amountInInventory(player, Items.COINS_995) else 0

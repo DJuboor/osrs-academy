@@ -23,19 +23,21 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class Guesses(private val perAddress: Int = 5, private val inAll: Int = Int.MAX_VALUE, private val windowMs: Long = 60_000, private val now: () -> Long = System::currentTimeMillis) {
     private val wrong = HashMap<String, ArrayDeque<Long>>()
+    /** What [address] is counted under, whoever asks: a network's block is one address, anything else itself. */
+    private fun key(address: String) = platform.accounts.LoginGuard.net(address)
 
     @Synchronized fun blocked(address: String): Boolean {
         prune()
-        return (wrong[address]?.size ?: 0) >= perAddress || wrong.values.sumOf { it.size } >= inAll
+        return (wrong[key(address)]?.size ?: 0) >= perAddress || wrong.values.sumOf { it.size } >= inAll
     }
 
     @Synchronized fun wrong(address: String) {
         prune()
-        wrong.getOrPut(address) { ArrayDeque() }.addLast(now())
+        wrong.getOrPut(key(address)) { ArrayDeque() }.addLast(now())
     }
 
     /** The last one counted for [address] was no guess: it is taken back. */
-    @Synchronized fun right(address: String) { wrong[address]?.removeLastOrNull() }
+    @Synchronized fun right(address: String) { wrong[key(address)]?.removeLastOrNull() }
 
     private fun prune() {
         val cut = now() - windowMs
@@ -339,16 +341,8 @@ object Access {
         return true
     }
 
-    /** [address] as a per-address limit counts it: an IPv6 address by its /64 (a host is handed a whole /64, and would
-     *  otherwise have a fresh address for every guess), an IPv4 one whole. */
-    fun group(address: String): String {
-        if (':' !in address) return address
-        // a literal with ':' is parsed, never looked up (one that is no IPv6 address throws)
-        val a = try { java.net.InetAddress.getByName(address) } catch (e: Exception) { return address }
-        if (a !is java.net.Inet6Address) return a.hostAddress
-        val b = a.address
-        return (0 until 4).joinToString(":") { "%x".format(((b[2 * it].toInt() and 0xff) shl 8) or (b[2 * it + 1].toInt() and 0xff)) } + "::/64"
-    }
+    /** [address] as a per-address limit counts it (LoginGuard.net). */
+    fun group(address: String): String = platform.accounts.LoginGuard.net(address)
 
     /** Too many wrong guesses lately: answers 429 and returns true. */
     fun throttled(ex: HttpExchange): Boolean {

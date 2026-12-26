@@ -11,6 +11,7 @@ import core.api.sendString
 import core.api.setVarp
 import core.game.component.Component
 import core.game.container.access.InterfaceContainer
+import core.game.container.impl.BankContainer
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.InterfaceListener
@@ -114,7 +115,7 @@ class RewardItemListener : InteractionListener {
             true
         }
         // the box used on a bank booth fills from the bank, as Fill with the bank open
-        onUseWith(IntType.SCENERY, RewardItems.SEED_BOX, *BankBoothListener.BANK_BOOTHS) { player, _, _ -> fillFromBank(player); true }
+        onUseWith(IntType.SCENERY, RewardItems.SEED_BOX, *BankBoothListener.BANK_BOOTHS) { player, _, _ -> if (!BankContainer.asksPin(player)) fillFromBank(player); true }
         on(RewardItems.SEED_BOX, IntType.ITEM, "check") { player, _ -> SeedBoxInterface.open(player); true }
         on(RewardItems.SEED_BOX, IntType.ITEM, "empty") { player, _ ->
             val seeds = SlayerRewards.of(player).seeds

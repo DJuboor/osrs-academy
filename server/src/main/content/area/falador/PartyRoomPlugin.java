@@ -180,7 +180,7 @@ public final class PartyRoomPlugin extends OptionHandler {
 					for (int i = 0; i < npcs.size(); i++) {
 						npcs.get(i).clear();
 					}
-					break;
+					return true; // academy: it ran on for good
 				}
 				count++;
 				return false;

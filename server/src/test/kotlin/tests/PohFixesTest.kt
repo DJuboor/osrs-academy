@@ -29,11 +29,13 @@ import core.game.interaction.NodeUsageEvent
 import core.game.node.Node
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.BankPinManager
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.system.config.ServerConfigParser
 import core.api.getCutscene
+import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.repository.Repository
 import core.game.world.map.RegionManager
@@ -176,6 +178,26 @@ class PohFixesTest {
         assertEquals(Items.PLANK_960 to 10, servant.item.id to servant.item.amount)
         assertEquals(0, p.bank.getAmount(Items.PLANK_960))
         assertEquals(1, servant.uses)
+    }
+
+    @Test fun aServantFetchesOnlyOnceTheBanksPinIsEntered() {
+        val settings = GameWorld.settings!!; val dev = settings.isDevMode
+        val p = atHome("servant-pin")
+        try {
+            settings.isDevMode = false // a dev world asks for no PIN
+            p.houseManager.servant = Servant(ServantType.DEMON_BUTLER).also { it.item = Item(0, 0) }
+            p.bankPinManager.setPin("4826"); p.bankPinManager.setStatus(BankPinManager.PinStatus.ACTIVE)
+            p.bank.add(Item(Items.PLANK_960, 10))
+            val fetch = HouseServantDialogue::class.java.getDeclaredMethod("bankFetch", Player::class.java, Item::class.java).apply { isAccessible = true }
+            fun send() { fetch.invoke(HouseServantDialogue(p), p, Item(Items.PLANK_960)); TestUtils.advanceTicks(15, false) }
+            send()
+            assertEquals(10, p.bank.getAmount(Items.PLANK_960))
+            assertEquals(13, p.interfaceManager.opened?.id, "the PIN's pad")
+            p.interfaceManager.close()
+            p.bankPinManager.isUnlocked = true
+            send()
+            assertEquals(0, p.bank.getAmount(Items.PLANK_960))
+        } finally { settings.isDevMode = dev; leaveHome(p) }
     }
 
     @Test fun refusedHouseTeleportTakesNoRunesOrXp() {

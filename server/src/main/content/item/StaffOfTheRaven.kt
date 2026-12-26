@@ -59,6 +59,7 @@ class StaffOfTheRaven : InteractionListener {
     }
 
     fun switchStaff(player: Player, to: Int?, equipped: Boolean, original: Item){
+        if ((if (equipped) player.equipment else player.inventory).still(original) == null) return // academy: the choice can be made after it went elsewhere
         player.graphics(Graphics(1119))
         val item: Item? = if(to != null) Item(to) else to
 
