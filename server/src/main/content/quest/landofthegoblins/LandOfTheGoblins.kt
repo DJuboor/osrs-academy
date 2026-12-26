@@ -361,20 +361,12 @@ class LandOfTheGoblins : Quest(Quests.LAND_OF_THE_GOBLINS, 144, 143, 1, VARP, VB
         rewardXP(player, Skills.PRAYER, 2000.0)
     }
 
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.ANOTHER_SLICE_OF_HAM) && isQuestComplete(player, Quests.FISHING_CONTEST) &&
             getStatLevel(player, Skills.AGILITY) >= 38 && getStatLevel(player, Skills.FISHING) >= 40 &&
             getStatLevel(player, Skills.THIEVING) >= 45 && getStatLevel(player, Skills.HERBLORE) >= 48
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     /** Stage 4105, and who is where: Grubfoot by Mistag until he follows the player in, Zanik in the workshop while she is there. */
     override fun updateVarps(player: Player) {
@@ -385,6 +377,4 @@ class LandOfTheGoblins : Quest(Quests.LAND_OF_THE_GOBLINS, 144, 143, 1, VARP, VB
         setVarbit(player, VB_ZANIK_IN_LAB, if (s in STARTED..PROMISED || s in ZANIK_FREE..STRONGBONES) 1 else 0, true)
         setVarbit(player, VB_PORTAL, if (s == PORTAL) 1 else 0, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

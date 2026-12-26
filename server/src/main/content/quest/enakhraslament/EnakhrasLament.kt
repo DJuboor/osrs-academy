@@ -311,16 +311,9 @@ class EnakhrasLament : Quest(Quests.ENAKHRAS_LAMENT, 54, 53, 2, VARP, VARBIT, 0,
         getStatLevel(player, Skills.CRAFTING) >= 50 && getStatLevel(player, Skills.FIREMAKING) >= 45 &&
             getStatLevel(player, Skills.PRAYER) >= 43 && getStatLevel(player, Skills.MAGIC) >= 39
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     /** The cache reads the stage itself: the first Boneguard turns to a pile of bones from 50. */
     override fun updateVarps(player: Player) {
         val stage = EnakhrasLament.stage(player)
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

@@ -160,22 +160,12 @@ class TrollRomance : Quest(Quests.TROLL_ROMANCE, 127, 126, 2, VARP, 0, 1, VARP_C
     }
 
     /** Quest.start would set stage 10; this quest's stages are its config values, and Ug's yes sends the player to Aga. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, TALK_TO_AGA)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = TALK_TO_AGA
 
     override fun hasRequirements(player: Player) = TrollRomanceQuest.requirementsMet(player)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarp(player, VARP, if (stage >= COMPLETE) VARP_COMPLETE else stage, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

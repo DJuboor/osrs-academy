@@ -219,24 +219,14 @@ class TokTzKetDill : Quest(Quests.TOKTZ_KET_DILL, 152, 151, 1, VARP, VARBIT, 0, 
     }
 
     /** Quest.start would set 10; this quest keeps its varbit's values, so it starts at 5. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         hasLevelStat(player, Skills.CONSTRUCTION, 50) && hasLevelStat(player, Skills.CRAFTING, 43) &&
             hasLevelStat(player, Skills.MINING, 41) && hasLevelStat(player, Skills.STRENGTH, 45) && hasLevelStat(player, Skills.ATTACK, 40)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

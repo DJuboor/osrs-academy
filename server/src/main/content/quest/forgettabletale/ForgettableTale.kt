@@ -186,14 +186,7 @@ class ForgettableTale : Quest(Quests.FORGETTABLE_TALE, 63, 62, 2, VARP, VARBIT, 
 
     override fun hasRequirements(player: Player) = meets(player)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) = sync(player)
-
-    override fun newInstance(`object`: Any?): Quest = this
 }
 
 /** Which company a player answers to, for the director's line. */

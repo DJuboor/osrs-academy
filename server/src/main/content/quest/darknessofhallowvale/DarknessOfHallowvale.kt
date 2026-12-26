@@ -257,10 +257,7 @@ class DarknessOfHallowvale : Quest(Quests.DARKNESS_OF_HALLOWVALE, 42, 41, 2, VAR
         }
     }
 
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun updateVarps(player: Player) = syncVarbits(player)
 
@@ -384,8 +381,6 @@ class DarknessOfHallowvale : Quest(Quests.DARKNESS_OF_HALLOWVALE, 42, 41, 2, VAR
     /** What Veliaf asks before he offers the quest; asking hasRequirement for the quest itself would ask whether it is already complete. */
     override fun hasRequirements(player: Player) =
         core.game.requirement.QuestRequirements.HALLOWVALE.requirements.all { it.evaluate(player).first }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }
 
 /** 2009's requirements: In Aid of the Myreque and these levels (the journal lists them; Requirement.kt checks them). */

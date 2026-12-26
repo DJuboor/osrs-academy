@@ -151,6 +151,4 @@ class ThroneOfMiscellania : Quest(Quests.THRONE_OF_MISCELLANIA, 122, 121, 1, 359
         removeAttribute(player, ATTR_ENTERED)
         MiscKingdom.reset(player)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

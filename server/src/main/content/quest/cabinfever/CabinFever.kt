@@ -183,23 +183,13 @@ class CabinFever : Quest(Quests.CABIN_FEVER, 37, 36, 2, VARP, 0, 1, VARP_COMPLET
     }
 
     /** Quest.start would set stage 10; Bill's yes leaves it at the config's 10, which is stage 5 here. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) = canStart(player)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         setVarp(player, VARP, configValue(stage(player)), true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }
 
 /** The quest's items: the cache's own (OSRS gameval names in brackets). */

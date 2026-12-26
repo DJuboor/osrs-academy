@@ -171,17 +171,9 @@ class KingsRansom : Quest(Quests.KINGS_RANSOM, 141, 140, 1, VARP, VARBIT, 0, 5, 
         addItemOrDrop(player, KingsRansomListeners.LAMP, 1)
     }
 
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) = meetsRequirements(player)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     /** The varbit carries the stage, so the cache shows the right people; the window is mended when the quest starts. */
     override fun updateVarps(player: Player) {
@@ -189,6 +181,4 @@ class KingsRansom : Quest(Quests.KINGS_RANSOM, 141, 140, 1, VARP, VARBIT, 0, 5, 
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage, true)
         if (stage in STARTED until COMPLETE && getVarbit(player, VB_WINDOW) == 0) setVarbit(player, VB_WINDOW, 2, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

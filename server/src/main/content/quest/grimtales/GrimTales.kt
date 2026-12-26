@@ -126,11 +126,6 @@ class GrimTales : Quest(Quests.GRIM_TALES, 140, 139, 1, 1016, VARBIT, 0, 10, VAR
         fun owns(player: Player, item: Int) = hasAnItem(player, item).container != null
     }
 
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
-
     override fun drawJournal(player: Player, stage: Int) {
         super.drawJournal(player, stage)
         var ln = 11
@@ -236,15 +231,8 @@ class GrimTales : Quest(Quests.GRIM_TALES, 140, 139, 1, 1016, VARBIT, 0, 10, VAR
 
     override fun hasRequirements(player: Player) = meetsRequirements(player)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

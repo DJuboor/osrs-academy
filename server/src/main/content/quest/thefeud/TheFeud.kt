@@ -176,17 +176,9 @@ class TheFeud : Quest(Quests.THE_FEUD, 60, 59, 1, VARP, VARBIT, 0, 1, VARBIT_COM
     }
 
     /** Quest.start would set stage 10; this quest's stages are its varbit values, so it starts at 1. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) = getStatLevel(player, Skills.THIEVING) >= 30
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         val stage = stage(player)
@@ -207,6 +199,4 @@ class TheFeud : Quest(Quests.THE_FEUD, 60, 59, 1, VARP, VARBIT, 0, 1, VARBIT_COM
         // The mayor hides from the champion's fall until a villager says he is safe.
         setVarbit(player, VB_MAYOR_INVIS, if (stage == CHAMPION_DEAD && villager < 2) 1 else 0, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

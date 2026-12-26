@@ -136,12 +136,5 @@ class MissingMyMummy : Quest(Quests.MISSING_MY_MUMMY, 165, 8, 1, VARP, VARBIT, 0
         rewardXP(player, Skills.HITPOINTS, 7000.0)
     }
 
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
-
     override fun hasRequirements(player: Player) = meetsReqs(player)
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

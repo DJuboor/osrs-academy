@@ -318,18 +318,10 @@ class DefenderOfVarrock : Quest(Quests.DEFENDER_OF_VARROCK, 159, 158, 2, VARP, V
     }
 
     /** Quest.start would set stage 10; this quest's first value is the varbit's 10. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED * 2 / 5)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED * 2 / 5
 
     override fun hasRequirements(player: Player) =
         QuestRequirements.DEFENDER_VARROCK.requirements.all { it.evaluate(player).first }
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         val v = vb(player)
@@ -341,6 +333,4 @@ class DefenderOfVarrock : Quest(Quests.DEFENDER_OF_VARROCK, 159, 158, 2, VARP, V
         setVarbit(player, VB_MUSEUM_SHIELD, if (v in REPORTED until COMPLETE && !complete(player)) 1 else 0, true)
         if (v in LIST_READ until FITZHARMON) setAttribute(player, ATTR_ADOPTED_NAME, adoptedName(adopted(player)))
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

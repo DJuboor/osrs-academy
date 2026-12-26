@@ -202,19 +202,10 @@ class KennithsConcerns : Quest(Quests.KENNITHS_CONCERNS, 149, 148, 1, VARP, VARB
     }
 
     /** Quest.start would set stage 10; this quest's stages are its varbit values, so it starts at 5. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-        updateVarps(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         hasRequirement(player, Quests.THE_SLUG_MENACE, false) && hasLevelStat(player, Skills.MINING, 46)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         val stage = stage(player)
@@ -222,6 +213,4 @@ class KennithsConcerns : Quest(Quests.KENNITHS_CONCERNS, 149, 148, 1, VARP, VARB
         // The shrine's wall opening stays open from the start of this quest (The Slug Menace opens it in 2009).
         if (stage > 0) setVarbit(player, VB_WALL_OPENING, 1, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

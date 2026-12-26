@@ -281,14 +281,7 @@ class MeetingHistory : Quest(Quests.MEETING_HISTORY, 156, 155, 1, VARP, VARBIT, 
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.MAKING_HISTORY) && isQuestComplete(player, Quests.DRUIDIC_RITUAL)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) = sync(player)
-
-    override fun newInstance(`object`: Any?): Quest = this
 }
 
 /** Items carried other than the key and Jorral's notes, inventory and worn. */

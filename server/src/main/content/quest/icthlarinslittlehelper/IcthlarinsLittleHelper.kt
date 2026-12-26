@@ -281,17 +281,9 @@ class IcthlarinsLittleHelper : Quest(Quests.ICTHLARINS_LITTLE_HELPER, 78, 77, 2,
     }
 
     /** Quest.start would set stage 10; this quest's stages are its varbit's values, so it starts at 1. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) = isQuestComplete(player, Quests.GERTRUDES_CAT)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     /**
      * What the cache draws from: the stage (the ceremony's High Priest at 19 to 24, its priests to 25, Icthlarin at
@@ -314,6 +306,4 @@ class IcthlarinsLittleHelper : Quest(Quests.ICTHLARINS_LITTLE_HELPER, 78, 77, 2,
         val carried = stage in AWOKE..DOOR_OPEN && (stage !in FLASHBACK_2..GUARDIAN_DEAD || getAttribute(player, ATTR_JAR_HELD, false))
         for (i in VB_JAR_TAKEN.indices) setVarbit(player, VB_JAR_TAKEN[i], if (carried && mine == i + 1) 1 else 0, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

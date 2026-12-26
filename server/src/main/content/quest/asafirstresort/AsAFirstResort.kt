@@ -389,6 +389,4 @@ class AsAFirstResort : Quest(Quests.AS_A_FIRST_RESORT, 147, 146, 1, VARP, VARBIT
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage, true)
         sync(player)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

@@ -237,22 +237,12 @@ class BackToMyRoots : Quest(Quests.BACK_TO_MY_ROOTS, 143, 142, 1, VARP, VARBIT, 
     }
 
     /** Quest.start would set stage 10, which is this quest's Cromperty stage; it starts at its own value 5. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         core.game.requirement.QuestRequirements.BACK_TO_MY_ROOTS.requirements.all { it.evaluate(player).first }
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         setVarbit(player, VARBIT, varbitFor(stage(player)), true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

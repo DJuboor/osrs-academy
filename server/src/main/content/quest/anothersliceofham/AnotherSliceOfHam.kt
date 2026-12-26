@@ -287,24 +287,14 @@ class AnotherSliceOfHam : Quest(Quests.ANOTHER_SLICE_OF_HAM, 138, 137, 1, VARP, 
     }
 
     /** Quest.start would set stage 10; this quest's stages are its varbit's values, so it starts at 1. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.DEATH_TO_THE_DORGESHUUN) && isQuestComplete(player, Quests.THE_GIANT_DWARF) &&
             isQuestComplete(player, Quests.THE_DIG_SITE) && hasLevelStat(player, Skills.ATTACK, 15) && hasLevelStat(player, Skills.PRAYER, 25)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

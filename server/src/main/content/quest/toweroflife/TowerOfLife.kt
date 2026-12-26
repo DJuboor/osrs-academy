@@ -185,21 +185,11 @@ class TowerOfLife : Quest(Quests.TOWER_OF_LIFE, 134, 133, 2, VARP, VARBIT, 0, 1,
     }
 
     /** Quest.start would set stage 10; this quest's stages are its varbit values, so it starts at 2. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) = hasLevelStat(player, Skills.CONSTRUCTION, 10)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         setVarbit(player, VARBIT, shown(stage(player)), true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

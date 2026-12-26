@@ -207,11 +207,6 @@ class DeviousMinds : Quest(Quests.DEVIOUS_MINDS, 46, 45, 1, VARP, VARBIT, 0, 10,
         hasRequirement(player, Quests.WANTED, false) && hasRequirement(player, Quests.TROLL_STRONGHOLD, false) &&
             hasRequirement(player, Quests.DORICS_QUEST, false) && getVarp(player, ABYSS_VARP) >= 4
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     /** The quest's own varbit, the monk at Paterdomus (gone from the theft on, his body left), and Entrana's altar. */
     override fun updateVarps(player: Player) {
         val stage = stage(player)
@@ -219,6 +214,4 @@ class DeviousMinds : Quest(Quests.DEVIOUS_MINDS, 46, 45, 1, VARP, VARBIT, 0, 10,
         setVarbit(player, VARBIT_MONK, if (stage >= CUTSCENE) 1 else 0, true)
         setVarbit(player, VARBIT_ALTAR, if (stage in CUTSCENE until COMPLETE) 2 else 0, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

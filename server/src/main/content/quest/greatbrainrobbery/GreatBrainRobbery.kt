@@ -209,15 +209,7 @@ class GreatBrainRobbery : Quest(Quests.THE_GREAT_BRAIN_ROBBERY, 135, 134, 2, VAR
     override fun hasRequirements(player: Player) = meetsRequirements(player)
 
     /** The quest starts at its own first config value, not the engine's default. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
+    override fun startStage() = STARTED
 
     /** The quest list, Brother Tranquility's and Dr Fenkenstrain's wrappers read varp 980 itself. */
     override fun updateVarps(player: Player) {
@@ -232,6 +224,4 @@ class GreatBrainRobbery : Quest(Quests.THE_GREAT_BRAIN_ROBBERY, 135, 134, 2, VAR
                 VB_SECRET_WALL, VB_MONKS, VB_OPERATION, VB_LAMP_USED, VB_WALLBREAKER, VB_BLESSED)) setVb(player, vb, 0)
         setVarp(player, VARP, 0, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

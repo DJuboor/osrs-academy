@@ -228,16 +228,9 @@ class MonkeyMadness : Quest(Quests.MONKEY_MADNESS, 88, 87, 3, VARP, 0, 1, VARP_C
 
     override fun hasRequirements(player: Player) = canStart(player)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         val value = when { stage == 0 -> 0; stage >= COMPLETE -> VARP_COMPLETE; else -> minOf(8, maxOf(1, stage / 12)) }
         setVarp(player, VARP, value, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

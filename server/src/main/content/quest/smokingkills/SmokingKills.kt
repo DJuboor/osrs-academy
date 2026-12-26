@@ -182,26 +182,16 @@ class SmokingKills : Quest(Quests.SMOKING_KILLS, 153, 152, 1, VARP, VARBIT, 0, 1
     }
 
     /** Quest.start would set stage 10; this quest keeps its varbit's steps, so it starts at 4 (varbit 10). */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.THE_RESTLESS_GHOST) && isQuestComplete(player, Quests.ICTHLARINS_LITTLE_HELPER) &&
             getStatLevel(player, Skills.SLAYER) >= 35 && getStatLevel(player, Skills.CRAFTING) >= 25 &&
             player.properties.currentCombatLevel >= 85
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     /** The cache draws the Ali Cat, the tome and the dungeon's Catolax from the stage: two and a half times ours. */
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage * 5 / 2, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

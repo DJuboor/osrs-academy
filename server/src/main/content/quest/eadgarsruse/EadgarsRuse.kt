@@ -204,11 +204,6 @@ class EadgarsRuse : Quest(Quests.EADGARS_RUSE, 50, 49, 1, VARP, 0, 1, VARP_COMPL
         isQuestComplete(player, Quests.DRUIDIC_RITUAL) && isQuestComplete(player, Quests.TROLL_STRONGHOLD) &&
             getStatLevel(player, Skills.HERBLORE) >= 31
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     /** The quest list reads the quest's own config: the stage, with 100 and 110 for the two this engine renumbers. */
     override fun updateVarps(player: Player) {
         val stage = stage(player)
@@ -218,6 +213,4 @@ class EadgarsRuse : Quest(Quests.EADGARS_RUSE, 50, 49, 1, VARP, 0, 1, VARP_COMPL
             else -> stage
         }, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

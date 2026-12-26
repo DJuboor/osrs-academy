@@ -171,18 +171,10 @@ class Contact : Quest(Quests.CONTACT, 39, 38, 1, VARP, VARBIT, 0, 10, VARBIT_COM
     }
 
     /** Quest.start would set stage 10; this quest's stages are a tenth of its varbit's values, so it starts at 1. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.PRINCE_ALI_RESCUE) && isQuestComplete(player, Quests.ICTHLARINS_LITTLE_HELPER)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     /**
      * What the cache draws from: the stage itself (Osman outside the gates at 70 and 80), the city's people once the
@@ -197,6 +189,4 @@ class Contact : Quest(Quests.CONTACT, 39, 38, 1, VARP, VARBIT, 0, 10, VARBIT_COM
         setVarbit(player, VB_OSMAN, if (stage in OSMAN_SNEAKING..SCARAB_DEAD) 2 else 0, true)
         setVarbit(player, VB_MAISA_GONE, if (stage in INVESTIGATE..FIND_OSMAN) 0 else 1, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

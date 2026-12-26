@@ -224,17 +224,6 @@ class SweptAway : Quest(Quests.SWEPT_AWAY, 160, 159, 2, VARP, VARBIT, 0, 1, VARB
         addItemOrDrop(player, Items.BOWL_1923)
     }
 
-    /** Quest.start would set stage 10, which is this quest's own first stage. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         val value = when {
@@ -244,6 +233,4 @@ class SweptAway : Quest(Quests.SWEPT_AWAY, 160, 159, 2, VARP, VARBIT, 0, 1, VARB
         setVarbit(player, VARBIT, value, true)
         SweptAwayListeners.sync(player)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

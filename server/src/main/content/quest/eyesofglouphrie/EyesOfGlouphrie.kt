@@ -316,17 +316,9 @@ class EyesOfGlouphrie : Quest(Quests.THE_EYES_OF_GLOUPHRIE, 56, 55, 2, VARP, VAR
         refresh(player)
     }
 
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) = meetsRequirements(player)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        refresh(player)
-    }
 
     override fun updateVarps(player: Player) = refresh(player)
 
@@ -334,6 +326,4 @@ class EyesOfGlouphrie : Quest(Quests.THE_EYES_OF_GLOUPHRIE, 56, 55, 2, VARP, VAR
         removeAttributes(player, ATTR_BOWL, ATTR_MACHINE, ATTR_KILLED, ATTR_EXTRA_DISCS, ATTR_HAZEL_INTRO, ATTR_TARGETS)
         OaknockMachine.clear(player)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

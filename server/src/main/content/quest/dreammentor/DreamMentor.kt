@@ -205,23 +205,13 @@ class DreamMentor : Quest(Quests.DREAM_MENTOR, 139, 138, 2, VARP, PROG, 0, 2, PR
     override fun hasRequirements(player: Player) = meetsRequirements(player)
 
     /** The quest starts at its own first value, not the engine's default. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
+    override fun startStage() = STARTED
 
     /** The quest list and the cache's wrappers (Jack at the bank, Cyrisus outside) read the quest's own varbit. */
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, PROG, if (stage >= COMPLETE) PROG_COMPLETE else stage, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }
 
 /** The quest's items (cache ids, named in dump.obj). */

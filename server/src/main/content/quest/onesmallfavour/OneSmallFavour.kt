@@ -231,18 +231,10 @@ class OneSmallFavour : Quest(Quests.ONE_SMALL_FAVOUR, 97, 96, 2, VARP, 0, 1, VAR
         addItemOrDrop(player, FavourListeners.KEY_RING, 1)
     }
 
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.RUNE_MYSTERIES) && isQuestComplete(player, Quests.SHILO_VILLAGE) && isQuestComplete(player, Quests.DRUIDIC_RITUAL)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     /** The lights flash once all eight are mended, and the mended vane stands once its three parts are back. */
     override fun updateVarps(player: Player) {
@@ -253,6 +245,4 @@ class OneSmallFavour : Quest(Quests.ONE_SMALL_FAVOUR, 97, 96, 2, VARP, 0, 1, VAR
         }
         if (stage >= VANE_FIXED) setVarbit(player, VB_VANE_FIXED, 1, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

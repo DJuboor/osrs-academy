@@ -166,17 +166,7 @@ class OlafsQuest : Quest(Quests.OLAFS_QUEST, 137, 136, 1, 994, VARBIT, 0, 1, VAR
         rewardXP(player, Skills.DEFENCE, 12000.0)
     }
 
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
-
     override fun hasRequirements(player: Player) = isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     /** The quest varbit carries the stage itself (80 when complete); Olaf's fire is out from his family's verdict until it is lit. */
     override fun updateVarps(player: Player) {
@@ -190,6 +180,4 @@ class OlafsQuest : Quest(Quests.OLAFS_QUEST, 137, 136, 1, 994, VARBIT, 0, 1, VAR
                 VARBIT_DISK_LEFT, VARBIT_DISK_TOP, VARBIT_WALL_OPEN, VARBIT_READ_NOTE, VARBIT_WALKWAY_1, VARBIT_WALKWAY_2, VARBIT_FALLS))
             setVarbit(player, v, 0, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }
