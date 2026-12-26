@@ -666,9 +666,11 @@ final class AcademyBankSetup {
 
 	/** Whether a press on it does something now. */
 	private static boolean live(Box b) {
-		if (screen.ask != null) {
-			return b.kind == B_BAR && (b.slot == YES || b.slot == NO);
-		}
+		return (screen.ask == null || b.kind == B_BAR && (b.slot == YES || b.slot == NO)) && has(b);
+	}
+
+	/** Whether a button has something to do: else it is drawn grey. */
+	private static boolean has(Box b) {
 		if (b.kind != B_BAR) {
 			return true;
 		}
@@ -1166,11 +1168,10 @@ final class AcademyBankSetup {
 	}
 
 	private static void draw(Box b, int x, int y, boolean over, int lit, Drop drop, Box moving) {
-		boolean live = live(b);
-		over &= live;
+		over &= live(b);
 		switch (b.kind) {
 			case B_BAR:
-				control(b, x, y, over, live);
+				control(b, x, y, over, has(b));
 				break;
 			case B_TAB:
 				tab(b, x, y, drop != null && drop.over == b);
@@ -1262,7 +1263,7 @@ final class AcademyBankSetup {
 				}
 				break;
 			default:
-				item(screen.ask[b.slot], x, y, 36, 32, 256);
+				item(screen.ask[b.slot], x, y, 256);
 		}
 	}
 
@@ -1315,12 +1316,12 @@ final class AcademyBankSetup {
 		if (c.is(b.slot, AcademyBankPattern.OUTLINE)) {
 			missing(id, ix, iy);
 		} else if (c.is(b.slot, AcademyBankPattern.COPY)) {
-			item(id, ix, iy, 36, 32, 128);
+			item(id, ix, iy, 128);
 			arrow(x + b.w - 14, y + b.h - 13);
 		} else if (amount == null || amount == 0) {
 			kept(id, ix, iy);
 		} else {
-			item(id, ix, iy, 36, 32, 256);
+			item(id, ix, iy, 256);
 			if (amount > 1) {
 				Fonts.p11Full.renderLeft(Inv.formatObjAmount(amount), x + 4, y + 13, 0xffff00, 0);
 			}
@@ -1423,14 +1424,15 @@ final class AcademyBankSetup {
 			text(Fonts.p11Full, b.text, bx + 17, y, b.h, colour);
 		} else if (b.slot < AUTO) {
 			int icon = STYLE_ICONS[b.slot], iw = Math.min(26, b.w - w - 6), ih = iw * 32 / 36, at = x + (b.w - iw - w) / 2;
-			item(icon, at, y + (b.h - ih) / 2, iw, ih, 256);
+			icon(icon, at, y + (b.h - ih) / 2, iw, ih, 256);
 			text(Fonts.p11Full, b.text, at + iw, y, b.h, colour);
 		} else {
 			centred(b.text, Fonts.p11Full, x, y, b.w, b.h, colour);
 		}
 	}
 
-	private static final int[] STYLE_ICONS = {4151, 1275, 11832, 995}; // Combat, Skills, Gear, Value
+	private static final int COINS = 995;
+	private static final int[] STYLE_ICONS = {4151, 1275, 11724, COINS}; // Combat, Skills, Gear, Value
 
 	private static final int FACE_TAB = 1421, FACE_TAB_SELECTED = 1419; // the bank's tab faces (762's scripts set them)
 
@@ -1453,7 +1455,7 @@ final class AcademyBankSetup {
 				plus.render(x + (b.w - 36) / 2, cy + 2);
 			}
 		} else if (screen.tabs.get(b.slot - 1) > 0) {
-			item(screen.tabs.get(b.slot - 1), x + (b.w - 31) / 2, cy + 5, 31, 28, 256);
+			icon(screen.tabs.get(b.slot - 1), x + (b.w - 31) / 2, cy + 5, 31, 28, 256);
 		} else {
 			centred("" + b.slot, Fonts.b12Full, x, cy, b.w, 36, 0x8f8a7c);
 		}
@@ -1468,7 +1470,7 @@ final class AcademyBankSetup {
 		boolean lit = screen.view > 0 && g.tab == screen.view ^ sent(GROUPS, b.slot), none = g.count == 0;
 		fill(x, y, b.w, b.h, lit ? LIT : DARK, 256);
 		outline(x, y, b.w, b.h, over ? PALE : lit ? AcademyOsrsUi.ORANGE : EDGE);
-		item(g.icon, x + 5, y + 2, 24, 21, none ? 102 : 256);
+		icon(g.icon, x + 5, y + 2, 24, 21, none ? 102 : 256);
 		int chip = x + b.w - 4 - 36, at = x + 35;
 		String count = "" + g.count;
 		Font font = at + width(Fonts.p12Full, g.name) + 6 + width(Fonts.p11Full, count) < chip ? Fonts.p12Full : Fonts.p11Full;
@@ -1479,7 +1481,7 @@ final class AcademyBankSetup {
 		if (icon > 0) {
 			int w = width(Fonts.p11Full, "" + g.tab) + 20;
 			text(Fonts.p11Full, "" + g.tab, chip + (36 - w) / 2, y + 3, 19, 0xffff00);
-			item(icon, chip + (36 - w) / 2 + w - 19, y + 4, 19, 17, 256);
+			icon(icon, chip + (36 - w) / 2 + w - 19, y + 4, 19, 17, 256);
 		} else {
 			centred(g.tab > 0 ? "" + g.tab : "-", Fonts.p11Full, chip, y + 3, 36, 19, g.tab > 0 ? 0xffff00 : 0x7d735f);
 		}
@@ -1488,7 +1490,7 @@ final class AcademyBankSetup {
 	/** What is dragged, by the mouse: a group's name, or the item. */
 	private static void ghost(int x, int y) {
 		if (drag.kind == B_CELL) {
-			item(screen.cells.ids[drag.slot], x, y, 36, 32, 256);
+			item(screen.cells.ids[drag.slot], x, y, 256);
 			return;
 		}
 		String name = screen.groups.get(drag.slot).name;
@@ -1603,7 +1605,7 @@ final class AcademyBankSetup {
 
 	/** An item taken out, whose place is kept: faded, with a 0. */
 	static void kept(int id, int x, int y) {
-		item(id, x, y, 36, 32, 97);
+		item(id, x, y, 97);
 		text(Fonts.p11Full, "0", x, y - 2, 12, 0xb9b08f);
 	}
 
@@ -1626,19 +1628,50 @@ final class AcademyBankSetup {
 		dashed(x, y - 1, 36, 34, 0x8f8469);
 	}
 
-	static void item(int id, int x, int y, int w, int h, int opacity) {
+	/** An item as the bank shows it (its picture is its amount's: coins, arrows), [opacity] of 256. */
+	static void item(int id, int x, int y, int opacity) {
 		Integer amount = amounts.get(id);
 		Sprite s = Inv.getObjectSprite(1, id, false, amount == null ? 1 : Math.max(1, amount), SHADOW);
 		if (s == null) {
 			return; // its model is on its way
 		}
 		if (opacity < 256) {
-			s.renderAlpha(x, y, w, h, opacity);
-		} else if (w == 36 && h == 32) {
-			s.render(x, y);
+			s.renderAlpha(x, y, 36, 32, opacity);
 		} else {
-			s.renderResized(x, y, w, h);
+			s.render(x, y);
 		}
+	}
+
+	/** An item as a picture [w] x [h] px, each pixel the mean of those it stands for: a small one stays smooth. */
+	private static void icon(int id, int x, int y, int w, int h, int opacity) {
+		Sprite s = made("icon " + id + " " + w, () -> {
+			SoftwareSprite from = (SoftwareSprite) Inv.renderObjectSprite(SHADOW, true, id, false, 1, id == COINS ? 25 : 1, false);
+			return from == null ? null : shrunk(from, w, h);
+		});
+		if (s != null && opacity < 256) {
+			s.renderAlpha(x, y, w, h, opacity);
+		} else if (s != null) {
+			s.render(x, y);
+		}
+	}
+
+	static SoftwareSprite shrunk(SoftwareSprite from, int w, int h) {
+		SoftwareSprite to = new SoftwareSprite(w, h);
+		int n = 4; // samples a side
+		for (int i = 0; i < w * h; i++) {
+			int r = 0, g = 0, b = 0, full = 0;
+			for (int k = 0; k < n * n; k++) {
+				int p = from.pixels[(i / w * n + k / n) * from.height / (h * n) * from.width + (i % w * n + k % n) * from.width / (w * n)];
+				if (p != 0) {
+					full++;
+					r += p >> 16 & 255;
+					g += p >> 8 & 255;
+					b += p & 255;
+				}
+			}
+			to.pixels[i] = full * 2 < n * n ? 0 : Math.max(1, r / full << 16 | g / full << 8 | b / full);
+		}
+		return to;
 	}
 
 	private static final java.util.Map<String, Sprite> made = new java.util.HashMap<>();

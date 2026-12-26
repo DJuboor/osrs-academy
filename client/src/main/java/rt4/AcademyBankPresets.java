@@ -27,7 +27,8 @@ package rt4;
 public final class AcademyBankPresets {
 	private static final int BANK = AcademyBankWorn.BANK, ROOT = 61, GRID = 73, GRID_SCROLLBAR = 95, SEARCH_GRID = 102, TITLE = 24;
 	// 530's grid shading (2, 3), the line above the bar (12) and the bar's buttons: hidden while the preview or picker covers them
-	private static final int[] BAR = {2, 3, 12, 14, 15, 16, 17, 18, 19, 20, 21};
+	private static final int LINE = 12; // 530's line over the bar
+	private static final int[] BAR = {2, 3, LINE, 14, 15, 16, 17, 18, 19, 20, 21};
 	static final int VARP_FLAGS = 3404, VARP_ICON = 3405, VARP_PICKER = 3413, VARP_PREVIEW = 3414, PREVIEW_POUCH_BIT = 1 << 8;
 	static final int COUNT = 6, SKILL_ICON = 1 << 16, BOSS_ICON = 2 << 16;
 	// the components the world knows (the server's content.interfaces.BankPresets)
@@ -456,11 +457,12 @@ public final class AcademyBankPresets {
 			bankTitle = title.text == null ? null : title.text.toString();
 			return;
 		}
+		boolean setup = AcademyBankSetup.shown(); // it keeps the bank's shading, and the lines over its bar
 		for (int c : BAR) {
-			all[c].hidden = true;
+			all[c].hidden = !setup || c > LINE;
 		}
 		for (int c = AcademyBank.BUTTON_QTY_1; c < AcademyBank.BUTTON_QTY_1 + 20 && c < all.length; c++) {
-			all[c].hidden = true; // AcademyBank's own buttons and their faces, rules and icons
+			all[c].hidden = !setup || c != AcademyBank.RULE; // AcademyBank's own buttons and their faces, rules and icons
 		}
 		all[GRID].hidden = all[GRID_SCROLLBAR].hidden = all[SEARCH_GRID].hidden = true;
 		int shown = selected(), bankTab = pickingTab();

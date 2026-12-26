@@ -197,7 +197,7 @@ final class AcademyBankPattern {
 		grid.scrollY = Math.max(0, Math.min(grid.scrollY, bottom - grid.height));
 		grid.scrollMaxV = bottom;
 		if (again || bottom != ownMax || grid.height != ownHeight) {
-			resizeThumb(grid.scrollY);
+			resizeThumb(grid, grid.scrollY);
 		}
 		ownMax = bottom;
 		ownHeight = grid.height;
@@ -229,13 +229,14 @@ final class AcademyBankPattern {
 		if (grid.scrollMaxV == ownMax) {
 			grid.scrollMaxV = scriptMax;
 			grid.scrollY = Math.max(0, Math.min(grid.scrollY, scriptMax - grid.height));
-			resizeThumb(grid.scrollY);
+			resizeThumb(grid, grid.scrollY);
 		}
 		ownMax = -1;
 	}
 
-	private static void resizeThumb(int scroll) {
+	private static void resizeThumb(Component grid, int scroll) {
 		HookRequest request = new HookRequest();
+		request.source = grid;
 		request.arguments = new Object[] {SCROLL_SCRIPT, BANK << 16 | SCROLLBAR, BANK << 16 | GRID, scroll};
 		InterfaceList.lowPriorityRequests.addTail(request);
 	}

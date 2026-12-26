@@ -26,6 +26,7 @@ public final class AcademyBank {
 	private static final int ARRANGE = 14, NOTE = 16, BOB = 18, SEARCH = 20; // 530's buttons, each face then icon
 	// components the client adds; the world knows these ids (BankInterface)
 	public static final int BUTTON_QTY_1 = 103, BUTTON_PLACEHOLDERS = 108, BUTTON_DEPOSIT_INV = 109, BUTTON_DEPOSIT_WORN = 110;
+	static final int RULE = BUTTON_QTY_1 + 16; // the rule over the bar, among the components added here
 	public static final int VARP_QTY = 3400, VARP_PLACEHOLDERS = 3401, VARP_BAR = 3402; // 3402: the world handles the bar
 	private static final int VARP_NEW_TAB = 3403; // the tab new items go to (1-8), 0 none
 	private static final int TAB_ALL = 41, TAB_LAST = 25, TAB_SIZES = 4885; // varbits 4885..4892: the items in tabs 1-8
