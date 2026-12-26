@@ -47,6 +47,21 @@ class NexTest {
         assertTrue(GroundItemManager.getItems().isEmpty()) // one piece each
     }
 
+    @Test fun theMessengerWaitsTillATalkIsOver() {
+        val player = TestUtils.getMockPlayer("nex-messenger")
+        core.api.setQuestStage(player, content.data.Quests.DESERT_TREASURE, 100)
+        assertTrue(FrozenDoor.owesLetter(player))
+        core.api.sendNPCDialogue(player, 0, "A long story.")
+        val talk = player.interfaceManager.chatbox
+        FrozenDoor.scheduleMessenger(player)
+        TestUtils.advanceTicks(60, false)
+        assertTrue(player.interfaceManager.chatbox === talk, "still in their talk")
+        assertFalse(player.inventory.contains(NexIds.LETTER, 1))
+        player.interfaceManager.closeChatbox()
+        TestUtils.advanceTicks(2, false)
+        assertTrue(player.inventory.contains(NexIds.LETTER, 1), "and then he comes")
+    }
+
     @Test fun fourPiecesAssembleTheKey() {
         val player = TestUtils.getMockPlayer("nex-assemble")
         NexIds.PIECES.dropLast(1).forEach { player.inventory.add(Item(it)) }

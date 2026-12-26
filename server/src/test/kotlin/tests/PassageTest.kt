@@ -39,8 +39,11 @@ import org.json.simple.parser.JSONParser
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import platform.agent.Mcp
+import platform.live.Access
 import platform.live.Handover
 import platform.live.Watch
+import platform.relay.Crossing
 import platform.relay.Passage
 
 /** A player goes from one server to another while they play (platform.relay.Passage); here both are this one. */
@@ -252,6 +255,87 @@ class PassageTest {
             assertSame(now.clan, lead.communication.clan)
             assertEquals(2, now.clan.players.size)
         } finally { GroupFinder.clear() }
+    }
+
+    /** While an update has a party on two servers each part of it keeps the other's last known bars, till they are together. */
+    @Test fun aPartyOnTwoServersKeepsEachOthersBars() {
+        val (a, b) = listOf("pass_gone", "pass_floor").map { player(it) }
+        val theirs = Crossing::class.java.getDeclaredField("theirs").also { it.isAccessible = true }
+        fun bars(p: Player) = ((JSONParser().parse(content.system.groupfinder.PartyStatus.answer(p.name)) as JSONObject)["members"] as List<*>)
+            .associate { m -> (m as Map<*, *>).let { (it["name"] as String) to Triple((it["hp"] as Number).toInt(), it["where"], it["x"] != null) } }
+        try {
+            val g = GroupFinder.create(a, content.system.groupfinder.Activities.get("dg")!!, size = 5, first = -1)!!
+            assertNull(GroupFinder.join(b, g))
+            a.skills.lifepoints = 6; b.skills.lifepoints = 4
+            // the server left: one goes, the other has a floor to finish
+            Crossing.state = Crossing.State.MOVING
+            val text = Passage.pack(a).toJSONString(); Passage.gone(a); here -= a
+            GroupFinder.tick()
+            assertEquals(mapOf("Pass Floor" to Triple(4, "here", true), "Pass Gone" to Triple(6, "away", false)), bars(b))
+            val later = Passage.pack(b).toJSONString(); Passage.gone(b); here -= b
+            // the server they go to
+            Crossing.state = Crossing.State.NONE; Crossing.coming = true; theirs.set(Crossing, mapOf("pass_floor" to b.index))
+            fun come(t: String) = Passage.arrive(listOf(JSONParser().parse(t) as JSONObject)) { MockSession() }.single().also { here += it }
+            val first = come(text); GroupFinder.tick()
+            assertEquals(mapOf("Pass Gone" to Triple(6, "here", true), "Pass Floor" to Triple(4, "away", false)), bars(first))
+            theirs.set(Crossing, emptyMap<String, Int>())
+            val last = come(later); last.skills.lifepoints = 5; GroupFinder.tick()
+            assertEquals(mapOf("Pass Gone" to 6, "Pass Floor" to 5), bars(first).mapValues { it.value.first }, "once each, as they are now")
+            // one leaves the group; at the update after this one they are none of it
+            Crossing.coming = false; GroupFinder.tick()
+            GroupFinder.groupOf(last)!!.let { GroupFinder.leave(it, it.member(last)!!) }
+            Crossing.state = Crossing.State.BOOTING; GroupFinder.tick()
+            assertEquals(setOf("Pass Gone"), bars(first).keys)
+        } finally { Crossing.state = Crossing.State.NONE; Crossing.coming = false; theirs.set(Crossing, emptyMap<String, Int>()); GroupFinder.clear() }
+    }
+
+    /** The agents' port is the next server's from the first move on: it answers the Party Panel of those still on the one before. */
+    @Test fun thePanelOfOneStillOnTheOldServerIsAnsweredByTheNext() {
+        val (a, b) = listOf("pass_ahead", "pass_behind").map { player(it) }
+        fun field(name: String) = Crossing::class.java.getDeclaredField(name).also { it.isAccessible = true }
+        val line = Class.forName("platform.relay.Crossing\$Line").getDeclaredConstructor(java.net.Socket::class.java).also { it.isAccessible = true }
+        val (wasFile, wasOpen) = Access.file to Access.open
+        val token = java.io.File.createTempFile("pass", ".token")
+        val at = java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress())
+        val old = java.net.Socket(at.inetAddress, at.localPort); val new = at.accept()
+        fun panel(name: String, key: String): Any {
+            val c = java.net.URL("http://127.0.0.1:${Mcp.port}/api/client/party?player=$name").openConnection() as java.net.HttpURLConnection
+            c.setRequestProperty(Access.KEY_HEADER, key)
+            return if (c.responseCode != 200) c.responseCode else ((JSONParser().parse(c.inputStream.reader()) as JSONObject)["members"] as List<*>)
+                .associate { m -> (m as Map<*, *>).let { (it["name"] as String) to (it["hp"] as Number).toInt() } }
+        }
+        try {
+            Access.file = { token }; Access.open = { false }
+            Mcp.context("/api/client/party") { content.system.groupfinder.PartyStatus.handle(it) }; Mcp.start(0)
+            val key = Access.issue(b)
+            val g = GroupFinder.create(a, content.system.groupfinder.Activities.get("dg")!!, size = 5, first = -1)!!
+            assertNull(GroupFinder.join(b, g))
+            a.skills.lifepoints = 6; b.skills.lifepoints = 4
+            // the server left: the first is gone and the port with them, the other can't go yet
+            Crossing.state = Crossing.State.MOVING; field("line").set(Crossing, line.newInstance(old)); Crossing.handed = true; field("ais").set(Crossing, true)
+            val text = Passage.pack(a).toJSONString(); Passage.gone(a); here -= a
+            b.locks.lockMovement(100)
+            GroupFinder.tick(); Crossing.tickEnd()
+            b.skills.lifepoints = 3; GroupFinder.tick(); Crossing.tickEnd()
+            assertEquals(Crossing.State.MOVING, Crossing.state, Crossing.why)
+            val later = Passage.pack(b).toJSONString(); Passage.gone(b); here -= b
+            // the server they go to
+            Crossing.state = Crossing.State.NONE; Crossing.handed = false
+            Crossing.coming = true; field("theirs").set(Crossing, mapOf("pass_behind" to b.index)); field("up").set(Crossing, true); field("from").set(Crossing, line.newInstance(new))
+            fun come(t: String) = Passage.arrive(listOf(JSONParser().parse(t) as JSONObject)) { MockSession() }.single().also { here += it }
+            come(text); GroupFinder.tick(); Crossing.tickStart()
+            assertEquals(mapOf("Pass Behind" to 3, "Pass Ahead" to 6), panel("Pass%20Behind", key))
+            assertEquals(401, panel("Pass%20Behind", "0123456789abcdef"), "theirs alone")
+            field("theirs").set(Crossing, emptyMap<String, Int>())
+            assertEquals(401, panel("Pass%20Behind", key), "one who logged out there")
+            come(later).skills.lifepoints = 5; GroupFinder.tick()
+            assertEquals(mapOf("Pass Ahead" to 6, "Pass Behind" to 5), panel("Pass%20Behind", key), "here, as they are now")
+        } finally {
+            Crossing.state = Crossing.State.NONE; Crossing.coming = false; Crossing.handed = false
+            field("theirs").set(Crossing, emptyMap<String, Int>()); for (f in listOf("ais", "up")) field(f).set(Crossing, false); for (f in listOf("line", "from")) field(f).set(Crossing, null)
+            Mcp.stop(); Access.file = wasFile; Access.open = wasOpen; token.delete()
+            listOf(old, new, at).forEach { it.close() }; GroupFinder.clear()
+        }
     }
 
     @Test fun oneWhoseGroupDidNotComeIsShownNone() {

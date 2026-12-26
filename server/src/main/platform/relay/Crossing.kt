@@ -1,5 +1,6 @@
 package platform.relay
 
+import content.system.groupfinder.PartyStatus
 import core.api.log
 import core.game.ge.GrandExchange
 import core.game.node.entity.player.Player
@@ -31,6 +32,7 @@ import java.util.concurrent.TimeUnit
  * - `world`, with the first players: the shared state goes whole ([Common]) and is the next server's from there on.
  * - `players`: those who go this tick. It makes them, answers `here`, and waits: only on `go` do they live there, and only after
  *   `go` are they gone here, so at every moment one server has a player. Both game threads stand still between the two.
+ * - `parties`: what those still here are told of their group, whose client asks the agents' port: the next server's by now.
  * - `left`: those who logged out here meanwhile, so they may log in there; `end`: nobody is left here.
  * The one before is an older build: what it does not know to send is missing, and the next one does without.
  */
@@ -155,6 +157,7 @@ object Crossing {
             if (theirPort) drop()
             if (go.isNotEmpty()) cross(l, go)
             left(l)
+            parties(l)
             if (theirPort) { ais = true; l.say("ais") }
             val pending = asked.mapTo(HashSet()) { it.p }
             val reasons = Repository.players.filter { it != null && !it.isArtificial && it !in pending }.map { it to Passage.busy(it, held) }
@@ -238,6 +241,14 @@ object Crossing {
         l.say("left", "names" to gone, "with" to Common.named(gone))
         here = here - gone.toSet()
     }
+
+    /** What those still here are told of their group (PartyStatus), when it changed. */
+    private fun parties(l: Line) {
+        if (!handed) return
+        val now = PartyStatus.told()
+        if (now != told) { l.say("parties", "told" to now); told = now }
+    }
+    private var told = emptyMap<String, List<String?>>()
 
     /** One who can't go after all keeps their place: their connection comes back to this server. */
     private fun back(a: Asked) {
@@ -371,6 +382,7 @@ object Crossing {
                         holding = m["more"] == true // the players come at once
                     }
                     "players" -> players(l, m)
+                    "parties" -> PartyStatus.there = m["told"] as Map<String, List<String?>>
                     "left" -> { Common.add(m["with"] as JSONObject); not(m["names"] as List<String>) }
                     "ais" -> aisCome.countDown()
                     "end" -> {

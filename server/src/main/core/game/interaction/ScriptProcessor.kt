@@ -246,6 +246,7 @@ class ScriptProcessor(val entity: Entity) {
     private fun reachesFromHere(): Boolean {
         val target = interactTarget as? Scenery ?: return false
         if (!target.isActive) return false
+        if (entity.location.getDistance(target.location) > Pathfinder.reach(entity)) return false // teleported off since: further than a walk is searched
         val path = Pathfinder.find(entity, target, false, searcher())
         if (!path.isSuccessful || path.isMoveNear) return false
         val last = path.points.lastOrNull() ?: return true

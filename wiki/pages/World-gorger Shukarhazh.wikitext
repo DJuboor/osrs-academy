@@ -22,7 +22,7 @@ The combat level follows the floor, as above. Each level a floor can give, its l
 '''The World-gorger''' attacks every 8 ticks.
 * '''With all three eyes open''' it swings its tail, in melee, at whoever it can walk up to. Protect from Melee stops it whole.
 * '''With any eye closed''' it casts a white ball of magic instead, at anyone in the room it can see. Protect from Magic lets 60% through.
-* '''The crush''': whoever stands under it is hit every 8 ticks for anything up to the most in the table, through prayer ("The creature crushes you as you move beneath it.").
+* '''The crush''': whoever stands under it is hit, in place of its attack, for anything up to the most in the table, through prayer ("The creature crushes you as you move beneath it.").
 * '''The cap on your hits''': with all three eyes open, no hit on it does more than 5. With one closed, no hit does more than 15. With two or three closed there is no limit.
 * '''Its defences''': it has next to no defence against the style of an open eye, and a high one against the style of a closed eye. Crushing blows are the exception: it resists them even while the warrior-eye is open.
 * It tells you how your hits take: "Your attack is highly ineffective." with no eye closed, "Your attack is not very effective." with one, "Your attack is less effective than before." with two and "The creature seems resistant to your weapon." with all three.

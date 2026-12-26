@@ -45,6 +45,12 @@ class DaemonheimBotsTest {
         p.properties.teleportLocation?.let { p.location = it; p.properties.teleportLocation = null }
     }
 
+    /**
+     * A complexity without puzzle rooms, for the ways a companion is to walk: some leave a gap or a rock no companion crosses,
+     * though solved by the test's word, and which puzzle a seed gives goes by the companions' levels, drawn at random.
+     */
+    private val NO_PUZZLES = 2
+
     @Test fun companions_are_near_the_person_and_go_down_armed() {
         val p = delver("dg-suited", 50, 65)
         try {
@@ -161,7 +167,7 @@ class DaemonheimBotsTest {
         val p = delver("dg-rally", 50, 65)
         try {
             val bots = (0 until 3).map { DaemonheimBots.spawn(p.location.transform(it - 1, 1, 0)) }
-            val d = Dungeon(DungeonSettings(8, 4, DungeonSize.SMALL, 4), listOf(p) + bots.map { it.player }, 50001L)
+            val d = Dungeon(DungeonSettings(8, NO_PUZZLES, DungeonSize.SMALL, 4), listOf(p) + bots.map { it.player }, 50001L)
             d.start(); repeat(3) { settle(p) }
             val way = d.layout.criticalPath.dropLast(1)
             d.layout.doors.values.forEach { if (it is Door.Key) d.keys += it.obj }
@@ -213,7 +219,7 @@ class DaemonheimBotsTest {
         try {
             val bots = (0 until 2).map { DaemonheimBots.spawn(p.location.transform(it, 1, 0)) }
             // a plain door left shut next to the way there: a room to explore
-            val d = (1L..300L).asSequence().map { Dungeon(DungeonSettings(8, 6, DungeonSize.SMALL, 3), listOf(p) + bots.map { it.player }, it) }.first { d ->
+            val d = (1L..300L).asSequence().map { Dungeon(DungeonSettings(8, NO_PUZZLES, DungeonSize.SMALL, 3), listOf(p) + bots.map { it.player }, it) }.first { d ->
                 val near = d.layout.pathTo(d.layout.boss).dropLast(1).takeLast(2)
                 d.layout.rooms.any { it !in d.layout.pathTo(d.layout.boss) && d.layout.parent[it] in near && d.layout.doors[it] == Door.Open }
             }
