@@ -543,7 +543,7 @@ void main() { o = texelFetch(s, ivec2(v), 0).bgra; if (o.a <= Q) discard; }`);
   // ---- matrices
   const current = () => mode === 0x1700 ? view : mode === 0x1701 ? project : units[unit].m;
   function changing(s) { if (s !== view) flush(); s.v = ++clock; return s.m; }
-  const before = I(), by = new Float64Array(16);
+  const before = I();
   function multiply(s, b) {
     const m = changing(s), a = before;
     copy(a, m);
@@ -652,14 +652,10 @@ void main() { o = texelFetch(s, ivec2(v), 0).bgra; if (o.a <= Q) discard; }`);
     popMatrix() { if (current() !== view) flush(); current().pop(); },
     translate(x, y, z) { const m = changing(current()); for (let i = 0; i < 4; i++) m[12 + i] += m[i] * x + m[4 + i] * y + m[8 + i] * z; },
     scale(x, y, z) { const m = changing(current()); for (let i = 0; i < 4; i++) { m[i] *= x; m[4 + i] *= y; m[8 + i] *= z; } },
-    rotate(a, x, y, z) {
+    rotate(a, x, y) { // about x, y or z alone, which is all the client asks: two columns are mixed
       if (a === 0) return; // four of five
-      const l = x * x + y * y + z * z === 1 ? 1 : Math.hypot(x, y, z), r = a * Math.PI / 180, s = Math.sin(r), k = Math.cos(r), n = 1 - k, b = by;
-      if (!l) return;
-      x /= l; y /= l; z /= l;
-      b[0] = x * x * n + k; b[1] = y * x * n + z * s; b[2] = x * z * n - y * s; b[4] = x * y * n - z * s; b[5] = y * y * n + k; b[6] = y * z * n + x * s;
-      b[8] = x * z * n + y * s; b[9] = y * z * n - x * s; b[10] = z * z * n + k; b[15] = 1;
-      multiply(current(), b);
+      const m = changing(current()), r = a * Math.PI / 180, s = Math.sin(r), k = Math.cos(r), p = x ? 4 : y ? 8 : 0, q = x ? 8 : y ? 0 : 4;
+      for (let i = 0; i < 4; i++) { const u = m[p + i], v = m[q + i]; m[p + i] = u * k + v * s; m[q + i] = v * k - u * s; }
     },
     ortho(l, r, b, t, n, f) { multiply(current(), [2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, 0, 0, -2 / (f - n), 0, -(r + l) / (r - l), -(t + b) / (t - b), -(f + n) / (f - n), 1]); },
     // light and fog
