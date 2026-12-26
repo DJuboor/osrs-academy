@@ -42,7 +42,7 @@ if [ "${CLEAN:-0}" != 1 ] && ! ssh $S "test -d $D/server/target/classes"; then
   done
 fi
 # server/ with its game cache and the cache tool's sources (a few tests read tools/cache/src/Edits.kt)
-rsync -a --delete --exclude /target --exclude /src --exclude /tools/cache/target --exclude /tools/cache/base \
+rsync -az --delete --exclude /target --exclude /src --exclude /tools/cache/target --exclude /tools/cache/base \
   --exclude /tools/cache/osrs --exclude /tools/cache/osrs.zip --exclude /tools/cache/models --exclude 'data/cache.build' --exclude 'data/players' \
   --exclude 'data/logs' --exclude 'data/academy/quest-helper/drafts' --filter 'P data/academy/quest-helper/' server/ $S:$d/server/ || exit 2
 # the sources by content, not by time: an unchanged file keeps the time it was built at and a changed one takes now, so
@@ -57,7 +57,7 @@ gone=$(rsync -rlpD -c --delete --dry-run --itemize-changes server/src/ $S:$d/ser
        rm -f \"\$out/\$pkg/\$n.class\" \"\$out/\$pkg/\$n\"\\\$*.class ;;
   esac
 done" || exit 2
-rsync -rlpD -c --delete server/src/ $S:$d/server/src/ || exit 2
+rsync -rlpDz -c --delete server/src/ $S:$d/server/src/ || exit 2
 # HealthTest runs deploy/host/health.sh's check
 rsync -a --delete --exclude ship --exclude stack deploy/ $S:$d/deploy/ || exit 2
 # QuestHelperTest reads the shipped guides (../wiki/pages/*/Quick guide.wikitext)
