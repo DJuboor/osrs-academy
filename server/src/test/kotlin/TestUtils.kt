@@ -80,7 +80,8 @@ object TestUtils {
         if(ServerConstants.DATA_PATH == null) {
             ServerConfigParser.parse(this::class.java.getResource("test.conf"))
             System.getProperty("test.saves")?.let { ServerConstants.PLAYER_SAVE_PATH = it } // each fork its own saves (pom.xml's surefire)
-            System.getProperty("test.logs")?.let { ServerConstants.LOGS_PATH = it } // and its own player log database
+            System.getProperty("test.logs")?.let { dir -> ServerConstants.LOGS_PATH = dir // and its own player log database
+                platform.agent.Restart.file = { java.io.File(dir, "ai-restart.json") } } // and what its AIs keep over a restart
             Cache.init(ServerConstants.CACHE_PATH) // data/cache, built by tools/cache/build.sh
             RegionChunk.dirtyListener = ChunkUpdateTracker // as GameWorld.prompt: a tick's end clears the chunks it flagged, else each change is sent again every tick
             ConfigParser().prePlugin()

@@ -234,11 +234,12 @@ class PlayerMcpTest {
         }
         assertTrue(PlayerMcp.awaitGone("pmhand", 5_000), "the client's login goes on once the AI's character is gone")
         TestUtils.getMockPlayer("pmhand").use { client ->
-            until { Copilot.session("pmhand")?.state == "running" }
+            val told = { messages(client).any { "your AI has the controls: fishing shrimp at Draynor" in it } }
+            until(told) // the last thing its AI's return does
             val s = Copilot.session("pmhand")!!
             assertTrue(s.own); assertEquals("fishing shrimp at Draynor", s.goal)
             assertTrue(Agents.get("pmhand")!!.live, "on the client's connection")
-            assertTrue(messages(client).any { "your AI has the controls: fishing shrimp at Draynor" in it })
+            assertTrue(told())
             assertFalse(call(token, "run", mapOf("on" to true)).startsWith("your"), "the AI's calls carry on")
             Copilot.command(client, "stop")
         }
@@ -851,7 +852,7 @@ class PlayerMcpTest {
         // the old world's client left with it: its session ended there
         until { Copilot.session("pmride")?.state == "stopped" }
         Restart.restore()
-        assertFalse(File(core.ServerConstants.DATA_PATH, "academy/ai-restart.json").exists(), "read once")
+        assertFalse(Restart.file().exists(), "read once")
         TestUtils.getMockPlayer("pmride").use { p ->
             until { Copilot.session("pmride")?.state == "running" }
             val s = Copilot.session("pmride")!!
