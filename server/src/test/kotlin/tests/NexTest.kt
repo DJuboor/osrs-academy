@@ -101,6 +101,18 @@ class NexTest {
         assertEquals(listOf(NexIds.FUMUS, NexIds.UMBRA, NexIds.CRUOR, NexIds.GLACIES), NexFight.Phase.values().dropLast(1).map { it.mage })
     }
 
+    /** A ruby bolt sets its own hit after the swing's was held at the line, and a recoil is no swing at all. */
+    @Test fun nothingHurtsNexBelowAPhasesLine() {
+        val nex = NPC(NexIds.NEX, NexIds.CENTRE).also { it.behavior = content.boss.nex.NexBehavior() }; val line = NexFight.phase.threshold
+        TestUtils.getMockPlayer("nexline").use { p ->
+            nex.skills.lifepoints = line + 30
+            nex.impactHandler.handleImpact(p, 100, core.game.node.entity.combat.CombatStyle.RANGE)
+            assertEquals(line, nex.skills.lifepoints)
+            nex.impactHandler.manualHit(p, 10, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+            assertEquals(line, nex.skills.lifepoints)
+        }
+    }
+
     @Test fun uniquesAreEarnedGearAndTradeable() {
         repeat(200) { assertTrue(NexLoot.unique() in NexLoot.UNIQUES.map { it.first }) }
         for ((id, _) in NexLoot.UNIQUES) assertTrue(ItemDefinition.forId(id).getConfiguration(ItemConfigParser.TRADEABLE, false), "$id tradeable")

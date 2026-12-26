@@ -24,6 +24,7 @@ import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
 
 /*
  * Open notes from when this was built (what was guessed, or written with no source to copy). The tiles named here
@@ -611,6 +612,12 @@ class NexBehavior : NPCBehavior(NexIds.NEX) {
             state.estimatedHit = room; state.secondaryHit = -1
             dmg = room
         }
+    }
+
+    /** The siphon and the line hold for what is no swing's hit too: a ruby bolt's effect, a recoil, a poison. */
+    override fun takes(self: NPC, hit: Int, state: BattleState?): Int {
+        if (NexFight.siphoning) { self.skills.heal(hit); return 0 }
+        return min(hit, max(0, self.skills.lifepoints - NexFight.phase.threshold))
     }
 
     override fun afterDamageReceived(self: NPC, attacker: Entity, state: BattleState) = NexFight.checkThreshold(self)
