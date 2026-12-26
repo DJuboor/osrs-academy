@@ -819,6 +819,7 @@ export class LiveMap {
     /** Moves a free camera over a tile, keeping its height and angle. */
     lookOver(x: number, z: number): void {
         this.unfollow();
+        this.renderer.clampCameraHeight(); // aimed from the height it will have: a phone's camera stays lower than it starts
         const cam = this.camera;
         const height = Math.max(0, -cam.getPosY());
         const down = Math.max(Math.sin(-cam.pitch * RS_TO_RADIANS), 0.2);
