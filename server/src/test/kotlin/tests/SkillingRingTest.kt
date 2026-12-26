@@ -62,6 +62,7 @@ class SkillingRingTest {
     /** As the ring of slaying and the amulet of glory. */
     @Test fun itsTeleportWorksUpToLevel30OfTheWilderness() {
         val zone = core.game.world.map.zone.impl.WildernessZone.getInstance()
+        player.details.rights = core.game.node.entity.player.info.Rights.REGULAR_PLAYER // an administrator teleports from anywhere
         for ((level, goes) in listOf(20 to true, 30 to true, 31 to false)) for (ring in listOf(SkillingRing.RINGS[0], SkillingRing.ETERNAL)) {
             player.skullManager.level = level
             Assertions.assertEquals(goes, zone.teleport(player, 1, Item(ring)), "${Item(ring).name}, level $level")
