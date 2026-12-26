@@ -1,5 +1,6 @@
 package content.minigame.castlewars
 
+import content.data.ChargedItem
 import core.api.*
 import core.game.container.impl.EquipmentContainer
 import core.game.node.entity.Entity
@@ -16,7 +17,7 @@ import org.rs09.consts.Items
  */
 class CastleWarsWaitingArea : MapArea {
     companion object {
-        private val VOID = intArrayOf(Items.VOID_KNIGHT_TOP_8839, Items.VOID_KNIGHT_ROBE_8840, Items.VOID_KNIGHT_MACE_8841, Items.VOID_KNIGHT_GLOVES_8842)
+        private val VOID = intArrayOf(Items.VOID_KNIGHT_TOP_8839, Items.VOID_KNIGHT_ROBE_8840, Items.VOID_KNIGHT_MACE_8841, Items.VOID_KNIGHT_GLOVES_8842) + ChargedItem.VOID_SEAL.ids // academy: the seal too; no helm gets this far
     }
 
     override fun defineAreaBorders(): Array<ZoneBorders> = CastleWarsTeam.values().map { it.waitingRoom }.toTypedArray()
