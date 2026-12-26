@@ -7,6 +7,7 @@ import core.api.sendMessage
 import core.api.setAttribute
 import core.api.setVarp
 import core.cache.def.impl.ItemDefinition
+import core.game.container.impl.BankContainer
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
@@ -176,7 +177,7 @@ object UltraPouch {
             on(ID, IntType.ITEM, "empty (noted)") { player, _ -> if (player.bank.isOpen) emptyToBank(player) else empty(player, noted = true); true }
             on(ID, IntType.ITEM, "check") { player, _ -> sendMessage(player, describe(player)); true }
             // used on a bank booth it fills from the bank, as the seed box does
-            onUseWith(IntType.SCENERY, ID, *BankBoothListener.BANK_BOOTHS) { player, _, _ -> fillFromBank(player); true }
+            onUseWith(IntType.SCENERY, ID, *BankBoothListener.BANK_BOOTHS) { player, _, _ -> if (!BankContainer.asksPin(player)) fillFromBank(player); true }
         }
     }
 }

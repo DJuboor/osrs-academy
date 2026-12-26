@@ -205,6 +205,15 @@ public final class BankContainer extends Container {
 		return !player.getBankPinManager().isUnlocked() && !GameWorld.getSettings().isDevMode();
 	}
 
+	/** academy: whether the PIN comes first, its pad opened if so: for what takes from the bank, or coins kept elsewhere, without open(). */
+	public static boolean asksPin(Player player) {
+		if (!hidden(player)) {
+			return false;
+		}
+		player.getBankPinManager().openType(0);
+		return true;
+	}
+
 	/**
 	 * Closes the bank.
 	 */
