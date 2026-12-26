@@ -59,6 +59,18 @@ class SkillingRingTest {
         Assertions.assertTrue(place.withinDistance(core.game.world.map.Location(2996, 3368, 0), 2))
     }
 
+    /** As the ring of slaying and the amulet of glory. */
+    @Test fun itsTeleportWorksUpToLevel30OfTheWilderness() {
+        val zone = core.game.world.map.zone.impl.WildernessZone.getInstance()
+        for ((level, goes) in listOf(20 to true, 30 to true, 31 to false)) for (ring in listOf(SkillingRing.RINGS[0], SkillingRing.ETERNAL)) {
+            player.skullManager.level = level
+            Assertions.assertEquals(goes, zone.teleport(player, 1, Item(ring)), "${Item(ring).name}, level $level")
+        }
+        player.skullManager.level = 21
+        Assertions.assertFalse(zone.teleport(player, 1, null))
+        player.skullManager.level = 0
+    }
+
     @Test fun eachTeleportUsesAChargeAndTheLastLeavesTheGem() {
         player.inventory.add(Item(SkillingRing.RINGS[6]))
         teleport()
@@ -160,7 +172,7 @@ class SkillingRingTest {
 
     @Test fun theBuyTabSellsTheRing() {
         val ring = SkillingRewards.BUY_LIST.last()
-        Assertions.assertEquals(platform.scaling.Scaling.pointPrice(75), ring.cost)
+        Assertions.assertEquals(75, ring.cost)
         state.points = ring.cost
         Assertions.assertNull(ring.buy(player))
         Assertions.assertEquals(1, player.inventory.getAmount(SkillingRing.RINGS[0]))
