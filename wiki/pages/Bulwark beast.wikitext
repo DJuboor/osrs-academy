@@ -44,7 +44,7 @@ The combat level follows the floor, as above. Each level a floor can give, its l
 * '''Lightning''' (magic): a bolt at the player it is fighting, which then jumps to the nearest player not yet struck, a tick a jump, until everyone in the room has been. Protect from Magic stops it whole, but anyone it jumps to who is praying it loses 10 prayer points. The first player struck loses none.
 * '''Bite''' (melee): at the player it is fighting, if they stand beside it. Protect from Melee stops it whole.
 * '''Falling rocks''': about one attack in 15 it stamps, and 3 ticks later rocks hit every player in the room, through prayer. You cannot outrun them. They fall on the beast too: it loses 2 to 6 life points, and 20 to 60 of its armour.
-* '''Trample''': run under it and it tramples you, at most once every 4 ticks, for up to its usual hit, through prayer. If it steps over you itself it does not, until you have been out from under it.
+* '''Trample''': run under it and it tramples you, in place of its attack, for up to its usual hit, through prayer. If it steps over you itself it does not, until you have been out from under it.
 
 == Killing it ==
 * With magic, ignore the armour and cast.

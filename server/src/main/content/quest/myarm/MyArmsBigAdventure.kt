@@ -100,9 +100,7 @@ class MyArmsBigAdventure : Quest(Quests.MY_ARMS_BIG_ADVENTURE, 94, 93, 1, VARP, 
             const val GROWN = 14           // 18855, Pick
         }
 
-        /** Favour in Tai Bwo Wannai, kept by the Cleanup minigame. That minigame is not built yet (board item
-         *  m-tai-bwo-wannai-cleanup): until it writes this attribute, an account reads as having the favour. */
-        const val ATTR_FAVOUR = "/save:tbwcu:favour"
+        /** Favour in Tai Bwo Wannai, kept by the Cleanup minigame. */
         const val FAVOUR_NEEDED = 60
         fun favour(player: Player): Int = content.minigame.tbwcleanup.TbwCleanup.myArmFavour(player) // academy: the Cleanup keeps favour now
         fun spendFavour(player: Player) {
@@ -112,13 +110,11 @@ class MyArmsBigAdventure : Quest(Quests.MY_ARMS_BIG_ADVENTURE, 94, 93, 1, VARP, 
         const val ATTR_COMPOSTED = "/save:myarm:composted" // super/ultracompost given to My Arm's patch
         const val ATTR_CURED = "/save:myarm:cured"
 
-        val KITCHEN_DOOR = Location(2839, 3690, 0)
         val ROOF = ZoneBorders(2822, 3665, 2838, 3701, 0)
         val ROOF_LANDING = Location(2829, 3678, 0)          // under the Troll ladder's top (18833 at 2828,3677)
         val ARDOUGNE_DOCK = Location(2683, 3272, 0)
         val BRIMHAVEN_DOCK = Location(2772, 3225, 0)
         val PATCH_LOC = Location(2830, 3695, 0)             // object 18867
-        val MY_ARM_ROOF = Location(2829, 3697, 0)
 
         // NPCs. My Arm 4947 is the cache's talking My Arm; 4950/4953/4955/4956 are varbit 2790 wrappers for him.
         const val MY_ARM = 4947
@@ -281,25 +277,15 @@ class MyArmsBigAdventure : Quest(Quests.MY_ARMS_BIG_ADVENTURE, 94, 93, 1, VARP, 
     }
 
     /** Quest.start would set stage 10; this quest's stage is its config value / 5, so it starts at 2 (config 10). */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player): Boolean =
         getStatLevel(player, Skills.FARMING) >= 29 && hasLevelStat(player, Skills.WOODCUTTING, 10) &&
             isQuestComplete(player, Quests.EADGARS_RUSE) && isQuestComplete(player, Quests.JUNGLE_POTION) &&
             hasRequirement(player, Quests.THE_FEUD, false) // The Feud may be unbuilt: its soft gate decides then
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         setVarbit(player, VARBIT, configValue(stage(player)), true)
         setVarbit(player, VB_BARNABY, if (stage(player) == AT_ARDOUGNE) 1 else 0, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

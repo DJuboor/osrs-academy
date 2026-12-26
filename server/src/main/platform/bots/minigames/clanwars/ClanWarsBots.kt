@@ -89,8 +89,6 @@ class BotClan(val spec: ClanSpec) {
     /** the war it is in, as last seen, and the tick it was first seen */
     var war: ClanWarsActivityPlugin? = null
     var warSince = 0
-    /** the enemy its leader last called, while the call stands */
-    val pile: Player? get() = repo?.let { r -> war?.let { w -> ClanWarsBots.call(w, w.clans.indexOfFirst { it === r }) } }
     /** what has been said once in this war */
     val said = HashSet<String>()
 }
@@ -169,8 +167,6 @@ object ClanWarsBots : PopulationController("clanwars") {
     private fun mercenary(bot: MinigameBot) = bot.memory["mercenary"] == true
 
     private fun combat(bot: MinigameBot) = bot.player.properties.currentCombatLevel
-
-    override fun peopleAround() = people().any { NEAR.insideBorder(it) || it.communication.clan?.clanWar is ClanWarsActivityPlugin }
 
     override fun newProfile(): BotProfile {
         joining = null
@@ -392,6 +388,25 @@ object ClanWarsBots : PopulationController("clanwars") {
 
     override fun committed(bot: MinigameBot) = busy(bot.player.communication.clan)
 
+    /** A clan's leader before the rest: its chat is there for them to be in. */
+    override fun written() = super.written().sortedByDescending { it["leads"] == true }
+
+    override fun remember(bot: MinigameBot, o: org.json.simple.JSONObject) {
+        val c = bot.side as? BotClan ?: return
+        o["clan"] = c.spec.name; o["leads"] = c.leader === bot; o["chat"] = c.repo?.owner
+        o["familiar"] = bot.player.familiarManager.hasFamiliar()
+    }
+
+    override fun recall(bot: MinigameBot, o: org.json.simple.JSONObject) {
+        val c = clans.firstOrNull { it.spec.name == o["clan"] } ?: return
+        bot.side = c
+        if (o["leads"] == true) {
+            if (c.leader !== bot) found(c, bot)
+            (o["chat"] as? String)?.let { ClanRepository.getClans()[it] = c.repo } // the people in it find it by the name it had there
+        } else if (bot.player.communication.clan !== c.repo) enlist(bot, c)
+        if (o["familiar"] == true && !bot.player.familiarManager.hasFamiliar()) summon(bot)
+    }
+
     override fun organise() {
         for (c in clans) {
             val war = c.repo?.clanWar as? ClanWarsActivityPlugin
@@ -535,7 +550,7 @@ object ClanWarsBots : PopulationController("clanwars") {
 
     /** A war of bots alone that has run [botWarMaxSeconds] goes to the side with more left standing, so both clans are free again. */
     private fun callTime(c: BotClan, war: ClanWarsActivityPlugin) {
-        if (now - c.warSince < ticks(botWarMaxSeconds) || (war.fighters[0] + war.fighters[1] + war.viewers).any { !it.isArtificial }) return
+        if (now - c.warSince < ticks(botWarMaxSeconds) && !platform.relay.Crossing.leaving || (war.fighters[0] + war.fighters[1] + war.viewers).any { !it.isArtificial }) return
         val a = war.fighters[0].size; val b = war.fighters[1].size
         if (a == b) war.finish(null, 2, 2) else war.finish(if (a > b) 0 else 1, 6, 10)
     }
@@ -559,6 +574,7 @@ object ClanWarsBots : PopulationController("clanwars") {
      * as many a side as the smaller clan has). A clan a person has joined goes first and need not wait for the other's rest.
      */
     private fun botWars() {
+        if (platform.relay.Crossing.leaving) return // back in the hall before the next server takes them
         for (c in clans) {
             val foe = c.challenging ?: continue
             if (now < c.declareAt) continue

@@ -231,7 +231,7 @@ object Tools {
             settleLater(a, (n(args, "maxTicks") ?: 30).coerceIn(1, 300), since)
         },
         Tool("inventory_option", "Click an option on an inventory item by name (Wield, Wear, Eat, Drink, Drop, Bury, Empty, ...), or \"Remove\", \"Operate\" or one of its own options (observe lists them on the equipment) on an equipped item, then wait until idle or a dialogue or interface opens.",
-            player + mapOf("item" to str("item name as shown"), "option" to str("the option, e.g. Wield, Eat, Drop, Remove")), listOf("player", "item", "option")) { args ->
+            player + mapOf("item" to str("item name as shown"), "option" to str("the option, e.g. Wield, Eat, Drop, Remove"), "maxTicks" to int("default 20; 1 is enough to eat or drink on the move")), listOf("player", "item", "option")) { args ->
             val a = need(args)
             val since = a.log.last
             val item = args["item"].toString(); val option = args["option"].toString()
@@ -259,7 +259,7 @@ object Tools {
                 val wornOpt = option.equals("Remove", true) || option.equals("Operate", true)
                 throw ToolError("no \"$item\" in your inventory${if (wornOpt) " or equipment" else ""}; inventory: ${p.inventory.toArray().filterNotNull().map { it.name }.distinct().joinToString()}")
             }
-            settleLater(a, 20, since)
+            settleLater(a, (n(args, "maxTicks") ?: 20).coerceIn(1, 300), since)
         },
         Tool("use_item", "Use an inventory item on a target: another inventory item, or the nearest NPC, object or ground item with that name (raw fish on a range, tinderbox on logs, ore on a furnace), or a nearby player by name (a cracker). Waits like interact; a make-X menu that opens is answered with dialogue_choose or press_button.",
             player + mapOf("item" to str("inventory item name; \"Name (id)\" picks one of several with the same name"), "target" to str("inventory item, NPC, object or ground item name"), "x" to int("optional tile x: of several with the name, the one nearest this tile"), "y" to int("optional tile y"), "radius" to int("search radius, default 15"), "maxTicks" to int("default 100 (a long walk to the target fits)")),
@@ -470,7 +470,7 @@ object Tools {
             }
             settleLater(a, 10, since)
         },
-        Tool("wait_event", "Wait for something to happen: any event of `kinds` after event number `since` (your last seen; default now), or an `until` condition, checked each tick, or `maxTicks`. Kinds: chat, pm, under_attack, died, level_up, inventory_full, idle, arrived, dialogue, logout, message, kill, trade_request, duel_request, request, interface (a main interface opened or closed), and xp and damage_dealt (listed only when named here). until: {item, count} (carrying at least count), {inventory_full: true}, {skill, level}, {hitpoints_at_most}, {idle: true}, {x, y, radius}, {interface: id} (that interface is open; 0: none is), {quest, stage} (at least that stage), {varbit, value}. Returns reason event|condition|timeout with the status block.",
+        Tool("wait_event", "Wait for something to happen: any event of `kinds` after event number `since` (your last seen; default now), or an `until` condition, checked each tick, or `maxTicks`. Kinds: chat, pm, under_attack, died, level_up, inventory_full, idle, arrived, dialogue, logout, message, kill, trade_request, duel_request, request, shout (what an NPC calls out over its head, such as a boss's warning: npc, id, index, x, y, text), interface (a main interface opened or closed), and xp and damage_dealt (listed only when named here). until: {item, count} (carrying at least count), {inventory_full: true}, {skill, level}, {hitpoints_at_most}, {idle: true}, {x, y, radius}, {interface: id} (that interface is open; 0: none is), {quest, stage} (at least that stage), {varbit, value}. Returns reason event|condition|timeout with the status block.",
             player + mapOf("kinds" to mapOf("type" to "array", "items" to mapOf("type" to "string"), "description" to "event kinds to wake on"),
                 "since" to int("event number already seen"), "maxTicks" to int("default 100; one call waits at most about 40 seconds"),
                 "until" to mapOf("type" to "object", "description" to "a condition checked each tick")), listOf("player")) { args ->
@@ -1915,6 +1915,4 @@ object Tools {
         if (same.isNotEmpty()) throw ToolError("No nearby \"$target\" has a \"$option\" option; its options: ${same.flatMap { (it["options"] as? List<*>) ?: listOf("Take") }.distinct().joinToString()}")
         throw ToolError("Nothing named \"$target\" within $radius tiles; nearby: ${any.map { (it as Map<*, *>)["name"] }.distinct().take(20).joinToString()}")
     }
-
-    @Suppress("unused") private val keepImports = listOf(NPC::class, GameWorld::class, Repository::class)
 }

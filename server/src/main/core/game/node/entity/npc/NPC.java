@@ -404,6 +404,11 @@ public class NPC extends Entity {
 	}
 	
 	@Override
+	public int takes(int hit, BattleState state) {
+		return behavior.takes(this, hit, state);
+	}
+
+	@Override
 	public boolean isAttackable(Entity entity, CombatStyle style, boolean message) {
 		if (isInvisible()) {
 			return false;
@@ -528,6 +533,12 @@ public class NPC extends Entity {
 			sendChat(forceTalk);
 			setAttribute("lastForceTalk", GameWorld.getTicks() + RandomFunction.random(15, 30));
 		}
+	}
+
+	@Override
+	public boolean sendChat(String string) {
+		platform.agent.Agents.shouted(this, string); // academy: agents nearby hear it (they have no client to show it)
+		return super.sendChat(string);
 	}
 
 	private boolean walkToNextDest() {

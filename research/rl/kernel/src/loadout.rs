@@ -866,8 +866,8 @@ impl Player {
         e += 8.0;
         match style {
             0 if self.void(11665) => e *= 1.0 + 0.1,
-            1 if self.void(11664) => e *= 1.2,
-            2 if self.void(11663) => e *= 1.3,
+            1 if self.void(11664) => e *= 1.1,
+            2 if self.void(11663) => e *= 1.45,
             _ => {}
         }
         let bonus = if style == 2 { 3 } else { self.bonus_type as usize };
@@ -908,7 +908,7 @@ impl Player {
         }
         e += 8.0;
         if self.void(11664) {
-            e *= 1.2;
+            e *= 1.1;
         }
         let mut strength = self.bonus[14];
         if (self.piped() || it(self.weapon()).ammo_slot == 3) && self.equip[13].n > 0 {

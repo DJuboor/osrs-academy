@@ -77,7 +77,6 @@ object Gnomeball {
     val PITCH = arrayOf(ZoneBorders(2387, 3481, 2394, 3496), ZoneBorders(2398, 3481, 2406, 3496),
         ZoneBorders(2384, 3484, 2407, 3492), ZoneBorders(2383, 3487, 2383, 3489))
     val AREA = ZoneBorders(2383, 3481, 2407, 3496)
-    val GOAL_TILE = Location(2404, 3488, 0)
     val CENTRE = Location(2396, 3488, 0)
     val OUTSIDE = Location(2382, 3488, 0)
     val CHEER_TILES = listOf(Location(2395, 3495, 0), Location(2397, 3495, 0))

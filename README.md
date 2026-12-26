@@ -35,7 +35,7 @@ cloud; 12 GB of memory and 15 GB of disk.
 
 **From an AI app, nothing to install.** Add the world's MCP address, `https://play.osrs-academy.org/mcp` (your own
 world's: `http://localhost:7796/mcp`), sign in when the app asks (Claude Code: `claude mcp add --transport http osrs
-<address>`, then `/mcp`) and Allow. No token is copied. The website's **My AI** page (`/ai`) has the steps for Claude,
+<address>`, then `/mcp`) and Allow. No token is copied. The website's **MCP & Bots** page (`/connect`) has the steps for Claude,
 ChatGPT, Cursor and others, and the tools an AI may call.
 
 **From this machine, any model.** With a clone and [uv](https://docs.astral.sh/uv/):

@@ -3,7 +3,6 @@ package academy.cache
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 import java.nio.ByteBuffer
-import java.nio.file.Files
 import java.nio.file.Path
 
 // ---- Dungeoneering: the Daemonheim spellbook, 634's (cache 283's interface 950) ----
@@ -116,14 +115,14 @@ fun spellbookComponent(d: ByteArray, moved: (Int) -> Int): ByteArray {
  */
 fun portDgSpellbook(dir: Path, write: (Int, Int, Int, ByteArray) -> Unit, ours: (Int, Int, Int) -> ByteArray?) {
     for (g in SPELLBOOK_MOVED.keys + SPELLBOOK_OWN) {
-        val mine = Files.readAllBytes(dir.resolve("sprite/$g.dat"))
+        val mine = Pieces.read(dir.resolve("sprite/$g.dat"))
         write(8, SPELLBOOK_MOVED[g] ?: g, 0, mine)
     }
     val shown = HashSet<Int>()
-    val files = dir.resolve("iface/$SPELLBOOK_634").toFile().list()!!.filter { it.endsWith(".dat") }.map { it.removeSuffix(".dat").toInt() }.sorted()
+    val files = Pieces.ids(dir.resolve("iface/$SPELLBOOK_634"))
     check(files == files.indices.toList()) { "634 interface $SPELLBOOK_634: components not 0 until ${files.size}" }
     val moved = { g: Int -> SPELLBOOK_MOVED[g] ?: g }
-    for (f in files) write(INTERFACES, DG_SPELLBOOK, f, spellbookComponent(Files.readAllBytes(dir.resolve("iface/$SPELLBOOK_634/$f.dat"))) { g ->
+    for (f in files) write(INTERFACES, DG_SPELLBOOK, f, spellbookComponent(Pieces.read(dir.resolve("iface/$SPELLBOOK_634/$f.dat"))) { g ->
         if (g >= 0) shown += g
         moved(g)
     })

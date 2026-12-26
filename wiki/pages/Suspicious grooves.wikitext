@@ -10,21 +10,23 @@ The '''suspicious grooves''' room is one of the puzzle rooms of [[Dungeoneering]
 * The grooves can't be walked over. In each row one set of the four is safe; which one is drawn when the floor is made.
 
 == Solving it ==
+# On Occult and Warped floors, ''Investigate'' the sets of the first row to learn which is safe (below).
 # Stand directly beside a set of grooves in the first row (not at a corner) and ''Step-onto'' it.
 # The safe set lets you step on. From there do the same at the second row, then the third.
 # Stepping onto the third row's safe set solves the room: "You hear a click. All the doors in the room are now unlocked."
-* There is no way to tell the safe set from the others but to try. At worst a row costs three wrong tries.
+* '''Investigate''' is an option of the grooves on Occult and Warped floors (36 to 60). It tells whether a set is trapped, and never hurts: "You find no trap in these grooves: they look safe to step onto." or "You find a trap in these grooves: spikes would shoot up." It can fail ("You can't tell whether these grooves are trapped."): try again. The chance it tells is 25%, and half a percent more for each [[Thieving]] level: 50% at level 50, 74% at 99.
+* On Frozen, Abandoned and Furnished floors the grooves have ''Step-onto'' alone, so there is no way to tell but to try. At worst a row costs three wrong tries.
 * Sprung grooves stay sprung, so each row shows which sets have been tried.
 * Solving the room opens its doors for the whole party, but the grooves stay: each teammate still crosses by the safe sets, and a wrong one still hurts.
 
 == What can go wrong ==
 * A wrong set: "Spikes shoot up from the grooves!" You lose a fifth of your maximum life points and stay where you are. The spikes stay up for the rest of the floor.
 * ''Step-onto'' a set whose spikes are already up hurts the same again.
-* Three wrong tries in one row cost three fifths of your life points: eat between tries.
+* Three wrong tries in one row cost three fifths of your life points: ''Investigate'' first where you can, and eat between tries.
 * From too far off or from a corner: "You need to stand next to the grooves to step onto them."
 
 == Skills and experience ==
-None: the room asks no skill and gives no experience.
+The room asks no skill level and gives no experience. A higher Thieving level makes ''Investigate'' tell more often; boosts count.
 
 == See also ==
 * [[Dungeoneering]]

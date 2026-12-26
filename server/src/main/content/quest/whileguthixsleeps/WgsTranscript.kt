@@ -115,9 +115,6 @@ object WgsTranscript {
     /** The first message box of a section: the one-line responses of doors, chests and statues. */
     fun box(key: String): String = sections[key]?.firstOrNull { it.kind == 'B' && it.b.isNotEmpty() }?.b ?: ""
 
-    /** Every message box of a section, in order. */
-    fun boxes(key: String): List<String> = sections[key]?.filter { it.kind == 'B' && it.b.isNotEmpty() }?.map { it.b } ?: emptyList()
-
     private val NAMED = Regex("""\[[Pp]layer name]|\bPlayer(?=[,;!?.])""")
     private val EITHER = Regex("""\[([A-Za-z']+)/([A-Za-z']+)]""")
 

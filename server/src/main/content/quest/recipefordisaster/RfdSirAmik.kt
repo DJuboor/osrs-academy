@@ -34,12 +34,10 @@ object SirAmik {
     fun needsEgg(player: Player) = !Guest.AMIK.freed(player) && intArrayOf(Items.EVIL_CHICKENS_EGG_7477, Items.BRULEE_7474, Items.BRULEE_7475, Items.BRULEE_SUPREME_7476).none { inInventory(player, it) || inBank(player, it) }
 
     // Zanaris and the lair (checked against the clipping dump)
-    val SHRINE = Location(2453, 4476, 0)
     val LAIR_ARRIVE = Location(2457, 4356, 0)
     val LAIR_EXIT = Location(2453, 4473, 0)
     val LAIR = ZoneBorders(2432, 4352, 2495, 4415)
     val CHICKEN = Location(2470, 4380, 0)
-    val VANILLA = Location(2817, 2895, 0)
     val ZANARIS = ZoneBorders(2368, 4352, 2495, 4479)
     val LUMBRIDGE = ZoneBorders(3200, 3200, 3240, 3240)
 
@@ -52,7 +50,6 @@ class RfdSirAmikListeners : InteractionListener {
         const val CHICKEN_SHRINE = 12093  // the Evil Chicken shrine in Zanaris (2453,4477)
         const val LAIR_PORTAL = 12260     // the way out of the lair (2459,4354)
         const val NEST = 12259            // the Evil Chicken's nest (2453,4402); it has no option in this cache, so the egg comes from the kill
-        const val FLAMBE = 1234           // K'klik's breath (graphics)
     }
 
     override fun defineListeners() {

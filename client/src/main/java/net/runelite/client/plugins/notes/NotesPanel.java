@@ -154,9 +154,4 @@ class NotesPanel extends PluginPanel
 
 		add(notesContainer, BorderLayout.CENTER);
 	}
-
-	void setNotes(String data)
-	{
-		notesEditor.setText(data);
-	}
 }

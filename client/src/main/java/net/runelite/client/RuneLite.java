@@ -20,7 +20,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import javax.inject.Inject;
 import javax.inject.Provider;
-import javax.swing.SwingUtilities;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
 import net.runelite.client.callback.ClientThread;
@@ -310,19 +309,6 @@ public final class RuneLite
 			type = ((ParameterizedType) type).getRawType();
 		}
 		return getInstance((Class<?>) type);
-	}
-
-	/** On the EDT, as RuneLite runs plugin start-up there. */
-	public static void onSwing(Runnable r)
-	{
-		if (SwingUtilities.isEventDispatchThread())
-		{
-			r.run();
-		}
-		else
-		{
-			SwingUtilities.invokeLater(r);
-		}
 	}
 
 	private RuneLite()

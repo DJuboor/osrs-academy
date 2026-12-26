@@ -8,7 +8,7 @@ The quickest to get:
 * The '''[[Construction cape]]''' and '''[[Max cape]]''', and a house with a portal nexus and jewellery box: see [[Optimal player-owned house]].
 
 == Rules for every teleport ==
-* '''Wilderness''': no teleport works above Wilderness level 20, except the [[Amulet of glory]] and [[Ring of slaying]], which work up to level 30.
+* '''Wilderness''': no teleport works above Wilderness level 20, except the [[Amulet of glory]], the [[Ring of slaying]] and the [[Gatherer's ring]], which work up to level 30.
 * '''Teleblock''' stops every teleport, including home teleports.
 * Some places (minigames, cutscenes) forbid teleporting.
 * '''Quests''': a teleport that names a quest needs it finished.<!--worlds--> On Express every quest is done as you leave Tutorial Island.<!--/worlds-->
@@ -140,6 +140,8 @@ In the backpack, teleport jewellery shows '''Wear''', '''Rub''' and '''Use'''; R
 | [[Digsite pendant]] || 5, crumbles || Digsite {{Tile|3342|3445|0}}
 |-
 | [[Ring of slaying]] || 8, then reverts to an enchanted gem || Sumona in Pollnivneach {{Tile|3361|2994|0}}; Slayer Tower {{Tile|3428|3535|0}}; Rellekka Slayer Caves {{Tile|2792|3615|0}}; Tarn's Lair {{Tile|3187|4601|0}} (needs [[Haunted Mine]])
+|-
+| [[Gatherer's ring]] || 8, then reverts to a gatherer's gem; the eternal one never runs out || the [[Skilling master]] in Falador Park {{Tile|2997|3367|0}}
 |}
 
 == Capes ==

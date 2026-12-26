@@ -2,8 +2,8 @@ package content.quest.makinghistory
 
 import content.data.Quests
 import content.interfaces.BookInterface
-import content.interfaces.BookLine
-import content.interfaces.Page
+import content.interfaces.wrapWords
+import content.interfaces.bookPages
 import content.interfaces.PageSet
 import content.quest.makinghistory.MakingHistory.Companion.CHEST
 import content.quest.makinghistory.MakingHistory.Companion.COMPLETE
@@ -227,29 +227,10 @@ object Books {
         )
     }
 
-    private fun wrap(paragraph: String): List<String> {
-        if (paragraph.isEmpty()) return listOf("")
-        val out = ArrayList<String>()
-        val line = StringBuilder()
-        for (word in paragraph.split(" ")) {
-            if (line.isNotEmpty() && line.length + 1 + word.length > WIDTH) { out.add(line.toString()); line.setLength(0) }
-            if (line.isNotEmpty()) line.append(' ')
-            line.append(word)
-        }
-        if (line.isNotEmpty()) out.add(line.toString())
-        return out
-    }
-
     /** Paragraphs wrapped to the book's width, a blank line between them, eleven lines a page and two pages a spread. */
-    fun pages(paragraphs: List<String>): Array<PageSet> {
-        val lines = paragraphs.flatMapIndexed { i, para -> if (i == 0) wrap(para) else listOf("") + wrap(para) }
-        return lines.chunked(22).map { spread ->
-            PageSet(
-                Page(*spread.take(11).mapIndexed { i, l -> BookLine(l, 55 + i) }.toTypedArray()),
-                Page(*spread.drop(11).mapIndexed { i, l -> BookLine(l, 66 + i) }.toTypedArray()),
-            )
-        }.toTypedArray()
-    }
+    fun pages(paragraphs: List<String>): Array<PageSet> = bookPages(paragraphs.flatMapIndexed { i, para ->
+        (if (i > 0) listOf("") else emptyList()) + if (para.isEmpty()) listOf("") else wrapWords(para, 30)
+    })
 
     fun read(player: Player, title: String, paragraphs: List<String>) {
         val book = pages(paragraphs)

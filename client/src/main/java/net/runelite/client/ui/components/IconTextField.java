@@ -281,11 +281,6 @@ public class IconTextField extends JPanel
 		iconWrapperLabel.setIcon(imageIcon);
 	}
 
-	public void setIcon(ImageIcon imageIcon)
-	{
-		iconWrapperLabel.setIcon(imageIcon);
-	}
-
 	public String getText()
 	{
 		return textField.getText();
@@ -338,15 +333,6 @@ public class IconTextField extends JPanel
 	public void removeKeyListener(KeyListener keyListener)
 	{
 		textField.removeKeyListener(keyListener);
-	}
-
-	public void setEditable(boolean editable)
-	{
-		textField.setEditable(editable);
-		if (!editable)
-		{
-			super.setBackground(textField.getBackgroundColor());
-		}
 	}
 
 	@Override

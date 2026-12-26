@@ -1,0 +1,156 @@
+'''Barbarian Training''' is seven lessons from [[Otto Godblessed]] that open new ways to fish, smith, light fires and mix potions. The last one opens the way into the [[Ancient Cavern]], where the [[mithril dragon]]s are.⟦when skip_errands⟧ It counts as done on this world: everything below works without talking to Otto. The spears and hastae still need [[Tai Bwo Wannai Trio]].⟦else⟧⟦end⟧
+
+Otto lives in the hut by [[Baxtorian Falls]] {{Tile|2500|3488|0}}. The [[games necklace]] to [[Barbarian Outpost]] lands you a walk north of him.
+
+== The lessons ==
+Ask Otto for a lesson, do it once, and go back to him to finish it. The harpoon, rod and bow lessons don't wait for each other.
+{| class="wikitable"
+! Lesson !! Do this !! You need
+|-
+| Rod fishing || take the [[barbarian rod]] from under Otto's bed and catch a fish at the lake || 48 [[Fishing]], 15 [[Strength]], 15 [[Agility]]
+|-
+| Herblore (after rod fishing) || bring Otto an attack mix || 4 [[Herblore]]
+|-
+| Harpoon fishing by hand || catch a tuna, swordfish or shark with no harpoon || 55 Fishing, 35 Strength
+|-
+| Spears (after harpoon fishing) || smith a spear on the anvil by Otto's hut || [[Tai Bwo Wannai Trio]], 5 [[Smithing]]
+|-
+| Hastae (after spears) || smith a hasta on the same anvil || 5 Smithing
+|-
+| Firemaking with a bow || light oak logs with a bow || 35 [[Firemaking]]
+|-
+| Pyre ships (after the bow) || send off a barbarian's chewed bones || bones from the [[Ancient Cavern]]
+|}
+
+== Fishing ==
+'''With the heavy rod''', at the lake by Otto's hut. Use feathers, fishing bait, fish offcuts, roe or caviar.
+{| class="wikitable"
+! Fish !! Fishing !! Strength and Agility !! Fishing XP !! Strength and Agility XP
+|-
+| Leaping trout || 48 || 15 || {{XP here|50|Fishing}} || {{XP here|5}} each
+|-
+| Leaping salmon || 58 || 30 || {{XP here|70|Fishing}} || {{XP here|6}} each
+|-
+| Leaping sturgeon || 70 || 45 || {{XP here|80|Fishing}} || {{XP here|7}} each
+|}
+Use a [[knife]] on the fish for roe or caviar.
+
+'''With bare hands''', at any harpoon spot. A little Strength experience comes on top of the Fishing.
+{| class="wikitable"
+! Fish !! Fishing !! Strength !! Strength XP
+|-
+| Tuna || 55 || 35 || {{XP here|8|Strength}}
+|-
+| Swordfish || 70 || 50 || {{XP here|10|Strength}}
+|-
+| Shark || 96 || 76 || {{XP here|11|Strength}}
+|}
+
+== Spears and hastae ==
+Use a bar on the anvil by Otto's hut with a [[hammer]] and one log. A hasta is a one-handed spear, so you can hold a shield with it. You can't wield one until you have finished that lesson's smithing.
+{| class="wikitable"
+! Metal !! Log !! Smithing !! XP
+|-
+| Bronze || normal || 5 || {{XP here|25|Smithing}}
+|-
+| Iron || oak || 20 || {{XP here|50|Smithing}}
+|-
+| Steel || willow || 35 || {{XP here|75|Smithing}}
+|-
+| Mithril || maple || 55 || {{XP here|100|Smithing}}
+|-
+| Adamant || yew || 75 || {{XP here|125|Smithing}}
+|-
+| Rune || magic || 90 || {{XP here|150|Smithing}}
+|}
+
+== Firemaking with a bow ==
+Use a bow on logs instead of a tinderbox. The experience is the same, but it needs a higher level.
+{| class="wikitable"
+! Logs !! Firemaking to light with a bow !! Bones blessed by a pyre ship
+|-
+| Normal or achey || 21 || 1
+|-
+| Oak || 35 || 2
+|-
+| Willow || 50 || 2
+|-
+| Teak || 55 || 3
+|-
+| Arctic pine || 62 || 3
+|-
+| Maple || 65 || 3
+|-
+| Mahogany || 70 || 4
+|-
+| Eucalyptus || 78 || 4
+|-
+| Yew || 80 || 4
+|-
+| Magic || 95 || 5
+|}
+
+== Pyre ships ==
+Bring [[chewed bones]] or [[mangled bones]] from the [[Ancient Cavern]], logs, an axe, and a [[tinderbox]] or bow to a pyre site on the shore by Otto's hut.
+* '''Chewed bones''' always give you a reward: runes, ammunition, potions, two diamonds or two mithril grapples. The next few bones you bury pay 4 times the [[Prayer]] experience; the table above says how many.
+* '''Mangled bones''' raise a ferocious barbarian spirit, which attacks you.
+
+== Potion mixes ==
+Use roe or caviar on a two-dose potion. A mix does what its potion does and heals you too.
+{| class="wikitable"
+! Mix !! Potion !! Herblore !! XP !! Add
+|-
+| Attack mix || Attack potion || 4 || {{XP here|8|Herblore}} || roe or caviar
+|-
+| Antipoison mix || Antipoison || 6 || {{XP here|12|Herblore}} || roe or caviar
+|-
+| Relicym's mix || Relicym's balm || 9 || {{XP here|14|Herblore}} || roe or caviar
+|-
+| Strength mix || Strength potion || 14 || {{XP here|17|Herblore}} || roe or caviar
+|-
+| Restore mix || Restore potion || 24 || {{XP here|21|Herblore}} || roe or caviar
+|-
+| Energy mix || Energy potion || 29 || {{XP here|23|Herblore}} || caviar
+|-
+| Defence mix || Defence potion || 33 || {{XP here|25|Herblore}} || caviar
+|-
+| Agility mix || Agility potion || 37 || {{XP here|27|Herblore}} || caviar
+|-
+| Combat mix || Combat potion || 40 || {{XP here|28|Herblore}} || caviar
+|-
+| Prayer mix || Prayer potion || 42 || {{XP here|29|Herblore}} || caviar
+|-
+| Superattack mix || Super attack || 47 || {{XP here|33|Herblore}} || caviar
+|-
+| Anti-p supermix || Super antipoison || 51 || {{XP here|35|Herblore}} || caviar
+|-
+| Fishing mix || Fishing potion || 53 || {{XP here|38|Herblore}} || caviar
+|-
+| Super energy mix || Super energy || 56 || {{XP here|42|Herblore}} || caviar
+|-
+| Hunting mix || Hunter potion || 58 || {{XP here|40|Herblore}} || caviar
+|-
+| Super strength mix || Super strength || 59 || {{XP here|42|Herblore}} || caviar
+|-
+| Magic ess. mix || Magic essence || 61 || {{XP here|43|Herblore}} || caviar
+|-
+| Super restore mix || Super restore || 67 || {{XP here|48|Herblore}} || caviar
+|-
+| Super defence mix || Super defence || 71 || {{XP here|50|Herblore}} || caviar
+|-
+| Antidote+ mix || Antipoison+ || 74 || {{XP here|52|Herblore}} || caviar
+|-
+| Antifire mix || Antifire potion || 75 || {{XP here|53|Herblore}} || caviar
+|-
+| Ranging mix || Ranging potion || 80 || {{XP here|54|Herblore}} || caviar
+|-
+| Magic mix || Magic potion || 83 || {{XP here|57|Herblore}} || caviar
+|-
+| Zamorak mix || Zamorak brew || 85 || {{XP here|58|Herblore}} || caviar
+|}
+
+== The Ancient Cavern ==
+Dive into the whirlpool in the lake once Otto has told you of pyre ships. Before that, the current throws you out down the river and hurts you. You can't bring a familiar.
+<!--also: Otto's training; Barbarian fishing; Barbarian firemaking; Barbarian smithing; Barbarian herblore-->
+
+[[Category:Academy pages]] [[Category:Miniquests]]

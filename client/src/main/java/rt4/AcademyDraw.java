@@ -58,14 +58,6 @@ final class AcademyDraw {
 		}
 	}
 
-	static void resetClip() {
-		if (GlRenderer.enabled) {
-			GlRaster.resetClipRegion();
-		} else {
-			SoftwareRaster.resetClip();
-		}
-	}
-
 	static void saveClip(int[] clip) {
 		if (GlRenderer.enabled) {
 			clip[0] = GlRaster.clipLeft;

@@ -1,8 +1,6 @@
 package academy.cache
 
-import io.netty.buffer.ByteBufUtil
 import io.netty.buffer.Unpooled
-import org.openrs2.cache.Cache
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 import java.nio.ByteBuffer
@@ -92,7 +90,7 @@ private class If3(val bytes: ByteArray) {
 }
 
 /** An enum (config group 17): its opcodes, the int or string map kept as pairs in their order. */
-private class Enum(bytes: ByteArray) {
+class Enum(bytes: ByteArray) {
     val head = ArrayList<Pair<Int, ByteArray>>()
     var mapOp = 0; var mapAt = -1
     val entries = LinkedHashMap<Int, Any>()
@@ -132,7 +130,7 @@ private val BRANCHES = setOf(6, 7, 8, 9, 10, 31, 32)
 /** Applies [QUEST_ROWS]; what is already so is left alone. */
 fun editQuestList(root: Path, dryRun: Boolean) {
     openCache(root).use { cache ->
-        fun read(a: Int, g: Int, f: Int) = cache.read(a, g, f).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
+        fun read(a: Int, g: Int, f: Int) = cache.read(a, g, f).bytes()
         fun write(what: String, a: Int, g: Int, f: Int, have: ByteArray, bytes: ByteArray) {
             if (have.contentEquals(bytes)) { println("$what (unchanged)"); return }
             println(what)

@@ -78,23 +78,4 @@ public enum GameState
 	{
 		this.state = state;
 	}
-
-	/**
-	 * Utility method that maps the rank value to its respective
-	 * {@link GameState} value.
-	 *
-	 * @param state the raw state value
-	 * @return the gamestate
-	 */
-	public static GameState of(int state)
-	{
-		for (GameState gs : GameState.values())
-		{
-			if (gs.state == state)
-			{
-				return gs;
-			}
-		}
-		return UNKNOWN;
-	}
 }

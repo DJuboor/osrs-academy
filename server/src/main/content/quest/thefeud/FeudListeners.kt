@@ -73,7 +73,6 @@ class FeudListeners : InteractionListener {
         private const val DESK = 6275
         private const val BED = 6274
         private const val LANDSCAPE = 6276
-        private val TROUGHS = intArrayOf(6255, 6256)
         private const val DUNG_OBJ = 6257
         private const val POISON_TABLE = 6246
         private const val DESERT_SNAKE = 1874

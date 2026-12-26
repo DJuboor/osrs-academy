@@ -13,7 +13,6 @@ import core.game.world.map.Location
  */
 object RoguesDenNpcs {
     val GUARDS = intArrayOf(2267, 2268, 2269)
-    val SPIN_BLADES = intArrayOf(2272, 2273)
 
     /** How far a guard sees a player from, and how long flash powder dazes him, in ticks. */
     const val GUARD_SIGHT = 4

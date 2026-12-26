@@ -245,20 +245,12 @@ class MourningsEndPartI : Quest(Quests.MOURNINGS_END_PART_I, 91, 90, 2, VARP, 0,
     }
 
     /** Quest.start would set stage 10; this quest's stages are its config values, so it starts at 1. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.ROVING_ELVES) && isQuestComplete(player, Quests.BIG_CHOMPY_BIRD_HUNTING) &&
             isQuestComplete(player, Quests.SHEEP_HERDER) &&
             getStatLevel(player, Skills.RANGE) >= 60 && getStatLevel(player, Skills.THIEVING) >= 50
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         val stage = stage(player)

@@ -6,11 +6,13 @@ import content.minigame.stealingcreation.StealingCreationLobby
 import core.game.node.entity.player.link.SpellBookManager
 import core.game.node.entity.player.link.emote.Emotes
 import core.game.node.entity.skill.Skills
+import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.repository.Repository
 import core.tools.ticksPerMinute
+import org.json.simple.JSONObject
 import platform.bots.minigames.BotProfile
 import platform.bots.minigames.Competence
 import platform.bots.minigames.Gear
@@ -22,6 +24,7 @@ import platform.bots.minigames.Pvp
 import platform.bots.minigames.RoleMix
 import platform.bots.minigames.Scan
 import platform.bots.minigames.pick
+import platform.relay.Passage
 import platform.rl.Sc
 import platform.rl.Seats
 import kotlin.random.Random
@@ -52,8 +55,6 @@ enum class ScRole {
 object StealingCreationBots : PopulationController("sc") {
     /** the yard between the pens' fences (x 3131 and 3139 are inside them: a bot logged in there walked into a pen unclimbed, gear and all) */
     override val spawnArea = ZoneBorders(3133, 3613, 3137, 3631)
-    /** the camp, pens included: a person here is "around" */
-    private val CAMP = ZoneBorders(3115, 3605, 3155, 3645)
 
     /** Role weights: a team of ten is about three skillers, two suppliers, a builder, a pickpocket and three PKers. */
     val ROLES = RoleMix(listOf(ScRole.SKILLER to 28, ScRole.SUPPLIER to 16, ScRole.BARRIER to 14, ScRole.COLLECTOR to 14, ScRole.BLITZER to 16, ScRole.PICKPOCKET to 12))
@@ -78,8 +79,6 @@ object StealingCreationBots : PopulationController("sc") {
      */
     override fun population() = MinigameBots.count(key).let { it + it / 3 } +
         if (penPeople.isNotEmpty()) bots.count { StealingCreationGame.of(it.player) != null } else 0
-
-    override fun peopleAround() = people().any { CAMP.insideBorder(it) || StealingCreationGame.of(it) != null }
 
     override fun newProfile(): BotProfile = profile(ROLES.next(bots.map { role(it) }), STYLES.next(bots.map { ScCombat.style(it) }))
 
@@ -193,6 +192,8 @@ object StealingCreationBots : PopulationController("sc") {
         if ((bot.memory["campUntil"] as? Int ?: 0) > now) return true
         return inPen(bot) && penPeople.isNotEmpty()
     }
+
+    override fun inGame(bot: MinigameBot) = StealingCreationGame.of(bot.player) != null
 
     /** A bot leaving for good climbs out of its pen first, as a person would. */
     override fun readyToLeave(bot: MinigameBot) = !inPen(bot)
@@ -322,6 +323,19 @@ object StealingCreationBots : PopulationController("sc") {
         return out
     }
 
+    /** Its own kit back on, as it was before the stile (one that came in bare dresses as a new arrival does). */
+    private fun ownKit(b: MinigameBot) { if (!StealingCreation.restoreOwnKit(b.player) && b.player.equipment.isEmpty) wearOwnGear(b) }
+
+    /** At an update the kit held for it goes along. */
+    override fun remember(bot: MinigameBot, o: JSONObject) {
+        o["kit"] = bot.player.getAttribute<Pair<List<Item?>, List<Item?>>>(StealingCreation.OWN_KIT, null)?.toList()?.map { items -> items.map { Passage.text(it) } }
+    }
+    @Suppress("UNCHECKED_CAST")
+    override fun recall(bot: MinigameBot, o: JSONObject) {
+        val kit = (o["kit"] as? List<List<String?>>)?.map { items -> items.map { t -> t?.let { Passage.value(it) } as Item? } }
+        if (kit == null) bot.player.removeAttribute(StealingCreation.OWN_KIT) else bot.player.setAttribute(StealingCreation.OWN_KIT, kit[0] to kit[1])
+    }
+
     /** Back from a game: a word, an emote, then a while about the camp before queueing again (or logging out). */
     private fun afterGame(b: MinigameBot) {
         b.gamesPlayed++
@@ -332,8 +346,7 @@ object StealingCreationBots : PopulationController("sc") {
         if (b.memory["fitted"] == true) { b.player.removeAttribute(StealingCreation.OWN_KIT); b.player.equipment.clear(); b.player.inventory.clear() }
         b.memory.clear()
         b.side = null
-        // its own kit back on, as it was before the stile (one that came in bare dresses as a new arrival does)
-        if (!StealingCreation.restoreOwnKit(b.player) && b.player.equipment.isEmpty) wearOwnGear(b)
+        ownKit(b)
         b.memory["campUntil"] = now + Random.nextInt(20, 90)
         b.memory["won"] = lead > 0
         b.acted(Random.nextInt(1, 8))
@@ -366,7 +379,7 @@ object StealingCreationBots : PopulationController("sc") {
                 climb(bot, wantBlue, inward = true)
             }
             inBlue || inRed -> { bot.task = "waiting in the ${if (inBlue) "blue" else "red"} pen"; if (!socialise(bot, PEN_LINES)) wander(bot, listOf(penArea(p.location))) }
-            bot.retiring -> { StealingCreation.restoreOwnKit(p); bot.task = "heading off"; bot.idleAround(StealingCreation.CAMP_EXIT.transform(0, 6, 0), 4) }
+            bot.retiring -> { ownKit(bot); bot.task = "heading off"; bot.idleAround(StealingCreation.CAMP_EXIT.transform(0, 6, 0), 4) }
             else -> camp(bot)
         }
         bot.acted()
@@ -380,7 +393,7 @@ object StealingCreationBots : PopulationController("sc") {
     private fun camp(bot: MinigameBot) {
         val p = bot.player
         bot.task = "about the camp"
-        StealingCreation.restoreOwnKit(p) // out of a pen without a game: its kit back on
+        ownKit(bot) // out of a pen without a game: its kit back on
         val won = bot.memory.remove("won") as? Boolean
         if (won != null && Random.nextInt(3) == 0) { (if (won) WIN_EMOTES else LOSS_EMOTES).random().play(p); return }
         p.settings.isRunToggled = false

@@ -1,9 +1,7 @@
 package academy.cache
 
-import io.netty.buffer.ByteBufUtil
 import org.openrs2.cache.Cache
 import org.openrs2.crypto.SymmetricKey
-import java.nio.file.Files
 import java.nio.file.Path
 
 /**
@@ -13,15 +11,12 @@ import java.nio.file.Path
  * the group id each cache gave them, and read with their keys from configs/xteas.json. Returns the number of differences.
  */
 fun compareCaches(root: Path, other: Path): Int {
-    val xteas = Files.readString(root.toAbsolutePath().parent.resolve("configs/xteas.json"))
+    val keys = MapKeys(root)
     val mapNames = (0..255).flatMap { x -> (0..255).flatMap { y -> listOf("l${x}_$y", "m${x}_$y") } }.associateBy { it.hashCode() }
     // a map's locs group (l<x>_<y>) is encrypted with its region's key; its terrain (m<x>_<y>) is not
     fun key(name: String?): SymmetricKey {
         if (name == null || !name.startsWith("l")) return SymmetricKey.ZERO
-        val region = name.drop(1).split('_').let { (x, y) -> (x.toInt() shl 8) or y.toInt() }
-        val m = Regex("\"regionId\":\\s*\"$region\",\\s*\"keys\":\\s*\"([^\"]+)\"").find(xteas) ?: return SymmetricKey.ZERO
-        val k = m.groupValues[1].split(',').map { it.trim().toInt() }
-        return SymmetricKey(k[0], k[1], k[2], k[3])
+        return keys(name.drop(1).split('_').let { (x, y) -> (x.toInt() shl 8) or y.toInt() })
     }
     var differences = 0
     fun differ(line: String) { differences++; println(line) }
@@ -51,7 +46,7 @@ fun compareCaches(root: Path, other: Path): Int {
                     val fa = a.list(archive, x.id).asSequence().map { it.id }.toSortedSet()
                     val fb = b.list(archive, y.id).asSequence().map { it.id }.toSortedSet()
                     for (f in (fa + fb).toSortedSet()) {
-                        fun read(c: Cache, group: Int) = c.read(archive, group, f, k).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
+                        fun read(c: Cache, group: Int) = c.read(archive, group, f, k).bytes()
                         // its size tells an empty definition holding a gap (1 byte) from content
                         if (f !in fa) { differ("$archive/$name/$f: only in the other (${read(b, y.id).size} bytes)"); continue }
                         if (f !in fb) { differ("$archive/$name/$f: only in this (${read(a, x.id).size} bytes)"); continue }

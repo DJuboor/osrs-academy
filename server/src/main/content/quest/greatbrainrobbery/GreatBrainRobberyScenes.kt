@@ -233,7 +233,6 @@ object BarrelchestFight {
         sendItemDialogue(player, BrainItems.BROKEN_ANCHOR, "The Barrelchest has dropped its anchor! If you could get it fixed, then it would make a formidable weapon...")
     }
 
-    const val MIGOR_ID = MIGOR
     const val OWNER = "brain:owner"
     const val PASSIVE = "brain:passive"
     const val WALL_BREAKER = 5896

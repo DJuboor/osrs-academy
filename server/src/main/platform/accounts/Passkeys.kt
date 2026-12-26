@@ -31,26 +31,15 @@ object Passkeys {
     private const val PRESENT = 0x01
     private const val VERIFIED = 0x04
     private val random = SecureRandom()
-    @Volatile private var made: Any? = null
 
-    private fun key(account: String) = account.trim().lowercase().replace(' ', '_')
     private fun sha(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes)
     private fun hex(bytes: ByteArray) = sha(bytes).joinToString("") { "%02x".format(it) }
     fun text(bytes: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
     private fun bytes(text: String): ByteArray = Base64.getUrlDecoder().decode(text)
 
-    private fun <T> db(block: (Connection) -> T): T? {
-        val connect = LoginTokens.connect ?: return null
-        return connect().use { c ->
-            if (made !== connect) {
-                c.createStatement().use {
-                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $TABLE (hash CHAR(64) NOT NULL PRIMARY KEY, id TEXT NOT NULL, account VARCHAR(12) NOT NULL, public_key TEXT NOT NULL, uses BIGINT NOT NULL, label VARCHAR(60) NOT NULL, made BIGINT NOT NULL, used BIGINT NOT NULL)")
-                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $ASKED (hash CHAR(64) NOT NULL PRIMARY KEY, account VARCHAR(12) NOT NULL, expires BIGINT NOT NULL)")
-                }
-                made = connect
-            }
-            block(c)
-        }
+    private val db = AccountTables { _, s ->
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $TABLE (hash CHAR(64) NOT NULL PRIMARY KEY, id TEXT NOT NULL, account VARCHAR(12) NOT NULL, public_key TEXT NOT NULL, uses BIGINT NOT NULL, label VARCHAR(60) NOT NULL, made BIGINT NOT NULL, used BIGINT NOT NULL)")
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $ASKED (hash CHAR(64) NOT NULL PRIMARY KEY, account VARCHAR(12) NOT NULL, expires BIGINT NOT NULL)")
     }
 
     /** The site a passkey answers for: its origin, and its host as the passkey's own name for it. Null for no address. */

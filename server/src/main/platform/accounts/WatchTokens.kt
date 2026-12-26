@@ -23,7 +23,6 @@ object WatchTokens {
     /** A test puts its own here. */
     @Volatile var clock: () -> Long = System::currentTimeMillis
 
-    private fun key(name: String) = name.trim().lowercase().replace(' ', '_')
 
     /** A new token to look at [character]; the one before it ends. */
     fun issue(character: String): String {

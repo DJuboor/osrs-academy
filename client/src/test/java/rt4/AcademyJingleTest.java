@@ -4,8 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.util.zip.ZipFile;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -38,7 +37,9 @@ public class AcademyJingleTest {
 
 	/** A track Daemonheim plays (Adorned XIII, 23 s), as the client's own Song decodes it. */
 	private static Song song() throws Exception {
-		return new Song(new Buffer(Files.readAllBytes(Paths.get("../server/tools/cache/rs634/music/song/740.dat"))));
+		try (ZipFile music = new ZipFile("../server/tools/cache/rs634/music.zip")) {
+			return new Song(new Buffer(music.getInputStream(music.getEntry("song/740.dat")).readAllBytes()));
+		}
 	}
 
 	private static boolean inMixer(PcmStream mixer, PcmStream stream) {

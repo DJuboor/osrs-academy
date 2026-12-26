@@ -76,8 +76,6 @@ class ThroneOfMiscellania : Quest(Quests.THRONE_OF_MISCELLANIA, 122, 121, 1, 359
         fun setStage(player: Player, stage: Int) { if (stage(player) < stage) setQuestStage(player, Quests.THRONE_OF_MISCELLANIA, stage) }
         fun complete(player: Player) = isQuestComplete(player, Quests.THRONE_OF_MISCELLANIA)
         fun name(player: Player): String = content.quest.thefremenniktrials.FremennikName.of(player)
-        /** The heir's title as the King's subjects use it: always royal once the regency is the player's (2009). */
-        fun royal(player: Player) = complete(player)
     }
 
     override fun drawJournal(player: Player, stage: Int) {
@@ -153,6 +151,4 @@ class ThroneOfMiscellania : Quest(Quests.THRONE_OF_MISCELLANIA, 122, 121, 1, 359
         removeAttribute(player, ATTR_ENTERED)
         MiscKingdom.reset(player)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

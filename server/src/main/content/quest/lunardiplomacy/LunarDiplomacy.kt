@@ -230,23 +230,13 @@ class LunarDiplomacy : Quest(Quests.LUNAR_DIPLOMACY, 85, 84, 2, VARP, VARBIT, 0,
             REQUIRED_SKILLS.all { (skill, level) -> getStatLevel(player, skill) >= level }
 
     /** The quest starts at its own first config value, not the engine's default. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
+    override fun startStage() = STARTED
 
     /** The quest list reads the quest's own varbit. */
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, VARBIT, configValue(stage, 5 - symbolsLeft(player)), true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }
 
 val REQUIRED_SKILLS = listOf(Skills.CRAFTING to 61, Skills.DEFENCE to 40, Skills.FIREMAKING to 49, Skills.HERBLORE to 5,

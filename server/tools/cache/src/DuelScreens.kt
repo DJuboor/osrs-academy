@@ -395,7 +395,7 @@ fun ratedChatLine(script: Int, cs: Cs2) {
 /** Writes the rated duel's screens and the duel type dialog's third row; prints the components the server fills. */
 fun editDuelScreens(root: Path, dryRun: Boolean) {
     openCache(root).use { cache ->
-        fun read(iface: Int, file: Int): ByteArray? = if (cache.exists(IFACES, iface, file)) cache.read(IFACES, iface, file).let { try { io.netty.buffer.ByteBufUtil.getBytes(it) } finally { it.release() } } else null
+        fun read(iface: Int, file: Int): ByteArray? = cache.readOrNull(IFACES, iface, file)
         var changed = 0
         fun put(iface: Int, comps: List<ByteArray>) {
             comps.forEachIndexed { i, b ->
@@ -410,7 +410,7 @@ fun editDuelScreens(root: Path, dryRun: Boolean) {
             }
         }
         fun script(id: Int, edit: (Cs2) -> Unit) {
-            val have = cache.read(SCRIPTS, id, 0).let { try { io.netty.buffer.ByteBufUtil.getBytes(it) } finally { it.release() } }
+            val have = cache.read(SCRIPTS, id, 0).bytes()
             val cs = Cs2(have)
             check(cs.encode().contentEquals(have)) { "clientscript $id: re-encoding changed it" }
             edit(cs)

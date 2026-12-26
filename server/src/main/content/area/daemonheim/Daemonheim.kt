@@ -32,11 +32,6 @@ object Daemonheim {
     const val ESTRITH = 10003             // (9714)
     const val SONJE = 10004               // (9715)
     const val WIGLAF = 10005              // (9716)
-    const val ROOK = 10008                // (9719)
-    const val GULL = 10006                // (9717)
-    const val CORMORANT = 10007           // (9718)
-    const val CHICKEN_WHITE = 11545       // (11256)
-    const val CHICKEN_BROWN = 11546       // (11257)
 
     // ---- locs ----
     const val ENTRANCE = 57000            // Dungeon entrance, "Climb-down" (48496, both of the castle's)

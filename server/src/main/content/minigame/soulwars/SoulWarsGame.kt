@@ -53,7 +53,6 @@ object SoulWarsGame {
     private const val GHOST_UNTIL = "sw:ghost-until"
     private const val DIED = "sw:died"
     private const val BAN_UNTIL = "/save:soulwars:ban-until"
-    private const val LEFT_MATCH = "sw:left-match"
     private const val SENT = "sw:sent"
 
     val waiting = mapOf(SoulWarsTeam.BLUE to mutableSetOf<Player>(), SoulWarsTeam.RED to mutableSetOf<Player>())

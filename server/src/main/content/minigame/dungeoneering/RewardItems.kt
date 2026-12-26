@@ -35,10 +35,8 @@ object RewardItems {
     const val ANTI_POISON_TOTEM = 19740
     const val NATURE_STAFF = 19741
     const val LAW_STAFF = 19742
-    const val SCROLL_OF_RENEWAL = 19743
     const val SCROLL_OF_AUGURY = 19744
     const val TOME_OF_FROST = 19746
-    const val MERCENARYS_GLOVES = 19747
     const val CHAOTIC_RAPIER = 19749
     const val CHAOTIC_LONGSWORD = 19751
     const val CHAOTIC_MAUL = 19753

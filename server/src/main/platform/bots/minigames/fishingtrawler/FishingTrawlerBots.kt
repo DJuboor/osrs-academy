@@ -77,8 +77,6 @@ object FishingTrawlerBots : PopulationController("ft") {
 
     private fun ashoreOrWaiting() = people().let { all -> val aboard = waiting(); all.filter { it in aboard || PIER.insideBorder(it) } }
 
-    override fun peopleAround() = ashoreOrWaiting().isNotEmpty() || people().any { trip(it) != null }
-
     /** Those at sea, and a crew for whoever is at the pier or aboard for the next trip. */
     override fun population() = crewFor(ashoreOrWaiting().size) + bots.count { trip(it.player) != null }
 

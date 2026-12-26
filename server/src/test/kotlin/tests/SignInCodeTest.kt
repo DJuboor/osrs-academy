@@ -358,7 +358,7 @@ class SignInCodeTest {
         assertEquals(AuthResponse.InvalidCredentials, port("safe", before))
         // another account's is not its to remove
         account("other"); val theirs = LoginTokens.issue("other", "theirs")!!
-        page("computer_remove", Computers.hash(theirs).take(12))
+        page("computer_remove", McpTokens.hash(theirs).take(12))
         assertTrue(LoginTokens.check("other", theirs))
         assertNotEquals(mac["token"], mac["computer"])
     }

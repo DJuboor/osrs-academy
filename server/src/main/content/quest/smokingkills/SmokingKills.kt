@@ -48,7 +48,6 @@ class SmokingKills : Quest(Quests.SMOKING_KILLS, 153, 152, 1, VARP, VARBIT, 0, 1
         const val ATTR_WALLS = "/save:smokingkills:walls"
         /** The four bosses of the lower level already killed, as bits in the order of [content.quest.smokingkills.Cave]. */
         const val ATTR_BOSSES = "/save:smokingkills:bosses"
-        const val ATTR_HEARD_CATOLAX = "/save:smokingkills:catolax-after"
 
         const val EARMUFFS = 4166
         const val FACE_MASK = 4164
@@ -62,7 +61,6 @@ class SmokingKills : Quest(Quests.SMOKING_KILLS, 153, 152, 1, VARP, VARBIT, 0, 1
 
         fun stage(player: Player) = getQuestStage(player, Quests.SMOKING_KILLS)
         fun setStage(player: Player, stage: Int) { if (stage(player) < stage) setQuestStage(player, Quests.SMOKING_KILLS, stage) }
-        fun underway(player: Player) = stage(player) in STARTED until COMPLETE
 
         /** A kitten or cat of any kind walking behind the player. */
         fun hasCat(player: Player): Boolean {
@@ -184,26 +182,16 @@ class SmokingKills : Quest(Quests.SMOKING_KILLS, 153, 152, 1, VARP, VARBIT, 0, 1
     }
 
     /** Quest.start would set stage 10; this quest keeps its varbit's steps, so it starts at 4 (varbit 10). */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.THE_RESTLESS_GHOST) && isQuestComplete(player, Quests.ICTHLARINS_LITTLE_HELPER) &&
             getStatLevel(player, Skills.SLAYER) >= 35 && getStatLevel(player, Skills.CRAFTING) >= 25 &&
             player.properties.currentCombatLevel >= 85
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     /** The cache draws the Ali Cat, the tome and the dungeon's Catolax from the stage: two and a half times ours. */
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage * 5 / 2, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

@@ -161,6 +161,7 @@ public final class GameAttributes {
 	 * @param string The attribute name.
 	 */
 	public void removeAttribute(String string) {
+		if (string.startsWith("/save:")) string = string.substring(6); // academy: as it is set and read by
 		savedAttributes.remove(string);
 		attributes.remove(string);
 	}

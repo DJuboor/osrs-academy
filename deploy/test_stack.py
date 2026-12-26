@@ -54,7 +54,7 @@ case "$2" in
   *"docker push "*) echo "$2" | sed -n 's/.*docker push -q \\([^ ]*\\).*/\\1/p' >> "$STUB/registry" ;;
   "uname -m"*) case "$1" in box2) echo aarch64 1000 1000 ;; *) echo x86_64 1000 1000 ;; esac ;;
   *"config --format json") echo '{"services": {}}' ;;
-  "cat > "*) cat > /dev/null ;;
+  *"cat > "*) cat > /dev/null ;;   # what is piped to it is read to its end, or the writer ends on a closed pipe
   "cat "*/worlds.json*) [ -f "$STUB/slow" ] && sleep 0.3; cat "$STUB/worlds.json" 2>/dev/null ;;   # the worlds the staff portal added there
 esac
 """

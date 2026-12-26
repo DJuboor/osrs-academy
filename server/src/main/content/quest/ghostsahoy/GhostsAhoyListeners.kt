@@ -54,14 +54,11 @@ class GhostsAhoyListeners : InteractionListener {
         /** The Book of Haricanto: the only grass-less square in the clearing and its neighbours, the wiki's four tiles. */
         val DIG: List<Location> = listOf(Location.create(3803, 3530, 0), Location.create(3804, 3530, 0),
             Location.create(3803, 3529, 0), Location.create(3804, 3529, 0))
-        /** Where the map starts: west of the Statue of Saradomin. 6 south, 8 east, 2 north, 4 east, 22 south. */
-        val MAP_START: Location = Location.create(3791, 3556, 0)
         val DRAGONTOOTH_LANDING: Location = Location.create(3793, 3560, 0)
         val PHASMATYS_LANDING: Location = Location.create(3702, 3487, 0)
         val DRAGONTOOTH = ZoneBorders(3775, 3520, 3836, 3581)
         val UPPER_DECK = ZoneBorders(3616, 3541, 3622, 3545)
 
-        private const val LOBSTER_TICKS = 200 // two minutes, then it goes back into the chest
         private const val ATTR_LOBSTER = "ahoy:lobster"
         const val ATTR_WIND_LOW = "ahoy:wind-low"
         private val JUMP = Animation(769)

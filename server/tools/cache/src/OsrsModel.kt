@@ -95,7 +95,6 @@ object OsrsModel {
         val f = osrs.copyOfRange(n - 23, n - 2)
         fun u8(i: Int) = f[i].toInt() and 0xff
         val vertices = (u8(0) shl 8) or u8(1)
-        val texTriangles = u8(4)
         val renderTypes = u8(5)
         val vertexLabels = u8(9)
         val animaya = u8(10)

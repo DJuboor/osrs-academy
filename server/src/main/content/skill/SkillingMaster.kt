@@ -1,8 +1,10 @@
 package content.skill
 
 import core.api.openDialogue
+import core.api.openNpcShop
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FacialExpression
+import core.game.dialogue.Topic
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
@@ -11,19 +13,27 @@ import content.skill.slayer.SlayerRewardsInterface
 
 /**
  * The Skilling master (NPC 8613, new in server/tools/cache Edits.kt NEW_NPCS, a Lumberjack Leif look-alike), by the pond
- * in Falador Park (npc_spawns.json): Talk-to, Assignment and Rewards, as a Slayer master's.
+ * in Falador Park (npc_spawns.json): Talk-to, Assignment and Rewards, as a Slayer master's, and his conversation is theirs
+ * (content.skill.slayer.SlayerMasterDialogue) with the gathering skills in it. He sells the gatherer's gem and tools for
+ * coins (shops.json) beside the point rewards.
  */
 object SkillingMaster {
     const val ID = 8613
     /** Skills on a page of Pick a skill's options: five options at most, with "More..." and "Never mind". */
     const val PICK_PAGE = 3
 
-    /** The master's answer to "I need another assignment.". */
-    fun assignmentLine(player: Player): String = when (SkillingTasks.newTask(player)) {
-        SkillingTasks.Assignment.STILL_GATHERING -> "You're still on your task: ${SkillingTasks.describe(player)}. Come back when it's done."
+    /** The master's answer to "I need another assignment.", a Slayer master's, for how [asking] went. */
+    fun assignmentLine(player: Player, asking: SkillingTasks.Assignment = SkillingTasks.newTask(player)): String = when (asking) {
+        SkillingTasks.Assignment.STILL_GATHERING -> STILL_ON_TASK
         SkillingTasks.Assignment.NONE -> "I've nothing for you that you haven't blocked. Unblock something in my rewards first."
-        SkillingTasks.Assignment.ASSIGNED -> "Your new task: ${SkillingTasks.describe(player)}."
+        SkillingTasks.Assignment.ASSIGNED -> newTaskLine(player)
     }
+
+    const val STILL_ON_TASK = "You're still working on something. Come back when you've finished your task."
+    fun newTaskLine(player: Player) = "Excellent, you're doing great. Your new task is to ${SkillingTasks.errand(player)}."
+
+    /** Whether [player] has had a task before: the first conversation ("Who are you?") is for those who haven't. */
+    fun hasStarted(player: Player) = SkillingTasks.of(player).let { it.task != null || it.completed > 0 }
 
     class Dialogue(private val assignment: Boolean = false) : DialogueFile() {
         /** Pick a skill's page of skills, [PICK_PAGE] at a time with "More..." (and "Never mind") after them. */
@@ -34,51 +44,92 @@ object SkillingMaster {
 
         private fun pickPage() {
             val shown = pickShown()
-            if (shown.isEmpty()) { npcl(ID, FacialExpression.FRIENDLY, "I've nothing I could set you right now."); stage = END_DIALOGUE; return }
+            if (shown.isEmpty()) return say("I've nothing I could set you right now.")
             val names = shown.map { core.game.node.entity.skill.Skills.SKILL_NAME[it] }
             options(*(names + (if (pickMore()) listOf("More...") else emptyList()) + "Never mind.").toTypedArray())
-            stage = 31
+            stage = PICKED
+        }
+
+        private fun say(line: String, next: Int = END_DIALOGUE) {
+            npcl(ID, FacialExpression.FRIENDLY, line)
+            stage = next
+        }
+
+        /** A new task's [line], then the gem if this is the first, then "Got any tips for me?". */
+        private fun assigned(line: String) = say(line, if (SkillingGem.give(player!!)) GEM else TIPS)
+
+        /** Runs [assign] and says its line, going on to the tips if it gave a task. */
+        private fun answer(assign: () -> String) {
+            val had = SkillingTasks.of(player!!).active != null
+            val line = assign()
+            if (!had && SkillingTasks.of(player!!).active != null) assigned(line) else say(line)
         }
 
         override fun handle(componentID: Int, buttonID: Int) {
+            val p = player!!
             when (stage) {
                 0 -> if (assignment) {
                     player("I need another assignment.")
-                    stage = 10
-                } else {
-                    npcl(ID, FacialExpression.FRIENDLY, "Greetings, gatherer. I set tasks for those who work the rocks, the trees, the waters and the wilds, as the Slayer masters do for those who fight.")
-                    stage = 1
+                    stage = ASSIGN
+                } else say("'Ello, and what are you after, then?", 1)
+                1 -> if (!hasStarted(p)) showTopics(
+                    Topic("Who are you?", WHO),
+                    Topic("Do you have anything for trade?", TRADE),
+                    Topic("Er...nothing...", END_DIALOGUE),
+                ) else showTopics(
+                    Topic("I need another assignment.", ASSIGN),
+                    Topic("I'd like a task in a skill of my choosing.", PICK),
+                    Topic("How am I doing so far?", PROGRESS),
+                    Topic("Do you have anything for trade?", TRADE),
+                    Topic("Er...nothing...", END_DIALOGUE),
+                )
+
+                WHO -> say("I'm the Skilling master. The Slayer masters teach folk to fight; I teach them to work the rocks, the trees, the waters and the wilds.", WHO + 1)
+                WHO + 1 -> showTopics(Topic("Wow, can you teach me?", WHO + 2), Topic("Sounds useless to me.", WHO + 5))
+                WHO + 2 -> say("I can set you to work, and the work will teach you. Do as I ask and I'll pay you in skilling points, which you can spend with me.", WHO + 3)
+                WHO + 3 -> { player("Okay then, what's first?"); stage = WHO + 4 }
+                WHO + 4 -> answer { assignmentLine(p).replace("Excellent, you're doing great. Your new task is", "We'll start you off with something simple. Your task is") }
+                WHO + 5 -> say("That's what you think..")
+
+                ASSIGN -> answer { assignmentLine(p) }
+                GEM -> say("You'll also need this gatherer's gem. It lets me contact you and update you on your progress. Don't worry if you lose it; you can buy another from me.", TIPS)
+                TIPS -> showTopics(Topic("Got any tips for me?", TIPS + 1), Topic("Okay, great!", END_DIALOGUE))
+                TIPS + 1 -> say(SkillingTasks.of(p).active?.let(SkillingGuide::tip) ?: STILL_ON_TASK, TIPS + 2)
+                TIPS + 2 -> { player("Great, thanks!"); stage = END_DIALOGUE }
+
+                PROGRESS -> if (SkillingTasks.of(p).active == null) say("You need something new to do. Ask me for another assignment.")
+                    else say(SkillingTasks.progress(p).replace("You're assigned", "You're currently assigned"), TIPS)
+
+                TRADE -> say("I have a selection of tools for the trade; take a look!", TRADE + 1)
+                TRADE + 1 -> { options("Skilling equipment, for coins.", "Rewards for skilling points."); stage = TRADE + 2 }
+                TRADE + 2 -> {
+                    end()
+                    if (buttonID == 2) SlayerRewardsInterface.openSkilling(p) else openNpcShop(p, ID)
                 }
-                1 -> {
-                    options("I need another assignment.", "How am I getting on with my task?", "I'd like a task in...", "I'd like to see your rewards.", "Er... nothing.")
-                    stage = 2
-                }
-                2 -> when (buttonID) {
-                    1 -> { player("I need another assignment."); stage = 10 }
-                    2 -> { player("How am I getting on with my task?"); stage = 20 }
-                    3 -> { npcl(ID, FacialExpression.FRIENDLY, "Choose your skill and I'll set you a task in it, for ${SkillingPerks.PICK_SKILL_PRICE} skilling points."); stage = 30 }
-                    4 -> { end(); SlayerRewardsInterface.openSkilling(player!!) }
-                    else -> end()
-                }
-                10 -> { npcl(ID, FacialExpression.FRIENDLY, assignmentLine(player!!)); stage = END_DIALOGUE }
-                30 -> pickPage()
-                31 -> {
+
+                PICK -> say("Choose your skill and I'll set you a task in it, for ${SkillingPerks.PICK_SKILL_PRICE} skilling points.", PICK + 1)
+                PICK + 1 -> pickPage()
+                PICKED -> {
                     val shown = pickShown()
                     when {
-                        buttonID <= shown.size -> { npcl(ID, FacialExpression.FRIENDLY, SkillingPerks.pickSkill(player!!, shown[buttonID - 1])); stage = END_DIALOGUE }
+                        buttonID <= shown.size -> answer { SkillingPerks.pickSkill(p, shown[buttonID - 1]) }
                         pickMore() && buttonID == shown.size + 1 -> { page++; pickPage() }
                         else -> end()
                     }
-                }
-                20 -> {
-                    val line = SkillingTasks.describe(player!!)
-                    npcl(ID, FacialExpression.FRIENDLY, if (line == null) "You've no task. Ask me for one." else "$line to go. Keep at it.")
-                    stage = END_DIALOGUE
                 }
                 else -> end()
             }
         }
     }
+
+    private const val WHO = 10
+    private const val ASSIGN = 20
+    private const val GEM = 21
+    private const val TIPS = 30
+    private const val PROGRESS = 40
+    private const val TRADE = 50
+    private const val PICK = 60
+    private const val PICKED = 62
 
     class Listener : InteractionListener {
         override fun defineListeners() {

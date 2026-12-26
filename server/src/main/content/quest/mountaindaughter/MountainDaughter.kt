@@ -210,18 +210,7 @@ class MountainDaughter : Quest(Quests.MOUNTAIN_DAUGHTER, 90, 89, 2, VARP, VB_STA
         rewardXP(player, Skills.ATTACK, 1000.0)
     }
 
-    /** Quest.start would set stage 10 too, but goes through the repository's sync; this keeps the varbits in step. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
-
     override fun hasRequirements(player: Player) = getDynLevel(player, Skills.AGILITY) >= 20
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun reset(player: Player) {
         for (vb in VB_MUD..VB_BURIAL) setVarbit(player, vb, 0, true)
@@ -234,6 +223,4 @@ class MountainDaughter : Quest(Quests.MOUNTAIN_DAUGHTER, 90, 89, 2, VARP, VB_STA
         if (stage >= BEAR_KILLED) setVarbit(player, VB_BEAR_HIDDEN, 1, true)
         if (stage >= COMPLETE) setVarbit(player, VB_BURIAL, 2, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

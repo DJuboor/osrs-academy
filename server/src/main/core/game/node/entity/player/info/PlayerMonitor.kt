@@ -11,6 +11,7 @@ import core.tools.Log
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import java.sql.Connection
+import java.sql.SQLException
 import java.util.concurrent.LinkedBlockingQueue
 import kotlin.math.abs
 
@@ -18,6 +19,9 @@ object PlayerMonitor {
     private val eventQueue = LinkedBlockingQueue<LogEvent>()
     private var activeTask: Job? = null
     private lateinit var db: SQLiteProvider
+
+    /** xp_gains' column for each skill, by its id. */
+    private val SKILLS = Skills.SKILL_NAME.map { it.lowercase() }
 
     var expectedTables = hashMapOf(
         "chat_logs" to """
@@ -30,7 +34,7 @@ object PlayerMonitor {
             CREATE TABLE "trade_logs" ( "player_a" TEXT, "player_b" TEXT, "uid_a" INTEGER, "uid_b" INTEGER, "items_a" TEXT, "items_b" TEXT, "timestamp" NUMERIC ); 
             """,
         "xp_gains" to """
-            CREATE TABLE "xp_gains" ( "player" TEXT, "uid" INTEGER, "attack" INTEGER, "defence" INTEGER, "strength" INTEGER, "hitpoints" INTEGER, "ranged" INTEGER, "prayer" INTEGER, "magic" INTEGER, "cooking" INTEGER, "woodcutting" INTEGER, "fletching" INTEGER, "fishing" INTEGER, "firemaking" INTEGER, "crafting" INTEGER, "smithing" INTEGER, "mining" INTEGER, "herblore" INTEGER, "agility" INTEGER, "thieving" INTEGER, "slayer" INTEGER, "farming" INTEGER, "runecrafting" INTEGER, "hunter" INTEGER, "construction" INTEGER, "summoning" INTEGER , "timestamp" NUMERIC) 
+            CREATE TABLE "xp_gains" ( "player" TEXT, "uid" INTEGER, ${SKILLS.joinToString { "\"$it\" INTEGER" }}, "timestamp" NUMERIC) 
             """,
         "wealth_logs" to """
             CREATE TABLE "wealth_logs" ( "player" TEXT, "uid" INTEGER, "total" NUMERIC, "diff" NUMERIC, "timestamp" NUMERIC ) 
@@ -114,21 +118,7 @@ object PlayerMonitor {
     @JvmStatic fun logXpGains(player: Player, xpDiff: List<Pair<Int,Double>>) {
         if (player.isArtificial) return
         if (xpDiff.isEmpty()) return
-        val query = StringBuilder("INSERT INTO xp_gains(player,uid,")
-        val xpNames = StringBuilder()
-        val xpAmounts = StringBuilder()
-        for ((skillId, amount) in xpDiff) {
-            xpNames.append(Skills.SKILL_NAME[skillId].lowercase() + ",")
-            xpAmounts.append("$amount,")
-        }
-        query.append(xpNames)
-        query.append("timestamp) VALUES(")
-        query.append("'" + player.name + "',")
-        query.append(player.details.uid.toString() + ",")
-        query.append(xpAmounts)
-        query.append(System.currentTimeMillis().toString())
-        query.append(");")
-        dispatch(LogEvent.XpLog(query.toString()))
+        dispatch(LogEvent.XpLog(player.name, player.details.uid, xpDiff, System.currentTimeMillis()))
     }
 
     private fun dispatch(event: LogEvent) {
@@ -143,7 +133,14 @@ object PlayerMonitor {
             var path = ServerConstants.LOGS_PATH + "playerlogs.db"
             db = SQLiteProvider(path, expectedTables)
             db.initTables()
+            db.run { addSkills(it) }
         }
+    }
+
+    // academy: a file made before a skill was gets its column. Two test JVMs sharing the file may both find it missing.
+    internal fun addSkills(conn: Connection) = conn.createStatement().use { st ->
+        fun missing() = SKILLS - st.executeQuery("PRAGMA table_info(xp_gains)").use { r -> generateSequence { if (r.next()) r.getString("name") else null }.toSet() }
+        for (skill in missing()) try { st.execute("ALTER TABLE xp_gains ADD COLUMN \"$skill\" INTEGER") } catch (e: SQLException) { if (skill in missing()) throw e }
     }
 
     // academy: rows older than [days] days leave every table (platform.live.Retention, off the tick thread); the tables' timestamp
@@ -191,9 +188,20 @@ object PlayerMonitor {
         if (activeTask?.isActive == true)
             return
 
-        activeTask = db.runAsync {
-            while (eventQueue.isNotEmpty())
-                process(eventQueue.take(), it)
+        activeTask = db.runAsync { write(it) }
+    }
+
+    // academy: what is queued, oldest first. A row the database is too busy to take (another server's, over the same file) stays
+    // first in the queue for the next time; one that fails for any other reason is left out, so those behind it are written.
+    // One writer at a time: the background one may still be at it when the last flush comes.
+    @Synchronized private fun write(conn: Connection) {
+        while (true) {
+            val event = eventQueue.peek() ?: return
+            try { process(event, conn) } catch (e: SQLException) {
+                if (e.errorCode == SQLITE_BUSY) return
+                core.api.log(this::class.java, Log.ERR, "a ${event.javaClass.simpleName} row was not written: ${e.message}")
+            }
+            eventQueue.remove()
         }
     }
 
@@ -202,10 +210,8 @@ object PlayerMonitor {
         init()
         if (activeTask != null)
             activeTask?.cancel("Interrupted by shutdown. This is probably fine.")
-        db.run {
-            while (eventQueue.isNotEmpty())
-                process(eventQueue.take(), it)
-        }
+        for (i in 1..FLUSHES) if (eventQueue.isNotEmpty()) db.run { write(it) } // academy: nothing writes a row left after these
+        if (eventQueue.isNotEmpty()) core.api.log(this::class.java, Log.ERR, "${eventQueue.size} player log events were not written: the database stayed busy")
     }
 
     private fun process(event: LogEvent, conn: Connection) {
@@ -240,8 +246,12 @@ object PlayerMonitor {
                 stmt.execute()
             }
             is LogEvent.XpLog -> {
-                val stmt = conn.createStatement()
-                stmt.execute(event.query)
+                val stmt = conn.prepareStatement("INSERT INTO xp_gains(player,uid,${event.gains.joinToString("") { SKILLS[it.first] + "," }}timestamp) VALUES (?,?,${"?,".repeat(event.gains.size)}?);")
+                stmt.setString(1, event.player)
+                stmt.setInt(2, event.uid)
+                event.gains.forEachIndexed { i, (_, amount) -> stmt.setDouble(3 + i, amount) }
+                stmt.setLong(3 + event.gains.size, event.timestamp)
+                stmt.execute()
             }
             is LogEvent.WealthLog -> {
                 val stmt = conn.prepareStatement(WEALTH_LOG_INSERT)
@@ -265,10 +275,13 @@ object PlayerMonitor {
         data class ChatLog(val player: String, val uid: Int, val type: String, val message: String, val timestamp: Long) : LogEvent()
         data class TradeLog(val player1: String, val uid1: Int, val player2 : String, val uid2: Int, val items1: String, val items2: String, val timestamp: Long) : LogEvent()
         data class MiscLog(val player: String, val uid: Int, val type: String, val details: String, val timestamp: Long) : LogEvent()
-        data class XpLog(val query: String) : LogEvent()
+        data class XpLog(val player: String, val uid: Int, val gains: List<Pair<Int, Double>>, val timestamp: Long) : LogEvent()
         data class WealthLog(val player: String, val uid: Int, val total: Long, val diff: Long, val timeStamp: Long) : LogEvent()
     }
 
+    private const val SQLITE_BUSY = 5
+    /** Tries at the last of the queue as the server stops, each up to the driver's 3 seconds for a busy database. */
+    private const val FLUSHES = 5
     private const val CHAT_LOG_INSERT = "INSERT INTO chat_logs(player,uid,type,message,timestamp) VALUES (?,?,?,?,?);"
     private const val TRADE_LOG_INSERT = "INSERT INTO trade_logs(player_a,player_b,uid_a,uid_b,items_a,items_b,timestamp) VALUES (?,?,?,?,?,?,?);"
     private const val MISC_LOG_INSERT = "INSERT INTO misc_logs(player,uid,type,details,timestamp) VALUES (?,?,?,?,?);"

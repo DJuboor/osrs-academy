@@ -1,0 +1,9 @@
+'''Stardust''' is what you mine from a [[Shooting Star|shooting star]]. Hand it to the star sprite that appears when the star is mined out, once a day, for coins, runes and [[gold ore]].
+
+* You can hold at most 200, inventory and bank together. Past that a star still pays experience, but no more dust.
+* It can't be traded.
+* How much [[Mining]] experience each piece pays depends on the star's size.
+
+[[Shooting Star]] has the sizes, the places stars land and the sprite's rewards.
+
+[[Category:Academy pages]] [[Category:Mining]]

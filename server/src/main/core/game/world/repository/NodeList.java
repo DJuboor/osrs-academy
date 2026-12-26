@@ -114,6 +114,19 @@ public class NodeList<E extends Node> implements Collection<E>, Iterable<E> {
 		}
 	}
 
+	/** academy: [node], in the list, takes [index], and whoever has that takes [node]'s (platform.bots.Along). */
+	public void exchange(E node, int index) {
+		synchronized (this) {
+			int was = node.getIndex();
+			if (was == index || nodes[was] != node) return;
+			Node there = nodes[index];
+			nodes[index] = node;
+			node.setIndex(index);
+			nodes[was] = there;
+			if (there != null) there.setIndex(was);
+		}
+	}
+
 	@Override
 	public boolean addAll(Collection<? extends E> arg0) {
 		synchronized (this) {

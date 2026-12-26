@@ -56,7 +56,6 @@ object CourtTalk {
     const val ENTER = "$C/Outside the courtroom/Entering the court room"
     const val COMMENCE = "$C/Inside the courtroom/Trial commencement"
     const val FIRST = "$C/Inside the courtroom/First Time"
-    const val ADVICE = "$C/Inside the courtroom/Asking the judge for advice"
     const val VERDICT = "$C/Inside the courtroom/Pronouncing verdict"
     const val AFTER_JUDGE = "$C/Inside the courtroom/After a successful verdict/Talking to the judge"
     const val AFTER_LAWYER = "$C/Inside the courtroom/After a successful verdict/Talking to the prosecutor/defender"
@@ -305,7 +304,6 @@ object CourtTalk {
 class CourtHooks(val player: Player, val npc: Int, val case: CourtCase?) : WgsHooks {
     val trial: Trial? get() = CourtTalk.trial(player)
     var picked: Side? = null
-    private var fingerprintFrom: String? = null
 
     // the clerk's view of the record as the conversation opened, so that giving out a case does not change its answers
     private val summoned = case == null && pendingFree() && (inInventory(player, CourtCases.SUMMONS) || CourtCases.doneCount(player) == 0)

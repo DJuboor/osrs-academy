@@ -2,6 +2,7 @@ package content.quest.ratcatchers
 
 import content.data.Quests
 import content.interfaces.BookInterface
+import content.interfaces.wrapWords
 import content.interfaces.BookLine
 import content.interfaces.Page
 import content.interfaces.PageSet
@@ -254,13 +255,7 @@ class RatcatchersListeners : InteractionListener {
 
         /** The manual (OSRS wiki Transcript:Book (Ratpits)), wrapped onto the 11-line pages of book 49. */
         val MANUAL_PAGES: Array<PageSet> by lazy {
-            val lines = ArrayList<String>()
-            for (para in MANUAL) {
-                var cur = ""
-                for (w in para.split(" ")) { if (cur.isNotEmpty() && cur.length + w.length + 1 > 27) { lines.add(cur); cur = w } else cur = if (cur.isEmpty()) w else "$cur $w" }
-                lines.add(cur); lines.add("")
-            }
-            val pages = lines.chunked(11)
+            val pages = MANUAL.flatMap { wrapWords(it, 27) + "" }.chunked(11)
             pages.chunked(2).map { pair ->
                 PageSet(*pair.mapIndexed { side, page -> Page(*page.mapIndexed { i, t -> BookLine(t, 55 + side * 11 + i) }.toTypedArray()) }.toTypedArray())
             }.toTypedArray()
@@ -408,7 +403,6 @@ class RatcatchersListeners : InteractionListener {
 /** The snake charm's flute screen (interface 282, ratcatcher_flute): one note per page, eight pages. */
 class RatcatchersFlute : InterfaceListener {
     companion object {
-        val NOTE_FINGERS = RatcatchersListeners.NOTE_FINGERS
         val TUNE = RatcatchersListeners.TUNE
         val TUNE_HIGH = RatcatchersListeners.TUNE_HIGH
         const val FLUTE = RatcatchersListeners.FLUTE
@@ -541,7 +535,7 @@ object KingRat {
         if (itemId < 0 || !removeItem(player, itemId)) return
         val st = stats(R.kind(itemId)).copyOf()
         if (careful) { st[2] += 3; st[0] = (st[0] - 1).coerceAtLeast(1) } else { st[0] += 2; st[1] += 1 }
-        val cat = NPC(R.catNpc(itemId), CAT_TILE()).also { it.isRespawn = false; it.isWalks = false; it.init() }
+        val cat = NPC(R.catNpc(itemId), RatcatchersListeners.CAT_TILE).also { it.isRespawn = false; it.isWalks = false; it.init() }
         val rat = NPC(NPCs.KING_RAT_2982, RatcatchersListeners.KING_RAT_TILE).also { it.isRespawn = false; it.isWalks = false; it.init() }
         cat.skills.setStaticLevel(Skills.HITPOINTS, st[3]); cat.skills.setLevel(Skills.HITPOINTS, st[3])
         rat.skills.setStaticLevel(Skills.HITPOINTS, 10); rat.skills.setLevel(Skills.HITPOINTS, 10)
@@ -565,7 +559,6 @@ object KingRat {
         })
     }
 
-    private fun CAT_TILE() = Location(3272, 3379, 1)
 
     private fun roll(attack: Int, defence: Int) = if (RandomFunction.random(attack) > RandomFunction.random(defence)) 1 else 0
 

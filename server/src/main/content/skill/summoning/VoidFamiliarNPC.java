@@ -6,9 +6,9 @@ import core.game.node.entity.skill.SkillBonus;
 import core.game.node.entity.skill.Skills;
 import core.game.interaction.OptionHandler;
 import core.game.node.Node;
-import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.equipment.WeaponInterface;
 import core.game.node.entity.player.Player;
+import core.game.node.entity.player.link.TeleportManager.TeleportType;
 import core.game.node.item.Item;
 import core.game.system.task.Pulse;
 import core.game.world.GameWorld;
@@ -142,12 +142,15 @@ public final class VoidFamiliarNPC implements Plugin<Object> {
 			return new VoidShifterNPC(owner, id);
 		}
 
+		/**
+		 * Under a tenth of their hitpoints, its owner goes to the Void Knights' Outpost, as a ring of life sends them home: on
+		 * the hit that hurts them, not on their own next swing, and only from where a teleport works.
+		 */
 		@Override
-		public void adjustPlayerBattle(BattleState state) {
-			super.adjustPlayerBattle(state);
-			int percentage = (int) (owner.getSkills().getStaticLevel(Skills.HITPOINTS) * 0.10);
-			if (owner.getSkills().getLifepoints() < percentage) {
-				owner.getProperties().setTeleportLocation(Location.create(2659, 2658, 0));
+		public void ownerHurt() {
+			if (owner.getSkills().getLifepoints() < owner.getSkills().getStaticLevel(Skills.HITPOINTS) * 0.10 && !owner.isTeleBlocked()
+				&& owner.getTeleporter().send(Location.create(2659, 2658, 0), TeleportType.NORMAL, 1)) {
+				owner.sendMessage("Your void shifter saves you.");
 			}
 		}
 
@@ -195,7 +198,7 @@ public final class VoidFamiliarNPC implements Plugin<Object> {
 		public void handleFamiliarTick() {
 			super.handleFamiliarTick();
 			if (healDelay < GameWorld.getTicks()) {
-				getSkills().heal(1);
+				owner.getSkills().heal(1); // academy: its owner's hitpoints, not its own
 				healDelay = GameWorld.getTicks() + 25;
 			}
 		}

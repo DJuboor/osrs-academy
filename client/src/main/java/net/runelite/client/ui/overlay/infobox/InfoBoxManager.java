@@ -116,11 +116,6 @@ public class InfoBoxManager
 		return new ArrayList<>(overlay.getInfoBoxes());
 	}
 
-	public synchronized void cull()
-	{
-		overlay.getInfoBoxes().removeIf(InfoBox::cull);
-	}
-
 	public void updateInfoBoxImage(final InfoBox infoBox)
 	{
 		if (infoBox.getImage() == null)

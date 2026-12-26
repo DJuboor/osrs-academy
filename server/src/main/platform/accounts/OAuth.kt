@@ -125,32 +125,19 @@ object OAuth {
     private val users = ConcurrentHashMap<String, Device>()
 
     private fun secret(n: Int) = String(CharArray(n) { ALPHABET[random.nextInt(ALPHABET.length)] })
-    private fun hash(text: String) = McpTokens.hash(text)
-    private fun key(name: String) = name.trim().lowercase().replace(' ', '_')
 
     // ---- the database: clients and refresh tokens ----
 
-    @Volatile private var made: Any? = null
-
-    private fun <T> db(block: (Connection) -> T): T? {
-        val connect = LoginTokens.connect ?: return null
-        return connect().use { c ->
-            if (made !== connect) {
-                c.createStatement().use {
-                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $CLIENTS (id VARCHAR(40) NOT NULL PRIMARY KEY, name VARCHAR(64) NOT NULL, redirects TEXT NOT NULL, created BIGINT NOT NULL, used BIGINT NOT NULL DEFAULT 0)")
-                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $REFRESH (hash CHAR(64) NOT NULL PRIMARY KEY, account VARCHAR(12) NOT NULL, client VARCHAR(40) NOT NULL, access CHAR(64) NOT NULL, created BIGINT NOT NULL, family CHAR(64), spent BIGINT NOT NULL DEFAULT 0)")
-                }
-                // a table from before refresh families gets their columns (SQLite has no ADD COLUMN IF NOT EXISTS)
-                val columns = c.prepareStatement("SELECT * FROM $REFRESH WHERE 1 = 0").use { s -> s.executeQuery().use { r -> (1..r.metaData.columnCount).map { r.metaData.getColumnLabel(it).lowercase() } } }
-                if ("family" !in columns) c.createStatement().use { it.executeUpdate("ALTER TABLE $REFRESH ADD COLUMN family CHAR(64)") }
-                if ("spent" !in columns) c.createStatement().use { it.executeUpdate("ALTER TABLE $REFRESH ADD COLUMN spent BIGINT NOT NULL DEFAULT 0") }
-                // and one from before unused clients were swept, its `used` (a client there then counts as used: kept)
-                val clientColumns = c.prepareStatement("SELECT * FROM $CLIENTS WHERE 1 = 0").use { s -> s.executeQuery().use { r -> (1..r.metaData.columnCount).map { r.metaData.getColumnLabel(it).lowercase() } } }
-                if ("used" !in clientColumns) c.createStatement().use { it.executeUpdate("ALTER TABLE $CLIENTS ADD COLUMN used BIGINT NOT NULL DEFAULT 1") }
-                made = connect
-            }
-            block(c)
-        }
+    private val db = AccountTables { c, s ->
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $CLIENTS (id VARCHAR(40) NOT NULL PRIMARY KEY, name VARCHAR(64) NOT NULL, redirects TEXT NOT NULL, created BIGINT NOT NULL, used BIGINT NOT NULL DEFAULT 0)")
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $REFRESH (hash CHAR(64) NOT NULL PRIMARY KEY, account VARCHAR(12) NOT NULL, client VARCHAR(40) NOT NULL, access CHAR(64) NOT NULL, created BIGINT NOT NULL, family CHAR(64), spent BIGINT NOT NULL DEFAULT 0)")
+        // a table from before refresh families gets their columns (SQLite has no ADD COLUMN IF NOT EXISTS)
+        val columns = c.prepareStatement("SELECT * FROM $REFRESH WHERE 1 = 0").use { q -> q.executeQuery().use { r -> (1..r.metaData.columnCount).map { r.metaData.getColumnLabel(it).lowercase() } } }
+        if ("family" !in columns) c.createStatement().use { it.executeUpdate("ALTER TABLE $REFRESH ADD COLUMN family CHAR(64)") }
+        if ("spent" !in columns) c.createStatement().use { it.executeUpdate("ALTER TABLE $REFRESH ADD COLUMN spent BIGINT NOT NULL DEFAULT 0") }
+        // and one from before unused clients were swept, its `used` (a client there then counts as used: kept)
+        val clientColumns = c.prepareStatement("SELECT * FROM $CLIENTS WHERE 1 = 0").use { q -> q.executeQuery().use { r -> (1..r.metaData.columnCount).map { r.metaData.getColumnLabel(it).lowercase() } } }
+        if ("used" !in clientColumns) c.createStatement().use { it.executeUpdate("ALTER TABLE $CLIENTS ADD COLUMN used BIGINT NOT NULL DEFAULT 1") }
     }
 
     /** The client [id], or null for one nobody registered. */

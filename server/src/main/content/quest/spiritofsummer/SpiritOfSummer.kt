@@ -187,22 +187,12 @@ class SpiritOfSummer : Quest(Quests.SPIRIT_OF_SUMMER, 155, 154, 1, VARP, VARBIT,
     }
 
     /** Quest.start would set stage 10; this quest's stages are its varbit's values, so it starts at 5. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, FOLLOW)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = FOLLOW
 
     override fun hasRequirements(player: Player) = meetsRequirements(player)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         val s = stage(player)
         setVarbit(player, VARBIT, if (s >= COMPLETE) VARBIT_COMPLETE else s, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

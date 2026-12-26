@@ -1593,7 +1593,7 @@ public final class AcademyLogin {
 
 	/** The row a taken name's suggestions are drawn on: the message's second line. */
 	private static final int SUGGEST_Y = 48;
-	// the terms a new account accepts (App Store guideline 1.2): the website's /terms page, opened by its link
+	// the terms a new account accepts: the website's /terms page, opened by its link
 	static final String TERMS_A = "13+ only. Creating an account accepts the ", TERMS_B = "Terms";
 
 	/** The terms page: the website's when the config names one, else none (a home world has no terms page). */

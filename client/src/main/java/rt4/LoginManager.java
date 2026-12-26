@@ -166,6 +166,27 @@ public class LoginManager {
 		disallowResult = -1;
 	}
 
+	/** academy: how long a lost connection's login goes on while the world still holds the session before it, in client loops (one
+	 *  try's own time, [loop]), and how long after each such answer the next try is. */
+	static final int HELD_LOOPS = 2000, HELD_EVERY = 100;
+	/** academy: the loops this lost connection has waited so. */
+	static int held;
+
+	/**
+	 * academy: a lost connection's login was answered "already logged in": the world has not seen the session before it end, and
+	 * lets it be taken over once it has been silent for some seconds (server IoSession.SILENT_MS, Handover.resume). True: it is
+	 * tried again; false once that has gone on for [HELD_LOOPS].
+	 */
+	static boolean triesAgain() {
+		if (++held > HELD_LOOPS) {
+			return false;
+		}
+		if (held % HELD_EVERY == 0) {
+			clear();
+		}
+		return true;
+	}
+
 	@OriginalMember(owner = "client!ch", name = "b", descriptor = "(B)V")
 	public static void loopAuto() {
 		if (hopStep == 0) {

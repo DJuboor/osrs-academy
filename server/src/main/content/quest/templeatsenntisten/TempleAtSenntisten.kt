@@ -136,14 +136,7 @@ class TempleAtSenntisten : Quest(Quests.THE_TEMPLE_AT_SENNTISTEN, 167, 11, 2, VA
 
     override fun hasRequirements(player: Player) = meetsRequirements(player)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         setVarbit(player, VARBIT, getStage(player).coerceAtMost(COMPLETE), true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

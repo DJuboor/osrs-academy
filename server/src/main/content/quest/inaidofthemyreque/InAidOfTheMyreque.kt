@@ -202,24 +202,14 @@ class InAidOfTheMyreque : Quest(Quests.IN_AID_OF_THE_MYREQUE, 79, 78, 2, VARP, V
     }
 
     /** Quest.start would set stage 10; this quest's stages are its varbit values over five, so it starts at 4. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         (isQuestComplete(player, Quests.IN_SEARCH_OF_THE_MYREQUE) || hasRequirement(player, Quests.IN_SEARCH_OF_THE_MYREQUE, false)) &&
             getStatLevel(player, Skills.CRAFTING) >= 25 && getStatLevel(player, Skills.MINING) >= 15 && getStatLevel(player, Skills.MAGIC) >= 7
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage * 5, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

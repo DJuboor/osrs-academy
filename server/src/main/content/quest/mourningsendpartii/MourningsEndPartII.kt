@@ -130,23 +130,13 @@ class MourningsEndPartII : Quest(Quests.MOURNINGS_END_PART_II, 92, 91, 2, VARP, 
     }
 
     /** Quest.start would set stage 10; this quest's stages are its own, so it starts at 5. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.MOURNINGS_END_PART_I) && getStatLevel(player, Skills.AGILITY) >= 60
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarp(player, VARP, if (stage >= COMPLETE) VARP_COMPLETE else stage, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

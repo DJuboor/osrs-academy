@@ -144,7 +144,6 @@ class CrateDialogue : DialogueFile() {
     private val second = listOf("Rogue gloves" to 5556, "Rogue boots" to 5557, "Rogue kit" to RoguesDen.ROGUE_KIT)
 
     override fun handle(componentID: Int, buttonID: Int) {
-        val p = player!!
         when (stage) {
             0 -> interpreter!!.sendDialogue("You open a rogue's equipment crate. Choose one item to take.").also { stage = 1 }
             1 -> options(*(first.map { it.first } + "More...").toTypedArray(), title = "Take which item?").also { stage = 2 }

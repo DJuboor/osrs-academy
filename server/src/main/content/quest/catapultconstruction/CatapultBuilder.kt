@@ -29,7 +29,6 @@ class CatapultBuilder : InterfaceListener {
         const val BUILDER = 681
         const val CONTROLS = 683
 
-        private const val OP1 = 155
         private const val OP2 = 196
 
         const val VB_SELECTED = 4398

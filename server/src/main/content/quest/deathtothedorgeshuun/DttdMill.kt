@@ -46,7 +46,6 @@ object DttdMill {
     const val SIGMUND_RANGED = 4333
     const val SIGMUND_MAGIC = 4334
     const val SIGMUND_VS_ZANIK = 4335
-    const val MACHINE_OK = 15713
     const val MACHINE_BREAKING = 15714
     const val MACHINE_BROKEN = 15715
 
@@ -298,7 +297,6 @@ class SigmundNPC(id: Int, location: Location, val owner: Player) : NPC(id, locat
             CombatStyle.MELEE -> pray(DttdMill.SIGMUND_MELEE, "Saradomin protect me from melee!")
             CombatStyle.MAGIC -> pray(DttdMill.SIGMUND_MAGIC, "Saradomin protect me from magic!")
             CombatStyle.RANGE -> pray(DttdMill.SIGMUND_RANGED, "Saradomin protect me from ranged!")
-            else -> {}
         }
     }
 

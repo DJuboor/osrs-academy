@@ -25,7 +25,7 @@ Puzzle rooms come on [[Dungeoneering]] floors of complexity 3 and up, in every t
 
 == Skills and experience ==
 * '''Crafting''' to carve, '''Runecrafting''' to imbue, '''Magic''' to charge.
-* Each level is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
+* Each level is set when the floor is made: in a room on the way to the boss or to a key, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
 * Only the imbuing can fail. A try that can fail does so 30% of the time at exactly the level asked, and 3% less for each level you have above it: never at ten levels above.
 
 == See also ==

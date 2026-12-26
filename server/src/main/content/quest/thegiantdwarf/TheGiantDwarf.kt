@@ -359,12 +359,5 @@ class TheGiantDwarf : Quest(Quests.THE_GIANT_DWARF, 69, 68, 2, VARP, VARBIT, 0, 
 
     override fun hasRequirements(player: Player) = meetsSkills(player)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) = sync(player)
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

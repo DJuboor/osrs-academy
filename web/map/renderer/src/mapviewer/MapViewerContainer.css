@@ -11,12 +11,6 @@
     position: absolute;
     padding: 10px;
 }
-.hud.right-top {
-    position: absolute;
-    padding: 10px;
-    right: 0;
-}
-
 .joystick-container {
     position: absolute;
     bottom: 0;

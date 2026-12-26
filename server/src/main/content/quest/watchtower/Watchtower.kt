@@ -272,20 +272,10 @@ class Watchtower : Quest(Quests.WATCHTOWER, 131, 130, 4, VARP, 0, 1, VARP_COMPLE
     }
 
     /** Quest.start would set stage 10; this quest's stages are its config values, so it starts at 1. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
+    override fun startStage() = STARTED
 
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarp(player, VARP, if (stage >= COMPLETE) (if (flag(player, ATTR_SCROLL)) VARP_READ_SCROLL else VARP_COMPLETE) else stage, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

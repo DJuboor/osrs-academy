@@ -389,21 +389,8 @@ object KennithMine {
     private const val CYCLE = 60
 
     /** One step from (x,y) by (dx,dy) with the engine's own masks (SmartPathfinder, size 1). */
-    private fun canStep(x: Int, y: Int, z: Int, dx: Int, dy: Int): Boolean {
-        fun f(ax: Int, ay: Int, m: Int) = core.game.world.map.RegionManager.getClippingFlag(z, ax, ay) and m == 0
-        val nx = x + dx; val ny = y + dy
-        return when {
-            dx == 0 && dy == -1 -> f(nx, ny, 0x12c0102)
-            dx == -1 && dy == 0 -> f(nx, ny, 0x12c0108)
-            dx == 0 && dy == 1 -> f(nx, ny, 0x12c0120)
-            dx == 1 && dy == 0 -> f(nx, ny, 0x12c0180)
-            dx == -1 && dy == -1 -> f(nx, ny, 0x12c010e) && f(nx, y, 0x12c0108) && f(x, ny, 0x12c0102)
-            dx == -1 && dy == 1 -> f(nx, ny, 0x12c0138) && f(nx, y, 0x12c0108) && f(x, ny, 0x12c0120)
-            dx == 1 && dy == -1 -> f(nx, ny, 0x12c0183) && f(nx, y, 0x12c0180) && f(x, ny, 0x12c0102)
-            dx == 1 && dy == 1 -> f(nx, ny, 0x12c01e0) && f(nx, y, 0x12c0180) && f(x, ny, 0x12c0120)
-            else -> false
-        }
-    }
+    private fun canStep(x: Int, y: Int, z: Int, dx: Int, dy: Int) =
+        Direction.getDirection(dx, dy).canMoveFrom(z, x, y, core.game.world.map.RegionManager::getClippingFlag)
 
     /**
      * The search through tile and tick in the first cavern: from [here] a tile a tick or a tick's wait, never on a tile

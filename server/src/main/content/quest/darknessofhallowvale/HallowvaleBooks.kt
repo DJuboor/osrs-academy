@@ -1,8 +1,8 @@
 package content.quest.darknessofhallowvale
 
 import content.interfaces.BookInterface
-import content.interfaces.BookLine
-import content.interfaces.Page
+import content.interfaces.wrapWords
+import content.interfaces.bookPages
 import content.interfaces.PageSet
 import core.game.node.entity.player.Player
 
@@ -11,10 +11,6 @@ import core.game.node.entity.player.Player
  * (archive/online/osrs/transcripts-items/Transcript_Message_(fireplace).wikitext), laid out in the two-page book.
  */
 object HallowvaleBooks {
-    private const val WIDTH = 27
-    private val LEFT = 55..66
-    private val RIGHT = 67..76
-
     private val FIREPLACE_TEXT = listOf(
         "To the hopeful reader:",
         "I am compelled to commit my experience to paper, perhaps to ease my conscience at the crimes I have committed against my fellow man. Perhaps I also hope that in some way these details may help in the struggle against the vyres.",
@@ -29,31 +25,10 @@ object HallowvaleBooks {
     )
 
     /** Word-wraps the paragraphs (a blank line between them) into book lines. */
-    fun wrap(paragraphs: List<String>, width: Int = WIDTH): List<String> {
-        val out = ArrayList<String>()
-        for ((i, p) in paragraphs.withIndex()) {
-            if (i > 0) out.add("")
-            var line = StringBuilder()
-            for (word in p.split(' ')) {
-                if (line.isNotEmpty() && line.length + 1 + word.length > width) { out.add(line.toString()); line = StringBuilder() }
-                if (line.isNotEmpty()) line.append(' ')
-                line.append(word)
-            }
-            if (line.isNotEmpty()) out.add(line.toString())
-        }
-        return out
-    }
+    fun wrap(paragraphs: List<String>): List<String> =
+        paragraphs.flatMapIndexed { i, p -> (if (i > 0) listOf("") else emptyList()) + wrapWords(p, 27) }
 
-    private fun pages(lines: List<String>): Array<PageSet> {
-        val per = LEFT.count() + RIGHT.count()
-        return lines.chunked(per).map { chunk ->
-            val left = chunk.take(LEFT.count()).mapIndexed { i, s -> BookLine(s, LEFT.first + i) }
-            val right = chunk.drop(LEFT.count()).mapIndexed { i, s -> BookLine(s, RIGHT.first + i) }
-            PageSet(Page(*left.toTypedArray()), Page(*right.toTypedArray()))
-        }.toTypedArray()
-    }
-
-    val FIREPLACE_MESSAGE: Array<PageSet> by lazy { pages(wrap(FIREPLACE_TEXT)) }
+    val FIREPLACE_MESSAGE: Array<PageSet> by lazy { bookPages(wrap(FIREPLACE_TEXT)) }
 
     fun readFireplaceMessage(player: Player) {
         BookInterface.openBook(player, BookInterface.FANCY_BOOK_3_49) { p, _, _ ->

@@ -34,7 +34,8 @@ class MinigameBot(val player: Player, profile: BotProfile) {
     var nextAct = 0
     /** games finished; the controller retires the bot after [gamesToPlay] */
     var gamesPlayed = 0
-    val gamesToPlay = Random.nextInt(1, 5)
+    var gamesToPlay = Random.nextInt(1, 5)
+        internal set
     /** what the brain is doing, for its own memory and for anyone debugging */
     var task = "idle"
     /** the brain's memory between decisions */

@@ -45,7 +45,6 @@ object SpiritRealm {
     val REALM_VILLAGE_ARRIVE: Location = Location.create(2670, 4392, 0)
     /** "The spirit transports the players to the west side of the village." */
     val REALM_VILLAGE_WEST: Location = Location.create(2638, 4395, 0)
-    val REAL_TRAPDOOR: Location = Location.create(3249, 3737, 0)
     val REAL_TRAPDOOR_TOP: Location = Location.create(3249, 3738, 0)
     val CAVE_ARRIVE: Location = Location.create(2835, 4317, 0)
     val REALM_FARM_PORTAL: Location = Location.create(2945, 4286, 0)

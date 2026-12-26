@@ -226,7 +226,6 @@ object TrekEvents {
             sendChat(juvinate, "Thank you! Thank you so much!")
             produceGroundItem(player, CURE_DROPS.random(), 1, juvinate.location)
             if (RandomFunction.random(3) == 0) produceGroundItem(player, Items.COINS_995, RandomFunction.random(200, 2000), juvinate.location)
-            val at = juvinate.location
             npcs.remove(juvinate)
             killed++
             TrekClock.later(4) { if (juvinate.isActive) juvinate.clear() }
@@ -268,7 +267,6 @@ object TrekEvents {
         var crossed = false
         var lastClothing = -1
         var nextWave = 0
-        val bridgeAt get() = inst.at(42, 47)
 
         override fun start() {
             place(33, 49, 33, 50)

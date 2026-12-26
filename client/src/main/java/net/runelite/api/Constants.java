@@ -4,10 +4,7 @@ package net.runelite.api;
 public final class Constants
 {
 	public static final int SCENE_SIZE = 104;
-	public static final int CHUNK_SIZE = 8;
 	public static final int REGION_SIZE = 64;
-	public static final int MAX_Z = 4;
-	public static final int TILE_FLAG_BRIDGE = 2;
 	/** A game tick in ms: this world's (config.json tick_ms; prod 400, dev 100), not OSRS's 600. */
 	public static final int GAME_TICK_LENGTH = rt4.GlobalJsonConfig.tickMs();
 

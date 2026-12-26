@@ -126,11 +126,14 @@ class DungeonBossesTest {
         return n to hurt
     }
 
+    /** A tile beside the behemoth that its bite reaches and no carcass is by. */
+    private fun bitten(b: Behemoth, d: Dungeon): Location = (0..15).flatMap { x -> (0..15).map { y -> d.map.roomBase(b.npc.room).transform(x, y, 0) } }
+            .first { l -> !Bosses.blocked(l) && Bosses.gap(b.npc, l) == 1 && b.carcasses.none { between(l, b.npc, it) } && core.game.node.entity.combat.MeleeSwingHandler().canSwing(b.npc, core.game.node.entity.npc.NPC(1, l)) == core.game.node.entity.combat.InteractionType.STILL_INTERACT }
+
     @Test fun the_behemoth_uses_every_style_beside_it_and_two_from_afar() = withBoss(Boss.GLUTTONOUS_BEHEMOTH, "styles") { ps, d, f ->
         val b = f as Behemoth; val p = ps[0]
         p.skills.setStaticLevel(Skills.DEFENCE, 1)
-        p.properties.teleportLocation = (0..15).flatMap { x -> (0..15).map { y -> d.map.roomBase(b.npc.room).transform(x, y, 0) } }
-            .first { l -> !Bosses.blocked(l) && Bosses.gap(b.npc, l) == 1 && b.carcasses.none { between(l, b.npc, it) } && core.game.node.entity.combat.MeleeSwingHandler().canSwing(b.npc, core.game.node.entity.npc.NPC(1, l)) == core.game.node.entity.combat.InteractionType.STILL_INTERACT }
+        p.properties.teleportLocation = bitten(b, d)
         TestUtils.advanceTicks(1, false)
         assertEquals(1, Bosses.gap(b.npc, p.location))
         b.npc.attack(p)
@@ -159,6 +162,26 @@ class DungeonBossesTest {
         val (n, hurt) = watch(b, ps, 300)
         assertTrue(n[13718] ?: 0 in 58..61, "every 5 ticks: $n")
         assertTrue(hurt[0] in 58..61 * b.most, "each hurts, no more than its most: ${hurt[0]}")
+    }
+
+    @Test fun the_behemoth_stomps_in_a_swings_place_never_beside_it() = withBoss(Boss.GLUTTONOUS_BEHEMOTH, "place") { ps, d, f ->
+        val b = f as Behemoth; val p = ps[0]
+        val stomp = Bosses.anim(13718).id
+        p.skills.setStaticLevel(Skills.DEFENCE, 1)
+        p.properties.teleportLocation = bitten(b, d)
+        TestUtils.advanceTicks(1, false)
+        b.npc.attack(p)
+        /** The animation of the next tick, or null, and whether it hurt. */
+        fun next(): Pair<Int?, Boolean> {
+            p.skills.lifepoints = 5000
+            b.npc.animator.forceAnimation(core.game.world.update.flag.context.Animation(-1))
+            TestUtils.advanceTicks(1, false)
+            return b.npc.animator.animation?.id?.takeIf { it >= 0 } to (p.skills.lifepoints < 5000)
+        }
+        assertTrue((1..10).any { next().first != null }, "it swings at who is beside it")
+        p.properties.teleportLocation = b.npc.location.transform(2, 2, 0)
+        assertEquals(listOf(null, null, null, null, stomp), (1..5).map { next().first }, "who runs under it is stomped when its next attack is due")
+        repeat(100) { next().let { (a, hurt) -> assertEquals(a == stomp, hurt, "nothing but the stomps hurts under it: $a") } }
     }
 
     @Test fun the_behemoth_eats_5_to_10_a_tick_to_full_once_while_it_is_hit() = withBoss(Boss.GLUTTONOUS_BEHEMOTH, "rate") { ps, _, f ->

@@ -9,7 +9,8 @@ import core.game.node.entity.player.Player
  * with the Elite Daemonheim Tasks and 95 Dungeoneering ([DaemonheimTasks.hardMode]), whose party may lack them; its
  * size set by the party's (medium for one or two, large for three to five); its monsters and bosses at the floor's most
  * ([Monsters.level]), every door held until the room's monsters are dead, its skill doors 90 or more ([Floors.rules],
- * [Dungeon]). Its floors are counted apart from the normal ones and never reset.
+ * [Dungeon]), no teleport in its boss room ([DgSpellbook.held]). Its floors are counted apart from the normal ones and never reset. A party that goes on from the end screen
+ * keeps to it while its leader may lead one ([FloorEnd.following]).
  */
 object HardMode {
     private const val DONE = "/save:dg:hard-floors"

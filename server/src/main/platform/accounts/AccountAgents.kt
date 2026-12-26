@@ -27,24 +27,13 @@ object AccountAgents {
      *  this one in this long; on this world at once). */
     private const val CACHE_MS = 10_000L
     private val owners = ConcurrentHashMap<String, Pair<String?, Long>>()
-    @Volatile private var made: Any? = null
 
-    private fun key(name: String) = name.trim().lowercase().replace(' ', '_')
     /** An agent's name as kept: lower case, a space as a dash. */
     fun name(raw: String) = raw.trim().lowercase().replace(' ', '-')
 
-    private fun <T> db(block: (Connection) -> T): T? {
-        val connect = LoginTokens.connect ?: return null
-        return connect().use { c ->
-            if (made !== connect) {
-                c.createStatement().use {
-                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $TABLE (account VARCHAR(12) NOT NULL, name VARCHAR(24) NOT NULL, created BIGINT NOT NULL, PRIMARY KEY (account, name))")
-                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $OWNED (name VARCHAR(12) NOT NULL, world INT NOT NULL, account VARCHAR(12) NOT NULL, agent VARCHAR(24) NOT NULL, PRIMARY KEY (name, world))")
-                }
-                made = connect
-            }
-            block(c)
-        }
+    private val db = AccountTables { _, s ->
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $TABLE (account VARCHAR(12) NOT NULL, name VARCHAR(24) NOT NULL, created BIGINT NOT NULL, PRIMARY KEY (account, name))")
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $OWNED (name VARCHAR(12) NOT NULL, world INT NOT NULL, account VARCHAR(12) NOT NULL, agent VARCHAR(24) NOT NULL, PRIMARY KEY (name, world))")
     }
 
     /** [account]'s agents, oldest first, with when each was made. */

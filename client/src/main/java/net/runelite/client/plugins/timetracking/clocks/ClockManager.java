@@ -212,14 +212,6 @@ public class ClockManager
 		}
 	}
 
-	public void clear()
-	{
-		timers.clear();
-		stopwatches.clear();
-
-		SwingUtilities.invokeLater(clockTabPanel::rebuild);
-	}
-
 	void saveToConfig()
 	{
 		saveTimers();

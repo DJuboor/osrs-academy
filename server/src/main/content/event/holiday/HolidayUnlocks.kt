@@ -7,7 +7,7 @@ import core.game.node.entity.player.link.emote.Emotes
 import java.time.LocalDate
 
 /**
- * Holiday emotes and music through Diango's holiday system (board item x-emotes-no-unlock).
+ * Holiday emotes and music through Diango's holiday system.
  * In 2009 each event taught its emote and played its tracks, and "all previous holiday events emotes will be unlocked
  * given that the player completed the event on that particular year" (RS wiki, Emotes). Here an event counts as done
  * when the account has earned any of its items in [Holiday] (a season's gift, bought from Diango, or held on the day

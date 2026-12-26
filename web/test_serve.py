@@ -14,6 +14,7 @@ import pytest
 
 import qr
 import serve
+import uisprites
 
 CONFIG = {
     "worlds": [{"id": 5, "number": 1, "name": "Normal", "about": "2009's rates", "url": "http://normal"},
@@ -609,6 +610,32 @@ def test_a_replay_is_asked_of_its_world_once_and_only_by_a_kept_replays_id():
     assert site.league_replay({"world": "6", "id": "f2"})[0] == 404
     assert site.league_replay({"world": "6", "id": "a/../b"})[0] == site.league_replay({"world": "9", "id": "f1"})[0] == 404
     assert len(world.calls) == 2
+
+
+def test_a_replays_link_without_a_world_finds_the_world_that_kept_it():
+    # Given a replay only Normal kept, and Express (the home) first asked
+    kept, none = gzip.compress(b'{"id": "n1"}'), (404, b"")
+    answers = {"http://express/api/league/replay?id=n1": none, "http://normal/api/league/replay?id=n1": (200, kept)}
+    site = serve.Site(CONFIG, fetch_gz=lambda url: answers.get(url, none))
+    # When its link names no world (the page asks with 0), Then it opens; one that no world kept is not found
+    assert site.league_replay({"world": "0", "id": "n1"}) == site.league_replay({"id": "n1"}) == (200, kept)
+    assert site.league_replay({"world": "0", "id": "n2"})[0] == 404
+    # And a world that is named is the only one asked
+    assert site.league_replay({"world": "6", "id": "n1"})[0] == 404
+
+
+def test_a_tournaments_link_without_a_world_finds_the_world_that_kept_it():
+    # Given a tournament only Normal kept, and Express (the home) answering without its bracket
+    at = "/api/league/replays?view=ladder&tournament=t1"
+    kept = {"items": [], "bracket": {"rounds": [[{"id": "n1"}]]}}
+    site = serve.Site(CONFIG, fetch=World({f"http://express{at}": (200, {"items": []}), f"http://normal{at}": (200, kept),
+                                           "http://express/api/league/replays?view=picks": (200, {"items": []})}))
+    # When its link names no world, or 0, Then Normal's bracket comes back
+    asked = {"view": "ladder", "tournament": "t1"}
+    assert site.league_replays(asked) == site.league_replays({**asked, "world": "0"}) == (200, {**kept, "world": 5})
+    # And a world that is named is the only one asked; any other list without one is the home's
+    assert site.league_replays({**asked, "world": "6"})[1]["world"] == 6
+    assert site.league_replays({"world": "0"}) == (200, {"items": [], "world": 6})
 
 
 def test_the_bench_list_and_its_replays_are_the_sites_own_kept_folder(tmp_path, monkeypatch):
@@ -1726,7 +1753,8 @@ def test_the_cache_is_served_archive_by_archive_from_its_sectors_with_every_url_
     cache = tmp_path / "cache"
     cache.mkdir()
     model, square = bytes(range(256)) * 9, b"m" * 1300
-    fake_cache(cache, {(255, 5): b"table", (5, 3): square, (7, 70000): model})
+    sprite = b"\0\1" + b"\xff\0\0" + b"\0\1\0\1\1" + b"\0\0\0\0\0\1\0\1" + b"\0\1"  # one red pixel
+    fake_cache(cache, {(255, 5): b"table", (5, 3): square, (7, 70000): model, (8, 440): b"\0" + len(sprite).to_bytes(4, "big") + sprite})
     serve.Handler.archives = archives = serve.Archives(cache)
     try:
         # When the renderer asks for the list, the boot bundle and a bundle of two archives and a missing one
@@ -1746,6 +1774,10 @@ def test_the_cache_is_served_archive_by_archive_from_its_sectors_with_every_url_
         assert ask(base + f"/caches/{name}/a?k=5.3;7.1")[0] == 400
         assert ask(base + f"/caches/{name}/a?k=" + ",".join(f"7.{i}" for i in range(401)))[0] == 400
         assert ask(base + "/caches/rs2-530_000000000000/boot")[0] == 404
+        # And an interface sprite is a picture of the cache's
+        status, headers, made = ask(base + "/sprite/ui/440.png")
+        assert (status, headers["Content-Type"], made) == (200, "image/png", uisprites.png(1, 1, [b"\xff\0\0\xff"]))
+        assert ask(base + "/sprite/ui/441.png")[0] == 404
     finally:
         serve.Handler.archives = None
 

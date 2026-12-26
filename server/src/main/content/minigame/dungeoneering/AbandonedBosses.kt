@@ -73,7 +73,7 @@ object AbandonedBosses {
  * novite pickaxe and 2 more a tier (40 seen in April 2010 and 57 in the video with a promethium one, and Jagex's "scale the
  * damage accordingly"); one attack in 15 is rocks (the fan server's; two of 38 in the video) and hurts up to seven tenths of
  * its most, itself 2 to 6; the others four breaths to a bolt to a bite (23, 6 and 7 in the video); the 10 prayer points; a
- * jump a tick; which of its animations is the trample's; that it turns to another of a party every 30 to 60 ticks; its
+ * jump a tick; that it stands still over whoever ran under it till it tramples them; which of its animations is the trample's; that it turns to another of a party every 30 to 60 ticks; its
  * most between and past the levels known.
  */
 class BulwarkBeast(npc: DungeonMonster) : BossFight(npc) {
@@ -83,7 +83,6 @@ class BulwarkBeast(npc: DungeonMonster) : BossFight(npc) {
     var armour = ARMOUR; private set
 
     private var turnAt = 0
-    private var trampleAt = 0
     private var was: Location? = null
     /** Whom it stepped over, till they are out from under it. */
     private val steppedOver = HashSet<Player>()
@@ -102,6 +101,7 @@ class BulwarkBeast(npc: DungeonMonster) : BossFight(npc) {
         override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
 
         override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            if (trample()) { npc.properties.combatPulse.setCombatFlags(victim); return -1 } // in a swing's place
             val t = victim as? Player ?: return super.swing(entity, victim, state)
             val beside = CombatStyle.MELEE.swingHandler.canSwing(npc, t) == InteractionType.STILL_INTERACT
             when {
@@ -144,7 +144,7 @@ class BulwarkBeast(npc: DungeonMonster) : BossFight(npc) {
     override fun tick(): Boolean {
         val now = getWorldTicks(); val party = party()
         bar(party)
-        trample(now)
+        trample()
         if (now >= turnAt) {
             if (turnAt > 0 && target() != null) party.filter { it != target() }.randomOrNull()?.let { npc.properties.combatPulse.attack(it) }
             turnAt = now + TURN.random()
@@ -158,18 +158,19 @@ class BulwarkBeast(npc: DungeonMonster) : BossFight(npc) {
         if (armour > 0) for (p in who) if (watching.add(p)) ArmourBar.show(p, "Bulwark Beast's Armour", armour, ARMOUR)
     }
 
-    /** Whoever ran under it is trampled, once a swing; [steppedOver] are not. */
-    private fun trample(now: Int) {
+    /** It tramples whoever ran under it, one of its attacks and so in a swing's place, once it is due; [steppedOver] are let be. False with nobody to trample. */
+    private fun trample(): Boolean {
         val under = OccultBosses.under(this)
         steppedOver.retainAll(under)
         if (was != null && was != npc.location) steppedOver += under
         was = npc.location
         val hurt = under.filter { it !in steppedOver }
-        if (hurt.isEmpty() || now < trampleAt) return
-        trampleAt = now + npc.properties.attackSpeed
+        if (hurt.isEmpty()) return false
+        if (npc.properties.combatPulse.getNextAttack() > getWorldTicks()) { npc.walkingQueue.reset(); return false } // it stands over them till then
         npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
         animate(npc, Bosses.anim(13003))
         for (p in hurt) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(most), HitsplatType.NORMAL)
+        return true
     }
 
     /** What [style] takes from [p] now: none through its protection prayer, else by the usual rolls. */

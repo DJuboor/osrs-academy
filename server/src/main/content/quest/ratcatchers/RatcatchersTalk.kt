@@ -1,6 +1,8 @@
 package content.quest.ratcatchers
 
 import content.data.Quests
+import content.quest.TranscriptDialogue
+import content.quest.TranscriptHooks
 import content.quest.ratcatchers.Ratcatchers.Companion.ATTR_HEARD_STORY
 import content.quest.ratcatchers.Ratcatchers.Companion.ATTR_RATS_CAUGHT
 import content.quest.ratcatchers.Ratcatchers.Companion.ATTR_SEWER_RATS
@@ -30,14 +32,14 @@ import content.quest.ratcatchers.Ratcatchers.Companion as R
  * Gertrude, the Apothecary, Hooknosed Jack and the snake charmer already have DialoguePlugins: their talk-to listeners
  * here return false when the quest has nothing to say, so the old dialogue runs as before.
  */
-object RcTalk : RcHooks {
+object RcTalk : TranscriptHooks {
     private const val FELKRASH_COND = "ratcatchers:felkrash-cond"
     val ARDOUGNE = ZoneBorders(2420, 3200, 2750, 3400)
     val PORT_SARIM = ZoneBorders(3005, 3185, 3060, 3260)
 
     fun play(player: Player, key: String, npc: NPC? = null, from: String? = null, until: String? = null, book: RcBook = RcBook.QUEST) {
         if (book.sections[key] == null) return
-        val d = RcDialogue(book, key, this, from, until)
+        val d = TranscriptDialogue(book, key, this, from, until)
         if (npc != null) openDialogue(player, d, npc) else openDialogue(player, d)
     }
 
@@ -137,7 +139,7 @@ object RcTalk : RcHooks {
             speaker(player, name) == -1 -> player.familiarManager.familiar
             else -> findLocalNPC(player, speaker(player, name))
         }
-        rcOverhead(who, text)
+        if (who != null) sendChat(who, text)
     }
 
     override fun chosen(player: Player, key: String, label: String): (() -> Unit)? {
@@ -158,7 +160,7 @@ object RcTalk : RcHooks {
         }
     }
 
-    override fun event(dialogue: RcDialogue, text: String) {
+    override fun event(dialogue: TranscriptDialogue, text: String) {
         val p = dialogue.who
         when {
             // Gertrude

@@ -128,12 +128,13 @@ object FloorEnd {
         }
         val leaderName = stay.firstNotNullOfOrNull { Parties.group(it)?.leader } ?: stay.first().name
         val party = stay.sortedBy { if (it.name == leaderName) 0 else 1 }
-        Dungeoneering.start(party, following(d.settings, Parties.of(party), party.size))
+        Dungeoneering.start(party, following(d.settings, Parties.of(party), party.size, DaemonheimTasks.hardMode(party.first())))
     }
 
-    /** The settings the floor after [s] takes for [party] of [count]. */
-    fun following(s: DungeonSettings, party: DungeonParty, count: Int): DungeonSettings {
+    /** The settings the floor after [s] takes for [party] of [count]: hard mode again if [leaderMay] lead one ([HardMode]). */
+    fun following(s: DungeonSettings, party: DungeonParty, count: Int, leaderMay: Boolean): DungeonSettings {
         val floor = if (s.floor < Floors.LAST && party.deepest >= s.floor + 1) s.floor + 1 else minOf(s.floor, party.deepest)
+        if (s.hard && leaderMay && party.complexity >= 6) return s.copy(floor = floor, size = HardMode.size(count), difficulty = count)
         val size = if (s.size in Floors.sizes(count)) s.size else Floors.sizes(count).last()
         return DungeonSettings(floor, minOf(s.complexity, party.complexity), size, s.difficulty.coerceIn(1, count), guide = s.guide)
     }

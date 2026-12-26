@@ -28,10 +28,7 @@ import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
-import java.text.ParseException;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * A set of utility functions to use when formatting quantities
@@ -42,11 +39,6 @@ public class QuantityFormatter
 	 * A list of suffixes to use when formatting stack sizes.
 	 */
 	private static final String[] SUFFIXES = {"", "K", "M", "B"};
-
-	/**
-	 * A pattern to match a value suffix (K, M etc) in a string.
-	 */
-	private static final Pattern SUFFIX_PATTERN = Pattern.compile("^-?[0-9,.]+([a-zA-Z]?)$");
 
 	private static final NumberFormat NUMBER_FORMATTER = NumberFormat.getInstance(Locale.ENGLISH);
 
@@ -115,19 +107,6 @@ public class QuantityFormatter
 	}
 
 	/**
-	 * Convert a quantity to a short SI-prefix style string, possibly with a decimal,
-	 * with K after 100,000 and M after 10,000,000
-	 * 
-	 * example: {@code 9,450}, {@code 2.1B}, {@code 100K}
-	 * 
-	 * @see #quantityToRSDecimalStack(int, boolean) 
-	 */
-	public static String quantityToRSDecimalStack(int quantity)
-	{
-		return quantityToRSDecimalStack(quantity, false);
-	}
-
-	/**
 	 * Convert a quantity to a short SI-prefix style string, possibly with decimals,
 	 * with K after 100,000 and M after 10,000,000
 	 *
@@ -156,20 +135,6 @@ public class QuantityFormatter
 	}
 
 	/**
-	 * Converts a string representation of a stack
-	 * back to (close to) it's original value.
-	 *
-	 * @param string The string to convert.
-	 * @return A long representation of it.
-	 */
-	public static synchronized long parseQuantity(String string) throws ParseException
-	{
-		int multiplier = getMultiplier(string);
-		float parsedValue = NUMBER_FORMATTER.parse(string).floatValue();
-		return (long) (parsedValue * multiplier);
-	}
-
-	/**
 	 * Formats a number to be comma delimited. No suffixes are given
 	 *
 	 * example: {@code 10,123,351}, {@code 5}
@@ -189,44 +154,5 @@ public class QuantityFormatter
 	public static synchronized String formatNumber(double number)
 	{
 		return NUMBER_FORMATTER.format(number);
-	}
-
-	/**
-	 * Calculates, given a string with a value denominator (for example, 20K)
-	 * the multiplier that the denominator represents (in this case 1000).
-	 *
-	 * @param string The string to check.
-	 * @return The value of the value denominator.
-	 * @throws ParseException When the denominator does not match a known value.
-	 */
-	private static int getMultiplier(String string) throws ParseException
-	{
-		String suffix;
-		Matcher matcher = SUFFIX_PATTERN.matcher(string);
-		if (matcher.find())
-		{
-			suffix = matcher.group(1);
-		}
-		else
-		{
-			throw new ParseException(string + " does not resemble a properly formatted stack.", string.length() - 1);
-		}
-
-		if (!suffix.equals(""))
-		{
-			for (int i = 1; i < SUFFIXES.length; i++)
-			{
-				if (SUFFIXES[i].equals(suffix.toUpperCase()))
-				{
-					return (int) Math.pow(10, i * 3);
-				}
-			}
-
-			throw new ParseException("Invalid Suffix: " + suffix, string.length() - 1);
-		}
-		else
-		{
-			return 1;
-		}
 	}
 }

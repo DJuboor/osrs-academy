@@ -160,11 +160,6 @@
     cursor: pointer;
 }
 
-.live-reconnect {
-    margin-left: 0;
-    flex: none;
-}
-
 .live-button:hover:not(:disabled) {
     color: #ffff00;
 }
@@ -184,10 +179,6 @@
 .live-step .live-button {
     flex: 1;
     margin-left: 0;
-}
-
-.live-key {
-    color: #c8bba6;
 }
 
 .live-search {
@@ -257,13 +248,6 @@
 .live-button.on {
     color: #ffff00;
     border-color: #ff981f;
-}
-
-.info-panels {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
 }
 
 /* academy: the signed-in visitor's own characters, at the top of the Live panel */

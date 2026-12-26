@@ -1,6 +1,7 @@
 package content.quest.kingsransom
 
 import content.data.Quests
+import content.quest.onesmallfavour.OneSmallFavour.Companion.wrap
 import core.api.*
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
@@ -16,7 +17,7 @@ import org.rs09.consts.Components
  * No 2004 script exists. Stages and tiles are the OSRS quest helper's, ids and varbits this cache's (the quest's
  * varbit 3888 on varp 1049 hides and shows its people: Anna's cell at 5 to 40, Merlin in jail at 45 to 55, the statue
  * at 70 and 75, Arthur at 80 and 85), and every line of dialogue is played from the OSRS wiki transcript by
- * [TranscriptDialogue]. The stage numbers are the varbit's; the varbit's 90 is this engine's 100.
+ * [content.quest.TranscriptDialogue]. The stage numbers are the varbit's; the varbit's 90 is this engine's 100.
  */
 @Initializable
 class KingsRansom : Quest(Quests.KINGS_RANSOM, 141, 140, 1, VARP, VARBIT, 0, 5, VARBIT_COMPLETE) {
@@ -95,29 +96,6 @@ class KingsRansom : Quest(Quests.KINGS_RANSOM, 141, 140, 1, VARP, VARBIT, 0, 5, 
             ARTHUR_FREE to ("King Arthur is flesh again." to "I should give !!King Arthur?? a !!bronze med helm?? and !!iron chainbody?? to escape in."),
             DISGUISED to ("King Arthur is disguised as a fortress guard." to "I should meet !!King Arthur?? at !!Camelot??."),
         )
-
-        fun wrap(text: String, width: Int = 50): List<String> {
-            val lines = ArrayList<String>()
-            var current = StringBuilder()
-            var visible = 0
-            var open = false
-            for (word in text.split(" ")) {
-                val length = word.replace("!!", "").replace("??", "").length
-                if (visible > 0 && visible + 1 + length > width) {
-                    if (open) current.append("??")
-                    lines.add(current.toString())
-                    current = StringBuilder(if (open) "!!" else "")
-                    visible = 0
-                }
-                if (visible > 0) { current.append(' '); visible++ }
-                current.append(word)
-                visible += length
-                if (word.lastIndexOf("!!") > word.lastIndexOf("??")) open = true
-                else if (word.contains("??")) open = false
-            }
-            if (visible > 0) lines.add(current.toString())
-            return lines
-        }
     }
 
     override fun drawJournal(player: Player, stage: Int) {
@@ -171,17 +149,9 @@ class KingsRansom : Quest(Quests.KINGS_RANSOM, 141, 140, 1, VARP, VARBIT, 0, 5, 
         addItemOrDrop(player, KingsRansomListeners.LAMP, 1)
     }
 
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) = meetsRequirements(player)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     /** The varbit carries the stage, so the cache shows the right people; the window is mended when the quest starts. */
     override fun updateVarps(player: Player) {
@@ -189,6 +159,4 @@ class KingsRansom : Quest(Quests.KINGS_RANSOM, 141, 140, 1, VARP, VARBIT, 0, 5, 
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage, true)
         if (stage in STARTED until COMPLETE && getVarbit(player, VB_WINDOW) == 0) setVarbit(player, VB_WINDOW, 2, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

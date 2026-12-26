@@ -50,8 +50,6 @@ class RecordedHandle:
 
 
 class Skills:
-    available = True
-
     def __init__(
         self,
         world_url: str,

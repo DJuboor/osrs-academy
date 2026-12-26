@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.rs09.consts.NPCs
 
 /** Land of the Goblins: the stage varbit, the crypt's six keys, the disguise rules and the rewards. */
 class LandOfTheGoblinsTest {
@@ -29,6 +30,7 @@ class LandOfTheGoblinsTest {
             TestUtils.preTestSetup()
             QuestRepository.register(LandOfTheGoblins())
             LotgListeners().defineListeners()
+            content.npc.NPCTalkListener().defineListeners()
         }
     }
 
@@ -57,6 +59,29 @@ class LandOfTheGoblinsTest {
             p.location = Location.create(3222, 3218, 0) // anywhere else he goes back to wait
             grubfoot.tick()
             assertEquals(null, LotgCompanion.of(p, LandOfTheGoblins.GRUBFOOT))
+        }
+    }
+
+    /** Dorgesh-Kaan's people have something to say about the surface goblin with the player; without him they talk as ever. */
+    @Test
+    fun the_city_remarks_on_grubfoot() {
+        TestUtils.getMockPlayer("lotg-city").use { p ->
+            stage(p, LandOfTheGoblins.STARTED)
+            p.location = Location.create(2719, 5334, 0)
+            val people = listOf(NPCs.GUARD_5800, NPCs.CAVE_GOBLIN_5755, NPCs.UR_VASS_5771).map { core.game.node.entity.npc.NPC.create(it, Location.create(2720, 5334, 0)) }
+            assertTrue(people.none { LotgCompanion.talk(p, it) }, "no Grubfoot")
+            LotgCompanion.summon(p, LandOfTheGoblins.GRUBFOOT)
+            for (npc in people) {
+                InteractionListeners.run(npc.id, IntType.NPC, "talk-to", p, npc)
+                TestUtils.advanceTicks(2, false)
+                assertTrue(p.dialogueInterpreter.dialogue?.file is content.quest.landofthegoblins.GrubfootInCityDialogue, npc.name)
+                p.dialogueInterpreter.close()
+            }
+            assertFalse(LotgCompanion.talk(p, core.game.node.entity.npc.NPC.create(NPCs.BANKER_5776, p.location)))
+            for ((talk, next) in listOf("guard1" to "guard2", "guard2" to "guard3", "guard3" to "citizen1", "citizen1" to "citizen2", "citizen2" to "citizen3", "citizen3" to "council"))
+                assertFalse(LabelRunOn.reaches(p, content.quest.landofthegoblins.GrubfootInCityDialogue(talk), talk, next), "$talk ends by itself")
+            stage(p, LandOfTheGoblins.DREAM)
+            assertTrue(people.none { LotgCompanion.talk(p, it) }, "Zanik is found")
         }
     }
 

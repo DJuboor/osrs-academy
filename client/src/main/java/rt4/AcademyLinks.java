@@ -34,11 +34,6 @@ public final class AcademyLinks {
 		return false;
 	}
 
-	/** [own] against this client's config. */
-	public static boolean own(String url) {
-		return own(url, GlobalJsonConfig.siteUrl(), GlobalJsonConfig.agentUrl(), GlobalJsonConfig.orbUrl(), GlobalJsonConfig.wikiUrl());
-	}
-
 	/** An address on the player's own network (or a Tailscale one): loopback, the private ranges, .local, 100.64/10, ts.net. */
 	public static boolean local(String address) {
 		String a = address.trim().toLowerCase();

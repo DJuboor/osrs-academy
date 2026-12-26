@@ -12,7 +12,7 @@ the RL model's page, with the small JSON APIs they read. One Python file on the 
 | `pages/shell.html`, `pages/<name>.html` | the frame every page shares, and each page's body (`{{link.wiki}}`, `{{reel.player}}`, ... are filled from the config) |
 | `static/site.css`, `static/site.js` | the look and the pages' behaviour |
 | `static/reel/` | the reels and their posters (`player` on the home page, `research` on `/bench`), served in ranges so they seek |
-| `pages/map.html`, `static/map.js` | the live map: the page, the camera, the follow, the panels and the inset |
+| `pages/map.html`, `static/map.js` | the live map's page, and the script that loads the renderer into it |
 | `test_serve.py` | `just web test` |
 | `map/renderer`, `map/ifaces.js` | the map's 3D renderer (below; built with `just web map` and in the image) and the game panels' layout |
 | `server/src/main/platform/live/LiveMap.kt` | the world's side of the map: every tick of the area in view, five minutes old, and the panels |
@@ -35,7 +35,7 @@ the RL model's page, with the small JSON APIs they read. One Python file on the 
 | `/bench` | the OSRS Academy Bench, from `league.json`, top to bottom: the board in words; the research reel, its panel the film's width; the tasks, small cards of icon and name, each one 40 px row with a small play mark at its end, six a row on a desktop in one grid with the group names as cells (the Economy's edged orange), each with its hover card (what it asks, how it is measured, partial credit ✓ or ✗, who it plays) and a fight's link to its replays on the map (`/map?replays=bench&task=<key>`), the four trading tasks one test (Economy: flipping, merching, sourcing, crafting); the results (a row a model, ours and the Baseline, a column a task by its icon, each rating shaded in its column, the fights' mean, then where the board has them the trading tasks' own mean (Economy, headed by the coins) and the trading tasks; a column's header sorts by it; a model run at several effort levels is one line, the level with the highest mean, each figure it lacks taken from the next level that has it (`by_model`), its levels under a toggle; a hover card on a task and on a rating (its interval, games, win share and its run on the map: `/api/league/replays?view=bench`; the Economy cell's one Watch: `/bench/economy?model=<id>[&effort=<level>]`, the model's four trading tasks two by two, each its rating, its bot's run on a public practice seed in plain terms, its net worth each game hour (sourcing: spent against the ask), its top items and its trade log folded, from `trades/<job>.json`, `rs_rl.tradetrace`; `/bench/trades?job=` leads to its task there)); one chart card, Cost (the mean against log dollars) or Release date (the record-setters ringed), with Best (each model's best effort level) and All; the Traces (`?trace=<model>&task=<key>#traces`, `/bench/traces` the panel alone for a click): one session's transcript from `traces/<job>.json` (`rs_rl.benchtrace`; of a cell's sessions the median by rating), the task's models as chips by rating (the Bench's others in `models.json`, not run on it, dashed), every task's icon down its left, beside it the measurements over the 30 minutes with the hand-in across the top and its rows under them: the agent's words, its calls folded, each measurement with its fights, the hand-in; cost and token usage with the agent's wall time; how bots see the game; the Open ladder (`/api/ladder`: how to join, from the account to the `ladder_enter`, `ladder_queue` and `tournament` tools and the brackets; its ratings, the latest RL release one row; recent matches with a player's bot in them; tournaments, each its number and format, winner, pot where one was paid and its whole bracket's Replay; each part shown only with something in it); the method and the citation; `/league` and `/ladder` lead here |
 | `/rl` | the RL model (`/research` leads here): the releases by version (`league.json`'s `releases`; the served one's download, card, scores and sums from `--research`), their rows on the Bench (the mean's column sorts), each table with Latest (the five newest releases) and All (ten rows in view, the rest by a scrollbar), training, the simulator's hold on the live game; `/research/view/<file>` shows the card (markdown), the scores (a table), the checksums and the licence as pages, each with its raw file |
 | `/admin` | the staff portal, for an account signed in on `/account` whose role is owner, administrator or moderator: `POST /api/admin/<action>` (the world's `/api/staff`, `platform/live/Staff.kt`; the world reads the account and its role itself). Moderation and the Report Abuse queue, roles (owners set them), world settings (owners), capacity (owners: worlds added, stopped, started and removed through the host agent's socket, [deploy/README.md](../deploy/README.md), Capacity), the audit log, account lookup, reset links and deletion on request, every command and action by rank, and two-factor (TOTP) for the signed-in account |
-| `/ai` | bring your own AI: the tools a player's AI may call (a world's public `/mcp/tools`, kept 5 minutes), its one MCP address (the account home's world where it takes players' AIs), and the setup for Claude Code, Claude, ChatGPT and other clients, each of which signs in on the world's own page: no token is copied |
+| `/connect` | bring your own AI: the tools a player's AI may call (a world's public `/mcp/tools`, kept 5 minutes), its one MCP address (the account home's world where it takes players' AIs), and the setup for Claude Code, Claude, ChatGPT and other clients, each of which signs in on the world's own page: no token is copied |
 
 The look is the game's own: the cache's UI sprites (`/sprite/ui/<id>.png`: the button 818, the title art 1407, the skill icons) and a
 panel as its stone tablet, 499's rim with its rounded corners drawn whole at their own size on a card of any size and its
@@ -123,17 +123,12 @@ web:
 just web serve    # here, on config.yaml's worlds: http://localhost:7850
 just web test
 just web map      # the map renderer's build (map/renderer/build-map), which serve and the image serve at /map/renderer/
-just web export   # the sprite export: open http://localhost:7850/map/export (?what=items,ui,map); it writes server/data/academy/sprites
+just web export   # the sprite export: open http://localhost:7850/map/export (?what=items,map); it writes server/data/academy/sprites
 ```
 
-After Bench runs, the Traces' files (`traces/<job>.json`, every session on `league.json`) are written again on the RL host from its
-jobs, read-only and without a network, by the RL image (`rs_rl/benchtrace.py` and `league.json` copied to a scratch folder `W`), then
-copied here and committed:
-
-```bash
-docker run --rm --network none --user $(id -u):$(id -g) -v <data_dir>/league/jobs:/jobs:ro -v W:/w -w /w --entrypoint python \
-  rlpool-train:latest -m rs_rl.benchtrace --jobs /jobs --board /w/league.json --out /w/out
-```
+After Bench runs, `just bench export` writes the Traces (`traces/<job>.json`, every session on `league.json`) and the trading
+sessions (`trades/<job>.json`) again from the RL host's jobs, to be committed, and lays out the map's Bench replays there;
+`--publish` puts those on the public host, and `just bench export baseline <task...>` replaces a task's row in `baselines/`.
 
 ## The map renderer
 
@@ -150,8 +145,10 @@ would read (map files, then its locs' and objects' models and animations) and fe
 models the same way before it is drawn. A view made with `roofs: false` draws no plane above its character's own, indoors
 or out.
 
-The sprites the site, the wiki and the map draw with (`server/data/academy/sprites/{item,ui,map}`) are the export's:
-`just web export` serves this tree's cache with `--export-to` the sprites folder, and `/map/export` draws every item icon
-the way the client does, the sprite archive and the map's squares, posting each file back. Upstream's credits: Jagex,
+The interface sprites (`/sprite/ui/<id>.png`) are made from the cache when asked for (`uisprites.py`), so they are always the
+game's; `server/data/academy/sprites/ui` holds the three a world's own sign-in pages draw and the panels' layout
+(`interfaces.json`). The item icons and the map's squares (`sprites/{item,map}`) are the export's: `just web export` serves
+this tree's cache with `--export-to` the sprites folder, and `/map/export` draws every item icon the way the client does and
+the map's squares, posting each file back. Upstream's credits: Jagex,
 RuneLite, the OpenRS2 Archive, the RuneScape Archive, the OSRS Wiki, 2004scape, 2009scape, RuneStar (fonts), Blurite
 (pathfinding), RuneApps Model Viewer (procedural textures).

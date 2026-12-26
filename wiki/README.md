@@ -36,7 +36,7 @@ just wiki eval        # the wiki tool's score on tools/score-questions.jsonl (`-
 | `site/` | `build.py` (snapshot + pages + knowledge into one SQLite file), `edition.py` (the pages in a server's own terms: its name, its one world, its holidays), `serve.py`, and the generated pages: training, money making, gear, presets, differences from 2009, the board |
 | `tools/` | `snapshot.py` and `dokuwiki.py` (the 2009 and 2009scape wiki fetches), `moves.py` (2009 titles' redirects), `exchange.py` (2009 GE prices), `guidecheck.py`, `guideexpect.py`, `score.py` and `score-questions.jsonl` (`just wiki eval`: the question set and its scorer) |
 | `data/` | the snapshot, the 2009scape wiki, moves, 2009 GE prices, `worlds.json` |
-| `static/` | CSS, scripts, the two demo reels |
+| `static/` | CSS and scripts |
 
 `site/world.py`'s `DEFAULTS` must equal the live preset: a new dial needs an entry there.
 

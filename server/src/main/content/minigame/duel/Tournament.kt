@@ -61,8 +61,6 @@ class Tournament : InteractionListener {
         fun overlay(p: Player) = overlayLines(p).forEachIndexed { i, v -> setInterfaceText(p, v, OVERLAY, O_VALUES[i]) }
         val LOBBY_LANDING: Location = Location.create(3232, 5090, 0)
         val SURFACE_LANDING: Location = Location.create(3366, 3267, 0)
-        /** the boards' x, west to east (the registrars stand in front of them, one tile south) */
-        val BOARD_X = intArrayOf(3222, 3227, 3232, 3237, 3242)
         /** a person registering with this registrar seals a kit for its bring-your-own-kit tournament (RatedDuel) */
         const val REGISTERING = "tournament:registrar"
 

@@ -97,7 +97,6 @@ class EaglesPeak : Quest(Quests.EAGLES_PEAK, 51, 50, 2, VARP, VARBIT, 0, STARTED
 
         // NPCs
         const val CHARLIE = 5138
-        const val ASYFF = 554
         const val NICK_NEST = 5124      // wrapper: 15 shout-to (5127), 20 talk-to (5128), 25 disguised (5129)
         const val NICK_CAMP = 5125      // wrapper: shown at 0 and from 25
         const val NICK_SHOUT = 5127
@@ -317,23 +316,12 @@ class EaglesPeak : Quest(Quests.EAGLES_PEAK, 51, 50, 2, VARP, VARBIT, 0, STARTED
     }
 
     /** Quest.start would set stage 10; this quest's stages are the varbit's values, so it starts at 5. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-        updateVarps(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) = getStatLevel(player, Skills.HUNTER) >= 27
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         val st = stage(player)
         setVarbit(player, VARBIT, if (st >= COMPLETE) VARBIT_COMPLETE else st, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

@@ -24,19 +24,27 @@
 # meets that side's first bot each round; with `kept:<live>` it meets each bot that side had up to then, the round's seeds
 # shared among them. `just bench score <series>` says whether a series' bots got better (rs_rl.seriesscore): it plays them
 # against each other and against the teams in <data_dir>/league/rounds-field/<task>, a folder a team, which no session's
-# container is given. `just bench board [task...]` runs no session: it plays the bots already handed
-# in again and refits those tasks, a session on an older task counting where accepted.json names its fingerprint. The host keeps the season's private seeds
-# (<data_dir>/league/seeds-<the Bench's version, 0.3>/<task>.json) and the offline lookup and wiki (<data_dir>/league/snapshot); the jobs land in
+# container is given. `just bench board`, `record` and `export` run no session (rows.py: the board refitted,
+# a session on an older task counting where accepted.json names its fingerprint; its bots' replays; the site's files).
+# The host keeps the season's private seeds
+# (<data_dir>/league/seeds-<the Bench's version>/<task>.json) and the offline lookup and wiki (<data_dir>/league/snapshot); the jobs land in
 # <data_dir>/league/jobs (the dry run's in jobs-check). TRY=1 runs a model's sessions to try the tasks' text out: they land in
 # jobs-try, which no board reads, and the board is left alone.
 set -euo pipefail
 cd "$(dirname "$0")"
+case ${1:-} in
+  board|record|export) exec python3 rows.py "$@" ;;
+  -h|--help) set -- ;;
+esac
 tasks=$(for t in */task.toml; do dirname "$t"; done | tr '\n' ' ')
 if [ $# -eq 0 ]; then
   echo "usage: just bench <model>[@effort] [task...]   a model's Bench sessions, then the board (web/league.json)"
   echo "       just bench quick                         local contracts, baselines, kits and markets without a host"
   echo "       just bench oracle                        the self-check: the baseline handed in, rated about 1000"
   echo "       just bench board [task...]               no session: the bots already handed in played again, the tasks refitted"
+  echo "       just bench record <row>|baseline [task...] a graded practice game a task, kept as a replay on the dev world"
+  echo "       just bench export [part]                 the board's sessions for the site: traces, trades, replays; baseline <task...>"
+  echo "                                                (--help on each of these three; --dry-run prints the commands)"
   echo "       just bench rounds <model> <model> [task] two models' sessions, round after round: their bots meet, each gets the"
   echo "                                                games' logs and its own /app back (castle-wars, ROUNDS=5; GAMES=<budget> caps the"
   echo "                                                games a session simulates; SERIES=<name> goes on with one that stopped)"
@@ -178,7 +186,6 @@ agent_of() {  # how Harbor runs a board row's agent: run, and its variables in $
   local row=$1 to agent model lab env args
   case $row in
   oracle|nop|bots:*) run=(-a "${row/bots:*/oracle}") ;;  # bots:<folder>: the oracle hands in the folder's round-<n>/ (a dry run of the rounds)
-  board) ;;
   *) to=$(python3 -m rs_rl.benchmodels route "$row" --bench $B --env-file "$L/agent.env" $([ "$override" = - ] || echo "--agent $override")) || exit 2
      eval "$to"  # agent, model, lab, env, args and cap
      python3 -m rs_rl.benchmodels preflight "$row" --bench $B --env-file "$L/agent.env" $([ "$override" = - ] || echo "--agent $override") || exit 2
@@ -326,9 +333,9 @@ slot() {  # waits for one of the route's $cap slots over every bench on the host
     sleep 10
   done
 }
-for t in $([ "$row" = board ] || echo "$@"); do
+for t in "$@"; do
   prep "$t"
-  [ "$row" = board ] || slot  # the session's subshell holds the slot to its end
+  slot  # the session's subshell holds the slot to its end
   # the session's practice service, and the fingerprint of what the session sees (beside the job: the board ranks on it)
   (job="${row//[^A-Za-z0-9._-]/_}-$t-$stamp"
    fp=$(docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD:/rl" academy-league:bench academy fingerprint "$t" --bench /rl/league/bench)
@@ -347,22 +354,11 @@ for t in $([ "$row" = board ] || echo "$@"); do
 done
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done
-if [ "$row" != board ]; then
-  receipt="$J/.${row//[^A-Za-z0-9._-]/_}-$stamp.validation"
-  python3 -m rs_rl.benchcheck --bench "$B" --jobs "$J" --row "${row//[^A-Za-z0-9._-]/_}" --stamp "$stamp" "$@" 2>&1 | tee "$receipt.log" || failed=1
-  printf '%s\n' "$failed" > "$receipt.rc"
-fi
+receipt="$J/.${row//[^A-Za-z0-9._-]/_}-$stamp.validation"
+python3 -m rs_rl.benchcheck --bench "$B" --jobs "$J" --row "${row//[^A-Za-z0-9._-]/_}" --stamp "$stamp" "$@" 2>&1 | tee "$receipt.log" || failed=1
+printf '%s\n' "$failed" > "$receipt.rc"
 [ "$failed" = 0 ] || { echo "incomplete $row batch $stamp: see $J/.*-$stamp.log"; exit 1; }
-[ -z "$TRY" ] || exit 0
-# the board in the trainers' image, on the GPU: reference.json's checkpoints (rl-runs, read-only at /runs) play there
-(cd kernel && nice cargo build --release --quiet)
-docker run --rm -v "$PWD:/rl" -v rlpool-uv:/root/.cache/uv -w /rl rlpool-train uv sync -q
-docker run --rm --network none --gpus all --cpu-shares 128 --memory 32g -v "$PWD:/rl" -v rlpool-uv:/root/.cache/uv -w /rl \
-  -v "$L/jobs:/jobs:ro" -v "$S:/seeds:ro" -v "$L:/out" -v "$R/rl-runs:/runs:ro" rlpool-train uv run -q --no-sync \
-  python -m rs_rl.academy board --jobs /jobs --tasks league/bench --seeds /seeds --reference league/bench/reference.json --out /out/board.json --only "$@"
-exit $failed
 EOF
 case $model in check|rounds|pilot|score) exit 0 ;; esac
 [ -z "${TRY:-}" ] || exit 0
-scp -q "$host:${R#\~/}/league/board.json" "$root/web/league.json"
-echo "web/league.json: the board ($(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(len(d['rows']), 'rows,', ', '.join(d['tasks']))" "$root/web/league.json"))"
+exec python3 rows.py board $want

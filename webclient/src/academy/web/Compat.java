@@ -140,25 +140,6 @@ public final class Compat {
 		return context instanceof ParameterizedType ? ((ParameterizedType) context).getActualTypeArguments() : new Type[] {Object.class, Object.class};
 	}
 
-	/** GlRenderer.readPixels: only pixelData() reads the frame, of the game's own size. */
-	public static void unread() {
-		rt4.GlRenderer.shotWidth = rt4.GlRenderer.canvasWidth;
-		rt4.GlRenderer.shotHeight = rt4.GlRenderer.canvasHeight;
-	}
-
-	/** GlRenderer.pixelData: the frame as it is, bottom row first (a bug report's picture). */
-	public static int[] pixelData() {
-		if (!rt4.GlRenderer.enabled) {
-			return null;
-		}
-		int n = rt4.GlRenderer.canvasWidth * rt4.GlRenderer.canvasHeight;
-		java.nio.ByteBuffer b = java.nio.ByteBuffer.allocateDirect(n * 4).order(java.nio.ByteOrder.LITTLE_ENDIAN);
-		rt4.GlRenderer.gl.glReadPixels(0, 0, rt4.GlRenderer.canvasWidth, rt4.GlRenderer.canvasHeight, 0, 0, b);
-		int[] px = new int[n];
-		b.asIntBuffer().get(px);
-		return px;
-	}
-
 	/** The class @ConfigSerializer names on XpSave, the one class that has it: read out of an annotation, a class has no name or constructors here. */
 	public static Class<?> serializer(net.runelite.client.config.ConfigSerializer c) throws ClassNotFoundException {
 		return Class.forName("net.runelite.client.plugins.xptracker.XpSaveSerializer");

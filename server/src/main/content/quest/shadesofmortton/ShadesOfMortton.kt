@@ -291,10 +291,7 @@ class ShadesOfMortton : Quest(Quests.SHADES_OF_MORTTON, 111, 110, 3, VARP, 0, 1,
     }
 
     /** Quest.start would set stage 10; this quest's stages are its config values, so it starts at 5. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, READ_DIARY)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = READ_DIARY
 
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.PRIEST_IN_PERIL) &&
@@ -302,15 +299,8 @@ class ShadesOfMortton : Quest(Quests.SHADES_OF_MORTTON, 111, 110, 3, VARP, 0, 1,
             getStatLevel(player, Skills.HERBLORE) >= 15 &&
             getStatLevel(player, Skills.FIREMAKING) >= 5
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarp(player, VARP, if (stage >= COMPLETE) VARP_COMPLETE else stage, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

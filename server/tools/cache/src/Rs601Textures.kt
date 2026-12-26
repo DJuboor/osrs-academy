@@ -23,7 +23,7 @@ internal object Rs601Textures {
 
     /** The texture ids ported (their exported defs). */
     fun ids(dir: Path): Set<Int> =
-        dir.resolve("texture").toFile().list()!!.filter { it.endsWith(".dat") }.map { it.removeSuffix(".dat").toInt() }.toSortedSet()
+        Pieces.ids(dir.resolve("texture")).toSortedSet()
 
     /**
      * Ports [sources]' textures: 601's (its porter and export folder), then 634's that 601 lacks (rs601/634/texture:

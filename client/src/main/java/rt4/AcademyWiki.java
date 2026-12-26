@@ -13,8 +13,6 @@ public final class AcademyWiki {
 	/** Lookup is on: the menu offers Lookup for each named target. */
 	public static boolean lookup;
 	private static Component resizable;
-	/** The last page opened (read by tests). */
-	public static volatile String lastOpened = "";
 
 	/** Called when an interface's components are decoded: the banner joins the minimap's layer. */
 	public static void loaded(int id) {
@@ -119,7 +117,6 @@ public final class AcademyWiki {
 
 	/** Opens [url] in the player's browser (the wiki's pages, GitHub's sign-in page). */
 	public static void browse(String url) {
-		lastOpened = url;
 		if (AcademyDriver.ENABLED) { // a test client records the page instead of raising a browser
 			System.out.println("wiki: open " + url);
 			return;

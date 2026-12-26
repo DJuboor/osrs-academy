@@ -1,0 +1,38 @@
+The '''gatherer's ring''' teleports you to the [[Skilling master]] in [[Falador Park]], and shows your skilling task. It is the skilling twin of the [[ring of slaying]].
+
+== Getting one ==
+* '''Buy''' it for {{World|point_price|75}} skilling points on the Buy tab of the Skilling master's rewards window.
+* '''Make''' it from a [[Gatherer's gem]], a gold bar and a ring mould (carried or on your [[Toolbelt]]). Use the gem on a furnace, or use the gold bar on the furnace and pick the ring. It needs 75 [[Crafting]] and the Ring bling unlock (300 points), and gives 15 Crafting XP.
+Ring bling is one unlock for both kinds of ring: buy it from the Skilling master with skilling points or from a Slayer master with Slayer points.
+
+It has 8 charges. With the last one it turns back into a gatherer's gem.
+
+{| class="wikitable"
+! !! Gatherer's ring !! Gatherer's ring (eternal)
+|-
+| Gem || lime green || orange
+|-
+| Teleports || 8 || never runs out
+|-
+| Made from || a [[Gatherer's gem]] and a gold bar || a [[Harvest gem]] and a gold bar
+|-
+| Skilling points || {{World|point_price|75}} || not sold
+|-
+| Always kept on death || no || yes, [[Death#Items always kept|outside player-versus-player]]
+|}
+
+== Options ==
+The same in your backpack and worn:
+* '''Teleport''': to the Skilling master. It uses one charge, and works up to level 30 [[Wilderness]].
+* '''Check''': your skilling task and what is left.
+* '''Get new task''': a new task without walking to him. With a task still going, he offers to cancel it for {{World|point_price|30}} skilling points.
+
+== Gatherer's ring (eternal) ==
+The '''gatherer's ring (eternal)''', with its orange gem, never runs out. Make it the same way with a [[Harvest gem]] in place of the gatherer's gem: 75 Crafting, Ring bling, a gold bar and a ring mould. Using the harvest gem on the furnace always makes this ring. In the furnace's window an [[Enchanted gem]], [[Eternal gem]] or gatherer's gem you carry goes first. The harvest gem is used up.
+
+== Other facts ==
+* It can't be traded and gives no bonuses in a fight.
+* It has no level requirement to wear.
+* The [[Ring of slaying]] and the [[Slayer ring (eternal)]] are the same for [[Slayer]].
+
+[[Category:Academy pages]]

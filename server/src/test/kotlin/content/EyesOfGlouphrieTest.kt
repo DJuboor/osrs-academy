@@ -235,11 +235,6 @@ class EyesOfGlouphrieTest {
         }
     }
 
-    @Test
-    fun the_quest_is_built() {
-        assertFalse(content.quest.UnbuiltQuests.START.containsKey(Quests.THE_EYES_OF_GLOUPHRIE))
-    }
-
     /** Branches that stopped right above the label they lead to (a label is a stage of its own) now run on into it. */
     @org.junit.jupiter.api.Test
     fun the_talks_that_stopped_short_now_run_on() {

@@ -1,0 +1,11 @@
+The '''harvest gem''' is a rare orange gem from [[Rich pickings]]. Use it on a furnace with a gold bar and a ring mould to make the [[Gatherer's ring#Gatherer's ring (eternal)|gatherer's ring (eternal)]], whose teleports never run out. That needs 75 [[Crafting]] and the Ring bling unlock.
+
+== Getting one ==
+You need the Rich pickings unlock (150 skilling points at the [[Skilling master]]). Each time a bountiful rock, tree, fishing spot or person is used up, or a bumper haul lands, there is a 1 in 100 chance of a harvest gem. Rich pickings come once in 200 on-task gathers, so a gem takes about 20,000 on-task gathers on average. Any task Rich pickings works on can bring one: Mining, Woodcutting, Fishing, Hunter, Farming and Thieving, but not Runecrafting or the skills Broader horizons adds.
+
+== Other facts ==
+* It goes to your backpack, or to the ground under you if that is full.
+* It can't be traded, and is always kept on death [[Death#Items always kept|outside player-versus-player]].
+* It is in the Skilling page of the [[Collection log]].
+
+[[Category:Academy pages]]

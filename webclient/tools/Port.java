@@ -11,7 +11,7 @@ import org.objectweb.asm.commons.*;
 
 /**
  * The client's classes, and its libraries', for TeaVM, whose class library is part of the JDK's:
- * - a JDK class written here (the jre folders: jre/, the phone's AWT stand-in and its Swing stubs) is renamed to
+ * - a JDK class written here (jre/, awt/ and swing/) is renamed to
  *   academy.jre.&lt;its name&gt; wherever it is named, so it is an ordinary class and TeaVM never looks for the JDK's;
  * - a JDK (or JOGL) class nobody wrote is generated with the members the code names, each of which throws: desktop
  *   things the browser never reaches (the updater, the relaunch, the test driver, a key store);
@@ -157,9 +157,6 @@ public final class Port {
 		if (owner.equals("net/runelite/client/config/ConfigSerializer")) {
 			return new String[] {COMPAT, "serializer", "(L" + owner + ";)Ljava/lang/Class;"};
 		}
-		if (owner.equals("rt4/GlRenderer") && method.equals("readPixels")) {
-			return new String[] {COMPAT, "unread", desc};
-		}
 		if (owner.startsWith("java/lang/invoke/MethodHandle")) { // a config default's body on the desktop: here AcademyConfigs has it
 			String n = owner.substring(owner.lastIndexOf('/') + 1).replace('$', '_') + "_" + method, to = op == Opcodes.INVOKESTATIC ? desc : "(L" + owner + ";" + desc.substring(1);
 			to = to.replaceAll("Ljava/lang/invoke/[^;]*;", "Ljava/lang/Object;");
@@ -244,17 +241,8 @@ public final class Port {
 							super.visitInsn(Opcodes.DUP2);
 							super.visitMethodInsn(Opcodes.INVOKESTATIC, "com/jogamp/opengl/Peers", name, "(Ljava/lang/Object;I)V", false);
 						}
-						if (op == Opcodes.GETSTATIC && owner.equals("rt4/GlRenderer") && name.equals("pixelData") && !r.getClassName().equals(owner)) {
-							super.visitMethodInsn(Opcodes.INVOKESTATIC, COMPAT, "pixelData", "()[I", false); // read off the frame when asked for, not each frame
-							return;
-						}
 						member(owner, name, desc, op == Opcodes.GETSTATIC || op == Opcodes.PUTSTATIC ? Opcodes.ACC_STATIC : 0, false);
 						super.visitFieldInsn(op, owner, name, desc);
-					}
-
-					@Override
-					public void visitLdcInsn(Object v) { // the generated Swing's values are made by its classes' names
-						super.visitLdcInsn(r.getClassName().equals("academy/awt/Nothing") && v instanceof String && ((String) v).matches("javax?\\.(awt|swing)\\..*") ? "academy.jre." + v : v);
 					}
 
 					@Override

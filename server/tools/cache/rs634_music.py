@@ -19,6 +19,9 @@ one of 634's tracks byte for byte before any change.
 """
 import bz2, os, sys, zlib
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pieces
+
 # the songs: theme battle tracks (I-X), calm tracks (634's unlisted 16 per theme), bosses, Born to Do This, end screen
 SONGS = [832, 834, 827, 811, 824, 808, 831, 810, 833, 837, 779, 781, 799, 802, 794, 780, 771, 790, 775, 801,
          748, 769, 741, 739, 742, 753, 761, 757, 747, 756, 873, 882, 880, 860, 886, 872, 885, 889, 870, 864,
@@ -243,7 +246,6 @@ def main():
     src = sys.argv[1]
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rs634', 'music')
     c = Cache(src)
-    for d in ('song', 'patch', 'sample'): os.makedirs(os.path.join(out, d), exist_ok=True)
     patches = set()
     for s in SONGS:
         d = c.group(6, s)
@@ -254,7 +256,7 @@ def main():
         a = notes(tracks); b = notes(decode(e)[0])
         assert len(a) == len(b) and all(x[:3] == y[:3] and MAP.get(x[3], x[3]) == y[3] for x, y in zip(a, b)), 'song %d: notes moved' % s
         patches |= {y[3] for y in b}
-        open(os.path.join(out, 'song', '%d.dat' % s), 'wb').write(e)
+        pieces.save(os.path.join(out, 'song', '%d.dat' % s), e)
     back = {v: k for k, v in MAP.items()}
     have = base()
     wanted = sorted(p for p in patches if p not in have['patches'])
@@ -263,10 +265,10 @@ def main():
         d = c.group(15, back.get(p, p))
         assert d is not None, 'instrument %d is not in the cache' % back.get(p, p)
         samples |= vorbis(d)
-        open(os.path.join(out, 'patch', '%d.dat' % p), 'wb').write(d)
+        pieces.save(os.path.join(out, 'patch', '%d.dat' % p), d)
     n = 0
     for v in sorted(samples - have['samples']):
-        open(os.path.join(out, 'sample', '%d.dat' % v), 'wb').write(c.group(14, v)); n += 1
+        pieces.save(os.path.join(out, 'sample', '%d.dat' % v), c.group(14, v)); n += 1
     print('%d songs, %d instruments %s, %d samples' % (len(SONGS), len(wanted), wanted, n))
 
 

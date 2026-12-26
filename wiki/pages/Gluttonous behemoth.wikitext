@@ -31,7 +31,7 @@ The combat level follows the floor, as above. Each level a floor can give, its l
 == The fight ==
 * It is five squares wide and '''holds its spot''' by the far wall: it doesn't follow you, and leaves its spot only to eat. It attacks every 5 ticks.
 * Beside it you get '''melee''', '''magic''' and '''ranged''', each as often as the others. Anywhere else in its room it reaches you with magic and ranged, as often each. The matching protection prayer stops an attack whole.
-* '''Stomp''': it stomps on everyone who stands under it, every 5 ticks, for 1 to its highest hit, whatever they pray.
+* '''Stomp''': it stomps on everyone who stands under it, in place of its attack, for 1 to its highest hit, whatever they pray.
 * A '''bovimastyx carcass''' lies by one side wall, with a gap one tile wide between it and the behemoth. A party of two or more gets a second carcass, by the other side wall.
 * '''Feeding''': once it is below half its life points it walks to a carcass nobody blocks and eats. Every tick it eats heals it 5 to 10 life points, whatever its level. It does not fight while it feeds, and hitting it does not turn it from its meal.
 * '''Blocking''': a player right beside a carcass, as in the gap, keeps it from that carcass, and stops it at once if it is already eating. It then walks back to its spot before it fights again.

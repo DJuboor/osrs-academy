@@ -20,20 +20,10 @@ object Computers {
     private const val ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
     private val SHAPE = Regex("[0-9A-Za-z]{$LENGTH}")
     private val random = SecureRandom()
-    @Volatile private var made: Any? = null
 
-    private fun key(account: String) = account.trim().lowercase().replace(' ', '_')
-    internal fun hash(token: String) = MessageDigest.getInstance("SHA-256").digest(token.toByteArray()).joinToString("") { "%02x".format(it) }
 
-    private fun <T> db(block: (Connection) -> T): T? {
-        val connect = LoginTokens.connect ?: return null
-        return connect().use { c ->
-            if (made !== connect) {
-                c.createStatement().use { it.executeUpdate("CREATE TABLE IF NOT EXISTS $TABLE (hash CHAR(64) NOT NULL, account VARCHAR(12) NOT NULL, name VARCHAR(64) NOT NULL, created BIGINT NOT NULL, last_used BIGINT NOT NULL, login CHAR(64), PRIMARY KEY (hash, account))") }
-                made = connect
-            }
-            block(c)
-        }
+    private val db = AccountTables { _, s ->
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $TABLE (hash CHAR(64) NOT NULL, account VARCHAR(12) NOT NULL, name VARCHAR(64) NOT NULL, created BIGINT NOT NULL, last_used BIGINT NOT NULL, login CHAR(64), PRIMARY KEY (hash, account))")
     }
 
     /** Whether [account] gave a code on the computer that holds [token]; a hit is marked used. */

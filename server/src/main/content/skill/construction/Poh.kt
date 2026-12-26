@@ -1,7 +1,6 @@
 package content.skill.construction
 
 import content.skill.construction.HouseManager
-import content.skill.construction.Room
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
@@ -51,14 +50,4 @@ object Poh {
     @JvmStatic fun isOwner(player: Player, house: HouseManager) = player.houseManager === house
 
     @JvmStatic fun inDungeon(location: Location, house: HouseManager) = house.dungeonRegion != null && location.regionId == house.dungeonRegion.id
-
-    /** The room under [location] in [house], dungeon included. */
-    @JvmStatic fun roomAt(house: HouseManager, location: Location): Room? = house.getRoom(location)
-
-    /** [location]'s tile inside its 8x8 room, 0..7 each way (as the client shows it, after the room's rotation). */
-    @JvmStatic fun local(location: Location): IntArray = intArrayOf(location.chunkOffsetX, location.chunkOffsetY)
-
-    /** The tile at room-local ([x], [y]) of the room that holds [location]. */
-    @JvmStatic fun tile(location: Location, x: Int, y: Int): Location =
-        location.transform(x - location.chunkOffsetX, y - location.chunkOffsetY, 0)
 }

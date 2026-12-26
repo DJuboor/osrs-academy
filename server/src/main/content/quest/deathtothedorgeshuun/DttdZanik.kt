@@ -96,7 +96,6 @@ object DttdZanik {
     const val FOLLOWER_CRATE = 4341
     const val FOLLOWER_SHOWDOWN = 4342
 
-    val CASTLE_CELLAR = Location.create(3212, 9620, 0)
     val HAM_STAGE = Location.create(3166, 9625, 0)
     val HAM_RUBBLE = Location.create(3166, 9622, 0)
     val MILL_SPOT = Location.create(3230, 3285, 0)

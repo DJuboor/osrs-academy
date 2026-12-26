@@ -25,12 +25,10 @@
  */
 package net.runelite.client.util;
 
-import com.google.common.base.CharMatcher;
 import com.google.common.base.Joiner;
 import com.google.common.base.Splitter;
 import java.util.Collection;
 import java.util.List;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.commons.text.WordUtils;
 import org.apache.commons.text.similarity.JaroWinklerSimilarity;
@@ -48,8 +46,6 @@ public class Text
 		.trimResults();
 
 	private static final Joiner COMMA_JOINER = Joiner.on(",").skipNulls();
-
-	public static final CharMatcher JAGEX_PRINTABLE_CHAR_MATCHER = new JagexPrintableCharMatcher();
 
 	/**
 	 * Splits comma separated values to list of strings
@@ -85,61 +81,6 @@ public class Text
 	}
 
 	/**
-	 * Removes all tags from the given string, repacing printable tags with their unescaped equivalent.
-	 */
-	public static String unescapeJagex(String str)
-	{
-		return TAG_REGEXP.matcher(str)
-			.replaceAll(mr ->
-			{
-				switch (mr.group(1))
-				{
-					case "br":
-					case "n":
-						return "\n";
-					case "lt":
-						return "<";
-					case "gt":
-						return ">";
-					case "at":
-						return "@";
-					case "nbh":
-						return "-";
-					default:
-						return "";
-				}
-			});
-	}
-
-	/**
-	 * Remove tags from the given string, except for &lt;lt&gt;, &lt;gt&gt;, &lt;at&gt;, and &lt;nbh&gt;
-	 *
-	 * @param str The string to remove formatting tags from.
-	 * @return The given string with all formatting tags removed from it.
-	 */
-	public static String removeFormattingTags(String str)
-	{
-		StringBuilder sb = new StringBuilder();
-		Matcher matcher = TAG_REGEXP.matcher(str);
-		while (matcher.find())
-		{
-			matcher.appendReplacement(sb, "");
-			String match = matcher.group(0);
-			switch (match)
-			{
-				case "<lt>":
-				case "<gt>":
-				case "<at>":
-				case "<nbh>":
-					sb.append(match);
-					break;
-			}
-		}
-		matcher.appendTail(sb);
-		return sb.toString();
-	}
-
-	/**
 	 * In addition to removing all tags, replaces nbsp with space, trims string and lowercases it
 	 * @param str The string to standardize
 	 *
@@ -151,76 +92,12 @@ public class Text
 	}
 
 	/**
-	 * Convert a string into Jagex username format
-	 * Remove all non-ascii characters, replace nbsp with space, replace _- with spaces, and trim
-	 *
-	 * @param str The string to standardize
-	 * @return The given `str` that is in Jagex name format
-	 */
-	public static String toJagexName(String str)
-	{
-		return CharMatcher.ascii().retainFrom(str.replaceAll("[\u00A0_-]", " ")).trim();
-	}
-
-	/**
-	 * In addition to removing all tags, replaces all &lt;br&gt; delimited text with spaces and all multiple continuous
-	 * spaces with single space
-	 *
-	 * @param str The string to sanitize
-	 * @return sanitized string
-	 */
-	public static String sanitizeMultilineText(String str)
-	{
-		return removeTags(str
-			.replace("-<br>", "-")
-			.replace("<br>", " ")
-			.replace("-<n>", "-")
-			.replace("<n>", " ")
-			.replaceAll("[ ]+", " "));
-	}
-
-	/**
 	 * A server's text made safe inside Swing's HTML (a tooltip): &amp;, &lt;, &gt; and quotes escaped, so a world can't
 	 * put tags (a remote image) there (academy).
 	 */
 	public static String escapeHtml(String str)
 	{
 		return str == null ? "" : str.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
-	}
-
-	/**
-	 * Escapes a string for widgets, replacing &lt; and &gt; with their escaped counterparts
-	 */
-	public static String escapeJagex(String str)
-	{
-		StringBuilder out = new StringBuilder(str.length());
-
-		for (int i = 0; i < str.length(); i++)
-		{
-			char c = str.charAt(i);
-			if (c == '<')
-			{
-				out.append("<lt>");
-			}
-			else if (c == '>')
-			{
-				out.append("<gt>");
-			}
-			else if (c == '@')
-			{
-				out.append("<at>");
-			}
-			else if (c == '\n')
-			{
-				out.append("<br>");
-			}
-			else if (c != '\r')
-			{
-				out.append(c);
-			}
-		}
-
-		return out.toString();
 	}
 
 	/**

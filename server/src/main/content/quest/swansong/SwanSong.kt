@@ -207,16 +207,7 @@ class SwanSong : Quest(Quests.SWAN_SONG, 117, 116, 2, VARP, VARBIT, 0, 1, 200) {
         updateVarps(player)
     }
 
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-        updateVarps(player)
-    }
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
+    override fun startStage() = STARTED
 
     /** The quest list reads varbit 2098, and so do the cache's switched people (Herman/the Wise Old Man at the gate, in
      *  the office and in Draynor, Kathy's boat, the colonists) and the Saradomin staff on the Wise Old Man's wall. */
@@ -229,8 +220,6 @@ class SwanSong : Quest(Quests.SWAN_SONG, 117, 116, 2, VARP, VARBIT, 0, 1, 200) {
             setVb(player, VB_ARNOLD, 6)
         }
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }
 
 val REQUIRED_SKILLS = listOf(Skills.MAGIC to 66, Skills.COOKING to 62, Skills.FISHING to 62, Skills.SMITHING to 45,

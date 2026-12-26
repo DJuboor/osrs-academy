@@ -67,8 +67,6 @@ object BeastRealm {
     const val BEAST_OPEN = 8130     // the chest plate shattered: the second room
     const val BEAST_WEAK = 8131     // the third room
     const val DARK_CORE = 8126
-    val ELDERS = intArrayOf(ERIK, JALLEK, MERANEK, ERIK_CAVE, JALLEK_CAVE, MERANEK_CAVE, ERIK_SOUL, JALLEK_SOUL, MERANEK_SOUL)
-    val BEASTS = intArrayOf(BEAST, 8129, BEAST_OPEN, BEAST_WEAK, 8132)
 
     const val ENTRANCE_OPEN = 37749
     const val ENTRANCE_REAL = 38815
@@ -84,8 +82,7 @@ object BeastRealm {
     val PITS_ALL = intArrayOf(FIRE_PIT, 38817, 38818, 38819, 38820, 38821, 38822, 38823, 38824, 38825, 38826, 38827, 38828)
     const val SOFT_SOIL = 37969
     const val HOLE = 37968
-    /** The five graves as the map has them, and the same graves with their Bless option. */
-    val GRAVES_PLAIN = intArrayOf(37971, 37973, 37975, 37977, 37979)
+    /** The five graves with their Bless option. */
     val GRAVES_BLESS = intArrayOf(38829, 38831, 38830, 38832, 38833)
 
     // ---- source tiles (the cache's own placements) ----

@@ -28,7 +28,6 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.GridLayout;
 import javax.inject.Inject;
-import javax.inject.Provider;
 import javax.inject.Singleton;
 import javax.swing.ImageIcon;
 import javax.swing.JPanel;
@@ -48,7 +47,6 @@ class TopLevelConfigPanel extends PluginPanel
 	private final JPanel content;
 
 	private final EventBus eventBus;
-	private final PluginListPanel pluginListPanel;
 	private final MaterialTab pluginListPanelTab;
 
 	private boolean active = false;
@@ -77,7 +75,6 @@ class TopLevelConfigPanel extends PluginPanel
 		add(tabGroup, BorderLayout.NORTH);
 		add(content, BorderLayout.CENTER);
 
-		this.pluginListPanel = pluginListPanel;
 		pluginListPanelTab = addTab(pluginListPanel.getMuxer(), "config_icon_lg.png", "Configuration");
 
 		// academy: no Profiles or Plugin Hub tabs (plugins ship with the client)
@@ -99,25 +96,6 @@ class TopLevelConfigPanel extends PluginPanel
 		mt.setOnSelectEvent(() ->
 		{
 			switchTo(image, panel, false);
-			return true;
-		});
-		return mt;
-	}
-
-	private MaterialTab addTab(Provider<? extends PluginPanel> panelProvider, String image, String tooltip)
-	{
-		MaterialTab mt = new MaterialTab(
-			new ImageIcon(ImageUtil.loadImageResource(TopLevelConfigPanel.class, image)),
-			tabGroup, null);
-		mt.setToolTipText(tooltip);
-		tabGroup.addTab(mt);
-
-		mt.setOnSelectEvent(() ->
-		{
-			PluginPanel panel = panelProvider.get();
-			content.add(image, panel.getWrappedPanel());
-			eventBus.register(panel);
-			switchTo(image, panel, true);
 			return true;
 		});
 		return mt;
@@ -159,23 +137,5 @@ class TopLevelConfigPanel extends PluginPanel
 	{
 		active = false;
 		current.onDeactivate();
-	}
-
-	public void openConfigurationPanel(String name)
-	{
-		tabGroup.select(pluginListPanelTab);
-		pluginListPanel.openConfigurationPanel(name);
-	}
-
-	public void openConfigurationPanel(Plugin plugin)
-	{
-		tabGroup.select(pluginListPanelTab);
-		pluginListPanel.openConfigurationPanel(plugin);
-	}
-
-	public void openWithFilter(String filter)
-	{
-		tabGroup.select(pluginListPanelTab);
-		pluginListPanel.openWithFilter(filter);
 	}
 }

@@ -17,7 +17,7 @@ import org.teavm.jso.JSFunctor;
 import org.teavm.jso.JSObject;
 
 /**
- * The client in a web page: the desktop's classes on the phone's AWT stand-in, its frame a canvas and its events the
+ * The client in a web page: the desktop's classes on an AWT written small (awt/), its frame a canvas and its events the
  * page's (page.js). Its files are in memory, unpacked from files.pack before it starts.
  */
 public final class Main {

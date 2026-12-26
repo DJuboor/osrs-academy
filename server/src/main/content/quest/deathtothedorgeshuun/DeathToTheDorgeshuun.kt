@@ -133,16 +133,7 @@ class DeathToTheDorgeshuun : Quest(Quests.DEATH_TO_THE_DORGESHUUN, 43, 42, 1, VA
         }
     }
 
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, TALKED_MISTAG)
-        player.questRepository.syncronizeTab(player)
-        updateVarps(player)
-    }
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
+    override fun startStage() = TALKED_MISTAG
 
     override fun updateVarps(player: Player) {
         val stage = stage(player)
@@ -253,6 +244,4 @@ class DeathToTheDorgeshuun : Quest(Quests.DEATH_TO_THE_DORGESHUUN, 43, 42, 1, VA
                 VB_DEACON, VB_JOHANHUS, VB_TRAPDOOR, VB_CORPSE, VB_COLLECTING_TEARS, VB_SIGMUND_PRESENT, VB_MILL_GUARDS) + VB_GUARD_DEAD) setVb(player, v, 0)
         for (v in VB_GUARD_WARNED) if (v != 0) setVb(player, v, 0)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

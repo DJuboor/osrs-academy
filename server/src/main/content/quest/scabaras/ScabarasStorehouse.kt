@@ -551,7 +551,6 @@ object MechanismPuzzle {
         val solved = BooleanArray(36)
         val open = ArrayList<Int>()
         val parts = BooleanArray(3)
-        var flips = 0
     }
 
     private const val A_STATE = "scab:mechanism"

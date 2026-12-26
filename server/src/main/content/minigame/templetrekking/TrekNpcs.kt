@@ -101,7 +101,6 @@ enum class TrekFoe(val ids: IntArray, val hp: IntArray, val att: IntArray, val s
         val HIDDEN_GHASTS = intArrayOf(3606, 3607, 3608)
         val ANGRY_JUVINATES = intArrayOf(4463, 4464, 4465)
         val CURED = intArrayOf(3570, 3571, 3572, 3573)   // Benjamin, Liam, Miala and Verak: the juvinates turned back
-        val LUMBERJACK_LEVELS = intArrayOf(30, 35, 40, 45, 50, 55, 60, 64, 70)
         /** The Undead Lumberjacks of difficulty 0..8 (route and follower), eight looks each. */
         fun lumberjacks(level: Int): IntArray =
             if (level == 0) intArrayOf(1524, 1525, 5678, 5679, 5680, 5681, 5682, 5683)

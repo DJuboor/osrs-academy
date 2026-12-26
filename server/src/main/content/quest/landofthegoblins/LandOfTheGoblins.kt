@@ -113,7 +113,6 @@ class LandOfTheGoblins : Quest(Quests.LAND_OF_THE_GOBLINS, 144, 143, 1, VARP, VB
 
         const val ATTR_TEST = "/save:lotg:test-passed"
         const val ATTR_ASKED_CRYPT = "/save:lotg:asked-crypt"
-        const val ATTR_MAGE_GENDER = "/save:lotg:mage-said"
         const val ATTR_DOOR_OPEN = "/save:lotg:crypt-open"
 
         // Items (this cache's ids, confirmed by name in the item definitions)
@@ -127,7 +126,6 @@ class LandOfTheGoblins : Quest(Quests.LAND_OF_THE_GOBLINS, 144, 143, 1, VARP, VB
         const val PLAIN_OF_MUD_SPHERE = 11794
         const val DORGESH_KAAN_SPHERE = 10972
         const val GOBLIN_VILLAGE_SPHERE = 11060
-        const val TOADFLAX_UNF = 3002
         const val LAW_RUNE = 563
         const val MOLTEN_GLASS = 1775
         const val COINS = 995
@@ -180,8 +178,6 @@ class LandOfTheGoblins : Quest(Quests.LAND_OF_THE_GOBLINS, 144, 143, 1, VARP, VB
         val FUNGUS_RING: Location = Location(2736, 5222, 0)
         val YUBIUSK_ARRIVAL: Location = Location(2227, 4244, 1)
         val STRANGE_BOX: Location = Location(2192, 4260, 1)
-        val GOBLIN_VILLAGE: Location = Location(2956, 3505, 0)
-        val DORGESH_KAAN: Location = Location(2720, 5350, 0)
         val TEMPLE = ZoneBorders(2752, 4224, 2815, 4287)
         val CRYPT_AREA = ZoneBorders(2448, 4240, 2479, 4275)
         val DORGESH_KAAN_CITY = ZoneBorders(2688, 5248, 2750, 5375)
@@ -365,20 +361,12 @@ class LandOfTheGoblins : Quest(Quests.LAND_OF_THE_GOBLINS, 144, 143, 1, VARP, VB
         rewardXP(player, Skills.PRAYER, 2000.0)
     }
 
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.ANOTHER_SLICE_OF_HAM) && isQuestComplete(player, Quests.FISHING_CONTEST) &&
             getStatLevel(player, Skills.AGILITY) >= 38 && getStatLevel(player, Skills.FISHING) >= 40 &&
             getStatLevel(player, Skills.THIEVING) >= 45 && getStatLevel(player, Skills.HERBLORE) >= 48
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     /** Stage 4105, and who is where: Grubfoot by Mistag until he follows the player in, Zanik in the workshop while she is there. */
     override fun updateVarps(player: Player) {
@@ -389,6 +377,4 @@ class LandOfTheGoblins : Quest(Quests.LAND_OF_THE_GOBLINS, 144, 143, 1, VARP, VB
         setVarbit(player, VB_ZANIK_IN_LAB, if (s in STARTED..PROMISED || s in ZANIK_FREE..STRONGBONES) 1 else 0, true)
         setVarbit(player, VB_PORTAL, if (s == PORTAL) 1 else 0, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

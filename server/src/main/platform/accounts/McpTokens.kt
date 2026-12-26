@@ -60,26 +60,18 @@ object McpTokens {
      *  sign-in; per address too, the person elsewhere is never held back by a stranger's guesses. */
     @Volatile var targets = Guesses(perAddress = 10, inAll = Int.MAX_VALUE, windowMs = 600_000L)
 
-    @Volatile private var made: Any? = null
-
-    private fun key(account: String) = account.trim().lowercase().replace(' ', '_')
     /** What [targets] counts a guess at [account] from [address] under. */
     fun target(account: String, address: String) = key(account) + "@" + Access.group(address)
-    internal fun hash(token: String) = MessageDigest.getInstance("SHA-256").digest(token.toByteArray()).joinToString("") { "%02x".format(it) }
+
+    internal fun hash(token: String) = platform.accounts.hash(token)
 
     /** The account database (the login tokens': Auth.configure, or a test's); null: no tokens on this world. */
-    private fun <T> db(block: (Connection) -> T): T? {
-        val connect = LoginTokens.connect ?: return null
-        return connect().use { c ->
-            if (made !== connect) {
-                core.tools.LegacyNames.renameTables(c, TABLE, LINKS)
-                c.createStatement().use { it.executeUpdate("CREATE TABLE IF NOT EXISTS $TABLE (hash CHAR(64) NOT NULL PRIMARY KEY, account VARCHAR(12) NOT NULL, label VARCHAR(64) NOT NULL, created BIGINT NOT NULL, last_used BIGINT NOT NULL)") }
-                c.createStatement().use { it.executeUpdate("CREATE TABLE IF NOT EXISTS $LINKS (account VARCHAR(12) NOT NULL PRIMARY KEY, owner VARCHAR(12) NOT NULL, created BIGINT NOT NULL)") }
-                c.createStatement().use { it.executeUpdate("CREATE TABLE IF NOT EXISTS $GRANTS (hash CHAR(64) NOT NULL PRIMARY KEY, kind VARCHAR(8) NOT NULL, agent VARCHAR(24), parent CHAR(64))") }
-                made = connect; links.clear(); cache.clear()
-            }
-            block(c)
-        }
+    private val db = AccountTables { c, s ->
+        core.tools.LegacyNames.renameTables(c, TABLE, LINKS)
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $TABLE (hash CHAR(64) NOT NULL PRIMARY KEY, account VARCHAR(12) NOT NULL, label VARCHAR(64) NOT NULL, created BIGINT NOT NULL, last_used BIGINT NOT NULL)")
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $LINKS (account VARCHAR(12) NOT NULL PRIMARY KEY, owner VARCHAR(12) NOT NULL, created BIGINT NOT NULL)")
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $GRANTS (hash CHAR(64) NOT NULL PRIMARY KEY, kind VARCHAR(8) NOT NULL, agent VARCHAR(24), parent CHAR(64))")
+        links.clear(); cache.clear()
     }
 
     /** A new token for [account] of kind [grant]; null when the world keeps none. The account's oldest of the same kind
@@ -188,7 +180,7 @@ object McpTokens {
     /** The accounts linked to [owner], which its tokens also play (looked up at most once a minute). */
     fun linked(owner: String, now: Long = System.currentTimeMillis()): List<String> {
         // what is kept is this database's: one opened since is asked
-        if (made === LoginTokens.connect) links[key(owner)]?.let { (list, at) -> if (now - at < CACHE_MS) return list }
+        if (db.ready) links[key(owner)]?.let { (list, at) -> if (now - at < CACHE_MS) return list }
         val list = db { c ->
             c.prepareStatement("SELECT account FROM $LINKS WHERE owner = ? ORDER BY created").use { s ->
                 s.setString(1, key(owner))

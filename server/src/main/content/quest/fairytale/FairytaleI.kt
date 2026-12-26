@@ -229,11 +229,6 @@ class FairytaleI : Quest(Quests.FAIRYTALE_I_GROWING_PAINS, 57, 56, 2, VARP, VARB
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.LOST_CITY) && isQuestComplete(player, Quests.NATURE_SPIRIT)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     /**
      * The cache reads the stage itself (the lair's gap and gatekeeper appear from 10), and from the day Martin sends
      * you to the fairies the Godfather has the throne and the Queen lies in Nuff's grotto. Once Fairytale II has
@@ -247,6 +242,4 @@ class FairytaleI : Quest(Quests.FAIRYTALE_I_GROWING_PAINS, 57, 56, 2, VARP, VARB
             setVarbit(player, VB_GODFATHER, if (FairytaleII.stage(player) >= FairytaleII.PICKPOCKET) 2 else 1, true)
         }
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

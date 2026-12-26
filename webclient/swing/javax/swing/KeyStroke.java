@@ -1,10 +1,9 @@
 package javax.swing;
 
-import java.awt.AWTKeyStroke;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 
-public class KeyStroke extends AWTKeyStroke {
+public class KeyStroke {
 	private static final int ALL = InputEvent.SHIFT_DOWN_MASK | InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK | InputEvent.META_DOWN_MASK;
 	private final int code, modifiers;
 

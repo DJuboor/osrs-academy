@@ -181,24 +181,14 @@ class InSearchOfTheMyreque : Quest(Quests.IN_SEARCH_OF_THE_MYREQUE, 80, 79, 2, V
     }
 
     /** Quest.start would set stage 10; this quest's stages are its config values, so it starts at 5. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.NATURE_SPIRIT) && getStatLevel(player, Skills.AGILITY) >= 25
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarp(player, VARP, if (stage >= COMPLETE) VARP_COMPLETE else stage, true)
         setVarbit(player, VARBIT_STRANGER, if (stage >= FIGHT) 1 else 0, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

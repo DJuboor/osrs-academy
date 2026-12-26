@@ -1,8 +1,6 @@
 package academy.cache
 
-import io.netty.buffer.ByteBufUtil
 import io.netty.buffer.Unpooled
-import org.openrs2.cache.Cache
 import org.openrs2.crypto.SymmetricKey
 import java.io.ByteArrayOutputStream
 import java.nio.file.Files
@@ -61,14 +59,19 @@ object MapLocs {
     }
 }
 
-/** Applies [LOC_REMOVALS] and [LOC_ADDITIONS]; a region already as edited is left alone, so rerunning is a no-op. */
-fun editMaps(root: Path, dryRun: Boolean) {
-    val xteas = Files.readString(root.toAbsolutePath().parent.resolve("configs/xteas.json"))
-    fun key(region: Int): SymmetricKey {
+/** The maps' keys (configs/xteas.json): a region's own, or zero where it has none. */
+class MapKeys(root: Path) {
+    private val xteas = Files.readString(root.toAbsolutePath().parent.resolve("configs/xteas.json"))
+    operator fun invoke(region: Int): SymmetricKey {
         val m = Regex("\"regionId\":\\s*\"$region\",\\s*\"keys\":\\s*\"([^\"]+)\"").find(xteas) ?: return SymmetricKey.ZERO
         val k = m.groupValues[1].split(',').map { it.trim().toInt() }
         return SymmetricKey(k[0], k[1], k[2], k[3])
     }
+}
+
+/** Applies [LOC_REMOVALS] and [LOC_ADDITIONS]; a region already as edited is left alone, so rerunning is a no-op. */
+fun editMaps(root: Path, dryRun: Boolean) {
+    val keys = MapKeys(root)
     val removalsBy = LOC_REMOVALS.groupBy { (it.x.first shr 6 shl 8) or (it.y.first shr 6) }
     val additionsBy = LOC_ADDITIONS.groupBy { (it.x shr 6 shl 8) or (it.y shr 6) }
     openCache(root).use { cache ->
@@ -77,8 +80,8 @@ fun editMaps(root: Path, dryRun: Boolean) {
             val rx = region shr 8
             val ry = region and 0xff
             val group = "l${rx}_$ry"
-            val key = key(region)
-            val bytes = cache.read(MAPS, group, 0, key).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
+            val key = keys(region)
+            val bytes = cache.read(MAPS, group, 0, key).bytes()
             val locs = MapLocs.decode(bytes)
             check(MapLocs.encode(locs).contentEquals(bytes)) { "$group: re-encoding its locs changed them" }
             val wanted = (additionsBy[region] ?: emptyList()).map { MapLoc(it.id, it.plane, it.x and 63, it.y and 63, it.type, it.rotation) }
@@ -106,17 +109,12 @@ fun editMaps(root: Path, dryRun: Boolean) {
 data class LocTurn(val regions: List<Int>, val chunk: Pair<Int, Int>, val x: Int, val y: Int, val id: Int, val rotation: Int)
 
 fun editLocTurns(root: Path, dryRun: Boolean) {
-    val xteas = Files.readString(root.toAbsolutePath().parent.resolve("configs/xteas.json"))
-    fun key(region: Int): SymmetricKey {
-        val m = Regex("\"regionId\":\\s*\"$region\",\\s*\"keys\":\\s*\"([^\"]+)\"").find(xteas) ?: return SymmetricKey.ZERO
-        val k = m.groupValues[1].split(',').map { it.trim().toInt() }
-        return SymmetricKey(k[0], k[1], k[2], k[3])
-    }
+    val keys = MapKeys(root)
     openCache(root).use { cache ->
         for (region in LOC_TURNS.flatMap { it.regions }.distinct()) {
             val group = "l${region shr 8}_${region and 0xff}"
-            val key = key(region)
-            val bytes = cache.read(MAPS, group, 0, key).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
+            val key = keys(region)
+            val bytes = cache.read(MAPS, group, 0, key).bytes()
             val locs = MapLocs.decode(bytes)
             val turned = locs.map { l ->
                 val turn = LOC_TURNS.firstOrNull { region in it.regions && l.id == it.id && l.x == it.chunk.first * 8 + it.x && l.y == it.chunk.second * 8 + it.y }
@@ -173,18 +171,13 @@ data class RoomChunk(val regions: List<Int>, val from: Pair<Int, Int>, val to: P
     val walls: Map<Pair<Int, Int>, Pair<Int, Int>> = emptyMap(), val clear: Set<Pair<Int, Int>> = emptySet(), val ground: Pair<Int, Int>? = null)
 
 fun editRoomChunks(root: Path, dryRun: Boolean) {
-    val xteas = Files.readString(root.toAbsolutePath().parent.resolve("configs/xteas.json"))
-    fun key(region: Int): SymmetricKey {
-        val m = Regex("\"regionId\":\\s*\"$region\",\\s*\"keys\":\\s*\"([^\"]+)\"").find(xteas) ?: return SymmetricKey.ZERO
-        val k = m.groupValues[1].split(',').map { it.trim().toInt() }
-        return SymmetricKey(k[0], k[1], k[2], k[3])
-    }
+    val keys = MapKeys(root)
     openCache(root).use { cache ->
-        fun bytes(group: String, key: SymmetricKey) = cache.read(MAPS, group, 0, key).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
+        fun bytes(group: String, key: SymmetricKey) = cache.read(MAPS, group, 0, key).bytes()
         for (room in ROOM_CHUNKS) for (region in room.regions) {
             val rx = region shr 8
             val ry = region and 0xff
-            val key = key(region)
+            val key = keys(region)
             val locGroup = "l${rx}_$ry"
             val mapGroup = "m${rx}_$ry"
             val locBytes = bytes(locGroup, key)
@@ -243,27 +236,20 @@ data class StyleTemplate(val region: Int, val plane: Int, val fromRegion: Int, v
     val locs: Map<Int, Int>, val overlays: Map<Int, Int> = emptyMap(), val underlays: Map<Int, Int> = emptyMap(), val add: List<MapLoc> = emptyList())
 
 fun editStyleTemplates(root: Path, dryRun: Boolean) {
-    val xteas = Files.readString(root.toAbsolutePath().parent.resolve("configs/xteas.json"))
-    fun key(region: Int): SymmetricKey {
-        val m = Regex("\"regionId\":\\s*\"$region\",\\s*\"keys\":\\s*\"([^\"]+)\"").find(xteas) ?: return SymmetricKey.ZERO
-        val k = m.groupValues[1].split(',').map { it.trim().toInt() }
-        return SymmetricKey(k[0], k[1], k[2], k[3])
-    }
+    val keys = MapKeys(root)
     openCache(root).use { cache ->
-        fun bytes(group: String, key: SymmetricKey): ByteArray? =
-            if (!cache.exists(MAPS, group)) null else cache.read(MAPS, group, 0, key).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
         for ((region, styles) in STYLE_TEMPLATES.groupBy { it.region }) {
             val locGroup = "l${region shr 8}_${region and 0xff}"
             val mapGroup = "m${region shr 8}_${region and 0xff}"
-            val key = key(region)
-            val locBytes = bytes(locGroup, key)
-            val mapBytes = bytes(mapGroup, SymmetricKey.ZERO)
+            val key = keys(region)
+            val locBytes = cache.mapOrNull(locGroup, key)
+            val mapBytes = cache.mapOrNull(mapGroup, SymmetricKey.ZERO)
             var locs = locBytes?.let { MapLocs.decode(it) } ?: emptyList()
             val tiles = (mapBytes?.let { Landscape.decode(it) } ?: List(4 * 64 * 64) { byteArrayOf(0) }).toMutableList()
             for (style in styles) {
-                val fromKey = key(style.fromRegion)
-                val fromLocs = MapLocs.decode(bytes("l${style.fromRegion shr 8}_${style.fromRegion and 0xff}", fromKey)!!)
-                val fromTiles = Landscape.decode(bytes("m${style.fromRegion shr 8}_${style.fromRegion and 0xff}", SymmetricKey.ZERO)!!, trailing = true)
+                val fromKey = keys(style.fromRegion)
+                val fromLocs = MapLocs.decode(cache.mapOrNull("l${style.fromRegion shr 8}_${style.fromRegion and 0xff}", fromKey)!!)
+                val fromTiles = Landscape.decode(cache.mapOrNull("m${style.fromRegion shr 8}_${style.fromRegion and 0xff}", SymmetricKey.ZERO)!!, trailing = true)
                 locs = locs.filter { it.plane != style.plane } + fromLocs.filter { it.plane == style.fromPlane }
                     .mapNotNull { l -> (style.locs[l.id] ?: l.id).takeIf { it >= 0 }?.let { l.copy(id = it, plane = style.plane) } } +
                     style.add.map { it.copy(plane = style.plane) }

@@ -59,7 +59,7 @@ public class OverlayManagingTest {
 	}
 
 	/**
-	 * On the phone the strip of the app's buttons (chat, plugins, ...) runs down the left edge, over
+	 * On the phone the strip of the page's buttons (chat, plugins, ...) runs down the left edge, over
 	 * the camera housing; the party keys sat under it. An overlay on the phone stays right of it, however dragged.
 	 */
 	@Test

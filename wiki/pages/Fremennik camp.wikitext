@@ -24,7 +24,7 @@ Nothing in the room hurts you and no job can fail. A crate you can't do tells yo
 
 == Skills and experience ==
 * '''Cooking''', '''Smithing''' and '''Fletching''', one crate each.
-* The level asked is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party, so the way on is never shut; in a room off it, anything from 30 to 105.
+* The level asked is set when the floor is made: in a room on the way to the boss or to a key, at most ten below the best level in your party, so the way on is never shut; in a room off it, anything from 30 to 105.
 * Each crate pays five times its level plus ten experience in its skill, before this world's experience rate, shared with your party as other skill experience in a dungeon is.
 
 == See also ==

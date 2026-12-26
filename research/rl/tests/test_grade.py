@@ -354,9 +354,11 @@ def test_practice_beside_checkpoints_plays_the_graders_games_and_trimmed_still_m
     panel = g.panel_of(task, BENCH / task / "tests" / "panel")
     bot = g.local_bots(BENCH / task / "environment", Schema(task), ["starter"])[0]
     bot.name = "bot"
-    # When the whole schedule is played with each of them in a process of its own, and as the grader plays it
-    got, _ = g.beside(task, bot, panel[:-2], panel[-2:], seeds, 2)
-    graded, _ = g.play_against(task, bot, panel, seeds, 2, {})
+    # When the whole schedule is played with each of them in a process of its own, and as the grader plays it, in the same
+    # teams (a bot may draw its team at random, so they are asked once)
+    kits = g.kits_for(task, seeds)
+    got, _ = g.beside(task, bot, panel[:-2], panel[-2:], seeds, 2, kits)
+    graded, _ = g.play_against(task, bot, panel, seeds, 2, {}, kits)
     # Then the records are the same
     assert {p.name: g.record(got, "bot", p.name) for p in panel} == {p.name: g.record(graded, "bot", p.name) for p in panel}
     # And a trimmed one plays fewer games, some against every member

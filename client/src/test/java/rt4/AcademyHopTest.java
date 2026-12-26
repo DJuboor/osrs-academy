@@ -17,6 +17,10 @@ import org.junit.Test;
 public class AcademyHopTest {
 	/** The world list as world 6 sends it (the server's core/net/lobby/WorldList.java): 6 and 8 listed, 7 unlisted. */
 	private static byte[] worldList() throws IOException {
+		return worldList("192.0.2.11");
+	}
+
+	private static byte[] worldList(String host) throws IOException {
 		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
 		DataOutputStream out = new DataOutputStream(bytes);
 		out.writeByte(1); // version
@@ -36,7 +40,7 @@ public class AcademyHopTest {
 			out.writeByte(i); // its country entry
 			out.writeInt(flags[i]);
 			string(out, worlds[i][2]);
-			string(out, "192.0.2.11");
+			string(out, host);
 		}
 		out.writeInt(1234); // checksum
 		int[] players = {3, 0, 65535};
@@ -133,6 +137,55 @@ public class AcademyHopTest {
 			world.join();
 			assertEquals(payload.length, got.length);
 			assertTrue(ping[0] >= 1);
+		}
+	}
+
+	/** A world that answers its list until closed, counting those who ask. */
+	private static ServerSocket world(int port, byte[] payload, java.util.concurrent.atomic.AtomicInteger asked) throws IOException {
+		ServerSocket server = new ServerSocket(port);
+		Thread t = new Thread(() -> {
+			while (true) {
+				try (Socket s = server.accept()) {
+					asked.incrementAndGet();
+					new java.io.DataInputStream(s.getInputStream()).readFully(new byte[5]);
+					DataOutputStream out = new DataOutputStream(s.getOutputStream());
+					out.writeByte(0);
+					out.writeShort(payload.length);
+					out.write(payload);
+				} catch (IOException e) {
+					if (server.isClosed()) {
+						return;
+					}
+				}
+			}
+		});
+		t.setDaemon(true);
+		t.start();
+		return server;
+	}
+
+	/** An unlisted world is asked for its players and its ping by a client that plays on it alone. */
+	@Test
+	public void anUnlistedWorldIsAskedOnlyFromItself() throws Exception {
+		java.util.concurrent.atomic.AtomicInteger six = new java.util.concurrent.atomic.AtomicInteger(), seven = new java.util.concurrent.atomic.AtomicInteger();
+		byte[] list = worldList("127.0.0.1");
+		GlobalJsonConfig before = GlobalJsonConfig.instance;
+		int world = client.worldListId;
+		try (ServerSocket express = world(0, list, six); ServerSocket dev = world(express.getLocalPort() + 1, list, seven)) {
+			GlobalJsonConfig.instance = new GlobalJsonConfig();
+			GlobalJsonConfig.instance.ip_management = "127.0.0.1";
+			GlobalJsonConfig.instance.server_port = express.getLocalPort() - 6;
+			client.worldListId = 6;
+			AcademyHop.refresh();
+			assertEquals(3, AcademyHop.find(6).players);
+			assertEquals(0, seven.get());
+			client.worldListId = 7;
+			AcademyHop.refresh();
+			assertTrue(seven.get() > 0);
+			assertEquals(0, AcademyHop.find(7).players);
+		} finally {
+			GlobalJsonConfig.instance = before;
+			client.worldListId = world;
 		}
 	}
 

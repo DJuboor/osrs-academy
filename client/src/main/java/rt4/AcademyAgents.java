@@ -71,11 +71,6 @@ public final class AcademyAgents {
 		return Character.toUpperCase(status.charAt(0)) + status.substring(1);
 	}
 
-	/** A world as the panel shows it: "Quest (8)". */
-	public static String world(String name, int number) {
-		return (name == null || name.isEmpty() ? "World" : name) + " (" + number + ")";
-	}
-
 	/** A world as a sentence says it: "Quest (world 8)". */
 	public static String worldLong(String name, int number) {
 		return (name == null || name.isEmpty() ? "World " + number : name + " (world " + number + ")");

@@ -270,9 +270,6 @@ object GroupFinderWindow {
 
     // ---- clicks ----
 
-    /** The IF button packets of a component's ops 1-5. */
-    private val OPS = mapOf(155 to 1, 196 to 2, 124 to 3, 199 to 4, 234 to 5)
-
     fun click(p: Player, opcode: Int, button: Int): Boolean {
         if (!isOpen(p)) return true
         val s = state(p)

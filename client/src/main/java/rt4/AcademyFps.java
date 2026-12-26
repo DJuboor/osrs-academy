@@ -53,10 +53,6 @@ public final class AcademyFps {
 		limit = Math.max(0, fpsLimit);
 	}
 
-	public static boolean unlocked() {
-		return unlocked;
-	}
-
 	/** The time between frames while unlocked, in nanoseconds: the limit's, else the screen's (GameShell.setFpsTarget). */
 	static long frameNs() {
 		int l = limit;

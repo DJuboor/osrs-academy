@@ -32,7 +32,7 @@ class SurvivalExpertDialogueFile : DialogueLabeller() {
         exec { player, _ ->
             when (val stage = getAttribute(player, "/save:tutorial:stage", 0)) {
                 4 -> loadLabel(player, "hello")
-                5, 6, 7, 8, 9, 10, 12, 13, 14 -> {
+                5, 6, 7, 8, 9, 10, 12, 13, 14, 15 -> {
                     if (!inInventory(player, Items.BRONZE_AXE_1351) && !inEquipment(player, Items.BRONZE_AXE_1351)) {
                         loadLabel(player, "spare axe")
                     }

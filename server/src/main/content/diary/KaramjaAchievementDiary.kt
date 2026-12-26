@@ -21,8 +21,6 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
         private val MAIN_ISLAND_AREA = ZoneBorders(2749, 2886, 2972, 3132)
         private val BANANA_FISHING_SPOT_AREA = ZoneBorders(2923, 3173, 2928, 3182)
         private val TAI_BWO_WANNAI_WOODCUTTING_AREA = ZoneBorders(2817, 3076, 2829, 3090)
-        // academy: Brimhaven Dungeon
-        private val BRIMHAVEN_DUNGEON = ZoneBorders(2620, 9400, 2760, 9600)
 
         private val KET_ZEKS = arrayOf(
             NPCs.KET_ZEK_2743,

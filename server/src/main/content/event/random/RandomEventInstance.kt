@@ -1,6 +1,5 @@
 package content.event.random
 
-import core.ServerConstants
 import core.api.*
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
@@ -92,9 +91,6 @@ object RandomEventInstance {
     }
 
     private fun borders() = MapArea.zoneMaps[InstancedRandomEventBorders::class.java.simpleName + "MapArea"]!!
-
-    /** Back to where the event found the player, wherever they are now. */
-    fun originalLocation(player: Player): Location = getAttribute(player, "/save:original-loc", ServerConstants.HOME_LOCATION)!!
 }
 
 /**

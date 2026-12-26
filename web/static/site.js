@@ -125,7 +125,6 @@ async function downloads() {
         // the zip's sha256 as the ship computed it, to check the download against
         if (p.sha256) $('.get', card).insertAdjacentHTML('afterend', `<p class="sum"><span class="dim">sha256</span> <code title="${esc(p.sha256)}">${esc(p.sha256.slice(0, 12))}...${esc(p.sha256.slice(-6))}</code> <button type="button" class="copy" data-copy="${esc(p.sha256)}">Copy</button></p>`);
         const how = $('.how', card); how.hidden = false; how.open = p.key === MY_OS;
-        const later = $('.later', card); if (later) later.hidden = true;
     }
     const mine = MY_OS && $(`.dl-card[data-os="${MY_OS}"]`);
     if (mine) { mine.classList.add('mine'); $('h2', mine).insertAdjacentHTML('beforeend', '<span class="mine-tag">Yours</span>'); }

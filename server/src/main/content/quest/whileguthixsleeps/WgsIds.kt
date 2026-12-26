@@ -18,7 +18,6 @@ object W {
     const val BARMAN = 259
     val SPECTATORS = intArrayOf(6512, 6513, 6514, 6515, 6516, 6517, 6518, 6519)
     const val HUNTING_EXPERT = 5113
-    const val WILD_BROAV = 8487
     const val BROAV_PET = 8491
     const val MERC_AXEMAN = 8334
     const val MERC_MAGE = 8335
@@ -44,7 +43,6 @@ object W {
     val SILIF = intArrayOf(8430, 8431, 8432, 8433, 8434) // jailed, armoured, following, scarred, robed
     const val SILIF_JAIL = 8430
     const val SILIF_ARMOUR = 8431
-    const val SILIF_CASTLE = 8433
     val ELITE_KNIGHTS = intArrayOf(8324, 8325, 8326, 8327)
     val ELITE_DARK = intArrayOf(8312, 8316, 8320) // the warriors, rangers and mages with them
     const val ELITE_KNIGHT_LADDER = 8329
@@ -58,7 +56,6 @@ object W {
     const val MOVARIO_STONE = 8452
     const val DARVE_STONE = 8453
     const val JUNA = 2023
-    const val LIGHT_CREATURE = 2021
     val DRUID_SPIRITS = intArrayOf(8456, 8457, 8458, 8459)
     val BALANCE_ELEMENTAL = intArrayOf(8281, 8282, 8283)
     const val TORMENTED_DEMON = 8349
@@ -119,7 +116,6 @@ object W {
     const val WATER_ORB = 571
     const val AIR_ORB = 573
     const val EARTH_ORB = 575
-    const val UNPOWERED_ORB = 567
     const val LOBSTER = 379
     const val LAW = 563
     const val DEATH = 560
@@ -132,7 +128,6 @@ object W {
     const val COAL = 453
 
     // ---- scenery
-    const val TAVERLEY_LADDER = 35125
     const val PIT = 41351
     const val PIT_SET = 41352
     const val PIT_BAITED = 41353
@@ -217,14 +212,11 @@ object W {
     const val LOCK_WATER = 40265
     const val LOCK_EARTH = 40263
     const val STONE_CUBE = 40865        // what loc 41300 (2527,5832,2) shows once all four blocks are in
-    val STATUES = intArrayOf(41025, 41026, 41027, 41028, 41029, 41030)
     val STONE_TABLE = intArrayOf(40840, 40841, 40842, 40843, 40844, 40845, 40846, 40847, 40848) // loc 41299 (2539,5780), by dolmens laid
     const val STONE_PLINTH = 40382
     const val MYSTERIOUS_STONE = 41160  // with its plinth
 
     // ---- places
-    val THAERISK_ROOM: Location = Location.create(2909, 3449, 1)
-    val IVY_SPOT: Location = Location.create(2907, 3450, 0)
     val PIT_SPOT: Location = Location.create(2499, 2910, 0)
     val TABLE_SPOT: Location = Location.create(2518, 3249, 0)
     val BESIDE_TABLE: Location = Location.create(2519, 3250, 0)
@@ -257,7 +249,6 @@ object W {
     val SQUALL_SPOT: Location = Location.create(3057, 10098, 2)
     val LUCIEN_CAMP: Location = Location.create(2940, 3816, 0)
     val TEMPLE_ROOF: Location = Location.create(2947, 3822, 1)
-    val JUNA_ROOM: Location = Location.create(3251, 9516, 2)
     val STONE_AT: Location = Location.create(2602, 5726, 0)       // the plinth in the chamber south-east of the stone table
     val BESIDE_STONE: Location = Location.create(2597, 5727, 0)   // west of it, where the fights are
 }

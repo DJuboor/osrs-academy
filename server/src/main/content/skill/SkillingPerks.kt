@@ -43,13 +43,13 @@ object SkillingPerks {
     /** Pick a skill: [PICK_SKILL_PRICE] points for a task in [skill], when there's no task on. Returns the master's line. */
     fun pickSkill(player: Player, skill: Int): String {
         val s = SkillingTasks.of(player)
-        if (s.active != null) return "You're still on your task: ${SkillingTasks.describe(player)}. Come back when it's done."
+        if (s.active != null) return SkillingMaster.STILL_ON_TASK
         val target = SkillingTasks.pick(player, skill) ?: return "I've nothing in ${Skills.SKILL_NAME[skill]} for you."
         val have = Points.SKILLING.balance(player)
         if (have < PICK_SKILL_PRICE) return "Choosing costs $PICK_SKILL_PRICE skilling points; you have $have."
         Points.SKILLING.spend(player, PICK_SKILL_PRICE)
         SkillingTasks.assign(player, target)
-        return "Your new task: ${SkillingTasks.describe(player)}."
+        return SkillingMaster.newTaskLine(player)
     }
 }
 

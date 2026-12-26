@@ -48,7 +48,6 @@ class RegicideListeners : InteractionListener {
         val HUGE_GATE = intArrayOf(3944, 3945)
         /** The Tyras camp catapult is varbit-driven (4443): the three columns and the children they show. */
         val CATAPULT = intArrayOf(3976, 3977, 3978, 29436, 29437, 29438, 29439, 29440, 29441, 29442, 29443, 29444)
-        const val PROTRUDING_ROCKS = 3927
         const val SMALL_FURNACE = 3994   // Tyras camp's, not in the smelting list
         val FURNACES = FurnaceOptionPlugin.SmeltUseWithHandler.furnaceIDS + SMALL_FURNACE
         const val COAL_FOR_STILL = 5

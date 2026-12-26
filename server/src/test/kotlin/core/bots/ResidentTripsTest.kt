@@ -46,7 +46,7 @@ class ResidentTripsTest {
         WorldBots.clear()
         val others = List(3) { WorldBots.spawn() }
         platform.bots.minigames.MinigameBots.enabledOverride = true
-        try { WorldBots.carryOn(written) } finally { platform.bots.minigames.MinigameBots.enabledOverride = null }
+        try { WorldBots.comeAlong(written) } finally { platform.bots.minigames.MinigameBots.enabledOverride = null }
         assertEquals(were, WorldBots.bots.map { who(it) })
         assertTrue(others.none { it.player.isActive || it.player in core.game.world.repository.Repository.players }, "those it began with have gone")
         assertTrue(WorldBots.bots.all { it.player in core.game.world.repository.Repository.players })

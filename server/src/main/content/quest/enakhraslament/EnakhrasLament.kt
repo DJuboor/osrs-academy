@@ -74,7 +74,6 @@ class EnakhrasLament : Quest(Quests.ENAKHRAS_LAMENT, 54, 53, 2, VARP, VARBIT, 0,
         const val VB_SHADOW = 1579          // six braziers lit
         const val VB_PEDESTAL_HEAD = 1580   // camel head in the pedestal
         val VB_BRAZIERS = intArrayOf(1581, 1582, 1583, 1584, 1585, 1586)
-        const val VB_FALLEN = 1587          // 3 + the four limb bits: the fallen statue's look
         const val VB_LEFT_ARM = 1589
         const val VB_RIGHT_ARM = 1590
         const val VB_LEFT_LEG = 1591
@@ -127,7 +126,6 @@ class EnakhrasLament : Quest(Quests.ENAKHRAS_LAMENT, 54, 53, 2, VARP, VARBIT, 0,
         const val FURNACE_GRATE = 3135
         const val ENAKHRA_WRAP = 3136
         const val ENAKHRA = 3137
-        const val ENAKHRA_STILL = 3138
         const val AKTHANAKOS_WRAP = 3139
         const val BIG_BONEGUARD = 3140
         const val AKTHANAKOS = 3141
@@ -313,16 +311,9 @@ class EnakhrasLament : Quest(Quests.ENAKHRAS_LAMENT, 54, 53, 2, VARP, VARBIT, 0,
         getStatLevel(player, Skills.CRAFTING) >= 50 && getStatLevel(player, Skills.FIREMAKING) >= 45 &&
             getStatLevel(player, Skills.PRAYER) >= 43 && getStatLevel(player, Skills.MAGIC) >= 39
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     /** The cache reads the stage itself: the first Boneguard turns to a pile of bones from 50. */
     override fun updateVarps(player: Player) {
         val stage = EnakhrasLament.stage(player)
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

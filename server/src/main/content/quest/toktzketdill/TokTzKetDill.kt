@@ -7,7 +7,6 @@ import core.game.node.entity.player.link.music.MusicEntry
 import core.game.node.entity.player.link.quest.Quest
 import core.game.node.entity.skill.Skills
 import core.game.world.map.Location
-import core.game.world.map.zone.ZoneBorders
 import core.plugin.Initializable
 import org.rs09.consts.Components
 
@@ -121,8 +120,7 @@ class TokTzKetDill : Quest(Quests.TOKTZ_KET_DILL, 152, 151, 1, VARP, VARBIT, 0, 
         const val IFACE_TABLET = 738
         const val IFACE_NUMBERS = 739
 
-        /** The TokTz-Ket-Dill mine, where the trapped TzHaar-Hur wait (its rocks 31167-31174 are the quest's reward). */
-        val CHAMBER_AREA = ZoneBorders(2500, 5192, 2520, 5214)
+        /** Into the TokTz-Ket-Dill mine, where the trapped TzHaar-Hur wait (its rocks 31167-31174 are the quest's reward). */
         val CHAMBER_ARRIVE: Location = Location.create(2510, 5197, 0)
         val CITY_CRACK_OUTSIDE: Location = Location.create(2512, 5168, 0)
 
@@ -221,24 +219,14 @@ class TokTzKetDill : Quest(Quests.TOKTZ_KET_DILL, 152, 151, 1, VARP, VARBIT, 0, 
     }
 
     /** Quest.start would set 10; this quest keeps its varbit's values, so it starts at 5. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         hasLevelStat(player, Skills.CONSTRUCTION, 50) && hasLevelStat(player, Skills.CRAFTING, 43) &&
             hasLevelStat(player, Skills.MINING, 41) && hasLevelStat(player, Skills.STRENGTH, 45) && hasLevelStat(player, Skills.ATTACK, 40)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

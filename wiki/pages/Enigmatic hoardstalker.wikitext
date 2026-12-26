@@ -62,7 +62,7 @@ The same thing brought from elsewhere on the floor answers just as well, without
 
 == Skills and experience ==
 * '''Thieving''' to pick the side rooms' locks. The riddle takes Summoning points, not a Summoning level.
-* Each level is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
+* Each level is set when the floor is made: in a room on the way to the boss or to a key, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
 
 == See also ==
 * [[Dungeoneering]]: every puzzle room, and the floors they stand on

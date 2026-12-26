@@ -27,7 +27,7 @@ import core.game.node.entity.player.Player
  */
 
 /**
- * Music tracks with no region of their own (board item x-music-gaps). `music_regions.json` and `music_tiles.json` play
+ * Music tracks with no region of their own. `music_regions.json` and `music_tiles.json` play
  * and unlock a region's own track; these are the rest:
  *  - [AUTOMATIC]: the login-screen themes every account had from the start (the wiki: "unlocks automatically");
  *  - [AREA]: quest and area tracks that, in 2009, played over a region's own music during a quest, a fight or in one

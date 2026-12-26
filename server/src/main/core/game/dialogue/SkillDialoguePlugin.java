@@ -40,11 +40,6 @@ public class SkillDialoguePlugin extends DialoguePlugin {
 		return new SkillDialoguePlugin(player);
 	}
 
-	/** academy: the open menu, for the agent layer's make tool. */
-	public SkillDialogueHandler getHandler() {
-		return handler;
-	}
-
 	@Override
 	public boolean open(Object... args) {
 		handler = (SkillDialogueHandler) args[0];

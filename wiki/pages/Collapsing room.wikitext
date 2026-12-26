@@ -27,7 +27,7 @@ The room is solved when every passage that leads to a doorway, the one you came 
 
 == Skills and experience ==
 * '''Mining''' for the rocks ("You need a mining level of ... to mine these rocks.") and '''Construction''' for the struts. A boosted level counts.
-* The level asked is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party, so the way on is never shut; in a room off it, anything from 30 to 105.
+* The level asked is set when the floor is made: in a room on the way to the boss or to a key, at most ten below the best level in your party, so the way on is never shut; in a room off it, anything from 30 to 105.
 * Each skill pays for its first four uses in the room: five times the level asked plus ten experience, before this world's experience rate, shared with your party as other skill experience in a dungeon is.
 
 == See also ==

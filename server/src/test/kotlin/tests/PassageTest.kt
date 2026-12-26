@@ -3,6 +3,10 @@ package tests
 import MockPlayer
 import MockSession
 import TestUtils
+import content.quest.dwarfcannon.CannonTimer
+import content.quest.dwarfcannon.DMCHandler
+import content.skill.hunter.HunterManager
+import content.skill.hunter.Traps
 import content.system.groupfinder.GroupFinder
 import core.api.registerTimer
 import core.api.spawnTimer
@@ -11,13 +15,17 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.login.PlayerSaver
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.entity.skill.Skills
+import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
+import core.game.node.scenery.Scenery
+import core.game.node.scenery.SceneryBuilder
 import core.game.system.task.Pulse
 import core.game.system.timer.TimerRegistry
 import core.game.system.timer.impl.PoisonImmunity
 import core.game.system.timer.impl.Skulled
 import core.game.world.GameWorld
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
 import core.game.world.repository.Repository
 import core.game.world.update.MapChunkRenderer
 import core.game.world.update.NPCRenderer
@@ -31,13 +39,16 @@ import org.json.simple.parser.JSONParser
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import platform.agent.Mcp
+import platform.live.Access
 import platform.live.Handover
 import platform.live.Watch
+import platform.relay.Crossing
 import platform.relay.Passage
 
 /** A player goes from one server to another while they play (platform.relay.Passage); here both are this one. */
 class PassageTest {
-    companion object { init { TestUtils.preTestSetup(); for (t in listOf(Skulled(), PoisonImmunity())) if (TimerRegistry.getTimerInstance(t.identifier) == null) TimerRegistry.registerTimer(t) } }
+    companion object { init { TestUtils.preTestSetup(); for (t in listOf(Skulled(), PoisonImmunity(), CannonTimer())) if (TimerRegistry.getTimerInstance(t.identifier) == null) TimerRegistry.registerTimer(t) } }
 
     private val here = ArrayList<Player>()
     private val npcs = ArrayList<NPC>()
@@ -160,6 +171,23 @@ class PassageTest {
         assertTrue(q.renderInfo.localPlayers.isEmpty())
     }
 
+    /** The same number, but not who the client drew there, or not where: its client is told, not left with one out of place. */
+    @Test fun anotherUnderTheSameNumberIsNotTakenForThem() {
+        val at = Location.create(3222, 3218, 0)
+        val p = player("pass_sees", at); val o = player("pass_stands", at.transform(1, 0, 0))
+        repeat(2) { PlayerRenderer.build(p) }
+        for (sent in listOf(true, false)) {
+            val st = JSONParser().parse(Passage.pack(here.first { it.name == "pass_sees" }).toJSONString()) as JSONObject
+            if (!sent) (st["sees"] as JSONObject).remove("stand") // an older server's
+            here.first { it.name == "pass_sees" }.let { Passage.gone(it); here -= it }
+            o.location = at.transform(3, 0, 0)
+            val (q) = Passage.arrive(listOf(st)) { MockSession() }.also { here += it }
+            assertEquals(listOf(o.index), q.renderInfo.localPlayers.map { it.index }, "the client counts them")
+            assertEquals(!sent, o in q.renderInfo.localPlayers)
+            repeat(2) { PlayerRenderer.build(q) }
+        }
+    }
+
     @Test fun aWalkGoesOnThere() {
         val p = player("pass_walk")
         content.skill.hunter.HunterManager().login(p) // as every login leaves one: no trap is laid
@@ -195,6 +223,19 @@ class PassageTest {
         TestUtils.advanceTicks(10, false)
         content.quest.myths.LandOfSnow.safe(p)
         assertNull(Passage.busy(p, Passage.held()))
+    }
+
+    @Test fun aPulseThatRunsAsLongAsTheyPlayHoldsOneForFiveMinutes() {
+        val p = player("pass_timer")
+        TestUtils.advanceTicks(10, false)
+        class Timer : Pulse(1) { val whose = p; override fun pulse() = false }
+        val timer = Timer(); val step = Timer()
+        fun ask(ticks: Int, vararg running: Pulse): String? { var why: String? = null; repeat(ticks) { why = Passage.busy(p, Passage.held(arrayOf(*running))); GameWorld.ticks++ }; return why }
+        assertEquals("a pulse: ${timer.javaClass.name}", ask(Passage.LONG, timer))
+        assertNull(ask(1, timer))
+        assertNotNull(ask(1, timer, step), "a step of what they do now")
+        assertNull(ask(1, timer))
+        ask(1); assertNotNull(ask(1, timer), "it stopped and began again")
     }
 
     @Test fun nothingButAnAttributeHoldsOneForTwoMinutes() {
@@ -233,6 +274,87 @@ class PassageTest {
         } finally { GroupFinder.clear() }
     }
 
+    /** While an update has a party on two servers each part of it keeps the other's last known bars, till they are together. */
+    @Test fun aPartyOnTwoServersKeepsEachOthersBars() {
+        val (a, b) = listOf("pass_gone", "pass_floor").map { player(it) }
+        val theirs = Crossing::class.java.getDeclaredField("theirs").also { it.isAccessible = true }
+        fun bars(p: Player) = ((JSONParser().parse(content.system.groupfinder.PartyStatus.answer(p.name)) as JSONObject)["members"] as List<*>)
+            .associate { m -> (m as Map<*, *>).let { (it["name"] as String) to Triple((it["hp"] as Number).toInt(), it["where"], it["x"] != null) } }
+        try {
+            val g = GroupFinder.create(a, content.system.groupfinder.Activities.get("dg")!!, size = 5, first = -1)!!
+            assertNull(GroupFinder.join(b, g))
+            a.skills.lifepoints = 6; b.skills.lifepoints = 4
+            // the server left: one goes, the other has a floor to finish
+            Crossing.state = Crossing.State.MOVING
+            val text = Passage.pack(a).toJSONString(); Passage.gone(a); here -= a
+            GroupFinder.tick()
+            assertEquals(mapOf("Pass Floor" to Triple(4, "here", true), "Pass Gone" to Triple(6, "away", false)), bars(b))
+            val later = Passage.pack(b).toJSONString(); Passage.gone(b); here -= b
+            // the server they go to
+            Crossing.state = Crossing.State.NONE; Crossing.coming = true; theirs.set(Crossing, mapOf("pass_floor" to b.index))
+            fun come(t: String) = Passage.arrive(listOf(JSONParser().parse(t) as JSONObject)) { MockSession() }.single().also { here += it }
+            val first = come(text); GroupFinder.tick()
+            assertEquals(mapOf("Pass Gone" to Triple(6, "here", true), "Pass Floor" to Triple(4, "away", false)), bars(first))
+            theirs.set(Crossing, emptyMap<String, Int>())
+            val last = come(later); last.skills.lifepoints = 5; GroupFinder.tick()
+            assertEquals(mapOf("Pass Gone" to 6, "Pass Floor" to 5), bars(first).mapValues { it.value.first }, "once each, as they are now")
+            // one leaves the group; at the update after this one they are none of it
+            Crossing.coming = false; GroupFinder.tick()
+            GroupFinder.groupOf(last)!!.let { GroupFinder.leave(it, it.member(last)!!) }
+            Crossing.state = Crossing.State.BOOTING; GroupFinder.tick()
+            assertEquals(setOf("Pass Gone"), bars(first).keys)
+        } finally { Crossing.state = Crossing.State.NONE; Crossing.coming = false; theirs.set(Crossing, emptyMap<String, Int>()); GroupFinder.clear() }
+    }
+
+    /** The agents' port is the next server's from the first move on: it answers the Party Panel of those still on the one before. */
+    @Test fun thePanelOfOneStillOnTheOldServerIsAnsweredByTheNext() {
+        val (a, b) = listOf("pass_ahead", "pass_behind").map { player(it) }
+        fun field(name: String) = Crossing::class.java.getDeclaredField(name).also { it.isAccessible = true }
+        val line = Class.forName("platform.relay.Crossing\$Line").getDeclaredConstructor(java.net.Socket::class.java).also { it.isAccessible = true }
+        val (wasFile, wasOpen) = Access.file to Access.open
+        val token = java.io.File.createTempFile("pass", ".token")
+        val at = java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress())
+        val old = java.net.Socket(at.inetAddress, at.localPort); val new = at.accept()
+        fun panel(name: String, key: String): Any {
+            val c = java.net.URL("http://127.0.0.1:${Mcp.port}/api/client/party?player=$name").openConnection() as java.net.HttpURLConnection
+            c.setRequestProperty(Access.KEY_HEADER, key)
+            return if (c.responseCode != 200) c.responseCode else ((JSONParser().parse(c.inputStream.reader()) as JSONObject)["members"] as List<*>)
+                .associate { m -> (m as Map<*, *>).let { (it["name"] as String) to (it["hp"] as Number).toInt() } }
+        }
+        try {
+            Access.file = { token }; Access.open = { false }
+            Mcp.context("/api/client/party") { content.system.groupfinder.PartyStatus.handle(it) }; Mcp.start(0)
+            val key = Access.issue(b)
+            val g = GroupFinder.create(a, content.system.groupfinder.Activities.get("dg")!!, size = 5, first = -1)!!
+            assertNull(GroupFinder.join(b, g))
+            a.skills.lifepoints = 6; b.skills.lifepoints = 4
+            // the server left: the first is gone and the port with them, the other can't go yet
+            Crossing.state = Crossing.State.MOVING; field("line").set(Crossing, line.newInstance(old)); Crossing.handed = true; field("ais").set(Crossing, true)
+            val text = Passage.pack(a).toJSONString(); Passage.gone(a); here -= a
+            b.locks.lockMovement(100)
+            GroupFinder.tick(); Crossing.tickEnd()
+            b.skills.lifepoints = 3; GroupFinder.tick(); Crossing.tickEnd()
+            assertEquals(Crossing.State.MOVING, Crossing.state, Crossing.why)
+            val later = Passage.pack(b).toJSONString(); Passage.gone(b); here -= b
+            // the server they go to
+            Crossing.state = Crossing.State.NONE; Crossing.handed = false
+            Crossing.coming = true; field("theirs").set(Crossing, mapOf("pass_behind" to b.index)); field("up").set(Crossing, true); field("from").set(Crossing, line.newInstance(new))
+            fun come(t: String) = Passage.arrive(listOf(JSONParser().parse(t) as JSONObject)) { MockSession() }.single().also { here += it }
+            come(text); GroupFinder.tick(); Crossing.tickStart()
+            assertEquals(mapOf("Pass Behind" to 3, "Pass Ahead" to 6), panel("Pass%20Behind", key))
+            assertEquals(401, panel("Pass%20Behind", "0123456789abcdef"), "theirs alone")
+            field("theirs").set(Crossing, emptyMap<String, Int>())
+            assertEquals(401, panel("Pass%20Behind", key), "one who logged out there")
+            come(later).skills.lifepoints = 5; GroupFinder.tick()
+            assertEquals(mapOf("Pass Ahead" to 6, "Pass Behind" to 5), panel("Pass%20Behind", key), "here, as they are now")
+        } finally {
+            Crossing.state = Crossing.State.NONE; Crossing.coming = false; Crossing.handed = false
+            field("theirs").set(Crossing, emptyMap<String, Int>()); for (f in listOf("ais", "up")) field(f).set(Crossing, false); for (f in listOf("line", "from")) field(f).set(Crossing, null)
+            Mcp.stop(); Access.file = wasFile; Access.open = wasOpen; token.delete()
+            listOf(old, new, at).forEach { it.close() }; GroupFinder.clear()
+        }
+    }
+
     @Test fun oneWhoseGroupDidNotComeIsShownNone() {
         val p = player("pass_alone")
         try {
@@ -260,6 +382,61 @@ class PassageTest {
         val there = q.familiarManager.familiar
         assertEquals(yak.id, there.id); assertEquals(index, there.index); assertEquals(at, there.location)
         assertNull(Passage.busy(q, Passage.held()))
+    }
+
+    /** One in the cows' field with a cannon standing and 40 cannonballs. */
+    private fun cannoneer(name: String) = player(name, Location.create(3258, 3272, 0)).also { p ->
+        for (part in listOf(6, 8, 10, 12)) p.inventory.add(Item(part))
+        p.inventory.add(Item(2, 40))
+        DMCHandler.construct(p); TestUtils.advanceTicks(12, false)
+    }
+
+    @Test fun aCannonStandsThereAsItDidHere() {
+        val p = cannoneer("pass_cannon")
+        val was = p.getAttribute<DMCHandler>("dmc"); was.startFiring()
+        fun timer(p: Player) = p.timers.activeTimers.filterIsInstance<CannonTimer>().single()
+        val at = was.cannon.location; val left = timer(p).ticksUntilDecay
+        assertNull(Passage.busy(p, Passage.held()))
+
+        val (q) = move(p)
+        val now = q.getAttribute<DMCHandler>("dmc")
+        assertEquals(at, now.cannon.location); assertSame(now.cannon, RegionManager.getObject(at)); assertEquals(30, now.cannonballs)
+        assertTrue(timer(q).isFiring); assertEquals(left, timer(q).ticksUntilDecay)
+        TestUtils.advanceTicks(5, false)
+        assertTrue(timer(q).ticksUntilDecay < left, "it goes on there")
+        val balls = now.cannonballs
+        now.clear(true)
+        assertEquals(listOf(1, 1, 1, 1, 10 + balls), listOf(6, 8, 10, 12, 2).map { q.inventory.getAmount(it) }); assertNotSame(now.cannon, RegionManager.getObject(at))
+        assertFalse(q.savedData.activityData.isLostCannon)
+    }
+
+    @Test fun aCannonLeftOnAServerThatCarriesNoneIsNulodions() {
+        val p = cannoneer("pass_older")
+        val state = JSONParser().parse(Passage.pack(p).toJSONString()) as JSONObject
+        state.remove("cannon"); Passage.gone(p); here -= p
+        val (q) = Passage.arrive(listOf(state)) { MockSession() }.also { here += it }
+        TestUtils.advanceTicks(5, false)
+        assertTrue(q.savedData.activityData.isLostCannon); assertNull(q.getAttribute<DMCHandler?>("dmc", null)); assertTrue(q.timers.activeTimers.none { it is CannonTimer })
+    }
+
+    @Test fun aLaidTrapIsOnTheGroundForThemWhenTheyGo() {
+        val p = player("pass_trapper"); HunterManager().login(p)
+        val at = p.location.transform(1, 0, 0)
+        HunterManager.getInstance(p).register(Traps.BIRD_SNARE, null, SceneryBuilder.add(Scenery(19175, at)))
+        Passage.leave(p)
+        assertEquals(0, HunterManager.getInstance(p).trapAmount)
+        assertEquals(p.details.uid, GroundItemManager.get(10006, at, p)?.dropperUid)
+        assertNotEquals(19175, RegionManager.getObject(at)?.id)
+    }
+
+    @Test fun aStrayDogAtTheirHeelsKeepsNobodyWaiting() {
+        val p = player("pass_dog")
+        val dog = content.area.varrock.StrayDogNPC().construct(5918, p.location.transform(1, 0, 0)) as content.area.varrock.StrayDogNPC
+        dog.init(); npcs += dog
+        dog.pulseManager.run(dog.getFollowPulse(p))
+        TestUtils.advanceTicks(3, false)
+        assertTrue(dog.pulseManager.hasPulseRunning(), "it follows them")
+        assertNull(Passage.busy(p, Passage.held()))
     }
 
     @Test fun aHolidaysVisitorKeepsThemWaitingOnlyWhileItIsThere() {

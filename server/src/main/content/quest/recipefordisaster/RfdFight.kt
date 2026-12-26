@@ -37,7 +37,6 @@ import org.rs09.consts.NPCs
 object CulinaromancersDimension {
     const val REGION = 7507
     val CENTRE = Location(1900, 5356, 2)
-    val PORTALS = listOf(Location(1889, 5355, 2), Location(1899, 5366, 2), Location(1900, 5345, 2), Location(1910, 5356, 2))
     const val ATTR_WARNED = "/save:rfd:portal-warned"
     const val ATTR_INSTANCE = "rfd:arena"                 // the player's copy of the region, while inside
     const val ATTR_BOSS = "rfd:arena-boss"                // the champion fighting the player

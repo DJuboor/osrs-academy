@@ -257,26 +257,6 @@ public class ImageUtil
 	}
 
 	/**
-	 * Re-size a BufferedImage's canvas to the given dimensions.
-	 *
-	 * @param image     The image whose canvas should be re-sized.
-	 * @param newWidth  The width to set the BufferedImage to.
-	 * @param newHeight The height to set the BufferedImage to.
-	 * @return          The BufferedImage centered within canvas of given dimensions.
-	 */
-	public static BufferedImage resizeCanvas(final BufferedImage image, final int newWidth, final int newHeight)
-	{
-		final BufferedImage dimg = new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_INT_ARGB);
-		final int centeredX = newWidth / 2 - image.getWidth() / 2;
-		final int centeredY = newHeight / 2 - image.getHeight() / 2;
-
-		final Graphics2D g2d = dimg.createGraphics();
-		g2d.drawImage(image, centeredX, centeredY, null);
-		g2d.dispose();
-		return dimg;
-	}
-
-	/**
 	 * Rotates an image around its center by a given number of radians.
 	 *
 	 * @param image The image to be rotated.
@@ -325,53 +305,6 @@ public class ImageUtil
 		g2d.dispose();
 
 		return out;
-	}
-
-	/**
-	 * Outlines non-transparent pixels of a BufferedImage with the given color.
-	 *
-	 * @param image The image to be outlined.
-	 * @param color The color to use for the outline.
-	 * @return      The BufferedImage with its edges outlined with the given color.
-	 */
-	public static BufferedImage outlineImage(final BufferedImage image, final Color color)
-	{
-		return outlineImage(image, color, false);
-	}
-
-	/**
-	 * Outlines non-transparent pixels of a BufferedImage with the given color. Optionally outlines
-	 * corners in addition to edges.
-	 *
-	 * @param image          The image to be outlined.
-	 * @param color          The color to use for the outline.
-	 * @param outlineCorners Whether to draw an outline around corners, or only around edges.
-	 * @return               The BufferedImage with its edges--and optionally, corners--outlined
-	 *                       with the given color.
-	 */
-	public static BufferedImage outlineImage(final BufferedImage image, final Color color, final Boolean outlineCorners)
-	{
-		final BufferedImage filledImage = fillImage(image, color);
-		final BufferedImage outlinedImage = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
-
-		final Graphics2D g2d = outlinedImage.createGraphics();
-		for (int x = -1; x <= 1; x++)
-		{
-			for (int y = -1; y <= 1; y++)
-			{
-				if ((x == 0 && y == 0)
-					|| (!outlineCorners && Math.abs(x) + Math.abs(y) != 1))
-				{
-					continue;
-				}
-
-				g2d.drawImage(filledImage, x, y, null);
-			}
-		}
-		g2d.drawImage(image, 0, 0, null);
-		g2d.dispose();
-
-		return outlinedImage;
 	}
 
 	/**

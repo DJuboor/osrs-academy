@@ -267,18 +267,8 @@ class ColdWar : Quest(Quests.COLD_WAR, 132, 131, 1, VARP, VARBIT, 0, 5, VARBIT_C
     override fun hasRequirements(player: Player) = REQUIRED_SKILLS.all { (skill, level) -> getStatLevel(player, skill) >= level }
 
     /** The quest starts at its own first config value, not the engine's default. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
+    override fun startStage() = STARTED
 
     /** The quest list and the cache's stage-drawn NPCs and objects read the quest's own varbits. */
     override fun updateVarps(player: Player) = syncWorld(player)
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

@@ -43,7 +43,6 @@ public class ColorScheme
 	public static final Color LIGHT_GRAY_COLOR = new Color(165, 165, 165);
 
 	public static final Color TEXT_COLOR = new Color(198, 198, 198);
-	public static final Color CONTROL_COLOR = new Color(30, 30, 30);
 	public static final Color BORDER_COLOR = new Color(23, 23, 23);
 
 	public static final Color DARKER_GRAY_HOVER_COLOR = new Color(60, 60, 60);
@@ -57,15 +56,6 @@ public class ColorScheme
 
 	/* The color for the orange progress bar (used in ge offers, farming tracker, etc)*/
 	public static final Color PROGRESS_INPROGRESS_COLOR = new Color(230, 150, 30);
-
-	/* The color for the price indicator in the ge search results */
-	public static final Color GRAND_EXCHANGE_PRICE = new Color(110, 225, 110);
-
-	/* The color for the high alch indicator in the ge search results */
-	public static final Color GRAND_EXCHANGE_ALCH = new Color(240, 207, 123);
-
-	/* The color for the limit indicator in the ge search results */
-	public static final Color GRAND_EXCHANGE_LIMIT = new Color(50, 160, 250);
 
 	/* The background color of the scrollbar's track */
 	public static final Color SCROLL_TRACK_COLOR = new Color(25, 25, 25);

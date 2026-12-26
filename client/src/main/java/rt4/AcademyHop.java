@@ -175,8 +175,9 @@ public final class AcademyHop {
 	}
 
 	/**
-	 * Reads the world list from this world, then each world's own list for its player count and ping. Blocking (a few
-	 * short connections): call it off the game thread.
+	 * Reads the world list from this world, then each world's own list for its player count and ping. An unlisted one
+	 * is no player's to go to, and may have no address out here: it is asked only when it is this world. Blocking (a
+	 * few short connections): call it off the game thread.
 	 */
 	public static void refresh() {
 		if (pinned != null) {
@@ -193,6 +194,9 @@ public final class AcademyHop {
 			return;
 		}
 		for (HopWorld w : list) {
+			if (w.unlisted() && w.id != currentWorld()) {
+				continue;
+			}
 			try {
 				int[] ping = new int[1];
 				List<HopWorld> own = decode(request(hostOf(w), port(w.id), ping));

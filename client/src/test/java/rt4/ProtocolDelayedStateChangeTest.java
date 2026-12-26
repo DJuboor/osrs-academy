@@ -36,6 +36,12 @@ public class ProtocolDelayedStateChangeTest {
 			DelayedStateChange.setComponentObjServer(Protocol.FURNACE_SLAYER_RING, 170, 13281);
 			Protocol.applyDelayedStateChanges();
 			assertEquals("<col=ff9040>Slayer Ring", furnace[35].optionBase.toString());
+			DelayedStateChange.setComponentObjServer(Protocol.FURNACE_SLAYER_RING, 170, Protocol.GATHERERS_RING);
+			Protocol.applyDelayedStateChanges();
+			assertEquals("<col=ff9040>Gatherer's ring", furnace[35].optionBase.toString());
+			DelayedStateChange.setComponentObjServer(Protocol.FURNACE_SLAYER_RING, 170, Protocol.ETERNAL_GATHERERS_RING);
+			Protocol.applyDelayedStateChanges();
+			assertEquals("<col=ff9040>Gatherer's ring (eternal)", furnace[35].optionBase.toString());
 		} finally {
 			InterfaceList.components = saved;
 			DelayedStateChange.clear();

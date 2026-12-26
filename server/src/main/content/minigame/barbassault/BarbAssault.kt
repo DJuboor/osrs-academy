@@ -98,10 +98,8 @@ object BarbAssault {
     const val EGG_LAUNCHER = 20133
     const val BLACKBOARD = 20134
     val RUNNER_TRAPS = intArrayOf(20135, 20230, 20231) // 2 charges, 1, broken
-    const val TRAPDOOR = 20136
     const val SCROLL_TABLE = 20149
     const val HEALER_SPRING = 20150
-    const val LURE_CAVE = 20151
     val STATUES = intArrayOf(20164, 20165, 20166, 20167, 20168)
     const val WAVE_LADDER = 20193
     const val ARENA_LADDER = 20194

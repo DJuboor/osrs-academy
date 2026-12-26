@@ -42,7 +42,6 @@ object RegicideScenes {
     private const val ARROW_PROJECTILE = 15   // a plain arrow
     private const val DEATH = 836
 
-    val CAVE_EXIT = Location(2312, 3217, 0)
     val IDRIS = Location(2309, 3219, 0)
     val MORVRAN = Location(2305, 3222, 0)
     val ESSYLLT = Location(2305, 3215, 0)

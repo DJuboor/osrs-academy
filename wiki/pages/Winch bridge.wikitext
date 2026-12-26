@@ -27,7 +27,7 @@ Puzzle rooms come on [[Dungeoneering]] floors of complexity 3 and up, in every t
 
 == Skills and experience ==
 * '''Smithing''' to mend the head, '''Crafting''' to spin the rope, '''Ranged''' to throw the hook, '''Strength''' to turn the winch.
-* Each level is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
+* Each level is set when the floor is made: in a room on the way to the boss or to a key, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
 
 == See also ==
 * [[Dungeoneering]]: every puzzle room, and the floors they stand on

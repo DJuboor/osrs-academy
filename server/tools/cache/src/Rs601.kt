@@ -69,7 +69,7 @@ val FROZEN_NPCS: List<Int> = (9711..9713) + (9912..10021) + (10024..10057) + (10
 fun frozenObjs(dir: Path): List<Int> = (15707..18329).filter { o ->
     val f = dir.resolve("obj/$o.dat")
     o !in BOUND_OBJS &&
-    Files.exists(f) && Rs575Def.split("obj", Files.readAllBytes(f), 601).none { it.first == 98 }
+    Pieces.exists(f) && Rs575Def.split("obj", Pieces.read(f), 601).none { it.first == 98 }
 }
 
 /**
@@ -735,30 +735,28 @@ fun if601To530(d: ByteArray, keepHooks: Boolean = false, moved: Map<Int, Int> = 
 
 /** Ports [DG_IFACES] and [DG_SPRITES], checking every other sprite and font they show is 530's alike. */
 fun portDgInterfaces(cache: Cache, dir: Path, dryRun: Boolean) {
-    fun ours(a: Int, g: Int, f: Int): ByteArray? =
-        if (!cache.exists(a, g, f)) null else cache.read(a, g, f).let { try { io.netty.buffer.ByteBufUtil.getBytes(it) } finally { it.release() } }
     var changed = 0
     fun write(a: Int, g: Int, f: Int, bytes: ByteArray) {
-        if (ours(a, g, f)?.contentEquals(bytes) == true) return
+        if (cache.readOrNull(a, g, f)?.contentEquals(bytes) == true) return
         changed++
         if (!dryRun) cache.write(a, g, f, io.netty.buffer.Unpooled.wrappedBuffer(bytes))
     }
-    fun ids(sub: String): List<Int> = dir.resolve(sub).toFile().list()!!.filter { it.endsWith(".dat") }.map { it.removeSuffix(".dat").toInt() }.sorted()
+    fun ids(sub: String): List<Int> = Pieces.ids(dir.resolve(sub))
     for (g in ids("sprite")) {
-        val mine = Files.readAllBytes(dir.resolve("sprite/$g.dat"))
+        val mine = Pieces.read(dir.resolve("sprite/$g.dat"))
         if (g in DG_SPRITES) { write(8, g, 0, mine); continue }
         val font = dir.resolve("font/$g.dat")
         val moved = DG_MOVED[g]
-        if (moved != null) { write(8, moved, 0, mine); if (Files.exists(font)) write(13, moved, 0, fontMetrics(font)); continue }
-        if (Files.exists(font)) continue // 494-496, 530's own small and bold fonts: 601 redrew a glyph or two
-        val have = checkNotNull(ours(8, g, 0)) { "sprite group $g: 530 has none, and it is not in DG_SPRITES" }
+        if (moved != null) { write(8, moved, 0, mine); if (Pieces.exists(font)) write(13, moved, 0, fontMetrics(font)); continue }
+        if (Pieces.exists(font)) continue // 494-496, 530's own small and bold fonts: 601 redrew a glyph or two
+        val have = checkNotNull(cache.readOrNull(8, g, 0)) { "sprite group $g: 530 has none, and it is not in DG_SPRITES" }
         val a = Sprites.decode(mine); val c = Sprites.decode(have)
         check(a.size == c.size && a.indices.all { (Sprites.difference(a[it], c[it]) ?: 99.0) <= 4.0 }) { "sprite group $g: 601's is not 530's: add it to DG_MOVED" }
     }
     for ((from, to) in DG_IFACES) {
         val files = ids("iface/$from")
         check(files == files.indices.toList()) { "601 interface $from: components not 0 until ${files.size}" }
-        for (f in files) write(INTERFACES, to, f, if601To530(Files.readAllBytes(dir.resolve("iface/$from/$f.dat")), from in DG_SCRIPTED, alpha = DG_ALPHA,
+        for (f in files) write(INTERFACES, to, f, if601To530(Pieces.read(dir.resolve("iface/$from/$f.dat")), from in DG_SCRIPTED, alpha = DG_ALPHA,
             onLoad = DG_ONLOAD[from to f]))
         val made = if (from == 940) rewardCells(files.size) else emptyList()
         made.forEachIndexed { i, c -> write(INTERFACES, to, files.size + i, c) }
@@ -767,30 +765,30 @@ fun portDgInterfaces(cache: Cache, dir: Path, dryRun: Boolean) {
         if (!dryRun) extra.forEach { cache.remove(INTERFACES, to, it) }
         println("601 interface $from -> $to: ${files.size} components${if (extra.isNotEmpty()) ", ${extra.size} of 530's removed" else ""}")
     }
-    for (s in DG_SCRIPTS) write(SCRIPTS, s, 0, Files.readAllBytes(dir.resolve("script/$s.dat")).also { Cs2(it) })
-    write(SCRIPTS, DG_GUIDE_TABS, 0, Files.readAllBytes(dir.resolve("script/$DG_GUIDE_TABS.dat")).also { Cs2(it) })
-    write(SCRIPTS, DG_GUIDE_ROWS, 0, guideRows(Files.readAllBytes(dir.resolve("script/$DG_GUIDE_ROWS.dat"))))
+    for (s in DG_SCRIPTS) write(SCRIPTS, s, 0, Pieces.read(dir.resolve("script/$s.dat")).also { Cs2(it) })
+    write(SCRIPTS, DG_GUIDE_TABS, 0, Pieces.read(dir.resolve("script/$DG_GUIDE_TABS.dat")).also { Cs2(it) })
+    write(SCRIPTS, DG_GUIDE_ROWS, 0, guideRows(Pieces.read(dir.resolve("script/$DG_GUIDE_ROWS.dat"))))
     run {
-        val cs = Cs2(checkNotNull(ours(SCRIPTS, DG_SCROLL_PROC, 0)) { "530's scroll proc $DG_SCROLL_PROC" })
+        val cs = Cs2(checkNotNull(cache.readOrNull(SCRIPTS, DG_SCROLL_PROC, 0)) { "530's scroll proc $DG_SCROLL_PROC" })
         if (cs.ops.take(DG_SCROLL_TWIN.size) != DG_SCROLL_TWIN.map { it.first } || cs.operands.take(DG_SCROLL_TWIN.size) != DG_SCROLL_TWIN.map { it.second }) {
             cs.ops.addAll(0, DG_SCROLL_TWIN.map { it.first }); cs.operands.addAll(0, DG_SCROLL_TWIN.map { it.second })
             write(SCRIPTS, DG_SCROLL_PROC, 0, cs.encode())
         }
     }
     for ((s, case) in DG_GUIDE_CASES) {
-        val cs = Cs2(checkNotNull(ours(SCRIPTS, s, 0)) { "530's guide script $s" })
+        val cs = Cs2(checkNotNull(cache.readOrNull(SCRIPTS, s, 0)) { "530's guide script $s" })
         if (cs.ops.take(case.size) == case.map { it.first } && cs.operands.take(case.size) == case.map { it.second }) continue
         cs.ops.addAll(0, case.map { it.first }); cs.operands.addAll(0, case.map { it.second })
         write(SCRIPTS, s, 0, cs.encode())
     }
-    for (e in DG_ENUMS) write(ENUM_ARCHIVE, e ushr 8, e and 0xff, Files.readAllBytes(dir.resolve("enum/$e.dat")))
+    for (e in DG_ENUMS) write(ENUM_ARCHIVE, e ushr 8, e and 0xff, Pieces.read(dir.resolve("enum/$e.dat")))
     write(ENUM_ARCHIVE, SKILL_NAMES_ENUM ushr 8, SKILL_NAMES_ENUM and 0xff,
-        enumWith(checkNotNull(ours(ENUM_ARCHIVE, SKILL_NAMES_ENUM ushr 8, SKILL_NAMES_ENUM and 0xff)), DUNGEONEERING_SKILL, "Dungeoneering"))
+        enumWith(checkNotNull(cache.readOrNull(ENUM_ARCHIVE, SKILL_NAMES_ENUM ushr 8, SKILL_NAMES_ENUM and 0xff)), DUNGEONEERING_SKILL, "Dungeoneering"))
     portBindSetup(dir.resolveSibling("rs2013"), ::write)
     portDgMap(::write)
-    portDgSpellbook(dir.resolveSibling("rs634"), ::write, ::ours)
-    buildDgAutocast(::write, ::ours)
-    portDgEndScreen(dir.resolveSibling("rs634").resolve("endscreen"), ::write, ::ours)
+    portDgSpellbook(dir.resolveSibling("rs634"), ::write, cache::readOrNull)
+    buildDgAutocast(::write, cache::readOrNull)
+    portDgEndScreen(dir.resolveSibling("rs634").resolve("endscreen"), ::write, cache::readOrNull)
     println("601 interfaces and sprites: ${if (changed == 0) "nothing to change" else if (dryRun) "$changed would change" else "$changed changed"}")
     portDg634Interfaces(cache, dir.resolve("634"), dir, dryRun)
     portCourt634Interfaces(cache, dir.resolve("634"), dryRun)
@@ -825,44 +823,44 @@ val DG_634_SPRITES = 9120..9159
  * (10, 12, 12). Written as they were, they crashed the client on the kinship ring's Customise.
  */
 fun fontMetrics(f: Path): ByteArray {
-    val d = Files.readAllBytes(f)
+    val d = Pieces.read(f)
     if (d.size == 257) return d
     check(d.size == 263 && d[0] == 0.toByte() && d[1] == 0.toByte()) { "$f: ${d.size}-byte font metrics, a layout 530's client can't read" }
     return d.copyOfRange(2, 258) + d[261]
 }
 
+/** Whether two sprites look the same: as many frames, each within 4 of the other. */
+fun alike(a: ByteArray, b: ByteArray?): Boolean {
+    if (b == null) return false
+    val x = Sprites.decode(a); val y = Sprites.decode(b)
+    return x.size == y.size && x.indices.all { (Sprites.difference(x[it], y[it]) ?: 99.0) <= 4.0 }
+}
+
 /** Ports [DG_634_IFACES] from [dir] (634's export), their sprites kept where 530's or 601's ([dir601]) are alike, else moved. */
 fun portDg634Interfaces(cache: Cache, dir: Path, dir601: Path, dryRun: Boolean) {
-    fun ours(a: Int, g: Int, f: Int): ByteArray? =
-        if (!cache.exists(a, g, f)) null else cache.read(a, g, f).let { try { io.netty.buffer.ByteBufUtil.getBytes(it) } finally { it.release() } }
-    fun alike(a: ByteArray, b: ByteArray?): Boolean {
-        if (b == null) return false
-        val x = Sprites.decode(a); val y = Sprites.decode(b)
-        return x.size == y.size && x.indices.all { (Sprites.difference(x[it], y[it]) ?: 99.0) <= 4.0 }
-    }
     var changed = 0
     fun write(a: Int, g: Int, f: Int, bytes: ByteArray) {
-        if (ours(a, g, f)?.contentEquals(bytes) == true) return
+        if (cache.readOrNull(a, g, f)?.contentEquals(bytes) == true) return
         changed++
         if (!dryRun) cache.write(a, g, f, io.netty.buffer.Unpooled.wrappedBuffer(bytes))
     }
     val moved = HashMap(DG_MOVED)
     val free = DG_634_SPRITES.iterator()
-    for (g in dir.resolve("sprite").toFile().list()!!.filter { it.endsWith(".dat") }.map { it.removeSuffix(".dat").toInt() }.sorted()) {
-        val mine = Files.readAllBytes(dir.resolve("sprite/$g.dat"))
+    for (g in Pieces.ids(dir.resolve("sprite"))) {
+        val mine = Pieces.read(dir.resolve("sprite/$g.dat"))
         val font = dir.resolve("font/$g.dat")
-        if (Files.exists(font) && g < 1709) continue // 530's own small and bold fonts, as for 601's
+        if (Pieces.exists(font) && g < 1709) continue // 530's own small and bold fonts, as for 601's
         val f601 = dir601.resolve("sprite/$g.dat")
-        val same = if (g in DG_SPRITES) Files.exists(f601) && alike(mine, Files.readAllBytes(f601)) else alike(mine, ours(8, g, 0))
+        val same = if (g in DG_SPRITES) Pieces.exists(f601) && alike(mine, Pieces.read(f601)) else alike(mine, cache.readOrNull(8, g, 0))
         if (same) continue
         val to = moved.getOrPut(g) { check(free.hasNext()) { "634 sprite $g: no free id in $DG_634_SPRITES" }; free.next() }
         write(8, to, 0, mine)
-        if (Files.exists(font)) write(13, to, 0, fontMetrics(font))
+        if (Pieces.exists(font)) write(13, to, 0, fontMetrics(font))
     }
     for ((from, to) in DG_634_IFACES) {
-        val files = dir.resolve("iface/$from").toFile().list()!!.filter { it.endsWith(".dat") }.map { it.removeSuffix(".dat").toInt() }.sorted()
+        val files = Pieces.ids(dir.resolve("iface/$from"))
         check(files == files.indices.toList()) { "634 interface $from: components not 0 until ${files.size}" }
-        for (f in files) write(INTERFACES, to, f, if601To530(Files.readAllBytes(dir.resolve("iface/$from/$f.dat")), moved = moved)
+        for (f in files) write(INTERFACES, to, f, if601To530(Pieces.read(dir.resolve("iface/$from/$f.dat")), moved = moved)
             .also { if (f in DG_634_FULL[from].orEmpty()) fullWidth(it) })
         println("634 interface $from -> $to: ${files.size} components, sprites moved ${moved.filterKeys { it !in DG_MOVED }}")
     }
@@ -964,7 +962,7 @@ fun templateOf(rx: Int, ry: Int): Pair<Int, String>? = (0..4).firstNotNullOfOrNu
 
 /** Theme [t]'s template squares the export holds (rs601_cache.py squares <theme>). */
 fun themeSquares(dir: Path, t: Int): List<Pair<Int, Int>> = (0..11).flatMap { rx -> (30..87).map { ry -> rx to ry } }
-    .filter { (rx, ry) -> templateOf(rx, ry)?.first == t && Files.exists(dir.resolve("map/${(rx shl 8) or ry}.locs.dat")) }
+    .filter { (rx, ry) -> templateOf(rx, ry)?.first == t && Pieces.exists(dir.resolve("map/${(rx shl 8) or ry}.locs.dat")) }
 
 /**
  * One loc in each theme (Frozen, Abandoned, Furnished, Occult, Warped; -1 where a theme has none) and the [count] - 1
@@ -1005,7 +1003,7 @@ val THEMED_LOCS: List<Themed> = listOf(
  */
 fun themeTwins(dir: Path, t: Int): Map<Int, Int> {
     val counts = HashMap<Int, HashMap<Int, Int>>()
-    fun locs(rx: Int, ry: Int) = dir.resolve("map/${(rx shl 8) or ry}.locs.dat").takeIf { Files.exists(it) }?.let { MapLocs.decode(Files.readAllBytes(it)) }
+    fun locs(rx: Int, ry: Int) = dir.resolve("map/${(rx shl 8) or ry}.locs.dat").takeIf { Pieces.exists(it) }?.let { MapLocs.decode(Pieces.read(it)) }
     for ((rx, ry) in themeSquares(dir, 0)) {
         val ty = ry + if (templateOf(rx, ry)!!.second == "normal") 6 * t else 2 * t
         val there = locs(rx, ty)?.associateBy { listOf(it.plane, it.x, it.y, it.type, it.rotation) } ?: continue
@@ -1087,7 +1085,7 @@ val ABANDONED_SPOTS: List<Int> = listOf(2267, 2268, 1650, 1651, 1832, 2394, 2395
 
 fun abandoned(dir: Path): List<Rs575Port> =
     themeSquares(dir, 1).map { (x, y) -> Rs575Region((x shl 8) or y, ABANDONED_IDS, note = "Daemonheim template square ${x}_$y") } +
-    abandonedLocs(dir).filter { Files.exists(dir.resolve("loc/$it.dat")) }.map { Rs575Loc(it, ABANDONED_IDS, note = "Abandoned") } +
+    abandonedLocs(dir).filter { Pieces.exists(dir.resolve("loc/$it.dat")) }.map { Rs575Loc(it, ABANDONED_IDS, note = "Abandoned") } +
     ABANDONED_NPCS.map { Rs575Npc(it, ABANDONED_IDS) } + ABANDONED_SEQS.map { Rs575Seq(it, ABANDONED_IDS) } +
     ABANDONED_SPOTS.map { Rs575Spot(it, ABANDONED_IDS) }
 
@@ -1097,7 +1095,7 @@ fun abandonedLocs(dir: Path): List<Int> = (themeTwins(dir, 1).values + THEMED_LO
 
 /** Those of them only 634 has (exported under rs601/634). */
 fun abandoned634(dir: Path): List<Rs575Port> =
-    abandonedLocs(dir).filter { !Files.exists(dir.resolve("loc/$it.dat")) }.map { Rs575Loc(it, ABANDONED_IDS, note = "Abandoned (634)") }
+    abandonedLocs(dir).filter { !Pieces.exists(dir.resolve("loc/$it.dat")) }.map { Rs575Loc(it, ABANDONED_IDS, note = "Abandoned (634)") }
 
 /** Writes data/dungeoneering/themes.txt: each theme's twin of a Frozen loc ([themeTwins]), as the server names them. */
 fun themesMap(dir: Path, data: Path, themes: IntRange, dryRun: Boolean) {
@@ -1152,7 +1150,7 @@ val FURNISHED_SPOTS: List<Int> = listOf(2385, 2386, 2390, 2391) + (2400..2407) +
 
 fun furnished(dir: Path): List<Rs575Port> =
     themeSquares(dir, 2).map { (x, y) -> Rs575Region((x shl 8) or y, FURNISHED_IDS, note = "Daemonheim template square ${x}_$y") } +
-    furnishedLocs(dir).filter { Files.exists(dir.resolve("loc/$it.dat")) }.map { Rs575Loc(it, FURNISHED_IDS, note = "Furnished") } +
+    furnishedLocs(dir).filter { Pieces.exists(dir.resolve("loc/$it.dat")) }.map { Rs575Loc(it, FURNISHED_IDS, note = "Furnished") } +
     FURNISHED_NPCS.map { Rs575Npc(it, FURNISHED_IDS) } + FURNISHED_SEQS.map { Rs575Seq(it, FURNISHED_IDS) } +
     FURNISHED_SPOTS.map { Rs575Spot(it, FURNISHED_IDS) }
 
@@ -1165,7 +1163,7 @@ fun furnishedLocs(dir: Path): List<Int> = (themeTwins(dir, 2).values + THEMED_LO
 
 /** Those of them only 634 has (exported under rs601/634). */
 fun furnished634(dir: Path): List<Rs575Port> =
-    furnishedLocs(dir).filter { !Files.exists(dir.resolve("loc/$it.dat")) }.map { Rs575Loc(it, FURNISHED_IDS, note = "Furnished (634)") }
+    furnishedLocs(dir).filter { !Pieces.exists(dir.resolve("loc/$it.dat")) }.map { Rs575Loc(it, FURNISHED_IDS, note = "Furnished (634)") }
 
 // ---- Occult (floors 36-47) ----
 
@@ -1225,7 +1223,7 @@ val OCCULT_SPOTS_634: List<Int> = listOf(2751, 2752, 2753, 2716, 2721, 2726, 276
 
 fun occult(dir: Path): List<Rs575Port> =
     themeSquares(dir, 3).map { (x, y) -> Rs575Region((x shl 8) or y, OCCULT_IDS, note = "Daemonheim template square ${x}_$y") } +
-    occultLocs(dir).filter { Files.exists(dir.resolve("loc/$it.dat")) }.map { Rs575Loc(it, OCCULT_IDS, note = "Occult") } +
+    occultLocs(dir).filter { Pieces.exists(dir.resolve("loc/$it.dat")) }.map { Rs575Loc(it, OCCULT_IDS, note = "Occult") } +
     OCCULT_NPCS.map { Rs575Npc(it, OCCULT_IDS) } + OCCULT_SEQS.map { Rs575Seq(it, OCCULT_IDS) } +
     OCCULT_SPOTS.map { Rs575Spot(it, OCCULT_IDS) }
 
@@ -1238,7 +1236,7 @@ fun occultLocs(dir: Path): List<Int> = (themeTwins(dir, 3).values + THEMED_LOCS.
 
 /** Those of them only 634 has, its bosses and their seqs and spots, and the prayer head icons with 634's three pairs. */
 fun occult634(dir: Path): List<Rs575Port> =
-    occultLocs(dir).filter { !Files.exists(dir.resolve("loc/$it.dat")) }.map { Rs575Loc(it, OCCULT_IDS, note = "Occult (634)") } +
+    occultLocs(dir).filter { !Pieces.exists(dir.resolve("loc/$it.dat")) }.map { Rs575Loc(it, OCCULT_IDS, note = "Occult (634)") } +
     OCCULT_NPCS_634.map { Rs575Npc(it, OCCULT_634_IDS) } + OCCULT_SEQS_634.map { Rs575Seq(it, OCCULT_IDS) } +
     OCCULT_SPOTS_634.map { Rs575Spot(it, OCCULT_IDS) } + Rs575Sprite(440, same = 0..11, note = "headicons_prayer: 575's 21 (Curses575) and the behemoth's pairs")
 
@@ -1273,7 +1271,7 @@ val WARPED_SEQS: List<Int> = listOf(11111, 11112, 11113, 11116, 11117, 11120)
 
 fun warped(dir: Path): List<Rs575Port> =
     themeSquares(dir, 4).map { (x, y) -> Rs575Region((x shl 8) or y, WARPED_IDS, note = "Daemonheim template square ${x}_$y") } +
-    warpedLocs(dir).filter { it !in WARPED_LOCS_634 && Files.exists(dir.resolve("loc/$it.dat")) }.map { Rs575Loc(it, WARPED_IDS, note = "Warped") } +
+    warpedLocs(dir).filter { it !in WARPED_LOCS_634 && Pieces.exists(dir.resolve("loc/$it.dat")) }.map { Rs575Loc(it, WARPED_IDS, note = "Warped") } +
     WARPED_NPCS.map { Rs575Npc(it, WARPED_IDS) } + WARPED_SEQS.map { Rs575Seq(it, WARPED_IDS) }
 
 /** Warped's locs: each twin of a Frozen loc. */
@@ -1316,6 +1314,6 @@ val WARPED_SPOTS_634: List<Int> = listOf(2844, 2845, 2846, 2848) + (2849..2852) 
 
 /** Those of them only 634 has, its npcs, and its bosses' seqs and spots. */
 fun warped634(dir: Path): List<Rs575Port> =
-    (warpedLocs(dir).filter { it in WARPED_LOCS_634 || !Files.exists(dir.resolve("loc/$it.dat")) } + BLINK_RAISED_634).map { Rs575Loc(it, WARPED_IDS, note = "Warped (634)") } +
+    (warpedLocs(dir).filter { it in WARPED_LOCS_634 || !Pieces.exists(dir.resolve("loc/$it.dat")) } + BLINK_RAISED_634).map { Rs575Loc(it, WARPED_IDS, note = "Warped (634)") } +
     WARPED_NPCS_634.map { Rs575Npc(it, WARPED_634_IDS) } + WARPED_SEQS_634.map { Rs575Seq(it, WARPED_IDS) } +
     WARPED_SPOTS_634.map { Rs575Spot(it, WARPED_IDS) }

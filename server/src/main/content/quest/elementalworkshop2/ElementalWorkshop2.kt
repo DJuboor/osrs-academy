@@ -263,11 +263,6 @@ class ElementalWorkshop2 : Quest(Quests.ELEMENTAL_WORKSHOP_II, 53, 52, 1, EW2_VA
         super.reset(player)
     }
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        this.updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         // The quest stages are perfectly aligned with the varp
         if (getQuestStage(player, Quests.ELEMENTAL_WORKSHOP_II) >= 11) {
@@ -297,9 +292,5 @@ class ElementalWorkshop2 : Quest(Quests.ELEMENTAL_WORKSHOP_II, 53, 52, 1, EW2_VA
         removeAttribute(player, ATTR_FLATTENED)
         removeAttribute(player, ATTR_WATERED)
         removeAttribute(player, ATTR_WINDED)
-    }
-
-    override fun newInstance(`object`: Any?): Quest {
-        return this
     }
 }

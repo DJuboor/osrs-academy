@@ -73,11 +73,6 @@ public class DragAndDropReorderPane extends JLayeredPane
 		dragListeners.add(dragListener);
 	}
 
-	public void removeDragListener(DragListener dragListener)
-	{
-		dragListeners.remove(dragListener);
-	}
-
 	private void startDragging(Point point)
 	{
 		draggingComponent = getDefaultLayerComponentAt(dragStartPoint);

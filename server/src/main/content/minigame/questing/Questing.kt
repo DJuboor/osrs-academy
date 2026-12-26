@@ -56,8 +56,6 @@ object Questing {
          *  listed on the boards, not ranked in Standard (notes.md, anti-cheat). */
         var multi = false
         var endTick = -1
-        /** When its character left the world for its player's client to take it from their AI (ms), else -1: [logout]. */
-        var away = -1L
 
         fun split(id: String, ticks: Int) { if (splits.none { it.id == id }) splits.add(Split(id, ticks)) }
         fun ticks(now: Int = GameWorld.ticks) = (if (endTick >= 0) endTick else now) - startTick

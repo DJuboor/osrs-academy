@@ -82,8 +82,6 @@ object DuelArenaBots : PopulationController("duel") {
     private var nextChat = 0
     private val personCooldown = HashMap<String, Int>()
 
-    override fun peopleAround() = people().any { NEAR.insideBorder(it) }
-
     override fun population(): Int = MinigameBots.countOverride[key]
         ?: ServerConfigParser.tomlData?.getLong("world.minigame_bots_duel", CROWD.toLong())?.toInt() ?: CROWD
 
@@ -271,7 +269,7 @@ object DuelArenaBots : PopulationController("duel") {
 
     /** Two idle bots of close combat levels: one challenges the other under rules both can fight with. */
     private fun pairBots() {
-        if (busyDuels() >= MAX_BOT_DUELS) return
+        if (busyDuels() >= MAX_BOT_DUELS || platform.relay.Crossing.leaving) return // none under way as the next server takes them
         val idle = bots.filter { idle(it) }
         if (idle.size < 4) return
         val a = idle.random()

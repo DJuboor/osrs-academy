@@ -1,6 +1,7 @@
 package content.quest.gardenoftranquility
 
 import content.data.Quests
+import content.interfaces.wrapWords
 import content.quest.gardenoftranquility.GardenOfTranquility.Companion.Bed
 import content.quest.gardenoftranquility.GardenOfTranquility.Companion.FETCH_KING
 import content.quest.gardenoftranquility.GardenOfTranquility.Companion.FETCH_RING
@@ -479,7 +480,7 @@ class WomDialogue : DialogueLabeller() {
             val shown = order[q]
             label("q$q")
                 exec { _, _ -> if (q == 0) wrong = 0 }
-                line(*splitQuestion(question.text))
+                line(*wrapWords(question.text, 58).toTypedArray())
                 options(
                     DialogueOption("a$q-0", "[A] ${question.answers[shown[0]]}", skipPlayer = true),
                     DialogueOption("a$q-1", "[B] ${question.answers[shown[1]]}", skipPlayer = true),
@@ -537,18 +538,6 @@ class WomDialogue : DialogueLabeller() {
         label("thousand")
             npc("Ha ha! I thought you might try that!! But remember, @name - the power of the Ring of Charos will not work with everybody, especially not a wise old bird like me!")
         label("nowhere")
-    }
-
-    private fun splitQuestion(text: String): Array<String> {
-        val out = mutableListOf<String>()
-        var line = StringBuilder()
-        for (word in text.split(" ")) {
-            if (line.length + word.length + 1 > 58 && line.isNotEmpty()) { out.add(line.toString()); line = StringBuilder() }
-            if (line.isNotEmpty()) line.append(' ')
-            line.append(word)
-        }
-        if (line.isNotEmpty()) out.add(line.toString())
-        return out.toTypedArray()
     }
 
     /** The plain ring becomes the activated one where it lies. */

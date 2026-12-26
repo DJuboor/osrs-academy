@@ -22,14 +22,9 @@ import org.rs09.consts.NPCs
  * came for. After a minute it settles back into a tree.
  */
 class EntRENPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.TREE_1719) {
-    private var tree: Scenery? = null
-
     override fun init() {
         val found = treeBeside(player)
-        if (found != null) {
-            spawnLocation = found.location
-            tree = found
-        }
+        if (found != null) spawnLocation = found.location
         super.init()
         if (found == null) { terminate(); return }
         transform(entFor(found.definition.name))

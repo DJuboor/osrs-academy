@@ -56,7 +56,7 @@ object Common {
     private var uids = emptyMap<String, Int>()
     fun named(names: List<String>): JSONObject = by(names.mapNotNull { n -> uids[n] }.toSet())
     private fun by(who: Set<Int>): JSONObject {
-        for (p in Repository.players) if (p != null && !p.isArtificial) uids = uids + (p.name to p.details.uid)
+        uids = uids + Repository.players.filter { it != null && !it.isArtificial }.associate { it.name to it.details.uid }
         val o = JSONObject()
         o["graves"] = graves { it in who }
         o["ground"] = ground { it.dropperUid in who }
@@ -72,12 +72,14 @@ object Common {
     }
     fun gone(players: List<Player>) { uids = uids - players.map { it.name }.toSet() }
 
-    fun unpack(o: JSONObject) {
-        stores(o["stores"] as JSONObject)
-        GroupIronman.load(o["groups"] as String)
+    /** [done]: called as each part is in place, by its name. */
+    fun unpack(o: JSONObject, done: (String) -> Unit = {}) {
+        stores(o["stores"] as JSONObject); done("stores")
+        GroupIronman.load(o["groups"] as String); done("groups")
         (o["offers"] as List<*>).forEach { uid -> GrandExchange.pendingOffers.addLast(GrandExchangeOffer().also { it.uid = (uid as Number).toLong() }) }
-        lay(o)
-        place(o["npcs"] as List<*>)
+        done("offers")
+        lay(o); done("ground")
+        place(o["npcs"] as List<*>); done("npcs")
     }
 
     /** Each NPC stands where it stood there. */

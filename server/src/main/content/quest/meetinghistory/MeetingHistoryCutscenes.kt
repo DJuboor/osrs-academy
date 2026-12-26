@@ -1,5 +1,6 @@
 package content.quest.meetinghistory
 
+import content.quest.makinghistory.MakingHistoryScript
 import content.quest.meetinghistory.MeetingHistory.Companion.ALL_TOLD
 import content.quest.meetinghistory.MeetingHistory.Companion.BABY_SARAH
 import content.quest.meetinghistory.MeetingHistory.Companion.FIRST_HUMANS
@@ -134,7 +135,7 @@ class StoryCutscene(player: Player, private val kind: Int) : Cutscene(player) {
 }
 
 /** What is said once the scene ends, and the story counted; the last of the three sends the player to Jorral. */
-class AfterStory(private val kind: Int) : MeetingHistoryScript() {
+class AfterStory(private val kind: Int) : MakingHistoryScript() {
     override fun script() {
         val p = player!!
         when (kind) {

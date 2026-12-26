@@ -85,6 +85,23 @@ class AsAFirstResortTest {
         }
     }
 
+    /** "Unlocked after clearing the insects from the spa pools" (the wiki); an account past them has it at its next login. */
+    @Test
+    fun clearing_the_pools_unlocks_shaping_up() {
+        TestUtils.getMockPlayer("afr-music").use { p ->
+            start(p)
+            AsAFirstResort.setStage(p, AsAFirstResort.SWAPPED)
+            assertFalse(p.musicPlayer.hasUnlocked(468))
+            AsAFirstResort.setStage(p, AsAFirstResort.BUGS_CLEARED)
+            assertTrue(p.musicPlayer.hasUnlocked(468))
+        }
+        TestUtils.getMockPlayer("afr-music2").use { p ->
+            stage(p, AsAFirstResort.COMPLETE)
+            p.questRepository.syncronizeTab(p) // what a login does
+            assertTrue(p.musicPlayer.hasUnlocked(468))
+        }
+    }
+
     @Test
     fun the_childrens_swap_never_keeps_a_stone_and_the_helper_gets_each_answer() {
         TestUtils.getMockPlayer("afr-stones").use { p ->

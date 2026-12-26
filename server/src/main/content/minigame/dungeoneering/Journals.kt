@@ -29,8 +29,7 @@ import java.io.File
  *    1-5, 2 on 6-11, 3 on 12-14, 4 on 15-17, 5 on 18-22 and 6 on 23-29;
  *  - the Behemoth, Stalker and Kal'gerion notes and the others: at the exit ladder, from the boss each describes. Ours:
  *    1 in 4, as a chronicle (no source gives their chance).
- * Divine skinweaver's journal is the Skeletal Horde's, a boss this world lacks, so no one finds it yet. Each member who
- * has not kept a journal gets their own copy, which only they see. The texts are the RuneScape Wiki's transcripts
+ * Each member who has not kept a journal gets their own copy, which only they see. The texts are the RuneScape Wiki's transcripts
  * (server/data/dungeoneering/journals.json), read on the journal scroll (275), as the tasks are; the tutor's list is
  * 601's Dungeon Journal (948, our 1172), a box of books for each series, each book shown once kept.
  */
@@ -61,7 +60,7 @@ object Journals {
         Boss.PLANE_FREEZER_LAKHRAHNAZ to 17130, Boss.NIGHT_GAZER_KHIGHORAHK to 17141, Boss.SHADOW_FORGER_IHLAKHIZAN to 17142,
         Boss.TOKASH_THE_BLOODCHILLER to 17131, Boss.HARLAKK_THE_RIFTSPLITTER to 17138, Boss.BALLAK_THE_PUMMELLER to 17143,
         Boss.ASTEA_FROSTWEB to 17126, Boss.ICY_BONES to 17127, Boss.LUMINESCENT_ICEFIEND to 17129,
-        Boss.HOBGOBLIN_GEOMANCER to 17133, Boss.UNHOLY_CURSEBEARER to 17135, Boss.RAMMERNAUT to 17136,
+        Boss.DIVINE_SKINWEAVER to 17132, Boss.HOBGOBLIN_GEOMANCER to 17133, Boss.UNHOLY_CURSEBEARER to 17135, Boss.RAMMERNAUT to 17136,
         Boss.LEXICUS_RUNEWRIGHT to 17139, Boss.SAGITTARE to 17140,
     )
 

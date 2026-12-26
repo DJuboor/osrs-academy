@@ -1,0 +1,21 @@
+{{Academy note|The gatherer's gem is the [[Skilling master]]'s [[enchanted gem]]: it shows what is left of your skilling task and lets you talk to him from anywhere.}}
+The '''gatherer's gem''' is a lime green gem that keeps you in touch with the [[Skilling master]].
+
+'''How to get it''': the Skilling master gives you one with the first task he sets you in person. If you lose it, buy another from his shop in [[Falador Park]] for 1 coin.
+
+== Options ==
+* '''Activate''': a conversation with the Skilling master: how you are doing, who and where he is, and tips for your task.
+* '''Check''': your task and what is left, such as "You're assigned to mine iron ore; only 12 more to go."
+* '''Get new task''': a new task without walking to him. With a task still going, he offers to cancel it for {{World|point_price|30}} skilling points and give you a new one, or to keep it.
+
+== Made into a ring ==
+With Ring bling unlocked and 75 [[Crafting]], use the gem on a furnace with a gold bar and a ring mould to make a [[Gatherer's ring]].
+
+The Skilling Slayer [[Plugins|plugin]] shows what is left on the gem's picture.
+
+== Other facts ==
+* It can't be traded.
+* It isn't on the list of items always kept on death, but a new one costs 1 coin.
+* The [[Enchanted gem]] is the Slayer masters' own; its Check shows your skilling task too.
+
+[[Category:Academy pages]]

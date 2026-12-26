@@ -136,7 +136,7 @@ object Conversions {
         for ((dye, from) in listOf(Items.RED_DYE_1763 to Item(Items.REDBERRIES_1951, 3), Items.YELLOW_DYE_1765 to Item(Items.ONION_1957, 2), Items.BLUE_DYE_1767 to Item(Items.WOAD_LEAF_1793, 2)))
             add(none, "dye", listOf(from, Item(Items.COINS_995, 5)), listOf(Item(dye)), 1, 4) // AggieDialogue
         for (f in FurClothingInterface.FUR_CLOTHING.values()) add(none, "tailor ${f.name}", listOf(f.requiredFur, Item(Items.COINS_995, f.price)), listOf(f.product), 1, 0.1)
-        for (s in SplitBark.values()) add(none, "splitbark ${s.name}", listOf(Item(Items.BARK_3239, s.amt), Item(Items.COINS_995, s.cost)), listOf(Item(s.itemId)), 1, 0.1) // the wizard takes bark alone
+        for (s in SplitBark.values()) add(none, "splitbark ${s.name}", listOf(Item(Items.BARK_3239, s.amt), Item(Items.FINE_CLOTH_3470, s.amt), Item(Items.COINS_995, s.cost)), listOf(Item(s.itemId)), 1, 0.1)
         // ImpJarCreatePlugin: repellent from oil and a flower; a jar and a lamp filled at the still
         for (f in (Items.FLOWERS_2460..Items.FLOWERS_2476 step 2) + listOf(Items.MARIGOLDS_6010, Items.NASTURTIUMS_6012)) one(none, "imp repellent", Items.ANCHOVY_OIL_11264, f, to = Items.IMP_REPELLENT_11262, level = 1, ticks = 1)
         one(none, "impling jar", Items.IMP_REPELLENT_11262, Items.BUTTERFLY_JAR_10012, to = Items.IMPLING_JAR_11260, level = 1, ticks = 2)

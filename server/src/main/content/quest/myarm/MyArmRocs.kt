@@ -50,7 +50,6 @@ object MyArmRocs {
     const val ROC_PECK = 5024
     const val ROC_ROCK = 5025
     const val ROC_ENTRANCE = 5028
-    const val BABY_ATTACK = 5031
     const val MY_ARM_ATTACK = 4987
     // Spot animations
     const val ROCK_BREAK = 855

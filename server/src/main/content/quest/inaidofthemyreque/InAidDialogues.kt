@@ -54,7 +54,6 @@ object InAidDialogues {
     const val RADIGAD = 1572
     const val POLMAFI = 1573
     const val IVAN = 1574
-    const val DREZEL = 7707
     val SURVIVORS = intArrayOf(FLORIN, 3543, 3544, 3542, 3547, 3545, 3548, 3546, 3549)   // Florin, Luscion, Sergiu, Sorin, Ileana, Radu, Valeria, Grigore, Emilia
     val RAT_CATCHERS = intArrayOf(3563, RAZVAN, 3565)                                    // Vasile, Razvan, Luminata
     val BY_THE_FIRE = intArrayOf(3562, 3559, 3561, 3560)                                 // Simona, Calin, Nicoleta, Mihail
@@ -63,7 +62,6 @@ object InAidDialogues {
 
     const val ATTR_FLORIN_CHEST = "/save:inaid:florin-chest"
     const val ATTR_AUREL_MET = "/save:inaid:aurel-met"          // bit 1 first greeting, bit 2 the "good job" greeting
-    const val ATTR_DREZEL_ASKED = "/save:inaid:drezel-asked"    // bits for the three questions before "more information"
 
     /** DrezelMonumentDialogue asks here first: true when this quest has taken the conversation. */
     @JvmStatic fun drezel(player: Player, npc: NPC): Boolean {

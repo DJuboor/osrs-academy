@@ -266,11 +266,6 @@ class ShadowOfTheStorm : Quest(Quests.SHADOW_OF_THE_STORM, 112, 111, 1, VARP, VA
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.DEMON_SLAYER) && isQuestComplete(player, Quests.THE_GOLEM) && getStatLevel(player, Skills.CRAFTING) >= 30
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     /**
      * The cache reads the stage (Reen leaves Al Kharid at 30, Dave guards the door from 10 to 70, the kilns open at
      * 60, Eric's rubble lies in the ruin from 90 to 110) and one varbit each for where Dave, Badden and Reen stand.
@@ -303,6 +298,4 @@ class ShadowOfTheStorm : Quest(Quests.SHADOW_OF_THE_STORM, 112, 111, 1, VARP, VA
         // the golem's own varbit: hidden at Uzer while it stands in the circle, back when the demon is dead
         content.quest.thegolem.TheGolemListeners.updateVarps(player)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

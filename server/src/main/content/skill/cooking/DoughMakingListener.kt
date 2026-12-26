@@ -40,8 +40,10 @@ class DoughMakingListener : InteractionListener {
             replaceSlot(player, waterContainer.asItem().slot, Item(Items.BUCKET_1925), waterContainer.asItem())
             replaceSlot(player, flourContainer.asItem().slot, Item(Items.EMPTY_POT_1931), flourContainer.asItem())
             addItemOrDrop(player, Items.BREAD_DOUGH_2307)
-            setAttribute(player, "tutorial:stage", 20)
-            TutorialStage.load(player, 20)
+            if (getAttribute(player, "tutorial:stage", 0) == 19) {
+                setAttribute(player, "tutorial:stage", 20)
+                TutorialStage.load(player, 20)
+            }
             return@onUseWith true
         }
     }

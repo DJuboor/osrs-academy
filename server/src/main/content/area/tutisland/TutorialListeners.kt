@@ -43,42 +43,31 @@ class TutorialListeners : InteractionListener {
     val RAT_GATES = intArrayOf(3022, 3023)
     val FURNACE = 3044
 
+    /**
+     * Lets the player through one of the island's doors, which going through at [step] ends. It is shut before that step
+     * and open to them for good after it, and the step ends only with the walk through: a door somebody else is walking
+     * through does not open, and is there to be clicked again.
+     */
+    private fun openDoor(player: Player, door: Scenery, step: Int): Boolean {
+        val stage = getAttribute(player, "tutorial:stage", 0)
+        if (stage >= step && handleAutowalkDoor(player, door) && stage == step) {
+            setAttribute(player, "tutorial:stage", step + 1)
+            TutorialStage.load(player, step + 1)
+        }
+        return true
+    }
+
     override fun defineListeners() {
         on(SkippyNPC.TUTORIAL_SKIPPY, IntType.NPC, "skip tutorial") { player, skippy ->
             openDialogue(player, SkippyNPC.TUTORIAL_SKIPPY, skippy)
             return@on true
         }
 
-        on(GUIDE_HOUSE_DOOR, IntType.SCENERY, "open"){ player, door ->
-            if(getAttribute(player, "tutorial:stage", 0) != 3)
-                return@on true
+        on(GUIDE_HOUSE_DOOR, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 3) }
 
+        on(FIRST_GATE, IntType.SCENERY, "open") { player, gate -> openDoor(player, gate as Scenery, 16) }
 
-            setAttribute(player, "tutorial:stage", 4)
-            TutorialStage.load(player, 4)
-            handleAutowalkDoor(player, door as Scenery)
-            return@on true
-        }
-
-        on(FIRST_GATE, IntType.SCENERY, "open"){ player, gate ->
-            if(getAttribute(player, "tutorial:stage", 0) != 16)
-                return@on true
-
-            setAttribute(player, "tutorial:stage", 17)
-            TutorialStage.load(player, 17)
-            handleAutowalkDoor(player, gate as Scenery)
-            return@on true
-        }
-
-        on(COOKS_DOOR, IntType.SCENERY, "open"){ player, door ->
-            if(getAttribute(player, "tutorial:stage", 0) != 17)
-                return@on true
-
-            setAttribute(player, "tutorial:stage", 18)
-            TutorialStage.load(player, 18)
-            handleAutowalkDoor(player, door as Scenery)
-            return@on true
-        }
+        on(COOKS_DOOR, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 17) }
 
         fun cookBread(player: Player, dough: Item): Boolean {
             if (getAttribute(player, "tutorial:stage", 0) < 20) {
@@ -95,8 +84,10 @@ class TutorialListeners : InteractionListener {
                     return@queueScript delayScript(player, RANGE_ANIMATION.duration)
                 } else {
                     replaceSlot(player, dough.slot, Item(Items.BREAD_2309), dough)
-                    setAttribute(player, "tutorial:stage", 21)
-                    TutorialStage.load(player, 21)
+                    if (getAttribute(player, "tutorial:stage", 0) == 20) {
+                        setAttribute(player, "tutorial:stage", 21)
+                        TutorialStage.load(player, 21)
+                    }
                     return@queueScript stopExecuting(player)
                 }
             }
@@ -110,25 +101,9 @@ class TutorialListeners : InteractionListener {
             return@onUseWith cookBread(player, dough as Item)
         }
 
-        on(COOKS_EXIT, IntType.SCENERY, "open"){ player, door ->
-            if(getAttribute(player, "tutorial:stage", 0) != 22)
-                return@on true
+        on(COOKS_EXIT, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 22) }
 
-            setAttribute(player, "tutorial:stage", 23)
-            TutorialStage.load(player, 23)
-            handleAutowalkDoor(player, door as Scenery)
-            return@on true
-        }
-
-        on(QUEST_ENTER, IntType.SCENERY, "open") { player, door ->
-            if(getAttribute(player, "tutorial:stage", 0) != 26)
-                return@on true
-
-            setAttribute(player, "tutorial:stage", 27)
-            TutorialStage.load(player, 27)
-            handleAutowalkDoor(player, door as Scenery)
-            return@on true
-        }
+        on(QUEST_ENTER, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 26) }
 
         on(QUEST_LADDER, IntType.SCENERY, "climb-down") { player, ladder ->
             if(getAttribute(player, "tutorial:stage", 0) < 29)
@@ -172,16 +147,7 @@ class TutorialListeners : InteractionListener {
             return@on true
         }
 
-        on(COMBAT_GATES, IntType.SCENERY, "open"){ player, gate ->
-            if (getAttribute(player, "tutorial:stage", 0) < 43) {
-                return@on true
-            }
-            if (getAttribute(player, "tutorial:stage", 0) == 43) {
-                setAttribute(player, "tutorial:stage", 44)
-                TutorialStage.load(player, 44)
-            }
-            handleAutowalkDoor(player, gate as Scenery)
-        }
+        on(COMBAT_GATES, IntType.SCENERY, "open") { player, gate -> openDoor(player, gate as Scenery, 43) }
 
         on(RAT_GATES, IntType.SCENERY, "open") { player, gate ->
             val stage = getAttribute(player, "tutorial:stage", 0)
@@ -209,32 +175,11 @@ class TutorialListeners : InteractionListener {
             core.game.global.action.ClimbActionHandler.climbLadder(player, ladder.asScenery(), "climb-up")
         }
 
-        on(BANK_EXIT, IntType.SCENERY, "open") { player, door ->
-            if(getAttribute(player, "tutorial:stage", 0) != 57)
-                return@on true
+        on(BANK_EXIT, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 57) }
 
-            setAttribute(player, "tutorial:stage", 58)
-            TutorialStage.load(player, 58)
-            handleAutowalkDoor(player, door as Scenery)
-        }
+        on(FINANCE_EXIT, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 59) }
 
-        on(FINANCE_EXIT, IntType.SCENERY, "open") { player, door ->
-            if(getAttribute(player, "tutorial:stage", 0) != 59)
-                return@on true
-
-            setAttribute(player, "tutorial:stage", 60)
-            TutorialStage.load(player, 60)
-            handleAutowalkDoor(player, door as Scenery)
-        }
-
-        on(CHURCH_EXIT, IntType.SCENERY, "open") { player, door ->
-            if(getAttribute(player, "tutorial:stage", 0) != 66)
-                return@on true
-
-            setAttribute(player, "tutorial:stage", 67)
-            TutorialStage.load(player, 67)
-            handleAutowalkDoor(player, door as Scenery)
-        }
+        on(CHURCH_EXIT, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 66) }
 
         fun smeltBronzeBar(player: Player): Boolean {
             if (getAttribute(player, "tutorial:stage", 0) < 38) {
@@ -249,7 +194,6 @@ class TutorialListeners : InteractionListener {
                     addItem(player, Items.BRONZE_BAR_2349)
                     rewardXP(player, Skills.SMITHING, Bar.BRONZE.experience)
                     player.dispatch(ResourceProducedEvent(Items.BRONZE_BAR_2349, 1, player, Items.COPPER_ORE_436))
-                    TutorialStage.load(player, 39)
                 }
                 return@queueScript stopExecuting(player)
             }

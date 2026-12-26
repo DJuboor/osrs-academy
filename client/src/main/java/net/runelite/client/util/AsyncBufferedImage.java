@@ -29,7 +29,6 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.ImageIcon;
-import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import net.runelite.client.callback.ClientThread;
@@ -72,14 +71,6 @@ public class AsyncBufferedImage extends BufferedImage
 		}
 
 		listeners.add(r);
-	}
-
-	/**
-	 * Calls setIcon on c, ensuring it is repainted when this changes
-	 */
-	public void addTo(JButton c)
-	{
-		c.setIcon(makeIcon(c));
 	}
 
 	/**

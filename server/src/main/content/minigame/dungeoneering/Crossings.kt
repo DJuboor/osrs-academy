@@ -21,8 +21,6 @@ class LodestonePower(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     override val solvedMessage = "The lodestone hums with power, and you hear a click. All the doors in the room are now unlocked."
     /** The first jumper's sphere (each jumper has their own, [spheres]). */
     var sphere: NPC? = null; private set
-    /** That sphere's template tile. */
-    var sphereAt = 0 to 0; private set
 
     override val once get() = listOf(Dg.obj(CRYSTAL))
 
@@ -81,11 +79,10 @@ class LodestonePower(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
             val start = sphereStart(at)
             val n = NPC(Dg.npc(SPHERE), tile(start.first, start.second)).also { it.isWalks = false; it.isNeverWalks = true; it.init() }
             spheres[p.name] = Sphere(n, start)
-            if (sphere == null) { sphere = n; sphereAt = start }
+            if (sphere == null) sphere = n
             return
         }
         step(mine, at)
-        if (mine.npc === sphere) sphereAt = mine.at
         if (mine.at == at) {
             sendMessage(p, "The guardian sphere blasts you back across the pit!")
             impact(p, p.skills.maximumLifepoints * 3 / 10)

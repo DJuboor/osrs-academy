@@ -16,21 +16,11 @@ object WebSessions {
     const val TABLE = "academy_web_sessions"
     const val TTL_MS = 4 * 3_600_000L
     private val random = SecureRandom()
-    @Volatile private var made: Any? = null
 
-    private fun key(account: String) = account.trim().lowercase().replace(' ', '_')
-    private fun hash(token: String) = MessageDigest.getInstance("SHA-256").digest(token.toByteArray()).joinToString("") { "%02x".format(it) }
 
-    private fun <T> db(block: (Connection) -> T): T? {
-        val connect = LoginTokens.connect ?: return null
-        return connect().use { c ->
-            if (made !== connect) {
-                core.tools.LegacyNames.renameTables(c, TABLE)
-                c.createStatement().use { it.executeUpdate("CREATE TABLE IF NOT EXISTS $TABLE (hash CHAR(64) NOT NULL PRIMARY KEY, account VARCHAR(12) NOT NULL, expires BIGINT NOT NULL)") }
-                made = connect
-            }
-            block(c)
-        }
+    private val db = AccountTables { c, s ->
+        core.tools.LegacyNames.renameTables(c, TABLE)
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $TABLE (hash CHAR(64) NOT NULL PRIMARY KEY, account VARCHAR(12) NOT NULL, expires BIGINT NOT NULL)")
     }
 
     /** A new session for [account]; null when this world keeps no accounts. Expired ones are swept as it goes. */

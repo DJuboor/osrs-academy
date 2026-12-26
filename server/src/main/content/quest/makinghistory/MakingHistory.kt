@@ -194,20 +194,10 @@ class MakingHistory : Quest(Quests.MAKING_HISTORY, 86, 85, 3, VARP, VARBIT_MAIN,
     }
 
     /** Quest.start would set stage 10; this quest's stage is its main progress varbit, so it starts at 1. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.PRIEST_IN_PERIL) && isQuestComplete(player, Quests.THE_RESTLESS_GHOST)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) = sync(player)
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

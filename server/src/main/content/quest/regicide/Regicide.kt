@@ -168,16 +168,9 @@ class Regicide : Quest(Quests.REGICIDE, 104, 103, 3, VARP, 0, 1, VARP_COMPLETE) 
 
     override fun hasRequirements(player: Player) = canStart(player)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         val value = when { stage == 0 -> 0; stage >= COMPLETE -> VARP_COMPLETE; else -> minOf(14, maxOf(1, stage / 7)) }
         setVarp(player, VARP, value, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

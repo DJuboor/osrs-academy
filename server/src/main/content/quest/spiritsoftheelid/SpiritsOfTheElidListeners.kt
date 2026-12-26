@@ -3,8 +3,7 @@ package content.quest.spiritsoftheelid
 import content.data.Quests
 import content.data.skill.SkillingTool
 import content.interfaces.BookInterface
-import content.interfaces.BookLine
-import content.interfaces.Page
+import content.interfaces.bookPages
 import content.interfaces.PageSet
 import content.quest.spiritsoftheelid.SpiritsOfTheElid.Companion.BALLAD
 import content.quest.spiritsoftheelid.SpiritsOfTheElid.Companion.BALLAD_ITEM
@@ -169,14 +168,7 @@ class SpiritsOfTheElidListeners : InteractionListener {
             "My hammer never left a dent.", "I never reached whence I was sent.",
         )
 
-        val BALLAD_PAGES: Array<PageSet> by lazy {
-            BALLAD_LINES.chunked(22).map { spread ->
-                PageSet(
-                    Page(*spread.take(11).mapIndexed { i, l -> BookLine(l, 55 + i) }.toTypedArray()),
-                    Page(*spread.drop(11).mapIndexed { i, l -> BookLine(l, 66 + i) }.toTypedArray()),
-                )
-            }.toTypedArray()
-        }
+        val BALLAD_PAGES: Array<PageSet> by lazy { bookPages(BALLAD_LINES) }
     }
 
     override fun defineListeners() {

@@ -73,7 +73,8 @@ object StrangeBox {
         linkedMapOf("Star" to 7, "Pentagon" to 9, "Square" to 8)
     )
 
-    val LOOT: WeightBasedTable = WeightBasedTable.create(
+    /** Coins, an uncut gem, a cosmic talisman or a half key: the Security Guard's and Cap'n Hand's as well. */
+    val PRIZES = arrayOf(
         WeightedItem(Items.COINS_995, 20, 20, 1.1),
         WeightedItem(Items.COINS_995, 40, 40, 1.1),
         WeightedItem(Items.COINS_995, 80, 80, 1.1),
@@ -88,6 +89,7 @@ object StrangeBox {
         WeightedItem(Items.TOOTH_HALF_OF_A_KEY_985, 1, 1, 0.1),
         WeightedItem(Items.LOOP_HALF_OF_A_KEY_987, 1, 1, 0.1)
     )
+    val LOOT: WeightBasedTable = WeightBasedTable.create(*PRIZES)
 
     /** A box goes into a free slot; only with no free slot does it stack onto one already held. */
     fun give(player: Player) {
@@ -101,7 +103,7 @@ object StrangeBox {
         }
     }
 
-    private class Puzzle(val model: Int, val askShape: Boolean, val target: String, val options: List<String>, val answer: Int)
+    private class Puzzle(val model: Int, val target: String, val options: List<String>, val answer: Int)
 
     private fun newPuzzle(): Puzzle {
         val model = FACES.indices.random()
@@ -111,7 +113,7 @@ object StrangeBox {
         val options = if (askShape) faces.map { it.key }.shuffled() else faces.map { it.value.toString() }.shuffled()
         val right = if (askShape) pick.key else pick.value.toString()
         val target = if (askShape) "Which shape has the number ${pick.value}?" else "Which number is in the ${pick.key.lowercase()}?"
-        return Puzzle(model, askShape, target, options, options.indexOf(right))
+        return Puzzle(model, target, options, options.indexOf(right))
     }
 
     fun open(player: Player) {

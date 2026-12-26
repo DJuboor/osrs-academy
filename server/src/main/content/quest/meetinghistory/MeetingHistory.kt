@@ -88,7 +88,6 @@ class MeetingHistory : Quest(Quests.MEETING_HISTORY, 156, 155, 1, VARP, VARBIT, 
 
         // people
         const val JORRAL = 2932
-        const val JORRAL_2 = 8007
         const val SARAH = 8003        // Sarah grown up, Past B
         const val LAURA_A = 8004
         const val LAURA_B = 8005
@@ -131,7 +130,6 @@ class MeetingHistory : Quest(Quests.MEETING_HISTORY, 156, 155, 1, VARP, VARBIT, 
             Patch(38161, 5084, 6, 1), // 3281,5291: plum
             Patch(38163, 5081, 3, 6), // 3285,5291: quince
         )
-        val CAMPFIRE_VARBITS = intArrayOf(5075, 5076, 5077, 5078)
         const val VARBIT_MUSEUM = 5091
         const val KEY_INTERFACE = 774
 
@@ -283,14 +281,7 @@ class MeetingHistory : Quest(Quests.MEETING_HISTORY, 156, 155, 1, VARP, VARBIT, 
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.MAKING_HISTORY) && isQuestComplete(player, Quests.DRUIDIC_RITUAL)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) = sync(player)
-
-    override fun newInstance(`object`: Any?): Quest = this
 }
 
 /** Items carried other than the key and Jorral's notes, inventory and worn. */

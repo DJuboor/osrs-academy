@@ -87,4 +87,21 @@ class TreeReachTest {
         assertTrue(differing >= 3, "clicks where the two searches stop on different sides of a tree: $differing")
         assertEquals(differing, chopped)
     }
+
+    /** A bot teleported off with its tree still set to chop has it out of reach: no way there is searched, which would only log that it is too far. */
+    @Test fun aTreeAcrossTheWorldIsOutOfReachWithoutASearch() {
+        TestUtils.getMockPlayer("tree-far", isBot = true).use { p ->
+            val tree = treesAround(Location(3192, 3242, 0), 12).first { (WoodcuttingNode.forId(it.id)?.level ?: 99) <= 1 }
+            p.properties.teleportLocation = tree.location.transform(5, 0, 0); TestUtils.advanceTicks(2, false)
+            assertTrue(InteractionListeners.run(tree.id, IntType.SCENERY, "chop down", p, tree))
+            assertNotNull(p.scripts.getActiveScript())
+            p.pulseManager.clear(); p.walkingQueue.reset()
+            p.properties.teleportLocation = Location(3222, 9618, 0)
+            val was = System.out; val level = core.ServerConstants.LOG_LEVEL; val said = java.io.ByteArrayOutputStream()
+            System.setOut(java.io.PrintStream(said, true)); core.ServerConstants.LOG_LEVEL = core.tools.LogLevel.VERBOSE
+            try { TestUtils.advanceTicks(5, false) } finally { System.setOut(was); core.ServerConstants.LOG_LEVEL = level }
+            assertNull(p.scripts.getActiveScript(), "given up")
+            assertFalse("exceeds server max" in said.toString(), said.toString().take(600))
+        }
+    }
 }

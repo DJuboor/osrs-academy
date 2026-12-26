@@ -1,7 +1,6 @@
 package academy.cache
 
 import java.nio.ByteBuffer
-import java.nio.file.Files
 import java.nio.file.Path
 
 // ---- Dungeoneering: 2013's Bound items setup (the 13 November 2012 binds) ----
@@ -100,8 +99,8 @@ fun bindSetupComponents(): List<ByteArray> {
 
 /** Writes [BIND_SPRITES], [BIND_TINTS] and [BIND_SETUP] from [dir] (rs2013); the number written. */
 fun portBindSetup(dir: Path, write: (Int, Int, Int, ByteArray) -> Unit) {
-    for ((from, to) in BIND_SPRITES) write(8, to, 0, Files.readAllBytes(dir.resolve("sprite/$from.dat")))
-    val ground = Files.readAllBytes(dir.resolve("sprite/1409.dat"))
+    for ((from, to) in BIND_SPRITES) write(8, to, 0, Pieces.read(dir.resolve("sprite/$from.dat")))
+    val ground = Pieces.read(dir.resolve("sprite/1409.dat"))
     for ((to, tint) in BIND_TINTS) write(8, to, 0, tinted(ground, tint))
     bindSetupComponents().forEachIndexed { i, b -> write(INTERFACES, BIND_SETUP, i, b) }
     println("Bound items setup: interface $BIND_SETUP, ${bindSetupComponents().size} components")

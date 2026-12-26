@@ -17,7 +17,7 @@ import re
 import time
 import urllib.parse
 
-GREEN, ORANGE, RED, BLUE, GREY, GOLD, PURPLE = 0x2ECC71, 0xE67E22, 0xE74C3C, 0x5865F2, 0x95A5A6, 0xF1C40F, 0x9B59B6
+GREEN, ORANGE, RED, BLUE, GOLD, PURPLE = 0x2ECC71, 0xE67E22, 0xE74C3C, 0x5865F2, 0xF1C40F, 0x9B59B6
 COLOUR = {"ok": GREEN, "warn": ORANGE, "alert": RED}
 DOT = {"ok": "✅", "warn": "🟠", "alert": "🔴"}
 # item pictures the website serves (/sprite/item/<id>.png, the game's own icons)

@@ -1075,10 +1075,6 @@ public final class ScriptRunner {
 		}
 	}
 
-	public static boolean canUseSelectiveRoofHiding() {
-		return getBaseRoofMode() == 2;
-	}
-
 
 	@OriginalMember(owner = "client!ok", name = "a", descriptor = "(IIB)Lclient!ce;")
 	public static SecondaryLinkedList findMapsAtCoordinate(@OriginalArg(0) int displayX, @OriginalArg(1) int displayY) {
@@ -1134,10 +1130,6 @@ public final class ScriptRunner {
 		return floodFillRoofVisibilityGroup(fillAll, startX, startY, tiles, groupId, Player.plane);
 	}
 
-
-	public static boolean hideRoofAt(int sceneX, int sceneY, int group, int plane) {
-		return floodFillRoofVisibilityGroup(false, sceneX, sceneY, SceneGraph.tiles, group, plane);
-	}
 
 	private static boolean floodFillRoofVisibilityGroup(boolean fillAll, int startX, int startY, Tile[][][] tiles, int groupId, int plane) {
 		if (plane < 0 || plane >= 3) {

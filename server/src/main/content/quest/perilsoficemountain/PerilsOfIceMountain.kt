@@ -241,11 +241,6 @@ class PerilsOfIceMountain : Quest(Quests.PERILS_OF_ICE_MOUNTAIN, 151, 150, 1, VA
         getStatLevel(player, Skills.CONSTRUCTION) >= 10 && getStatLevel(player, Skills.FARMING) >= 10 &&
             getStatLevel(player, Skills.HUNTER) >= 10 && getStatLevel(player, Skills.THIEVING) >= 11
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     /** The cache draws the quest's people and places from these: see the constants. */
     override fun updateVarps(player: Player) {
         val stage = stage(player)
@@ -256,6 +251,4 @@ class PerilsOfIceMountain : Quest(Quests.PERILS_OF_ICE_MOUNTAIN, 151, 150, 1, VA
         setVarbit(player, VB_WRECKED_TENT, if (wrecked) 1 else 0, true)
         setVarbit(player, VB_TENT_SITE, when { stage < AVALANCHE -> 0; stage == AVALANCHE -> 1; else -> 2 }, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

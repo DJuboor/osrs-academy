@@ -53,8 +53,8 @@ def test_a_report_id_that_climbs_out_of_its_folder_is_no_report():
     # Given an issue whose link names the reports folder's parent (anyone who can file an issue writes its body)
     import pytest
     with pytest.raises(SystemExit):
-        bugs.report_id({"number": 9, "body": "https://github.com/o/r/tree/reports/reports/.. "})
-    assert bugs.report_id({"number": 12, "body": body("20261130-100000-ann", "6", "ann")}) == "20261130-100000-ann"
+        bugs.report_ref({"number": 9, "body": "https://github.com/o/r/tree/reports/reports/.. "})
+    assert bugs.report_ref({"number": 12, "body": body("20261130-100000-ann", "6", "ann")})[1] == "20261130-100000-ann"
 
 
 def test_list_shows_open_bug_reports_then_feature_requests_oldest_first(tmp_path, monkeypatch, capsys):

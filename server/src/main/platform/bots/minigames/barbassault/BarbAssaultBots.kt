@@ -50,8 +50,6 @@ object BarbAssaultBots : PopulationController("ba") {
     private const val DRAFTED = "ba:drafted"
     private const val GUESS = "ba:guess"
 
-    override fun peopleAround(): Boolean = people().any { BASessions.of(it) != null || it.location.regionId == 10322 }
-
     // the lobby's crowd is a bell curve about the people in it, one in a full crowd maxed
     override fun newProfile(): BotProfile {
         val around = people().filter { it.location.regionId == LOBBY_CENTRE.regionId }
@@ -105,6 +103,8 @@ object BarbAssaultBots : PopulationController("ba") {
 
     override fun committed(bot: MinigameBot): Boolean =
         BASessions.of(bot.player) != null || BALobby.teamOf(bot.player) != null || bot.memory[DRAFTED] == true
+
+    override fun recall(bot: MinigameBot, o: org.json.simple.JSONObject) = dress(bot) // what of it is no item: the waves it has seen, and that it hits nobody back
 
     /** A bot for [role]: an idle one from the lobby, or a fresh one logged in at [near]. Works with the world's bots off. */
     fun draft(role: Role, near: Location): Player? {
@@ -306,12 +306,6 @@ object BarbAssaultBots : PopulationController("ba") {
 
     private fun nearestObj(bot: MinigameBot, s: BASession, tiles: List<Pair<Int, Int>>): Scenery? =
         tiles.mapNotNull { obj(s, it.first, it.second) }.minByOrNull { it.location.getDistance(bot.player.location) }
-
-    private fun use(bot: MinigameBot, itemId: Int, target: core.game.node.Node): Boolean {
-        val ok = bot.useItemOn(itemId, target)
-        bot.acted()
-        return ok
-    }
 
     /** Fires the launcher at [kind] (or the queen) with [egg], walking up to it first, as clicking interface 495 does. */
     private fun fire(bot: MinigameBot, s: BASession, egg: Int, kind: Kind?): Boolean {

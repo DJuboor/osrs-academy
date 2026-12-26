@@ -139,22 +139,9 @@ class CurseOfArrav : Quest(Quests.THE_CURSE_OF_ARRAV, 166, 10, 1, VARP, VARBIT, 
         rewardXP(player, Skills.SLAYER, 2500.0)
     }
 
-    /** Quest.start would set its own stage; this quest's stages are its varbit's values. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
-
     override fun hasRequirements(player: Player) = meetsRequirements(player)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         setVarbit(player, VARBIT, getStage(player).coerceAtMost(COMPLETE), true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

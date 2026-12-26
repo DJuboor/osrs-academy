@@ -1,6 +1,8 @@
 package content.quest.kingsransom
 
 import content.data.Quests
+import content.quest.TranscriptDialogue
+import content.quest.TranscriptHooks
 import content.quest.kingsransom.KingsRansom.Companion.ACQUITTED
 import content.quest.kingsransom.KingsRansom.Companion.ARTHUR_FREE
 import content.quest.kingsransom.KingsRansom.Companion.CELL_OPEN
@@ -81,7 +83,6 @@ class KingsRansomListeners : InteractionListener {
         val BASEMENT_ARTHUR = intArrayOf(3778, 3779)
         const val KING_ARTHUR = 251
         const val WORKSHOP_MERLIN = 213
-        val CROMPERTY = intArrayOf(844, 2328)
         const val BLACK_KNIGHT = 6189
 
         /** The knights by name: the cell's five carved figures and three NPCs, and the eight who fight in the corridor. */
@@ -102,7 +103,6 @@ class KingsRansomListeners : InteractionListener {
             "Sir Tristram" to (3 to intArrayOf(1203, 1759)), "Sir Kay" to (4 to intArrayOf(563, 2015)), "Sir Bedivere" to (5 to intArrayOf(385, 556)),
         )
 
-        const val WINDOW = 26123
         val WINDOWS = intArrayOf(26123, 26111, 26112)
         const val BOOKCASE = 26053
         const val COURT_STAIRS = 26017
@@ -124,7 +124,6 @@ class KingsRansomListeners : InteractionListener {
         val CELL: Location = Location.create(1905, 4278, 0)
         val CELL_DOOR_AT: Location = Location.create(1904, 4273, 0)
         val KEEP_GROUND: Location = Location.create(1697, 4262, 0)
-        val JAIL_CORRIDOR: Location = Location.create(1888, 4269, 0)
         val KEEP_WEST_OUTSIDE: Location = Location.create(2762, 3402, 0)
         val KEEP_EAST_OUTSIDE: Location = Location.create(2777, 3401, 0)
         val THROWN_OUT: Location = Location.create(2589, 3231, 0)
@@ -164,13 +163,14 @@ class KingsRansomListeners : InteractionListener {
         fun inBlackArmour(player: Player) = inEquipment(player, 1165) && inEquipment(player, 1125) && BLACK_LEGS.any { inEquipment(player, it) }
 
         fun play(player: Player, key: String, head: Int, from: String? = null, until: String? = null) {
-            openDialogue(player, TranscriptDialogue(key, this, from, until), NPC(head))
+            openDialogue(player, TranscriptDialogue(Transcript, key, this, from, until), NPC(head))
         }
         fun box(player: Player, key: String) = sendDialogue(player, Transcript.box(key))
 
         // ---- transcript hooks
 
-        override fun speaker(name: String): Int = HEADS[name] ?: HEADS[name.substringBefore("/")] ?: GOSSIP
+        override fun speaker(player: Player, name: String) = speaker(name)
+        fun speaker(name: String): Int = HEADS[name] ?: HEADS[name.substringBefore("/")] ?: GOSSIP
 
         override fun visible(player: Player, key: String, label: String, cond: String): Boolean = when {
             key == GUARD_EVIDENCE && label.contains("have left") -> inInventory(player, FORM) && getVarbit(player, KR.VB_FORM) == 0

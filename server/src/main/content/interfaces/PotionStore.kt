@@ -2,6 +2,7 @@ package content.interfaces
 
 import content.data.consumables.Consumables
 import content.skill.herblore.UnfinishedPotion
+import content.system.groupironman.GroupStorage
 import core.api.PersistPlayer
 import core.api.getAttribute
 import core.api.getVarp
@@ -188,7 +189,7 @@ object PotionStore {
     }
 
     fun refresh(player: Player) {
-        if (!open(player)) return
+        if (!open(player)) return sendLinked(player)
         val state = of(player)
         val rows = rows(state).take(CELLS)
         val items = rows.map { Item(it.item(state.dose(it)), state.doses[it.key] ?: 0) }.toTypedArray()
@@ -219,10 +220,10 @@ object PotionStore {
         }
     }
 
-    /** The linked slots' counts to an open bank, as the store changes. */
+    /** The linked slots' counts to the client's bank, open or not, as the store changes; not while it holds the group's storage or the PIN hides the bank. */
     private fun sendLinked(player: Player) {
         val bank = player.bank
-        if (of(player).shown.isEmpty() || !bank.isOpen) return
+        if (of(player).shown.isEmpty() || GroupStorage.shown(player) || BankContainer.hidden(player)) return
         val items = bank.toArray()
         val slots = items.indices.filter { items[it]?.let { i -> i.amount == 0 && linked(player, i.id) != null } == true }.toIntArray()
         if (slots.isNotEmpty()) PacketRepository.send(ContainerPacket::class.java, ContainerContext(player, BANK, 64000, 95, view(player, items), false, *slots))

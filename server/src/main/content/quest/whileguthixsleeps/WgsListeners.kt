@@ -20,8 +20,6 @@ import core.tools.RandomFunction
  * transcripts' boxes ([WgsTranscript.box]); the chasm and the temple are in [WgsChasm].
  */
 class WgsListeners : InteractionListener {
-    private val G = "RS:Movario's base"
-
     override fun defineDestinationOverrides() {
         // the lens is held up in the shop's doorway, not at the counter
         setDest(IntType.SCENERY, intArrayOf(W.BETTY_COUNTER_SEED), "use") { _, _ -> W.BETTY_DOORWAY }

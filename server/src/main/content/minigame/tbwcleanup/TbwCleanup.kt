@@ -46,7 +46,6 @@ object TbwCleanup {
     /** Murcaily's hardwood grove, east of the village behind doors 9038/9039. */
     val GROVE = ZoneBorders(2818, 3075, 2829, 3092)
 
-    val MACHETES = intArrayOf(Items.RED_TOPAZ_MACHETE_6317, Items.JADE_MACHETE_6315, Items.OPAL_MACHETE_6313, Items.MACHETE_975)
     val TRIBAL_MASKS = intArrayOf(Items.TRIBAL_MASK_6335, Items.TRIBAL_MASK_6337, Items.TRIBAL_MASK_6339)
     private val VILLAGER_CLOTHES = setOf(
         Items.TRIBAL_TOP_6341, Items.TRIBAL_TOP_6351, Items.TRIBAL_TOP_6361, Items.TRIBAL_TOP_6371,

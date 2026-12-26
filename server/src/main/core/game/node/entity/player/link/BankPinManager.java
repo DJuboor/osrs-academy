@@ -258,6 +258,7 @@ public class BankPinManager {
 	 */
 	private void unlock() {
 		unlocked = true;
+		player.getBank().send(); // academy: hidden from the client until now
 		openForId(openId);
 	}
 
@@ -486,6 +487,7 @@ public class BankPinManager {
 		pendingDelay = -1;
 		pin = null;
 		unlocked = false;
+		player.getBank().send(); // academy: no PIN hides it any more
 	}
 
 

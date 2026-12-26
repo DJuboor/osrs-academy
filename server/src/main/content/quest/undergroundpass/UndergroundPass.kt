@@ -195,11 +195,6 @@ class UndergroundPass : Quest(Quests.UNDERGROUND_PASS, 129, 128, 5, VARP, 0, 1, 
 
     override fun hasRequirements(player: Player) = canStart(player)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         val value = when { stage == 0 -> 0; stage >= COMPLETE -> VARP_COMPLETE; else -> minOf(10, maxOf(1, stage / 10)) }
@@ -208,6 +203,4 @@ class UndergroundPass : Quest(Quests.UNDERGROUND_PASS, 129, 128, 5, VARP, 0, 1, 
         val started = getVarp(player, STARTED_VARP)
         setVarp(player, STARTED_VARP, if (stage in 1 until COMPLETE) started or STARTED_BIT else started and STARTED_BIT.inv(), true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

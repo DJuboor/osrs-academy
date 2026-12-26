@@ -88,7 +88,6 @@ object CallerHud {
     }
 
     fun clear(p: Player) {
-        p.removeAttribute(ATTR.removePrefix("/save:"))
         p.removeAttribute(ATTR)
         sendMessage(p, "You no longer have a caller.")
         show(p)

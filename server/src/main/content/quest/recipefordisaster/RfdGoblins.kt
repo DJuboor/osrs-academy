@@ -32,7 +32,6 @@ object GoblinGenerals {
     val CELLAR_ARRIVE = Location(2980, 9914, 0)
     val LADDER_UP = Location(2981, 9916, 0)
     const val LADDER_UP_ID = 12390
-    const val CAULDRON = 12400
 
     fun hasAllIngredients(player: Player) = inInventory(player, Items.DYED_ORANGE_7514) && inInventory(player, Items.SPICY_MAGGOTS_7513) && inInventory(player, Items.SOGGY_BREAD_7512)
 

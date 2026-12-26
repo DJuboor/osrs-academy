@@ -124,23 +124,13 @@ class InPyreNeed : Quest(Quests.IN_PYRE_NEED, 162, 161, 1, VARP, VARBIT, 0, 1, V
     }
 
     /** Quest.start would set stage 10; this quest's stages are its varbit's values, so it starts at 1. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) = meetsLevels(player)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage, true)
         setVarbit(player, VARBIT_BRIAN, if (stage >= COMPLETE) 1 else 0, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

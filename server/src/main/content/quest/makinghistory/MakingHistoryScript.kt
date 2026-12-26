@@ -9,11 +9,11 @@ import core.tools.END_DIALOGUE
  * A conversation written in order: lines, boxes, actions and option menus queue up as [script] runs, and each menu's
  * picked branch is built when it is chosen, so state read by a branch is the state at that moment. Text longer than
  * a box holds is split over as many boxes as it needs (four lines each). [later] builds its steps when reached, for
- * anything that depends on an action queued before it.
+ * anything that depends on an action queued before it. The NPC talked to speaks, or [head], or another ([by]).
  */
 abstract class MakingHistoryScript(private val head: Int = -1) : DialogueFile() {
     private sealed class Step {
-        class Npc(val text: String, val expr: FacialExpression) : Step()
+        class Npc(val head: Int, val text: String, val expr: FacialExpression) : Step()
         class Me(val text: String, val expr: FacialExpression) : Step()
         class Box(val text: String) : Step()
         class Act(val run: () -> Unit) : Step()
@@ -31,7 +31,8 @@ abstract class MakingHistoryScript(private val head: Int = -1) : DialogueFile() 
 
     private fun add(s: Step) { (sink ?: steps).add(s) }
 
-    fun says(text: String, expr: FacialExpression = FacialExpression.NEUTRAL) = add(Step.Npc(text, expr))
+    fun says(text: String, expr: FacialExpression = FacialExpression.NEUTRAL) = by(head, text, expr)
+    fun by(head: Int, text: String, expr: FacialExpression = FacialExpression.NEUTRAL) = add(Step.Npc(head, text, expr))
     fun me(text: String, expr: FacialExpression = FacialExpression.NEUTRAL) = add(Step.Me(text, expr))
     fun box(text: String) = add(Step.Box(text))
     fun act(run: () -> Unit) = add(Step.Act(run))
@@ -64,8 +65,8 @@ abstract class MakingHistoryScript(private val head: Int = -1) : DialogueFile() 
             when (s) {
                 is Step.Npc -> {
                     val parts = boxes(s.text)
-                    for (p in parts.drop(1).asReversed()) steps.addFirst(Step.Npc(p.joinToString(" "), s.expr))
-                    if (head >= 0) npc(head, s.expr, *parts[0]) else npc(s.expr, *parts[0])
+                    for (p in parts.drop(1).asReversed()) steps.addFirst(Step.Npc(s.head, p.joinToString(" "), s.expr))
+                    if (s.head >= 0) npc(s.head, s.expr, *parts[0]) else npc(s.expr, *parts[0])
                     return
                 }
                 is Step.Me -> {

@@ -196,17 +196,9 @@ class FremennikIsles : Quest(Quests.THE_FREMENNIK_ISLES, 133, 132, 1, 0, VARBIT,
     }
 
     /** Quest.start would set stage 10; this quest's stages count from 1. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) = isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         val stage = stage(player)
@@ -217,6 +209,4 @@ class FremennikIsles : Quest(Quests.THE_FREMENNIK_ISLES, 133, 132, 1, 0, VARBIT,
         setVarbit(player, VARBIT_RUNITE_BRIDGE, if (all) 1 else 0)
         setVarbit(player, VARBIT_BURGHER, if (stage >= COMPLETE) 1 else 0)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

@@ -26,7 +26,7 @@ runs from it.
 - **Authentic scripts:** `archive/LostCity/src/server/content/scripts/quests` has 2004 RuneScript for Biohazard,
   Eadgar's Ruse, Holy Grail, Legend's Quest, Watchtower, Shades of Mort'ton and Tai Bwo Wannai Trio. Translate these.
 - **Dialogue:** the OSRS wiki's transcripts, verbatim. Long ones are parsed at run time from
-  `server/data/academy/transcripts/` (`WgsTranscript`, King's Ransom's `Transcript`, Rat Catchers' `RcBook`) and every
+  `server/data/academy/transcripts/` (`content/quest/WikiTranscript.kt`, While Guthix Sleeps' `WgsTranscript`) and every
   section key the code names is checked by a script; `server/tools/transcripts/transcript_dialogue.py` generates a
   `DialogueLabeller` script from one (The Feud's `FeudChat`).
 - **World:** the 530 cache has each quest's maps, NPCs, objects, items and animations.
@@ -42,7 +42,7 @@ runs from it.
   `just server cache-edit` (`--dry-run` prints before and after); commit the tool's files: the cache is built from
   them (`server/tools/cache/build.sh`), never committed. `osrs_cache.py`'s
   `export_region` copies an OSRS map square out of RuneLite's cache into `server/tools/cache/osrs`, and an `OsrsRegion`
-  line in `OsrsMap.kt` ports it whole. Check the ported spots with a map test.
+  line in `OsrsMap.kt` ports it whole (`server/tools/cache/README.md` says how such pieces are kept). Check the ported spots with a map test.
 - **NPCs the dump calls nameless** may still exist: read the cache's own definition (index 18, archive id>>7, file
   id&127) before deciding an id does not exist. An interface's components come from index 3 the same way.
 - **Varbit-wrapped objects** dispatch an option on the shown child's id but item-on-object on the wrapper: register

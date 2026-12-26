@@ -124,7 +124,6 @@ object TolnasRift {
         var hopeKills = 0
         var lastHp = -1
         var heads = 0
-        var tolna: NPC? = null
         val respawns = ArrayList<Triple<Int, Int, Location>>() // tick, id, tile
         var tick = 0
     }
@@ -197,7 +196,7 @@ object TolnasRift {
 
     private fun clearRoom(r: Rift) {
         r.npcs.forEach { if (it.isActive) it.clear() }
-        r.npcs.clear(); r.respawns.clear(); r.fakeHits.clear(); r.reaper = null; r.tolna = null
+        r.npcs.clear(); r.respawns.clear(); r.fakeHits.clear(); r.reaper = null
     }
 
     /** The room varbits for a stage: what is already done stays done, what is not starts again. */
@@ -276,7 +275,7 @@ object TolnasRift {
                         SoulsBaneCutscenes.FindingTolna(p) { setVarbit(p, FINAL_SEENCUT, 1); spawnHeads(p, r) }.start()
                     }
                     s == FOUND_TOLNA -> spawnHeads(p, r)
-                    else -> r.tolna = spawn(p, r, TOLNA, free(at(r, TOLNA_SPOT)), walks = false)
+                    else -> spawn(p, r, TOLNA, free(at(r, TOLNA_SPOT)), walks = false)
                 }
             }
         }
@@ -544,7 +543,7 @@ object TolnasRift {
         if (FINAL_TOL_DEAD.any { getVarbit(p, it) == 0 }) return
         setStage(p, TOLNA_BEATEN)
         // Tolna's human body appears on the narrow path
-        r.tolna = spawn(p, r, TOLNA, at(r, TOLNA_SPOT), walks = false)
+        spawn(p, r, TOLNA, at(r, TOLNA_SPOT), walks = false)
     }
 
     /** After the talk with human Tolna: everyone goes up to the surface. */

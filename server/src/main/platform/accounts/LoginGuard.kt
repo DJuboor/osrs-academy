@@ -55,7 +55,6 @@ object LoginGuard {
     private val waiting: MutableSet<Any> = ConcurrentHashMap.newKeySet()
     private val inFlight = ConcurrentHashMap<String, Int>()
 
-    private fun key(account: String) = account.trim().lowercase().replace(' ', '_')
     private val V4 = Regex("\\d{1,3}(\\.\\d{1,3}){3}")
     private val V6 = Regex("[0-9A-Fa-f:][0-9A-Fa-f:.]*") // a hex digit or ':' first: InetAddress reads it as a literal, never a name
 

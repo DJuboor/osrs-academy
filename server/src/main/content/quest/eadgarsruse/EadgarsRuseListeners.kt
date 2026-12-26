@@ -44,7 +44,6 @@ class EadgarsRuseListeners : InteractionListener, StartupListener {
 
         /** Where a knocked-out intruder wakes: just inside the storeroom door. */
         val KO_SPOT: Location = Location.create(2865, 10088, 0)
-        val SLEEPING_GUARD_TILE: Location = Location.create(2857, 10075, 0)
         val PRISON_RACK: Location = Location.create(2828, 10096, 0)
         const val AVIARY_HATCH = 4043
 

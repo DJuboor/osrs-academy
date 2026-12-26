@@ -155,8 +155,8 @@ object Seats {
     const val SHADOW_HOLD = 8
 
     private val TASK by lazy { Episodes.task("duel_macro_mixed") }
-    /** This world's id, sent with every row and end: seat ids count from 1 in each world, so a server that several worlds
-     *  share keys its seats' queues and episodes by both. */
+    /** This world's id, sent with every row and end: each world counts its own seat ids ([nextId]), so two may have the same
+     *  one, and a server that several worlds share keys its seats' queues and episodes by both. */
     private val WORLD by lazy { GameWorld.settings?.worldId ?: 0 }
 
     /** A seated bot, or a person's character its own AI handed over ([bot] null: [seatPerson]): a duel's (its foe, side,

@@ -88,8 +88,11 @@ object FistOfGuthixBots : PopulationController("fog") {
     private val BINDS = intArrayOf(56, 30, BIND)
     /** the share of the population kept in a game or the waiting room; the rest stand about the lobby */
     const val COMMITTED_SHARE = 0.85
-    /** how often a pressed hunted of each competence remembers it can cast (novice to elite) */
-    private val CASTS = doubleArrayOf(0.12, 0.35, 0.6, 0.85)
+    /** how often a pressed hunted of each competence casts (novice to elite): the good ones keep running, since a cast is a
+     *  step not taken and the stone charges all the while */
+    private val CASTS = doubleArrayOf(0.12, 0.35, 0.5, 0.5)
+    /** the share of its hitpoints a house-hugger runs on down to before it shelters */
+    private const val SHELTERS_AT = 0.5
     private val PROTECT = mapOf(FogStyle.MELEE to PrayerType.PROTECT_FROM_MELEE, FogStyle.RANGED to PrayerType.PROTECT_FROM_MISSILES, FogStyle.MAGIC to PrayerType.PROTECT_FROM_MAGIC)
     /** when a bot last went through the passage (its teleport lands a tick later) */
     private var lastJoin = -10
@@ -100,10 +103,6 @@ object FistOfGuthixBots : PopulationController("fog") {
         // world.minigames_solo: a lone person is brought an opponent now
         FogLobby.lonePlayer = { bringFor(it, solo = true) }
     }
-
-    private fun inCave(p: Player) = Fog.LOBBY.insideBorder(p.location) || Fog.WAITING_ROOM.insideBorder(p.location) || FogMatch.of(p) != null
-
-    override fun peopleAround() = Fog.enabled() && people().any { inCave(it) }
 
     override fun population() = if (Fog.enabled()) MinigameBots.count(key) else 0
 
@@ -152,14 +151,7 @@ object FistOfGuthixBots : PopulationController("fog") {
     }
 
     /** The engine's combat level for these levels, plus summoning's eighth (Skills.calculateCombatLevel). */
-    fun combatOf(m: Map<Int, Int>): Int {
-        fun l(s: Int) = m[s] ?: if (s == Skills.HITPOINTS) 10 else 1
-        val base = 0.25 * (l(Skills.DEFENCE) + l(Skills.HITPOINTS) + l(Skills.PRAYER) / 2)
-        val melee = 0.325 * (l(Skills.ATTACK) + l(Skills.STRENGTH))
-        val range = 0.325 * (l(Skills.RANGE) / 2 * 3)
-        val magic = 0.325 * (l(Skills.MAGIC) / 2 * 3)
-        return (base + maxOf(melee, range, magic)).toInt() + l(Skills.SUMMONING) / 8
-    }
+    fun combatOf(m: Map<Int, Int>) = Levels.combatOf(m) + (m[Skills.SUMMONING] ?: 1) / 8
 
     fun role(bot: MinigameBot) = FogRole.valueOf(bot.profile.role)
 
@@ -185,6 +177,8 @@ object FistOfGuthixBots : PopulationController("fog") {
         val p = bot.player
         return FogMatch.of(p) != null || Fog.WAITING_ROOM.insideBorder(p.location) || bot.memory["joining"] == true
     }
+
+    override fun inGame(bot: MinigameBot) = FogMatch.of(bot.player) != null
 
     override fun organise() {
         for (b in bots) {
@@ -400,6 +394,9 @@ object FistOfGuthixBots : PopulationController("fog") {
         if (gap(p.location, hunter.location) <= 1 && !p.properties.combatPulse.isAttacking && bot.canAttack(hunter)) { bot.attack(hunter); bot.task = "punching back" }
     }
 
+    /** Whether [bot], the hunted with its hunter on it, makes for a house: a hugger or an elite, once hurt ([SHELTERS_AT]). */
+    fun shelters(bot: MinigameBot) = (role(bot).houses || bot.profile.competence == Competence.ELITE) && bot.hp < bot.maxHp * SHELTERS_AT
+
     private fun hunted(bot: MinigameBot, m: FogMatch) {
         val p = bot.player
         val hunter = m.hunter
@@ -447,10 +444,9 @@ object FistOfGuthixBots : PopulationController("fog") {
             val orb = p.inventory.getSlot(Item(Fog.TELE_ORB))
             if (orb >= 0) { bot.interact(p.inventory.get(orb), "teleport"); return }
         }
-        // a hugger (and any elite bot) shelters in the nearest house when the hunter closes in; the rest run on even when
-        // hurt, since nothing charges inside
-        val hugs = role(bot).houses || skill == Competence.ELITE
-        if (close && hugs && m.canEnterHouse(p) == null) {
+        // a hugger (and any elite bot) shelters in the nearest house once hurt with the hunter on it; until then it runs, as
+        // the rest do even when hurt, since nothing charges inside
+        if (close && shelters(bot) && m.canEnterHouse(p) == null) {
             bot.task = "sheltering"
             val house = Fog.HOUSES.minByOrNull { it.getDistance(p.location) }!!
             val side = FogListeners.barrierNear(house, p.location)

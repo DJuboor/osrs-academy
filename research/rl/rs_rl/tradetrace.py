@@ -6,7 +6,7 @@ A scored session keeps only each private seed's end (its score, net worth and tr
 bot.py) and a seed's market is the seed's own, so the bot on a seed again is what it did there. The practice seeds are
 the public ones the session itself could play: a private seed's market laid out would be the season's answer key.
 
-    python -m rs_rl.tradetrace --jobs J --bench league/bench --out DIR   every trading session's trace, DIR/<job>.json
+    python -m rs_rl.tradetrace --jobs J --board web/league.json --bench league/bench --out DIR   each of the board's, DIR/<job>.json
 """
 from __future__ import annotations
 
@@ -58,22 +58,25 @@ def trace(task: str, player: Any, master: int, j: int = SEED) -> dict:
 
 def main() -> None:
     from . import grade as g
+    from .benchtrace import board_jobs
     from .leagueboard import sessions
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--jobs", type=pathlib.Path, required=True, help="the Bench's Harbor jobs")
+    ap.add_argument("--board", type=pathlib.Path, required=True, help="the board (web/league.json): its sessions are the ones traced")
     ap.add_argument("--bench", type=pathlib.Path, required=True, help="the Bench's tasks (each trading task's environment/practice/seeds.json)")
     ap.add_argument("--out", type=pathlib.Path, required=True, help="the folder of traces, one <job>.json a session (one there already is kept)")
     ap.add_argument("--user", default="nobody", help="the user a bot runs as, where this process may switch to it")
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     a.out.mkdir(parents=True, exist_ok=True)
+    shown = board_jobs(json.loads(a.board.read_text()))
     for (_, task), ss in sorted(sessions(a.jobs).items()):
         if task not in TASKS:
             continue
         seeds, _ = g.seeds_of(a.bench / task / "environment" / "practice" / "seeds.json")
         for s in ss:
             out = a.out / f"{s['job']}.json"
-            if out.exists() or s["agent"] in ("oracle", "nop") or not s["bot"].is_file():
+            if s["job"] not in shown or out.exists() or not s["bot"].is_file():
                 continue
             player = g.Sandboxed(s["name"], s["bot"], task, user=a.user)
             try:

@@ -26,7 +26,7 @@ import core.game.world.map.RegionManager
  */
 
 /**
- * Furniture options the cache offers that nothing answered (board item s-construction-dead-furniture): the chapel's
+ * Furniture options the cache offers that nothing answered: the chapel's
  * instruments play, tool stores and clockmaker's benches upgrade in place, and an oubliette cage's Build-in reaches the
  * floor under it. The dressers' Preen is ShavingStandHandler's, the chapel torches' Light BurnerListener's, the head
  * trophies' Talk-to MountedHeads'.

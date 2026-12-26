@@ -37,6 +37,7 @@
 * '''Left-click swaps:''' hold Shift and right-click anything to choose its left click.
 * '''[[Route Planner]]:''' Shift + click the world map and the way there is drawn on the ground.
 * '''Teleports''' on [[Skillcape|skillcapes]], the [[Max cape]], and a house with a portal nexus and jewellery box: see [[Teleportation]].
+* '''[[Skilling master|Skilling tasks]]''': Slayer's tasks and points for the other skills, with their own gem, [[Gatherer's ring|ring]] and [[Gatherer's outfit|outfit]].
 
 == The client ==
 The [[Game client|game client]] draws the 2009 game with Old School RuneScape's layout, orbs and menus, has RuneLite's [[Plugins|plugins]] built in ([[Quest Helper]] and a clue solver among them), and runs in a browser and on a phone: see [[Ways to play]].

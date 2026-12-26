@@ -279,8 +279,6 @@ public final class AcademySettings {
 
 	// ---- the academy's settings on disk ----
 
-	private static final String[] SAVED = {"wheelZoom", "shiftOne", "tradeFirst", "shiftSwaps", "opaque", "enterChat", "copilotColour", "copilotTab", "wikiBanner", "bankBar", "moreInfo", "drawDistance", "minimapZoom", "cameraZoom", "bankExpanded"};
-
 	/** Reads academy-settings.json once, at start. */
 	public static void load() {
 		renamed(new java.io.File("lab-settings.json"), FILE);
@@ -396,16 +394,6 @@ public final class AcademySettings {
 		dropFor = null;
 		if (category == WORLD) {
 			AcademyWorld.fetch();
-		}
-	}
-
-	/** Open on the category named (Display, Audio...): the Options tab's Graphics and Audio buttons. */
-	static void show(String name) {
-		show();
-		for (int i = 0; i < CATEGORIES.length; i++) {
-			if (CATEGORIES[i].equals(name)) {
-				category = i;
-			}
 		}
 	}
 

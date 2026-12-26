@@ -44,8 +44,6 @@ object Skrach {
     const val BOAT_VARBIT = 1908                           // the ogre boat at both shores (NPCs 3469/3470 show as 3472/3471)
     const val TREE_VARBIT = 1906                           // the dead tree at 2653,2963: its children 12550-12555 are the tree, the log and the boat
     const val ARROW_VARBIT = 1907                          // the tree on the Karamja beach at 2762,3081, with Rantz's arrow in it
-    val FELDIP_BOAT = Location(2657, 2966, 0)             // where the boat lies on the Feldip coast (observed on world 8)
-    val KARAMJA_BOAT = Location(2755, 3083, 0)            // and on the Karamja beach, under the tree with the arrow
     val FELDIP_LANDING = Location(2655, 2965, 0)
     val KARAMJA_LANDING = Location(2756, 3081, 0)
     val ARROW_TREE = ZoneBorders(2756, 3076, 2768, 3087)  // a fire within this of the tree with the arrow in it counts

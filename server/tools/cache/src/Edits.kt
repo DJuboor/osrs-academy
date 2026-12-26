@@ -914,6 +914,17 @@ val NEW_OBJS = listOf(
     // the Skilling master's satchel (content.skill.Satchel): a plain satchel in moss green, a brown strap and a gold buckle
     NewObj(14708, from = 10877, name = "Skilling master's satchel", options = listOf("Check", "Wear", "Get new task", null, "Drop"), wearable = true,
         recolour = mapOf(40161 to 17840, 39137 to 17832, 37093 to 5536, 38003 to 9015), params = worn("Check", "Get new task")),
+    // the Skilling master's gem (content.skill.SkillingGem): the enchanted gem in lime, clear of an emerald, with its options
+    NewObj(14710, from = 4155, name = "Gatherer's gem", options = listOf("Activate", "Check", "Get new task", null, "Drop"),
+        recolour = mapOf(931 to 16306, 918 to 16293, 478 to 15838)),
+    // the gatherer's ring (content.skill.SkillingRing), (8) to (1): the ring of slaying with the gatherer's gem's lime in it; the
+    // harvest gem, Rich pickings' drop, in autumn orange; and the eternal ring it makes, its gem the same
+    *(8 downTo 1).map { n -> NewObj(14733 - n, from = 13281, name = "Gatherer's ring($n)", options = listOf(null, "Wear", "Teleport", "Check", "Drop"), wearable = true,
+        recolour = mapOf(48839 to 16306, 48867 to 16334), params = worn("Teleport", "Check", "Get new task") + more("Get new task")) }.toTypedArray(),
+    NewObj(14733, from = 13281, name = "Gatherer's ring (eternal)", options = listOf(null, "Wear", "Teleport", "Check", "Drop"), wearable = true,
+        recolour = mapOf(48839 to 4018, 48867 to 4046), params = worn("Teleport", "Check", "Get new task") + more("Get new task")),
+    NewObj(14734, from = 4155, name = "Harvest gem", options = listOf(null, null, null, null, "Drop"),
+        recolour = mapOf(931 to 4018, 918 to 4005, 478 to 3550)),
     // OSRS's eternal slayer ring (content.skill.slayer.SuperiorItems.ETERNAL_RING): a ring of slaying, its gem in the eternal gem's teal,
     // with the ring's options but Rub (its teleports use no charge, so each place is an option)
     NewObj(14709, from = 13281, name = "Slayer ring (eternal)", options = listOf(null, "Wear", "Check", "Get new task", "Drop"), wearable = true,
@@ -1451,6 +1462,8 @@ val GUIDE_ROWS: List<GuideRow> get() = listOf(GuideRow(980, 2, 84, 16021, "Drago
         GuideRow(1000, 6, 59, 15706, "Members: Toxic trident", "toxic tridents", lead = "Members can now make ", tail = " from a magic fang and a mystic water staff."),
         GuideRow(980, 1, 78, 15702, "Members: Toxic blowpipe", "toxic blowpipes", lead = "Members can now make ", tail = " from a tanzanite fang."),
         GuideRow(1000, 5, 75, 14709, "Members: Slayer ring (eternal)", "eternal slayer rings", lead = "Members can now make ", tail = " from an eternal gem and a gold bar."),
+        GuideRow(1000, 5, 75, 14725, "Members: Gatherer's ring", "gatherer's rings", lead = "Members can now make ", tail = " from a gatherer's gem and a gold bar."),
+        GuideRow(1000, 5, 75, 14733, "Members: Gatherer's ring (eternal)", "eternal gatherer's rings", lead = "Members can now make ", tail = " from a harvest gem and a gold bar."),
     ) +
     POLYPORE_GUIDE_ROWS + C12_GUIDE_ROWS
 

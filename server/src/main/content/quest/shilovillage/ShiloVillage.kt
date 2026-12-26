@@ -380,8 +380,4 @@ class ShiloVillage : Quest(Quests.SHILO_VILLAGE, 114, 113, 2, SHILO_STAGE_VARP, 
 
     /** Jungle Potion, Crafting 20 and Agility 32 (QuestRequirements.SHILO); Smithing 4 is only for the bronze wire. */
     override fun hasRequirements(player: Player) = QuestRequirements.SHILO.requirements.all { it.evaluate(player).first }
-
-    override fun newInstance(`object`: Any?): Quest {
-        return this
-    }
 }

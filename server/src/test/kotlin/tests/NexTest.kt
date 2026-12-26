@@ -47,6 +47,21 @@ class NexTest {
         assertTrue(GroundItemManager.getItems().isEmpty()) // one piece each
     }
 
+    @Test fun theMessengerWaitsTillATalkIsOver() {
+        val player = TestUtils.getMockPlayer("nex-messenger")
+        core.api.setQuestStage(player, content.data.Quests.DESERT_TREASURE, 100)
+        assertTrue(FrozenDoor.owesLetter(player))
+        core.api.sendNPCDialogue(player, 0, "A long story.")
+        val talk = player.interfaceManager.chatbox
+        FrozenDoor.scheduleMessenger(player)
+        TestUtils.advanceTicks(60, false)
+        assertTrue(player.interfaceManager.chatbox === talk, "still in their talk")
+        assertFalse(player.inventory.contains(NexIds.LETTER, 1))
+        player.interfaceManager.closeChatbox()
+        TestUtils.advanceTicks(2, false)
+        assertTrue(player.inventory.contains(NexIds.LETTER, 1), "and then he comes")
+    }
+
     @Test fun fourPiecesAssembleTheKey() {
         val player = TestUtils.getMockPlayer("nex-assemble")
         NexIds.PIECES.dropLast(1).forEach { player.inventory.add(Item(it)) }
@@ -99,6 +114,18 @@ class NexTest {
     @Test fun phasesEndAtEachFifth() {
         assertEquals(listOf(2720, 2040, 1360, 680, 0), NexFight.Phase.values().map { it.threshold })
         assertEquals(listOf(NexIds.FUMUS, NexIds.UMBRA, NexIds.CRUOR, NexIds.GLACIES), NexFight.Phase.values().dropLast(1).map { it.mage })
+    }
+
+    /** A ruby bolt sets its own hit after the swing's was held at the line, and a recoil is no swing at all. */
+    @Test fun nothingHurtsNexBelowAPhasesLine() {
+        val nex = NPC(NexIds.NEX, NexIds.CENTRE).also { it.behavior = content.boss.nex.NexBehavior() }; val line = NexFight.phase.threshold
+        TestUtils.getMockPlayer("nexline").use { p ->
+            nex.skills.lifepoints = line + 30
+            nex.impactHandler.handleImpact(p, 100, core.game.node.entity.combat.CombatStyle.RANGE)
+            assertEquals(line, nex.skills.lifepoints)
+            nex.impactHandler.manualHit(p, 10, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+            assertEquals(line, nex.skills.lifepoints)
+        }
     }
 
     @Test fun uniquesAreEarnedGearAndTradeable() {

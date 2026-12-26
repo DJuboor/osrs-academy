@@ -309,7 +309,7 @@ open class RangeSwingHandler (vararg flags: SwingHandlerFlag) : CombatSwingHandl
     override fun getSetMultiplier(e: Entity?, skillId: Int): Double {
         if(skillId == Skills.RANGE) {
             if(e is Player && e.isWearingVoid(CombatStyle.RANGE)) {
-                return 1.2
+                return 1.1 // academy: a tenth, as in 2009 and OSRS (was a fifth)
             }
         }
         return 1.0

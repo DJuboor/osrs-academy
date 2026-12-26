@@ -240,11 +240,6 @@ class PluginListPanel extends PluginPanel
 		refresh();
 	}
 
-	void addFakePlugin(PluginConfigurationDescriptor... descriptor)
-	{
-		Collections.addAll(fakePlugins, descriptor);
-	}
-
 	void refresh()
 	{
 		// update enabled / disabled status of all items
@@ -264,13 +259,6 @@ class PluginListPanel extends PluginPanel
 		validate();
 
 		scrollPane.getVerticalScrollBar().setValue(scrollBarPosition);
-	}
-
-	void openWithFilter(String filter)
-	{
-		searchBar.setText(filter);
-		onSearchBarChanged();
-		muxer.pushState(this);
 	}
 
 	private void onSearchBarChanged()
@@ -361,30 +349,6 @@ class PluginListPanel extends PluginPanel
 		onSearchBarChanged();
 		validate();
 		scrollPane.getVerticalScrollBar().setValue(scrollBarPosition);
-	}
-
-	void openConfigurationPanel(String configGroup)
-	{
-		for (PluginListItem pluginListItem : pluginList)
-		{
-			if (pluginListItem.getPluginConfig().getName().equals(configGroup))
-			{
-				openConfigurationPanel(pluginListItem.getPluginConfig());
-				break;
-			}
-		}
-	}
-
-	void openConfigurationPanel(Plugin plugin)
-	{
-		for (PluginListItem pluginListItem : pluginList)
-		{
-			if (pluginListItem.getPluginConfig().getPlugin() == plugin)
-			{
-				openConfigurationPanel(pluginListItem.getPluginConfig());
-				break;
-			}
-		}
 	}
 
 	void openConfigurationPanel(PluginConfigurationDescriptor plugin)

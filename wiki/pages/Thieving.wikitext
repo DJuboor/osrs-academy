@@ -102,6 +102,7 @@ Dorgesh-Kaan's chests need a lockpick. A slip leaves the lock shut, so try again
 * [[Gloves of silence]]: 3 more successes in every 100.
 * [[Thieving cape]] (99): 10% more successes, and teleports to Ardougne market and the [[Rogues' Den]].
 * [[Rogue equipment]] from the [[Rogues' Den]]: may double what you pick, and always does with all five pieces.
+* [[Gatherer's outfit]]: on a [[Skilling master]] task, the full set makes anything count twice 5% of the time.
 * [[Seed box]], fourth tier: seeds go straight in.
 
 == Other ways to train ==

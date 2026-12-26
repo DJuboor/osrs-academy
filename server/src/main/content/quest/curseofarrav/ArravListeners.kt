@@ -3,9 +3,7 @@ package content.quest.curseofarrav
 import content.quest.curseofarrav.ArravIds as I
 import content.quest.curseofarrav.CurseOfArrav.Companion as Q
 import content.interfaces.BookInterface
-import content.interfaces.BookLine
-import content.interfaces.Page
-import content.interfaces.PageSet
+import content.interfaces.bookPages
 import core.api.*
 import core.game.global.action.ClimbActionHandler
 import core.game.interaction.IntType
@@ -320,9 +318,7 @@ object Heist {
             LETTERS.chunked(5).forEach { row -> lines.add(row.map { "$it: ${digit(p, n, it)}" }.joinToString("  ")) }
             lines.add("")
         }
-        val left = Page(*lines.take(11).mapIndexed { i, s -> BookLine(s, 55 + i) }.toTypedArray())
-        val right = Page(*lines.drop(11).take(11).mapIndexed { i, s -> BookLine(s, 66 + i) }.toTypedArray())
-        val contents = arrayOf(PageSet(left, right))
+        val contents = bookPages(lines)
         val show = { pl: Player, _: Int, _: Int -> BookInterface.pageSetup(pl, BookInterface.FANCY_BOOK_3_49, "Decoder strips", contents); true }
         setAttribute(p, BookInterface.CALLBACK_ATTRIBUTE, show)
         setAttribute(p, BookInterface.CURRENT_PAGE_ATTRIBUTE, 0)

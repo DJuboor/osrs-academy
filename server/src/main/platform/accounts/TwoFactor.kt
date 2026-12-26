@@ -56,7 +56,6 @@ object TwoFactor {
     private const val BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
     private const val PLAIN = "abcdefghjkmnpqrstuvwxyz23456789" // a recovery code's letters: none that reads as another
     private val random = SecureRandom()
-    @Volatile private var made: Any? = null
 
     /** What the secrets are encrypted under: the website's token, which every world the portal reaches holds (a test's own). */
     @Volatile var key: () -> String = { platform.live.Signup.token() ?: "" }
@@ -66,22 +65,13 @@ object TwoFactor {
     private fun name(account: String) = account.trim().lowercase().replace(' ', '_')
     private fun sha(text: String) = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 
-    private fun <T> db(block: (Connection) -> T): T? {
-        val connect = LoginTokens.connect ?: return null
-        return connect().use { c ->
-            if (made !== connect) {
-                core.tools.LegacyNames.renameTables(c, TABLE, CODES, PASSED)
-                c.createStatement().use {
-                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $TABLE (account VARCHAR(12) NOT NULL PRIMARY KEY, secret VARCHAR(128) NOT NULL, confirmed BIGINT NOT NULL, last_step BIGINT NOT NULL)")
-                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $CODES (account VARCHAR(12) NOT NULL, hash CHAR(64) NOT NULL, PRIMARY KEY (account, hash))")
-                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $PASSED (hash CHAR(64) NOT NULL PRIMARY KEY, account VARCHAR(12) NOT NULL, expires BIGINT NOT NULL)")
-                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $TRIES (id CHAR(16) NOT NULL, who VARCHAR(80) NOT NULL, at BIGINT NOT NULL, PRIMARY KEY (id, who))")
-                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $OFF (account VARCHAR(12) NOT NULL PRIMARY KEY, at BIGINT NOT NULL)")
-                }
-                made = connect
-            }
-            block(c)
-        }
+    private val db = AccountTables { c, s ->
+        core.tools.LegacyNames.renameTables(c, TABLE, CODES, PASSED)
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $TABLE (account VARCHAR(12) NOT NULL PRIMARY KEY, secret VARCHAR(128) NOT NULL, confirmed BIGINT NOT NULL, last_step BIGINT NOT NULL)")
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $CODES (account VARCHAR(12) NOT NULL, hash CHAR(64) NOT NULL, PRIMARY KEY (account, hash))")
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $PASSED (hash CHAR(64) NOT NULL PRIMARY KEY, account VARCHAR(12) NOT NULL, expires BIGINT NOT NULL)")
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $TRIES (id CHAR(16) NOT NULL, who VARCHAR(80) NOT NULL, at BIGINT NOT NULL, PRIMARY KEY (id, who))")
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $OFF (account VARCHAR(12) NOT NULL PRIMARY KEY, at BIGINT NOT NULL)")
     }
 
     // ---- the code (RFC 4226, RFC 6238) ----

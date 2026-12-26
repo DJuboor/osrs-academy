@@ -1082,6 +1082,21 @@ class DungeonWarpedBossesTest {
         assertEquals(20, hits.count { it > 0 }, 1); assertTrue(hits.max() <= g.most)
     }
 
+    @Test fun world_gorger_crushes_in_an_attack_s_place_never_beside_it() = withGorger("place") { (p), _, g ->
+        g.watching.forEach { val f = FamishedEye::class.java.getDeclaredField("shotAt"); f.isAccessible = true; f.set(it, Int.MAX_VALUE) }
+        val n = g.npc; val crush = Bosses.anim(14894).id
+        p.properties.isRetaliating = false // stays where he is
+        n.attack(p)
+        var tries = 0
+        while (g.done.isEmpty() && tries++ < 60) { feed(p); TestUtils.advanceTicks(1, false) }
+        assertEquals(1, g.done.values.sum(), "he attacks who is beside him")
+        n.animator.forceAnimation(core.game.world.update.flag.context.Animation(-1))
+        p.properties.teleportLocation = n.location.transform(2, 2, 0)
+        val seen = (1..8).map { feed(p); TestUtils.advanceTicks(1, false); n.animator.animation?.id?.takeIf { it >= 0 } }
+        assertEquals(List(7) { null } + crush, seen, "crushed when his next attack is due")
+        assertEquals(1, g.done.values.sum(), "in its place")
+    }
+
     @Test fun world_gorger_stands_on_his_spot_and_his_eyes_look_in_from_their_walls_however_his_room_is_turned() {
         for (turns in 0..3) withGorger("turn$turns", 0, turns) { (p), d, g ->
             val n = g.npc; val base = d.map.roomBase(d.layout.boss); val s = n.size(); val spot = n.properties.spawnLocation

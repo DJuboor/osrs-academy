@@ -204,24 +204,6 @@ public final class AcademyPhoneSheet {
 			}
 
 			@Override
-			public MouseEvent mouseClicked(MouseEvent e) {
-				if (up()) {
-					e.consume();
-				}
-				return e;
-			}
-
-			@Override
-			public MouseEvent mouseEntered(MouseEvent e) {
-				return e;
-			}
-
-			@Override
-			public MouseEvent mouseExited(MouseEvent e) {
-				return e;
-			}
-
-			@Override
 			public MouseEvent mouseMoved(MouseEvent e) {
 				return e;
 			}

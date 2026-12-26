@@ -101,7 +101,6 @@ class SalamanderSwingHandler(private var style: CombatStyle) : CombatSwingHandle
                 bonus += getSalamanderMagicDamageBonus(entity.equipment[3].id)
             }
             var cumulativeStr = level.toDouble()
-            cumulativeStr *= getSetMultiplier(entity, Skills.MAGIC)
             cumulativeStr *= (bonus + 64)
             return floor((0.5 + (ceil(cumulativeStr) / 640.0)) * modifier).toInt()
         }

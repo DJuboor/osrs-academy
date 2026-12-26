@@ -2,6 +2,7 @@ package platform.agent
 
 import core.api.StartupListener
 import core.api.TickListener
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.ClientInfo
 import core.game.node.entity.player.info.PlayerDetails
@@ -191,6 +192,13 @@ object Agents {
         }
     }
 
+    /** What [npc] shouts over its head, a boss's warning among it: an event for every agent within 15 tiles on the same floor. */
+    @JvmStatic
+    fun shouted(npc: NPC, text: String) {
+        for (a in online.values) if (a.player?.location?.withinMaxnormDistance(npc.location, 15) == true)
+            a.log.add("shout", mapOf("npc" to npc.name, "id" to npc.id, "index" to npc.index, "x" to npc.location.x, "y" to npc.location.y, "text" to text))
+    }
+
     /**
      * Logs a player in without a client, by the path a client's login takes after its packet is decoded:
      * check the account ([credentials]: auto_register creates it on first use), then Login.proceedWith with an [AgentSession].
@@ -361,10 +369,7 @@ class AgentLayer : TickListener, StartupListener {
                 .get(5, java.util.concurrent.TimeUnit.SECONDS))
         }
         // the client's Party Panel: the hitpoints and prayer of the player's own Group Finder group
-        Mcp.context("/api/client/party") { ex ->
-            val player = platform.live.Http.query(ex)["player"] ?: ""
-            if (platform.live.Access.requirePlayer(ex, player)) platform.live.Http.jsonText(ex, content.system.groupfinder.PartyStatus.answer(player))
-        }
+        Mcp.context("/api/client/party") { ex -> content.system.groupfinder.PartyStatus.handle(ex) }
         // the client's quest helper: the quest_helper tool's own answer for a player (one quest), or their quest list
         Mcp.context("/api/quest-helper") { ex ->
             val q = platform.live.Http.query(ex)

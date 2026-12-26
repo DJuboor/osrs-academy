@@ -43,10 +43,7 @@ import org.rs09.consts.NPCs
 
 private const val RALPH = NPCs.YOUNG_RALPH_7834
 private const val HARRY = NPCs.HEAVY_HANDED_HARRY_7840
-private const val OFFICER = NPCs.CUSTOMS_OFFICER_7839
-private const val LOCKER = NPCs.LOCKER_OFFICER_7842
 private const val SERGEANT = NPCs.CUSTOMS_SERGEANT_7830
-private const val BARMAN = NPCs.BARTENDER_734
 private const val PARROT = NPCs.PARROT_4535
 /** Ralph reads lips: the player's side is mouthed, as the transcript's blue lines. */
 private fun mouthed(s: String) = "<col=0000ff>($s)</col>"

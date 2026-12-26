@@ -91,6 +91,11 @@ prune *args:
 test:
     deploy/ship/slot.sh deploy/gate.sh
 
+# after a change under deploy/: the ship's and the hosts' scripts against stand-ins (the gate leaves them out)
+[group('operate a host')]
+test-deploy *args:
+    uv run -q --with pyyaml --with pytest pytest -q -p no:cacheprovider deploy "$@"
+
 # (main built in .worktrees/aws with config.aws.yaml, RA_CONFIG another: boot the dev world and read its log, then the
 # players' worlds and the services; --client-required: the worlds refuse older clients at login until they update themselves to
 # this one; --relay: fit the relay to the worlds that restart (deploy/README.md); --dev: this tree's commit on the dev world of config.yaml only; --help: the plan, nothing shipped)
@@ -258,8 +263,9 @@ research *args:
     @deploy/folder.sh research research "$@"
 
 # (research/rl/league/bench: the tasks, the bot writer's guide and the images; Harbor on config.yaml's host, the board
-# refitted into web/league.json, the /league page's)
-# a model's Bench sessions on the League's tasks (all by default), then the board: `just bench oracle` checks the tasks
+# refitted into web/league.json, the /bench page's; `just bench record` and `just bench export`: its replays, traces and
+# trades for the site)
+# a model's Bench sessions on the League's tasks (all by default), then the board: `just bench board` grades the kept bots again
 [group('league')]
 bench *args:
     #!/usr/bin/env bash
@@ -279,7 +285,7 @@ bench *args:
         tests/test_grade.py::test_the_pit_panel_plays_every_table_on_every_seed \
         tests/test_grade.py::test_a_failed_opponent_cannot_populate_the_practice_cache
     fi
-    [ $# -eq 0 ] || {{need_config}}
+    case " $* " in "  "|*" --help "*|*" -h "*) ;; *) {{need_config}} ;; esac
     exec research/rl/league/bench/bench.sh "$@"
 
 # (the kernel runs here: `just research rl setup` builds it; outside this repository, `uvx academy-league practice`)

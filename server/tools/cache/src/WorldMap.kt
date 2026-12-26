@@ -3,10 +3,8 @@ package academy.cache
 import io.netty.buffer.ByteBuf
 import io.netty.buffer.ByteBufUtil
 import io.netty.buffer.Unpooled
-import org.openrs2.cache.Cache
 import org.openrs2.crypto.SymmetricKey
 import java.io.ByteArrayOutputStream
-import java.nio.file.Files
 import java.nio.file.Path
 
 /** The world map (the full map interface): archive 23, group "main", whose file "loc" holds its walls, locs and map icons. */
@@ -86,7 +84,7 @@ fun editWorldMap(root: Path, dryRun: Boolean) {
     val icons = LOC_ADDITIONS.filter { it.type == 22 && it.plane == 0 }
     if (icons.isEmpty()) return
     openCache(root).use { cache ->
-        val bytes = cache.read(WORLD_MAP, "main", "loc").let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
+        val bytes = cache.read(WORLD_MAP, "main", "loc").bytes()
         val blocks = WorldMapBlock.decode(bytes).toMutableList()
         check(WorldMapBlock.encode(blocks).contentEquals(bytes)) { "world map: re-encoding its locs changed them" }
         var changed = false
@@ -115,12 +113,7 @@ fun editWorldMap(root: Path, dryRun: Boolean) {
  */
 fun editWorldMapSquares(root: Path, dryRun: Boolean) {
     val squares = DAEMONHEIM_SQUARES + AL_KHARID_JETTY_SQUARE + ZUL_ANDRA_SQUARES
-    val xteas = Files.readString(root.toAbsolutePath().parent.resolve("configs/xteas.json"))
-    fun key(region: Int): SymmetricKey {
-        val m = Regex("\"regionId\":\\s*\"$region\",\\s*\"keys\":\\s*\"([^\"]+)\"").find(xteas) ?: return SymmetricKey.ZERO
-        val k = m.groupValues[1].split(',').map { it.trim().toInt() }
-        return SymmetricKey(k[0], k[1], k[2], k[3])
-    }
+    val key = MapKeys(root)
     openCache(root).use { cache ->
         fun bytes(b: ByteBuf): ByteArray = try { ByteBufUtil.getBytes(b) } finally { b.release() }
         val locs = HashMap<Int, Loc>()

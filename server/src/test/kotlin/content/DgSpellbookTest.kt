@@ -2,6 +2,7 @@ package content
 
 import TestUtils
 import content.data.Quests
+import content.minigame.dungeoneering.Boss
 import content.minigame.dungeoneering.DgSpellbook
 import content.minigame.dungeoneering.Dg
 import content.minigame.dungeoneering.Dungeon
@@ -189,6 +190,21 @@ class DgSpellbookTest {
         TestUtils.advanceTicks(20, false)
         assertSame(d, Dungeon.of(p))
         assertEquals(d.home, p.location)
+    }
+
+    @Test fun no_teleport_leaves_the_icefiends_room_or_a_hard_mode_boss_room() {
+        val rooms = listOf(Triple(Boss.LUMINESCENT_ICEFIEND, false, true), Triple(Boss.ICY_BONES, true, true), Triple(Boss.ICY_BONES, false, false))
+        for ((boss, hard, holds) in rooms) {
+            val p = mage("held$boss$hard")
+            val d = Dungeon(DungeonSettings(3, 1, DungeonSize.SMALL, 1, hard = hard), listOf(p), boss = boss).also { it.start() }
+            TestUtils.advanceTicks(2, false)
+            d.open(d.layout.boss)
+            d.bossMonster!!.isAggressive = false
+            p.properties.teleportLocation = d.map.tile(d.layout.boss, 7, 2); TestUtils.advanceTicks(1, false)
+            SpellListeners.run(DgSpellbook.HOME, SpellListener.NONE, "dungeoneering", p)
+            TestUtils.advanceTicks(20, false)
+            assertEquals(if (holds) d.layout.boss else d.layout.start, d.map.roomAt(p.location), "$boss, hard mode $hard")
+        }
     }
 
     @Test fun a_walk_click_ends_the_books_home_teleport() {

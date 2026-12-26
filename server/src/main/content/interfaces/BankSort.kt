@@ -98,7 +98,7 @@ object BankSort {
 
     /** Reward containers, in bank order. */
     val REWARDS: List<Int> = listOf(RewardItems.RUNE_POUCH, RewardItems.ENHANCED_RUNE_POUCH, CollectorItems.LOOTING_BAG, CollectorItems.LOOTING_BAG_OPEN,
-        RewardItems.SEED_BOX, RewardItems.HERB_SACK, CollectorItems.MINING_BAG, content.skill.Satchel.ID, UltraPouch.ID, CollectorItems.BONECRUSHER,
+        RewardItems.SEED_BOX, RewardItems.HERB_SACK, CollectorItems.MINING_BAG, content.skill.Satchel.ID, content.skill.SkillingGem.ID, content.skill.SkillingRing.GEM, UltraPouch.ID, CollectorItems.BONECRUSHER,
         CollectorItems.CHARM_COLLECTOR, SuperiorItems.IMBUED_HEART, SuperiorItems.ETERNAL_GEM)
 
     /** Tools, skill by skill: the toolbelt's own lists, hunting traps, rope and the Runecrafting pouches. */

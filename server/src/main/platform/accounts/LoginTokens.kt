@@ -30,9 +30,6 @@ object LoginTokens {
         set(value) { field = value; made = false }
     @Volatile private var made = false
 
-    private fun key(account: String) = account.trim().lowercase().replace(' ', '_')
-
-    private fun hash(token: String) = MessageDigest.getInstance("SHA-256").digest(token.toByteArray()).joinToString("") { "%02x".format(it) }
 
     /** Whether [s] could be a token: a password of another shape never costs a lookup. */
     fun looksLike(s: String) = SHAPE.matches(s)

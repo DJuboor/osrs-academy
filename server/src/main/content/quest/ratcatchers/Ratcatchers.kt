@@ -210,21 +210,11 @@ class Ratcatchers : Quest(Quests.RATCATCHERS, 101, 100, 2, VARP, VARBIT, 0, 1, V
     }
 
     /** Quest.start would set stage 10; this quest's stages are its config values halved, so it starts at 2. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) = isQuestComplete(player, Quests.ICTHLARINS_LITTLE_HELPER)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         setVarbit(player, VARBIT, varbitValue(stage(player)), true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

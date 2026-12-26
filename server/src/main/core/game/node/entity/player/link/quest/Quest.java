@@ -112,15 +112,22 @@ public abstract class Quest implements Plugin<Object> {
 	}
 
 	@Override
-	public abstract Quest newInstance(Object object);
+	public Quest newInstance(Object object) { // academy: a quest is its own instance
+		return this;
+	}
 	
 	/**
 	 * Starts this quest.
 	 * @param player The player.
 	 */
 	public void start(Player player) {
-		player.getQuestRepository().setStage(this, 10);
+		player.getQuestRepository().setStage(this, startStage());
 		player.getQuestRepository().syncronizeTab(player);
+	}
+
+	/** academy: the stage a player starts at: 10, unless the quest numbers its stages itself. */
+	public int startStage() {
+		return 10;
 	}
 	
 	/**

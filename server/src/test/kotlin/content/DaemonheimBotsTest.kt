@@ -2,6 +2,8 @@ package content
 
 import TestUtils
 import content.minigame.dungeoneering.*
+import content.system.groupfinder.Activities
+import content.system.groupfinder.GroupFinder
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
@@ -43,6 +45,12 @@ class DaemonheimBotsTest {
         p.properties.teleportLocation?.let { p.location = it; p.properties.teleportLocation = null }
     }
 
+    /**
+     * A complexity without puzzle rooms, for the ways a companion is to walk: some leave a gap or a rock no companion crosses,
+     * though solved by the test's word, and which puzzle a seed gives goes by the companions' levels, drawn at random.
+     */
+    private val NO_PUZZLES = 2
+
     @Test fun companions_are_near_the_person_and_go_down_armed() {
         val p = delver("dg-suited", 50, 65)
         try {
@@ -57,6 +65,31 @@ class DaemonheimBotsTest {
             repeat(30) { settle(p) }
             for (b in bots) assertNotNull(b.player.equipment[3], "${b.name} has no weapon in hand")
         } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
+    }
+
+    @Test fun a_group_finder_companion_keeps_no_one_from_their_floors() {
+        val low = delver("dg-low", 30, 45); val high = delver("dg-high", 120, 99)
+        low.setAttribute("/save:dg:unlocked", 15); high.setAttribute("/save:dg:unlocked", 60)
+        val dungeoneering = Activities.get(Parties.ACTIVITY)!!
+        MinigameBots.countOverride["dg"] = 6
+        /** The bot that joins [team], with only bots of the low one's level in the castle. */
+        fun joins(vararg team: Player): Player {
+            DaemonheimBots.clear(); GroupFinder.clear()
+            high.location = Location.create(3200, 3200, 0)
+            repeat(3) { DaemonheimBots.spawn() }
+            high.location = low.location
+            val g = GroupFinder.create(team[0], dungeoneering, size = 5, kinds = GroupFinder.Kind.PEOPLE.bit or GroupFinder.Kind.BOT.bit)!!
+            for (q in team.drop(1)) assertNull(GroupFinder.join(q, g))
+            assertEquals(GroupFinder.Kind.BOT, GroupFinder.fill(g))
+            val bot = g.members.last().player!!
+            assertEquals(Parties.of(team.toList()).deepest, Parties.of(team.toList() + bot).deepest, "Dungeoneering ${bot.skills.getStaticLevel(Skills.DUNGEONEERING)} beside ${team.map { it.name }}")
+            assertTrue(bot.properties.currentCombatLevel <= team.minOf { it.properties.currentCombatLevel } + 25)
+            return bot
+        }
+        try {
+            assertTrue(joins(high).skills.getStaticLevel(Skills.DUNGEONEERING) >= 119)
+            joins(high, low)
+        } finally { GroupFinder.clear(); low.close(); high.close() }
     }
 
     /** The room of [d] whose puzzle is the fallen rock. */
@@ -134,7 +167,7 @@ class DaemonheimBotsTest {
         val p = delver("dg-rally", 50, 65)
         try {
             val bots = (0 until 3).map { DaemonheimBots.spawn(p.location.transform(it - 1, 1, 0)) }
-            val d = Dungeon(DungeonSettings(8, 4, DungeonSize.SMALL, 4), listOf(p) + bots.map { it.player }, 50001L)
+            val d = Dungeon(DungeonSettings(8, NO_PUZZLES, DungeonSize.SMALL, 4), listOf(p) + bots.map { it.player }, 50001L)
             d.start(); repeat(3) { settle(p) }
             val way = d.layout.criticalPath.dropLast(1)
             d.layout.doors.values.forEach { if (it is Door.Key) d.keys += it.obj }
@@ -186,7 +219,7 @@ class DaemonheimBotsTest {
         try {
             val bots = (0 until 2).map { DaemonheimBots.spawn(p.location.transform(it, 1, 0)) }
             // a plain door left shut next to the way there: a room to explore
-            val d = (1L..300L).asSequence().map { Dungeon(DungeonSettings(8, 6, DungeonSize.SMALL, 3), listOf(p) + bots.map { it.player }, it) }.first { d ->
+            val d = (1L..300L).asSequence().map { Dungeon(DungeonSettings(8, NO_PUZZLES, DungeonSize.SMALL, 3), listOf(p) + bots.map { it.player }, it) }.first { d ->
                 val near = d.layout.pathTo(d.layout.boss).dropLast(1).takeLast(2)
                 d.layout.rooms.any { it !in d.layout.pathTo(d.layout.boss) && d.layout.parent[it] in near && d.layout.doors[it] == Door.Open }
             }

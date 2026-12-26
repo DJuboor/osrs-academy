@@ -1,5 +1,5 @@
 '''Plugins''' are the extras built into the [[Game client|game client]]: timers, highlights, calculators, a quest helper and more, most of them RuneLite's own. There is nothing to download. Open the wrench in the side bar at the right of the window, find a plugin by name, and switch it on or off; the cog beside it opens its settings.
-<!--also: Plugin; Plugin list; List of plugins; Client plugins; RuneLite; Runelite plugins; Plugin hub; Overlays; Addons; HD; HD mode; GPU; 117 HD; Graphics card; Stretched mode; Bigger interface; Make the game bigger; Camera zoom; FPS; Unlock FPS; Ground items; Ground markers; Tile markers; Object markers; Loot tracker; XP tracker; Xp drops; Skill calculator; Banked experience; Boosts; Status bars; Idle notifier; Entity hider; Key remapping; WASD; Inventory tags; Party panel; NPC indicators; Player indicators; Clue helper; Clue solver; Clue scroll plugin; Puzzle solver; Zulrah helper; Drop table; Item charges; Menu entry swapper; Fight cave waves; Time tracking; Farming timer; World hopper; Slayer plugin-->
+<!--also: Plugin; Plugin list; List of plugins; Client plugins; RuneLite; Runelite plugins; Plugin hub; Overlays; Addons; HD; HD mode; GPU; 117 HD; Graphics card; Stretched mode; Bigger interface; Make the game bigger; Camera zoom; FPS; Unlock FPS; Ground items; Ground markers; Tile markers; Object markers; Loot tracker; XP tracker; Xp drops; Skill calculator; Banked experience; Boosts; Status bars; Idle notifier; Entity hider; Key remapping; WASD; Inventory tags; Party panel; NPC indicators; Player indicators; Clue helper; Clue solver; Clue scroll plugin; Puzzle solver; Zulrah helper; Drop table; Item charges; Menu entry swapper; Fight cave waves; Time tracking; Farming timer; World hopper; Slayer plugin; Skilling Slayer plugin-->
 
 Plugins read this world, not Old School RuneScape: respawn timers follow this world's respawns, the XP tools its rates, the drop viewer its drops. In a browser and on a phone you have the same list. Your settings belong to your account, so they follow you to any computer.
 
@@ -30,6 +30,8 @@ The ones people ask for most:
 | Runecraft || The [[Abyss]]'s rifts on the minimap and in the scene || on
 |-
 | Skill Calculator || A panel of the actions left to a level, with this world's experience and bonuses || on
+|-
+| Skilling Slayer || Your [[Skilling master]] task: what is left of it, what it needs and good places for it, and its targets outlined || on
 |-
 | Thieving || Pickpocket success, coins, stalls and chests || off
 |-

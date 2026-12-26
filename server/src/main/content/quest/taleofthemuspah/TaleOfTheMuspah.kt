@@ -156,23 +156,13 @@ class TaleOfTheMuspah : Quest(Quests.THE_TALE_OF_THE_MUSPAH, 164, 7, 1, VARP, VA
         addItemOrDrop(player, Items.SAPPHIRE_1607, 4)
     }
 
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, FOLLOWED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = FOLLOWED
 
     override fun hasRequirements(player: Player) = meetsLevels(player)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         val stage = getStage(player)
         setVarbit(player, VARBIT_STATUE, when { stage >= STATUE -> 3; stage >= DESCRIBED -> 1; else -> 0 })
         setVarbit(player, VARBIT_LOG, when { stage >= CANOE_MADE -> 2; stage >= CANOE_SHOWN -> 1; else -> 0 })
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

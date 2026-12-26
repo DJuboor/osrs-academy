@@ -31,6 +31,22 @@ public final class LocalDateTime {
 		return get(java.util.Calendar.MINUTE);
 	}
 
+	public int getSecond() {
+		return get(java.util.Calendar.SECOND);
+	}
+
+	public int getDayOfMonth() {
+		return get(java.util.Calendar.DAY_OF_MONTH);
+	}
+
+	public int getMonthValue() {
+		return get(java.util.Calendar.MONTH) + 1;
+	}
+
+	public int getYear() {
+		return get(java.util.Calendar.YEAR);
+	}
+
 	public DayOfWeek getDayOfWeek() {
 		return DayOfWeek.values()[(get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7];
 	}

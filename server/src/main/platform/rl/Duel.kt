@@ -311,7 +311,7 @@ object Duel {
         attributes = MAIN.attributes, ring = true)
 
     /** A 2009 void ranger (42 in each combat stat, 22 Prayer; 70 Ranged for the crossbow, 50 Attack and Strength for the
-     *  maul): void top, robe, gloves and ranger helm (the set's effect: a fifth more ranged accuracy and strength), rune
+     *  maul): void top, robe, gloves and ranger helm (the set's effect: a tenth more ranged accuracy and strength), rune
      *  crossbow with diamond bolts (e), Ava's accumulator, a rune kiteshield; a rune scimitar set for the maul's special.
      *  22 Prayer reaches no protection prayer and no Eagle Eye: Superhuman Strength and Improved Reflexes. */
     val VOID = Build("void", stats(50, 50, 42, 70, 22, 70, 42),

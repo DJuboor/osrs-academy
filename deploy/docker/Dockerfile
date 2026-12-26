@@ -13,8 +13,9 @@
 #   wiki       the wiki, its database built from the snapshot, the academy's pages and the knowledge store
 #   viewer     the 3D viewer's committed sets, exported from the cache (server/tools/viewer)
 #   mapbuild   the map renderer (web/map/renderer) built for the website's live map, at /map/renderer
-#   web        the public website (web/): its pages and server, with the UI, item and map sprites and the fonts they are
-#              drawn with, and the live map: its renderer, the panels' layout and the game's cache it reads archive by archive
+#   web        the public website (web/): its pages and server, with the item and map sprites and the fonts they are drawn
+#              with, and the live map: its renderer, the panels' layout and the game's cache it reads archive by archive (the
+#              interface sprites are made from it too)
 #   camera     the Discord player's camera (deploy/camera.py): what the game client runs on, the client itself mounted
 # Built for another platform (`--platform linux/amd64` on an arm64 build host, deploy/stack.sh), the build, mapbuild,
 # dump, knowledge, wikidb and viewersite still run on the build machine's own ($BUILDPLATFORM: what they make is the same
@@ -130,7 +131,7 @@ CMD ["python", "server/tools/viewer/serve.py", "/site", "/data", "7820"]
 FROM --platform=$BUILDPLATFORM node:20-bookworm-slim@sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0 AS mapbuild
 WORKDIR /map/renderer
 COPY web/map/renderer/package.json web/map/renderer/package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm HUSKY=0 npm ci --legacy-peer-deps --no-audit --no-fund
+RUN --mount=type=cache,target=/root/.npm npm ci --legacy-peer-deps --no-audit --no-fund
 COPY web/map/renderer ./
 RUN CI=false GENERATE_SOURCEMAP=false PUBLIC_URL=/map/renderer BUILD_PATH=build-map npm run build
 
@@ -148,7 +149,7 @@ COPY server/data/cache /data/cache
 COPY server/data/configs/xteas.json /data/configs/xteas.json
 COPY web/map/ifaces.js /map/ifaces.js
 COPY --from=mapbuild /map/renderer/build-map /map/renderer/build-map
-COPY web/serve.py web/apidocs.py web/qr.py web/icons.py web/mailstyle.py web/mailcaps.py web/maphide.py ./
+COPY web/serve.py web/apidocs.py web/qr.py web/icons.py web/uisprites.py web/mailstyle.py web/mailcaps.py web/maphide.py ./
 COPY web/pages ./pages
 COPY web/static ./static
 COPY web/credits.json web/league.json web/api-examples.json ./

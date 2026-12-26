@@ -98,8 +98,6 @@ object Ghorrock {
 
     fun trapdoorThawed() = warm(5)
 
-    fun isMelted(ice: Int) = melted[ice]
-
     /** Back to the start: the three globes on their pedestals, every block frozen but those a starting globe melts. */
     fun reset() {
         for (i in holding.indices) holding[i] = START[i] ?: 0

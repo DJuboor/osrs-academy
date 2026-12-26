@@ -4,8 +4,6 @@
 //   item/{id}.png   every item's icon, drawn the way the client draws it (the model at its 2D angles and zoom into a
 //                   32x32 cell, its textures, the black outline, the shadow; a bank note is the sheet of paper with its
 //                   item, smaller, over it)
-//   ui/{archive}.png or ui/{archive}_{n}.png   every sprite of the sprite index, for the panel art and the skill icons
-//   ui/index.json   what was exported, for the contact sheet
 //   map/...         the surface (level 0) as the minimap draws it, for the map view zoomed out past what the 3D
 //                   scene holds: a WebP per square, an overview of them all, an index (`?what=map`)
 // Opened at /map/export on the serving origin. Software rendering only; no WebGL.
@@ -20,7 +18,6 @@ import { Bzip2 } from "../rs/compression/Bzip2";
 import { Gzip } from "../rs/compression/Gzip";
 import { Model } from "../rs/model/Model";
 import { ModelData } from "../rs/model/ModelData";
-import { SpriteLoader } from "../rs/sprite/SpriteLoader";
 import { ProceduralTextureLoader } from "../rs/texture/ProceduralTextureLoader";
 import { TextureLoader } from "../rs/texture/TextureLoader";
 import { HSL_RGB_MAP } from "../rs/util/ColorUtil";
@@ -303,7 +300,7 @@ export async function runExport(root: HTMLElement): Promise<void> {
     const sheet = el("div", "display:flex;flex-wrap:wrap;gap:2px;max-width:1200px");
     root.appendChild(sheet);
     const params = new URLSearchParams(window.location.search);
-    const what = params.get("what") || "items,ui";
+    const what = params.get("what") || "items";
     const limit = Number(params.get("limit") || 0);
 
     await Promise.all([Bzip2.initWasm(), Gzip.initWasm(), Hasher.init()]);
@@ -427,45 +424,6 @@ export async function runExport(root: HTMLElement): Promise<void> {
         await send("map/overview.webp", await overview.convertToBlob({ type: "image/webp", quality: 0.8 }));
         await send("map/index.json", new Blob([JSON.stringify({ v: Date.now(), squares: done, overview: { x0, y0, cols, rows, px: OV } })], { type: "application/json" }));
         status.textContent = `map done: ${done.length} squares`;
-    }
-
-    if (what.includes("ui")) {
-        const spriteIndex = cacheSystem.getIndex(IndexType.DAT2.sprites);
-        const ids = spriteIndex.getArchiveIds();
-        const index: { archive: number; count: number; width: number; height: number }[] = [];
-        for (let k = 0; k < ids.length; k++) {
-            const archive = ids[k];
-            let sprites;
-            try { sprites = SpriteLoader.loadIntoIndexedSprites(spriteIndex, archive); } catch (e) { sprites = undefined; }
-            if (!sprites || !sprites.length) continue;
-            index.push({ archive, count: sprites.length, width: sprites[0].width, height: sprites[0].height });
-            for (let i = 0; i < sprites.length; i++) {
-                const s = sprites[i];
-                const w = s.width, h = s.height;
-                if (!w || !h || w > 1024 || h > 1024) continue;
-                const px = new Int32Array(w * h);
-                for (let y = 0; y < s.subHeight; y++) {
-                    for (let x = 0; x < s.subWidth; x++) {
-                        const p = s.pixels[y * s.subWidth + x];
-                        if (p === 0) continue;
-                        const X = x + s.xOffset, Y = y + s.yOffset;
-                        if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
-                        px[Y * w + X] = (s.palette[p & 0xff] & 0xffffff) || 2;
-                    }
-                }
-                const img = toImageData(px, w, h);
-                await send(sprites.length === 1 ? `ui/${archive}.png` : `ui/${archive}_${i}.png`, await toPng(img));
-                if (k % 10 === 0 && i === 0 && w <= 200 && h <= 200) {
-                    const c = document.createElement("canvas");
-                    c.width = w; c.height = h;
-                    c.getContext("2d")!.putImageData(img, 0, 0);
-                    c.title = `ui ${archive}`;
-                    sheet.appendChild(c);
-                }
-            }
-            if (k % 100 === 0) { status.textContent = `ui: ${k} of ${ids.length} groups, sent ${sent}, failed ${failed}`; await new Promise((r) => setTimeout(r, 0)); }
-        }
-        await send("ui/index.json", new Blob([JSON.stringify(index)], { type: "application/json" }));
     }
 
     if (what.includes("ifaces")) {

@@ -137,6 +137,12 @@ export class Players {
         return { head, base: icon !== -1 ? icon : head };
     }
 
+    /** The type an NPC is drawn as: one whose look goes by a player's progress (a quest's people) has the form a player who
+     *  has done nothing sees; undefined for one the client shows that player nothing of. */
+    form(npc: number): NpcType | undefined {
+        return this.mv.npcTypeLoader.load(npc).form(this.mv.varManager, this.mv.npcTypeLoader);
+    }
+
     /** The players to draw this frame (set before each render). */
     set(draws: PlayerDraw[]): void {
         this.draws = draws;
@@ -176,16 +182,6 @@ export class Players {
         own.idleSeqId = type.getIdleSeqId(this.mv.basTypeLoader);
         own.walkSeqId = type.getWalkSeqId(this.mv.basTypeLoader);
         return own;
-    }
-
-    /** A spot effect's sequence and how long it plays (ms), for the renderer to start and end it. */
-    spotPlay(id: number): { seq: number; ms: number } {
-        const seqId = this.spots.load(id).sequenceId;
-        const seq = seqId >= 0 ? this.mv.seqTypeLoader.load(seqId) : undefined;
-        if (!seq?.frameIds?.length) return { seq: -1, ms: 600 };
-        let ms = 0;
-        for (let i = 0; i < seq.frameIds.length; i++) ms += Math.max(1, seq.getFrameLength(this.mv.seqFrameLoader, i)) * CLIENT_TICK_MS;
-        return { seq: seqId, ms };
     }
 
     /** A spot effect's model, lit as the client lights them (rt4 SpotAnimType.constructModel's cached model): posed
@@ -317,8 +313,7 @@ export class Players {
         let frames: number[] = [];
         if (look.npc != null) {
             const type = this.mv.npcTypeLoader.load(look.npc);
-            const shown = type.transforms ? type.transform(this.mv.varManager, this.mv.npcTypeLoader) : type;
-            if (shown) for (const id of shown.modelIds ?? []) read(() => this.models.getModel(id));
+            for (const id of this.form(look.npc)?.modelIds ?? []) read(() => this.models.getModel(id));
             const bas = this.mv.basTypeLoader;
             for (const s of [seq(type.getIdleSeqId(bas)), seq(type.getWalkSeqId(bas)), seq(seqId)]) frames = frames.concat(s?.frameIds ?? []);
         } else {
@@ -434,7 +429,8 @@ export class Players {
         if (!idle) {
             const m = this.npcs.getModel(type, -1, -1);
             if (!m) throw new Error(`no model for npc ${id}`);
-            idle = { frames: [buf.addModelAnimFrame(m, false)], framesAlpha: undefined, tops: [Players.top(m)] };
+            const a = buf.addModelAnimFrame(m, true); // its see-through faces (a pile of broken glass has no others)
+            idle = { frames: [buf.addModelAnimFrame(m, false)], framesAlpha: a[1] > 0 ? [a] : undefined, tops: [Players.top(m)] };
         }
         return { ...this.upload(buf), idle, walk, idleSeq, walkSeq, runSeqId, size: type.size || 1, used: 0 };
     }
@@ -442,8 +438,7 @@ export class Players {
     /** The look's model before it is posed, and its NPC type (whose scale applies after the pose, as the loader does). */
     private unposed(look: Look): { base?: Model; type?: NpcType } {
         if (look.npc != null) {
-            let type: NpcType | undefined = this.mv.npcTypeLoader.load(look.npc);
-            if (type.transforms) type = type.transform(this.mv.varManager, this.mv.npcTypeLoader) ?? undefined;
+            const type = this.form(look.npc);
             if (!type) return {};
             this.npcs.getModel(type, -1, -1);
             return { base: (this.npcs as any).modelCache.get(type.id), type };
@@ -628,7 +623,7 @@ export class Players {
             // their looks build (nearest first) while their ground still loads, and the placeholder first of all
             const cam = this.mv.camera, cx = cam.getPosX(), cz = cam.getPosZ(), far = this.mv.renderDistance;
             const dist = (d: PlayerDraw) => Math.max(Math.abs(d.x - cx), Math.abs(d.z - cz));
-            const close = this.draws.filter((d) => dist(d) <= far);
+            const close = this.draws.filter((d) => dist(d) <= far && (d.look.npc == null || this.form(d.look.npc)));
             close.sort((a, b) => dist(a) - dist(b));
             this.bakes = 0;
             this.bake(PLACEHOLDER);

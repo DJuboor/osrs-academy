@@ -1,9 +1,9 @@
-# One world: its server and its database, started by deploy/up.sh (`just up <world>`) as the compose project
+# One world: its server and its database, started by deploy/stack.sh (`just up <world>`) as the compose project
 # academy-<world>, with WORLD_ID, ports, TICK_MS, HEAP, BIND, IMAGE and DB_PASSWORD from deploy/config.py and the host's
 # secrets.env. A world whose account group's home is another world adds world.group.yml.
 # Each container keeps at most three 50 MB log files: Docker's default keeps everything, and a world that logs a stack
 # trace every tick would fill the disk.
-# The server runs as the host's user (deploy/docker/Dockerfile), so ./data and ./config stay that user's; up.sh hands back
+# The server runs as the host's user (deploy/docker/Dockerfile), so ./data and ./config stay that user's; stack.sh hands back
 # anything an older root image left there.
 x-harden: &harden   # no Linux capabilities and no new privileges (a setuid program gains nothing)
   cap_drop: [ALL]
@@ -52,7 +52,7 @@ services:
       - ACADEMY_WATCHDOG_S=${ACADEMY_WATCHDOG_S:-30}   # no tick completed for this many seconds: the world exits and Docker restarts it (server/src/main/platform/live/Health.kt); 0 is off
       - AGENT_HTTP_PORT=${AGENT_PORT}
       - LOGIN_KEY_REQUIRED=${LOGIN_KEY_REQUIRED:-}   # 1 off loopback (config.py env): no login opens with 2009scape's published key (platform.accounts.LoginKey)
-      - WIKI_URL=${WIKI_URL:-}   # the wiki the agents' wiki tool reads (wiki/); up.sh sets it
+      - WIKI_URL=${WIKI_URL:-}   # the wiki the agents' wiki tool reads (wiki/); stack.sh sets it
       - STANDBY=${STANDBY:-}   # 1: a ship's standby, which holds before the live state until the ship's go (platform.live.Standby)
       # bug reports wait in data/reports/ for deploy/host/reports.sh (platform.live.ReportOutbox); a world talks to GitHub not at
       # all and holds no key for it
@@ -63,7 +63,7 @@ services:
       # -Xlog:gc: each collection's pause, in data/logs/gc.log (four 10 MB files), to tell a slow tick's GC from its work
       - JAVA_TOOL_OPTIONS=-Xmx${HEAP:-6g} -Xms1g -XX:MaxGCPauseMillis=50 -Djava.awt.headless=true -XX:+ExitOnOutOfMemoryError -Xlog:gc:file=${GC_LOG:-/app/server/data/logs/gc.log}:time,uptime:filecount=4,filesize=10m
     volumes:
-      - ./data:/app/server/data   # the repo's data (cache, configs, botdata) copied per world by up.sh; players, eco and logs live here
+      - ./data:/app/server/data   # the repo's data (cache, configs, botdata) copied per world by stack.sh; players, eco and logs live here
       - ./config:/app/server/worldprops
       # the RL duel runs (research/rl/pool.sh train, arena), read-only: the champions' ladders and names (platform.live.Arena,
       # platform.rl.Gallery); the RL containers load checkpoints and written bots from here. The wall run's match requests

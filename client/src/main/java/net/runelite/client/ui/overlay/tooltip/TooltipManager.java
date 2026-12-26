@@ -50,11 +50,6 @@ public class TooltipManager
 		tooltips.add(tooltip);
 	}
 
-	public void addFront(Tooltip tooltip)
-	{
-		tooltips.add(0, tooltip);
-	}
-
 	public void clear()
 	{
 		tooltips.clear();

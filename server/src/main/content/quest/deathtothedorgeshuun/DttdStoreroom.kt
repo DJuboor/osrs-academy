@@ -57,10 +57,6 @@ object DttdStoreroom {
     val G5_LURE: Location = Location.create(2566, 5201, 0)
     val DOOR: Location = Location.create(2571, 5204, 0)
 
-    /** The tiles an agent stands on to work through the rooms, in order (quest helper's own points). */
-    val SAFE: List<Location> = listOf(ENTRY, BEHIND_G1, Location.create(2569, 5195, 0), Location.create(2566, 5195, 0), BEHIND_G2,
-        Location.create(2576, 5195, 0), G4_LURE, Location.create(2577, 5200, 0), G5_LURE, DOOR.transform(0, -1, 0))
-
     class State(val base: Location) {
         val guards = arrayOfNulls<NPC>(5)
         var patrolEast = true

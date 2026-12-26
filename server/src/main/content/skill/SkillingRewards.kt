@@ -8,6 +8,7 @@ import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import content.skill.slayer.Buy
 import content.skill.slayer.Points
+import core.tools.RandomFunction
 
 /**
  * The Skilling master's cosmetics: new objs added by server/tools/cache (Edits.kt NEW_OBJS, 14702-14707), sold on the
@@ -52,18 +53,31 @@ object SkillingCape {
 
 /**
  * The Gatherer's outfit: OSRS's prospector, angler and lumberjack sets in one, over the Gathering skills ([SKILLS]).
- * Each piece adds its share of the XP ([PIECES]); the whole set 2.5%. Skills.addExperience asks [bonus].
+ * Each piece adds its share of the XP ([PIECES]); the whole set 2.5%. Skills.addExperience asks [bonus]. The whole set also
+ * makes every skilling task a little shorter ([extra]).
  */
 object GatherersOutfit {
     val SKILLS = setOf(Skills.MINING, Skills.WOODCUTTING, Skills.FISHING, Skills.HUNTER)
     val PIECES = mapOf(SkillingItems.HAT to 0.004, SkillingItems.TOP to 0.008, SkillingItems.LEGS to 0.006, SkillingItems.BOOTS to 0.002)
     const val SET = 0.025
 
+    const val COMPLETE = "Your Gatherer's outfit is complete: 2.5% more gathering XP, and a 5% chance for anything on your skilling task to count twice."
+
     /** The share of XP the worn pieces add. */
     fun share(player: Player): Double {
         val worn = PIECES.filterKeys { player.equipment.getAmount(it) > 0 }
         return if (worn.size == PIECES.size) SET else worn.values.sum()
     }
+
+    /** The chance, with the full set on, that what counts towards the skilling task counts twice. */
+    const val TWICE = 0.05
+
+    /**
+     * The full set's help on task, as the slayer helmet's but gentler: of [amount] just counted towards the task, how many
+     * count twice ([TWICE] each). It works for every kind of task and gives nothing but a shorter task: no items, no XP.
+     */
+    fun extra(player: Player, amount: Int): Int =
+        if (share(player) == SET) (1..amount).count { RandomFunction.randomDouble(1.0) < TWICE } else 0
 
     /** The XP the outfit adds to [xp] in [skill]. */
     @JvmStatic fun bonus(player: Player, skill: Int, xp: Double): Double = if (skill in SKILLS) xp * share(player) else 0.0
@@ -78,14 +92,17 @@ object SkillingRewards {
         }
     }
 
-    /** The skilling mode's Buy tab: the cape and the outfit, for skilling points. */
-    val BUY_LIST = listOf(
+    private const val FULL_OUTFIT = "The full outfit gives 2.5%, and a 5% chance to count twice on any skilling task."
+
+    /** The skilling mode's Buy tab, for skilling points: the cape, the outfit, the satchel, and the ring at the ring of slaying's price. */
+    val BUY_LIST: List<Buy> get() = listOf(
         item(SkillingItems.CAPE, "Skilling master's cape", "A cape for those who gather. It gains a trim at 100 skilling tasks.", 500) { SkillingCape.id(it) },
-        item(SkillingItems.HAT, "Gatherer's hat", "+0.4% Mining, Woodcutting, Fishing and Hunter XP; 2.5% with the full outfit.", 150),
-        item(SkillingItems.TOP, "Gatherer's top", "+0.8% Mining, Woodcutting, Fishing and Hunter XP; 2.5% with the full outfit.", 250),
-        item(SkillingItems.LEGS, "Gatherer's legs", "+0.6% Mining, Woodcutting, Fishing and Hunter XP; 2.5% with the full outfit.", 200),
-        item(SkillingItems.BOOTS, "Gatherer's boots", "+0.2% Mining, Woodcutting, Fishing and Hunter XP; 2.5% with the full outfit.", 100),
+        item(SkillingItems.HAT, "Gatherer's hat", "+0.4% Mining, Woodcutting, Fishing and Hunter XP. $FULL_OUTFIT", 150),
+        item(SkillingItems.TOP, "Gatherer's top", "+0.8% Mining, Woodcutting, Fishing and Hunter XP. $FULL_OUTFIT", 250),
+        item(SkillingItems.LEGS, "Gatherer's legs", "+0.6% Mining, Woodcutting, Fishing and Hunter XP. $FULL_OUTFIT", 200),
+        item(SkillingItems.BOOTS, "Gatherer's boots", "+0.2% Mining, Woodcutting, Fishing and Hunter XP. $FULL_OUTFIT", 100),
         item(Satchel.ID, "Skilling master's satchel", "Banks your task's resources as you gather, with a chance of a bonus haul. Sets into the cape.", 300),
+        item(SkillingRing.RINGS[0], "Gatherer's ring", "Teleports you to the Skilling master (8 charges).", platform.scaling.Scaling.pointPrice(75)),
     )
 
     class Listener : InteractionListener {
@@ -94,6 +111,17 @@ object SkillingRewards {
             onEquip(SkillingItems.CAPE) { player, _ ->
                 if (SkillingCape.trimmed(player)) GameWorld.Pulser.submit(object : Pulse(1) {
                     override fun pulse(): Boolean { SkillingCape.upgrade(player); return true }
+                })
+                true
+            }
+            // the last piece put on: what the full set does, once it's on
+            onEquip(GatherersOutfit.PIECES.keys.toIntArray()) { player, piece ->
+                // from the backpack: a login runs this for each piece it puts back on
+                if (player.inventory.containsAtLeastOneItem(piece.id) && GatherersOutfit.share(player) != GatherersOutfit.SET) GameWorld.Pulser.submit(object : Pulse(1) {
+                    override fun pulse(): Boolean {
+                        if (GatherersOutfit.share(player) == GatherersOutfit.SET) core.api.sendMessage(player, GatherersOutfit.COMPLETE)
+                        return true
+                    }
                 })
                 true
             }

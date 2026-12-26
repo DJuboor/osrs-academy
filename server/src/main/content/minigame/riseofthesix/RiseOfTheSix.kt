@@ -200,8 +200,6 @@ object RiseOfTheSix {
 
     /** Above, by the well. */
     @JvmField val OUTSIDE: Location = Location.create(3541, 3307, 0)
-    private const val BASE_X = 1920
-    private const val BASE_Y = 2304
     private const val REALM_DY = 64
     private const val RIFT_X = 42
     /** The chasm down the middle (local x), all blocked: nothing of the fight lands in it. */
@@ -637,7 +635,11 @@ object RiseOfTheSix {
             val dy = if (into) REALM_DY else -REALM_DY
             for (p in players) if (tunnel?.players?.contains(p) != true) { teleport(p, p.location.transform(0, dy, 0)); p.graphics(Graphics(SHADOW)) }
             for ((_, n) in alive) { teleport(n, n.location.transform(0, dy, 0)); n.graphics(Graphics(SHADOW)) }
+            // what is marked on the floor goes with it; they land at their own tick, so a special due now waits for that
             hazards.clear()
+            bound = null
+            bindTile = null
+            nextSpecial = max(nextSpecial, GameWorld.ticks + 1)
             say(if (into) "<col=8040c0>You are pulled into the shadow realm! Here, every attack lands, and the brothers hit twice as hard.</col>" else "<col=8040c0>The shadow realm releases you.</col>")
         }
 

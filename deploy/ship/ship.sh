@@ -391,6 +391,12 @@ update() {   # <world> [curl args]: the world's /api/update, with its token
   local w=$1 port; shift; port=$(cfg env $w | sed -n 's/^AGENT_PORT=//p')
   on_at "$(cfg host $w)" "curl -s -m 10 $* -H \"X-Update-Token: \$(cat $data/$w/data/academy/update.token 2>/dev/null || cat $data/$w/data/lab/update.token 2>/dev/null)\" http://localhost:$port/api/update"
 }
+# the world with the fewest people first (a world that does not say counts as none): a player who can't go yet holds their own
+# world's move, and with room for one second server at a time every world after it
+people() {   # <world>
+  on_at "$(cfg host "$1")" "curl -s -m 5 http://localhost:$(cfg env "$1" | sed -n 's/^AGENT_PORT=//p')/api/worlds" | python3 -c 'import json, sys; print(int(json.load(sys.stdin)["people"]))' 2>/dev/null || echo 0
+}
+go_players=$(for w in $go_players; do echo "$(people "$w") $w"; done | sort -s -n -k1,1 | cut -d' ' -f2 | paste -sd' ' -)
 # each world's standby first, while its players play on: its static boot is done by the countdown's zero
 for w in $go_players; do standby "$w"; done
 counting=""; started=$SECONDS
@@ -418,9 +424,9 @@ saved() {   # <world>: back once the world has saved everyone and stopped (at on
   done
 }
 # every players' world restarts on the build the dev world booted as soon as it has saved and stopped, never waiting out
-# another world's countdown held for a boss fight: the first (express) here, its boot then read; the others (Beta, the
-# `beta` world, whose tests are pushed to it at the end: it holds no GitHub key, deploy/issues/tests.py push; Questing;
-# Normal) in the background, waited on at the end, so no world's players wait out another's boot
+# another world's countdown held for a boss fight: the first here, its boot then read; the others (among them the
+# `beta` world, whose tests are pushed to it at the end: it holds no GitHub key, deploy/issues/tests.py push)
+# in the background, waited on at the end, so no world's players wait out another's boot
 primary=${go_players%% *} moving="" failed="" later=""
 for w in ${go_players#"$primary"}; do
   # no room for its next server beside the others': it moves after them, when their old servers have given theirs back

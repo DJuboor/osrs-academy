@@ -168,7 +168,6 @@ class DarknessOfHallowvale : Quest(Quests.DARKNESS_OF_HALLOWVALE, 42, 41, 2, VAR
         const val MIND_RUNE = 558
 
         // People (530 ids: the OSRS order shifted by 936/937, confirmed by name in the cache)
-        const val VELIAF = 1569
         const val OLD_MAN_RAL = 4708
         const val VERTIDA = 4709
         const val AEONISIG = 4710
@@ -182,7 +181,6 @@ class DarknessOfHallowvale : Quest(Quests.DARKNESS_OF_HALLOWVALE, 42, 41, 2, VAR
         val CHILDREN = (4746..4755).toList().toIntArray()
         val MINERS = (4756..4761).toList().toIntArray()
         val SHADOWY_FIGURES = intArrayOf(4762, 4763, 4764)
-        val STRAY_DOGS = intArrayOf(4766, 4767)
         val CATS = intArrayOf(4768, 4769)
         val MINE_GUARDS = intArrayOf(4772, 4773)
         val JUVENILES = intArrayOf(4774, 4775)
@@ -190,7 +188,6 @@ class DarknessOfHallowvale : Quest(Quests.DARKNESS_OF_HALLOWVALE, 42, 41, 2, VAR
         const val VANSTROM_HUMAN = 4791
         const val VANSTROM_VYRE = 4792
         const val VANSTROM_ATTACK = 4793
-        const val VANSTROM_FLYING = 4795
         const val VANESCULA = 4797
         const val VANESCULA_VYRE = 4798
         const val RANIS = 4801
@@ -213,7 +210,6 @@ class DarknessOfHallowvale : Quest(Quests.DARKNESS_OF_HALLOWVALE, 42, 41, 2, VAR
             if (stage(player) in 1 until stage) setQuestStage(player, Quests.DARKNESS_OF_HALLOWVALE, stage)
         }
         fun done(player: Player) = isQuestComplete(player, Quests.DARKNESS_OF_HALLOWVALE)
-        fun atLeast(player: Player, stage: Int) = stage(player) >= stage
         fun hasNails(player: Player, amount: Int = 4): Boolean = NAILS.any { amountInInventory(player, it) >= amount }
         fun removeNails(player: Player, amount: Int = 4): Boolean {
             val id = NAILS.firstOrNull { amountInInventory(player, it) >= amount } ?: return false
@@ -261,10 +257,7 @@ class DarknessOfHallowvale : Quest(Quests.DARKNESS_OF_HALLOWVALE, 42, 41, 2, VAR
         }
     }
 
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun updateVarps(player: Player) = syncVarbits(player)
 
@@ -388,8 +381,6 @@ class DarknessOfHallowvale : Quest(Quests.DARKNESS_OF_HALLOWVALE, 42, 41, 2, VAR
     /** What Veliaf asks before he offers the quest; asking hasRequirement for the quest itself would ask whether it is already complete. */
     override fun hasRequirements(player: Player) =
         core.game.requirement.QuestRequirements.HALLOWVALE.requirements.all { it.evaluate(player).first }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }
 
 /** 2009's requirements: In Aid of the Myreque and these levels (the journal lists them; Requirement.kt checks them). */

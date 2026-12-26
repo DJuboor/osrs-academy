@@ -16,6 +16,8 @@ import javax.swing.event.PopupMenuListener;
 public class JPopupMenu extends JComponent {
 	private final List<PopupMenuListener> listeners = new CopyOnWriteArrayList<>();
 
+	private Component invoker;
+
 	public JPopupMenu() {
 		super.setVisible(false);
 		setOpaque(true);
@@ -44,7 +46,13 @@ public class JPopupMenu extends JComponent {
 		listeners.add(l);
 	}
 
+	/** What it was last shown over. */
+	public Component getInvoker() {
+		return invoker;
+	}
+
 	public void show(Component by, int x, int y) {
+		invoker = by;
 		for (PopupMenuListener l : listeners) {
 			l.popupMenuWillBecomeVisible(new PopupMenuEvent(this));
 		}

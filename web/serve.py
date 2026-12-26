@@ -18,8 +18,10 @@ A ranking or page a world answered stays as it was while that world is down (res
     GET  /api/league/releases                         the released RL checkpoints' versions ({"<run>/<update>": "1.0.0"}:
                                                       research/rl/league/releases.json), which the map names them by
     GET  /api/league/replays?world=&view=&name=&tournament=  the map's Replays tab (the world's /api/league/replays): picks,
-                                                      a bracket, the Bench's leaders or one bot's
-    GET  /api/league/replay?world=&id=                one kept League replay, tick by tick (the world's /api/league/replay)
+                                                      a bracket (without a world, of the first that kept it), the Bench's leaders or one
+                                                      bot's
+    GET  /api/league/replay?world=&id=                one kept League replay, tick by tick (the world's /api/league/replay; without a
+                                                      world, the first that kept it)
     GET  /bench/traces?trace=&task=                   the Bench's Traces panel alone for a model and a task (traces/<job>.json beside
                                                       this file, research/rl/rs_rl/benchtrace.py)
     GET  /api/downloads                               the client's build and the files the last ship placed, each with where it is
@@ -81,7 +83,7 @@ import ssl
 import threading
 import time
 from collections import OrderedDict, deque
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
 from email.message import EmailMessage
 from email.utils import getaddresses
@@ -97,6 +99,7 @@ import mailcaps
 import mailstyle
 import maphide
 import qr
+import uisprites
 
 log = logging.getLogger("web")
 HERE = Path(__file__).resolve().parent
@@ -257,7 +260,7 @@ TIMEOUT = 4.0  # seconds a world gets to answer
 MAP_ARCHIVES = 400
 MAP_TTL, MAP_PLAYER_TTL = 1.0, 3.0
 IMMUTABLE = "public, max-age=31536000, immutable"
-# what the sprite export (/map/export, a local run's) may write: the item/, ui/ and map/ files the sprites are served from
+# what the sprite export (/map/export, a local run's) may write: the item/ and map/ files the sprites are served from, and ui/interfaces.json
 EXPORT_PATH = re.compile(r"^(item|ui|map)/[A-Za-z0-9_./-]+\.(png|webp|json)$")
 KEPT = 24 * 3600  # seconds a world's last answer stands in for it while it is down
 RANKED = ["skills", "wealth"]  # the boards a listed world keeps unless the config says (a world's "boards")
@@ -667,7 +670,7 @@ class Site:
         return 200, {**d, "arenas": arenas, "anchors": anchors, "matches": matches, "board": ladder_board(arenas),
                      "recent": match_groups(matches, arenas, anchors), "tournaments": tournaments, "world": wid}
 
-    # the Bench's fights kept for the map (rs_rl.confirm's runs, exported from the fixtures world that played them:
+    # the Bench's fights kept for the map (`just bench record`'s runs, exported from the fixtures world that played them:
     # index.json, the Bench list's items, and <id>.json.gz a replay): the players' worlds keep none, so they are read here
     bench_kept: Path | None = None
 
@@ -676,7 +679,15 @@ class Site:
         (on now, and those worth watching with why), ladder (brackets, its older name: a format's rated 1v1s and its
         tournaments with their rounds, `format` one Ladder ladder or every one, `tournament` one of them), bench (graded practice recordings) or bot (`name`'s picked replays, Bench runs and the bots rated near it).
         Kept like a ranking page, and the last answer stands while the world is down."""
-        wid = int(q["world"]) if q.get("world", "").isdigit() else self.default_world()
+        wid = int(q["world"]) if q.get("world", "").isdigit() else 0
+        if not wid and q.get("tournament"):  # a link that names no world, as league_replay's
+            answers = []
+            for w in sorted(self.worlds, key=lambda w: w != self.default_world()):
+                answers.append(self.league_replays({**q, "world": str(w)}))
+                if answers[-1][1].get("bracket"):
+                    return answers[-1]
+            return max(answers, key=lambda a: a[0])
+        wid = wid or self.default_world()
         view, name, tournament, fmt = q.get("view", "picks"), q.get("name", "").strip(), q.get("tournament", ""), q.get("format", "")
         if wid not in self.worlds:
             return 404, {"error": "no such world"}
@@ -730,8 +741,15 @@ class Site:
         """One kept League replay (the world's /api/league/replay: the fight, and every tick its fighters as the feed drew
         them, with their kits when they changed), as gzipped JSON bytes, the world's own; kept here once the world had it,
         so a crowd watching one replay asks for it once. 404 for anything the world did not keep."""
-        wid = int(q["world"]) if q.get("world", "").isdigit() else self.default_world()
+        wid = int(q["world"]) if q.get("world", "").isdigit() else 0
         rid = q.get("id", "")
+        if not wid:  # a link that names no world (the page asks with 0): each is asked, the home first
+            answers = []
+            for w in sorted(self.worlds, key=lambda w: w != self.default_world()):
+                answers.append(self.league_replay({"world": str(w), "id": rid}))
+                if answers[-1][0] == 200:
+                    return answers[-1]
+            return max(answers, key=lambda a: a[0])  # a world that does not answer may be the one that kept it
         if wid not in self.worlds or not REPLAY_ID.fullmatch(rid):
             return 404, b'{"error": "no such replay"}'
         if rid in BASELINE_IDS:
@@ -1427,12 +1445,6 @@ def league_board(path: Path) -> dict:
         return {"tasks": [], "rows": []}
 
 
-def beats_baseline(rating: float) -> float:
-    """The chance a rating beats the scripted baseline (1000) in one game, by the Bradley-Terry fit's own scale (400 a
-    tenfold of the odds, research/rl/rs_rl/record.py)."""
-    return 1 / (1 + 10 ** ((1000 - rating) / 400))
-
-
 def task_order() -> list[str]:
     """Every task's key in its group's order, the fights first."""
     return [t[0] for _, tasks in TASK_GROUPS for t in tasks]
@@ -2070,7 +2082,7 @@ class Handler(BaseHTTPRequestHandler):
     sprites: Path
     fonts: Path
     research: Path | None = None
-    archives: Archives | None = None  # the game's cache, for the map's renderer
+    archives: Archives | None = None  # the game's cache, for the map's renderer and the interface sprites
     map: Path | None = None  # web/map: the renderer's build (renderer/build-map) and the panels' layout (ifaces.js)
     export_to: Path | None = None  # where the sprite export's files are written (a local run's --export-to), else no export
     packed: dict[str, bytes] = {}  # the renderer's files gzipped, each once
@@ -2081,14 +2093,19 @@ class Handler(BaseHTTPRequestHandler):
             body, extra = gzip.decompress(body), {k: v for k, v in extra.items() if k != "Content-Encoding"}  # gzipped already: undone for a client that takes none
         elif len(body) > 1024 and "gzip" in self.headers.get("Accept-Encoding", "") and ctype.startswith(("text/", "application/json")) and "Content-Encoding" not in (extra or {}):
             body, extra = gzip.compress(body, 5), {**(extra or {}), "Content-Encoding": "gzip"}
-        self.send_response(code)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(body)))
-        for k, v in {**SECURITY, "Vary": "Accept-Encoding", **(extra or {})}.items():
-            self.send_header(k, v)
-        self.end_headers()
+        self.head(code, ctype, len(body), {"Vary": "Accept-Encoding", **(extra or {})})
         if self.command != "HEAD":
             self.wfile.write(body)
+
+    def head(self, code: int, ctype: str, length: int, extra: dict, cookies: Iterable[str] = ()) -> None:
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(length))
+        for k, v in {**SECURITY, **extra}.items():
+            self.send_header(k, v)
+        for c in cookies:
+            self.send_header("Set-Cookie", c)
+        self.end_headers()
 
     def json(self, code: int, obj, cache: str = "no-store") -> None:
         self.send(code, json.dumps(obj).encode(), "application/json; charset=utf-8", {"Cache-Control": cache})
@@ -2143,14 +2160,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def answer(self, status: int, d: dict, cookies: list[str]) -> None:
         body = json.dumps(d).encode()
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        for k, v in {**SECURITY, "Cache-Control": "no-store"}.items():
-            self.send_header(k, v)
-        for c in cookies:
-            self.send_header("Set-Cookie", c)
-        self.end_headers()
+        self.head(status, "application/json; charset=utf-8", len(body), {"Cache-Control": "no-store"}, cookies)
         self.wfile.write(body)
 
     def address(self) -> str:
@@ -2276,6 +2286,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.page("research", doc=doc) if doc else self.page("missing", 404)
             if icons.answer(self, path):  # the game's icons enlarged, for Discord's posts
                 return
+            # an interface sprite is made from the game's cache (uisprites.py); every other sprite is a file
+            if path.startswith("/sprite/ui/") and (sprite := uisprites.sprite(self.archives, path[11:])):
+                return self.send(200, sprite, "image/png", {"Cache-Control": "max-age=86400"})
             for prefix, root, age in (("/static/", self.site.part("static", path[8:]), 3600), ("/sprite/", self.sprites, 86400), ("/font/", self.fonts, 86400)):
                 if path.startswith(prefix):
                     return self.file(root, path[len(prefix):], age)
@@ -2352,12 +2365,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def stream(self, f: Path, start: int, end: int, code: int, ctype: str, extra: dict) -> None:
         """Bytes [start, end] of [f], sent 64 KB at a time."""
-        self.send_response(code)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(end - start + 1))
-        for k, v in {**SECURITY, **extra}.items():
-            self.send_header(k, v)
-        self.end_headers()
+        self.head(code, ctype, end - start + 1, extra)
         if self.command == "HEAD":
             return
         with f.open("rb") as fh:
@@ -2424,18 +2432,8 @@ class Handler(BaseHTTPRequestHandler):
             if "/static/" in rel and ctype.startswith(("text/", "application/javascript", "application/json", "application/wasm")):
                 body = self.packed[str(f)] = gzip.compress(body, 9)
         if str(f) in self.packed:
-            if "gzip" not in self.headers.get("Accept-Encoding", ""):
-                body = gzip.decompress(body)
-            else:
-                extra["Content-Encoding"] = "gzip"
-        self.send_response(200)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(body)))
-        for k, v in {**SECURITY, "Vary": "Accept-Encoding", **extra, "Content-Security-Policy": MAP_CSP}.items():
-            self.send_header(k, v)
-        self.end_headers()
-        if self.command != "HEAD":
-            self.wfile.write(body)
+            extra["Content-Encoding"] = "gzip"
+        self.send(200, body, ctype, {**extra, "Content-Security-Policy": MAP_CSP})
 
     def download(self, key: str) -> None:
         """Sends the visitor to a client zip where it is served from (the proxy's disk, else the world): never passed through here."""
@@ -2453,11 +2451,11 @@ def main() -> None:
     ap.add_argument("--config", type=Path, required=True, help="the worlds, links and reels (deploy/config.py web-config)")
     ap.add_argument("--sprites", type=Path, required=True, help="the exported sprites (server/data/academy/sprites)")
     ap.add_argument("--fonts", type=Path, required=True, help="the game's fonts (server/data/academy/fonts: RuneScape-Plain-11.ttf, RuneScape-Plain-12.ttf, RuneScape-Bold-12.ttf)")
-    ap.add_argument("--cache", type=Path, help="the game's cache (server/data/cache, with ../configs/xteas.json): the map's renderer reads it here")
+    ap.add_argument("--cache", type=Path, help="the game's cache (server/data/cache, with ../configs/xteas.json): the map's renderer reads it here, and the interface sprites are made from it")
     ap.add_argument("--map", type=Path, help="web/map: the renderer's build (renderer/build-map) and ifaces.js, for the map")
     ap.add_argument("--export-to", type=Path, help="server/data/academy/sprites: opens the sprite export at /map/export, which writes there (a local run only)")
     ap.add_argument("--research", type=Path, help="the released models' directory (research/rl/rs_rl/release.py): the RL model page's block and /research/view; "
-                    "its bench-replays folder, the Bench's fights for the map (rs_rl.confirm --export)")
+                    "its bench-replays folder, the Bench's fights for the map (just bench export)")
     ap.add_argument("--status", type=Path, help="the host's status file (deploy/host/monitor.py): a ship's restart window and the incidents")
     ap.add_argument("--hostagent", type=Path, help="the host agent's socket (deploy/host/hostagent.py), with HOSTAGENT_TOKEN: the staff portal's Worlds page")
     ap.add_argument("--host", default="0.0.0.0")
@@ -2473,7 +2471,7 @@ def main() -> None:
     Site.bench_kept = args.research / "bench-replays" if args.research else None
     Handler.archives = Archives(args.cache) if args.cache and (args.cache / "main_file_cache.dat2").is_file() else None
     if not Handler.archives or not args.map:
-        log.warning("no cache or renderer (--cache, --map): the map page cannot draw the world")
+        log.warning("no cache or renderer (--cache, --map): the map page cannot draw the world; without the cache the pages have no interface sprites")
     if not Handler.site.token:
         log.warning("no SIGNUP_TOKEN: the signup page sends visitors to the client's own create window")
     if any(turnstile) and not all(turnstile):

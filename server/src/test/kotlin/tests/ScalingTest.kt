@@ -74,19 +74,14 @@ class ScalingTest {
         at("research") { assertEquals(10.0, platform.scaling.TimeGates.speed, 1e-9) }
     }
 
-    @Test fun slayerPointsLadderAndWhatPointsBuy() {
+    @Test fun slayerPointsLadder() {
         fun ladder() = content.skill.slayer.Master.values().map { Scaling.slayerTable(it)[0] }
-        fun prices() = listOf(Scaling.pointPrice(30), Scaling.pointPrice(100), Scaling.pointPrice(75), Scaling.goodsPrice(35), Scaling.goodsPrice(400))
-        at("authentic") {
-            assertEquals(content.skill.slayer.Master.values().map { it.taskPoints[0] }, ladder()) // 2009's: Turael 0 ... Duradel 15
-            assertEquals(listOf(30, 100, 75, 35, 400), prices())
-        }
-        at("classic") { assertEquals(10.0, Scaling.slayerPoints); assertEquals(listOf(30, 100, 75, 35, 400), prices()) } // 2009's on every preset
+        at("authentic") { assertEquals(content.skill.slayer.Master.values().map { it.taskPoints[0] }, ladder()) } // 2009's: Turael 0 ... Duradel 15
+        at("classic") { assertEquals(10.0, Scaling.slayerPoints) }
         at("express") {
             assertEquals(40.0, Scaling.slayerPoints) // doubled
             assertEquals(listOf(6, 6, 8, 12, 14, 15), ladder().sorted())
             assertEquals(6, Scaling.slayerTable(content.skill.slayer.Master.TURAEL)[0])
-            assertEquals(listOf(30, 100, 75, 35, 400), prices()) // cancel, block, ring; runes or ammunition, 10,000 XP: 2009's
         }
     }
 

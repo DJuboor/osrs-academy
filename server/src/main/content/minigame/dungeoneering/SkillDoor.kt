@@ -35,7 +35,6 @@ enum class SkillDoor(val skill: Int, val closed: Int, val opened: Int?, val tool
 
     companion object {
         fun of(skill: Int): SkillDoor? = values().firstOrNull { it.skill == skill }
-        fun ofLoc(id601: Int): SkillDoor? = values().firstOrNull { it.closed == id601 }
 
         /**
          * [p] tries [door] (its obstacle [obstacle]): below the level they are told it, and for a door at their level

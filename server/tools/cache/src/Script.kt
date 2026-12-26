@@ -1,9 +1,6 @@
 package academy.cache
 
-import io.netty.buffer.ByteBuf
-import io.netty.buffer.ByteBufUtil
 import io.netty.buffer.Unpooled
-import org.openrs2.cache.Cache
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 import java.nio.ByteBuffer
@@ -157,4 +154,3 @@ fun editGuides(root: Path, dryRun: Boolean) {
     }
 }
 
-private fun ByteBuf.bytes(): ByteArray = try { ByteBufUtil.getBytes(this) } finally { release() }

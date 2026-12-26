@@ -4,6 +4,7 @@ import io.netty.buffer.ByteBuf
 import io.netty.buffer.ByteBufUtil
 import io.netty.buffer.Unpooled
 import org.openrs2.cache.Cache
+import org.openrs2.crypto.SymmetricKey
 import org.openrs2.cache.Js5Compression
 import org.openrs2.cache.Js5Index
 import org.openrs2.cache.Store
@@ -243,7 +244,7 @@ fun main(args: Array<String>) {
                 java.nio.file.Files.readAllBytes(academyModels.resolve(model.file)).also {
                     check(it.size > 23 && it[it.size - 2] == 0xff.toByte() && it[it.size - 1] == 0xff.toByte()) { "${model.file}: not a 530 (ff ff) model" }
                 }
-            } else OsrsModel.to530(java.nio.file.Files.readAllBytes(osrsModels.resolve("${model.osrs}.dat")), model.labels)
+            } else OsrsModel.to530(Pieces.read(osrsModels.resolve("${model.osrs}.dat")), model.labels)
             if (model.id in models) {
                 val have = cache.read(MODELS, model.id, 0).bytes()
                 if (have.contentEquals(bytes)) {
@@ -269,7 +270,7 @@ fun main(args: Array<String>) {
         }
         // 530's (or 575's) own models flattened and recoloured (FlatModel.kt): rebuilt from their source each run, so a palette edit replaces the last
         for (model in KING_FLAT_MODELS + SIX_FLAT_MODELS + ZAROS_FLAT_MODELS) {
-            val source = if (model.rs575) java.nio.file.Files.readAllBytes(academyModels.resolveSibling("rs575/model/${model.from}.dat"))
+            val source = if (model.rs575) Pieces.read(academyModels.resolveSibling("rs575/model/${model.from}.dat"))
                 else cache.read(MODELS, model.from, 0).bytes()
             val bytes = model.encode(source)
             val build = if (model.rs575) 575 else 530
@@ -351,12 +352,12 @@ fun main(args: Array<String>) {
         // OSRS animations: framebase, frames and seq; each already there with the same bytes is left alone
         for (anim in NEW_ANIMS) {
             val dir = osrsModels.resolve(anim.dir ?: "seq${anim.osrs}")
-            val osrsBase = java.nio.file.Files.readAllBytes(dir.resolve("base.dat"))
+            val osrsBase = Pieces.read(dir.resolve("base.dat"))
             val base = Anim.base(osrsBase, anim.labels)
             val types = Anim.types(osrsBase)
-            val files = dir.toFile().list()!!.mapNotNull { it.removeSuffix(".dat").toIntOrNull() }.sorted()
-            val osrsSeq = java.nio.file.Files.readAllBytes(dir.resolve("seq.dat"))
-            val decoded = files.associateWith { Anim.decode(java.nio.file.Files.readAllBytes(dir.resolve("$it.dat"))) }
+            val files = Pieces.ids(dir)
+            val osrsSeq = Pieces.read(dir.resolve("seq.dat"))
+            val decoded = files.associateWith { Anim.decode(Pieces.read(dir.resolve("$it.dat"))) }
             if (anim.halfTurns.isNotEmpty()) {
                 val order = Anim.seqFiles(osrsSeq)
                 check(order.toSet().size == order.size && order.toSet() == files.toSet()) { "seq ${anim.osrs}: its frames aren't each of seq${anim.osrs}/ once" }
@@ -503,7 +504,12 @@ fun Cache.ids(archive: Int, shift: Int): java.util.TreeSet<Int> =
  */
 fun java.util.TreeSet<Int>.gapBelow(id: Int): IntRange = ((lower(id) ?: -1) + 1) until id
 
-private fun ByteBuf.bytes(): ByteArray = try { ByteBufUtil.getBytes(this) } finally { release() }
+fun ByteBuf.bytes(): ByteArray = try { ByteBufUtil.getBytes(this) } finally { release() }
+
+fun Cache.readOrNull(archive: Int, group: Int, file: Int): ByteArray? = if (exists(archive, group, file)) read(archive, group, file).bytes() else null
+
+/** A map group ("m50_50", "l50_50"), or null where there is none. */
+fun Cache.mapOrNull(group: String, key: SymmetricKey): ByteArray? = if (exists(MAPS, group)) read(MAPS, group, 0, key).bytes() else null
 
 private inline fun <T> ByteBuf.use(block: (ByteBuf) -> T): T = try { block(this) } finally { release() }
 

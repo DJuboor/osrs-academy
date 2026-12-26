@@ -39,7 +39,6 @@ import org.rs09.consts.Items
  */
 object Menagerie {
     const val HOUSE_FIRST = 42251
-    val FEEDERS = 42257..42259
     const val PET_LIST = 44002
 
     /** The most pets roaming a menagerie at once (OSRS shows them all), and of those the most bigger than a tile. */

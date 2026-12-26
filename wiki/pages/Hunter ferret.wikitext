@@ -26,7 +26,7 @@ Puzzle rooms come on [[Dungeoneering]] floors of complexity 3 and up, in every t
 
 == Skills and experience ==
 * '''Woodcutting''' to chop the branches; '''Hunter''' to lay the trap and to catch by hand. Taking the ferret from the sprung trap asks no level and gives Hunter experience too.
-* Each level is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
+* Each level is set when the floor is made: in a room on the way to the boss or to a key, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
 * No step here has a chance to fail but the catch by hand, which is one in three whatever your level.
 
 == See also ==

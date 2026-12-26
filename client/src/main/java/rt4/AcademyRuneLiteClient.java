@@ -1232,6 +1232,11 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 		return all[group][child];
 	}
 
+	/** Whether the bank's container is the player's own bank: AcademyGroupStorage's side of the window comes as the same one. */
+	public static boolean ownBank() {
+		return !AcademyGroupStorage.shown();
+	}
+
 	public net.runelite.api.ItemContainer getItemContainer(int id) {
 		final Inv inv = (Inv) Inv.objectContainerCache.get(id);
 		if (inv == null) {

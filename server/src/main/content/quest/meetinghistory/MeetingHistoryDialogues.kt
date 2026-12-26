@@ -1,6 +1,7 @@
 package content.quest.meetinghistory
 
 import content.data.Quests
+import content.quest.makinghistory.MakingHistoryScript
 import content.quest.meetinghistory.MeetingHistory.Companion.ALL_TOLD
 import content.quest.meetinghistory.MeetingHistory.Companion.BROOCH
 import content.quest.meetinghistory.MeetingHistory.Companion.COMPLETE
@@ -53,7 +54,7 @@ import org.rs09.consts.Components
  */
 
 /** Jorral, through Making History's talk-to (one `// academy:` line there asks [MeetingHistoryListeners.answer] first). */
-class JorralMeetingDialogue : MeetingHistoryScript() {
+class JorralMeetingDialogue : MakingHistoryScript() {
     override fun script() {
         val p = player!!
         when (stage(p)) {
@@ -221,7 +222,7 @@ class JorralMeetingDialogue : MeetingHistoryScript() {
 }
 
 /** The second half of Jorral's first report, after "Some time later...". */
-class JorralToldDialogue : MeetingHistoryScript() {
+class JorralToldDialogue : MakingHistoryScript() {
     override fun script() {
         val p = player!!
         box("Some time later...")
@@ -251,7 +252,7 @@ object SomeTimeLater {
 }
 
 /** Laura: the mother, building her shed in Past A; older and well-travelled (or not) in Past B. */
-class LauraDialogue : MeetingHistoryScript() {
+class LauraDialogue : MakingHistoryScript() {
     override fun script() {
         val p = player!!
         val st = stage(p)
@@ -376,7 +377,7 @@ class LauraDialogue : MeetingHistoryScript() {
 }
 
 /** Jack: the boy who will be Super Jack the Fantasmic (Past A) and the young man leaving on a trip (Past B). */
-class JackDialogue : MeetingHistoryScript() {
+class JackDialogue : MakingHistoryScript() {
     override fun script() {
         val p = player!!
         val st = stage(p)
@@ -594,7 +595,7 @@ class JackDialogue : MeetingHistoryScript() {
 }
 
 /** Roger: the father with the crying baby (Past A); a little lost in later years (Past B). */
-class RogerDialogue : MeetingHistoryScript() {
+class RogerDialogue : MakingHistoryScript() {
     override fun script() {
         val p = player!!
         val st = stage(p)
@@ -686,7 +687,7 @@ class RogerDialogue : MeetingHistoryScript() {
 }
 
 /** Baby Sarah, Past A: talking to her is teasing her, as far as Roger is concerned. */
-class BabySarahDialogue : MeetingHistoryScript() {
+class BabySarahDialogue : MakingHistoryScript() {
     override fun script() {
         me("Ahhh. Look at the ickle baby.", HAPPY)
         says("Gwaaaa waaaa!", CHILD_SAD)
@@ -695,7 +696,7 @@ class BabySarahDialogue : MeetingHistoryScript() {
 }
 
 /** Feeding baby Sarah the bowl of milk, honey and guam, then Roger's story. */
-class FeedBabyDialogue : MeetingHistoryScript() {
+class FeedBabyDialogue : MakingHistoryScript() {
     override fun script() {
         val p = player!!
         me("Here, little one.")
@@ -715,7 +716,7 @@ class FeedBabyDialogue : MeetingHistoryScript() {
 }
 
 /** Sarah grown up, Past B: the garden, her cough and its medicine, and later her engagement. */
-class SarahDialogue : MeetingHistoryScript() {
+class SarahDialogue : MakingHistoryScript() {
     override fun script() {
         val p = player!!
         when {
@@ -770,7 +771,7 @@ class SarahDialogue : MeetingHistoryScript() {
 }
 
 /** Max the traveller, Past B: the campfires grow with every family member helped. */
-class MaxDialogue : MeetingHistoryScript() {
+class MaxDialogue : MakingHistoryScript() {
     override fun script() {
         val p = player!!
         when (MeetingHistory.helped(p)) {
@@ -820,7 +821,7 @@ class MaxDialogue : MeetingHistoryScript() {
 }
 
 /** Snowy the dog, Past A: Chat, Stroke, Shoo-away, and once the family know you, "Take me to...". */
-class SnowyDialogue : MeetingHistoryScript() {
+class SnowyDialogue : MakingHistoryScript() {
     override fun script() {
         val p = player!!
         val dog = npc!!
