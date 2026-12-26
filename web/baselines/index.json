@@ -15,12 +15,12 @@
     "tier": null
   },
   {
-    "id": "bench-1797824939715-9",
+    "id": "bench-1797997758015-2",
     "arena": "jad",
     "a": "baseline",
     "b": null,
     "winner": null,
-    "at": 1797824942181,
+    "at": 1797998246193,
     "ticks": 4725,
     "title": "Jad: Baseline",
     "why": "Baseline \u00b7 Practice",
@@ -180,13 +180,13 @@
     "tier": 2
   },
   {
-    "id": "bench-1797824942332-10",
+    "id": "bench-1798085710211-10",
     "arena": "zuk",
     "a": "baseline",
     "b": null,
     "winner": null,
-    "at": 1797824943877,
-    "ticks": 2362,
+    "at": 1798086225691,
+    "ticks": 5123,
     "title": "Zuk: Baseline",
     "why": "Baseline \u00b7 Practice",
     "icon": 6529,
