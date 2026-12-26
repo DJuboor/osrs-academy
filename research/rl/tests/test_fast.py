@@ -75,6 +75,24 @@ def test_the_wire_and_tables_make_what_entity_py_makes_of_a_sources_rows(task):
         assert np.array_equal(src.to_source(src.from_source(s, {}), {}), s)
 
 
+@pytest.mark.parametrize("task", ["duel_macro_mixed", "pit", "bounty", "wild", "castlewars", "clanwars"])
+def test_a_teacher_of_view_1_reads_the_learners_rows_as_its_policy_puts_them(task):
+    from rs_rl.entity import Entity
+    from rs_rl.fast import Wire
+    from rs_rl.mix import UNION
+    from rs_rl.unified import DUEL_TASK, OldView, spaces
+    # Given a space's rows drawn at random, whole as the kernel writes them
+    c = for_task(load_contract(), task)
+    src, rng, n = Entity(spaces(load_contract(), DUEL_TASK, *UNION)).sources[c["task"]["space"]], np.random.default_rng(6), 32
+    obs = {e["name"]: (rng.random((n, *e["shape"])) * rng.integers(0, 2, (n, *e["shape"]))).astype(np.float32) for e in c["observation"]}
+    raw = torch.from_numpy(np.concatenate([*(x.reshape(n, -1) for x in obs.values()), rng.random((n, c["privileged"][0]["shape"][0]), np.float32)], 1))
+    none = torch.zeros(n, dtype=torch.long)
+    wire, queue = Wire(src, torch.device("cpu")), torch.zeros((n, CAP, len(SIZES)), dtype=torch.long)
+    # Then the flat rows put back are the flat rows of the rows put back, and not the rows as they are
+    x = wire.flat(raw, none, none, queue)
+    assert torch.equal(wire.old(x), wire.flat(OldView(src.space).rows(raw), none, none, queue)) and not torch.equal(wire.old(x), x)
+
+
 @pytest.mark.parametrize("space,entry,n", [("castlewars", "castlewars", 49), ("stealingcreation", "players", 39)])
 def test_the_wire_makes_what_entity_py_makes_of_a_team_game_showing_every_player(space, entry, n):
     from rs_rl.entity import Entity
@@ -1386,6 +1404,40 @@ def test_the_loops_opponent_bots_play_castle_wars_sides_beside_the_teacher_which
     assert len(raid.bots) == 40 and len(tr.bots.bots) == 20
     # And a spec's words joined by + are a tuple
     assert bot_class("rs_rl/cwbots.py:Teach?defend_builds=main+nh")[0].KNOBS["defend_builds"] == ("main", "nh")
+
+
+@kernel
+def test_a_brackets_teams_dress_every_side_and_each_bot_is_told_its_own_loadout(tmp_path):
+    from rs_rl import byok
+    from rs_rl.kernel import pool_drawn
+    # Given Clan Wars in the Bench's teams, the panel bot teaching the learner's seats and playing the other sides
+    bot = "league/bench/clan-wars/tests/panel/baseline.py"
+    tr = trainer(tmp_path, *EGO, "--duel-task", "clanwars", "--cl-seats", "40", "--duel-agents", "160", "--shaping", "0", "--teams", "clan-wars",
+                 "--bot", bot, "--bot-teach", "1", "--bot-play", "0.5")
+    tr.arrange(1)
+    for t in range(3):
+        tr.tick(t)
+    # Then a side's twenty seats are one team of the game's bracket, and each bot knows its loadout, its seat and the bracket
+    drew = pool_drawn(tr.g.env).reshape(4, 20, 2)
+    assert (drew == drew[:, :1]).all() and (drew >= 0).all()
+    for r, b in tr.bots.bots.items():
+        e = tr.places[drew[r // 40, 0, r % 2]]
+        assert (b.seat, b.loadout, b.gold, b.levels) == (r % 40 // 2, e["team"][r % 40 // 2], e["gold"], e["levels"])
+    assert len({(e["gold"], e["levels"]) for e in tr.places}) == len(byok.BRACKETS["clan-wars"])
+
+
+@kernel
+def test_a_boss_team_fights_in_the_teams_the_bench_brings_and_its_bots_are_told_them(tmp_path):
+    from rs_rl.fast import FastKernelTeam, parser
+    from rs_rl.kernel import pool_drawn
+    tr = FastKernelTeam(parser().parse_args(["--boss-kernel", "1", "--boss-agents", "32", "--boss-task", "boss_six", "--no-trip", "--boss-room", "4", "--boss-attack-speed", "2",
+                                             "--pve-delay", "1", "--steps", "4", "--minibatch", "64", "--teams", "rise-of-the-six", "--out", str(tmp_path), *EGO,
+                                             "--bot", "league/bench/rise-of-the-six/tests/panel/baseline.py", "--bot-teach", "1"]))
+    tr.arrange(1)
+    tr.tick(0)
+    drew = pool_drawn(tr.g.env)
+    assert (drew.reshape(8, 4) == drew.reshape(8, 4)[:, :1]).all() and len(set(drew)) > 1
+    assert [b.loadout for _, b in sorted(tr.bots.bots.items())] == [tr.places[k]["team"][s % 4] for s, k in enumerate(drew)]
 
 
 @kernel

@@ -72,6 +72,15 @@ class EgoNet(nn.Module):
         self.register_buffer("centers", torch.linspace(VMIN, VMAX, BINS))
         self.aux = torch.zeros(())  # the token network's load-balancing loss: none here
 
+    @torch.no_grad()
+    def wake(self) -> None:
+        """The inputs that never moved in training (a column its view held at 0) start at weight 0 and unit scale, so the
+        net plays as it did until they teach it something."""
+        for norm, layer in ((self.norm_ego, self.ego[0]), (self.norm_ent, self.ent[0])):
+            still = norm.var < 1e-7
+            layer.weight[:, still] = 0.0
+            norm.var[still] = 1.0
+
     def cut(self, width: int) -> tuple[int, dict[str, tuple[int, int]]]:
         """The actor tokens of a flat row [width] wide and where its parts are (entity.layout)."""
         if width not in self.cuts:
