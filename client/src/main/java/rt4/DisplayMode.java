@@ -63,7 +63,7 @@ public final class DisplayMode {
 		setWindowMode(replaceCanvas, newMode, useHD, currentMode, width, height);
 	}
 
-	private static final boolean BROWSER = "web".equals(System.getProperty("os.name"));
+	static final boolean BROWSER = "web".equals(System.getProperty("os.name"));
 	private static long tellAt;
 
 	/**
