@@ -344,7 +344,7 @@ def flipped(row: dict) -> dict:
 
 class Redrawn(g.Teams):
     """A round's fighters: a bot's asked once a bracket, the [panel]'s before every round. The baseline draws one of its
-    builds each time it is asked, and one draw a bracket for a whole refit moved every rating by how good it was."""
+    builds each time it is asked, from the round's seed: one draw a bracket would rate everyone by how good it was."""
 
     def __init__(self, task: str, seeds: dict, panel: set[str]):
         super().__init__(task, seeds)

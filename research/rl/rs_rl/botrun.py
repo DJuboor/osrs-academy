@@ -22,6 +22,7 @@ import ctypes  # noqa: F401  (imported before the hook: numpy loads it, and late
 import json
 import os
 import pathlib
+import random
 import struct
 import sys
 import sysconfig
@@ -119,6 +120,7 @@ def main() -> None:
     os.chdir(home)
     os.environ["TMPDIR"] = home
     guard(home, answer, die)
+    random.seed(0)  # what a bot draws from random is the same every time it is graded
     try:
         Bot = load_bot(bot_path)
     except BaseException as e:  # noqa: BLE001 (any failure to load is the bot's, reported whole)
