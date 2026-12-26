@@ -99,7 +99,7 @@ public final class GlCleaner {
 								while (true) {
 									node = (IntNode) pendingListDeletes.removeHead();
 									if (node == null) {
-										if (onCardGeometry + onCard2d + onCardTexture > 100663296 && MonotonicClock.currentTimeMillis() > lastGcTime + 60000L) {
+										if (onCardGeometry + onCard2d + onCardTexture > 268435456 && MonotonicClock.currentTimeMillis() > lastGcTime + 60000L) { // academy: 256 MB, as what is kept from area to area is some 100
 											System.gc();
 											lastGcTime = MonotonicClock.currentTimeMillis();
 										}

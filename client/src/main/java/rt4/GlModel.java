@@ -2290,7 +2290,7 @@ public final class GlModel extends Model {
 				}
 			}
 			if (releaseVertices) {
-				if (this.vertexBuffer.valid) {
+				if (this.vertexBuffer.valid && !this.mergeable) { // academy: its neighbours' normals are still to be joined with it by its vertices (canMerge); let go once drawn
 					if (!this.bounds.valid) {
 						this.calculateBounds();
 					}
@@ -2875,7 +2875,7 @@ public final class GlModel extends Model {
 			model.triangleColors = ArrayUtils.copyOfNullable(this.triangleColors);
 		}
 		model.triangleAlpha = this.triangleAlpha;
-		if (shareColors && shareAlpha && (shareColorBuffer && shareNormals || Preferences.highDetailLighting)) {
+		if (shareColors && shareAlpha && shareTextures && (shareColorBuffer && shareNormals || Preferences.highDetailLighting)) { // academy: and the textures: a face's colour on the card is made for its texture
 			model.colorBuffer = this.colorBuffer;
 		} else {
 			model.colorBuffer = new GlBuffer();
