@@ -787,6 +787,12 @@
    },
    "questing_shop": {
     "args": {}
+   },
+   "rewards": {
+    "args": {
+     "of": "skilling",
+     "buy": "Gold accumulator"
+    }
    }
   }
  },

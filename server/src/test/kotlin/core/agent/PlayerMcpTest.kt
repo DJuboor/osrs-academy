@@ -699,7 +699,7 @@ class PlayerMcpTest {
             assertTrue(listed().containsAll(PlayerMcp.BETA) && listed().none { it in PlayerMcp.QUESTING }, "${listed()}")
             assertTrue("This is Beta" in told())
             world("questing = false")
-            assertTrue(listed().none { it in PlayerMcp.QUESTING || it in PlayerMcp.BETA } && "questing_shop" in listed(), "${listed()}")
+            assertTrue(listed().none { it in PlayerMcp.QUESTING || it in PlayerMcp.BETA } && listed().containsAll(listOf("questing_shop", "rewards")), "${listed()}")
             assertTrue("This is express" in told(), told())
             for ((tool, there) in listOf("questing" to "quest", "beta_start" to "beta")) {
                 val r = refused(tool)

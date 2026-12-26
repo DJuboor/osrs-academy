@@ -80,7 +80,7 @@ class TokenExchangeInterface : InterfaceListener {
 
     }
 
-    private fun getItem(buttonID: Int): ShopItem {
+    internal fun getItem(buttonID: Int): ShopItem {
         return when(buttonID) {
             6  -> ShopItem(Items.AIR_TALISMAN_1438, 50, "Air talisman")
             13 -> ShopItem(Items.MIND_TALISMAN_1448, 50, "Mind talisman")

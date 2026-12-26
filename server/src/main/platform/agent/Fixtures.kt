@@ -187,6 +187,20 @@ object Fixtures {
             val flags = content.skill.slayer.SlayerManager.getInstance(p).flags
             flags.setTask(task); flags.setTaskAmount(50); done.add("slayer task ${task.name.lowercase()}")
         }
+        val skilling = content.skill.SkillingTasks.of(p)
+        (s["skillingPoints"] as? Number)?.let { skilling.points = it.toInt().coerceAtLeast(0); done.add("skilling points ${skilling.points}") }
+        // a task as the Skilling master gives it, by its name ("golden warblers"), or with its count before it ("21 golden warblers")
+        s["skillingTask"]?.toString()?.let { want ->
+            val count = want.trim().substringBefore(' ').toIntOrNull()
+            val name = if (count == null) want.trim() else want.trim().substringAfter(' ')
+            val target = content.skill.Target.values().firstOrNull { it.noun.equals(name, true) || it.name.replace("_", " ").equals(name, true) }
+                ?: throw ToolError("no skilling task \"$name\"; tasks: ${content.skill.Target.values().joinToString { it.noun }}")
+            content.skill.SkillingTasks.assign(p, target)
+            if (count != null) { skilling.amount = count; skilling.assigned = count }
+            done.add("skilling task ${skilling.amount} ${target.noun}")
+        }
+        (s["unlocks"] as? List<*>)?.forEach { done.add("unlocked ${RewardWindows.give(p, it.toString())}") }
+        content.skill.SkillingTaskVarps.send(p)
         s["spellbook"]?.toString()?.let { want ->
             val book = core.game.node.entity.player.link.SpellBookManager.SpellBook.values().firstOrNull { it.name.equals(want, true) } ?: throw ToolError("no spellbook \"$want\"; spellbooks: modern, ancient, lunar")
             p.spellBookManager.setSpellBook(book)

@@ -30,7 +30,16 @@ object Screen {
      */
     private fun known(p: Player, id: Int): Map<Int, Pair<String, List<String>?>> {
         val out = LinkedHashMap<Int, Pair<String, List<String>?>>()
+        // a rewards window's rows by what they sell, which its scripts or pictures draw
+        for (r in RewardWindows.rows(p, id)) if (r.button != null) out[r.button] = "${r.label}${r.what?.let { " ($it)" } ?: ""}" to listOf("Select")
         when (id) {
+            content.skill.slayer.SlayerRewardsInterface.IFACE -> content.skill.slayer.SlayerRewardsInterface.let { w ->
+                listOf("Unlock", "Extend", "Buy", "Tasks").forEachIndexed { i, tab -> out[w.TAB + i] = "$tab tab" to listOf("Open") }
+                out[w.CLOSE] = "Close" to listOf("Close"); out[w.BACK] = "Back" to listOf("Select"); out[w.CONFIRM] = "Confirm" to listOf("Select")
+                if (w.skilling(p)) out[w.BLOCK_SKILL] = "Block its skill: ${w.BLOCK_SKILL_PRICE} points" to listOf("Select")
+                for (i in 0 until w.BLOCKS) out[w.BLOCKED + i] = "Blocked task ${i + 1}, named at ${w.BLOCKED_NAME + i}" to listOf("Unblock")
+                for (i in 0 until w.BUYS) out[w.BUY + i]?.let { out[w.BUY + i] = it.first to listOf("Value", "Buy-1", "Buy-5", "Buy-10", "Buy-50") }
+            }
             320 -> for (s in content.interfaces.StatsTabInterface.SkillConfig.values()) out[s.buttonID] = core.game.node.entity.skill.Skills.SKILL_NAME[s.skillID] to null
             271 -> for (t in core.game.node.entity.player.link.prayer.PrayerType.values()) out[t.button] = Character.name(t) to null
             274 -> out[content.system.CollectionLogInterface.QUEST_BUTTON] = "Collection Log" to listOf("Open")
@@ -97,7 +106,9 @@ object Screen {
         val def = try { IfaceDefinition.forId(id) } catch (e: Exception) { null }
         val children = def?.children ?: emptyArray()
         val sentHidden = s.hidden[id].orEmpty()
+        val rewards = content.skill.slayer.SlayerRewardsInterface
         fun hidden(child: Int): Boolean {
+            if (id == rewards.IFACE && child < rewards.CLOSE) return true // the client draws the masters' window over 530's
             var c = child
             repeat(8) { // a component is hidden with the layer it sits on
                 val d = children.getOrNull(c) ?: return false
@@ -119,6 +130,8 @@ object Screen {
         val text = java.util.TreeMap<Int, String>()
         for ((i, d) in children.withIndex()) if (d?.type == ComponentType.TEXT && !d.text.isNullOrEmpty()) text[i] = d.text
         for ((i, t) in s.texts[id].orEmpty()) text[i] = t
+        // the masters' entries as packed for the client's drawing: their buttons say them
+        if (id == rewards.IFACE) text.keys.removeIf { it in rewards.ENTRY_DATA until rewards.RECLAIM }
         val shown = text.filter { (i, t) -> clean(t).isNotEmpty() && !hidden(i) && keep(clean(t)) }.map { (i, t) -> mapOf("component" to i, "text" to clean(t)) }
 
         // item grids: the containers the server bound to this interface's components
@@ -161,6 +174,8 @@ object Screen {
             })
         }
         return linkedMapOf<String, Any?>("id" to id, "where" to where, "text" to page("text", shown), "items" to grids, "buttons" to page("buttons", buttons)).also {
+            // a rewards window's name and what there is to spend; its rows are the buttons above, or a grid's prices here
+            RewardWindows.view(p, id)?.let { w -> it["window"] = if (RewardWindows.rows(p, id).any { r -> r.button == null }) w else w - "rewards" }
             if (pictures.isNotEmpty()) it["pictures"] = pictures
             if (more.isNotEmpty()) it["more"] = more
         }

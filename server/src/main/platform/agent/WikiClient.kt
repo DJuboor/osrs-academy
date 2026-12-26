@@ -71,8 +71,9 @@ object WikiClient {
 
     fun url(title: String) = base + withWorld("/w/${enc(title)}", world())
     fun page(title: String) = get("/api/page/${enc(title)}")
-    fun search(q: String): List<String> = (get("/api/search?q=${URLEncoder.encode(q, "UTF-8")}")?.get("results") as? List<*>)
-        ?.mapNotNull { (it as? Map<*, *>)?.get("title")?.toString() }.orEmpty()
+    /** The titles of the pages a search finds, one found by a row of a table ("Gold accumulator: Points: 150; ...") with its section and that row. */
+    fun search(q: String): List<Any> = (get("/api/search?q=${URLEncoder.encode(q, "UTF-8")}")?.get("results") as? List<*>)
+        ?.mapNotNull { r -> (r as? Map<*, *>)?.let { if (it["row"] == null) it["title"]?.toString() else mapOf("title" to it["title"], "section" to it["section"], "row" to it["row"].toString().take(400)) } }.orEmpty()
     fun guide(slug: String) = get("/api/guide/${enc(slug)}")
     fun guideCached(slug: String) = cached("/api/guide/${enc(slug)}")
 }
