@@ -142,12 +142,12 @@ class DaemonheimBotsTest {
         } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
     }
 
-    /** The way on waits for a key left far behind, and nothing nearer is left to do. */
+    /** The way on waits for a key left far behind, and nothing nearer is left to do. No puzzle room on the way: some hold a gap or a rock no companion crosses. */
     @Test fun companions_fetch_the_key_the_way_on_waits_for_from_any_distance() {
         val p = delver("dg-farkey", 50, 65)
         try {
             val bots = (0 until 3).map { DaemonheimBots.spawn(p.location.transform(it - 1, 1, 0)) }
-            fun far(l: DungeonLayout) = l.rooms.firstOrNull { c -> (l.doors[c] as? Door.Key)?.let { k -> c !in l.pathTo(k.keyRoom) && l.pathTo(k.keyRoom).size > 5 } == true }
+            fun far(l: DungeonLayout) = l.rooms.firstOrNull { c -> (l.doors[c] as? Door.Key)?.let { k -> c !in l.pathTo(k.keyRoom) && l.pathTo(k.keyRoom).size > 5 && l.pathTo(k.keyRoom).none { l.role[it] == RoomRole.PUZZLE } } == true }
             val d = (1L..300L).asSequence().map { Dungeon(DungeonSettings(8, 4, DungeonSize.MEDIUM, 4), listOf(p) + bots.map { it.player }, it) }.first { far(it.layout) != null }
             val door = far(d.layout)!!
             d.start(); repeat(3) { settle(p) }

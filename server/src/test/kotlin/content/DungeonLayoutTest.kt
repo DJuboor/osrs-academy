@@ -76,6 +76,23 @@ class DungeonLayoutTest {
         for (room in d.rooms) if (d.doors[room] == Door.Guardian) assertEquals(RoomRole.NORMAL, d.role[d.parent[room]], "the room before guardian door $room")
     }
 
+    /** "One or two keys" a room (the wiki's Rooms page, 2010-04-26), the start room too, and about as many there as in any other. */
+    @Test fun twoKeysARoomAtMostAndTheStartNoFullerThanTheRest() {
+        for (r in sizes) {
+            var atStart = 0; var pairs = 0; var pairsAtStart = 0; val floors = 1000
+            for (seed in 0L until floors) {
+                val d = DungeonGenerator.generate(r, seed)
+                val held = d.doors.values.filterIsInstance<Door.Key>().groupingBy { it.keyRoom }.eachCount()
+                assertTrue(held.values.all { it <= 2 }, "seed $seed: $held")
+                assertTrue(d.boss !in held, "seed $seed: a key in the boss room")
+                atStart += held[d.start] ?: 0; pairs += held.values.count { it == 2 }; if (held[d.start] == 2) pairsAtStart++
+            }
+            val even = r.keyDoors.toDouble() / (r.rooms - 1)
+            assertTrue(atStart.toDouble() / floors in even * 0.6..even * 1.5, "keys in the start room: ${atStart.toDouble() / floors} a floor, evenly $even")
+            assertTrue(pairs > 0 && pairsAtStart > 0, "no two keys in one room, or none in the start room")
+        }
+    }
+
     @Test fun aPuzzleRoomsDoorsOnTakeNoOtherLock() = each { _, d ->
         for (room in d.rooms) if (d.parent[room] >= 0 && d.role[d.parent[room]] == RoomRole.PUZZLE)
             assertTrue(d.doors[room] == Door.Open || d.doors[room] == Door.Boss, "${d.doors[room]} out of puzzle room ${d.parent[room]}")

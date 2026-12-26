@@ -521,7 +521,7 @@ class DungeonPlayTest {
     @Test fun a_rooms_keys_are_two_at_most_and_lie_apart() {
         val rules = Floors.rules(DungeonSettings(20, 6, DungeonSize.LARGE, 3)) { 99 }
         val piled = (1L..300L).count { seed -> DungeonGenerator.generate(rules, seed).doors.values.filterIsInstance<Door.Key>().groupingBy { it.keyRoom }.eachCount().values.any { it > 2 } }
-        assertTrue(piled < 75, "$piled floors of 300 pile three keys in a room") // a third only where no room behind keys is left either
+        assertEquals(0, piled, "floors of 300 that pile three keys in a room")
         for (size in DungeonSize.values()) for (c in 1..6) for (seed in 0L until 60L) {
             val l = DungeonGenerator.generate(Floors.rules(DungeonSettings(1, c, size, size.minParty)) { 60 }, seed)
             assertTrue(DungeonGenerator.solvable(l.rooms, l.parent, l.doors.filterValues { it !is Door.Skill }), "$size c$c seed $seed: a key behind its own door")

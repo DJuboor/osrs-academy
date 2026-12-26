@@ -174,7 +174,7 @@ object DungeonGenerator {
                 doors[r] = d; used += r; it.remove(); left--
             }
         }
-        // key doors: the key in a room reachable without this door or any later key door, so it never locks itself in
+        // key doors: each key where a party with none can still come to it, so no door locks its own key in
         val keys = (0 until KEYS).shuffled(rnd).iterator()
         take(rules.keyDoors) { r -> keyRoom(r, rooms, parent, doors, rnd)?.let { k -> keys.next().let { Door.Key(it / 8, it % 8, k) } } }
         // a guardian door leads out of a room with guardians: only a normal room has monsters (Dungeon.populate)
@@ -195,21 +195,17 @@ object DungeonGenerator {
     }
 
     /**
-     * A room for the key of a door into [door]: one the party reaches through no key door (counting this one as
-     * locked), other than [door]'s own subtree. Null when there is none.
+     * A room for the key of a door into [door], or null when there is none (the door goes elsewhere): any but the boss
+     * room and those beyond [door], also behind other key doors (2010's floors had keys behind keys), while a party
+     * starting with none still finds every key. "One or two keys" a room (the wiki's Rooms page, 2010-04-26), never three.
+     * The start room is always in reach, so it would get twice the keys of the rest: it is passed over every other time.
      */
     private fun keyRoom(door: Int, rooms: List<Int>, parent: IntArray, doors: Map<Int, Door>, rnd: Random): Int? {
         fun under(r: Int, top: Int): Boolean { var c = r; while (c >= 0) { if (c == top) return true; c = parent[c] }; return false }
-        fun open(r: Int): Boolean { var c = r; while (parent[c] >= 0) { if (doors[c] is Door.Key || doors[c] == Door.Boss) return false; c = parent[c] }; return true }
         fun keys(r: Int) = doors.values.count { it is Door.Key && it.keyRoom == r }
-        val ok = rooms.filter { !under(it, door) && open(it) }
-        // "one or two keys" a room (Rooms page, 2010-07); where every room in reach has two, a room behind other key
-        // doors (2010's floors had keys behind keys) while a party starting with none still finds every key, and a
-        // third key only where neither is left
-        val free = ok.filter { keys(it) < 2 }
-            .ifEmpty { rooms.filter { keys(it) < 2 && !under(it, door) && doors[it] != Door.Boss && solvable(rooms, parent, doors + (door to Door.Key(0, 0, it))) } }
-            .ifEmpty { ok }
-        return if (free.isEmpty()) null else free[rnd.nextInt(free.size)]
+        val free = rooms.filter { keys(it) < 2 && !under(it, door) && doors[it] != Door.Boss && solvable(rooms, parent, doors + (door to Door.Key(0, 0, it))) }
+        val picked = if (rnd.nextBoolean()) free else free.filter { parent[it] >= 0 }.ifEmpty { free }
+        return if (picked.isEmpty()) null else picked[rnd.nextInt(picked.size)]
     }
 
     /** Whether a party with no keys, from the root, finds every key and opens every key door of [doors] (skill doors aside). */
