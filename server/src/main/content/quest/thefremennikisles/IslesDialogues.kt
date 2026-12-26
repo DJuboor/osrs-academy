@@ -480,7 +480,7 @@ object IslesDialogues {
                 text.startsWith("You hand King Sorvott's document") -> { removeItem(player, Items.ROYAL_DECREE_10830); FremennikIsles.setStage(player, ARMOUR) }
                 text == "You hold aloft the Troll King's head." -> animate(player, 5777)
                 text == "You hand the Troll King's head to Mawnis Burowgar." -> removeItem(player, Items.DECAPITATED_HEAD_10842)
-                text == "The Burgher hands you his crown." -> addItemOrDrop(player, Items.HELM_OF_NEITIZNOT_10828)
+                // "The Burgher hands you his crown.": the helm is among the quest's rewards (FremennikIsles.finish)
                 text == "The Burgher hands you his helm." -> if (removeItem(player, Item(Items.COINS_995, 50000))) addItemOrDrop(player, Items.HELM_OF_NEITIZNOT_10828)
             }
         }

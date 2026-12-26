@@ -296,6 +296,7 @@ class SummersEnd : Quest(Quests.SUMMERS_END, 158, 157, 1, VARP, VARBIT, 0, 1, VA
         rewardXP(player, Skills.WOODCUTTING, 5000.0)
         rewardXP(player, Skills.PRAYER, 10000.0)
         rewardXP(player, Skills.FIREMAKING, 15000.0)
+        addItemOrDrop(player, Items.SPIRIT_SHIELD_13734)
     }
 
     /** Quest.start would set stage 10; this quest's stages are its varbit's values, so it starts at 5. */

@@ -2,6 +2,7 @@ package content.quest.thefeud
 
 import content.data.Quests
 import core.api.*
+import core.game.component.Component
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
 import core.game.node.entity.skill.Skills
@@ -108,6 +109,7 @@ class TheFeud : Quest(Quests.THE_FEUD, 60, 59, 1, VARP, VARBIT, 0, 1, VARBIT_COM
         const val SNAKE_BASKET = Items.SNAKE_BASKET_4606
         const val SNAKE_BASKET_FULL = Items.SNAKE_BASKET_FULL_4607
         const val DISGUISE = Items.DESERT_DISGUISE_4611
+        const val ATTR_WARES = "feud:wares"
         val BLACKJACKS = intArrayOf(4599, 4600, 6408, 6410, 6412, 6414, 6416, 6418, 6420)
 
         fun stage(player: Player) = getQuestStage(player, Quests.THE_FEUD)
@@ -173,6 +175,14 @@ class TheFeud : Quest(Quests.THE_FEUD, 60, 59, 1, VARP, VARBIT, 0, 1, VARBIT_COM
         drawReward(player, "Blackjacking in Pollnivneach", ln++)
         drawReward(player, "Access to the Rogue Trader miniquest", ln++)
         rewardXP(player, Skills.THIEVING, 15000.0)
+        platform.market.CoinFlow.pay(player, "quests", 500)
+    }
+
+    /** Asked to see his wares, Ali Morrisane shows them once the scroll is put away. */
+    override fun questCloseEvent(player: Player, component: Component) {
+        if (!getAttribute(player, ATTR_WARES, false)) return
+        removeAttribute(player, ATTR_WARES)
+        runTask(player, 1) { findNPC(FeudHooks.ALI_MORRISANE)?.openShop(player) }
     }
 
     /** Quest.start would set stage 10; this quest's stages are its varbit values, so it starts at 1. */

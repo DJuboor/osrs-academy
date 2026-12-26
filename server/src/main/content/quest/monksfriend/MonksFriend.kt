@@ -64,6 +64,6 @@ class MonksFriend: Quest(Quests.MONKS_FRIEND, 89, 88, 1, 30, 0, 1, 80) {
         drawReward(player,"2000 Woodcutting XP", ln++)
 
         rewardXP(player, Skills.WOODCUTTING, 2000.0)
-        player.inventory.add(Item(563, 8))
+        addItemOrDrop(player, Items.LAW_RUNE_563, 8)
     }
 }

@@ -649,6 +649,9 @@ class HallowvaleListeners : InteractionListener {
     private fun readTome(player: Player, tome: Int, skill: Int) {
         if (getStatLevel(player, skill) < 30) { sendMessage(player, "You need at least level 30 in that skill to gain experience from this tome."); return }
         if (!removeItem(player, tome)) return
+        val read = DarknessOfHallowvale.pagesRead(player)
+        if (read >= 3) { sendMessage(player, "You have read every page of this tome. It crumbles to dust."); return }
+        setAttribute(player, DarknessOfHallowvale.ATTR_TOME_PAGES, read + 1)
         when (tome) {
             DarknessOfHallowvale.TOME_3 -> addItem(player, DarknessOfHallowvale.TOME_2)
             DarknessOfHallowvale.TOME_2 -> addItem(player, DarknessOfHallowvale.TOME_1)

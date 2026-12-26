@@ -90,6 +90,7 @@ class LegacyOfSeergaze : Quest(Quests.LEGACY_OF_SEERGAZE, 150, 149, 2, VARP, VAR
         const val ATTR_WALL = "/save:seergaze:wall"
         const val ATTR_FURNACE = "/save:seergaze:furnace"
         const val ATTR_BARS = "/save:seergaze:bars-taken"
+        const val ATTR_EMERALD = "/save:seergaze:emerald-replaced"
         const val ATTR_SICKLE = "/save:seergaze:sickle-taken"
         const val ATTR_SCARED = "/save:seergaze:lab-scare"
         const val ATTR_RUNES = "/save:seergaze:corpse-runes"

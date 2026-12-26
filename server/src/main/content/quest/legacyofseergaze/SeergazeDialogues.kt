@@ -993,7 +993,10 @@ class SafalaanBaseDialogue(private val name: String) : DialogueLabeller() {
                 val sickles = intArrayOf(Q.SICKLE_B, Q.SICKLE_EMERALD, Q.SICKLE_ENCHANTED)
                 if (!Q.hasFlail(player) && sickles.none { Q.owns(player, it) }) addItemOrDrop(player, Q.SICKLE_B)
                 if (!Q.hasFlail(player) && !Q.owns(player, Q.CHAIN)) addItemOrDrop(player, Q.CHAIN)
-                if (!Q.hasFlail(player) && !Q.owns(player, Q.SICKLE_EMERALD) && !Q.owns(player, Q.SICKLE_ENCHANTED) && !Q.owns(player, Items.EMERALD_1605)) addItemOrDrop(player, Items.EMERALD_1605)
+                if (!Q.hasFlail(player) && !Q.owns(player, Q.SICKLE_EMERALD) && !Q.owns(player, Q.SICKLE_ENCHANTED) && !Q.owns(player, Items.EMERALD_1605) && !getAttribute(player, Q.ATTR_EMERALD, false)) {
+                    setAttribute(player, Q.ATTR_EMERALD, true) // one more; after it any emerald will do
+                    addItemOrDrop(player, Items.EMERALD_1605)
+                }
             }
             goto("remind-opts")
         label("what-flail")

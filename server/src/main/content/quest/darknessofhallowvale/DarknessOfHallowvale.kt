@@ -133,6 +133,7 @@ class DarknessOfHallowvale : Quest(Quests.DARKNESS_OF_HALLOWVALE, 42, 41, 2, VAR
         const val ATTR_PORTRAIT = "/save:hallowvale:portrait"
         const val ATTR_RUNECASE = "/save:hallowvale:runecase"
         const val ATTR_TOME_OWED = "/save:hallowvale:tome-owed"
+        const val ATTR_TOME_PAGES = "/save:hallowvale:tome-pages"
         const val ATTR_ROALD_TELEPORT = "/save:hallowvale:roald-teleport"
         const val ATTR_CITIZEN_RAL = "/save:hallowvale:citizen-ral"   // a citizen said to see Ral (gates Ral's option)
 
@@ -217,6 +218,9 @@ class DarknessOfHallowvale : Quest(Quests.DARKNESS_OF_HALLOWVALE, 42, 41, 2, VAR
         }
         fun hasHammer(player: Player) = inInventory(player, HAMMER)
         fun ownsItem(player: Player, id: Int) = hasAnItem(player, id).container != null
+
+        /** The pages of the tome of experience [player] has read, of its three: one that was lost is replaced by what is left of it. */
+        fun pagesRead(player: Player): Int = if (getAttribute(player, "/save:hallowvale:tome-used", false)) 3 else getAttribute(player, ATTR_TOME_PAGES, 0)
 
         /** The mended boat waits in the water: the way to and from Meiyerditch stays open after the quest. */
         fun boatOut(player: Player) = getAttribute(player, ATTR_BOAT_PUSHED, false) || done(player)
