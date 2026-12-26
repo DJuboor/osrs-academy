@@ -116,6 +116,8 @@ class StorageOptionPlugin : OptionHandler() {
 
         when (option) {
             "search" -> {
+                // academy: a costume room's box asks for the bank PIN, as OSRS's does; a bookcase does not
+                if (box.storableFamily != StorableFamily.BOOKCASE && core.game.container.impl.BankContainer.asksPin(player)) return true
                 when (obj.id) {
                     // special handling for med and high level treasure chests since they have a dialogue option first
                     Obj.TREASURE_CHEST_18807 -> {

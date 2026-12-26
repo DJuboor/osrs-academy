@@ -41,6 +41,13 @@ class PartyRoomTest {
         assertEquals(0 to 60_000, waiting.getAmount(Items.COINS_995) to hanging.getAmount(Items.COINS_995))
     }
 
+    @Test fun aChestWorthMoreThanAnIntHoldsWaitsTheLongest() {
+        waiting.add(Item(Items.COINS_995, 2_000_000_000)); hanging.add(Item(Items.COINS_995, 2_000_000_000))
+        assertEquals(1000, BalloonManager().dropDelay)
+        hanging.clear(); waiting.add(Item(Items.ABYSSAL_WHIP_4151, 100))
+        assertEquals(1000, BalloonManager().dropDelay)
+    }
+
     @Test fun whatHasNoRoomInTheBalloonsWaitsForTheNextDrop() {
         repeat(200) { hanging.add(Item(Items.BRONZE_SWORD_1277)) }
         repeat(30) { waiting.add(Item(Items.IRON_SWORD_1279)) }

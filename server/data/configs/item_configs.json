@@ -108418,6 +108418,7 @@
     "name": "Stone of power",
     "examine": "A stone used to gather energy.",
     "archery_ticket_price": "0",
+    "bankable": "false",
     "defence_anim": "8999",
     "destroy": "true",
     "destroy_message": "You can reclaim this item from the place you found it.",
@@ -108440,6 +108441,7 @@
     "name": "Stone of power",
     "examine": "A stone used to gather energy.",
     "archery_ticket_price": "0",
+    "bankable": "false",
     "defence_anim": "8999",
     "destroy": "true",
     "destroy_message": "You can reclaim this item from the place you found it.",
@@ -108462,6 +108464,7 @@
     "name": "Stone of power",
     "examine": "A stone used to gather energy.",
     "archery_ticket_price": "0",
+    "bankable": "false",
     "defence_anim": "8999",
     "destroy": "true",
     "destroy_message": "You can reclaim this item from the place you found it.",
@@ -108484,6 +108487,7 @@
     "name": "Stone of power",
     "examine": "A stone used to gather energy.",
     "archery_ticket_price": "0",
+    "bankable": "false",
     "defence_anim": "8999",
     "destroy": "true",
     "destroy_message": "You can reclaim this item from the place you found it.",
@@ -108506,6 +108510,7 @@
     "name": "Stone of power",
     "examine": "A stone used to gather energy.",
     "archery_ticket_price": "0",
+    "bankable": "false",
     "defence_anim": "8999",
     "destroy": "true",
     "destroy_message": "You can reclaim this item from the place you found it.",
@@ -108528,6 +108533,7 @@
     "name": "Elemental rune",
     "examine": "A generic elemental rune",
     "archery_ticket_price": "0",
+    "bankable": "false",
     "durability": null
   },
   {
@@ -108535,6 +108541,7 @@
     "name": "Catalytic rune",
     "examine": "A generic non-elemental rune",
     "archery_ticket_price": "0",
+    "bankable": "false",
     "durability": null
   },
   {
@@ -108549,6 +108556,7 @@
     "name": "Bandages",
     "examine": "A box of bandages for healing.",
     "archery_ticket_price": "0",
+    "bankable": "false",
     "destroy_message": "You can reclaim this item from the place you found it.",
     "durability": null,
     "tradeable": "true"
@@ -108558,6 +108566,7 @@
     "name": "Tele-orb",
     "examine": "Teleports you to the centre of the arena.",
     "archery_ticket_price": "0",
+    "bankable": "false",
     "destroy_message": "You can reclaim this item from the place you found it.",
     "durability": null
   },

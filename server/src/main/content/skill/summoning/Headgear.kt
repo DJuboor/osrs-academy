@@ -146,7 +146,8 @@ object Headgear {
         val store = of(player)?.takeIf { it.helm == id }
         if (equipped) {
             val slot = EquipmentContainer.SLOT_HAT
-            replaceSlot(player, slot, Item(helm.empty), player.equipment.get(slot), Container.EQUIPMENT)
+            val item = player.equipment.get(slot)?.takeIf { it.id == id } ?: return
+            replaceSlot(player, slot, Item(helm.empty), item, Container.EQUIPMENT)
         } else {
             val item = player.inventory.toArray().firstOrNull { it != null && it.id == id } ?: return
             replaceSlot(player, item.slot, Item(helm.empty), item)
