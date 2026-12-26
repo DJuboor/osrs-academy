@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# on the worlds' host (host-test.sh copies it to <root>/compile/<name>/test.sh): usage test.sh <root> <name> <tests>. Runs test
+# on the test host, for host-test.sh: usage remote-test.sh <root> <name> <tests>. Runs test
 # classes of <root>/compile/<name>/server in a Maven container, its game cache (server/data/cache) read-only, at most
 # four at once. The container sees the checkout's layout under /app (server, deploy, wiki, web).
 root=$1; cd "$root/compile/$2" || exit 2
