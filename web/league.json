@@ -338,7 +338,7 @@
   "corp": "570e5edbe9256616fea400c3f4abac6f298f076fb7272b6d4f4cade81d901e15",
   "zuk": "49c10c354ff91b909bb24cd54e1666ec1cd19d127727f339dbd90221e6715dc3",
   "kalphite-king": "67d8c10dfe9e08cec03e2db87f835dcb231546e813ec2235f567f96ccd7eadf9",
-  "rise-of-the-six": "145ec7eca43f1c56bf6e2ca446c26402ffd3c3a306002d08351b23fdedd23abe",
+  "rise-of-the-six": "c91b23d7ae4af1efeb9fd654bd05fb98d7d5446aca2f97c708f33278d32b43d3",
   "clan-wars": "21c447e0faa283423f615063e86c4231e0fdcce17efff5353912b57be53fd267",
   "flip": "e23f6f55f06464a618bc2eec29c234ccd27ff1836676933d48c3dab92f41d725",
   "merch": "6b12e02f69e35becb4805a14fa2e79d4577b0892664b42a53458405f79d7d399",
@@ -851,34 +851,34 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 1020.8,
-     "lo": 1014.1,
-     "hi": 1027.4,
+     "rating": 1044.2,
+     "lo": 1037.2,
+     "hi": 1050.7,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "gpt-6.3-astra_max-rise-of-the-six-20261222-081433",
-       "rating": 1020.8,
-       "lo": 1014.1,
-       "hi": 1027.4
+       "rating": 1044.2,
+       "lo": 1037.2,
+       "hi": 1050.7
       }
      ],
-     "games": 960.0000000000001,
-     "win_share": 0.8876,
-     "score_share": 0.8881,
+     "games": 960.0,
+     "win_share": 0.8927,
+     "score_share": 0.8927,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
-       36.375,
-       34.625,
-       37.9688
+       35.75,
+       33.9062,
+       37.4375
       ],
       "damage_per_tick": [
-       41.661,
-       40.2377,
-       42.9656
+       41.3774,
+       39.8806,
+       42.716
       ],
-      "said": "36.38 kills an hour, 41.66 damage a tick"
+      "said": "35.75 kills an hour, 41.38 damage a tick"
      }
     },
     "clan-wars": {
@@ -1583,9 +1583,9 @@
      }
     }
    ],
-   "headline": 1221.0,
-   "headline_lo": 1194.9,
-   "headline_hi": 1251.8,
+   "headline": 1222.5,
+   "headline_lo": 1196.4,
+   "headline_hi": 1253.2,
    "economy": 1049.1,
    "cost_usd": 13.1,
    "tokens_in": 21860059,
@@ -2087,34 +2087,34 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 936.9,
-     "lo": 927.5,
-     "hi": 944.5,
+     "rating": 955.7,
+     "lo": 947.0,
+     "hi": 965.3,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "gpt-6.2-sol_max-rise-of-the-six-20261222-112652",
-       "rating": 936.9,
-       "lo": 927.5,
-       "hi": 944.5
+       "rating": 955.7,
+       "lo": 947.0,
+       "hi": 965.3
       }
      ],
-     "games": 960.0000000000001,
-     "win_share": 0.8414,
-     "score_share": 0.8419,
+     "games": 960.0,
+     "win_share": 0.8444,
+     "score_share": 0.8444,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
-       21.75,
-       20.5938,
-       22.875
+       20.7812,
+       19.5938,
+       21.9688
       ],
       "damage_per_tick": [
-       27.4178,
-       26.6257,
-       28.1851
+       26.7703,
+       25.9419,
+       27.5813
       ],
-      "said": "21.75 kills an hour, 27.42 damage a tick"
+      "said": "20.78 kills an hour, 26.77 damage a tick"
      }
     },
     "clan-wars": {
@@ -2819,9 +2819,9 @@
      }
     }
    ],
-   "headline": 1114.9,
-   "headline_lo": 1086.4,
-   "headline_hi": 1145.4,
+   "headline": 1116.0,
+   "headline_lo": 1087.7,
+   "headline_hi": 1146.7,
    "economy": 926.5,
    "cost_usd": 2.73,
    "tokens_in": 14848794,
@@ -3323,34 +3323,34 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 874.3,
-     "lo": 864.4,
-     "hi": 883.3,
+     "rating": 882.0,
+     "lo": 871.6,
+     "hi": 892.9,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "gpt-6.1-terra_max-rise-of-the-six-20261222-144014",
-       "rating": 874.3,
-       "lo": 864.4,
-       "hi": 883.3
+       "rating": 882.0,
+       "lo": 871.6,
+       "hi": 892.9
       }
      ],
      "games": 960.0,
-     "win_share": 0.8047,
-     "score_share": 0.8052,
+     "win_share": 0.8001,
+     "score_share": 0.8011,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
-       15.1562,
-       14.1875,
-       16.125
+       13.5312,
+       12.4688,
+       14.5625
       ],
       "damage_per_tick": [
-       21.3423,
-       20.6778,
-       22.0391
+       20.5506,
+       19.8626,
+       21.1995
       ],
-      "said": "15.16 kills an hour, 21.34 damage a tick"
+      "said": "13.53 kills an hour, 20.55 damage a tick"
      }
     },
     "clan-wars": {
@@ -4055,9 +4055,9 @@
      }
     }
    ],
-   "headline": 1030.6,
-   "headline_lo": 1002.9,
-   "headline_hi": 1060.5,
+   "headline": 1031.1,
+   "headline_lo": 1003.3,
+   "headline_hi": 1061.1,
    "economy": 890.8,
    "cost_usd": 2.0,
    "tokens_in": 26605781,
@@ -4441,21 +4441,21 @@
      "lo": 1000.0,
      "hi": 1000.0,
      "games": 960.0,
-     "win_share": 0.8766,
-     "score_share": 0.8771,
+     "win_share": 0.8692,
+     "score_share": 0.8692,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
-       32.1875,
-       30.2812,
-       33.9695
+       27.3438,
+       25.9688,
+       28.5625
       ],
       "damage_per_tick": [
-       37.2394,
-       35.7827,
-       38.6052
+       31.7855,
+       30.7214,
+       32.73
       ],
-      "said": "32.19 kills an hour, 37.24 damage a tick"
+      "said": "27.34 kills an hour, 31.79 damage a tick"
      }
     },
     "clan-wars": {
@@ -5089,34 +5089,34 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 571.2,
-     "lo": 534.9,
-     "hi": 603.6,
+     "rating": 632.1,
+     "lo": 615.6,
+     "hi": 647.1,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-sonnet-5-5_max-rise-of-the-six-20261221-233813",
-       "rating": 571.2,
-       "lo": 534.9,
-       "hi": 603.6
+       "rating": 632.1,
+       "lo": 615.6,
+       "hi": 647.1
       }
      ],
-     "games": 960.0000000000002,
-     "win_share": 0.6112,
-     "score_share": 0.6159,
+     "games": 960.0,
+     "win_share": 0.6498,
+     "score_share": 0.6498,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
        2.2812,
-       1.9375,
-       2.625
+       2.0,
+       2.5938
       ],
       "damage_per_tick": [
-       10.2013,
-       9.8065,
-       10.6135
+       10.1901,
+       9.8061,
+       10.5687
       ],
-      "said": "2.28 kills an hour, 10.20 damage a tick"
+      "said": "2.28 kills an hour, 10.19 damage a tick"
      }
     },
     "clan-wars": {
@@ -5861,9 +5861,9 @@
      }
     }
    ],
-   "headline": 884.3,
-   "headline_lo": 851.1,
-   "headline_hi": 914.5,
+   "headline": 888.1,
+   "headline_lo": 856.2,
+   "headline_hi": 917.2,
    "economy": 775.2,
    "cost_usd": 3.14,
    "tokens_in": 11865167,
@@ -6721,25 +6721,25 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 220.2,
-     "lo": 170.3,
-     "hi": 262.1,
-     "games": 959.9999999999999,
-     "win_share": 0.2558,
-     "score_share": 0.3261,
+     "rating": 240.6,
+     "lo": 183.6,
+     "hi": 281.9,
+     "games": 960.0,
+     "win_share": 0.2655,
+     "score_share": 0.3473,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
-       0.0312,
+       0.0625,
        0.0,
-       0.0938
+       0.1562
       ],
       "damage_per_tick": [
-       6.6271,
-       6.0875,
-       7.1347
+       6.5899,
+       6.076,
+       7.0784
       ],
-      "said": "0.03 kills an hour, 6.63 damage a tick"
+      "said": "0.06 kills an hour, 6.59 damage a tick"
      }
     },
     "clan-wars": {
@@ -6781,9 +6781,9 @@
      }
     }
    },
-   "headline": 756.9,
-   "headline_lo": 723.0,
-   "headline_hi": 789.2,
+   "headline": 758.2,
+   "headline_lo": 723.9,
+   "headline_hi": 790.5,
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
@@ -7154,12 +7154,12 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 278.9,
-     "lo": 219.9,
-     "hi": 318.2,
-     "games": 960.0,
-     "win_share": 0.3202,
-     "score_share": 0.3795,
+     "rating": 91.6,
+     "lo": 52.6,
+     "hi": 124.0,
+     "games": 960.0000000000001,
+     "win_share": 0.0916,
+     "score_share": 0.2161,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
@@ -7168,11 +7168,11 @@
        0.0
       ],
       "damage_per_tick": [
-       7.9125,
-       7.6997,
-       8.1232
+       5.9706,
+       5.7737,
+       6.1568
       ],
-      "said": "0.00 kills an hour, 7.91 damage a tick"
+      "said": "0.00 kills an hour, 5.97 damage a tick"
      }
     },
     "clan-wars": {
@@ -7307,9 +7307,9 @@
      }
     }
    },
-   "headline": 742.1,
-   "headline_lo": 706.3,
-   "headline_hi": 776.0,
+   "headline": 730.4,
+   "headline_lo": 695.8,
+   "headline_hi": 763.8,
    "economy": 710.8,
    "cost_usd": null,
    "tokens_in": null,
@@ -7680,12 +7680,12 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 224.0,
-     "lo": 162.6,
-     "hi": 263.7,
-     "games": 959.9999999999999,
+     "rating": 234.9,
+     "lo": 180.1,
+     "hi": 277.3,
+     "games": 960.0,
      "win_share": 0.2661,
-     "score_share": 0.3296,
+     "score_share": 0.3422,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
@@ -7694,11 +7694,11 @@
        0.0
       ],
       "damage_per_tick": [
-       6.6955,
-       6.2663,
-       7.1085
+       6.7556,
+       6.2658,
+       7.2142
       ],
-      "said": "0.00 kills an hour, 6.70 damage a tick"
+      "said": "0.00 kills an hour, 6.76 damage a tick"
      }
     },
     "clan-wars": {
@@ -7740,9 +7740,9 @@
      }
     }
    },
-   "headline": 734.2,
-   "headline_lo": 696.0,
-   "headline_hi": 766.2,
+   "headline": 734.9,
+   "headline_lo": 697.1,
+   "headline_hi": 767.0,
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
@@ -8069,12 +8069,12 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 245.1,
-     "lo": 188.6,
-     "hi": 282.3,
-     "games": 960.0,
-     "win_share": 0.2868,
-     "score_share": 0.3488,
+     "rating": 270.5,
+     "lo": 228.9,
+     "hi": 321.7,
+     "games": 960.0000000000001,
+     "win_share": 0.3102,
+     "score_share": 0.3743,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
@@ -8083,11 +8083,11 @@
        0.0
       ],
       "damage_per_tick": [
-       7.2819,
-       6.9926,
-       7.5805
+       7.1477,
+       6.8448,
+       7.4546
       ],
-      "said": "0.00 kills an hour, 7.28 damage a tick"
+      "said": "0.00 kills an hour, 7.15 damage a tick"
      }
     },
     "clan-wars": {
@@ -8222,9 +8222,9 @@
      }
     }
    },
-   "headline": 654.4,
-   "headline_lo": 624.6,
-   "headline_hi": 682.1,
+   "headline": 656.0,
+   "headline_lo": 627.1,
+   "headline_hi": 684.6,
    "economy": 785.7,
    "cost_usd": null,
    "tokens_in": null,
@@ -8599,25 +8599,25 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 364.4,
-     "lo": 321.8,
-     "hi": 401.3,
+     "rating": 309.3,
+     "lo": 253.9,
+     "hi": 361.4,
      "games": 960.0,
-     "win_share": 0.4208,
-     "score_share": 0.4556,
+     "win_share": 0.3442,
+     "score_share": 0.4088,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
+       0.0312,
        0.0,
-       0.0,
-       0.0
+       0.0938
       ],
       "damage_per_tick": [
-       10.6624,
-       10.4596,
-       10.8653
+       10.5314,
+       10.3423,
+       10.714
       ],
-      "said": "0.00 kills an hour, 10.66 damage a tick"
+      "said": "0.03 kills an hour, 10.53 damage a tick"
      }
     },
     "clan-wars": {
@@ -8659,9 +8659,9 @@
      }
     }
    },
-   "headline": 581.0,
-   "headline_lo": 544.8,
-   "headline_hi": 615.0,
+   "headline": 577.5,
+   "headline_lo": 540.5,
+   "headline_hi": 612.5,
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
@@ -9031,12 +9031,12 @@
      }
     },
     "rise-of-the-six": {
-     "rating": -8.3,
-     "lo": -36.7,
-     "hi": 8.3,
-     "games": 960.0,
-     "win_share": 0.0,
-     "score_share": 0.1401,
+     "rating": 35.1,
+     "lo": 2.1,
+     "hi": 61.8,
+     "games": 960.0000000000001,
+     "win_share": 0.0272,
+     "score_share": 0.1715,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
@@ -9045,11 +9045,11 @@
        0.0
       ],
       "damage_per_tick": [
-       1.1444,
-       1.0824,
-       1.2125
+       1.2573,
+       1.1667,
+       1.366
       ],
-      "said": "0.00 kills an hour, 1.14 damage a tick"
+      "said": "0.00 kills an hour, 1.26 damage a tick"
      }
     },
     "clan-wars": {
@@ -9184,9 +9184,9 @@
      }
     }
    },
-   "headline": 439.8,
-   "headline_lo": 393.9,
-   "headline_hi": 484.6,
+   "headline": 442.6,
+   "headline_lo": 396.3,
+   "headline_hi": 488.0,
    "economy": 397.4,
    "cost_usd": null,
    "tokens_in": null,
@@ -9557,12 +9557,12 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 74.6,
-     "lo": 21.9,
-     "hi": 110.2,
+     "rating": 100.8,
+     "lo": 56.8,
+     "hi": 134.3,
      "games": 960.0,
-     "win_share": 0.0966,
-     "score_share": 0.2008,
+     "win_share": 0.1128,
+     "score_share": 0.2238,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
@@ -9571,11 +9571,11 @@
        0.0
       ],
       "damage_per_tick": [
-       1.8338,
-       1.6606,
-       2.007
+       1.9141,
+       1.7487,
+       2.086
       ],
-      "said": "0.00 kills an hour, 1.83 damage a tick"
+      "said": "0.00 kills an hour, 1.91 damage a tick"
      }
     },
     "clan-wars": {
@@ -9710,9 +9710,9 @@
      }
     }
    },
-   "headline": 269.4,
-   "headline_lo": 219.4,
-   "headline_hi": 310.4,
+   "headline": 271.0,
+   "headline_lo": 221.6,
+   "headline_hi": 311.9,
    "economy": -741.8,
    "cost_usd": null,
    "tokens_in": null,
@@ -10083,12 +10083,12 @@
      }
     },
     "rise-of-the-six": {
-     "rating": -8.3,
-     "lo": -36.7,
-     "hi": 8.3,
+     "rating": 10.1,
+     "lo": -17.3,
+     "hi": 27.0,
      "games": 960.0,
      "win_share": 0.0,
-     "score_share": 0.1401,
+     "score_share": 0.1531,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
@@ -10097,11 +10097,11 @@
        0.0
       ],
       "damage_per_tick": [
-       3.8959,
-       3.7656,
-       4.0219
+       3.8234,
+       3.7048,
+       3.941
       ],
-      "said": "0.00 kills an hour, 3.90 damage a tick"
+      "said": "0.00 kills an hour, 3.82 damage a tick"
      }
     },
     "clan-wars": {
@@ -10236,9 +10236,9 @@
      }
     }
    },
-   "headline": 177.9,
-   "headline_lo": 108.5,
-   "headline_hi": 228.9,
+   "headline": 179.0,
+   "headline_lo": 109.7,
+   "headline_hi": 230.0,
    "economy": -114.3,
    "cost_usd": null,
    "tokens_in": null,
@@ -10309,31 +10309,31 @@
    "kind": "panel",
    "tasks": {
     "rise-of-the-six": {
-     "rating": 910.5,
-     "lo": 903.2,
-     "hi": 916.9,
-     "games": 960.0,
-     "win_share": 0.8266,
-     "score_share": 0.8266,
+     "rating": 928.2,
+     "lo": 919.2,
+     "hi": 938.0,
+     "games": 960.0000000000001,
+     "win_share": 0.8274,
+     "score_share": 0.8284,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
-       18.625,
-       17.5312,
-       19.6883
+       18.0,
+       16.6875,
+       19.2188
       ],
       "damage_per_tick": [
-       23.5314,
-       22.6886,
-       24.3643
+       23.0208,
+       22.109,
+       23.9361
       ],
-      "said": "18.62 kills an hour, 23.53 damage a tick"
+      "said": "18.00 kills an hour, 23.02 damage a tick"
      }
     }
    },
-   "headline": 56.9,
-   "headline_lo": 56.5,
-   "headline_hi": 57.3,
+   "headline": 58.0,
+   "headline_lo": 57.5,
+   "headline_hi": 58.6,
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
