@@ -29,6 +29,9 @@ import java.util.concurrent.TimeUnit
  *   and whatever fails leaves this server as it was ([state] says why).
  * - `try`: everyone as they are now, made there and dropped again, until it does so quickly; `ready`. One who can't be made there
  *   ends the update with nobody moved. The bots about them come with it and stay (platform.bots.Along).
+ * - `rest`: the next one is between two ticks, `until` then. Both game threads stand still while players go, so they go in a
+ *   rest of both, as many as it has room for ([room]), and nobody's tick is late. Said only to a server whose `boot` asks for
+ *   it; to a next one that never says it they go as they are ready.
  * - `world`, with the first players, or a tick before them where they are many: the shared state goes whole ([Common]) and is the next server's from there on; each bot is
  *   where it stands now.
  * - `players`: those who go this tick. It makes them, answers `here`, and waits: only on `go` do they live there, and only after
@@ -86,11 +89,18 @@ object Crossing {
             try { if (input.read() < 0) throw java.io.EOFException("the other server is gone") } catch (_: java.net.SocketTimeoutException) { return }
             input.reset()
         }
+        /** Until when the other server rests between two ticks, by the host's clock; 0: it has not said. */
+        var rests = 0L; private set
+        /** What it has said since, unasked: when it rests, and nothing else. */
+        fun listen() { socket.soTimeout = STEP_MS; while (input.ready()) read().let { check(rest(it)) { it["why"]?.toString() ?: "'${it["t"]}' unasked" } } }
+        private fun rest(m: JSONObject) = (m["t"] == "rest").also { if (it) rests = (m["until"] as Number).toLong() }
+        private fun read() = JSONParser().parse(line()) as JSONObject
         private fun line() = input.readLine() ?: throw java.io.IOException("the other server closed the line")
         @Suppress("UNCHECKED_CAST")
         fun hear(within: Int): JSONObject {
             socket.soTimeout = within
-            val m = JSONParser().parse(line()) as JSONObject
+            var m = read()
+            while (rest(m)) m = read()
             (m["lines"] as? Number)?.let { n -> (m as MutableMap<String, Any?>)["players"] = List(n.toInt()) { line() }.parallelStream().map { JSONParser().parse(it) as JSONObject }.collect(java.util.stream.Collectors.toList()) }
             return m
         }
@@ -114,7 +124,7 @@ object Crossing {
             try {
                 val l = Line(Socket().also { it.tcpNoDelay = true; it.connect(InetSocketAddress(InetAddress.getLoopbackAddress(), to), STEP_MS) })
                 val stores = onGame { Common.stores() }
-                l.say("boot", "ticks" to GameWorld.ticks, "clock" to platform.clock.GameClock.millis(), "stores" to stores,
+                l.say("boot", "rests" to true, "ticks" to GameWorld.ticks, "clock" to platform.clock.GameClock.millis(), "stores" to stores,
                     "slots" to onGame { Repository.players.filter { it != null && !it.isArtificial }.map { it.index } })
                 next = (l.expect("up", BOOT_MS)["port"] as Number).toInt()
                 val everyone = onGame { Repository.players.filter { it != null && !it.isArtificial } }
@@ -140,6 +150,28 @@ object Crossing {
     @Volatile private var atOnce = Int.MAX_VALUE
     private fun fits(went: Int, ms: Long) = (went * (core.ServerConstants.TICK_MS / 2) / ms.coerceAtLeast(1)).toInt().coerceAtLeast(1)
 
+    /**
+     * How many of [want] go now: as many as there is time for before either server's next tick is due, once the next one is
+     * between two of its own. Ticks on end without room, or a next one that says nothing of its rests: all of them.
+     */
+    private fun room(l: Line, want: Int): Int {
+        val due = began + core.ServerConstants.TICK_MS - SPARE_MS
+        while (want > 0 && l.rests != 0L && full < FULL) {
+            val now = System.currentTimeMillis()
+            val n = ((minOf(due, l.rests - SPARE_MS) - now) * atOnce / (core.ServerConstants.TICK_MS / 2)).toInt().coerceAtMost(want)
+            if (n > 0) { full = 0; return n }
+            if (now >= due) { full++; return 0 }
+            Thread.sleep(1); l.listen()
+        }
+        full = 0
+        return want
+    }
+    /** Ticks on end that had no room for anybody, and how many of them there are at most. */
+    private var full = 0
+    private const val FULL = 5
+    /** Left of a rest once those who go in it are there. */
+    private const val SPARE_MS = 30L
+
     private fun <T> onGame(what: () -> T): T = platform.agent.Agents.onGame(what).get(STEP_MS.toLong(), TimeUnit.MILLISECONDS)
 
     private fun fail(e: Exception) {
@@ -157,7 +189,7 @@ object Crossing {
         if (state != State.MOVING || coming) return
         val l = line ?: return
         try {
-            l.alive()
+            l.listen(); l.alive()
             val ready = asked.filter { it.handled }
             asked.removeAll(ready.toSet())
             asked.removeIf { !it.p.isActive }
@@ -166,7 +198,9 @@ object Crossing {
             stay.forEach { back(it) }
             val theirPort = handed && !ais
             if (theirPort) drop()
-            if (go.isNotEmpty()) cross(l, go)
+            val now = room(l, go.size)
+            if (now > 0) cross(l, go.take(now))
+            asked += go.drop(now)
             left(l)
             parties(l)
             if (theirPort) { ais = true; l.say("ais") }
@@ -174,7 +208,7 @@ object Crossing {
             val reasons = Repository.players.filter { it != null && !it.isArtificial && it !in pending }.map { it to Passage.busy(it, held) }
             val why = reasons.mapNotNull { it.second }.groupingBy { it }.eachCount()
             if (why != waiting) { waiting = why; if (why.isNotEmpty()) log(Crossing::class.java, Log.INFO, "crossing: waiting for $why") }
-            val may = reasons.filter { it.second == null }.map { it.first }.sortedBy { it.location.regionId }.take(atOnce) // neighbours together
+            val may = reasons.filter { it.second == null }.map { it.first }.sortedBy { it.location.regionId }.take((atOnce - asked.size).coerceAtLeast(0)) // neighbours together, and no more than the next rest has room for
             if (!handed && may.size > atOnce / 3) hand(l, emptyList()) // too many for one stop with the world: it goes alone, and they from the next tick on
             if (may.isNotEmpty()) {
                 may.forEach(Passage::leave)
@@ -301,6 +335,9 @@ object Crossing {
     private val aisCome = CountDownLatch(1)
     private var from: Line? = null
     private var up = false
+    /** Whether the other server is to hear of the rests here, and the end of the one it last heard of. */
+    private var asks = false
+    private var rested = 0L
     /** The other server's bots are here ahead of its players (platform.bots.Along): these stand still until the world is this one's. */
     @Volatile @JvmField var ahead = false
     private var ticking = 0L
@@ -314,6 +351,7 @@ object Crossing {
                 val l = Line(at.accept().also { it.tcpNoDelay = true }); at.close()
                 try {
                     val boot = l.expect("boot", STEP_MS)
+                    asks = boot["rests"] == true
                     Common.stores(boot["stores"] as JSONObject)
                     align(boot)
                     Repository.players.reserved = (boot["slots"] as? List<*>).orEmpty().mapTo(HashSet()) { (it as Number).toInt() } // its bots leave these free
@@ -352,8 +390,10 @@ object Crossing {
                 try { take(); core.net.packet.PacketWriteQueue.flush() } finally { IoSession.releaseTickWrites() }
             }
             if (due != 0L) { end = due; due = 0L }
-            val left = end - System.currentTimeMillis()
-            if (left <= if (ahead) -STEP_MS else 0) return // the world comes any moment, and a tick of nobody's would keep everybody waiting
+            val until = if (ahead) end + STEP_MS else end // the world comes any moment, and a tick of nobody's would keep everybody waiting
+            if (asks && up && until != rested) try { from?.say("rest", "until" to until); rested = until } catch (_: java.io.IOException) { } // the next look at its line says so
+            val left = until - System.currentTimeMillis()
+            if (left <= 0) return
             Thread.sleep(left.coerceIn(1, 2))
         }
     }
