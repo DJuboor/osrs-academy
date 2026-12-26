@@ -44,6 +44,10 @@ cache-edit *args:
     @[ -d data/cache ] || { echo "cache-edit: no data/cache here: just server cache builds it"; exit 1; }
     JAVA_HOME={{java_home}} sh mvnw -q -B -f tools/cache/pom.xml compile exec:java -Dexec.args="$* $PWD/data/cache"
 
+# the loose pieces of other builds' caches into their archives (server/tools/cache/README.md); commit the archives and the files gone
+cache-pack *folders:
+    @python3 tools/cache/pieces.py pack "$@"
+
 # a 3D viewer page of a spec (server/README.md, The 3D viewer): exports from data/cache into <out>/export, packs <out>'s three files
 viewer spec="" out="":
     @[ -n "$2" ] || { echo "usage: just server viewer <spec.json> <out dir>   (just server viewer tools/viewer/sets/court-cases.json /tmp/court-cases)"; exit 2; }
