@@ -21,7 +21,7 @@ import platform.relay.Passage
 
 /**
  * One cell of the bank as the last sort laid it out: item [id] (0 none), its [marks] as the messages write them (c a copy, o an outline,
- * p moved by hand, m sent to another group or tab, and a gold line's g, a or b), and the [group], [run] and place there ([at]) a pin names. A cell that only fills up a row has no group.
+ * p moved by hand, m sent to another group or tab, and a gold line's g, a or b), and the [group], [run] and place there ([at]) a pin names. Only a cell that fills up a row where a tab was closed has no group.
  */
 class Spot(var id: Int, var marks: String, val group: String = "", val run: String = "", val at: Int = 0) {
     /** Whether the item itself stands here, not a copy of it nor the outline of one the player never had. */
@@ -249,7 +249,7 @@ object BankSetups {
     private fun pattern(sections: List<Section>, setup: Setup): MutableList<Shelf> = sections.mapTo(ArrayList()) { section ->
         val spots = ArrayList<Spot>()
         for (block in section.blocks) {
-            while (spots.size % ROW != 0) spots += Spot(0, "")
+            while (spots.size % ROW != 0) spots += spots.last().let { Spot(0, "", it.group, it.run, it.at + 1) } // the row's room goes on from its last item
             block.cells.mapTo(spots) { Spot(it.piece?.id ?: 0, marks(it, setup), it.group, it.run, it.at) }
         }
         Shelf(section.tab?.key ?: 0, spots)

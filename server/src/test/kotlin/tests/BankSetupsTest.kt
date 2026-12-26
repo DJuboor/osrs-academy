@@ -366,6 +366,17 @@ class BankSetupsTest {
         assertNull(broken(p))
     }
 
+    @Test fun anItemStaysInTheRoomAfterItsRow() {
+        val p = sorted("banksetuproom", listOf(995, 1277, 1171, 1351, 590, 1511))
+        click(p, BAR, 7)
+        val room = cell(pattern(p), 1277) / 10 * 10 + 8
+        assertTrue(room / 10 < cell(pattern(p), 1351) / 10, pattern(p))
+        drag(p, GRID, p.bank.getSlot(Item(1277)), CELLS, room)
+        assertEquals(room, cell(pattern(p), 1277), pattern(p))
+        click(p, SORT); assertEquals(room, cell(pattern(p), 1277), pattern(p))
+        assertNull(broken(p))
+    }
+
     // ---- what follows from a setup
 
     /** Sorted by a setup with Auto tabs off and no tabs: [tabs] become tabs of the player's own. */
