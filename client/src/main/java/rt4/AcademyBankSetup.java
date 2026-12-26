@@ -746,14 +746,15 @@ final class AcademyBankSetup {
 				AcademyMenu.promote(before - 1); // Put in, Take out stays the left click
 			}
 		} else if (b.kind == B_CELL && screen.cells.ids[b.slot] >= 0 && !screen.is('w')) {
-			String name = AcademyOsrsUi.name(screen.cells.ids[b.slot]).toString(), kit = kit(b.slot);
+			JagString name = JagString.of(base(b));
+			String kit = kit(b.slot);
 			if (screen.clean) {
 				if (screen.cells.is(b.slot, AcademyBankPattern.LOCKED)) {
-					row("Unlock <col=ff9040>" + name, OP_CELL, b.slot, 3);
+					row("Unlock", name, OP_CELL, b.slot, 3);
 				}
 			} else {
 				if (screen.cells.is(b.slot, AcademyBankPattern.PINNED)) {
-					row("Let Sort place <col=ff9040>" + name, OP_CELL, b.slot, 3);
+					letSortPlace(name, b.slot);
 				}
 				if (kit != null) {
 					row("Save " + kit + " gear as preset", OP_CELL, b.slot, 2);
@@ -765,8 +766,17 @@ final class AcademyBankSetup {
 		}
 	}
 
+	/** The row that gives an item moved by hand back to Sort. */
+	static void letSortPlace(JagString item, int cell) {
+		row("Let Sort place", item, OP_CELL, cell, 3);
+	}
+
 	private static void row(String words, int action, int slot, int what) {
-		AcademyMenu.addTop(words, JagString.EMPTY, (short) action);
+		row(words, JagString.EMPTY, action, slot, what);
+	}
+
+	private static void row(String words, JagString of, int action, int slot, int what) {
+		AcademyMenu.addTop(words, of, (short) action);
 		MiniMenu.intArgs1[MiniMenu.size - 1] = slot;
 		MiniMenu.intArgs2[MiniMenu.size - 1] = what;
 	}
@@ -774,7 +784,7 @@ final class AcademyBankSetup {
 	/** One of menu()'s rows was chosen: true. */
 	static boolean doAction(int i) {
 		int action = MiniMenu.actions[i], slot = MiniMenu.intArgs1[i], what = MiniMenu.intArgs2[i];
-		if (!showing || action != OP_MENU && action != OP_CELL) {
+		if (!showing && !AcademyBankPattern.shown() || action != OP_MENU && action != OP_CELL) {
 			return false;
 		}
 		if (action == OP_MENU) {

@@ -130,6 +130,7 @@ final class AcademyBankPattern {
 
 	private static final int COPIES = 819; // before CELLS: what is dropped on a copy is dropped on its cell
 	private static final ServerActiveProperties DROP = new ServerActiveProperties(1 << 21, -1); // takes what is dropped on it
+	private static final ServerActiveProperties PLACE = new ServerActiveProperties(1 << 3, -1); // its third option
 
 	private static AcademyOsrsUi ui;
 	private static Component copies, painter;
@@ -138,8 +139,10 @@ final class AcademyBankPattern {
 	private static boolean on;
 	private static int scriptMax, ownMax = -1, ownHeight, lastY, lastView; // the scroll's length as the script set it, and as shown
 
-	// what is drawn over the grid this frame: a mark's kind, item and place in the grid
+	// what is drawn over the grid this frame: a mark's kind, item and place in the grid (a diamond's cell too)
 	private static final int KEPT = 1, MISSING = 2, ARROW = 3, DIAMOND = 4, FRESH = 5;
+	private static int screenX, screenY; // where the grid was last drawn, and when
+	private static int drawnAt = -2;
 	private static final java.util.List<int[]> marks = new java.util.ArrayList<>();
 
 	/** Added to 762 with AcademyBankSetup's parts, over the grid. */
@@ -220,7 +223,7 @@ final class AcademyBankPattern {
 			}
 		}
 		for (int i = FIRST_TAB_PART; i <= LAST_TAB_PART; i++) {
-			if (all[i] != null) {
+			if (part(all[i])) {
 				all[i].x = all[i].baseX;
 				all[i].y = all[i].baseY;
 				all[i].width = all[i].baseWidth;
@@ -298,7 +301,11 @@ final class AcademyBankPattern {
 					marks.add(new int[] {FRESH, ids[i], c.x, c.y});
 				}
 				if (from >= 0 && at[i] < to - from && pattern.cells.is(from + at[i], PINNED)) {
-					marks.add(new int[] {DIAMOND, ids[i], c.x, c.y});
+					marks.add(new int[] {DIAMOND, ids[i], c.x, c.y, from + at[i]});
+					Component own = created(hits, from + at[i], from + at[i], c.x, c.y); // for menu()'s click alone: of no size
+					own.width = own.height = 0;
+					own.properties = PLACE;
+					drops[from + at[i]] = own;
 				}
 			}
 			for (int cell = Math.max(from, 0); cell < to; cell++) {
@@ -331,7 +338,7 @@ final class AcademyBankPattern {
 		for (int i = FIRST_TAB_PART; i <= LAST_TAB_PART; i++) {
 			Component c = all[i];
 			int t = -1;
-			for (int k = 0; c != null && k <= TABS; k++) {
+			for (int k = 0; part(c) && k <= TABS; k++) {
 				if (first[k] != Integer.MAX_VALUE && first[k] - LEAD <= c.baseY) {
 					t = k;
 				}
@@ -348,6 +355,11 @@ final class AcademyBankPattern {
 			}
 		}
 		return height;
+	}
+
+	/** Whether a component of that range is the grid's: the window's own root is among them. */
+	private static boolean part(Component c) {
+		return c != null && c.overlayer == (BANK << 16 | GRID);
 	}
 
 	private static int x(int left, int cell) {
@@ -391,11 +403,36 @@ final class AcademyBankPattern {
 		return c;
 	}
 
+	/** With the mouse on an item moved by hand, a row of its own over Examine. */
+	static void menu() {
+		if (!on || drawnAt < AcademyOsrsUi.frame() - 1) {
+			return;
+		}
+		int mx = Mouse.lastMouseX - screenX, my = Mouse.lastMouseY - screenY;
+		if (mx < 0 || mx >= painter.width || my < 0 || my >= painter.height) {
+			return;
+		}
+		my += ui.all[GRID].scrollY;
+		for (int[] m : marks) {
+			if (m[0] == DIAMOND && mx >= m[2] && mx < m[2] + 36 && my >= m[3] && my < m[3] + 32) {
+				int rows = MiniMenu.size;
+				AcademyBankSetup.letSortPlace(MiniMenu.opBases[rows - 1], m[4]);
+				for (int i = 2; i < rows; i++) {
+					AcademyMenu.promote(2); // the rows over Examine stay over this one, the left click first
+				}
+				return;
+			}
+		}
+	}
+
 	/** A component was drawn: the painter's turn, over the grid's items and the copies. */
 	static void drawn(Component c, int x, int y) {
 		if (c != painter || painter.hidden) {
 			return;
 		}
+		screenX = x;
+		screenY = y;
+		drawnAt = AcademyOsrsUi.frame();
 		int[] clip = new int[4];
 		AcademyScrollbar.saveClip(clip);
 		AcademyScrollbar.clip(clip, x, y, x + c.width, y + c.height);
