@@ -187,6 +187,7 @@ class BankDiffPanel extends JPanel
 		Choice()
 		{
 			setRenderer(new OptionsListRenderer());
+			setBackground(ColorScheme.DARKER_GRAY_COLOR); // academy: as BankViewPanel's list
 		}
 
 		void fill(List<BankSave> currentBanks, List<BankSave> snapshots)

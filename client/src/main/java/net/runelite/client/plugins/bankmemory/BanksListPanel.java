@@ -95,6 +95,7 @@ class BanksListPanel extends JPanel
 		add(new JScrollPane(listWrapper), BorderLayout.CENTER);
 
 		JButton compareBanks = new JButton("Compare bank saves");
+		compareBanks.setBackground(ColorScheme.DARKER_GRAY_COLOR); // academy: as BankViewPanel's list
 		compareBanks.addActionListener(a -> listener.compare());
 		add(compareBanks, BorderLayout.SOUTH);
 	}
