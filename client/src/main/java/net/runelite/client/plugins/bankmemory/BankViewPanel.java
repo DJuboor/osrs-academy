@@ -77,6 +77,7 @@ class BankViewPanel extends JPanel
 		northPanel.add(filterField, BorderLayout.SOUTH);
 
 		itemsList.setCellRenderer(renderer);
+		itemsList.setBackground(ColorScheme.DARK_GRAY_COLOR); // academy: the default is white, under near-white names
 		itemsScrollPane = new JScrollPane(itemsList);
 
 		filterField.setIcon(IconTextField.Icon.SEARCH);
