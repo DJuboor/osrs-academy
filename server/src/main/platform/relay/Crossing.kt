@@ -91,7 +91,7 @@ object Crossing {
         var rests = 0L; private set
         /** What it has said since, unasked: when it rests, and nothing else. */
         fun listen() { socket.soTimeout = STEP_MS; while (input.ready()) read().let { check(rest(it)) { it["why"]?.toString() ?: "'${it["t"]}' unasked" } } }
-        private fun rest(m: JSONObject) = (m["t"] == "rest").also { if (it) rests = (m["until"] as Number).toLong() }
+        private fun rest(m: JSONObject) = (m["t"] == "rest").also { if (it) { rests = (m["until"] as Number).toLong(); Doing.known = true } }
         private fun read() = JSONParser().parse(line()) as JSONObject
         private fun line() = input.readLine() ?: throw java.io.IOException("the other server closed the line")
         @Suppress("UNCHECKED_CAST")
@@ -122,6 +122,7 @@ object Crossing {
             try {
                 val l = Line(Socket().also { it.tcpNoDelay = true; it.connect(InetSocketAddress(InetAddress.getLoopbackAddress(), to), STEP_MS) })
                 val stores = onGame { Common.stores() }
+                Doing.known = false // until it says a rest: a server that does knows what they are in the middle of too
                 l.say("boot", "rests" to true, "ticks" to GameWorld.ticks, "clock" to platform.clock.GameClock.millis(), "stores" to stores,
                     "slots" to onGame { Repository.players.filter { it != null && !it.isArtificial }.map { it.index } })
                 next = (l.expect("up", BOOT_MS)["port"] as Number).toInt()

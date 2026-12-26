@@ -3270,8 +3270,8 @@ fun stopExecuting(entity: Entity) : Boolean {
     return true
 }
 
-fun queueScript(entity: Entity, delay: Int = 1, strength: QueueStrength = QueueStrength.WEAK, persist: Boolean = false, script: (stage: Int) -> Boolean) {
-    val s = QueuedScript(script, strength, persist)
+fun queueScript(entity: Entity, delay: Int = 1, strength: QueueStrength = QueueStrength.WEAK, persist: Boolean = false, maker: Any? = null, script: (stage: Int) -> Boolean) {
+    val s = QueuedScript(script, strength, persist, maker)
     s.nextExecution = getWorldTicks() + delay
     entity.scripts.addToQueue(s, strength)
 }

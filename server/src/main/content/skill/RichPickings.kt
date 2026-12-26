@@ -56,7 +56,7 @@ object RichPickings {
 
     const val NOT_YOURS = "This isn't yours to gather."
     private const val BUMPER = "academy:rich-pickings-bumper"
-    private const val LOGOUT = "academy:rich-pickings"
+    internal const val LOGOUT = "academy:rich-pickings"
 
     class Bounty(val owner: Player, var left: Int, val until: Int)
 

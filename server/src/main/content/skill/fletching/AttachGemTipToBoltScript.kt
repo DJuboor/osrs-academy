@@ -34,7 +34,7 @@ class AttachGemTipToBoltScript(
     }
 
     fun invoke() {
-        queueScript(player, initialDelay) { stage ->
+        queueScript(player, initialDelay, maker = this) { stage ->
             if (!clockReady(player, Clocks.SKILLING)) return@queueScript keepRunning(player)
 
             if (getDynLevel(player, Skills.FLETCHING) < gemBoltCraftInfo.level) {

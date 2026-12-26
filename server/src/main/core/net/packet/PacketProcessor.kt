@@ -404,7 +404,7 @@ object PacketProcessor {
             }
             is Packet.TrackingMouseClick -> {
                 //TODO see above todo
-
+                pkt.player.clicked = GameWorld.ticks // academy
             }
             else -> {}
         }

@@ -2,6 +2,7 @@ package tests
 
 import MockPlayer
 import MockSession
+import PitCollapse
 import TestUtils
 import content.quest.dwarfcannon.CannonTimer
 import content.quest.dwarfcannon.DMCHandler
@@ -102,6 +103,7 @@ class PassageTest {
         registerTimer(p, spawnTimer("skulled", 500)); TestUtils.advanceTicks(2, false)
         p.setAttribute("some:tick", GameWorld.ticks + 9); p.setAttribute("some:place", Location.create(1, 2, 0))
         p.clocks[3] = GameWorld.ticks + 5
+        p.bankPinManager.javaClass.getDeclaredField("pin").also { it.isAccessible = true }.set(p.bankPinManager, "1234"); p.bankPinManager.isUnlocked = true
         p.settings.runEnergy = 41.25; p.settings.isSpecialToggled = true
         val prayer = p.skills.prayerPoints // it has drained since
         registerTimer(p, spawnTimer("poison:immunity", 40)) // this tick's: its first run is not set yet
@@ -116,6 +118,7 @@ class PassageTest {
         assertEquals(timers.toSet(), q.timers.activeTimers.map { it.identifier to it.nextExecution }.toSet())
         assertEquals(p.getAttribute("some:tick", 0), q.getAttribute("some:tick", 1)); assertEquals(Location.create(1, 2, 0), q.getAttribute("some:place", null))
         assertArrayEquals(p.clocks, q.clocks)
+        assertTrue(q.bankPinManager.hasPin() && q.bankPinManager.isUnlocked, "no PIN asked twice")
         assertEquals(p.varpMap, q.varpMap)
     }
 
@@ -495,6 +498,137 @@ class PassageTest {
         val (q) = try { move(p) } finally { core.game.world.GameWorld.loginListeners -= login }
         TestUtils.advanceTicks(60, false)
         assertEquals(1, q.inventory.getAmount(content.boss.nex.NexIds.LETTER)); assertEquals(0, p.inventory.getAmount(content.boss.nex.NexIds.LETTER))
+    }
+
+    /** [p] is free to go with what they are in the middle of, and goes. */
+    private fun goes(p: Player): Player {
+        assertNull(Passage.busy(p, Passage.held()))
+        Passage.leave(p)
+        return move(p).single()
+    }
+
+    @Test fun whoChopsATreeChopsOnThere() {
+        content.skill.woodcutting.WoodcuttingListener().defineListeners()
+        val near = Location.create(3222, 3240, 0)
+        val tree = (-40..40).flatMap { x -> (-40..40).map { y -> near.transform(x, y, 0) } }.firstNotNullOf { at -> RegionManager.getObject(at)?.takeIf { it.definition.name == "Oak" && it.definition.hasAction("chop down") && it !is core.game.node.scenery.Constructed } }
+        val p = player("pass_chop", listOf(-1 to 0, 2 to 0, 0 to -1, 0 to 2).map { (x, y) -> tree.location.transform(x, y, 0) }.first { !RegionManager.isClipped(it) })
+        TestUtils.advanceTicks(10, false)
+        p.inventory.add(Item(1351)); p.skills.setStaticLevel(Skills.WOODCUTTING, 15); p.skills.setLevel(Skills.WOODCUTTING, 15)
+        assertTrue(core.game.interaction.InteractionListeners.run(tree.id, core.game.interaction.IntType.SCENERY, "chop down", p, tree))
+        TestUtils.advanceTicks(8, false)
+        val (_, was) = p.scripts.gathering()!!; val logs = p.inventory.getAmount(1521); val xp = p.skills.getExperience(Skills.WOODCUTTING)
+        val q = goes(p)
+        val (what, script) = q.scripts.gathering()!!
+        assertEquals(tree.location, what.location); assertEquals(was.state, script.state); assertEquals(was.nextExecution, script.nextExecution)
+        for (t in 0 until 400) if (q.inventory.getAmount(1521) == logs) TestUtils.advanceTicks(1, false)
+        assertTrue(q.inventory.getAmount(1521) > logs); assertEquals(logs, p.inventory.getAmount(1521))
+        assertTrue(q.skills.getExperience(Skills.WOODCUTTING) > xp)
+    }
+
+    @Test fun whoMakesThingsMakesTheRestOfThemThere() {
+        val p = player("pass_fletch"); val g = player("pass_gems"); val c = player("pass_tips"); TestUtils.advanceTicks(10, false)
+        p.inventory.add(Item(1511, 5))
+        content.skill.fletching.CraftItemWithLogScript(p, content.skill.fletching.LogCraftInfo.ARROW_SHAFT, 4).invoke()
+        g.skills.setStaticLevel(Skills.CRAFTING, 99); g.skills.setLevel(Skills.CRAFTING, 99)
+        g.inventory.add(Item(1755)); g.inventory.add(Item(1623, 5))
+        c.skills.setStaticLevel(Skills.FLETCHING, 99); c.skills.setLevel(Skills.FLETCHING, 99)
+        c.inventory.add(Item(1755)); c.inventory.add(Item(1607, 5))
+        content.skill.fletching.CutGemsIntoBoltTipsScript(c, content.skill.fletching.GemBoltsCraftInfo.SAPPHIRE, 4).invoke()
+        TestUtils.advanceTicks(5, false)
+        g.pulseManager.run(content.skill.crafting.GemCutPulse(g, Item(1623), 4, content.skill.crafting.Gems.SAPPHIRE))
+        TestUtils.advanceTicks(2, false)
+        assertEquals(listOf(true, true, true), listOf(p to 1511, g to 1623, c to 1607).map { (w, id) -> w.inventory.getAmount(id) in 2..4 }, "each made some")
+        val (q, h, d) = listOf(p, g, c).map { goes(it) }
+        TestUtils.advanceTicks(40, false)
+        assertEquals(1, q.inventory.getAmount(1511)); assertEquals(60, q.inventory.getAmount(52)); assertEquals(20.0, q.skills.getExperience(Skills.FLETCHING), 0.01)
+        assertEquals(1, h.inventory.getAmount(1623)); assertEquals(4, h.inventory.getAmount(1607))
+        assertEquals(1, d.inventory.getAmount(1607)); assertEquals(48, d.inventory.getAmount(9189))
+        assertTrue(p.inventory.getAmount(1511) > 1 && g.inventory.getAmount(1623) > 1, "the ones left behind made no more")
+    }
+
+    @Test fun oneInTheMiddleWaitsForAServerThatCanMakeItAgain() {
+        val p = player("pass_older"); TestUtils.advanceTicks(10, false)
+        p.inventory.add(Item(1511, 5))
+        content.skill.fletching.CraftItemWithLogScript(p, content.skill.fletching.LogCraftInfo.ARROW_SHAFT, 4).invoke()
+        try { platform.relay.Doing.known = false; assertEquals("a script", Passage.busy(p, Passage.held())) } finally { platform.relay.Doing.known = true }
+        assertNull(Passage.busy(p, Passage.held()))
+    }
+
+    @Test fun aPotionAndADreamGoOnThere() {
+        val p = player("pass_potion"); val d = player("pass_dream"); TestUtils.advanceTicks(10, false)
+        core.api.setQuestStage(p, content.data.Quests.DRUIDIC_RITUAL, 100)
+        p.skills.setStaticLevel(Skills.HERBLORE, 9); p.skills.setLevel(Skills.HERBLORE, 9)
+        p.inventory.add(Item(227, 5)); p.inventory.add(Item(249, 5))
+        val potion = content.skill.herblore.GenericPotion.transform(content.skill.herblore.UnfinishedPotion.GUAM)
+        p.pulseManager.run(content.skill.herblore.HerblorePulse(p, potion.base, 4, potion)); for (t in 0..9) if (p.inventory.getAmount(227) == 5) TestUtils.advanceTicks(1, false)
+        val had = p.inventory.getAmount(227); assertTrue(had in 2..4, "$had")
+        TimerRegistry.registerTimer(core.game.system.timer.impl.SkillRestore())
+        d.skills.setStaticLevel(Skills.HITPOINTS, 60); d.skills.setLevel(Skills.HITPOINTS, 60); d.skills.lifepoints = 30
+        content.skill.magic.LunarListeners::class.java.getDeclaredMethod("dream", Player::class.java).also { it.isAccessible = true }.invoke(content.skill.magic.LunarListeners(), d)
+        TestUtils.advanceTicks(30, false)
+        val (q, e) = listOf(p, d).map { goes(it) }
+        val hp = e.skills.lifepoints
+        TestUtils.advanceTicks(110, false)
+        assertEquals(1, q.inventory.getAmount(227)); assertEquals(4, q.inventory.getAmount(91))
+        assertTrue(e.skills.lifepoints >= hp + 2, "it dreams on: $hp, ${e.skills.lifepoints}"); assertEquals("a script", platform.relay.Doing.run { known = false; Passage.busy(e, Passage.held()).also { known = true } })
+    }
+
+    @Test fun aPlantedPatchKeepsNobodyWaitingAndGrowsWhenItWasTo() {
+        val p = player("pass_patch"); TestUtils.advanceTicks(10, false)
+        core.api.setVarbit(p, content.quest.rumdeal.RumDeal.VARBIT_PATCH, 4, true)
+        p.setAttribute(content.quest.rumdeal.RumDeal.ATTR_PLANTED_AT, platform.clock.GameClock.millis())
+        val login = object : core.api.LoginListener { override fun login(player: Player) = content.quest.rumdeal.RumDealListeners.growLater(player) }
+        content.quest.rumdeal.RumDealListeners.growLater(p)
+        GameWorld.loginListeners += login
+        val q = try { goes(p) } finally { GameWorld.loginListeners -= login }
+        TestUtils.advanceTicks(core.tools.secondsToTicks(300) - 5, false); assertEquals(4, core.api.getVarbit(q, content.quest.rumdeal.RumDeal.VARBIT_PATCH))
+        TestUtils.advanceTicks(12, false); assertEquals(5, core.api.getVarbit(q, content.quest.rumdeal.RumDeal.VARBIT_PATCH))
+    }
+
+    @Test fun aCursesBoostAndAnOverloadGoOnThere() {
+        val p = player("pass_curse"); TestUtils.advanceTicks(10, false)
+        val c = content.skill.prayer.AncientCurses.state(p); c.boost[0] = 7; c.drain[99L] = 3; c.renewed[99L] = GameWorld.ticks
+        TimerRegistry.registerTimer(content.skill.herblore.Overload.Active())
+        registerTimer(p, content.skill.herblore.Overload.Active()); TestUtils.advanceTicks(2, false)
+        val q = goes(p); val there = content.skill.prayer.AncientCurses.state(q)
+        assertEquals(7, there.boost[0]); assertEquals(3, there.drain[99L]); assertEquals(c.renewed[99L], there.renewed[99L])
+        assertEquals(1, q.timers.activeTimers.count { it is content.skill.herblore.Overload.Active })
+        assertEquals(listOf(content.skill.herblore.Overload.TIMER), q.logoutListeners.keys.toList(), "a logout there ends it")
+        assertFalse((p.session as MockSession).receivedPackets.isEmpty())
+    }
+
+    @Test fun theCyclopesTakeTheirTokensThereToo() {
+        val p = player("pass_cyclops", Location.create(2850, 3540, 2)); TestUtils.advanceTicks(10, false)
+        content.area.burthorpe.CyclopesRoom().newInstance(null)
+        p.inventory.add(Item(8851, 100)); content.area.burthorpe.CyclopesRoom.enter(p); TestUtils.advanceTicks(30, false)
+        val q = goes(p)
+        TestUtils.advanceTicks(90, false)
+        assertEquals(90, q.inventory.getAmount(8851), "ten a minute, counted from before the move"); assertEquals(100, p.inventory.getAmount(8851))
+        assertTrue("cyclopes" in q.logoutListeners)
+    }
+
+    @Test fun aTrapAndAJobEndWhenTheyWereTo() {
+        val p = player("pass_timed"); TestUtils.advanceTicks(10, false)
+        val pit = Location.create(2565, 2888, 0)
+        p.setAttribute("pitfall:count", 1); p.setAttribute("pitfall:timestamp:${pit.x}:${pit.y}", platform.clock.GameClock.millis()); core.api.setVarbit(p, 2967, 1)
+        GameWorld.Pulser.submit(PitCollapse(p, pit))
+        TestUtils.advanceTicks(150, false)
+        val q = goes(p)
+        assertEquals(1, core.api.getVarbit(q, 2967))
+        TestUtils.advanceTicks(52, false)
+        assertEquals(0, core.api.getVarbit(q, 2967)); assertEquals(0, q.getAttribute("pitfall:count", 9))
+    }
+
+    @Test fun aWindowLeftOpenForTwoMinutesClosesAsTheyGo() {
+        val p = player("pass_window"); TestUtils.advanceTicks(10, false)
+        p.interfaceManager.openComponent(762)
+        fun ask(ticks: Int): String? { var why: String? = null; repeat(ticks) { why = Passage.busy(p, emptyMap()); GameWorld.ticks++ }; return why }
+        assertEquals("a window or a talk: 762", ask(Passage.PATIENCE / 2))
+        PacketProcessor.enqueue(Packet.TrackingMouseClick(p, 1, 1, false, 0)); PacketProcessor.processQueue()
+        assertEquals("a window or a talk: 762", ask(Passage.PATIENCE))
+        val q = goes(p)
+        assertNull(p.interfaceManager.opened); assertNull(q.interfaceManager.opened)
+        assertTrue(149 in sent(p), "their client is told")
     }
 
     @Test fun aHolidaysVisitorKeepsThemWaitingOnlyWhileItIsThere() {
