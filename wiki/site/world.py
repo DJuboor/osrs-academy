@@ -39,7 +39,7 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             "dg_xp": 5.0, "dg_tokens": 10.0, "dg_floors_by_level": True,
             # the skilling dials: a skill's own XP rate (Scaling.skillXp), instant or free resources, speeds, bones, pouches
             "skill_xp": {"Smithing": 3.0, "Firemaking": 3.0, "Hunter": 3.0, "Mining": 3.0}, "free_construction": True,
-            "clean_all": True, "instant_resources": True, "instant_farming": True, "ultra_pouch": True, "rocks_stay": True,
+            "clean_all": True, "instant_resources": True, "instant_farming": True, "ultra_pouch": True, "abyss_aggressive": True, "rocks_stay": True,
             "prayer_bones": 2.0, "charm_xp": 10.0, "pouch_capacity": 10.0, "rune_saving": 0.9, "smithing_ticks": 1.0, "mining_ticks": 1.0,
             "ammo_retention": 0.8, "player_attack_speed": 2.0,
             "kill_coins": True, "starting_coins": 0, "quests_complete": True, "fairy_rings_no_staff": True}
@@ -531,7 +531,7 @@ FUNCS: dict[str, Callable[..., str]] = {
     "fairy_ring_staff": lambda d: "no staff is needed" if d["fairy_rings_no_staff"] else "a dramen or lunar staff must be wielded",
     # the skilling dials: switches, a skill's own rate by slot, speeds in ticks (0 on the dial keeps the 2009 tick given)
     **{k: (lambda k: lambda d: "on" if d[k] else "off")(k) for k in ("free_construction", "clean_all", "instant_resources",
-                                                                      "instant_farming", "ultra_pouch", "rocks_stay")},
+                                                                      "instant_farming", "ultra_pouch", "abyss_aggressive", "rocks_stay")},
     "skill_xp": lambda d, slot: num(rate(d, slot) / d["xp_multiplier"]),
     "smithing_ticks": lambda d, authentic: num(d["smithing_ticks"] or authentic),
     "mining_ticks": lambda d, authentic: num(d["mining_ticks"] or authentic),

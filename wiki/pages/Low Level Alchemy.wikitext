@@ -1,0 +1,19 @@
+'''Low Level Alchemy''', or '''low alch''', is a [[Magic]] spell that turns an item into coins, wherever you are. It pays 40% of the item's value. [[High Level Alchemy]], from level 55, pays 60% for the same nature rune, so use that once you can.
+
+{| class="wikitable"
+! Level !! Runes !! XP
+|-
+| 21 [[Magic]] || 1 [[nature rune]], 3 [[fire rune]]s || {{XP here|31|Magic}}
+|}
+
+* Wield a [[staff of fire]], so a cast costs only the nature rune.
+* Withdraw what you want to alch as '''notes''', so the whole stack takes one slot. Each cast takes one item.
+* An item's '''value''' is not its price on the exchange, so check before you alch something costly.
+* One cast never pays more than {{World|alch_payout_cap}} coins.
+
+== See also ==
+* [[High Level Alchemy]]: what is worth alching
+* [[Magic training]]
+<!--also: Low alchemy; Low alch-->
+
+[[Category:Academy pages]] [[Category:Magic]]
