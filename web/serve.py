@@ -1655,7 +1655,7 @@ def results_table(board: dict, rows: list[dict], empty: str, economy: bool = Tru
         card = tip(name, span(x["rating"], x.get("lo", x["rating"]), x.get("hi", x["rating"])), ", ".join(details), e(measure.get("said") or ""))
         if economy and r.get("kind") == "panel" and r.get("name") == "baseline" and (watch := baseline_link(t)):
             card = tip(name, "Baseline · 1000", f'<a href="{e(watch)}">Watch baseline</a>')
-        run = f' data-row="{e(r["name"])}" data-task="{e(t)}"' if r.get("kind") == "bench" else ""
+        run = f' data-row="{e(r["name"])}" data-task="{e(t)}"' if r.get("kind") in ("bench", "reference") else ""
         return f'<td class="{shade(x["rating"], cols[t], level=TIED)}" data-v="{x["rating"]:.1f}" data-tip{run}>{card}{round(x["rating"])}</td>'
 
     def economy_cell(r: dict, of: str = "") -> str:  # its card: each trading task's rating, then one Watch where a session has a trace

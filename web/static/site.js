@@ -858,7 +858,7 @@ function chips() {
 document.addEventListener('click', e => { const th = e.target.closest('th[data-sort]'); if (th) sortBy(th); });
 document.addEventListener('keydown', e => { const th = e.target.closest?.('th[data-sort]'); if (th && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sortBy(th); } });
 
-// ---- the Bench (/bench): a result's card links its run on the map, the charts drawn at the panel's width (the game's
+// ---- the Bench (/bench): a result's card links its run on the map (on /rl too), the charts drawn at the panel's width (the game's
 // font is crisp only at its own size, so nothing is scaled), and the Open ladder ----
 async function benchRuns() {
     const [rs, rd] = await get('/api/league/replays?view=bench').catch(() => [0, {}]);
@@ -1190,8 +1190,8 @@ function taskBrowser() {
     const requested = new URLSearchParams(location.search).get('task');
     if (requested && location.hash === '#tasks') showTask(buttons.find(b => b.getAttribute('aria-controls') === 'task-' + requested));
 }
-if (page === 'bench') { taskBrowser(); benchRuns(); benchCharts(); traceChart(); openLadder(); }
-if (page === 'bench' || page === 'research') chips();
+if (page === 'bench') { taskBrowser(); benchCharts(); traceChart(); openLadder(); }
+if (page === 'bench' || page === 'research') { benchRuns(); chips(); }
 
 // a model's trading tasks (/bench/economy): each task's coins at each game hour (net worth, or sourcing's spend) with its
 // reference dashed (the start, or the order's ask), a game day a tick
