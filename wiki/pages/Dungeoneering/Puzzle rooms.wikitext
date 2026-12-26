@@ -72,7 +72,7 @@ Companions help with some of them: the collapsing room, the Fremennik camp, Retu
 |-
 | [[Statue bridge]] || Mining, Construction || * || Mine a lump of stone, mend the broken statue with it, and push the statue onto the pressure plate: the bridge slides out.
 |-
-| [[Suspicious grooves]] || none || – || Three lines of grooves, each with one safe set. A wrong step springs spikes that hurt, and stay sprung.
+| [[Suspicious grooves]] || none || – || Three lines of grooves, each with one safe set. ''Investigate'' a set to learn if it is trapped (it can fail; Thieving helps), then ''Step-onto'' the safe one. A wrong step springs spikes that hurt, and stay sprung.
 |-
 | [[Ten statue weapon]] || Mining, Crafting || * || Mine a stone block, carve it into a sword, bow or staff, and arm the statues so they win the combat triangle.
 |-

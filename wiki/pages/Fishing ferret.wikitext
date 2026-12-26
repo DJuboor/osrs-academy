@@ -26,7 +26,7 @@ The '''fishing ferret''' room is one of the puzzle rooms of [[Dungeoneering]], f
 
 == Skills and experience ==
 * '''Fishing''' to catch, '''Cooking''' to cook and '''Ranged''' to throw: "You need a Ranged level of ... to throw a vile fish."
-* The level asked is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party, so the way on is never shut; in a room off it, anything from 30 to 105.
+* The level asked is set when the floor is made: in a room on the way to the boss or to a key, at most ten below the best level in your party, so the way on is never shut; in a room off it, anything from 30 to 105.
 * Fishing and Cooking each pay for their first four uses in the room: five times the level asked plus ten experience, before this world's experience rate, shared with your party as other skill experience in a dungeon is. Throwing gives no experience.
 
 == See also ==
