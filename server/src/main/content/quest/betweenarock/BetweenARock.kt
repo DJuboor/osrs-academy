@@ -247,12 +247,5 @@ class BetweenARock : Quest(Quests.BETWEEN_A_ROCK, 34, 33, 2, VARP, VARBIT, 0, 10
 
     override fun hasRequirements(player: Player) = meetsSkills(player) && meetsQuests(player)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) = sync(player)
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

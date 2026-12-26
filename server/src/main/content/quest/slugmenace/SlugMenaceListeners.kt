@@ -85,7 +85,6 @@ class SlugMenaceListeners : InteractionListener, InterfaceListener {
         val INTO_SHRINE = Location(2323, 5104, 0) // tile: 2321,5104 is not a tile to stand on
         val OUT_OF_SHRINE = Location(2700, 9688, 0)
         val DOOR_AREA = ZoneBorders(2338, 5084, 2362, 5102)
-        val SHRINE_AREA = ZoneBorders(2304, 5059, 2377, 5124)
 
         // Blank rune -> altar -> empowered rune, its USED varbit and its name
         data class Rune(val blank: Int, val altar: Int, val rune: Int, val used: Int, val name: String)

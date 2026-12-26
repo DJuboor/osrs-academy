@@ -424,7 +424,4 @@ object CabinFeverShip {
         sendMessage(p, "You have to swim across, which puts a considerable drain on your energy.")
         p.settings.updateRunEnergy(100.0)
     }
-
-    /** Stages at which there is nothing on the ship left to do but talk to Bill. */
-    val TELL_BILL = intArrayOf(SABOTAGED, HULL_REPAIRED, PLUNDERED, CANNON_FIXED, CREW_SHOT)
 }

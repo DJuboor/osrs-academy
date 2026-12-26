@@ -11,7 +11,7 @@ import org.rs09.consts.Components
 /*
  * Open notes from when this was built (what was guessed, or written with no source to copy). The tiles named here
  * were checked against the map: every landing among them is a tile to stand on.
- * - **Quest tab:** index 143 / button 142 (from neighbours' pattern and QuestTabUtils 142).
+ * - **Quest tab:** index 143 / button 142 (from neighbours' pattern).
  * - **Animations:**
  *   - Vine magic 7247 (next to its melee 7246 and death 7249).
  *   - Climb 828/827, crawl 2589, machete 2382, swing 751, balance 762, fall 770.
@@ -237,22 +237,12 @@ class BackToMyRoots : Quest(Quests.BACK_TO_MY_ROOTS, 143, 142, 1, VARP, VARBIT, 
     }
 
     /** Quest.start would set stage 10, which is this quest's Cromperty stage; it starts at its own value 5. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         core.game.requirement.QuestRequirements.BACK_TO_MY_ROOTS.requirements.all { it.evaluate(player).first }
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         setVarbit(player, VARBIT, varbitFor(stage(player)), true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

@@ -67,7 +67,7 @@ public class SlayerRewardPlugin extends ComponentPlugin {
 					player.sendMessage("You don't have an active task right now.");
 					break;
 				}
-				if (purchase(player, platform.scaling.Scaling.pointPrice(30))) { // academy: priced by the preset (rule E7)
+				if (purchase(player, 30)) {
 					SlayerManager.getInstance(player).clear();
 					player.sendMessage("You have canceled your current task.");
 				}
@@ -99,7 +99,7 @@ public class SlayerRewardPlugin extends ComponentPlugin {
 						break;
 					}
 				}
-				if (purchase(player, platform.scaling.Scaling.pointPrice(100))) { // academy: priced by the preset (rule E7)
+				if (purchase(player, 100)) {
 					SlayerManager.getInstance(player).getRemoved().add(SlayerManager.getInstance(player).getTask());
 					SlayerManager.getInstance(player).clear();
 					updateInterface(player, player.getInterfaceManager().getOpened());
@@ -177,7 +177,7 @@ public class SlayerRewardPlugin extends ComponentPlugin {
 				break;
 			case 24://slayer exp
 			case 32:
-				if (purchase(player, platform.scaling.Scaling.goodsPrice(400))) { // academy: priced by the preset (rule E7)
+				if (purchase(player, 400)) {
 					player.getSkills().addExperienceAsListed(Skills.SLAYER, 10000); // academy: as listed, not x the world's rate
 				}
 				break;
@@ -187,26 +187,26 @@ public class SlayerRewardPlugin extends ComponentPlugin {
 					player.sendMessage("You don't have enough inventory space.");
 					break;
 				}
-				if (purchase(player, platform.scaling.Scaling.pointPrice(75))) { // academy: priced by the preset (rule E7)
+				if (purchase(player, 75)) {
 					player.getInventory().add(new Item(13281), player);
 				}
 				break;
 			case 28:
 			case 36:
-				if (purchase(player, platform.scaling.Scaling.goodsPrice(35))) { // academy: priced by the preset (rule E7)
+				if (purchase(player, 35)) {
 					player.getInventory().add(new Item(558, 1000), player);
 					player.getInventory().add(new Item(560, 250), player);
 				}
 				break;
 			case 34:
 			case 37:
-				if (purchase(player, platform.scaling.Scaling.goodsPrice(35))) { // academy: priced by the preset (rule E7)
+				if (purchase(player, 35)) {
 					player.getInventory().add(new Item(13280, 250), player);
 				}
 				break;
 			case 35:
 			case 39:
-				if (purchase(player, platform.scaling.Scaling.goodsPrice(35))) { // academy: priced by the preset (rule E7)
+				if (purchase(player, 35)) {
 					player.getInventory().add(new Item(4172, 250), player);
 				}
 				break;

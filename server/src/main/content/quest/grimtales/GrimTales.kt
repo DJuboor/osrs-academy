@@ -94,8 +94,6 @@ class GrimTales : Quest(Quests.GRIM_TALES, 140, 139, 1, 1016, VARBIT, 0, 10, VAR
         const val GRIMGNASH_WRAPPER = 5997
         const val DRAIN_PIPE_NPC = 5991
         const val EXPERIMENT = 5993
-        const val MOUSE_A = 5994
-        const val MOUSE_B = 5995
         const val GLOD = 5996
         const val RUPERT_GROUND = 5998   // wrapper: 5999 when freed
         const val RUPERT_FREE = 5999
@@ -105,7 +103,6 @@ class GrimTales : Quest(Quests.GRIM_TALES, 140, 139, 1, 1016, VARBIT, 0, 10, VAR
 
         val TOWER_BASE = Location.create(2968, 3463, 0)
         val TOWER_TOP = Location.create(2969, 3467, 2)
-        val SYLAS_TILE = Location.create(2891, 3455, 0)
         val MOUND = Location.create(2921, 3424, 0)
         val BESIDE_STALK = Location.create(2920, 3427, 0)
         val GLYPH = Location.create(2903, 3466, 0)
@@ -127,11 +124,6 @@ class GrimTales : Quest(Quests.GRIM_TALES, 140, 139, 1, 1016, VARBIT, 0, 10, VAR
             vb(player, VB_HEAD_FOUND) == 1 || stage(player) >= COMPLETE
 
         fun owns(player: Player, item: Int) = hasAnItem(player, item).container != null
-    }
-
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
     }
 
     override fun drawJournal(player: Player, stage: Int) {
@@ -239,15 +231,8 @@ class GrimTales : Quest(Quests.GRIM_TALES, 140, 139, 1, 1016, VARBIT, 0, 10, VAR
 
     override fun hasRequirements(player: Player) = meetsRequirements(player)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

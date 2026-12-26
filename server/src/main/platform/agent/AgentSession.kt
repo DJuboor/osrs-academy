@@ -23,7 +23,7 @@ import java.util.concurrent.ConcurrentHashMap
  * network. What the server sends is offered to [capture] by the one academy hook in PacketRepository.send. The ping never
  * goes stale, so MajorUpdateWorker's timeout never disconnects it.
  */
-class AgentSession(val agentName: String, caller: String? = null) : IoSession(null, null, remote(agentName, caller)) {
+class AgentSession(agentName: String, caller: String? = null) : IoSession(null, null, remote(agentName, caller)) {
     companion object {
         /** The session's address: [caller], the address of whoever asked for this login (a player's own AI, by its MCP
          *  request), so the per-address limits count it with that home's clients; else "agent", the operator's own

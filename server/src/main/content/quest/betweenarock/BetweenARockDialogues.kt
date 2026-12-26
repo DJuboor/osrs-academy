@@ -45,7 +45,6 @@ import core.game.node.item.Item
 abstract class RockDialogue : DialogueLabeller() {
     fun d(vararg messages: String) = npc(ChatAnim.OLD_NORMAL, *messages)
     fun happy(vararg messages: String) = npc(ChatAnim.OLD_HAPPY, *messages)
-    fun angry(vararg messages: String) = npc(ChatAnim.OLD_ANGRY1, *messages)
     fun rock(player: Player) = BetweenARock.stage(player)
     fun owns(player: Player, item: Int) = hasAnItem(player, item).exists()
 }

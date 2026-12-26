@@ -183,11 +183,6 @@ class RecipeForDisaster : Quest(Quests.RECIPE_FOR_DISASTER, 102, 101, 1, 0, VARB
         return (if (stage >= COOK_DONE) 1 else 0) + freedCount(player)
     }
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         // 1850 on world 8's cache: 3 shows the chest in the cellar, 4 adds Aris and the portal in the castle's dining room, 5 keeps the chest alone
@@ -196,8 +191,6 @@ class RecipeForDisaster : Quest(Quests.RECIPE_FOR_DISASTER, 102, 101, 1, 0, VARB
         Skrach.syncBoat(player)
         Awowogei.syncTree(player)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }
 
 /**

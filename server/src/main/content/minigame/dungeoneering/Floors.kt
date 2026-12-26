@@ -53,25 +53,9 @@ object Floors {
     /** The deepest floor every member reaches: a party's own limit. */
     fun deepest(levels: List<Int>): Int = levels.minOf { deepest(it) }
 
-    /** Members-only from Occult (floor 36) on. */
-    fun members(floor: Int): Boolean = floor >= 36
-
     /** XP kept at each complexity (1-6): penalties of 50, 45, 40, 35 and 30%, none at 6. */
     private val KEPT = intArrayOf(50, 55, 60, 65, 70, 100)
     fun complexityKept(complexity: Int): Double = KEPT[complexity - 1] / 100.0
-
-    /** The skills a complexity adds to the one below (Complexity page, 19 April 2010). */
-    val COMPLEXITY_SKILLS: List<List<Int>> = listOf(
-        listOf(Skills.ATTACK, Skills.HITPOINTS, Skills.DEFENCE, Skills.MAGIC, Skills.PRAYER, Skills.RANGE, Skills.STRENGTH),
-        listOf(Skills.COOKING, Skills.FIREMAKING, Skills.FISHING, Skills.WOODCUTTING),
-        listOf(Skills.SMITHING, Skills.MINING, Skills.RUNECRAFTING),
-        listOf(Skills.FARMING, Skills.HUNTER, Skills.CRAFTING),
-        listOf(Skills.HERBLORE, Skills.THIEVING),
-        listOf(Skills.SUMMONING),
-    )
-
-    /** The skills a dungeon of [complexity] uses (Slayer is in every complexity). */
-    fun skills(complexity: Int): Set<Int> = COMPLEXITY_SKILLS.take(complexity).flatten().toSet() + Skills.SLAYER
 
     /**
      * The x of the start-room templates a floor of [complexity] uses: the start rooms "expand or contract according to

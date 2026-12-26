@@ -4,7 +4,6 @@ import content.data.Quests
 import core.api.*
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.node.item.Item
 import core.game.world.map.Location
 import core.game.world.map.build.DynamicRegion
 import core.game.world.map.zone.ZoneBuilder
@@ -95,7 +94,6 @@ object TempleTrekking {
         val diffIndex get() = def.diff.ordinal
         val destination get() = if (ramble) BURGH_END else PATERDOMUS_END
         val origin get() = if (ramble) PATERDOMUS_END else BURGH_END
-        val place get() = if (ramble) "Burgh de Rott" else "Paterdomus"
     }
 
     fun trek(player: Player): Trek? = getAttribute<Trek?>(player, ATTR_TREK, null)
@@ -308,6 +306,4 @@ object TempleTrekking {
     }
 
     fun nearHiylik(player: Player): Boolean = player.location.withinDistance(Location.create(3432, 3487, 0), 8)
-
-    fun item(id: Int) = Item(id)
 }

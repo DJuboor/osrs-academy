@@ -118,8 +118,7 @@ class AsAFirstResort : Quest(Quests.AS_A_FIRST_RESORT, 147, 146, 1, VARP, VARBIT
         val FUEL = intArrayOf(Items.EUCALYPTUS_LOGS_12581, Items.FEVER_GRASS_12574, Items.PRIMWEED_12588,
             Items.TANSYMUM_12576, Items.STINKBLOOM_12590, Items.LAVENDER_12572)
         val FUEL_NAMES = arrayOf("eucalyptus logs", "fever grass", "primweed", "tansymum", "stinkbloom", "lavender")
-        /** The five coloured stones and the plant each meant before the children got to them (index into FUEL). */
-        val STONE_NAMES = arrayOf("green gumdrop", "red sphere", "yellow egg-shaped", "orange squarish", "purple tall")
+        /** The plant each of the five coloured stones (green, red, yellow, orange, purple) meant before the children got to them (index into FUEL). */
         val SEEGUD_MEANING = intArrayOf(1, 2, 3, 4, 5)
         /** The coloured stones by each pool, beside the long brown one (eucalyptus) every pile has. */
         val POOL_STONES = arrayOf(
@@ -390,6 +389,4 @@ class AsAFirstResort : Quest(Quests.AS_A_FIRST_RESORT, 147, 146, 1, VARP, VARBIT
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage, true)
         sync(player)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

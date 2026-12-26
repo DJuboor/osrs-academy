@@ -38,11 +38,6 @@ object SoulWars {
     const val BARRICADE_RED = 9106        // (8600)
     const val BARRICADE_BLUE = 9107       // (8601)
     const val GHOST = 9108                // a dead player's look (8623)
-    const val PET_CREEPING_HAND = 9109    // (8619)
-    const val PET_MINITRICE = 9110        // (8620)
-    const val PET_BABY_BASILISK = 9111    // (8621)
-    const val PET_BABY_KURASK = 9112      // (8622)
-    const val PET_ABYSSAL_MINION = 9113   // (8624)
 
     // ---- objs ----
     const val BONES = 16700               // "Bury" (14638)
@@ -67,12 +62,9 @@ object SoulWars {
     const val REWARDS = 809
 
     // ---- places ----
-    /** The camp: Nomad's lobby, the bank chest, the waiting rooms and the Edgeville portal. */
-    val LOBBY = ZoneBorders(1856, 3136, 1919, 3199)
     /** Where the Edgeville portal and a game's end put you: the open ground between the graveyards and the bank chest (575's map). */
     val CAMP = ZoneBorders(1888, 3176, 1894, 3178)
-    /** Edgeville's Soul Wars portal, 3x3, where 575 has it (object_overrides.json); you arrive west of it. */
-    val EDGEVILLE_PORTAL_TILE = Location(3082, 3473, 0)
+    /** West of Edgeville's Soul Wars portal (3082,3473, 3x3, where 575 has it: object_overrides.json). */
     val EDGEVILLE_ARRIVAL = Location(3081, 3474, 0)
     /** The battlefield: both bases, the graveyards and the obelisk. */
     val BATTLEFIELD = ZoneBorders(1792, 3200, 1983, 3263)
@@ -94,8 +86,6 @@ object SoulWars {
     // ---- the rules (the 2010 wiki) ----
     const val GAME_MINUTES = 20
     const val LOBBY_MINUTES = 3
-    /** A joiner after half the game has gone earns no zeal. */
-    const val ZEAL_CUTOFF_MINUTES = GAME_MINUTES / 2
     const val ZEAL_CAP = 50_000
     const val START_SLAYER_LEVEL = 100
     const val GHOST_SECONDS = 15

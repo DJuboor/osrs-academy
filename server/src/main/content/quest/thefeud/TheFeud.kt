@@ -83,13 +83,10 @@ class TheFeud : Quest(Quests.THE_FEUD, 60, 59, 1, VARP, VARBIT, 0, 1, VARBIT_COM
         const val VB_SAFE_DIGITS = 325     // dial positions entered so far
         const val VB_SAFE_ON = 326         // a combination is being entered
         const val VB_HAG = 328             // 1 the hag asked for a snake, 2 for dung
-        const val VB_MONEY = 331           // Ali Morrisane paid you
-        const val VB_URCHIN_ASKED = 332
         const val VB_BOSS_VIS = 335        // the Menaphite Leader at his tent (NPC 1899)
         const val VB_BOSS_VIS2 = 336       // the Menaphite Leader leaving (NPC 1900)
         const val VB_USED_SAUCE = 337
         const val VB_BANDIT_BOSS_VIS = 338 // the Bandit Leader (NPC 1877)
-        const val VB_GIVEN_JEWELS = 339
         const val VB_NPC_MULTI = 340       // villagers, thugs, bandits: 0 talk/pickpocket, 1 +lure, 2 +knock-out
         const val VB_REPORT_DRINK = 341    // the barman's warning about the poisoned beer, 1 begun, 2 done
         const val VB_FOUND_TRAIT = 342
@@ -110,7 +107,6 @@ class TheFeud : Quest(Quests.THE_FEUD, 60, 59, 1, VARP, VARBIT, 0, 1, VARBIT_COM
         const val SNAKE_CHARM = Items.SNAKE_CHARM_4605
         const val SNAKE_BASKET = Items.SNAKE_BASKET_4606
         const val SNAKE_BASKET_FULL = Items.SNAKE_BASKET_FULL_4607
-        const val HOT_SAUCE = Items.RED_HOT_SAUCE_4610
         const val DISGUISE = Items.DESERT_DISGUISE_4611
         val BLACKJACKS = intArrayOf(4599, 4600, 6408, 6410, 6412, 6414, 6416, 6418, 6420)
 
@@ -180,17 +176,9 @@ class TheFeud : Quest(Quests.THE_FEUD, 60, 59, 1, VARP, VARBIT, 0, 1, VARBIT_COM
     }
 
     /** Quest.start would set stage 10; this quest's stages are its varbit values, so it starts at 1. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) = getStatLevel(player, Skills.THIEVING) >= 30
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         val stage = stage(player)
@@ -211,6 +199,4 @@ class TheFeud : Quest(Quests.THE_FEUD, 60, 59, 1, VARP, VARBIT, 0, 1, VARBIT_COM
         // The mayor hides from the champion's fall until a villager says he is safe.
         setVarbit(player, VB_MAYOR_INVIS, if (stage == CHAMPION_DEAD && villager < 2) 1 else 0, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

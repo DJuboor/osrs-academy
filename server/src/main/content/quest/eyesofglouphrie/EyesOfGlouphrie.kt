@@ -97,8 +97,6 @@ class EyesOfGlouphrie : Quest(Quests.THE_EYES_OF_GLOUPHRIE, 56, 55, 2, VARP, VAR
         val GOBLINS = intArrayOf(4633, 4634, 4635, 4636, 4637)
         /** The six spies: the spawned NPC, the cute and the evil form its varbit shows. */
         val CREATURES = intArrayOf(4613, 4616, 4619, 4622, 4625, 4628)
-        val CUTE = intArrayOf(4614, 4617, 4620, 4623, 4626, 4629)
-        val EVIL = intArrayOf(4615, 4618, 4621, 4624, 4627, 4630)
         /** Where each lives (the OSRS quest helper's tiles): by Brimstail, by Narnode, the Grand Tree's top, the
          *  tortoise pen, the Stronghold gate, the Spirit Tree. */
         val CREATURE_TILES = arrayOf(
@@ -107,11 +105,9 @@ class EyesOfGlouphrie : Quest(Quests.THE_EYES_OF_GLOUPHRIE, 56, 55, 2, VARP, VAR
 
         // Items (this cache's; the OSRS ids 9592-9627 are the same)
         const val MAGIC_GLUE = Items.MAGIC_GLUE_9592
-        const val WEIRD_GLOOP = Items.WEIRD_GLOOP_9593
         const val GROUND_MUD = Items.GROUND_MUD_RUNES_9594
         const val CRYSTAL_SAW = Items.CRYSTAL_SAW_9625
         const val CRYSTAL_SEED = Items.SMALL_CRYSTAL_SEED_9626
-        const val HANDWRITTEN_BOOK = Items.A_HANDWRITTEN_BOOK_9627
         const val VIOLET_PENTAGON = Items.VIOLET_PENTAGON_9624
         const val RED_SQUARE = Items.RED_SQUARE_9599
         const val YELLOW_TRIANGLE = Items.YELLOW_TRIANGLE_9606
@@ -124,7 +120,6 @@ class EyesOfGlouphrie : Quest(Quests.THE_EYES_OF_GLOUPHRIE, 56, 55, 2, VARP, VAR
         const val BOWL = 17239
         const val PANEL = 17272
         const val MACHINE = 17280          // the big machine: 17241 whole, 17240 broken (Repair)
-        const val COGS = 17281
         const val FRONT = 17282            // the lock: 17247 Unlock, 17246 broken (Repair), 17245 Operate
         const val EXCHANGER = 17283        // 17248 Use, 17249 broken (Repair)
         const val MACHINE_BROKEN = 17240
@@ -143,7 +138,6 @@ class EyesOfGlouphrie : Quest(Quests.THE_EYES_OF_GLOUPHRIE, 56, 55, 2, VARP, VAR
 
         val OUTSIDE = Location.create(2402, 3419, 0)
         val INSIDE = Location.create(2409, 9812, 0)
-        val BRIMSTAIL_TILE = Location.create(2409, 9817, 0)
 
         fun stage(player: Player) = getQuestStage(player, Quests.THE_EYES_OF_GLOUPHRIE)
         fun setStage(player: Player, stage: Int) {
@@ -322,17 +316,9 @@ class EyesOfGlouphrie : Quest(Quests.THE_EYES_OF_GLOUPHRIE, 56, 55, 2, VARP, VAR
         refresh(player)
     }
 
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) = meetsRequirements(player)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        refresh(player)
-    }
 
     override fun updateVarps(player: Player) = refresh(player)
 
@@ -340,6 +326,4 @@ class EyesOfGlouphrie : Quest(Quests.THE_EYES_OF_GLOUPHRIE, 56, 55, 2, VARP, VAR
         removeAttributes(player, ATTR_BOWL, ATTR_MACHINE, ATTR_KILLED, ATTR_EXTRA_DISCS, ATTR_HAZEL_INTRO, ATTR_TARGETS)
         OaknockMachine.clear(player)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

@@ -58,7 +58,6 @@ object LandOfSnow {
     val ROOM5_CREVICE_SIDE = Location(1998, 5723, 0)
     val YETI_PLATFORM = Location(2018, 5723, 0) // the ice platform north-west of the yeti, by the painting and the pipe
     val YETI_SPOT = Location(2027, 5720, 0)
-    val STONES_SPOT = Location(2029, 5717, 0)
 
     const val CAVES = 8025
     const val FIELD = 8282
@@ -295,8 +294,6 @@ object LandOfSnow {
     // ---- the yeti -----------------------------------------------------------------------------------------------
 
     object Yeti {
-        const val ATTR_TRIES_SHOWN = "myths:yeti-hint"
-
         /** The yeti's cave from the sixth cavern's doorway: its scream throws a player back until it is knocked out. */
         fun enter(player: Player) {
             teleport(player, room(7).start)

@@ -1,8 +1,8 @@
 package content.quest.swansong
 
 import content.interfaces.BookInterface
-import content.interfaces.BookLine
-import content.interfaces.Page
+import content.interfaces.wrapWords
+import content.interfaces.bookPages
 import content.interfaces.PageSet
 import core.game.node.entity.player.Player
 
@@ -23,23 +23,7 @@ object HermansBook {
     )
 
     /** The 11-line book: 26 characters a line, left page lines 55 to 65, right 66 to 76; a paragraph starts a new line. */
-    val PAGES: Array<PageSet> by lazy {
-        val lines = ArrayList<String>()
-        for (para in PARAGRAPHS) {
-            var current = ""
-            for (word in para.split(" ")) {
-                if (current.isNotEmpty() && current.length + 1 + word.length > 26) { lines.add(current); current = word }
-                else current = if (current.isEmpty()) word else "$current $word"
-            }
-            if (current.isNotEmpty()) lines.add(current)
-            lines.add("")
-        }
-        lines.chunked(22).map { set ->
-            val left = Page(*set.take(11).mapIndexed { i, l -> BookLine(l, 55 + i) }.toTypedArray())
-            val right = Page(*set.drop(11).mapIndexed { i, l -> BookLine(l, 66 + i) }.toTypedArray())
-            PageSet(left, right)
-        }.toTypedArray()
-    }
+    val PAGES: Array<PageSet> by lazy { bookPages(PARAGRAPHS.flatMap { wrapWords(it, 26) + "" }) }
 
     fun read(player: Player) {
         BookInterface.openBook(player, BookInterface.FANCY_BOOK_3_49) { reader, _, _ ->

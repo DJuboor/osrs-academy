@@ -118,10 +118,7 @@ class FairytaleII : Quest(Quests.FAIRYTALE_II_CURE_A_QUEEN, 58, 57, 2, VARP, VAR
     }
 
     /** The quest starts when Martin's second answer is accepted, at its own first value. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun drawJournal(player: Player, stage: Int) {
         super.drawJournal(player, stage)
@@ -255,11 +252,6 @@ class FairytaleII : Quest(Quests.FAIRYTALE_II_CURE_A_QUEEN, 58, 57, 2, VARP, VAR
 
     override fun hasRequirements(player: Player) = meetsRequirements(player)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     /** The grotto empties and the certificate falls when the quest starts; the hideout's people follow the stage. */
     override fun updateVarps(player: Player) {
         val stage = stage(player)
@@ -270,6 +262,4 @@ class FairytaleII : Quest(Quests.FAIRYTALE_II_CURE_A_QUEEN, 58, 57, 2, VARP, VAR
         }
         if (stage >= PICKPOCKET && getVarbit(player, FairytaleI.VB_GODFATHER) != 2) setVarbit(player, FairytaleI.VB_GODFATHER, 2, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

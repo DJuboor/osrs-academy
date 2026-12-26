@@ -70,17 +70,9 @@ object MummyIds {
     val SHADOWS = intArrayOf(8922, 8923, 8924, 8820, 8821)
     val SKELETON_LOOTERS = (8822..8832).toList().toIntArray()
     val BANDIT_LOOTERS = (8833..8837).toList().toIntArray()
-    const val PIT_SCARAB = 8838
-    const val PIT_SCARAB_2 = 8839
 
     // objs
     const val SCROLL_OF_THE_DEAD = 16334
-    const val TATTY_BAG = 16335
-    const val SHATTERED_AXES = 16336
-    const val DEFECTIVE_SPADES = 16337
-    const val SUBOPTIMAL_FLASK = 16338
-    const val RATION_BOXES = 16339
-    const val SUBOPTIMAL_LANTERN = 16340
     const val PYRAMID_JOURNAL = 16341
     /** Spleen (from a skeleton looter), then the three on the tomb level. */
     val CANOPIC_JARS = intArrayOf(16342, 16343, 16344, 16345)
@@ -103,8 +95,6 @@ object MummyIds {
     val STAIRS_DOWN_AT: Location = at(1482, 4946)
     val BELOW_STAIRS_DOWN: Location = at(1483, 4948)
     val IMPOSING_DOOR_AT: Location = at(1479, 4973)
-    val GOLEM_GUARD_AT: Location = at(1482, 4949)
-    val GOLEMS_REMAINS_AT: Location = at(1517, 4962)
     /** The skeletons' tiles, as 575 places them, in [SKELETONS] order. */
     val SKELETON_AT = listOf(at(1506, 4945), at(1518, 4964), at(1524, 4963), at(1499, 4958), at(1517, 4980), at(1526, 4981),
         at(1493, 4968), at(1480, 4971), at(1479, 4968), at(1482, 4968), at(1485, 4956))

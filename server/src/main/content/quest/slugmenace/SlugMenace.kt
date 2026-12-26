@@ -70,7 +70,6 @@ class SlugMenace : Quest(Quests.THE_SLUG_MENACE, 110, 109, 1, VARP, VARBIT, 0, 1
         // The quest's own varbits (RuneLite's gameval names), all on varp 874
         const val VB_FIXED_PAGE = 2611
         const val VB_SAVANT_GOTINFO = 2612
-        const val VB_SAVANT_SCAN = 2613
         const val VB_TRACK_HOLGART = 2614     // also turns the platform's Holgart into Jeb (npc 4871)
         const val VB_TRACK_HOBB = 2615
         const val VB_TRACK_MALEDICT = 2616
@@ -263,23 +262,13 @@ class SlugMenace : Quest(Quests.THE_SLUG_MENACE, 110, 109, 1, VARP, VARBIT, 0, 1
     }
 
     /** Quest.start would set stage 10; this quest's stages are its varbit values, so it starts at 1. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         QuestRequirements.SLUG_MENACE.requirements.all { it.evaluate(player).first }
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

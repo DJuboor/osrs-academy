@@ -58,8 +58,6 @@ object TroubleBrewingBots : PopulationController("tb") {
     override fun population() = platform.bots.minigames.MinigameBots.countOverride["tb"]
         ?: core.game.system.config.ServerConfigParser.tomlData?.getLong("world.minigame_bots_tb", 10L)?.toInt() ?: 10
 
-    override fun peopleAround() = people().any { LOBBY.insideBorder(it) || TroubleBrewing.teamOf(it) != null || TroubleBrewing.waitingTeamOf(it) != null }
-
     override fun newProfile(): BotProfile {
         val role = ROLES.next(bots.map { role(it) })
         // as able as the people at the hut, a bell curve about them with one maxed pirate among a full house

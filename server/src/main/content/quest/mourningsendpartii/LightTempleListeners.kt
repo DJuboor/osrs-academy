@@ -2,8 +2,8 @@ package content.quest.mourningsendpartii
 
 import content.data.Quests
 import content.interfaces.BookInterface
-import content.interfaces.BookLine
-import content.interfaces.Page
+import content.interfaces.wrapWords
+import content.interfaces.bookPages
 import content.interfaces.PageSet
 import content.skill.agility.AgilityHandler
 import content.quest.mourningsendpartii.LightTemple.CRYSTAL
@@ -122,18 +122,6 @@ class LightTempleListeners : InteractionListener, InterfaceListener, LoginListen
             for ((dir, layer) in MIRROR_LAYERS.withIndex()) setComponentVisibility(player, MIRROR_INTERFACE, layer, dir != facing)
         }
 
-        private fun wrap(text: String, width: Int = 27): List<String> {
-            val out = ArrayList<String>()
-            var cur = StringBuilder()
-            for (word in text.split(' ')) {
-                if (cur.isNotEmpty() && cur.length + 1 + word.length > width) { out.add(cur.toString()); cur = StringBuilder() }
-                if (cur.isNotEmpty()) cur.append(' ')
-                cur.append(word)
-            }
-            if (cur.isNotEmpty()) out.add(cur.toString())
-            return out
-        }
-
         /** Edern's journal, from the 2009 wiki's transcript of the book. */
         private val JOURNAL_ENTRIES = listOf(
             "" to "I start this new journal as I start my new life, I leave behind all that I was as I take a stand for the Elven race.<p>It is my hope that we can at last find peace with our misguided brethren and return home. To stay here is to condemn ourselves to an eternity of chaos. To this end we must each do all that we can, for the greater good.",
@@ -152,13 +140,9 @@ class LightTempleListeners : InteractionListener, InterfaceListener, LoginListen
             for ((title, body) in JOURNAL_ENTRIES) {
                 while (lines.size % 11 != 0) lines.add("")      // each entry starts a page
                 if (title.isNotEmpty()) { lines.add("<col=08088A>$title</col>"); lines.add("") }
-                for (para in body.split("<p>")) { lines.addAll(wrap(para)); lines.add("") }
+                for (para in body.split("<p>")) { lines.addAll(wrapWords(para, 27)); lines.add("") }
             }
-            lines.chunked(22).map { spread ->
-                val left = Page(*spread.take(11).mapIndexed { i, l -> BookLine(l, 55 + i) }.toTypedArray())
-                val right = Page(*spread.drop(11).mapIndexed { i, l -> BookLine(l, 66 + i) }.toTypedArray())
-                PageSet(left, right)
-            }.toTypedArray()
+            bookPages(lines)
         }
     }
 

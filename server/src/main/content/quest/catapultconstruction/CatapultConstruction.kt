@@ -186,25 +186,15 @@ class CatapultConstruction : Quest(Quests.CATAPULT_CONSTRUCTION, 148, 147, 2, VA
     }
 
     /** Quest.start would set stage 10; this quest's stages are the cache's varbit values, so it starts at 5. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.REGICIDE) &&
             getStatLevel(player, Skills.FLETCHING) >= 42 && getStatLevel(player, Skills.CONSTRUCTION) >= 44
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage, true)
         if (stage >= BUILT) setVarbit(player, VB_CATAPULT, CATAPULT_REPAIRED, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

@@ -194,20 +194,10 @@ class ASoulsBane : Quest(Quests.A_SOULS_BANE, 115, 114, 1, VARP, PROG, 0, 1, PRO
     }
 
     /** Quest.start would set stage 10; this quest's stages are its varbit's values, so it starts at 1. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, TALKED_LAUNA)
-        player.questRepository.syncronizeTab(player)
-    }
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
+    override fun startStage() = TALKED_LAUNA
 
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, PROG, if (stage >= COMPLETE) PROG_COMPLETE else stage, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

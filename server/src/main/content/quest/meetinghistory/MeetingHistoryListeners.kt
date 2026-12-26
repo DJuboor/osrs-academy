@@ -3,6 +3,7 @@ package content.quest.meetinghistory
 import content.data.Quests
 import content.interfaces.ExperienceInterface
 import content.quest.makinghistory.EnchantedKey
+import content.quest.makinghistory.MakingHistoryScript
 import content.quest.meetinghistory.MeetingHistory.Companion.ALL_TOLD
 import content.quest.meetinghistory.MeetingHistory.Companion.ATTR_RUBBED
 import content.quest.meetinghistory.MeetingHistory.Companion.ATTR_TOME
@@ -293,7 +294,7 @@ class MeetingHistoryListeners : InteractionListener, InterfaceListener {
         }
 
         on(GRAVE, IntType.SCENERY, "read") { player, _ ->
-            openDialogue(player, object : MeetingHistoryScript() {
+            openDialogue(player, object : MakingHistoryScript() {
                 override fun script() {
                     box("The inscription reads:")
                     box("Our beloved Snowy. Died age 10. A truly kind-hearted dog, so gentle and fun.")
@@ -303,7 +304,7 @@ class MeetingHistoryListeners : InteractionListener, InterfaceListener {
             return@on true
         }
         on(intArrayOf(BARRIER_A, BARRIER_B), IntType.SCENERY, "pass") { player, _ ->
-            openDialogue(player, object : MeetingHistoryScript() {
+            openDialogue(player, object : MakingHistoryScript() {
                 override fun script() {
                     if (stage(player!!) < RESEARCHED) me("That's very strange.", THINKING)
                     else {
@@ -316,14 +317,14 @@ class MeetingHistoryListeners : InteractionListener, InterfaceListener {
         }
     }
 
-    private fun talk(player: Player, node: Node, dialogue: MeetingHistoryScript): Boolean {
+    private fun talk(player: Player, node: Node, dialogue: MakingHistoryScript): Boolean {
         openDialogue(player, dialogue, node as NPC)
         return true
     }
 
     private fun useOnBaby(player: Player, used: Node, baby: Node) {
         if (used.id == MEDICINE) { openDialogue(player, FeedBabyDialogue(), baby as NPC); return }
-        openDialogue(player, object : MeetingHistoryScript() {
+        openDialogue(player, object : MakingHistoryScript() {
             override fun script() {
                 me("I wonder what the baby will think of this.")
                 by(BABY_SARAH, "Waaa! Waaa!", CHILD_SAD)
@@ -420,13 +421,13 @@ class MeetingHistoryListeners : InteractionListener, InterfaceListener {
 }
 
 /** A few lines between the player (0) and one NPC (1), for the use-item reactions. */
-class Lines(private val head: Int, private val lines: List<Pair<Int, String>>) : MeetingHistoryScript() {
+class Lines(private val head: Int, private val lines: List<Pair<Int, String>>) : MakingHistoryScript() {
     override fun script() {
         for ((who, text) in lines) if (who == 0) me(text) else by(head, text)
     }
 }
 
-class SideTable : MeetingHistoryScript() {
+class SideTable : MakingHistoryScript() {
     override fun script() {
         val p = player!!
         box("It seems there are a few items; what do you wish to take?")
@@ -437,7 +438,7 @@ class SideTable : MeetingHistoryScript() {
     }
 }
 
-class TallShelves : MeetingHistoryScript() {
+class TallShelves : MakingHistoryScript() {
     override fun script() {
         val p = player!!
         box("It seems there are a couple of items; what do you wish to take?")
@@ -512,7 +513,7 @@ object KeyTravel {
 
     private fun firstTrip(p: Player) {
         setAttribute(p, ATTR_RUBBED, true)
-        openDialogue(p, object : MeetingHistoryScript() {
+        openDialogue(p, object : MakingHistoryScript() {
             override fun script() {
                 me("Here goes nothing.")
                 finally {

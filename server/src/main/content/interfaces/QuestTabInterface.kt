@@ -1,6 +1,5 @@
 package content.interfaces
 
-import content.interfaces.QuestTabUtils.showRequirementsInterface
 import core.api.openInterface
 import core.game.component.Component
 import core.game.interaction.InterfaceListener
@@ -21,8 +20,8 @@ class QuestTabInterface : InterfaceListener {
                 if (quest != null) {
                     openInterface(player, Components.QUESTJOURNAL_SCROLL_275)
                     quest.drawJournal(player, quest.getStage(player))
-                } else {
-                    showRequirementsInterface(player, buttonID)
+                } else if (buttonID == QuestTab.TUTORIAL) {
+                    QuestTab.tutorialJournal(player)
                 }
             }
             return@on true

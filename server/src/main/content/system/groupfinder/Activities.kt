@@ -22,7 +22,6 @@ object Activities {
     const val MINIGAMES = 1
     const val SKILLING = 2
     const val DUELS = 3
-    val TABS = listOf("Bosses", "Minigames", "Skilling", "Duels")
 
     class Need(val skill: Int = -1, val level: Int = 0, val quest: Quests? = null) {
         val text: String get() = quest?.questName ?: "$level ${Skills.SKILL_NAME[skill]}"

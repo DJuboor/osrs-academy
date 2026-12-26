@@ -86,9 +86,6 @@ class Mansion : MapZone("Ratcatchers mansion", true), Plugin<Unit> {
         private val TRELLIS = Location(2844, 5105, 0)
         private val HOUSE = ZoneBorders(2850, 5084, 2868, 5103, 0, true)   // the rooms below the south-east room
 
-        /** How far ahead the move looks: a runner's call and the walk after it take about this many ticks on a 100 ms world. */
-        private const val AHEAD = 15
-
         /** Each round's two legs as walked (the watch pulse's "smart" walk): the start, then the pathfinder's tiles to the end. */
         private val walks = HashMap<Int, Pair<List<Location>, List<Location>>>()
         private fun walk(from: Location, to: Location): List<Location> = listOf(from) +
@@ -177,22 +174,8 @@ class Mansion : MapZone("Ratcatchers mansion", true), Plugin<Unit> {
             d.z == z && ((d.x == x && d.y == y && o.x == nx && o.y == ny) || (o.x == x && o.y == y && d.x == nx && d.y == ny)) }?.first
 
         /** One step from (x,y) by (dx,dy) with the engine's own masks (SmartPathfinder, size 1); through a door, shut or not. */
-        private fun canStep(x: Int, y: Int, z: Int, dx: Int, dy: Int): Boolean {
-            if (doorOf(x, y, x + dx, y + dy, z) != null) return true
-            fun f(ax: Int, ay: Int, m: Int) = core.game.world.map.RegionManager.getClippingFlag(z, ax, ay) and m == 0
-            val nx = x + dx; val ny = y + dy
-            return when {
-                dx == 0 && dy == -1 -> f(nx, ny, 0x12c0102)
-                dx == -1 && dy == 0 -> f(nx, ny, 0x12c0108)
-                dx == 0 && dy == 1 -> f(nx, ny, 0x12c0120)
-                dx == 1 && dy == 0 -> f(nx, ny, 0x12c0180)
-                dx == -1 && dy == -1 -> f(nx, ny, 0x12c010e) && f(nx, y, 0x12c0108) && f(x, ny, 0x12c0102)
-                dx == -1 && dy == 1 -> f(nx, ny, 0x12c0138) && f(nx, y, 0x12c0108) && f(x, ny, 0x12c0120)
-                dx == 1 && dy == -1 -> f(nx, ny, 0x12c0183) && f(nx, y, 0x12c0180) && f(x, ny, 0x12c0102)
-                dx == 1 && dy == 1 -> f(nx, ny, 0x12c01e0) && f(nx, y, 0x12c0180) && f(x, ny, 0x12c0120)
-                else -> false
-            }
-        }
+        private fun canStep(x: Int, y: Int, z: Int, dx: Int, dy: Int) = doorOf(x, y, x + dx, y + dy, z) != null ||
+            core.game.world.map.Direction.getDirection(dx, dy).canMoveFrom(z, x, y, core.game.world.map.RegionManager::getClippingFlag)
 
         /**
          * The search through tile and tick: from [here] a tile a tick or a tick's wait, never on a tile a guard would see

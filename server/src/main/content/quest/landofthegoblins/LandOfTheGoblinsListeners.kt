@@ -169,9 +169,6 @@ class LotgListeners : InteractionListener, InterfaceListener {
             })
             return true
         }
-
-        /** Grubfoot's lines when the player talks to a Dorgeshuun with him in tow, for whoever owns those NPCs' talk-to. */
-        @JvmStatic fun answer(player: Player, npc: NPC): Boolean = false
     }
 
     override fun defineListeners() {

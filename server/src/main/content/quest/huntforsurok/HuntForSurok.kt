@@ -38,7 +38,6 @@ object HuntForSurok {
 
     const val SUROK = 7002
     const val SUROK_WRAPPER = 7009
-    const val SUROK_FIGHTING = 7136
     const val DAKH = 5840
     const val BIG_WOLF = 141
     const val FIRE_GIANT_A = 7003

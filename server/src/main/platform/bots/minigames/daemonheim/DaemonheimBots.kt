@@ -79,8 +79,6 @@ object DaemonheimBots : PopulationController("dg") {
     private const val WAIT_UNTIL = "dg:wait-until"
     private const val FLOOR = "dg:floor"
 
-    override fun peopleAround(): Boolean = people().any { Parties.PENINSULA.insideBorder(it.location) || Dungeon.of(it) != null }
-
     // a bell curve about the people at the castle, in combat and in Dungeoneering: a companion of a far lower Dungeoneering
     // level would keep them off their own floors
     override fun newProfile(): BotProfile {

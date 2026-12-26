@@ -22,14 +22,14 @@ import platform.accounts.Characters
  * makes the character instead: its mode, and a group joined or started by name, which its first login takes ([arrive]).
  */
 object Tutorial {
-    private val STARTER_PACK = arrayOf(
+    val STARTER_PACK = arrayOf(
         Item(Items.BRONZE_AXE_1351), Item(Items.TINDERBOX_590), Item(Items.SMALL_FISHING_NET_303), Item(Items.SHRIMPS_315),
         Item(Items.BUCKET_1925), Item(Items.EMPTY_POT_1931), Item(Items.BREAD_2309), Item(Items.BRONZE_PICKAXE_1265),
         Item(Items.BRONZE_DAGGER_1205), Item(Items.BRONZE_SWORD_1277), Item(Items.WOODEN_SHIELD_1171), Item(Items.SHORTBOW_841),
         Item(Items.BRONZE_ARROW_882, 25), Item(Items.AIR_RUNE_556, 25), Item(Items.MIND_RUNE_558, 15), Item(Items.WATER_RUNE_555, 6),
         Item(Items.EARTH_RUNE_557, 4), Item(Items.BODY_RUNE_559, 2),
     )
-    private val STARTER_BANK = arrayOf(Item(Items.COINS_995, 25))
+    val STARTER_BANK = arrayOf(Item(Items.COINS_995, 25))
     val LUMBRIDGE: Location = Location.create(3233, 3230, 0)
 
     fun done(p: Player): Boolean = getAttribute(p, "tutorial:complete", false)

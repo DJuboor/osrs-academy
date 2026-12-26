@@ -179,7 +179,6 @@ class BotLifeTest {
         val thought = ArrayList<String>()
         val c = object : platform.bots.minigames.PopulationController("test") {
             override val spawnArea = core.game.world.map.zone.ZoneBorders(GE.x, GE.y, GE.x + 3, GE.y + 3)
-            override fun peopleAround() = true
             override fun newProfile() = platform.bots.minigames.BotProfile("x", emptyMap(), 1, 0.5, platform.bots.minigames.Competence.AVERAGE)
             override fun committed(bot: MinigameBot) = true
             override fun think(bot: MinigameBot) { if (bot === bots[0]) throw IllegalStateException("a broken brain"); thought.add(bot.name) }

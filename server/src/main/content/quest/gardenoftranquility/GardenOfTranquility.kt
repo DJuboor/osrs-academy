@@ -274,20 +274,8 @@ class GardenOfTranquility : Quest(Quests.GARDEN_OF_TRANQUILITY, 66, 65, 2, VARP,
         updateVarps(player)
     }
 
-    /** Quest.start would set stage 10, which is this quest's first stage anyway; kept so the varbit follows. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, SEE_WOM)
-        player.questRepository.syncronizeTab(player)
-        updateVarps(player)
-    }
-
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.CREATURE_OF_FENKENSTRAIN) && getStatLevel(player, Skills.FARMING) >= 25
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         val stage = stage(player)
@@ -299,6 +287,4 @@ class GardenOfTranquility : Quest(Quests.GARDEN_OF_TRANQUILITY, 66, 65, 2, VARP,
                 VB_KRAGEN, VB_ARD_N, VB_ARD_S, VB_DANTAERA, VB_ALTHRIC, VB_BERNALD)) setVb(player, vb, 0)
         for (bed in Bed.values()) { setVb(player, bed.varbit, 0); removeAttribute(player, plantedAttr(bed)) }
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

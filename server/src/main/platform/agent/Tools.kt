@@ -1915,6 +1915,4 @@ object Tools {
         if (same.isNotEmpty()) throw ToolError("No nearby \"$target\" has a \"$option\" option; its options: ${same.flatMap { (it["options"] as? List<*>) ?: listOf("Take") }.distinct().joinToString()}")
         throw ToolError("Nothing named \"$target\" within $radius tiles; nearby: ${any.map { (it as Map<*, *>)["name"] }.distinct().take(20).joinToString()}")
     }
-
-    @Suppress("unused") private val keepImports = listOf(NPC::class, GameWorld::class, Repository::class)
 }

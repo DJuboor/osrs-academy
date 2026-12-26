@@ -104,15 +104,8 @@ class TextClues(val clue: Clue?) : ClueScrollPlugin(clue?.let { "text-clue-" + i
             return true
         }
 
-        /** Breaks [text] into lines of at most [width] characters, joined as the clue window wants them. */
-        fun wrap(text: String, width: Int = 30): String {
-            val lines = ArrayList<StringBuilder>()
-            for (word in text.split(' ')) {
-                if (lines.isEmpty() || lines.last().length + 1 + word.length > width) lines.add(StringBuilder(word))
-                else lines.last().append(' ').append(word)
-            }
-            return lines.joinToString("<br><br>")
-        }
+        /** [text] in lines of at most 30 characters, joined as the clue window wants them. */
+        fun wrap(text: String): String = content.interfaces.wrapWords(text, 30).joinToString("<br><br>")
 
         val CLUES = listOf(
         Clue(3542, ClueLevel.MEDIUM, Kind.ANAGRAM, "A Bas", "Saba", intArrayOf(1070), ZoneBorders(2259, 4748, 2279, 4768)),

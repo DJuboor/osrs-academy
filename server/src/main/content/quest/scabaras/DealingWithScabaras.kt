@@ -108,7 +108,6 @@ class DealingWithScabaras : Quest(Quests.DEALING_WITH_SCABARAS, 145, 144, 1, VAR
         const val ATTR_SIMON_JOB = "/save:scab:simon-job"    // 1 asked, 2 rebuked, 3 reported: noted artefacts
         const val ATTR_FIGHTS = "/save:scab:fights"          // times the High Priest has been beaten
         const val ATTR_TIARA_RUNES = "/save:scab:tiara-runes"
-        const val ATTR_BOX_DRAWN = "/save:scab:box-drawn"    // which log the storage box gives, set once per run
 
         fun stage(player: Player) = getQuestStage(player, Quests.DEALING_WITH_SCABARAS)
         fun setStage(player: Player, stage: Int) { if (stage(player) < stage) setQuestStage(player, Quests.DEALING_WITH_SCABARAS, stage) }
@@ -242,10 +241,7 @@ class DealingWithScabaras : Quest(Quests.DEALING_WITH_SCABARAS, 145, 144, 1, VAR
     }
 
     /** Quest.start would set stage 10; this quest's stages are a tenth of its varbit, so it starts at 1. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.CONTACT) && isQuestComplete(player, Quests.ZOGRE_FLESH_EATERS) &&
@@ -253,17 +249,10 @@ class DealingWithScabaras : Quest(Quests.DEALING_WITH_SCABARAS, 145, 144, 1, VAR
             getStatLevel(player, Skills.AGILITY) >= 50 && getStatLevel(player, Skills.STRENGTH) >= 60 &&
             getStatLevel(player, Skills.THIEVING) >= 60
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage * 10, true)
         setVarbit(player, VB_MAISA, if (stage in CORPSE_SEEN..SENT_EAST) 1 else 0, true)
         setVarbit(player, VB_ROPE, if (getAttribute(player, ATTR_ROPE, false)) 1 else 0, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

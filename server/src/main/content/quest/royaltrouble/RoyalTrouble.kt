@@ -103,8 +103,6 @@ class RoyalTrouble : Quest(Quests.ROYAL_TROUBLE, 106, 105, 1, VARP, VARBIT, 0, 1
 
         /** The fires searched, bit 0 for the first; [VB_PAGES] counts them. */
         const val ATTR_FIRES = "/save:royal:fires"
-        /** Set once the snake has been fought for, so a new snake is not raised on every visit. */
-        const val ATTR_SNAKE = "royal:snake"
 
         val DIARIES = intArrayOf(Items.BURNT_DIARY_7961, Items.BURNT_DIARY_7962, Items.BURNT_DIARY_7963, Items.BURNT_DIARY_7964, Items.BURNT_DIARY_7965)
 
@@ -294,20 +292,8 @@ class RoyalTrouble : Quest(Quests.ROYAL_TROUBLE, 106, 105, 1, VARP, VARBIT, 0, 1
         setVb(player, VB_MISC, M_DONE)
     }
 
-    /** Quest.start would set stage 10 anyway; here it also clears what an abandoned attempt left. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-        updateVarps(player)
-    }
-
     override fun hasRequirements(player: Player): Boolean =
         regent(player) && hasLevelDyn(player, Skills.AGILITY, 40) && hasLevelDyn(player, Skills.SLAYER, 40)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         val stage = stage(player)
@@ -315,6 +301,4 @@ class RoyalTrouble : Quest(Quests.ROYAL_TROUBLE, 106, 105, 1, VARP, VARBIT, 0, 1
         for (v in SAVED_VARBITS) setVarbit(player, v, vb(player, v))
         if (stage >= COMPLETE) setVarbit(player, VB_MISC, M_DONE)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

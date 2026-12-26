@@ -212,12 +212,5 @@ class PathOfGlouphrie : Quest(Quests.THE_PATH_OF_GLOUPHRIE, 142, 141, 1, VARP, V
             hasLevelStat(player, Skills.RANGE, 47) && hasLevelStat(player, Skills.SLAYER, 56) &&
             hasLevelStat(player, Skills.THIEVING, 56) && hasLevelStat(player, Skills.STRENGTH, 60)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        refresh(player)
-    }
-
     override fun updateVarps(player: Player) = refresh(player)
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

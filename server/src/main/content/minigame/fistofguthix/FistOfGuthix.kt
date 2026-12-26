@@ -28,7 +28,6 @@ object FistOfGuthix {
     val LOBBY_EXIT = Location(1716, 5599, 0)                  // where you come back to, by Fiara
     const val PASSAGEWAY = Scenery.PASSAGEWAY_30224
     val LOBBY_PASSAGE = Location(1719, 5598, 0)               // east end of the lobby: into the waiting room
-    val WAITING_PASSAGE = Location(1654, 5600, 0)             // east end of the waiting room: back to the lobby
     val WAITING_ARRIVAL = Location(1651, 5600, 0)
     const val SCOREBOARD = Scenery.SCOREBOARD_30205
 

@@ -287,8 +287,4 @@ class EnlightenedJourney : Quest(Quests.ENLIGHTENED_JOURNEY, 55, 54, 1, 0,
         }
         setVarbit(player, VARBIT_TAVERLEY_BALLOON_2868, taverleyBalloonState, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest {
-        return this
-    }
 }

@@ -3,7 +3,6 @@ package platform.scaling
 import content.skill.slayer.Master
 import core.ServerConstants
 import kotlin.math.floor
-import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -47,25 +46,6 @@ object Scaling {
         Master.CHAELDAR -> intArrayOf(12, 60, 180)
         Master.SUMONA -> intArrayOf(14, 70, 210)
         else -> master.taskPoints
-    }
-
-    /**
-     * A points price paid per task (cancel, block, a ring of slaying), from 2009's: x the points dial, so it costs as
-     * many of Duradel's tasks here as it did there.
-     */
-    @JvmStatic fun pointPrice(authentic: Int): Int = authentic // 2009's Slayer prices on every preset: a x20 / task-size scaling made a lamp 52,000 points
-
-    /**
-     * A points price for what turns into coins or XP (the rune bundle, broad ammunition, bought XP), from 2009's: x the
-     * points dial and over the task size, so an hour of tasks buys no more of it than in 2009 (rule E7).
-     */
-    @JvmStatic fun goodsPrice(authentic: Int): Int = authentic // 2009's prices, as pointPrice
-
-    /** [price] to two significant figures: 4,575 is 4,600. */
-    private fun tidy(price: Double): Int {
-        if (price < 100) return price.roundToInt()
-        val unit = 10.0.pow(floor(log10(price)) - 1)
-        return ((price / unit).roundToInt() * unit).roundToInt()
     }
 
     /** A wait meant for a person (a drop on the ground, a quest lever resetting), [ticks] at 600 ms, in this world's ticks. */

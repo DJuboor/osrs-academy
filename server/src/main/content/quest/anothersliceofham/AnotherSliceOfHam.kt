@@ -78,7 +78,6 @@ class AnotherSliceOfHam : Quest(Quests.ANOTHER_SLICE_OF_HAM, 138, 137, 1, VARP, 
 
         const val TEGDAK = NPCs.TEGDAK_5868
         const val ZANIK = NPCs.ZANIK_5861          // the railway's Zanik, and the one who follows the player
-        const val ZANIK_DIG = 5888                 // the cache's wrapper: Zanik 5870 at the dig while varbit 3557 is 1
         const val ZANIK_CUTSCENE = NPCs.ZANIK_5857
         const val ALVIJAR = NPCs.AMBASSADOR_ALVIJAR_5863
         val BUILDERS = intArrayOf(5864, 5865, 5866, 5867)
@@ -288,24 +287,14 @@ class AnotherSliceOfHam : Quest(Quests.ANOTHER_SLICE_OF_HAM, 138, 137, 1, VARP, 
     }
 
     /** Quest.start would set stage 10; this quest's stages are its varbit's values, so it starts at 1. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) =
         isQuestComplete(player, Quests.DEATH_TO_THE_DORGESHUUN) && isQuestComplete(player, Quests.THE_GIANT_DWARF) &&
             isQuestComplete(player, Quests.THE_DIG_SITE) && hasLevelStat(player, Skills.ATTACK, 15) && hasLevelStat(player, Skills.PRAYER, 25)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

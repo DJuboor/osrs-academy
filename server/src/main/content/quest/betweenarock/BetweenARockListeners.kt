@@ -2,7 +2,8 @@ package content.quest.betweenarock
 
 import content.data.Quests
 import content.interfaces.BookInterface
-import content.interfaces.BookLine
+import content.interfaces.wrapWords
+import content.interfaces.bookPages
 import content.interfaces.Page
 import content.interfaces.PageSet
 import content.quest.betweenarock.BetweenARock.Companion.AMMO_MOULD
@@ -103,7 +104,6 @@ class BetweenARockListeners : InteractionListener, InterfaceListener, LoginListe
         const val IFACE_CANNON = 112
         const val IFACE_SCHEMATICS = 113
         const val IFACE_CONTROL = 114
-        val ANVILS = intArrayOf(2782, 2783, 4306, 6150, 22725, 26817, 37622)
         /** Ores and bars Dondakan has already tried. */
         val TRIED = intArrayOf(436, 438, 440, 442, 447, 449, 451, 453, 2349, 2351, 2353, 2355, 2359, 2361, 2363)
 
@@ -434,20 +434,7 @@ class BetweenARockListeners : InteractionListener, InterfaceListener, LoginListe
             "Thus, trapped but not banished to the nightmare of the Bordanzan, set inside a rock filled with the yellow power stones, the Arzinian..."
 
         /** The book's text in the 11-line book's pages: 26 characters a line, left page lines 55 to 65, right 66 to 76. */
-        val LORE_PAGES: Array<PageSet> by lazy {
-            val lines = ArrayList<String>()
-            var current = ""
-            for (word in LORE.split(" ")) {
-                if (current.isNotEmpty() && current.length + 1 + word.length > 26) { lines.add(current); current = word }
-                else current = if (current.isEmpty()) word else "$current $word"
-            }
-            if (current.isNotEmpty()) lines.add(current)
-            lines.chunked(22).map { set ->
-                val left = Page(*set.take(11).mapIndexed { i, l -> BookLine(l, 55 + i) }.toTypedArray())
-                val right = Page(*set.drop(11).mapIndexed { i, l -> BookLine(l, 66 + i) }.toTypedArray())
-                PageSet(left, right)
-            }.toTypedArray()
-        }
+        val LORE_PAGES: Array<PageSet> by lazy { bookPages(wrapWords(LORE, 26)) }
 
         fun readLore(player: Player) {
             BookInterface.openBook(player, BookInterface.FANCY_BOOK_3_49) { reader, page, _ ->

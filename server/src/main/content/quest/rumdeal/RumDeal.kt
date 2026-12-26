@@ -82,7 +82,6 @@ class RumDeal : Quest(Quests.RUM_DEAL, 107, 106, 2, VARP, 0, 1, VARP_COMPLETE) {
         const val ATTR_PLANTED_AT = "/save:rumdeal:planted-at"
 
         val ISLAND = ZoneBorders(2110, 5054, 2178, 5185) // every floor
-        val SPIDER_ROOM = ZoneBorders(2138, 5091, 2164, 5106, 0, true) // the basement floor only
         /** Where Pete's victims wake: the captain's room on the brewery's first floor. */
         val WAKE_UP: Location = Location.create(2145, 5107, 1)
         /** Pete's own landing on the island, and his dock north of Port Phasmatys. */
@@ -242,10 +241,7 @@ class RumDeal : Quest(Quests.RUM_DEAL, 107, 106, 2, VARP, 0, 1, VARP_COMPLETE) {
     }
 
     /** Quest.start would set stage 10; this quest's stages are its config values, so it starts at 1. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     /** Pete takes anyone who has finished both quests; levels short of the requirements only draw a warning (transcript). */
     override fun hasRequirements(player: Player) =
@@ -254,15 +250,8 @@ class RumDeal : Quest(Quests.RUM_DEAL, 107, 106, 2, VARP, 0, 1, VARP_COMPLETE) {
     fun skillsShort(player: Player) = !hasLevelStat(player, Skills.CRAFTING, 42) || !hasLevelStat(player, Skills.FISHING, 50) ||
         !hasLevelStat(player, Skills.FARMING, 40) || !hasLevelStat(player, Skills.PRAYER, 47) || !hasLevelStat(player, Skills.SLAYER, 42)
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarp(player, VARP, if (stage >= COMPLETE) VARP_COMPLETE else stage, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

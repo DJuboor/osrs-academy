@@ -94,8 +94,6 @@ object BountyHunterBots : PopulationController("bh") {
 
     fun crater(p: Player): CraterType? = CRATERS.firstOrNull { it.zone.insideBorder(p.location) }
 
-    override fun peopleAround() = people().any { ENTRANCES.insideBorder(it) || crater(it) != null }
-
     override fun newProfile(): BotProfile {
         if (bots.count { !it.retiring && role(it) != BhRole.CROWD } >= MinigameBots.count(key)) {
             val levels = HashMap(Levels.combat(Random.nextInt(15, 95), 12))

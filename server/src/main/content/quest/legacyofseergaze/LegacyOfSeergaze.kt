@@ -258,16 +258,7 @@ class LegacyOfSeergaze : Quest(Quests.LEGACY_OF_SEERGAZE, 150, 149, 2, VARP, VAR
         updateVarps(player)
     }
 
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-        updateVarps(player)
-    }
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
+    override fun startStage() = STARTED
 
     /** The quest list reads varbit 4569; the rest of varp 1218 and 1219 redraw the quest's objects and people. */
     override fun updateVarps(player: Player) {
@@ -288,8 +279,6 @@ class LegacyOfSeergaze : Quest(Quests.LEGACY_OF_SEERGAZE, 150, 149, 2, VARP, VAR
         setVarbit(player, VB_ANDIESS, if (at < EXPEDITION) 1 else 0)
         setVarbit(player, VB_KAEL, if (at < EXPEDITION || at >= BACK_AT_BASE) 1 else 0)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }
 
 val REQUIRED_SKILLS = listOf(Skills.AGILITY to 29, Skills.CONSTRUCTION to 20, Skills.CRAFTING to 47, Skills.FIREMAKING to 40,

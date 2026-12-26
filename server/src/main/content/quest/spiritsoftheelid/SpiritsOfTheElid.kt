@@ -78,7 +78,6 @@ class SpiritsOfTheElid : Quest(Quests.SPIRITS_OF_THE_ELID, 116, 115, 2, VARP, VA
 
         fun stage(player: Player) = getQuestStage(player, Quests.SPIRITS_OF_THE_ELID)
         fun setStage(player: Player, stage: Int) { if (stage(player) < stage) setQuestStage(player, Quests.SPIRITS_OF_THE_ELID, stage) }
-        fun done(player: Player) = stage(player) >= COMPLETE
         fun owns(player: Player, id: Int) = inInventory(player, id) || inEquipment(player, id) || inBank(player, id)
         fun channelsCleared(player: Player) = getVarbit(player, VB_MINING_CHANNEL) == 1 &&
             getVarbit(player, VB_THIEVING_CHANNEL) == 1 && getVarbit(player, VB_RANGING_CHANNEL) == 1
@@ -187,21 +186,8 @@ class SpiritsOfTheElid : Quest(Quests.SPIRITS_OF_THE_ELID, 116, 115, 2, VARP, VA
         rewardXP(player, Skills.MAGIC, 1000.0)
     }
 
-    /** Quest.start would set stage 10 too; overridden so the starting stage is stated with the others. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

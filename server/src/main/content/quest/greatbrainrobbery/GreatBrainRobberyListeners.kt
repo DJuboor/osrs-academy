@@ -53,7 +53,6 @@ object BrainItems {
     const val REPAIR_COST = 230000
 
     const val ATTR_PARTS = "/save:brain:parts"
-    const val ATTR_TOOL_KILLS = "brain:tool-kills"
 
     fun wearingDivingGear(player: Player) = inEquipment(player, FISHBOWL) && inEquipment(player, APPARATUS)
     fun wearingCharos(player: Player) = CHAROS.any { inEquipment(player, it) }
@@ -257,10 +256,8 @@ class GreatBrainRobberyListeners : InteractionListener {
         const val CRATE_BUILD = 22457
         const val CRATE_BOTTOM = 22453
         const val CRATE_FILL = 22454
-        const val CRATE_FULL = 22455
         const val CRATE_FENK = 22456
 
-        val STATUE: Location = Location.create(3795, 2844, 0)
         val BY_STATUE: Location = Location.create(3797, 2844, 0)
         val ENTRANCE_ROOM: Location = Location.create(3786, 9254, 0)
         val WATER_WEST: Location = Location.create(3787, 9254, 1)
@@ -710,7 +707,6 @@ class BrainZones : MapZone("Harmony Island", true), Plugin<Any> {
         val WATER = ZoneBorders(3777, 9242, 3835, 9267, 1, false)
         val TUNNEL_EXIT = ZoneBorders(3822, 9251, 3833, 9258, 0, false)
         val SECRET_ROOM = ZoneBorders(3817, 2842, 3821, 2846, 0, false)
-        val KEG_TILE: Location = Location.create(3806, 2874, 1)
         val TINDERBOX_TILE: Location = Location.create(3806, 2872, 1)
         fun pastTheWater(player: Player) = WATER.insideBorder(player) || TUNNEL_EXIT.insideBorder(player) || SECRET_ROOM.insideBorder(player)
     }

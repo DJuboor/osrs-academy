@@ -40,8 +40,7 @@ import org.rs09.consts.Components
 class ContactListeners : InteractionListener {
     companion object {
         const val OSMAN = 924
-        /** Al Kharid's Osman as the cache draws him by varbit 3280; 5284 is the man who is not Osman. */
-        const val OSMAN_ALKHARID = 5282
+        /** The man in Al Kharid who is not Osman (the cache draws Osman himself there as 5282, by varbit 3280). */
         const val NOT_OSMAN = 5284
         /** Shown outside Sophanem's gates at stages 70 and 80 of the varbit. */
         const val OSMAN_SOPHANEM = 5283

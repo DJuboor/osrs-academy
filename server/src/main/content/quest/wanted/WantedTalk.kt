@@ -36,7 +36,6 @@ class WantedTalk(private val sections: List<List<N>>, private val scene: WantedR
     private var showing: Sel? = null
     private var started = false
     private var finished = false
-    private var lastMenu: Sel? = null
 
     override fun handle(componentID: Int, buttonID: Int) {
         val p = player ?: return
@@ -98,7 +97,6 @@ class WantedTalk(private val sections: List<List<N>>, private val scene: WantedR
 
     private fun show(p: Player, sel: Sel) {
         showing = sel
-        lastMenu = sel
         options(*sel.opts.map { WantedRules.fill(p, it.text) }.toTypedArray(), title = sel.title)
     }
 
@@ -115,9 +113,6 @@ class WantedTalk(private val sections: List<List<N>>, private val scene: WantedR
 
     /** Puts nodes to play next, ahead of whatever is queued (a scene's next part). */
     fun push(nodes: List<N>) { frames.add(Frame(nodes)) }
-
-    /** Ends the conversation after what is on screen. */
-    fun stop() { frames.clear(); pages.clear() }
 
     private fun finish() {
         if (finished) return

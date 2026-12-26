@@ -143,21 +143,8 @@ class MythsOfTheWhiteLands : Quest(Quests.MYTHS_OF_THE_WHITE_LANDS, 163, 162, 1,
         setAttribute(player, ATTR_DONE_AT, platform.clock.GameClock.wallMillis()) // academy: game clock
     }
 
-    /** Quest.start would set stage 10 too, but through its own config table: set it here so the varbit follows. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
-
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, VB_STAGE, if (stage >= COMPLETE) VB_COMPLETE else stage, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

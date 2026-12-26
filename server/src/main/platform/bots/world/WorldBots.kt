@@ -171,7 +171,6 @@ object WorldBots : PopulationController("world") {
         return next.area
     }
 
-    override fun peopleAround() = HOMES.any { it.crowd.awake(this) }
     /** Not logged out in the middle of a trade or a fight. */
     override fun committed(bot: MinigameBot) = TradeModule.getExtension(bot.player) != null || bot.player.properties.combatPulse.isAttacking
 

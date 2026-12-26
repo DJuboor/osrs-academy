@@ -37,7 +37,6 @@ import core.tools.RandomFunction
  */
 
 private fun DialogueLabeller.pn() = player!!.username
-private fun stage(d: DialogueLabeller) = LandOfTheGoblins.stage(d.player!!)
 
 /** Grubfoot outside Dorgesh-Kaan (6480) and following the player (6479). */
 class GrubfootLotgDialogue : DialogueLabeller() {

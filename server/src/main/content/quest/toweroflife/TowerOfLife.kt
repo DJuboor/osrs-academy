@@ -5,7 +5,6 @@ import core.api.*
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
 import core.game.node.entity.skill.Skills
-import core.game.world.map.Location
 import core.plugin.Initializable
 import org.rs09.consts.Components
 import org.rs09.consts.Items
@@ -84,10 +83,6 @@ class TowerOfLife : Quest(Quests.TOWER_OF_LIFE, 134, 133, 2, VARP, VARBIT, 0, 1,
         val TROUSERS = Items.BUILDERS_TROUSERS_10864
         val BOOTS = Items.BUILDERS_BOOTS_10865
         val COSTUME = intArrayOf(HARD_HAT, SHIRT, TROUSERS, BOOTS)
-
-        /** The tower's floors, ground to top, and its dungeon. */
-        val TOWER_SW: Location = Location.create(2640, 3208, 0)
-        val TOWER_NE: Location = Location.create(2657, 3225, 0)
 
         fun stage(player: Player) = getQuestStage(player, Quests.TOWER_OF_LIFE)
         fun setStage(player: Player, stage: Int) { if (stage(player) < stage) setQuestStage(player, Quests.TOWER_OF_LIFE, stage) }
@@ -190,21 +185,11 @@ class TowerOfLife : Quest(Quests.TOWER_OF_LIFE, 134, 133, 2, VARP, VARBIT, 0, 1,
     }
 
     /** Quest.start would set stage 10; this quest's stages are its varbit values, so it starts at 2. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
+    override fun startStage() = STARTED
 
     override fun hasRequirements(player: Player) = hasLevelStat(player, Skills.CONSTRUCTION, 10)
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
 
     override fun updateVarps(player: Player) {
         setVarbit(player, VARBIT, shown(stage(player)), true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

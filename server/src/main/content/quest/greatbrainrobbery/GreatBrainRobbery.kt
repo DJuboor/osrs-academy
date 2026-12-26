@@ -93,8 +93,7 @@ class GreatBrainRobbery : Quest(Quests.THE_GREAT_BRAIN_ROBBERY, 135, 134, 2, VAR
         const val STAPLES_NEEDED = 30
         const val CATS_NEEDED = 10
 
-        /** Harmony Island, all planes (the quest helper's zone), and the granary that the prayer wards. */
-        val HARMONY = ZoneBorders(3771, 2813, 3840, 2881, 0, false)
+        /** The granary that the prayer wards. */
         val GRANARY = ZoneBorders(3783, 2822, 3790, 2829)
         val MOS_ARRIVE: Location = Location.create(3682, 2963, 0)
         val HARMONY_ARRIVE: Location = Location.create(3785, 2824, 0)
@@ -210,15 +209,7 @@ class GreatBrainRobbery : Quest(Quests.THE_GREAT_BRAIN_ROBBERY, 135, 134, 2, VAR
     override fun hasRequirements(player: Player) = meetsRequirements(player)
 
     /** The quest starts at its own first config value, not the engine's default. */
-    override fun start(player: Player) {
-        player.questRepository.setStage(this, STARTED)
-        player.questRepository.syncronizeTab(player)
-    }
-
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-    }
+    override fun startStage() = STARTED
 
     /** The quest list, Brother Tranquility's and Dr Fenkenstrain's wrappers read varp 980 itself. */
     override fun updateVarps(player: Player) {
@@ -233,6 +224,4 @@ class GreatBrainRobbery : Quest(Quests.THE_GREAT_BRAIN_ROBBERY, 135, 134, 2, VAR
                 VB_SECRET_WALL, VB_MONKS, VB_OPERATION, VB_LAMP_USED, VB_WALLBREAKER, VB_BLESSED)) setVb(player, vb, 0)
         setVarp(player, VARP, 0, true)
     }
-
-    override fun newInstance(`object`: Any?): Quest = this
 }

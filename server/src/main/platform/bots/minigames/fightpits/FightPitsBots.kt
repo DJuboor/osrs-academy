@@ -50,10 +50,8 @@ object FightPitsBots : PopulationController("pits") {
 
     override val spawnArea: ZoneBorders get() = OUTSIDE
 
-    override fun peopleAround() = people().any { NEAR.insideBorder(it.location) }
-
     override fun population(): Int {
-        if (!peopleAround()) return 0
+        if (people().none { NEAR.insideBorder(it.location) }) return 0
         return ServerConfigParser.tomlData?.getLong("world.minigame_bots_pits", DEFAULT.toLong())?.toInt() ?: DEFAULT
     }
 

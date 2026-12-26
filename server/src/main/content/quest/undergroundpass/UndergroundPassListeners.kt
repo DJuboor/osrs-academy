@@ -48,7 +48,6 @@ class UndergroundPassListeners : InteractionListener {
             Location(2413, 9605, 0) to (Location(2412, 9605, 0) to Location(2419, 9605, 0)), Location(2418, 9605, 0) to (Location(2412, 9605, 0) to Location(2419, 9605, 0)),
         )
         val LAIR_ENTRANCE = Location(2172, 4725, 1)
-        val GUIDE_ROPE = Location(2443, 9718, 0)
         val BRIDGE = Location(2443, 9716, 0)
         val PORTCULLIS = listOf(Location(2465, 9674, 0), Location(2465, 9676, 0), Location(2465, 9678, 0), Location(2465, 9680, 0))
 

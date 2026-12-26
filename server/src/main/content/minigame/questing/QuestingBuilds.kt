@@ -54,12 +54,6 @@ object QuestingBuilds {
         return at
     }
 
-    fun delete(account: String, quest: String, slot: Int) = QuestingStore.db { c ->
-        c.prepareStatement("DELETE FROM ${QuestingStore.BUILDS} WHERE account = ? AND quest = ? AND slot = ?").use {
-            it.setString(1, account); it.setString(2, quest); it.setInt(3, slot); it.executeUpdate()
-        }
-    }
-
     /** A run's time as the boards write it: m:ss.t at the world's tick. */
     fun time(ticks: Int): String {
         val tenths = ticks.toLong() * core.ServerConstants.TICK_MS / 100

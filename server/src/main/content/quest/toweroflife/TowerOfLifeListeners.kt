@@ -43,7 +43,6 @@ class TowerOfLifeListeners : InteractionListener {
         const val CAGE_BROKEN = 21870
 
         val DOOR_TILE: Location = Location.create(2649, 3225, 0)
-        val TRAPDOOR_TILE: Location = Location.create(2647, 3213, 0)
         /** Down the trapdoor beside the dungeon's ladder, and up the ladder beside the trapdoor. */
         val DUNGEON_ARRIVAL: Location = Location.create(3038, 4376, 0)
         val DUNGEON_LADDER: Location = Location.create(3038, 4375, 0)

@@ -1,8 +1,8 @@
 package content.quest.eyesofglouphrie
 
 import content.interfaces.BookInterface
-import content.interfaces.BookLine
-import content.interfaces.Page
+import content.interfaces.wrapWords
+import content.interfaces.bookPages
 import content.interfaces.PageSet
 import core.api.*
 import core.game.interaction.IntType
@@ -35,25 +35,7 @@ class HandwrittenBook : InteractionListener {
             "Crystal Seed is one of our most valuable assets but with the loss of the 'World Gate' in the 2nd age access to this resource has been lost. Luckily there is no known way to destroy a crystal seed."
         )
 
-        val PAGES: Array<PageSet> by lazy {
-            val lines = ArrayList<String>()
-            lines.add("(trans. Oaknock)")
-            lines.add("")
-            for (p in TEXT) {
-                var current = ""
-                for (word in p.split(" ")) {
-                    if (current.isNotEmpty() && current.length + 1 + word.length > 26) { lines.add(current); current = word }
-                    else current = if (current.isEmpty()) word else "$current $word"
-                }
-                lines.add(current)
-                lines.add("")
-            }
-            lines.chunked(22).map { set ->
-                val left = Page(*set.take(11).mapIndexed { i, l -> BookLine(l, 55 + i) }.toTypedArray())
-                val right = Page(*set.drop(11).mapIndexed { i, l -> BookLine(l, 66 + i) }.toTypedArray())
-                PageSet(left, right)
-            }.toTypedArray()
-        }
+        val PAGES: Array<PageSet> by lazy { bookPages(listOf("(trans. Oaknock)", "") + TEXT.flatMap { wrapWords(it, 26) + "" }) }
 
         fun read(player: core.game.node.entity.player.Player) {
             BookInterface.openBook(player, BookInterface.FANCY_BOOK_3_49) { reader, _, _ ->

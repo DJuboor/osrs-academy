@@ -10,6 +10,7 @@ import core.game.world.GameWorld
 import core.game.world.repository.Repository
 import org.json.simple.JSONValue
 import platform.accounts.Characters
+import platform.accounts.AccountTables
 import platform.accounts.LoginTokens
 import platform.agent.Agents
 import platform.agent.Tool
@@ -391,19 +392,11 @@ object Ladder {
 
     // ---- entrants and their versions: beside the accounts (the login tokens' database) ----
 
-    @Volatile private var made: Any? = null
     private val known = ConcurrentHashMap<String, Pair<Entrant?, Long>>()
     private const val CACHE_MS = 60_000L
 
-    private fun <T> db(block: (Connection) -> T): T? {
-        val connect = LoginTokens.connect ?: return null
-        return connect().use { c ->
-            if (made !== connect) {
-                c.createStatement().use { it.executeUpdate("CREATE TABLE IF NOT EXISTS $TABLE (account VARCHAR(12) NOT NULL, name VARCHAR(24) NOT NULL, version INT NOT NULL, kind VARCHAR(8) NOT NULL, model VARCHAR($FIELD) NOT NULL, harness VARCHAR($FIELD) NOT NULL, code VARCHAR($FIELD) NOT NULL, budget VARCHAR($FIELD) NOT NULL, dollars DOUBLE, tokens BIGINT, gpu_seconds DOUBLE, created BIGINT NOT NULL, PRIMARY KEY (account, name, version))") }
-                made = connect
-            }
-            block(c)
-        }
+    private val db = AccountTables { _, s ->
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $TABLE (account VARCHAR(12) NOT NULL, name VARCHAR(24) NOT NULL, version INT NOT NULL, kind VARCHAR(8) NOT NULL, model VARCHAR($FIELD) NOT NULL, harness VARCHAR($FIELD) NOT NULL, code VARCHAR($FIELD) NOT NULL, budget VARCHAR($FIELD) NOT NULL, dollars DOUBLE, tokens BIGINT, gpu_seconds DOUBLE, created BIGINT NOT NULL, PRIMARY KEY (account, name, version))")
     }
 
     private fun row(r: java.sql.ResultSet): Entrant {

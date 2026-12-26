@@ -320,10 +320,6 @@ public final class MusicPlayer {
 		}
 	}
 
-	public boolean isAreaMusicOff() {
-		return areaMusicOff;
-	}
-
 	/** academy: the tick the last track ended on. */
 	public int getEndedAt() {
 		return endedAt;

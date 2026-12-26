@@ -1,6 +1,7 @@
 package content.activity.courtcases
 
 import content.interfaces.BookInterface
+import content.interfaces.wrapWords
 import content.interfaces.BookLine
 import content.interfaces.Page
 import content.interfaces.PageSet
@@ -73,7 +74,7 @@ object CourtDocuments {
 
     /** [lines] in the fancy book, wrapped to its width, fifteen to a page. */
     fun book(player: Player, title: String, lines: List<String>) {
-        val wrapped = lines.flatMap { if (it.isEmpty()) listOf("") else wrap(it, 34) }
+        val wrapped = lines.flatMap { if (it.isEmpty()) listOf("") else wrapWords(it.split(' ').filter(String::isNotEmpty).joinToString(" "), 34) }
         val ids = BookInterface.FANCY_BOOK_26_LINE_IDS
         val pages = wrapped.chunked(15).map { chunk -> chunk.mapIndexed { i, s -> s to i } }
         val sets = pages.chunked(2).map { pair ->
@@ -83,18 +84,6 @@ object CourtDocuments {
             BookInterface.pageSetup(p, BookInterface.FANCY_BOOK_26, title, sets)
             true
         }
-    }
-
-    private fun wrap(text: String, width: Int): List<String> {
-        val out = ArrayList<String>()
-        var line = StringBuilder()
-        for (word in text.split(' ').filter { it.isNotEmpty() }) {
-            if (line.isNotEmpty() && line.length + 1 + word.length > width) { out.add(line.toString()); line = StringBuilder() }
-            if (line.isNotEmpty()) line.append(' ')
-            line.append(word)
-        }
-        if (line.isNotEmpty()) out.add(line.toString())
-        return out
     }
 
     /** The clerk's record of cases: each case, done or not. */

@@ -133,7 +133,6 @@ object WgsCastle {
 /** Under the Black Knights' Fortress: the carved tile, the catacombs, Silif's cell and the Dark Squall's rooms. */
 object WgsCatacombs {
     private const val SQ = "The Dark Squall"
-    private val CHARGE_SPELLS = setOf(63, 65, 67, 70) // charge water, earth, fire, air orb (modern spellbook buttons)
 
     fun searchTile(p: Player) {
         if (Q.stage(p) < Q.CHARGE_TILE && Q.stage(p) < Q.COMPLETE) { sendMessage(p, "You find nothing of interest."); return }
