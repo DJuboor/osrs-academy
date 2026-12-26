@@ -95,9 +95,12 @@ def test_academy_note_box():
     assert '<div class="messagebox academy"><div><b>In this world:</b> No key.</div></div>' in render("X", "{{Academy note|No key.}}", CTX).html
 
 
-def test_video_plays_a_file_under_static_only():
-    r = render("X", "{{Video|reel/reel.mp4|poster=reel/poster.jpg}}", CTX).html
-    assert '<video class="labvideo" controls preload="none" poster="/static/reel/poster.jpg" src="/static/reel/reel.mp4"></video>' in r
+def test_video_plays_a_film_of_the_websites_static_folder_only(monkeypatch):
+    film = "{{Video|reel/reel.mp4|poster=reel/poster.jpg}}"
+    assert "<video" not in render("X", film, CTX).html  # no website: no film
+    monkeypatch.setattr("render.SITE", "https://site.example")
+    at = "https://site.example/static/reel"
+    assert f'<video class="labvideo" controls preload="none" poster="{at}/poster.jpg" src="{at}/reel.mp4"></video>' in render("X", film, CTX).html
     assert "<video" not in render("X", "{{Video|../serve.py}}", CTX).html
     assert "<video" not in render("X", "{{Video|http://elsewhere/x.mp4}}", CTX).html
 

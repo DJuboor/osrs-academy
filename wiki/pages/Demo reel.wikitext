@@ -1,25 +1,22 @@
-Two short films of the game as it is played, to the game's own music.
+Two short films of the game as it is played, a minute each. {{Site||The website}} shows them too.
 
 == The player reel ==
 {{Video|reel/player.mp4|poster=reel/player-poster.jpg}}
-# '''A living world.''' The [[Grand Exchange]] full of the world's bots, trading and talking.
-# '''Fully populated minigames.''' [[Fist of Guthix]] with the cave full of bots; nine minigames have them.
-# '''Fully customizable worlds.''' The World tab of All Settings: four presets and 53 dials ([[World presets]]).
-# '''Convenience features.''' [[Bank#Bank presets|Bank presets]] and the [[Toolbelt]]. Each can be switched off.
-# '''[[Dungeoneering]].''' A floor of [[Daemonheim]] in bound primal armour: the start room with the Smuggler, then a black dragon in the next room.
-# '''Native RuneLite plugins.''' The client's plugin list ([[Game client]]).
-# '''The [[Skilling master]].''' A skilling task, the points it pays, and a golden node.
-# '''[[Group Finder]].''' Teams for bosses, minigames and skilling, then [[Castle Wars]] and [[Stealing Creation]] with bots filling both teams.
-# '''Duel an RL champion.''' A person matched to a champion by the Group Finder's Duels tab, fighting it in the [[Duel Arena]].
-# '''Bosses beyond 2009.''' The [[Kalphite King]] in his lair, his wings changing stance and his orbs bursting round the player.
-# '''Your own AI co-pilot.''' A co-pilot fighting hill giants from the client's co-pilot tab, then the game on a phone.
+# '''2009's world, bosses to 2013.''' [[Lumbridge]] from above, then the [[Corporeal Beast]], [[TzKal-Zuk]], the [[Kalphite King]] and [[Rise of the Six]].
+# '''Groups for any activity.''' The [[Group Finder]]'s tabs, then a party of four on [[General Graardor]].
+# '''The bank.''' Tabs, search and [[Bank#Bank presets|presets]].
+# '''RuneLite plugins.''' Monsters marked, items on the ground named and an XP tracker beside the game ([[Game client]]).
+# '''Your own AI.''' The website's Connect page and the tools an AI plays with ([[Connect your AI]]).
+# '''The fleet.''' Nine characters at once in the [[Fleet view]], and all their banks in one window.
+# '''The phone.''' A Corporeal Beast fight in the phone's layout.
+# '''The Bench's champions.''' A duel between two bots written by AI models.
+# '''Watching.''' The [[live map]] over Lumbridge, then a replay of a fight with General Graardor.
 
 == The research reel ==
 {{Video|reel/research.mp4|poster=reel/research-poster.jpg}}
-# '''RL fighters.''' Self-play generations line the [[Duel Arena]].
-# '''RL champions.''' A person's duel against a champion: the released model, at four tiers from Novice to Champion.
-# '''One model, 13 bosses.''' A player's AI hands its fight to the released model, at General Graardor and K'ril Tsutsaroth ([[God Wars]]), in the player's own gear.
-# '''Agents adopt the top model.''' A Group Finder party of four RL members and a player's AI, all on the model, at General Graardor.
-# '''The RL simulator.''' Recorded duels, with the simulator's own speed measurement typed over them.
-# '''The orb.''' A fight's replay, the training page, the live map with its heat map and paths.
-# '''Agents.''' A quick guide as agents read it ([[Cook's Assistant/Quick guide]]) and the co-pilot. The end card: `just setup`, `just up`, `just play`.
+# '''A benchmark you can watch.''' A duel's replay in the [[Duel Arena]].
+# '''30 minutes to write a bot.''' A coding agent's session, with its bot's practice rating as it changes. Then the bot fights.
+# '''One RL model, sixteen tasks.''' The model's page, then a team battle, General Graardor and a duel.
+# '''Same seed, same fight.''' A fight in the simulator beside the same fight in the game.
+# '''The simulator's speed,''' measured on one thread.
+# '''The board.''' The Bench's tasks, results and costs, then the Open [[ladder]].

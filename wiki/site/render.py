@@ -251,13 +251,13 @@ class Renderer:
         if low == "connect":  # the world's own page where a player makes a token for their AI: {{Connect|the Connect page}}
             pos = [p.value for p in t.params if not p.showkey]
             return f'<a href="{AGENT_URL}/connect">{self.inline(pos[0]) if pos else "Connect your AI"}</a>'
-        if low == "video":  # a file under wiki/static only: {{Video|reel/reel.mp4|poster=reel/poster.jpg}}
+        if low == "video":  # a film of the website's static folder (web/static), none without a website: {{Video|reel/reel.mp4|poster=reel/poster.jpg}}
             pos = [str(p.value).strip() for p in t.params if not p.showkey]
             files = [pos[0] if pos else "", a.get("poster", "")]
-            if not files[0] or any(not re.fullmatch(r"[\w/.-]*", f) or ".." in f for f in files):
+            if not SITE or not files[0] or any(not re.fullmatch(r"[\w/.-]*", f) or ".." in f for f in files):
                 return ""
-            poster = f' poster="/static/{files[1]}"' if files[1] else ""
-            return f'<video class="labvideo" controls preload="none"{poster} src="/static/{files[0]}"></video>'
+            poster = f' poster="{SITE}/static/{files[1]}"' if files[1] else ""
+            return f'<video class="labvideo" controls preload="none"{poster} src="{SITE}/static/{files[0]}"></video>'
         if low in ("disambig", "disambiguation"):
             return '<div class="messagebox"><b>This is a disambiguation page.</b> It lists pages that share a name.</div>'
         if low in ("cquote", "cquote2", "quote"):
