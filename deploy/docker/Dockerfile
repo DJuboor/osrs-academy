@@ -130,7 +130,7 @@ CMD ["python", "server/tools/viewer/serve.py", "/site", "/data", "7820"]
 FROM --platform=$BUILDPLATFORM node:20-bookworm-slim@sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0 AS mapbuild
 WORKDIR /map/renderer
 COPY web/map/renderer/package.json web/map/renderer/package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm HUSKY=0 npm ci --legacy-peer-deps --no-audit --no-fund
+RUN --mount=type=cache,target=/root/.npm npm ci --legacy-peer-deps --no-audit --no-fund
 COPY web/map/renderer ./
 RUN CI=false GENERATE_SOURCEMAP=false PUBLIC_URL=/map/renderer BUILD_PATH=build-map npm run build
 

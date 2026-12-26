@@ -203,9 +203,7 @@ footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 1
 .gh:hover { color: var(--yellow); }
 .gh svg { filter: drop-shadow(1px 1px 0 #000); }
 
-/* ---- home: who is playing beside the hiscores, wiki and research ---- */
-.home-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
-.home-grid .side { display: grid; gap: 12px; }
+/* ---- home: the hiscores, wiki and research cards ---- */
 .tile { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 4px 10px; align-items: start; }
 .tile img { margin-top: 2px; }
 .more { margin: 4px 0 0; text-align: right; }
@@ -259,28 +257,21 @@ button.copy:hover { color: #fff; }
 #pk-list { list-style: none; padding: 0; }
 .sum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .sum code { word-break: break-all; }
-.model-line b { color: var(--yellow); font-weight: normal; }
 
 /* ---- the Bench and research heroes: the question and the board's finding ---- */
 .rs-hero { padding: 32px 8px 4px; }
 .rs-hero .lead, .lg-hero .lead { max-width: 760px; color: var(--yellow); }
-.rs-finding { max-width: 720px; margin: 8px auto 0; text-wrap: pretty; }
-.rs-finding b { font-weight: normal; color: var(--yellow); }
-.rs-nowrap { white-space: nowrap; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 
 /* ---- bring your own AI ---- */
 .connect-grid { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .connect-grid > * { min-width: 0; }
 @media (max-width: 980px) { .connect-grid { grid-template-columns: minmax(0, 1fr); } }
-.worlds-pick { border: 0; padding: 0; margin: 8px 0 0; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
-.worlds-pick legend { color: var(--orange); padding: 0; margin-bottom: 6px; }
 .pick { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; align-items: center; margin: 0; padding: 8px 12px; min-height: 44px; color: var(--text); background: rgba(0, 0, 0, 0.45); border: 1px solid #6b6453; cursor: pointer; }
 .pick:has(input:checked) { border-color: var(--yellow); background: rgba(0, 0, 0, 0.7); }
 .pick input { width: auto; min-height: 0; margin: 0; accent-color: #ff981f; }
 .pick b { color: var(--yellow); }
 .pick small { grid-column: 2; color: var(--dim); font-size: inherit; }
-.setup-title { margin-top: 20px; }
 .tabs { margin: 8px 0 0; }
 .snippet { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; row-gap: 4px; margin: 8px 0; }
 .snippet > p { grid-area: 1 / 1 / 2 / -1; }
@@ -310,7 +301,6 @@ button.copy:hover { color: #fff; }
     .starters > div { padding: 10px; }
     .limits { gap: 8px; }
 }
-.ai-copilot ol { margin: 8px 0; }
 .ai-tools h3 { margin: 16px 0 0; color: var(--orange); font-size: 16px; }
 .tools { list-style: none; padding: 0; margin: 6px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; }
 .tools li { margin: 0; padding: 4px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.35); }
@@ -665,7 +655,7 @@ main > *, .pair > * { min-width: 0; }
     .bar .signin, .bar .acct { margin-left: auto; }
     .bar .signin + .play, .bar .acct + .play { margin-left: 0; }
     .steps, .tiles, .tiles.three { grid-template-columns: 1fr; }
-    .home-grid, .dl, .tools, .pair { grid-template-columns: 1fr; }
+    .dl, .tools, .pair { grid-template-columns: 1fr; }
     table.who th, table.who td { padding: 6px 4px; }
     .panel { padding: 8px 6px; }
     .event.on { padding: 32px 6px 12px; }
@@ -864,34 +854,16 @@ table.admin-table.facts th:first-child { width: 180px; color: var(--dim); font-w
 .dials input[type="number"] { width: 110px; min-height: 36px; }
 .dials input[type="checkbox"] { width: auto; min-height: 0; accent-color: #ff981f; }
 
-/* ---- the live map (/map): the world in 3D, the world switch and the follow chip over it, the followed character's
-   game panels beside it (interface 548's frame with a tab inside, 249 x 335, at the game's own size) ---- */
+/* ---- the live map (/map) ---- */
 body[data-page="map"] { background: var(--bg); }
 body[data-page="map"] main { max-width: none; padding: 0; }
-/* the live map: the renderer's app over the whole window (its own panels and styles); the followed player's game panels below */
+/* the live map: the renderer's app over the whole window (its own panels and styles) */
 .lm-root { position: fixed; inset: 0; z-index: 100; background: #000; touch-action: none; }
 /* the dock's boxes and the Live list still scroll under a finger */
 .lm-root .live-box, .lm-root .live-players { touch-action: pan-y; }
 /* the site's form fields stay out of the map's own, its world map's too (its search boxes size themselves) */
 :where(body[data-page="map"]) input { width: revert; min-height: revert; padding: revert; color: revert; font: revert; background: revert; border: revert; }
 .lm-wait { position: absolute; left: 0; right: 0; top: 45%; text-align: center; color: var(--dim); margin: 0; }
-.lm-panel { position: relative; width: 249px; height: 335px; overflow: hidden; flex: none; }
-.lm-panel .pw { display: block; position: absolute; left: 0; top: 0; width: 249px; height: 335px; font: 400 11px/1 Arial, Helvetica, sans-serif; color: #ff981f; text-shadow: none; }
-.lm-panel .pf, .lm-panel .pf .frame, .lm-panel .pc .if { position: absolute; inset: 0; }
-.lm-panel .pc { position: absolute; left: 31px; top: 37px; width: 190px; height: 261px; }
-.lm-panel .ic { position: absolute; image-rendering: pixelated; pointer-events: none; }
-.lm-panel .ic.it { display: flex; white-space: nowrap; }
-.lm-panel .ic.ly.scroll { overflow: hidden; }
-/* the stones of the tabs shown here switch the panel; the rest are drawn and do nothing */
-.lm-panel .pf .frame [data-tab] { pointer-events: auto; cursor: pointer; }
-.lm-panel .note { position: absolute; left: 8px; right: 8px; top: 110px; margin: 0; text-align: center; font: 16px/1.2 "OSRS Small", Arial, sans-serif; color: #ff981f; text-shadow: 1px 1px 0 #000; }
-/* an item in its 32 x 32 slot at the game's size, its stack's count over its top left in the client's small font:
-   yellow, white with K from 100,000, green with M from 10 million */
-.lm-panel .ic.slot { width: 32px; height: 32px; pointer-events: auto; }
-.lm-panel .ic.slot img { width: 32px; height: 32px; display: block; image-rendering: pixelated; }
-.lm-panel .ic.slot .nm { font-size: 8px; color: #e8d9b0; text-align: center; line-height: 1.1; display: block; padding-top: 10px; }
-.lm-panel .ic.slot .n { position: absolute; left: 0; top: -1px; font: 16px/1 "OSRS Small", Arial, sans-serif; color: #ffff00; text-shadow: 1px 1px 0 #000; }
-.lm-panel .ic.slot .n.k { color: #fff; } .lm-panel .ic.slot .n.m { color: #00ff80; }
 .hstip { position: fixed; z-index: 50; pointer-events: none; padding: 4px 8px; background: #000; border: 1px solid #6b6453; color: var(--text); font-size: 14px; white-space: nowrap; }
 
 /* two-factor (the Account page): the key as a camera reads it, on its own white */

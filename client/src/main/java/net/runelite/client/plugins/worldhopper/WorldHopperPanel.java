@@ -74,20 +74,10 @@ class WorldHopperPanel extends PluginPanel
 		add(display, BorderLayout.CENTER);
 	}
 
-	boolean isOnCharacters()
-	{
-		return onCharacters;
-	}
-
 	/** "Playing as: <character>" (or nobody chosen yet). On the EDT. */
 	void playingAs(String character)
 	{
 		playingAs.setText(character == null || character.isEmpty() ? "Choose a character first" : "Playing as: " + CharactersPanel.shown(character));
-	}
-
-	String playingAsText()
-	{
-		return playingAs.getText();
 	}
 
 	/** To the Worlds tab: a character was chosen, the world comes next. On the EDT. */

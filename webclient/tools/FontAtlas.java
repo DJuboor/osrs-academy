@@ -12,7 +12,7 @@ import java.util.zip.ZipFile;
 /**
  * The client's three RuneScape fonts drawn once, here, by the build's own AWT, exactly as RuneLite's FontManager asks
  * for them (the family at 16 pixels, the bold one in bold), character by character: academy.awt.FontData, a class holding
- * each character's advance, box and bits, which academy.awt.Glyphs unpacks on the phone. FontAtlas client.jar FontData.java
+ * each character's advance, box and bits, which academy.awt.Glyphs unpacks. FontAtlas client.jar FontData.java
  */
 public final class FontAtlas {
 	public static void main(String[] args) throws Exception {

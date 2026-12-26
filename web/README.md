@@ -12,7 +12,7 @@ the RL model's page, with the small JSON APIs they read. One Python file on the 
 | `pages/shell.html`, `pages/<name>.html` | the frame every page shares, and each page's body (`{{link.wiki}}`, `{{reel.player}}`, ... are filled from the config) |
 | `static/site.css`, `static/site.js` | the look and the pages' behaviour |
 | `static/reel/` | the reels and their posters (`player` on the home page, `research` on `/bench`), served in ranges so they seek |
-| `pages/map.html`, `static/map.js` | the live map: the page, the camera, the follow, the panels and the inset |
+| `pages/map.html`, `static/map.js` | the live map's page, and the script that loads the renderer into it |
 | `test_serve.py` | `just web test` |
 | `map/renderer`, `map/ifaces.js` | the map's 3D renderer (below; built with `just web map` and in the image) and the game panels' layout |
 | `server/src/main/platform/live/LiveMap.kt` | the world's side of the map: every tick of the area in view, five minutes old, and the panels |

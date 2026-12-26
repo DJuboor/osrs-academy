@@ -183,11 +183,6 @@ public class FishingPlugin extends Plugin
 		}
 	}
 
-	void reset()
-	{
-		session.reset();
-	}
-
 	@Subscribe
 	public void onChatMessage(ChatMessage event)
 	{

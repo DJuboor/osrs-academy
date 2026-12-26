@@ -864,7 +864,7 @@ def links(s):
 
 
 class Wiki:
-    """The packed snapshot (wiki/snapshot.py --pack): meta on the first line, then one page per line with its text."""
+    """The packed snapshot (wiki/tools/snapshot.py --pack): meta on the first line, then one page per line with its text."""
 
     def __init__(self, path):
         with gzip.open(path, "rt", encoding="utf-8") as f:

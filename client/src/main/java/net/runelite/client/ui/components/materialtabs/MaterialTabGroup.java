@@ -71,18 +71,6 @@ public class MaterialTabGroup extends JPanel
 		this(null);
 	}
 
-	/* Returns the tab on a certain index. */
-	public MaterialTab getTab(int index)
-	{
-
-		if (tabs == null || tabs.isEmpty())
-		{
-			return null;
-		}
-
-		return tabs.get(index);
-	}
-
 	public void addTab(MaterialTab tab)
 	{
 		tabs.add(tab);
