@@ -402,6 +402,10 @@ public final class Main {
 			rt4.AcademyRuneLite.clientThreadLater(rt4.AcademyLogin::forgetResume);
 			return;
 		}
+		if (kind == 11) {
+			rt4.AcademyHd.lost();
+			return;
+		}
 		Canvas game = (Canvas) rt4.GameShell.canvas;
 		if (game == null) {
 			return;

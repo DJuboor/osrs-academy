@@ -27,7 +27,7 @@ just webclient place              # onto a public host, at https://play.<domain>
 | `jre/` | JDK classes TeaVM lacks, written small; JOGL's `GL2` for the client's HD, with `Peers` freeing what the garbage collector finds |
 | `page/` | the page and its script; `gl.js` is the client's fixed-function OpenGL on WebGL 2 (a shader made for each combination of states) |
 | `tools/Backport.java` | points the client's calls to JDK methods its small class library lacks at `academy.awt.Compat` |
-| `tools/Port.java` | rewrites the client's class files: JDK calls to `Compat`, what is still missing to a stub that throws |
+| `tools/Port.java` | rewrites the client's class files: JDK calls to `Compat`, what is still missing to a stub that throws. A call of the client's own to one stops the build, unless `tools/absent.txt` lists it as never reached here |
 | `tools/Reflect.java` | which classes reflection may see (config interfaces, plugins, what Gson reads) |
 | `tools/cachepack.py` | the game's cache, written again archive by archive and cut into files; `page.js academyCache` fetches them, `rt4.Cache.far` waits for one |
 | `tools/patch.py` | faults of TeaVM mended in its own source, checked against the version in `pom.xml` |
@@ -41,6 +41,10 @@ or with one drawn by the processor keeps the client's own enlarging; `?card` on 
 
 HD is the desktop client's HD plugin, in the same list; `academyHdSwitch(true)` in the console of the game's frame turns it on without
 the plugin, as the test client's `hd on` does.
+
+A browser may take HD's graphics context away, as a phone does from a page in the background. HD then starts anew on a
+fresh canvas once the page is seen (`gl.js academyGlLost`, `rt4.AcademyHd.lost`); where the browser gives no other
+context, the game goes on in software.
 
 ## A new build while someone plays
 

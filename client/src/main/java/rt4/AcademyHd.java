@@ -17,6 +17,7 @@ public final class AcademyHd {
 
 	private static boolean on, failed, tried, mine; // mine: HD is on by the plugin, not by the test client or the page
 	private static int frames;
+	private static volatile boolean lost;
 
 	/** The plugin's switch and options; done on the game's thread. */
 	public static void set(boolean on, int tiles, int fog, int smoothing) {
@@ -65,8 +66,23 @@ public final class AcademyHd {
 		tried = true;
 	}
 
-	/** Every frame drawn in the world. */
+	/** The browser has taken HD's graphics context away: HD starts anew, or the game goes on in software where it can't. */
+	public static void lost() {
+		lost = true;
+	}
+
+	/** Every frame HD has drawn. */
 	static void drawn() {
+		if (lost && client.gameState == 30) { // a mode changes in the world only; one still loading its map is let finish
+			lost = false;
+			AcademyRuneLite.clientThreadLater(() -> {
+				if (GlRenderer.enabled) {
+					boolean by = mine;
+					turn(true);
+					mine = by;
+				}
+			});
+		}
 		if (frames > 0 && GlRenderer.enabled && --frames == 0) {
 			TRYING.delete();
 		}
