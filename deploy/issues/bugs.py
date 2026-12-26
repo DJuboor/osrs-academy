@@ -104,10 +104,6 @@ def report_ref(issue: dict) -> tuple[str, str]:
     return m.group(1), m.group(2)
 
 
-def report_id(issue: dict) -> str:
-    return report_ref(issue)[1]
-
-
 def issue(n: str) -> dict:
     return json.loads(gh("issue", "view", n, "--json", "number,title,body,labels,state"))
 
@@ -478,7 +474,6 @@ def on_host(*args: str, payload: object = None, capture: bool = False) -> str | 
 # ---- repro: a recorded script replayed on the dev world (platform.beta.Recorder writes it) ----
 
 PAYLOAD = None
-STATE_LABELS = {"reproduced", "needs-repro", "cant-repro", "verify", "failed"}
 
 
 def call(port: str, token: str, tool: str, args: dict) -> tuple[bool, str]:

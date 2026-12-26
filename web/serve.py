@@ -667,7 +667,7 @@ class Site:
         return 200, {**d, "arenas": arenas, "anchors": anchors, "matches": matches, "board": ladder_board(arenas),
                      "recent": match_groups(matches, arenas, anchors), "tournaments": tournaments, "world": wid}
 
-    # the Bench's fights kept for the map (rs_rl.confirm's runs, exported from the fixtures world that played them:
+    # the Bench's fights kept for the map (`just bench record`'s runs, exported from the fixtures world that played them:
     # index.json, the Bench list's items, and <id>.json.gz a replay): the players' worlds keep none, so they are read here
     bench_kept: Path | None = None
 
@@ -2457,7 +2457,7 @@ def main() -> None:
     ap.add_argument("--map", type=Path, help="web/map: the renderer's build (renderer/build-map) and ifaces.js, for the map")
     ap.add_argument("--export-to", type=Path, help="server/data/academy/sprites: opens the sprite export at /map/export, which writes there (a local run only)")
     ap.add_argument("--research", type=Path, help="the released models' directory (research/rl/rs_rl/release.py): the RL model page's block and /research/view; "
-                    "its bench-replays folder, the Bench's fights for the map (rs_rl.confirm --export)")
+                    "its bench-replays folder, the Bench's fights for the map (just bench export)")
     ap.add_argument("--status", type=Path, help="the host's status file (deploy/host/monitor.py): a ship's restart window and the incidents")
     ap.add_argument("--hostagent", type=Path, help="the host agent's socket (deploy/host/hostagent.py), with HOSTAGENT_TOKEN: the staff portal's Worlds page")
     ap.add_argument("--host", default="0.0.0.0")

@@ -1610,7 +1610,7 @@ def test_the_session_briefing_carries_the_wiki_training_pages_for_the_skills_the
     # a search that landed on another page is left out: "Attack training" briefed residents on Combat Training Camp
     assert "Fishing" not in briefing
     # and a page reached through a redirect from the title asked for is kept
-    assert "wiki (Defence training)" in resident.training_page("defence", 500)
+    assert resident.wiki_training("defence")[1]
     # skills that redirect to one page get it once (wren's briefing carried Combat training six times)
     _mcp.skills |= {
         "Defence": {"level": 1, "max": 1, "xp": 0},

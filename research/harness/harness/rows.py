@@ -1,5 +1,5 @@
-"""The rows a run writes (JSONL, every one tagged `scripted` so none is ever taken for an agent's own run:
-handoff/agents.md), and which guides a resumed run still owes."""
+"""The rows a run writes (JSONL, every one tagged `scripted` so none is ever taken for an agent's own
+run), and which guides a resumed run still owes."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ TAG = "scripted"
 
 
 def step_row(quest: str, step: dict[str, Any], **f: Any) -> dict[str, Any]:
-    """One step: the fields handoff/sdk-audit.md lists."""
+    """One step: what it was, how it was done and where it left the player."""
     return {
         "tag": TAG, "kind": "step", "quest": quest, "step_id": step.get("id"), "n": step.get("n"), "of": step.get("of"),
         "leg": (step.get("next") or {}).get("leg"), "text": step.get("text"),
