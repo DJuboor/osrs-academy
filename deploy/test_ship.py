@@ -283,7 +283,9 @@ def test_a_ship_makes_again_what_a_preparation_left_unsigned_or_was_changed_sinc
 def test_a_ship_waits_for_the_one_under_way(ahead):
     lock = ahead.tmp / "here/.git/ship.lock"
     hold = ["/usr/bin/lockf", "-k"] if os.path.exists("/usr/bin/lockf") else ["flock"]
-    other = subprocess.Popen([*hold, str(lock), "sh", "-c", f"echo in; sleep 2; echo other-done >> {ahead.tmp}/order"], stdout=subprocess.PIPE)
+    # it lets go once the ship stands in line behind it (or never does: ten seconds)
+    waits = f"n=0; until pgrep -f '{lock} .*shi[p].sh' >/dev/null || [ $((n += 1)) -gt 100 ]; do sleep .1; done"
+    other = subprocess.Popen([*hold, str(lock), "sh", "-c", f"echo in; {waits}; echo other-done >> {ahead.tmp}/order"], stdout=subprocess.PIPE)
     other.stdout.readline()
     code, out, calls = ahead("--prepare")
     assert code == 0 and "waiting for it" in out and (ahead.tmp / "order").exists(), out
