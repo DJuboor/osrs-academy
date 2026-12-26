@@ -390,10 +390,6 @@ public final class Screens {
 		return c instanceof Canvas ? focus == null : focus == c;
 	}
 
-	static Component focused() {
-		return focus != null ? focus : canvas;
-	}
-
 	/** Gives the keyboard to a component of a panel, or (null, or the canvas) back to the game. */
 	static void focus(Component c) {
 		Component to = c == null || c instanceof Canvas || c instanceof Frame ? null : c;
