@@ -769,7 +769,7 @@ class HarLakk(npc: DungeonMonster) : BossFight(npc) {
         }
 
         override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
-            val t = victim as? Player ?: return -1
+            val t = player(victim) ?: return -1
             keepPrayersOff()
             attack(t)
             npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
@@ -1294,7 +1294,7 @@ class Sagittare(npc: DungeonMonster) : BossFight(npc) {
         }
 
         override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
-            val t = victim as? Player ?: return -1
+            val t = player(victim) ?: return -1
             if (rain == null) {
                 val shot = pick()
                 shoot(shot, t)
@@ -1539,7 +1539,7 @@ class NightGazer(npc: DungeonMonster) : BossFight(npc) {
         }
 
         override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
-            val t = victim as? Player ?: return -1
+            val t = player(victim) ?: return -1
             if (getWorldTicks() < busyUntil) return -1
             start(pick(), t)
             npc.properties.combatPulse.setNextAttack(busyUntil - getWorldTicks())

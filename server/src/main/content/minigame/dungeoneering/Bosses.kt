@@ -193,6 +193,8 @@ abstract class BossFight(val npc: DungeonMonster) {
     }
     /** Who the boss fights, if one of the party. */
     fun target(): Player? = npc.properties.combatPulse.getVictim() as? Player
+    /** [victim] for a boss whose blows are all for players: from a familiar he turns to one of the party, and it is null. */
+    fun player(victim: Entity?): Player? = victim as? Player ?: null.also { party().randomOrNull()?.let { npc.attack(it) } }
     fun stopFighting() = npc.properties.combatPulse.stop()
 }
 

@@ -1825,6 +1825,8 @@ class KalGer(npc: DungeonMonster) : BossFight(npc) {
 
     override fun dying() {
         due.clear(); noProtection.clear(); sent.clear(); settle()
+        // the sphere goes with him, and the ladder is on the near side: whoever is still past the lava lands where it sets them down
+        for (p in party()) if (past(p.location)) { p.walkingQueue.reset(); p.properties.teleportLocation = dungeon.map.tile(npc.room, 10, 4) }
         say(npc, "IMPOSSIBLE!")
         npc.graphics(Bosses.gfx(2754))
         val c = npc.centerLocation

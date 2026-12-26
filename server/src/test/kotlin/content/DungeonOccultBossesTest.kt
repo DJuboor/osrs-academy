@@ -183,21 +183,31 @@ class DungeonOccultBossesTest {
     }
 
     /** Fought to the end by hand, by a party that hits whichever of them does not pray against melee. */
+    /** The trio's pieces lying in their room. */
+    private fun bows(d: Dungeon): List<core.game.node.item.GroundItem> {
+        val pieces = (0..10).map { DungeonDrops.id(DungeonDrops.BOSS.getValue("Skeletal warrior")(it)) }.toSet()
+        return core.game.node.item.GroundItemManager.getItems().filter { it.id in pieces && d.map.roomAt(it.location) == d.layout.boss }
+    }
+
+    @Test fun the_skeletal_trio_drop_once_when_they_fall_together() = withTrio("together") { (p), d, ms ->
+        for (m in ms) m.npc.impactHandler.manualHit(p, 5000, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+        TestUtils.advanceTicks(20, false)
+        assertTrue(d.cleared); assertEquals(1, bows(d).size, "one bow, from the last")
+    }
+
     @Test fun the_skeletal_trio_fall_to_a_party_that_minds_their_prayers_and_drop_once() = withTrio("kill", mates = 1) { ps, d, ms ->
         put(ps[0] to d.at(7, 3), ps[1] to d.at(8, 3))
         val lp = ms.map { it.npc.skills.maximumLifepoints }; var ticks = 0; var blocked = 0; var fallen = 0
-        val pieces = (0..10).map { DungeonDrops.id(DungeonDrops.BOSS.getValue("Skeletal warrior")(it)) }.toSet()
-        fun drops() = core.game.node.item.GroundItemManager.getItems().filter { it.id in pieces && d.map.roomAt(it.location) == d.layout.boss }
         while (!d.cleared && ticks++ < 4000) {
             val up = ms.filter { it.npc.isActive && it.npc.skills.lifepoints > 0 }
             val foe = up.firstOrNull { it.look() != 0 }
             for (p in ps) { feed(p); if (foe == null) p.properties.combatPulse.stop() else if (p.properties.combatPulse.getVictim() !== foe.npc) p.attack(foe.npc) }
             if (foe == null) blocked++
             TestUtils.advanceTicks(1, false)
-            if (3 - up.size > fallen) { fallen = 3 - up.size; if (fallen < 3) { assertFalse(d.cleared); assertTrue(drops().isEmpty(), "nothing from the first two") } }
+            if (3 - up.size > fallen) { fallen = 3 - up.size; if (fallen < 3) { assertFalse(d.cleared); assertTrue(bows(d).isEmpty(), "nothing from the first two") } }
         }
         println("trio kill: $lp life points gone in $ticks ticks, all praying against melee for $blocked")
-        assertTrue(d.cleared); assertEquals(1, drops().size, "one bow, from the last")
+        assertTrue(d.cleared); assertEquals(1, bows(d).size, "one bow, from the last")
     }
 
     @Test fun the_skeletal_trio_can_be_bound_whatever_they_pray() = withTrio("bind") { ps, d, ms ->

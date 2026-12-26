@@ -375,6 +375,17 @@ class DungeonPartyTest {
         assertEquals(Dungeon.OUTSIDE, p.location)
     }
 
+    @Test fun leaving_the_party_on_the_end_screen_pays_nothing_more() {
+        val p = dungeoneer("paidonce")
+        val d = Dungeoneering.start(listOf(p), DungeonSettings(1, 1, DungeonSize.SMALL, 1))!!
+        TestUtils.advanceTicks(2, false)
+        climbTheBossLadder(p, d)
+        val paid = p.skills.getExperience(Skills.DUNGEONEERING) to Dungeoneering.tokens(p)
+        Parties.leave(p)
+        assertNull(Dungeon.of(p))
+        assertEquals(paid, p.skills.getExperience(Skills.DUNGEONEERING) to Dungeoneering.tokens(p))
+    }
+
     @Test fun ready_goes_on_to_the_next_floor() {
         val p = dungeoneer("next", level = 3)
         val d = Dungeoneering.start(listOf(p), DungeonSettings(1, 1, DungeonSize.SMALL, 1))!!

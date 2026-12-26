@@ -159,6 +159,32 @@ class DaemonheimBotsTest {
         } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
     }
 
+    /** With nothing to hit in the boss's room they stay by the person there; once he has climbed, one far off comes to the ladder too. */
+    @Test fun companions_stay_in_the_boss_room_and_come_to_its_ladder_from_afar() {
+        val p = delver("dg-stays", 50, 65)
+        try {
+            val bots = (0 until 2).map { DaemonheimBots.spawn(p.location.transform(it, 1, 0)) }
+            // a plain door left shut next to the way there: a room to explore
+            val d = (1L..300L).asSequence().map { Dungeon(DungeonSettings(8, 6, DungeonSize.SMALL, 3), listOf(p) + bots.map { it.player }, it) }.first { d ->
+                val near = d.layout.pathTo(d.layout.boss).dropLast(1).takeLast(2)
+                d.layout.rooms.any { it !in d.layout.pathTo(d.layout.boss) && d.layout.parent[it] in near && d.layout.doors[it] == Door.Open }
+            }
+            d.start(); repeat(3) { settle(p) }
+            fun tick() { for (q in d.players) q.skills.lifepoints = q.skills.maximumLifepoints; settle(p) }
+            val boss = d.layout.boss
+            for (r in d.layout.pathTo(boss)) if (r != d.layout.start) { d.unlocked += r; d.open(r); d.entered += r; d.puzzles[r]?.solve(); d.guards[r].orEmpty().toList().forEach { it.clear() } }
+            p.location = d.map.tile(boss, 7, 7); bots.forEach { it.player.location = d.map.tile(boss, 8, 8) }
+            d.bossKilled()
+            repeat(100) { tick(); for (b in bots) assertEquals(boss, roomOf(d, b.player), "${b.name} ${b.task}") }
+            bots.forEach { it.player.location = d.home }
+            val id = Dg.loc(Dungeon.LADDER, d.theme)
+            d.ladder(p, (0 until 256).map { d.map.roomBase(boss).transform(it / 16, it % 16, 0) }.first { RegionManager.getObject(it.x, it.y, it.z, id) != null })
+            var t = 0
+            while (!FloorEnd.ended(d) && t++ < 190) tick()
+            assertTrue(t < 190, "only the count ended the floor: ${bots.map { "${it.task} in ${roomOf(d, it.player)}" }}")
+        } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
+    }
+
     /** Each puzzle a companion knows, solved by two of them beside a person who does nothing but pull the first lever. */
     @Test fun companions_work_the_puzzles_they_know() {
         val p = delver("dg-puzzles", 50, 65)

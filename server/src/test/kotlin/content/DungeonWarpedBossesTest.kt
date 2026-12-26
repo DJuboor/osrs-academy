@@ -1452,6 +1452,16 @@ class DungeonWarpedBossesTest {
         assertFalse(k.npc.isActive); assertFalse(k.sphere!!.isActive); assertTrue(ps.all { it.skills.lifepoints > 0 })
     }
 
+    @Test fun whoever_is_past_the_lava_as_kal_ger_dies_is_brought_back() {
+        for (turns in listOf(0, 3)) withKalGer("far$turns", mates = 1, turns = turns, step = 3) { ps, _, k ->
+            val (p, q) = ps
+            on(k, ps, 6); beside(k, p); k.at(q, 6, 11); assertTrue(k.past(q.location))
+            k.npc.skills.lifepoints = 5; k.npc.impactHandler.handleImpact(p, 20, CombatStyle.MELEE)
+            TestUtils.advanceTicks(20, false)
+            assertFalse(k.npc.isActive); assertFalse(k.past(q.location), "turned $turns: still at ${q.location}")
+        }
+    }
+
     @Test fun kal_ger_s_warped_sphere_carries_the_party_over_the_lava_and_back() {
         for (turns in 0..3) withKalGer("sphere$turns", turns = turns, step = 3) { ps, d, k ->
             val (p) = ps; val s = k.sphere!!

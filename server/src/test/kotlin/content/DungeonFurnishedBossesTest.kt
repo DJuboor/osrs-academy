@@ -13,6 +13,16 @@ import core.game.world.map.Location
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
+/** With [p]'s familiar before him, [f]'s boss goes for [p]. */
+internal fun turnsFromAFamiliar(p: Player, f: BossFight) {
+    p.familiarManager.summon(Item(content.skill.summoning.Pets.CAT.grownItemId), true, false)
+    val cat = p.familiarManager.familiar
+    cat.properties.teleportLocation = p.location; TestUtils.advanceTicks(2, false)
+    f.npc.attack(cat); TestUtils.advanceTicks(10, false)
+    assertSame(p, f.target(), "${f.npc.name} fights the party")
+    p.familiarManager.dismiss()
+}
+
 /**
  * The Furnished bosses' own mechanics (FurnishedBosses.kt), each on a floor-29 boss room with the party in it, the boss
  * unaggressive and still so its specials keep out of each test's way.
@@ -1340,6 +1350,12 @@ class DungeonFurnishedBossesTest {
         assertTrue(second)
         npc.isAggressive = false; npc.properties.combatPulse.stop()
         TestUtils.advanceTicks(NightGazer.REBORN, false)
+    }
+
+    @Test fun har_lakk_sagittare_and_the_night_gazer_turn_from_a_familiar_to_the_party() {
+        withLakk("cat", 1, 2) { (p), _, h -> turnsFromAFamiliar(p, h) }
+        withSag("cat", 1, 2) { (p), _, s -> turnsFromAFamiliar(p, s) }
+        withGaze("cat", 1, 2) { (p), _, g -> turnsFromAFamiliar(p, g) }
     }
 
     @Test fun the_night_gazer_is_hurt_only_by_the_light_of_his_pillars() = withGaze("light", 3, 6) { (p, q, r), d, g ->

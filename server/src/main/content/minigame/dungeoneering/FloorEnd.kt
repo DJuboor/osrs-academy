@@ -133,8 +133,9 @@ object FloorEnd {
         return DungeonSettings(floor, minOf(s.complexity, party.complexity), size, s.difficulty.coerceIn(1, count), guide = s.guide)
     }
 
-    /** [p]'s XP and tokens for [d], and their progress if they [finished] it. */
+    /** [p]'s XP and tokens for [d], and their progress if they [finished] it; who leaves a floor that has ended has had them. */
     fun reward(d: Dungeon, p: Player, finished: Boolean): FloorXp {
+        if (!finished) states[d]?.shown?.get(p.name)?.let { return it }
         val progress = Dungeoneering.progress(p)
         val layout = d.layout
         val bonus = layout.rooms.filter { it !in layout.criticalPath }

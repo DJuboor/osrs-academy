@@ -153,7 +153,7 @@ open class TrioMember(npc: DungeonMonster, val first: Int) : BossFight(npc) {
     /** Whom it may go for: the party in its room that it can see. */
     private fun foes() = party().filter { npc.canSelectTarget(it) }
 
-    override fun ends(): Boolean = trio.all { it === npc || !it.isActive || it.skills.lifepoints <= 0 }
+    override fun ends(): Boolean = trio.all { it === npc || !it.isActive } // the last to be gone, not to fall: two may fall together
 
     companion object {
         const val WARRIOR = 11940; const val SORCERER = 11999; const val ARCHER = 12044

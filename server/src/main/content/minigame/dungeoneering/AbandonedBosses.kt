@@ -474,6 +474,7 @@ class Geomancer(npc: DungeonMonster) : BossFight(npc) {
         val acts = due.filter { now >= it.first }
         due.removeAll(acts)
         acts.forEach { it.second() }
+        for (m in listOf(held, noPrayer)) m.keys.removeIf { it.skills.lifepoints <= 0 } // the dead wake in the start room free of both
         for ((p, until) in noPrayer.entries.toList()) if (now >= until) noPrayer.remove(p) else if (p.prayer.active.isNotEmpty()) {
             sendMessage(p, "You have been injured and can't use ${if (p.prayer.active.any { it.isCurse }) "curses" else "prayers"}.")
             p.prayer.reset()
@@ -719,7 +720,7 @@ class Ihlakhizan(npc: DungeonMonster) : BossFight(npc) {
 
     override fun tick(): Boolean {
         val now = getWorldTicks(); val party = party()
-        if (party.isEmpty()) { begun = false; glowAt = -1; beamed = false; hiding.clear(); return false }
+        if (party.isEmpty()) { begun = false; glowAt = -1; flashAt = -1; beamed = false; hiding.clear(); return false }
         if (target() != null || npc.inCombat()) begun = true
         if (flashAt in 0..now) flash()
         if (begun) { shadows(party); turn(party, now) }
@@ -890,7 +891,7 @@ class Ballak(npc: DungeonMonster) : BossFight(npc) {
         }
 
         override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
-            val t = victim as? Player ?: return -1
+            val t = player(victim) ?: return -1
             keepPrayersOff()
             val beside = CombatStyle.MELEE.swingHandler.canSwing(npc, t) == InteractionType.STILL_INTERACT
             when {

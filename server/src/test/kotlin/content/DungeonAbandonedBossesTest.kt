@@ -270,6 +270,19 @@ class DungeonAbandonedBossesTest {
         assertTrue((far[Geomancer.Spell.STAFF] ?: 0) < far.getValue(Geomancer.Spell.EARTH) / 3, "his staff only once he has teleported beside: $far")
     }
 
+    @Test fun who_dies_held_by_the_geomancer_walks_and_prays_again_at_once() = withBoss(Boss.HOBGOBLIN_GEOMANCER, "geodead", 99) { p, d, f ->
+        val g = f as Geomancer
+        beside(g, p)
+        g.entangle(p, true); g.noPrayer[p] = core.api.getWorldTicks() + Geomancer.NO_PRAYER
+        core.api.impact(p, p.skills.lifepoints)
+        while (p.location != d.home) TestUtils.advanceTicks(1, false)
+        TestUtils.advanceTicks(2, false)
+        assertTrue(p.prayer.toggle(core.game.node.entity.player.link.prayer.PrayerType.THICK_SKIN))
+        core.api.forceWalk(p, d.home.transform(3, 0, 0), "")
+        TestUtils.advanceTicks(4, false)
+        assertEquals(d.home.transform(3, 0, 0), p.location); assertTrue(p.prayer.active.isNotEmpty())
+    }
+
     @Test fun the_geomancer_teleports_once_his_entangle_has_taken_and_only_then() = withBoss(Boss.HOBGOBLIN_GEOMANCER, "geohop") { p, _, f ->
         val g = f as Geomancer; val npc = g.npc
         fun held() = core.api.hasTimerActive<core.game.system.timer.impl.Frozen>(p)
@@ -977,6 +990,13 @@ class DungeonAbandonedBossesTest {
         assertTrue(ps.all { it.skills.lifepoints >= 99 }); assertTrue(d.cleared)
     }
 
+    @Test fun ihlakhizan_s_flash_does_not_wait_for_whoever_comes_back() = withForger("fled", 1, 2) { (p), d, f ->
+        f.glow(); TestUtils.advanceTicks(1, false)
+        p.properties.teleportLocation = d.home; TestUtils.advanceTicks(Ihlakhizan.FLASH_AFTER + 10, false)
+        p.properties.teleportLocation = tile(d, 7 to 2); TestUtils.advanceTicks(4, false)
+        assertEquals(99, p.skills.getLevel(Skills.ATTACK)); assertEquals(99, p.skills.lifepoints)
+    }
+
     /** Whoever stays behind a pillar is clawed every ten ticks, through prayer, but not while he glows; the rest of the party has him meanwhile. */
     @Test fun ihlakhizan_s_shadow_claws_those_who_hide_too_long() = withForger("shadow", 2, 2, 7 to 5) { (p, q), d, f ->
         q.properties.teleportLocation = tile(d, 4 to 3); TestUtils.advanceTicks(1, false)
@@ -1034,6 +1054,8 @@ class DungeonAbandonedBossesTest {
         TestUtils.advanceTicks(10, false)
         assertTrue(d.cleared)
     }
+
+    @Test fun bal_lak_turns_from_a_familiar_to_the_party() = withBallak("cat", 1, 2) { (p), _, b -> turnsFromAFamiliar(p, b) }
 
     /** A party of [party] before the Bal'lak that is Jagex's npc [row] of 14, on tile [at] of his room, he still quiet. */
     private fun withBallak(tag: String, party: Int, row: Int, at: Pair<Int, Int> = 8 to 4, body: (List<Player>, Dungeon, Ballak) -> Unit) {

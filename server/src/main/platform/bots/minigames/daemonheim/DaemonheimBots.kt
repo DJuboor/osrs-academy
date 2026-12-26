@@ -266,7 +266,7 @@ object DaemonheimBots : PopulationController("dg") {
         if (!bot.ready()) return
         val mine = d.map.roomAt(p.location) ?: return
         val his = d.map.roomAt(person.location) ?: mine
-        if (d.cleared && FloorEnd.ready(d, person.name)) { climb(bot, d); return }
+        if (d.cleared && mine == d.layout.boss && FloorEnd.ready(d, person.name)) { climb(bot, d); return }
         if (mine == his) bot.memory.remove(HOMEWARD)
         val help = d.helpFor(p)
         // needed elsewhere: it goes, and what is left in this room stays in it
@@ -322,15 +322,15 @@ object DaemonheimBots : PopulationController("dg") {
             if (p.location != spot) bot.walkTo(spot)
             return
         }
-        // back on its way to the person by the portal, or hurt with nothing to eat: that before anything else
-        if (bot.memory[HOMEWARD] != true && !spent(p, 7) && DungeonExplorer.act(bot, d, mine, his) { to -> follow(bot, d, mine, to, his) }) return
+        // wanted in this very room, back on its way to the person by the portal, or hurt with nothing to eat: that before anything else
+        if (rally == null && bot.memory[HOMEWARD] != true && !spent(p, 7) && DungeonExplorer.act(bot, d, mine, his) { to -> follow(bot, d, mine, to, his) }) return
         if (mine != his) { bot.task = "going to ${person.username}"; follow(bot, d, mine, his, his); return }
         bot.task = "with ${person.username}"
         bot.idleAround(person.location, 4)
     }
 
     /**
-     * The room [bot] is needed in, or null while it may play on: the person's, when he is in the boss's room or at its door,
+     * The room [bot] is needed in, or null while it may play on: the boss's, once the person has climbed its ladder; the person's, when he is in the boss's room or at its door,
      * when his fight goes badly, and when the bot itself is hurt with nothing to eat (or alone with the boss); a companion's
      * who is, for the two nearest.
      */
@@ -338,6 +338,7 @@ object DaemonheimBots : PopulationController("dg") {
         val p = bot.player
         val mine = d.map.roomAt(p.location) ?: return null
         val boss = d.layout.boss
+        if (d.cleared && FloorEnd.ready(d, person.name)) return boss
         if (his == boss || mine == boss || atBossDoor(d, person)) return his
         if (person.inCombat() && person.skills.lifepoints * 10 < person.skills.maximumLifepoints * 6) return his
         if (spent(p, 4)) return his
