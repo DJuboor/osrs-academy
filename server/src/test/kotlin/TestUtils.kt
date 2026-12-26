@@ -92,11 +92,12 @@ object TestUtils {
     }
 
     /**
-     * Every quest is registered, as on the server (ClassScanner): a test that marks a prerequisite quest complete
-     * finds it whether or not that quest's own test class has loaded. A test's own register call replaces the entry.
+     * Every quest is registered, as on the server (ClassScanner), from the package they all live in: a test that marks a
+     * prerequisite quest complete finds it whether or not that quest's own test class has loaded. A test's own register
+     * call replaces the entry.
      */
     fun registerQuests() {
-        io.github.classgraph.ClassGraph().enableClassInfo().acceptPackages("content", "academy", "core.game.content").scan().use { scan ->
+        io.github.classgraph.ClassGraph().enableClassInfo().acceptPackages("content.quest").scan().use { scan ->
             for (info in scan.getSubclasses(core.game.node.entity.player.link.quest.Quest::class.java.name)) {
                 if (info.isAbstract) continue
                 try {

@@ -29,14 +29,14 @@ public class MouseNPC extends AbstractNPC {
     private static final int[] ID = {901};
 
     /**
-     * Constructs a new {@code DSNedNPC} {@code Object}.
+     * Constructs a new {@code MouseNPC} {@code Object}.
      */
     public MouseNPC() {
         super(0, null);
     }
 
     /**
-     * Constructs a new {@code DSNedNPC} {@code Object}.
+     * Constructs a new {@code MouseNPC} {@code Object}.
      *
      * @param id       The NPC id.
      * @param location The location.

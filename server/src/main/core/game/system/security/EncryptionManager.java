@@ -11,24 +11,9 @@ import java.security.SecureRandom;
  */
 public class EncryptionManager {
 
-	// Define the BCrypt workload to use when generating password hashes. 10-31
-	// is a valid value.
-	private static int workload = 12;
-
-	public static void main(String... args) {
-		
-		  String pass = "lugi";
-		  String salt = BCrypt.gensalt(workload);
-
-		 
-
-		// "$2a$12$N3jCPMPEZTisbMf7PG9O7ePgTQEJjhNXGHOJ9zvovT8ibY3Uk.Xlm"));
-		String hash = "$2a$12$N3jCPMPEZTisbMf7PG9O7ePgTQEJjhNXGHOJ9zvovT8ibY3Uk.Xlm";
-	 salt = hash.substring(0, 29);
-
-		String hsh = hash.substring(29, hash.length());
-
-	}
+	// The BCrypt workload a new password's hash is made with: each step up doubles the work. Only the tests' JVMs set it
+	// (server/pom.xml), to the least there is.
+	private static final int workload = Integer.getInteger("bcrypt.workload", 12);
 
 	/**
 	 * This method can be used to generate a string representing an account

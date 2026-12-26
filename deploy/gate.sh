@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The gate (`just test`): the server's tests, the knowledge store, then the Python suites. Each step prints its time
 # and the first red one stops the gate. The server's tests run on config.yaml's host when it has one (every test class
-# in a JVM of its own, six at once: server/pom.xml), else in a local Maven container. The build there is incremental: a
+# in a JVM of its own, several at once: server/pom.xml), else in a local Maven container. The build there is incremental: a
 # checkout's first run starts from a warm checkout's build, and a deleted Java file takes its classes with it
 # (host-test.sh); `CLEAN=1 just test` rebuilds from nothing.
 set -uo pipefail

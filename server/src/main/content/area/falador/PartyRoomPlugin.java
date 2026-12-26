@@ -199,12 +199,15 @@ public final class PartyRoomPlugin extends OptionHandler {
 		player.lock(3);
 		player.faceLocation(object.getLocation());
 		player.animate(Animation.create(6933), 1);
-		player.getDialogueInterpreter().sendOptions("Select an Option", "Ballon Bonanza (1000 coins).", "Nightly Dance (500 coins).", "No reward.");
+		player.getDialogueInterpreter().sendOptions("Select an Option", "Balloon Bonanza (1000 coins).", "Nightly Dance (500 coins).", "No reward.");
 		player.getDialogueInterpreter().addAction(new DialogueAction() {
 			@Override
 			public void handle(Player player, int buttonId) {
 				switch (buttonId) {
 				case 2:
+					if (platform.relay.Crossing.closed(player)) {
+						break;
+					}
 					if (isCluttered()) {
 						player.getDialogueInterpreter().sendDialogue("The floor is too cluttered at the moment.");
 					} else if (balloonManager.isCountingDown()) {
@@ -263,6 +266,14 @@ public final class PartyRoomPlugin extends OptionHandler {
 	 */
 	public static Container getPartyChest() {
 		return partyChest;
+	}
+
+	/**
+	 * Gets the balloonManager.
+	 * @return the balloonManager
+	 */
+	public static BalloonManager getBalloonManager() {
+		return balloonManager;
 	}
 
 	/**

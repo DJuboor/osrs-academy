@@ -213,7 +213,7 @@ object ManagementEvents {
                     return
                 }
 
-                val clan = ClanRepository.get(event.clanName)
+                val clan = ClanRepository.get(event.clanName) ?: return // gone with its owner
                 if (clan.players.any { it.name == event.username && it.worldId == event.world }) return // academy: told again as a world starts
                 val entry = ClanEntry(event.username, event.world)
                 clan.players.add(entry)
@@ -245,7 +245,7 @@ object ManagementEvents {
                     return
                 }
 
-                val clan = ClanRepository.get(event.clanName)
+                val clan = ClanRepository.get(event.clanName) ?: return
                 val entry = clan.players.firstOrNull { it.name.equals(event.username) && it.worldId == event.world } ?: return // academy: a world hopper's new entry stays
                 clan.players.remove(entry)
                 clan.update()
@@ -317,7 +317,7 @@ object ManagementEvents {
                     return
                 }
 
-                val clan = ClanRepository.get(event.clanName)
+                val clan = ClanRepository.get(event.clanName) ?: return
 
                 for (member in clan.players.filter { it.player != null }) {
                     PacketRepository.send(

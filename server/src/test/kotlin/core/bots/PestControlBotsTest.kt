@@ -236,10 +236,10 @@ class PestControlBotsTest {
                 }
                 for ((k, s) in sessions.withIndex()) if (s.isActive && s.ticks >= 1999) timedOut[k] = true
                 val team = PestControlBots.bots.filter { b -> session(b.player).let { it != null && it.isActive } }
-                // a death gives full energy back, and the run is on again only with the bot's next move
+                // a death gives full energy back, and the run is on again at once, whatever the bot is busy with
                 for (b in team) {
                     val slow = if (b.player.settings.runEnergy >= 60 && !b.player.settings.isRunToggled) walking.merge(b.name, 1, Int::plus)!! else { walking.remove(b.name); 0 }
-                    assertTrue(slow <= 10, "${b.name} walks, rested")
+                    assertTrue(slow <= 2, "${b.name} walks, rested")
                 }
                 prayed = prayed || team.any { it.player.prayer.active.isNotEmpty() && it.player.properties.combatPulse.isAttacking }
                 if (i % 50 == 0) log.append("t$i ").append(sessions.joinToString(" ; ") { s -> "knight=${s.squire.skills.lifepoints} portals=${s.portals.map { it.skills.lifepoints }}" }).append('\n')

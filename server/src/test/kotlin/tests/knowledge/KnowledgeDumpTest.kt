@@ -383,7 +383,7 @@ class KnowledgeDumpTest {
         val keep = HashSet<Int>()
         for ((id, d) in defs) if ((d.name != null && d.name != "null") || (d.childrenIds?.any { it >= 0 && defs[it]?.name?.let { n -> n != "null" } == true } == true)) keep.add(id)
         val at = HashMap<Int, ArrayList<Int>>()
-        for (square in tests.MapSquares.all()) {
+        for (square in tests.MapSquares.all) {
             val o = square.objects
             for (i in o.indices step 4) if (o[i] in keep) at.getOrPut(o[i]) { ArrayList() }.apply { add(o[i + 1]); add(o[i + 2]); add(o[i + 3]) }
         }

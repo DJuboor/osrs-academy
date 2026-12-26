@@ -51,6 +51,15 @@ class GlobalChannelTest {
     private fun join(name: String, clan: String) = ManagementEvents.handleEvent(JoinClanRequest.newBuilder().setUsername(name).setClanName(clan).build())
     private fun leave(name: String, clan: String) = ManagementEvents.handleEvent(LeaveClanRequest.newBuilder().setUsername(name).setClanName(clan).build())
 
+    @Test fun whatIsSaidOfAChannelThatIsGoneIsNoError() {
+        val other = me + 1
+        val said = listOf(ClanJoinNotification.newBuilder().setClanName("gcgone").setUsername("gcaway").setWorld(other).build(),
+            ClanLeaveNotification.newBuilder().setClanName("gcgone").setUsername("gcaway").setWorld(other).build(),
+            ClanMessage.newBuilder().setClanName("gcgone").setSender("gcaway").setMessage("hello").setRank(0).build())
+        repeat(2) { said.forEach { ManagementEvents.handleEvent(it) } } // the first only asks for the channel
+        assertNull(ClanRepository.get("gcgone"))
+    }
+
     /** An event that fails is said in the log, and those after it are handled. */
     @Test fun aFaultyEventIsLoggedAndTheNextOneHandled() {
         person("gcfault").use { p ->

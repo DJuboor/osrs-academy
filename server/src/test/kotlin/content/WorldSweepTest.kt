@@ -115,7 +115,7 @@ class WorldSweepTest {
         val full = Sweep.full > 0
         // each loc's nearest place to a busy spot: one click on each of its options there, and on every climb
         val nearest = HashMap<Int, Location>(); val climbing = ArrayList<Pair<Int, Location>>()
-        for (s in MapSquares.all()) {
+        for (s in MapSquares.all) {
             if (!s.clean || !full && ((s.rx shl 6) to (s.ry shl 6)) !in listOf(3200 to 3200, 3200 to 3392)) continue
             for (k in s.objects.indices step 4) {
                 val id = s.objects[k]; val def = SceneryDefinition.forId(id)

@@ -14,7 +14,10 @@ object MapSquares {
      * we don't have decodes to garbage), so what came before the error may hold ids the map does not. */
     class Square(val rx: Int, val ry: Int, val objects: IntArray, val clean: Boolean)
 
-    fun all(): List<Square> {
+    /** Read once a JVM: it is most of a slow test's time, and ListenerIdsOnMapTest asks more than once. */
+    val all: List<Square> by lazy { read() }
+
+    private fun read(): List<Square> {
         val out = ArrayList<Square>()
         val index = Cache.getIndexes()[5]
         for (rx in 0 until 256) for (ry in 0 until 256) {

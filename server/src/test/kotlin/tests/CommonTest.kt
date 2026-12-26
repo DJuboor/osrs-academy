@@ -52,6 +52,16 @@ class CommonTest {
         assertEquals(480, a.ticksToDeparture(), "an older server says nothing of it")
     }
 
+    @Test fun thePartyChestGoesWithItsCount() {
+        val chest = content.area.falador.PartyRoomPlugin.getChestQueue(); val balloons = content.area.falador.PartyRoomPlugin.getBalloonManager()
+        chest.add(Item(4151)); balloons.start()
+        val world = sent(Common.pack(emptyList()))
+        assertTrue(chest.isEmpty); assertFalse(balloons.isCountingDown, "gone here once it is sent")
+        Common.unpack(world)
+        assertEquals(1, chest.getAmount(4151)); assertTrue(balloons.isCountingDown)
+        assertEquals(0, sent(Common.pack(emptyList())).let { Common.unpack(it.also { w -> w.remove("party") }); chest.getAmount(4151) }, "an older server says nothing of it")
+    }
+
     @Test fun whatTheStoreGetsAfterItWentGoesWithTheNextWhoLeaveAndUndoesNothingThere() {
         val daily = ServerStore.getArchive("daily-common-test")
         daily["a"] = 1L

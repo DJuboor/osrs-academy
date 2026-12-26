@@ -9,7 +9,6 @@ import core.Server
 import content.bots.Idler
 import core.api.*
 import core.game.interaction.MovementPulse
-import core.tools.Log
 
 /** Count changes of tile, so a slow walk and a pause at a door cannot look like pacing. */
 internal class WalkProgress {
@@ -153,14 +152,6 @@ class GeneralBotCreator {
             pulse()                        //to trigger the transition pulse to be submitted.
             super.stop()
             if (Server.running) AIRepository.PulseRepository.remove(this.botScript.bot.username.lowercase())
-        }
-    }
-
-    inner class TransitionPulse(val script: Script) : Pulse(RandomFunction.random(60,200)){
-        override fun pulse(): Boolean {
-            // This does not get called and should be removed
-            GameWorld.Pulser.submit(BotScriptPulse(script.newInstance()).also { AIRepository.PulseRepository[it.botScript.bot.username.lowercase()] = it })
-            return true
         }
     }
 }

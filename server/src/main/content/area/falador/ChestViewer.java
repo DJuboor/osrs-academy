@@ -109,6 +109,9 @@ public final class ChestViewer {
 	 * Accepts the container.
 	 */
 	public void accept() {
+		if (platform.relay.Crossing.closed(player)) {
+			return;
+		}
 		if (PartyRoomPlugin.getChestQueue().itemCount() + getContainer().itemCount() > 215) {
 			player.sendMessage("The chest is full.");
 			return;
