@@ -254,8 +254,7 @@ object TutorialStage {
                 sendStageDialog(player, stage)
                 Pulser.submit(object : Pulse(3) {
                     override fun pulse(): Boolean {
-                        setAttribute(player, "tutorial:stage", 33)
-                        load(player, 33)
+                        reach(player, 33)
                         return true
                     }
                 })
@@ -263,7 +262,7 @@ object TutorialStage {
             33 -> {
                 hideTabs(player, login)
                 removeHintIcon(player)
-                registerHintIcon(player, Location.create(3086, 9501, 0), 50)
+                registerHintIcon(player, if (copperFirst(player)) Location.create(3076, 9504, 0) else Location.create(3086, 9501, 0), 50)
                 sendStageDialog(player, stage)
             }
             34 -> {
@@ -507,6 +506,9 @@ object TutorialStage {
     /** academy: equipping is taught at stage 46 (the dagger); before it nothing is worn, as OSRS's island has it. */
     @JvmStatic fun equipLocked(player: Player): Boolean =
         !player.isArtificial && !getAttribute(player, "tutorial:complete", false) && getAttribute(player, "tutorial:stage", 0) < 46
+
+    /** Whether [player] prospected the brown rocks before the grey ones. */
+    fun copperFirst(player: Player): Boolean = getAttribute(player, "tutorial:copper-first", false)
 
     /** academy: the island's anvil makes the dagger it teaches and nothing else. */
     @JvmStatic fun smithingLocked(player: Player, product: Int): Boolean =

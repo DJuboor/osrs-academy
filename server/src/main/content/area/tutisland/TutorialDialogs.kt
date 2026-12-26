@@ -206,7 +206,7 @@ fun sendStageDialog(player: Player, stage: Int) {
             "",
             "It's only a short distance to the next guide.",
             "Why not try running there? To do this, click on the run icon",
-            "next to the minimap."
+            "next to the minimap: it has a boot on it."
         )
         26 -> player.dialogueInterpreter.sendHintWithBlueTitle(
             "Run to the next guide",
@@ -259,14 +259,14 @@ fun sendStageDialog(player: Player, stage: Int) {
             ""
         )
         33 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
-            "It's tin.",
+            if (TutorialStage.copperFirst(player)) "It's copper." else "It's tin.",
             "",
-            "So now you know there's tin in the grey rocks, try prospecting the",
-            "brown ones next.",
+            if (TutorialStage.copperFirst(player)) "So now you know there's copper in the brown rocks, try" else "So now you know there's tin in the grey rocks, try prospecting the",
+            if (TutorialStage.copperFirst(player)) "prospecting the grey ones next." else "brown ones next.",
             ""
         )
         34 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
-            "It's copper.",
+            if (TutorialStage.copperFirst(player)) "It's tin." else "It's copper.",
             "",
             "Talk to the Mining Instructor to find out about these types of",
             "ore and how you can mine them.",
@@ -565,8 +565,8 @@ fun handOver(player: Player, vararg items: Item): Array<String> {
     return splitLines("Your inventory is full: $what on the ground under your feet.")
 }
 
-/** Why a door is shut, as 2006's told it; the step's hint is back as it closes. */
-class ShutDoor(private val why: String) : DialogueLabeller() {
+/** What the island says over the step's hint, as why a door is shut; the hint is back as it closes. */
+class IslandNote(private val why: String) : DialogueLabeller() {
     override fun addConversation() {
         line(*splitLines(why))
         exec { player, _ -> sendStageDialog(player) }

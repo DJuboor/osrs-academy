@@ -13,6 +13,7 @@ import core.api.forceWalk
 import core.api.inInventory
 import core.api.lock
 import core.api.lockInteractions
+import core.api.openDialogue
 import core.api.playAudio
 import core.api.queueScript
 import core.api.replaceSlot
@@ -134,6 +135,11 @@ object TutorialInteractionReceiver : EventHook<InteractionEvent>
             12 -> if(FishingSpot.forId(event.target.id) != null)
             {
                 TutorialStage.reach(entity, 13)
+            }
+
+            //A rock before there is a pickaxe: the chat, where mining says so, is under the hint
+            in 31..34 -> if (MiningNode.forId(event.target.id) != null && event.option == "mine") {
+                openDialogue(entity, IslandNote("You are not ready to mine yet. Please follow the tutorial and you'll be mining in no time."))
             }
 
             //Mine rock - Tin

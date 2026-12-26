@@ -50,7 +50,7 @@ class TutorialListeners : InteractionListener {
      */
     private fun openDoor(player: Player, door: Scenery, step: Int, why: String): Boolean {
         val stage = getAttribute(player, "tutorial:stage", 0)
-        if (stage < step) openDialogue(player, ShutDoor(why))
+        if (stage < step) openDialogue(player, IslandNote(why))
         else if (handleAutowalkDoor(player, door) && stage == step) {
             TutorialStage.reach(player, step + 1)
         }
@@ -135,18 +135,17 @@ class TutorialListeners : InteractionListener {
             return@on true
         }
 
-        on(TIN_ROCK, IntType.SCENERY, "prospect") { player, _ ->
-            if (getAttribute(player, "tutorial:stage", 0) != 31) {
-                return@on true
+        on(intArrayOf(TIN_ROCK, COPPER_ROCK), IntType.SCENERY, "prospect") { player, rock -> // either first, as in 2006
+            val copper = rock.id == COPPER_ROCK
+            val stage = getAttribute(player, "tutorial:stage", 0)
+            when {
+                stage == 31 -> {
+                    setAttribute(player, "/save:tutorial:copper-first", copper)
+                    TutorialStage.reach(player, 32)
+                }
+                stage == 33 && copper != TutorialStage.copperFirst(player) -> TutorialStage.reach(player, 34)
+                stage != 32 -> openDialogue(player, IslandNote("This rock contains ${if (copper) "copper" else "tin"}."))
             }
-            TutorialStage.reach(player, 32)
-            return@on true
-        }
-        on(COPPER_ROCK, IntType.SCENERY, "prospect") { player, _ ->
-            if (getAttribute(player, "tutorial:stage", 0) != 33) {
-                return@on true
-            }
-            TutorialStage.reach(player, 34)
             return@on true
         }
 

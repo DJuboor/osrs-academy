@@ -612,6 +612,20 @@ class TutorialIslandTest {
         }
     }
 
+    /** The rocks are prospected in either order, and a rock always answers. */
+    @Test fun eitherRockIsProspectedFirst() {
+        val tin = Scenery(3043, Location(3076, 9504)); val copper = Scenery(3042, Location(3086, 9501))
+        onStage("tut-rocks", 31).use { p ->
+            assertTrue("not ready to mine" in said(p) { TutorialInteractionReceiver.process(p, InteractionEvent(tin, "mine")) })
+            assertTrue("contains" !in said(p) { act(p, copper, "prospect") })
+            assertTrue("copper in the brown rocks" in said(p) { TestUtils.advanceTicks(5, false) })
+            assertTrue("contains copper" in said(p) { act(p, copper, "prospect") })
+            assertEquals(33, getAttribute(p, "tutorial:stage", 0))
+            assertTrue("It's tin" in said(p) { act(p, tin, "prospect") })
+            assertEquals(34, getAttribute(p, "tutorial:stage", 0))
+        }
+    }
+
     /** An instructor clicked in the middle of his lesson says what to do: none is silent, and the step's hint is back after. */
     @Test fun noInstructorIsSilent() {
         talks
