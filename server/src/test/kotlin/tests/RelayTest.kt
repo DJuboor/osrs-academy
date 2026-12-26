@@ -191,7 +191,7 @@ class RelayTest {
             }.apply { assertTrue(connectBlocking()) }
             val left = page(); val one = server.next(); server.say("NAME ${one.hello.id} left the_tab")
             val desktop = client(); val two = server.next(); server.say("NAME ${two.hello.id} dropped")
-            client().close(); server.next()
+            val stranger = client(); server.next(); stranger.close()
             left.closeConnection(1001, "") ; left.close(); one.input.read()
             two.socket.close(); assertEquals(-1, desktop.getInputStream().read())
             Thread.sleep(100)
