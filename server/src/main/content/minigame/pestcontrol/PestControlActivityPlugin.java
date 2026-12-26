@@ -146,8 +146,9 @@ public final class PestControlActivityPlugin extends ActivityPlugin {
 							// type,
 							// default
 						} else if (p.getAttribute("pc_zeal", 0) >= 50 && !p.isArtificial()) { // academy: a bot is paid nothing
-							int amount = platform.scaling.Scaling.minigamePoints(type.ordinal() + 2); // academy: x the preset's minigame_points
-							p.getSavedData().getActivityData().increasePestPoints(amount);
+							int had = p.getSavedData().getActivityData().getPestPoints();
+							p.getSavedData().getActivityData().increasePestPoints(platform.scaling.Scaling.minigamePoints(type.ordinal() + 2)); // academy: x the preset's minigame_points
+							int amount = p.getSavedData().getActivityData().getPestPoints() - had; // academy: what was added, as a player holds 500 at most
 							p.sendMessage("You receive " + amount + " Pest Control points.");
 							Item coins = new Item(995, p.getProperties().getCurrentCombatLevel() * 10);
 							platform.market.CoinFlow.into(p, "minigames", coins.getAmount()); // academy: coins into the people
