@@ -1,24 +1,22 @@
 package content.area.tutisland
 
 import core.api.getAttribute
-import core.api.inInventory
 import core.game.component.Component.setUnclosable
 import core.game.event.DialogueCloseEvent
 import core.game.event.EventHook
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld.settings
-import org.rs09.consts.Items
 import kotlin.also
 
 fun sendStageDialog(player: Player, stage: Int) {
     val message = when (stage) {
         0 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
+            "",
+            "",
             "Getting started",
-            "To start the tutorial use your left mouse button to click on the",
-            "" + settings!!.name + " Guide in this room. He is indicated by a flashing",
-            "yellow arrow above his head. If you can't see him, use your",
-            "keyboard's arrow keys to rotate the view."
+            "Please take a moment to design your character.",
+            ""
         )
         1 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "",
@@ -29,16 +27,17 @@ fun sendStageDialog(player: Player, stage: Int) {
         )
         2 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Game Options",
-            "These are your game options: brightness, sound and music volume,",
-            "and whether to accept aid from other players. Don't worry about",
-            "them for now. Talk to the " + settings!!.name + " Guide to continue."
+            "These are your game options; don't worry about them for now.",
+            "Left click the RuneScape guide in this room: a flashing yellow",
+            "arrow is above his head. If you can't see him, use your",
+            "keyboard's arrow keys to rotate the view."
         )
         3 -> player.dialogueInterpreter.sendHintWithBlueTitle(
             "Interacting with scenery",
             "You can interact with many items of scenery by simply clicking",
             "on them. Right clicking will also give more options. Feel free to",
             "try it with the things in this room, then click on the door",
-            "indicated with the yellow arrow to go though to the next",
+            "indicated with the yellow arrow to go through to the next",
             "instructor."
         )
         4 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
@@ -117,7 +116,7 @@ fun sendStageDialog(player: Player, stage: Int) {
             "If you've lost your axe or tinderbox Brynna will give you",
             "another."
         ).also {
-            if (!inInventory(player, Items.RAW_SHRIMPS_317, 1)) {
+            if (getAttribute(player, "tutorial:fire", false)) {
                 setUnclosable(
                     player,
                     player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
@@ -139,9 +138,8 @@ fun sendStageDialog(player: Player, stage: Int) {
         )
         16 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Well done!",
-            "You've just cooked your first meal. If you'd like a recap on",
-            "anything so far, speak to the Survival Expert. When you're ready,",
-            "click on the gate shown and follow the path."
+            "You've just cooked your first meal. When you're ready, click on",
+            "the gate shown and follow the path."
         )
         17 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Find your next instructor",
@@ -182,7 +180,7 @@ fun sendStageDialog(player: Player, stage: Int) {
             "The Music Player",
             "From here you can control the music that plays. As you explore",
             "the world, more tunes are unlocked. When you're done, use the",
-            "next door to continue. For a recap, speak to the Master Chef."
+            "next door to continue."
         )
         23 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Emotes",
@@ -272,7 +270,7 @@ fun sendStageDialog(player: Player, stage: Int) {
             "Mining",
             "",
             "It's quite simple really. All you need to do is right click on the",
-            "rock and select 'mine' You can only mine when you have a",
+            "rock and select 'mine'. You can only mine when you have a",
             "pickaxe. So give it a try: first mine one tin ore.",
         )
         36 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
@@ -313,16 +311,15 @@ fun sendStageDialog(player: Player, stage: Int) {
         42 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Smithing a dagger.",
             "Now you have the Smithing menu open, you will see a list of all",
-            "the things you can make. Only the dagger can be made at your",
-            "skill level; this is shown by the white text under it. You'll need",
-            "to select the dagger to continue."
+            "the things you can make. Those at your skill level have a bright",
+            "name. You'll need to select the dagger to continue."
         )
         43 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "You've finished in this area.",
             "",
             "So let's move on. Go through the gates shown by the arrow.",
             "Remember, you may need to move the camera to see your",
-            "surroundings. Speak to the guide for a recap at any time.",
+            "surroundings.",
         )
         44 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Combat",
@@ -349,9 +346,7 @@ fun sendStageDialog(player: Player, stage: Int) {
             "You're now holding your dagger.",
             "Clothes, armour, weapons and many other items are equipped",
             "like this. You can unequip items by clicking on the item in the",
-            "worn equipment. You can close this window by clicking on the",
-            "small 'x' in the top-right hand corner. Speak to the Combat",
-            "Instructor."
+            "worn equipment. Speak to the Combat Instructor."
         )
         48 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Unequipping items.",
@@ -405,15 +400,13 @@ fun sendStageDialog(player: Player, stage: Int) {
         55 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Moving on.",
             "You have completed the tasks here. To move on, click on the",
-            "ladder shown. If you need to go over any of what you learnt",
-            "here, just talk to the Combat Instructor and he'll tell you what",
-            "he can."
+            "ladder shown."
         )
         56 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Banking.",
             "Follow the path to the front of a building: the Bank of " + settings!!.name + ",",
             "where you can store your most valued items. To open your bank,",
-            "right-click an open booth indicated and select 'use'."
+            "right-click the booth indicated and select 'Open'."
         )
         57 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "This is your bank box.",

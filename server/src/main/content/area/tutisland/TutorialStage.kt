@@ -21,6 +21,9 @@ import org.rs09.consts.NPCs
  * @author Player Name
  */
 object TutorialStage {
+    /** The stages that wait for what the player has just begun, each with the stage that asks for it. */
+    private val WAITING = mapOf(7 to 6, 9 to 8, 13 to 12, 36 to 35, 42 to 41, 52 to 51)
+
     /**
      * Performs stage actions for the player
      * @param player the player to perform the actions on
@@ -28,6 +31,10 @@ object TutorialStage {
      */
     fun load(player: Player, stage: Int, login: Boolean = false) {
         if (login) {
+            WAITING[stage]?.let { // what the wait was for ended with the logout
+                setAttribute(player, "tutorial:stage", it)
+                return load(player, it, true)
+            }
             player.hook(Event.ButtonClicked, TutorialButtonReceiver)
             player.hook(Event.Interacted, TutorialInteractionReceiver)
             player.hook(Event.ResourceProduced, TutorialResourceReceiver)
@@ -46,24 +53,7 @@ object TutorialStage {
                 teleport(player, Location.create(3094, 3107, 0))
                 hideTabs(player, login)
                 CharacterDesign.open(player)
-                // We have two dialogs in this stage. This is awkward, but not a problem.
-                // The first dialog is impossible to close in any way, so we can send it here manually.
-                // The second dialog could be lost by e.g. talking to an npc, so this dialog gets implemented in
-                // TutorialDialogs.kt, which has the hook for restoring it if it does get lost.
-                Component.setUnclosable(
-                    player,
-                    player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
-                        "",
-                        "",
-                        "Getting started",
-                        "Please take a moment to design your character.",
-                        ""
-                    )
-                ).also {
-                    runWorldTask(10) {
-                        sendStageDialog(player, stage)
-                    }
-                }
+                sendStageDialog(player, stage)
             }
             1 -> {
                 hideTabs(player, login)
@@ -99,7 +89,7 @@ object TutorialStage {
             }
             6 -> {
                 hideTabs(player, login)
-                setVarbit(player, 3756, 4)
+                setVarbit(player, 3756, 0)
                 sendStageDialog(player, stage)
             }
             7 -> {
@@ -123,13 +113,12 @@ object TutorialStage {
             }
             11 -> {
                 hideTabs(player, login)
-                setVarbit(player, 3756, 2)
+                setVarbit(player, 3756, 0)
                 registerHintIcon(player, Repository.findNPC(NPCs.SURVIVAL_EXPERT_943)!!)
                 sendStageDialog(player, stage)
             }
             12 -> {
                 hideTabs(player, login)
-                setVarp(player, 406, 2)
                 removeHintIcon(player)
                 registerHintIcon(player, Repository.findNPC(NPCs.FISHING_SPOT_952)!!)
                 sendStageDialog(player, stage)
@@ -325,26 +314,9 @@ object TutorialStage {
             45 -> {
                 hideTabs(player, login)
                 removeHintIcon(player)
-                runWorldTask(10) {
-                    // this part needs sendStageDialog because you could just be logging in here
-                    sendStageDialog(player, stage)
-                }.also {
-                    // for this part, you are locked into the interface so we don't need sendStageDialog here
-                    hideTabs(player, login)
-                    removeHintIcon(player)
-                    player.interfaceManager.openTab(Component(Components.WORNITEMS_387))
-                    setVarbit(player, 3756, 5)
-                    Component.setUnclosable(
-                        player,
-                        player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
-                            "Worn interface",
-                            "You can see what items you are wearing in the worn equipment",
-                            "to the left of the screen, with their combined statistics on the",
-                            "right. Let's add something. Left click your dagger to 'wield' it.",
-                            ""
-                        )
-                    )
-                }
+                player.interfaceManager.openTab(Component(Components.WORNITEMS_387))
+                setVarbit(player, 3756, 5)
+                sendStageDialog(player, stage)
             }
             46 -> {
                 hideTabs(player, login)
@@ -542,7 +514,7 @@ object TutorialStage {
             player.interfaceManager.openTab(Component(Components.MUSIC_V3_187))
         if(stage > 23)
             player.interfaceManager.openTab(Component(Components.EMOTES_464))
-        if(stage > 28)
+        if(stage > 27)
             player.interfaceManager.openTab(Component(Components.QUESTJOURNAL_V2_274))
         if(stage > 45)
             player.interfaceManager.openTab(Component(Components.WORNITEMS_387))
@@ -552,6 +524,8 @@ object TutorialStage {
                 wepInter = WeaponInterface(player)
                 player.addExtension(WeaponInterface::class.java, wepInter)
             }
+            if(stage > 49)
+                player.interfaceManager.openTab(wepInter)
         }
         if(stage > 61)
             player.interfaceManager.openTab(Component(Components.PRAYER_271))

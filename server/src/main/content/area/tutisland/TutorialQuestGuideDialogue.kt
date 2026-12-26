@@ -44,7 +44,7 @@ class TutorialQuestGuideDialogue(player: Player? = null) : DialoguePlugin(player
                     npc,
                     FacialExpression.FRIENDLY,
                     "Now you have the journal open. I'll tell you a bit about",
-                    "it At the moment all the quests are shown in red, which",
+                    "it. At the moment all the quests are shown in red, which",
                     "means you have not started them yet."
                 )
             )
