@@ -23,17 +23,20 @@ import org.junit.Test;
 /** The mouse wheel and a typed letter reach a plugin's listeners before the game, as in RuneLite: what one consumes, the game does not get. */
 public class AcademyInputTest {
 	private final Canvas canvas = new Canvas();
+	private final int state = client.gameState;
 
 	@Before
 	public void run() throws Exception {
+		client.gameState = 30;
 		Constructor<KeyManager> made = KeyManager.class.getDeclaredConstructor(Client.class, EventBus.class);
 		made.setAccessible(true);
-		instances().put(KeyManager.class, made.newInstance(null, new EventBus()));
+		instances().put(KeyManager.class, made.newInstance(AcademyRuneLite.rl, new EventBus()));
 		running(true);
 	}
 
 	@After
 	public void end() throws Exception {
+		client.gameState = state;
 		running(false);
 		instances().remove(KeyManager.class);
 	}
@@ -68,6 +71,19 @@ public class AcademyInputTest {
 		RuneLite.keyManager().registerKeyListener(l);
 		assertEquals(0, typed(KeyEvent.VK_J, 'j'));
 		assertEquals(1, typed(KeyEvent.VK_K, 'k'));
+	}
+
+	/** A world hop's: its key is still down when the title screen comes. */
+	@Test
+	public void aHotkeyLetGoOnTheTitleScreenIsLetGo() {
+		HotkeyListener l = new HotkeyListener(() -> new Keybind(KeyEvent.VK_RIGHT, 0)) {
+		};
+		RuneLite.keyManager().registerKeyListener(l);
+		Keyboard.instance.keyPressed(new KeyEvent(canvas, KeyEvent.KEY_PRESSED, 0, 0, KeyEvent.VK_RIGHT, KeyEvent.CHAR_UNDEFINED));
+		client.gameState = 10;
+		Keyboard.instance.keyReleased(new KeyEvent(canvas, KeyEvent.KEY_RELEASED, 0, 0, KeyEvent.VK_RIGHT, KeyEvent.CHAR_UNDEFINED));
+		client.gameState = 30;
+		assertEquals(1, typed(KeyEvent.VK_H, 'h'));
 	}
 
 	/** How many characters the game gets of a key pressed, typed and let go. */
