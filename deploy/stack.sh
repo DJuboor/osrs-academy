@@ -671,7 +671,8 @@ up_services() {
   [ -z "$web" ] || on "echo $sha > $data/services.web.sha"
   [ -z "$camera" ] || on "echo $sha > $data/services.camera.sha"
   [ -z "$rl" ] || on "echo $(image_id rl) > $data/services.rl.id"
-  [ -z "$proxy" ] || on "echo $envsum > $data/services.envsum"   # a proxy left as it was: the next `up services` comes this way again
+  # a proxy left as it was: no sum, so the next `up services` comes this way again (services.yml, which may be all that moved, is not in it)
+  if [ -n "$proxy" ]; then on "echo $envsum > $data/services.envsum"; else on "rm -f $data/services.envsum"; fi
 }
 
 # the hosts this target runs on: every one for all and build, config's for the services, a world's own for one world
