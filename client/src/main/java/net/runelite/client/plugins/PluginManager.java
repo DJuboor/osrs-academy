@@ -105,6 +105,7 @@ public class PluginManager
 		net.runelite.client.plugins.blastfurnace.BlastFurnacePlugin.class,
 		net.runelite.client.plugins.skillcalculator.SkillCalculatorPlugin.class,
 		net.runelite.client.plugins.bankedexperience.BankedExperiencePlugin.class, // academy: the hub's Banked Experience on this world's bank and recipes
+		net.runelite.client.plugins.bankmemory.BankMemoryPlugin.class, // academy: the hub's Bank Memory on this world's bank
 		net.runelite.client.plugins.timetracking.TimeTrackingPlugin.class, // academy: RuneLite's Time Tracking on this world's farming
 		net.runelite.client.plugins.entityhider.EntityHiderPlugin.class,
 		net.runelite.client.plugins.playerindicators.PlayerIndicatorsPlugin.class,

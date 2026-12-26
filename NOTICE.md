@@ -15,6 +15,7 @@ original work is MIT (`LICENSE-MIT`, which lists it).
 | BA Minigame plugin (`plugins/baminigame/`, code and icons) | BegOSRS's Barbarian Assault Minigame, https://github.com/SkylerPIlot/Ba-Minigame | BSD 2-Clause (each ported file keeps its header) | `5ce2e61`, 2026-09-11 |
 | BA Call Highlight plugin (`plugins/bacallhighlight/`) | Rugg0064's BA Call Highlight, https://github.com/rugg0064/ba-call-highlight | BSD 2-Clause (the ported file keeps its header) | `e98baa8`, 2023-07-16 |
 | Emote Clue Items plugin (`plugins/emoteclueitems/`, code and icons) | Lars van Soest's Emote Clue Items, https://github.com/larsvansoest/emote-clue-items | BSD 2-Clause (each ported file keeps its header) | `2ab1220`, 2026-01-31 |
+| Bank Memory plugin (`plugins/bankmemory/`, code and icons) | LazyFaith's Bank Memory, https://github.com/Lazyfaith/runelite-bank-memory-plugin | BSD 2-Clause (each ported file keeps its header) | `036fc3b`, 2026-09-29 |
 | Map renderer (`web/map/renderer/`) | rs-map-viewer by dennisdev, https://github.com/dennisdev/rs-map-viewer | BSD 2-Clause (`web/map/renderer/LICENSE`) | |
 | RL kernel (`research/rl/kernel/`) | a port of the server's combat and monster code | AGPL-3.0 (`LICENSE`) | |
 | Agents, harness, RL (`research/rl/` but the kernel), deploy, the website (`web/` but the map renderer), the wiki's site and tools | original work | MIT (`LICENSE-MIT`) | |

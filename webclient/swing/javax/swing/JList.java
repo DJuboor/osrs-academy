@@ -6,6 +6,7 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Insets;
+import java.awt.Rectangle;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
@@ -26,6 +27,7 @@ public class JList<T> extends JComponent {
 	private ListModel<T> model;
 	private ListCellRenderer<? super T> renderer = new DefaultListCellRenderer();
 	private int mode = ListSelectionModel.MULTIPLE_INTERVAL_SELECTION, anchor;
+	private int fixedWidth = -1, fixedHeight = -1; // every row's, instead of each being measured
 	/** A menu's list: the row under the pointer is the selected one, and a press there is a choice. */
 	Runnable chosen;
 
@@ -80,6 +82,20 @@ public class JList<T> extends JComponent {
 	public void setCellRenderer(ListCellRenderer<? super T> renderer) {
 		this.renderer = renderer;
 		revalidate();
+	}
+
+	public void setFixedCellWidth(int width) {
+		if (width != fixedWidth) {
+			fixedWidth = width;
+			revalidate();
+		}
+	}
+
+	public void setFixedCellHeight(int height) {
+		if (height != fixedHeight) {
+			fixedHeight = height;
+			revalidate();
+		}
 	}
 
 	public void setSelectionMode(int mode) {
@@ -145,14 +161,14 @@ public class JList<T> extends JComponent {
 	}
 
 	int row() {
-		return model.getSize() == 0 ? 0 : cell(0).getPreferredSize().height;
+		return model.getSize() == 0 ? 0 : fixedHeight >= 0 ? fixedHeight : cell(0).getPreferredSize().height;
 	}
 
 	@Override
 	protected Dimension wantedSize() {
 		Insets in = getInsets();
-		int w = 0;
-		for (int i = 0; i < model.getSize(); i++) {
+		int w = Math.max(0, fixedWidth);
+		for (int i = 0; fixedWidth < 0 && i < model.getSize(); i++) {
 			w = Math.max(w, cell(i).getPreferredSize().width);
 		}
 		return new Dimension(w + in.left + in.right, model.getSize() * row() + in.top + in.bottom);
@@ -213,7 +229,13 @@ public class JList<T> extends JComponent {
 		super.paintComponent(g);
 		Insets in = getInsets();
 		int row = row(), w = getWidth() - in.left - in.right;
-		for (int i = 0; i < model.getSize(); i++) {
+		if (row == 0) {
+			return;
+		}
+		Rectangle clip = g.getClipBounds(); // only the rows it shows
+		int first = clip == null ? 0 : Math.max(0, (clip.y - in.top) / row);
+		int end = clip == null ? model.getSize() : Math.min(model.getSize(), (clip.y + clip.height - in.top + row - 1) / row);
+		for (int i = first; i < end; i++) {
 			Component c = cell(i);
 			c.setBounds(0, 0, w, row);
 			Graphics on = g.create(in.left, in.top + i * row, w, row);

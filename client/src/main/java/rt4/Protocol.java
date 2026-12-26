@@ -2160,6 +2160,7 @@ public class Protocol {
 			}
 			InterfaceList.redrawActiveInterfaces();
 			Inv.updatedInventories[Inv.updatedInventoriesWriterIndex++ & 0x1F] = containerId & 0x7FFF;
+			AcademyRuneLite.containerChanged(containerId); // academy: the plugins' ItemContainerChanged
 			opcode = -1;
 			return true;
 		} else if (opcode == ServerProt.CAM_RESET) {
@@ -2369,11 +2370,13 @@ public class Protocol {
 				}
 				Inv.updateContainer(itemId - 1, slot, amount, containerId);
 			}
+			Inv.whole(containerId); // academy
 			if (component != null) {
 				InterfaceList.redraw(component);
 			}
 			InterfaceList.redrawActiveInterfaces();
 			Inv.updatedInventories[Inv.updatedInventoriesWriterIndex++ & 0x1F] = containerId & 0x7FFF;
+			AcademyRuneLite.containerChanged(containerId); // academy: the plugins' ItemContainerChanged
 			opcode = -1;
 			return true;
 		} else if (opcode == ServerProt.SET_SETTINGS_STRING) {

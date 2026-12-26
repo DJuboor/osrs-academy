@@ -273,6 +273,7 @@ public abstract class Component implements ImageObserver {
 	private Cursor cursor;
 	private boolean enabled = true;
 	private String name;
+	private Font font;
 
 	public boolean contains(int px, int py) {
 		return px >= 0 && py >= 0 && px < getWidth() && py < getHeight();
@@ -292,6 +293,14 @@ public abstract class Component implements ImageObserver {
 
 	public void setForeground(Color c) {
 		foreground = c;
+	}
+
+	public Font getFont() {
+		return font;
+	}
+
+	public void setFont(Font f) {
+		font = f;
 	}
 
 	public Cursor getCursor() {
