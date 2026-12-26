@@ -1,6 +1,5 @@
 package academy.cache
 
-import io.netty.buffer.ByteBufUtil
 import io.netty.buffer.Unpooled
 import org.openrs2.cache.Cache
 import java.io.ByteArrayOutputStream
@@ -63,14 +62,12 @@ fun editOsrsTextures(root: Path, dryRun: Boolean) {
     if (NEW_TEXTURES.isEmpty()) return
     val osrsDir = root.toAbsolutePath().parent.parent.parent.resolve("server/tools/cache/osrs")
     Cache.open(root).use { cache ->
-        fun bytes(archive: Int, group: Int, file: Int): ByteArray? =
-            if (!cache.exists(archive, group, file)) null else cache.read(archive, group, file).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
         val writes = linkedMapOf<Triple<Int, Int, Int>, Pair<String, ByteArray>>()
-        val table = TextureTable(bytes(26, 0, 0)!!)
+        val table = TextureTable(cache.readOrNull(26, 0, 0)!!)
         for (t in NEW_TEXTURES) {
             writes[Triple(8, t.sprite, 0)] = "sprite ${t.sprite} (OSRS ${t.osrsSprite})" to Files.readAllBytes(osrsDir.resolve("sprite/${t.osrsSprite}.dat"))
             // the op graph names its sprite once, as a u16
-            val like = bytes(9, t.like, 0)!!
+            val like = cache.readOrNull(9, t.like, 0)!!
             val at = (0 until like.size - 1).filter { ((like[it].toInt() and 0xff) shl 8 or (like[it + 1].toInt() and 0xff)) == t.likeSprite }
                 .singleOrNull() ?: error("texture ${t.like}: sprite ${t.likeSprite} not named exactly once in its op graph")
             val mine = like.copyOf().also { it[at] = (t.sprite ushr 8).toByte(); it[at + 1] = t.sprite.toByte() }
@@ -80,7 +77,7 @@ fun editOsrsTextures(root: Path, dryRun: Boolean) {
         writes[Triple(26, 0, 0)] = "texture table" to table.encode()
         for ((k, v) in writes) {
             val (what, b) = v
-            if (bytes(k.first, k.second, k.third)?.contentEquals(b) == true) { println("$what: unchanged"); continue }
+            if (cache.readOrNull(k.first, k.second, k.third)?.contentEquals(b) == true) { println("$what: unchanged"); continue }
             println("$what: ${if (dryRun) "would be written" else "written"}, ${b.size} bytes")
             if (!dryRun) cache.write(k.first, k.second, k.third, Unpooled.wrappedBuffer(b))
         }

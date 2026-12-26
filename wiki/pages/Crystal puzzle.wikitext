@@ -24,7 +24,7 @@ Nothing in the room hurts you, and a light held on the large crystal never comes
 
 == Skills and experience ==
 * '''Magic''' to power a lodestone: "You need a Magic level of ... to power this lodestone." A room whose lodestones your party can't power can't be solved.
-* The level asked is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party, so the way on is never shut; in a room off it, anything from 30 to 105.
+* The level asked is set when the floor is made: in a room on the way to the boss or to a key, at most ten below the best level in your party, so the way on is never shut; in a room off it, anything from 30 to 105.
 * Magic pays for the first four lodestones powered in the room: five times the level asked plus ten experience, before this world's experience rate, shared with your party as other skill experience in a dungeon is.
 
 == See also ==

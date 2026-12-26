@@ -4,6 +4,7 @@ import io.netty.buffer.ByteBuf
 import io.netty.buffer.ByteBufUtil
 import io.netty.buffer.Unpooled
 import org.openrs2.cache.Cache
+import org.openrs2.crypto.SymmetricKey
 import org.openrs2.cache.Js5Compression
 import org.openrs2.cache.Js5Index
 import org.openrs2.cache.Store
@@ -503,7 +504,12 @@ fun Cache.ids(archive: Int, shift: Int): java.util.TreeSet<Int> =
  */
 fun java.util.TreeSet<Int>.gapBelow(id: Int): IntRange = ((lower(id) ?: -1) + 1) until id
 
-private fun ByteBuf.bytes(): ByteArray = try { ByteBufUtil.getBytes(this) } finally { release() }
+fun ByteBuf.bytes(): ByteArray = try { ByteBufUtil.getBytes(this) } finally { release() }
+
+fun Cache.readOrNull(archive: Int, group: Int, file: Int): ByteArray? = if (exists(archive, group, file)) read(archive, group, file).bytes() else null
+
+/** A map group ("m50_50", "l50_50"), or null where there is none. */
+fun Cache.mapOrNull(group: String, key: SymmetricKey): ByteArray? = if (exists(MAPS, group)) read(MAPS, group, 0, key).bytes() else null
 
 private inline fun <T> ByteBuf.use(block: (ByteBuf) -> T): T = try { block(this) } finally { release() }
 

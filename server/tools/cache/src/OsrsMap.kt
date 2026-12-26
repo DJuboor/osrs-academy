@@ -1,8 +1,6 @@
 package academy.cache
 
-import io.netty.buffer.ByteBufUtil
 import io.netty.buffer.Unpooled
-import org.openrs2.cache.Cache
 import org.openrs2.crypto.SymmetricKey
 import java.io.ByteArrayOutputStream
 import java.nio.file.Files
@@ -173,13 +171,6 @@ object OsrsMap {
             }
         }
         return out
-    }
-
-    /** An OSRS loc definition's models and multiloc children (RuneLite's ObjectLoader). */
-    class OsrsLoc(val bytes: ByteArray) {
-        val models = mutableListOf<Int>()
-        val children = mutableListOf<Int>()
-        init { translate(bytes, { models += it; 0 }, null) }
     }
 
     /**
@@ -358,19 +349,10 @@ object OsrsMap {
 fun editOsrsRegions(root: Path, dryRun: Boolean) {
     val osrsDir = root.toAbsolutePath().parent.parent.parent.resolve("server/tools/cache/osrs")
     openCache(root).use { cache ->
-        fun bytes(archive: Int, group: Int, file: Int): ByteArray? =
-            if (!cache.exists(archive, group, file)) null else cache.read(archive, group, file).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
-        fun mapBytes(group: String): ByteArray? =
-            if (!cache.exists(MAPS, group)) null else cache.read(MAPS, group, 0, SymmetricKey.ZERO).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
-        fun floors530(group: Int) = cache.list(2, group).asSequence().mapNotNull { f -> bytes(2, group, f.id)?.let { f.id to it } }.toMap()
+        fun floors530(group: Int) = cache.list(2, group).asSequence().mapNotNull { f -> cache.readOrNull(2, group, f.id)?.let { f.id to it } }.toMap()
         val underlays530 = floors530(1)
         val overlays530 = floors530(4)
-        val xteas = Files.readString(root.toAbsolutePath().parent.resolve("configs/xteas.json"))
-        fun key(region: Int): SymmetricKey {
-            val m = Regex("\"regionId\":\\s*\"$region\",\\s*\"keys\":\\s*\"([^\"]+)\"").find(xteas) ?: return SymmetricKey.ZERO
-            val k = m.groupValues[1].split(',').map { it.trim().toInt() }
-            return SymmetricKey(k[0], k[1], k[2], k[3])
-        }
+        val keys = MapKeys(root)
         fun file(name: String) = Files.readAllBytes(osrsDir.resolve(name))
         // each OSRS loc placed, a multiloc as its first child (or the one its port [OsrsRegion.shows])
         val shows = OSRS_REGIONS.flatMap { it.shows.entries }.associate { it.key to it.value }
@@ -394,7 +376,7 @@ fun editOsrsRegions(root: Path, dryRun: Boolean) {
             var changed = 0
             for ((osrs, id) in modelIds) {
                 val b = OsrsModel.to530(file("$osrs.dat"))
-                if (bytes(MODELS, id, 0)?.contentEquals(b) == true) continue
+                if (cache.readOrNull(MODELS, id, 0)?.contentEquals(b) == true) continue
                 changed++
                 if (!dryRun) cache.writeModel(id, b)
             }
@@ -403,7 +385,7 @@ fun editOsrsRegions(root: Path, dryRun: Boolean) {
                 val b = OsrsMap.translate(file("loc/${shown(osrs)}.dat"), modelIds::getValue, ByteArrayOutputStream(),
                     anim = { seqs[it] ?: error("OSRS loc $osrs: its seq $it is in neither OSRS_LOC_ANIMS nor NEW_ANIMS") })!!
                     .let { d -> port.square[osrs]?.let { n -> d.copyOf(d.size - 1) + byteArrayOf(14, n.toByte(), 15, n.toByte(), 0) } ?: d }
-                if (bytes(LOCS, id ushr 8, id and 0xff)?.contentEquals(b) == true) continue
+                if (cache.readOrNull(LOCS, id ushr 8, id and 0xff)?.contentEquals(b) == true) continue
                 changed++
                 // an id the content names ([ids]) was put on the archive's end as a new loc is, the gap below it held
                 if (id in port.ids.values && !cache.exists(LOCS, id ushr 8, id and 0xff) && !dryRun)
@@ -423,17 +405,17 @@ fun editOsrsRegions(root: Path, dryRun: Boolean) {
                 }
             }
             val osrsLocs = placed.mapNotNull { l -> locIds.getValue(l.id).takeIf { it >= 0 }?.let { l.copy(id = it) } }
-            val key = key(port.region)
-            val oldLocs = if (!cache.exists(MAPS, "l${rx}_$ry")) null else cache.read(MAPS, "l${rx}_$ry", 0, key).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
+            val key = keys(port.region)
+            val oldLocs = if (!cache.exists(MAPS, "l${rx}_$ry")) null else cache.read(MAPS, "l${rx}_$ry", 0, key).bytes()
             val newMap: ByteArray
             val locs: List<MapLoc>
             if (port.rects == null) {
-                val env = port.environment?.let { OsrsMap.environment(mapBytes("m${it shr 8}_${it and 0xff}")!!) } ?: ByteArray(0)
+                val env = port.environment?.let { OsrsMap.environment(cache.mapOrNull("m${it shr 8}_${it and 0xff}", SymmetricKey.ZERO)!!) } ?: ByteArray(0)
                 newMap = Landscape.encode(osrsTiles) + env
                 locs = osrsLocs
             } else {
                 // a merge: this cache's tiles and locs outside the rectangles, OSRS's inside, its environment kept
-                val old = mapBytes("m${rx}_$ry")!!
+                val old = cache.mapOrNull("m${rx}_$ry", SymmetricKey.ZERO)!!
                 val ours = Landscape.decode(old, trailing = true)
                 val tail = old.copyOfRange(Landscape.encode(ours).size, old.size)
                 val merged = List(ours.size) { i -> if (inRects(i shr 6 and 63, i and 63)) osrsTiles[i] else ours[i] }
@@ -441,14 +423,14 @@ fun editOsrsRegions(root: Path, dryRun: Boolean) {
                 locs = MapLocs.decode(oldLocs!!).filter { !inRects(it.x, it.y) } + osrsLocs
             }
             val newLocs = MapLocs.encode(locs)
-            if (!mapBytes("m${rx}_$ry").contentEquals(newMap)) { changed++; if (!dryRun) cache.write(MAPS, "m${rx}_$ry", 0, Unpooled.wrappedBuffer(newMap), SymmetricKey.ZERO) }
+            if (!cache.mapOrNull("m${rx}_$ry", SymmetricKey.ZERO).contentEquals(newMap)) { changed++; if (!dryRun) cache.write(MAPS, "m${rx}_$ry", 0, Unpooled.wrappedBuffer(newMap), SymmetricKey.ZERO) }
             if (!oldLocs.contentEquals(newLocs)) { changed++; if (!dryRun) cache.write(MAPS, "l${rx}_$ry", 0, Unpooled.wrappedBuffer(newLocs), key) }
             println("OSRS region ${port.region}: ${placed.map { it.id }.distinct().size} locs, ${locs.size} placed, new locs to ${nextLoc - 1}, models to ${nextModel - 1}: " +
                 if (changed == 0) "unchanged" else "$changed groups new")
         }
         for (w in OSRS_WALKABLE) {
             val group = "m${w.region shr 8}_${w.region and 0xff}"
-            val old = mapBytes(group)!!
+            val old = cache.mapOrNull(group, SymmetricKey.ZERO)!!
             val tiles = Landscape.decode(old).toMutableList()
             check(Landscape.encode(tiles).contentEquals(old)) { "$group: re-encoding its tiles changed them" }
             val osrs = OsrsMap.blocked(file("map/${w.region}.terrain.dat"))

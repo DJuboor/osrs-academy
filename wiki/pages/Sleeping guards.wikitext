@@ -24,7 +24,7 @@ Once they are awake, ''Take-key'' does nothing. A guard whose key was already ta
 
 == Skills and experience ==
 * '''Thieving''' sets your chance of a fumble; no level is needed to try.
-* The room's Thieving level is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party; in a room off it, anything from 30 to 105.
+* The room's Thieving level is set when the floor is made: in a room on the way to the boss or to a key, at most ten below the best level in your party; in a room off it, anything from 30 to 105.
 * A key taken quietly pays five times that level plus ten Thieving experience, for the first four keys taken in the room, before this world's experience rate, shared with your party as other skill experience in a dungeon is.
 
 == See also ==

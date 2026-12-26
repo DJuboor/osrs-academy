@@ -12,9 +12,6 @@ package academy.cache
  */
 const val DG_MAP = 1173
 
-/** 601's room shapes in its sprite order, each the sides with a doorway (N, E, S, W): from 2791 and again from 2810. */
-val MAP_SHAPES = listOf("S", "W", "N", "E", "SW", "NW", "NE", "ES", "NSW", "NEW", "NES", "ESW", "NESW", "NS", "EW")
-
 /** An unknown room ("?") seen through a doorway on its N, E, S or W side. */
 val MAP_UNKNOWN = listOf(2808, 2809, 2806, 2807)
 

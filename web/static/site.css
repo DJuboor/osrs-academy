@@ -27,7 +27,6 @@ h2 { color: var(--orange); font-size: 16px; }
 p { margin: 8px 0; }
 code { font: inherit; color: var(--cyan); }
 pre { margin: 8px 0; padding: 8px; font: inherit; white-space: pre-wrap; word-break: break-word; color: var(--cyan); background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line); }
-.sha { word-break: break-all; }
 .dim { color: var(--dim); }
 .good { color: var(--green); }
 
@@ -89,7 +88,6 @@ body[data-page=bench] .panel.lg-film { width: min(100%, 840px); padding: 8px; ma
 
 /* ---- forms: a label, its field, the field's hint (its rule, or what is wrong with it) right under it ---- */
 form label { display: block; margin-top: 14px; color: var(--orange); }
-form h2 + label { margin-top: 8px; }
 .opt { color: var(--dim); }
 input { width: 100%; min-height: 44px; padding: 8px 10px; color: var(--text); font: inherit; background: rgba(0, 0, 0, 0.6); border: 1px solid #8a826c; border-radius: 0; }
 input:focus { outline: 0; border-color: var(--yellow); }
@@ -125,7 +123,6 @@ li { margin: 6px 0; }
 .platforms { display: grid; gap: 10px; margin: 12px 0; }
 .platforms .btn { display: flex; justify-content: space-between; gap: 12px; }
 .platforms .btn span { color: var(--dim); font-weight: 400; }
-.how h2 { font-size: 1em; margin: 16px 0 4px; }
 .how ol { margin: 0; padding-left: 1.4em; }
 
 /* ---- hiscores: the skills down the side, the ranking beside them ---- */
@@ -143,7 +140,6 @@ li { margin: 6px 0; }
 .skills a.on { color: var(--yellow); background: rgba(0, 0, 0, 0.4); }
 .skills a:hover { color: var(--yellow); }
 .hs-body.one { grid-template-columns: minmax(0, 1fr); }
-[hidden] { display: none !important; }
 td small { font-size: inherit; color: var(--dim); }
 /* the speedrun records: the quest is the row's name, the holder beside its time */
 table.records th:first-child, table.records td:first-child { text-align: left; width: auto; }
@@ -206,7 +202,6 @@ footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 1
 /* ---- home: the hiscores, wiki and research cards ---- */
 .tile { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 4px 10px; align-items: start; }
 .tile img { margin-top: 2px; }
-.more { margin: 4px 0 0; text-align: right; }
 
 /* ---- the world list: who plays each world, by kind ---- */
 table.who { margin: 8px 0 4px; }
@@ -247,7 +242,6 @@ table.who abbr { text-decoration: none; cursor: help; }
 .dl-gh { position: absolute; top: 6px; right: 6px; }
 .dl-card .get .btn { display: inline-flex; gap: 14px; }
 .dl-card .get .btn span { color: var(--dim); font-weight: 400; }
-.soon { color: var(--orange); font-weight: 700; }
 details.how summary { cursor: pointer; color: var(--orange); }
 details.how ol { margin: 6px 0; padding-left: 1.4em; }
 
@@ -343,7 +337,6 @@ main:has(.eco-grid) { max-width: 1320px; }
 @media (max-width: 420px) { table.eco-items th, table.eco-items td { padding: 3px 2px; } }
 .eco-task { min-width: 0; }
 .eco-task .chart svg { width: 100%; height: auto; }
-main > .eco-task:only-child { width: 100%; max-width: 980px; margin-inline: auto; }
 .eco-task .lg-title { display: flex; align-items: center; gap: 8px; }
 .eco-task .lg-title img { width: 36px; height: 32px; object-fit: contain; image-rendering: pixelated; }
 .eco-rating { margin-left: auto; color: var(--text); font-weight: 400; }
@@ -437,7 +430,6 @@ table.releases td:nth-child(2) { text-align: left; }
 .chart line.ref { stroke: var(--dim); stroke-width: 1.5; stroke-dasharray: 2 4; }
 .chart line.ref.rl { stroke: var(--cyan); }
 .chart text.ref { fill: var(--dim); }
-.chart text.ref.rl { fill: var(--cyan); }
 .chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; margin-top: 6px; color: var(--dim); font-size: 14px; }
 .chart-legend span { display: inline-flex; align-items: center; gap: 8px; }
 .chart-legend line.ref { stroke: var(--dim); stroke-width: 1.5; stroke-dasharray: 2 4; }
@@ -478,14 +470,12 @@ body[data-page=research] .lg-panel > .chips { margin: 0 0 10px; }
 .ld-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 #ld-arena { display: flex; flex-wrap: wrap; }
 #ld-arena button { flex: 1 1 auto; margin-bottom: -1px; }
-.ld-grid h3 { margin-top: 4px; }
 table.ld-table td, table.ld-table th { padding: 3px 6px; }
 table.ld-table td:first-child, table.ld-table th:first-child { text-align: left; width: auto; }
 table.ld-table td:nth-child(2), table.ld-table td:nth-child(3) { text-align: left; }
 table.ld-table thead th { text-align: right; }
 table.ld-table thead th:nth-child(-n+3) { text-align: left; }
 table.ld-table tr.ref td { color: var(--cyan); }
-.seg + .scroll { margin-top: 6px; }
 .lg-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; }
 .task-group { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 6px; padding: 5px 0; }
 .task-group + .task-group { border-top: 1px solid #ffffff13; }
@@ -532,7 +522,6 @@ a.tr-chip:hover { color: var(--yellow); }
 .tr-chip.none { color: var(--dim); background: none; border-style: dashed; }
 .tr-body { display: flex; gap: 16px; align-items: stretch; margin-top: 12px; }
 .tr-rail { flex: 0 0 36px; display: flex; flex-direction: column; gap: 10px; }
-.tr-group { color: var(--dim); font-family: RuneScapeSmall, RuneScape, sans-serif; font-size: 16px; white-space: nowrap; }
 .tr-icons { display: grid; grid-template-columns: 36px; gap: 4px; }
 .tr-task { display: grid; place-items: center; height: 31px; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(0, 0, 0, 0.5); border-radius: 4px; }
 .tr-task img { width: 26px; height: 23px; object-fit: scale-down; image-rendering: pixelated; }
@@ -576,7 +565,6 @@ a.tr-chip:hover { color: var(--yellow); }
     .tr-body { flex-direction: column; }
     .tr-log { flex: none; max-height: 420px; }
     .tr-rail { flex: none; flex-direction: row; flex-wrap: wrap; gap: 4px 10px; }
-    .tr-rail .tr-group { display: none; }
     .tr-icons { grid-template-columns: repeat(6, 36px); margin: 0; }
 }
 /* a copy button on a code sample: an icon inside the sample's top right corner, clear of the panel's rim */
@@ -914,7 +902,6 @@ table.usage td:nth-child(3) { color: var(--yellow); }
 #ld-upcoming { margin-top: 8px; }
 #ld-tour h4 { color: var(--orange); margin: 10px 0 5px; }
 #ld-msg:empty { display: none; }
-#ladder .entry-guide { margin: 4px 0; }
 #ld-table td:nth-child(3) { color: var(--dim); }
 #ld-table td:nth-child(4), #ld-table td:nth-child(5) { text-align: right; }
 @media (max-width: 720px) {

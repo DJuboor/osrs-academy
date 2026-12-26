@@ -19,7 +19,8 @@ A ranking or page a world answered stays as it was while that world is down (res
                                                       research/rl/league/releases.json), which the map names them by
     GET  /api/league/replays?world=&view=&name=&tournament=  the map's Replays tab (the world's /api/league/replays): picks,
                                                       a bracket, the Bench's leaders or one bot's
-    GET  /api/league/replay?world=&id=                one kept League replay, tick by tick (the world's /api/league/replay)
+    GET  /api/league/replay?world=&id=                one kept League replay, tick by tick (the world's /api/league/replay; without a
+                                                      world, the first that kept it)
     GET  /bench/traces?trace=&task=                   the Bench's Traces panel alone for a model and a task (traces/<job>.json beside
                                                       this file, research/rl/rs_rl/benchtrace.py)
     GET  /api/downloads                               the client's build and the files the last ship placed, each with where it is
@@ -81,7 +82,7 @@ import ssl
 import threading
 import time
 from collections import OrderedDict, deque
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
 from email.message import EmailMessage
 from email.utils import getaddresses
@@ -730,8 +731,15 @@ class Site:
         """One kept League replay (the world's /api/league/replay: the fight, and every tick its fighters as the feed drew
         them, with their kits when they changed), as gzipped JSON bytes, the world's own; kept here once the world had it,
         so a crowd watching one replay asks for it once. 404 for anything the world did not keep."""
-        wid = int(q["world"]) if q.get("world", "").isdigit() else self.default_world()
+        wid = int(q["world"]) if q.get("world", "").isdigit() else 0
         rid = q.get("id", "")
+        if not wid:  # a link that names no world (the page asks with 0): each is asked, the home first
+            answers = []
+            for w in sorted(self.worlds, key=lambda w: w != self.default_world()):
+                answers.append(self.league_replay({"world": str(w), "id": rid}))
+                if answers[-1][0] == 200:
+                    return answers[-1]
+            return max(answers, key=lambda a: a[0])  # a world that does not answer may be the one that kept it
         if wid not in self.worlds or not REPLAY_ID.fullmatch(rid):
             return 404, b'{"error": "no such replay"}'
         if rid in BASELINE_IDS:
@@ -2075,14 +2083,19 @@ class Handler(BaseHTTPRequestHandler):
             body, extra = gzip.decompress(body), {k: v for k, v in extra.items() if k != "Content-Encoding"}  # gzipped already: undone for a client that takes none
         elif len(body) > 1024 and "gzip" in self.headers.get("Accept-Encoding", "") and ctype.startswith(("text/", "application/json")) and "Content-Encoding" not in (extra or {}):
             body, extra = gzip.compress(body, 5), {**(extra or {}), "Content-Encoding": "gzip"}
-        self.send_response(code)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(body)))
-        for k, v in {**SECURITY, "Vary": "Accept-Encoding", **(extra or {})}.items():
-            self.send_header(k, v)
-        self.end_headers()
+        self.head(code, ctype, len(body), {"Vary": "Accept-Encoding", **(extra or {})})
         if self.command != "HEAD":
             self.wfile.write(body)
+
+    def head(self, code: int, ctype: str, length: int, extra: dict, cookies: Iterable[str] = ()) -> None:
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(length))
+        for k, v in {**SECURITY, **extra}.items():
+            self.send_header(k, v)
+        for c in cookies:
+            self.send_header("Set-Cookie", c)
+        self.end_headers()
 
     def json(self, code: int, obj, cache: str = "no-store") -> None:
         self.send(code, json.dumps(obj).encode(), "application/json; charset=utf-8", {"Cache-Control": cache})
@@ -2137,14 +2150,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def answer(self, status: int, d: dict, cookies: list[str]) -> None:
         body = json.dumps(d).encode()
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        for k, v in {**SECURITY, "Cache-Control": "no-store"}.items():
-            self.send_header(k, v)
-        for c in cookies:
-            self.send_header("Set-Cookie", c)
-        self.end_headers()
+        self.head(status, "application/json; charset=utf-8", len(body), {"Cache-Control": "no-store"}, cookies)
         self.wfile.write(body)
 
     def address(self) -> str:
@@ -2346,12 +2352,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def stream(self, f: Path, start: int, end: int, code: int, ctype: str, extra: dict) -> None:
         """Bytes [start, end] of [f], sent 64 KB at a time."""
-        self.send_response(code)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(end - start + 1))
-        for k, v in {**SECURITY, **extra}.items():
-            self.send_header(k, v)
-        self.end_headers()
+        self.head(code, ctype, end - start + 1, extra)
         if self.command == "HEAD":
             return
         with f.open("rb") as fh:
@@ -2418,18 +2419,8 @@ class Handler(BaseHTTPRequestHandler):
             if "/static/" in rel and ctype.startswith(("text/", "application/javascript", "application/json", "application/wasm")):
                 body = self.packed[str(f)] = gzip.compress(body, 9)
         if str(f) in self.packed:
-            if "gzip" not in self.headers.get("Accept-Encoding", ""):
-                body = gzip.decompress(body)
-            else:
-                extra["Content-Encoding"] = "gzip"
-        self.send_response(200)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(body)))
-        for k, v in {**SECURITY, "Vary": "Accept-Encoding", **extra, "Content-Security-Policy": MAP_CSP}.items():
-            self.send_header(k, v)
-        self.end_headers()
-        if self.command != "HEAD":
-            self.wfile.write(body)
+            extra["Content-Encoding"] = "gzip"
+        self.send(200, body, ctype, {**extra, "Content-Security-Policy": MAP_CSP})
 
     def download(self, key: str) -> None:
         """Sends the visitor to a client zip where it is served from (the proxy's disk, else the world): never passed through here."""

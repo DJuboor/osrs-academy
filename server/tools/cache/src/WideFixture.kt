@@ -6,7 +6,6 @@ import org.openrs2.cache.Cache
 import org.openrs2.cache.DiskStore
 import org.openrs2.cache.Store
 import java.nio.file.Files
-import java.nio.file.Path
 import java.nio.file.Paths
 
 /** The fixture's model past 65535, and one under it that the same definitions name. */

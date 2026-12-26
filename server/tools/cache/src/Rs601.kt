@@ -735,11 +735,9 @@ fun if601To530(d: ByteArray, keepHooks: Boolean = false, moved: Map<Int, Int> = 
 
 /** Ports [DG_IFACES] and [DG_SPRITES], checking every other sprite and font they show is 530's alike. */
 fun portDgInterfaces(cache: Cache, dir: Path, dryRun: Boolean) {
-    fun ours(a: Int, g: Int, f: Int): ByteArray? =
-        if (!cache.exists(a, g, f)) null else cache.read(a, g, f).let { try { io.netty.buffer.ByteBufUtil.getBytes(it) } finally { it.release() } }
     var changed = 0
     fun write(a: Int, g: Int, f: Int, bytes: ByteArray) {
-        if (ours(a, g, f)?.contentEquals(bytes) == true) return
+        if (cache.readOrNull(a, g, f)?.contentEquals(bytes) == true) return
         changed++
         if (!dryRun) cache.write(a, g, f, io.netty.buffer.Unpooled.wrappedBuffer(bytes))
     }
@@ -751,7 +749,7 @@ fun portDgInterfaces(cache: Cache, dir: Path, dryRun: Boolean) {
         val moved = DG_MOVED[g]
         if (moved != null) { write(8, moved, 0, mine); if (Files.exists(font)) write(13, moved, 0, fontMetrics(font)); continue }
         if (Files.exists(font)) continue // 494-496, 530's own small and bold fonts: 601 redrew a glyph or two
-        val have = checkNotNull(ours(8, g, 0)) { "sprite group $g: 530 has none, and it is not in DG_SPRITES" }
+        val have = checkNotNull(cache.readOrNull(8, g, 0)) { "sprite group $g: 530 has none, and it is not in DG_SPRITES" }
         val a = Sprites.decode(mine); val c = Sprites.decode(have)
         check(a.size == c.size && a.indices.all { (Sprites.difference(a[it], c[it]) ?: 99.0) <= 4.0 }) { "sprite group $g: 601's is not 530's: add it to DG_MOVED" }
     }
@@ -771,26 +769,26 @@ fun portDgInterfaces(cache: Cache, dir: Path, dryRun: Boolean) {
     write(SCRIPTS, DG_GUIDE_TABS, 0, Files.readAllBytes(dir.resolve("script/$DG_GUIDE_TABS.dat")).also { Cs2(it) })
     write(SCRIPTS, DG_GUIDE_ROWS, 0, guideRows(Files.readAllBytes(dir.resolve("script/$DG_GUIDE_ROWS.dat"))))
     run {
-        val cs = Cs2(checkNotNull(ours(SCRIPTS, DG_SCROLL_PROC, 0)) { "530's scroll proc $DG_SCROLL_PROC" })
+        val cs = Cs2(checkNotNull(cache.readOrNull(SCRIPTS, DG_SCROLL_PROC, 0)) { "530's scroll proc $DG_SCROLL_PROC" })
         if (cs.ops.take(DG_SCROLL_TWIN.size) != DG_SCROLL_TWIN.map { it.first } || cs.operands.take(DG_SCROLL_TWIN.size) != DG_SCROLL_TWIN.map { it.second }) {
             cs.ops.addAll(0, DG_SCROLL_TWIN.map { it.first }); cs.operands.addAll(0, DG_SCROLL_TWIN.map { it.second })
             write(SCRIPTS, DG_SCROLL_PROC, 0, cs.encode())
         }
     }
     for ((s, case) in DG_GUIDE_CASES) {
-        val cs = Cs2(checkNotNull(ours(SCRIPTS, s, 0)) { "530's guide script $s" })
+        val cs = Cs2(checkNotNull(cache.readOrNull(SCRIPTS, s, 0)) { "530's guide script $s" })
         if (cs.ops.take(case.size) == case.map { it.first } && cs.operands.take(case.size) == case.map { it.second }) continue
         cs.ops.addAll(0, case.map { it.first }); cs.operands.addAll(0, case.map { it.second })
         write(SCRIPTS, s, 0, cs.encode())
     }
     for (e in DG_ENUMS) write(ENUM_ARCHIVE, e ushr 8, e and 0xff, Files.readAllBytes(dir.resolve("enum/$e.dat")))
     write(ENUM_ARCHIVE, SKILL_NAMES_ENUM ushr 8, SKILL_NAMES_ENUM and 0xff,
-        enumWith(checkNotNull(ours(ENUM_ARCHIVE, SKILL_NAMES_ENUM ushr 8, SKILL_NAMES_ENUM and 0xff)), DUNGEONEERING_SKILL, "Dungeoneering"))
+        enumWith(checkNotNull(cache.readOrNull(ENUM_ARCHIVE, SKILL_NAMES_ENUM ushr 8, SKILL_NAMES_ENUM and 0xff)), DUNGEONEERING_SKILL, "Dungeoneering"))
     portBindSetup(dir.resolveSibling("rs2013"), ::write)
     portDgMap(::write)
-    portDgSpellbook(dir.resolveSibling("rs634"), ::write, ::ours)
-    buildDgAutocast(::write, ::ours)
-    portDgEndScreen(dir.resolveSibling("rs634").resolve("endscreen"), ::write, ::ours)
+    portDgSpellbook(dir.resolveSibling("rs634"), ::write, cache::readOrNull)
+    buildDgAutocast(::write, cache::readOrNull)
+    portDgEndScreen(dir.resolveSibling("rs634").resolve("endscreen"), ::write, cache::readOrNull)
     println("601 interfaces and sprites: ${if (changed == 0) "nothing to change" else if (dryRun) "$changed would change" else "$changed changed"}")
     portDg634Interfaces(cache, dir.resolve("634"), dir, dryRun)
     portCourt634Interfaces(cache, dir.resolve("634"), dryRun)
@@ -831,18 +829,18 @@ fun fontMetrics(f: Path): ByteArray {
     return d.copyOfRange(2, 258) + d[261]
 }
 
+/** Whether two sprites look the same: as many frames, each within 4 of the other. */
+fun alike(a: ByteArray, b: ByteArray?): Boolean {
+    if (b == null) return false
+    val x = Sprites.decode(a); val y = Sprites.decode(b)
+    return x.size == y.size && x.indices.all { (Sprites.difference(x[it], y[it]) ?: 99.0) <= 4.0 }
+}
+
 /** Ports [DG_634_IFACES] from [dir] (634's export), their sprites kept where 530's or 601's ([dir601]) are alike, else moved. */
 fun portDg634Interfaces(cache: Cache, dir: Path, dir601: Path, dryRun: Boolean) {
-    fun ours(a: Int, g: Int, f: Int): ByteArray? =
-        if (!cache.exists(a, g, f)) null else cache.read(a, g, f).let { try { io.netty.buffer.ByteBufUtil.getBytes(it) } finally { it.release() } }
-    fun alike(a: ByteArray, b: ByteArray?): Boolean {
-        if (b == null) return false
-        val x = Sprites.decode(a); val y = Sprites.decode(b)
-        return x.size == y.size && x.indices.all { (Sprites.difference(x[it], y[it]) ?: 99.0) <= 4.0 }
-    }
     var changed = 0
     fun write(a: Int, g: Int, f: Int, bytes: ByteArray) {
-        if (ours(a, g, f)?.contentEquals(bytes) == true) return
+        if (cache.readOrNull(a, g, f)?.contentEquals(bytes) == true) return
         changed++
         if (!dryRun) cache.write(a, g, f, io.netty.buffer.Unpooled.wrappedBuffer(bytes))
     }
@@ -853,7 +851,7 @@ fun portDg634Interfaces(cache: Cache, dir: Path, dir601: Path, dryRun: Boolean) 
         val font = dir.resolve("font/$g.dat")
         if (Files.exists(font) && g < 1709) continue // 530's own small and bold fonts, as for 601's
         val f601 = dir601.resolve("sprite/$g.dat")
-        val same = if (g in DG_SPRITES) Files.exists(f601) && alike(mine, Files.readAllBytes(f601)) else alike(mine, ours(8, g, 0))
+        val same = if (g in DG_SPRITES) Files.exists(f601) && alike(mine, Files.readAllBytes(f601)) else alike(mine, cache.readOrNull(8, g, 0))
         if (same) continue
         val to = moved.getOrPut(g) { check(free.hasNext()) { "634 sprite $g: no free id in $DG_634_SPRITES" }; free.next() }
         write(8, to, 0, mine)

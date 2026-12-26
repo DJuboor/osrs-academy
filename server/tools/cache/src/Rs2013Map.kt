@@ -1,8 +1,6 @@
 package academy.cache
 
-import io.netty.buffer.ByteBufUtil
 import io.netty.buffer.Unpooled
-import org.openrs2.cache.Cache
 import org.openrs2.crypto.SymmetricKey
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -196,17 +194,8 @@ private fun ByteArray.indexOf(v: Byte, from: Int): Int = (from until size).first
  */
 fun editRs2013Squares(root: Path, dryRun: Boolean) {
     val dir = root.toAbsolutePath().parent.parent.parent.resolve("server/tools/cache/rs2013/map")
-    val xteas = Files.readString(root.toAbsolutePath().parent.resolve("configs/xteas.json"))
-    fun key(region: Int): SymmetricKey {
-        val m = Regex("\"regionId\":\\s*\"$region\",\\s*\"keys\":\\s*\"([^\"]+)\"").find(xteas) ?: return SymmetricKey.ZERO
-        val k = m.groupValues[1].split(',').map { it.trim().toInt() }
-        return SymmetricKey(k[0], k[1], k[2], k[3])
-    }
+    val key = MapKeys(root)
     openCache(root).use { cache ->
-        fun bytes(archive: Int, group: Int, file: Int): ByteArray? =
-            if (!cache.exists(archive, group, file)) null else cache.read(archive, group, file).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
-        fun mapBytes(group: String, key: SymmetricKey): ByteArray? =
-            if (!cache.exists(MAPS, group)) null else cache.read(MAPS, group, 0, key).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
         val pieces = HashSet<Int>() // the packs' loc definitions that carry a model (opcode 1, or 151 past model 65535)
         val placedBy = HashMap<String, Pair<ByteArray?, ByteArray?>>() // a pack's terrain and locs, checked once every piece is known
         val writes = ArrayList<() -> Unit>()
@@ -268,7 +257,7 @@ fun editRs2013Squares(root: Path, dryRun: Boolean) {
                         }
                         if (kind == MODEL) SoftwareLimits.faultOld(data)?.let { error("$region.pack model $id: $it") }
                         if (kind == LOC && data.isNotEmpty() && (data[0].toInt() and 0xff) in setOf(1, 151)) pieces += id
-                        if (bytes(archive, group, file)?.contentEquals(data) == true) continue
+                        if (cache.readOrNull(archive, group, file)?.contentEquals(data) == true) continue
                         changed++
                         writes += { if (kind == MODEL) cache.writeModel(id, data) else cache.write(archive, group, file, Unpooled.wrappedBuffer(data)) }
                     }
@@ -276,7 +265,7 @@ fun editRs2013Squares(root: Path, dryRun: Boolean) {
                         val group = (if (kind == TERRAIN) "m" else "l") + "${id shr 8}_${id and 0xff}"
                         val k = if (kind == TERRAIN) SymmetricKey.ZERO else key(id)
                         if (kind == TERRAIN) terrain = data else placed = data
-                        if (mapBytes(group, k)?.contentEquals(data) == true) continue
+                        if (cache.mapOrNull(group, k)?.contentEquals(data) == true) continue
                         changed++
                         writes += { cache.write(MAPS, group, 0, Unpooled.wrappedBuffer(data), k) }
                     }
@@ -284,7 +273,7 @@ fun editRs2013Squares(root: Path, dryRun: Boolean) {
                         val group = cString(data, 0)
                         val name = cString(data, group.length + 1)
                         val bytes = data.copyOfRange(group.length + name.length + 2, data.size)
-                        val now = if (cache.exists(WORLD_MAP, group, name)) cache.read(WORLD_MAP, group, name).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } } else null
+                        val now = if (cache.exists(WORLD_MAP, group, name)) cache.read(WORLD_MAP, group, name).bytes() else null
                         if (now?.contentEquals(bytes) == true) continue
                         changed++
                         writes += { cache.write(WORLD_MAP, group, name, Unpooled.wrappedBuffer(bytes)) }
@@ -292,7 +281,7 @@ fun editRs2013Squares(root: Path, dryRun: Boolean) {
                     WORLDMAP_AREA -> {
                         val group = cString(data, 0)
                         val areas = cache.list(WORLD_MAP, "details").asSequence().map { it.id }.associateWith { file ->
-                            cache.read(WORLD_MAP, "details", file).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
+                            cache.read(WORLD_MAP, "details", file).bytes()
                         }
                         val same = areas.entries.firstOrNull { cString(it.value, 0) == group }
                         if (same?.value?.contentEquals(data) == true) continue

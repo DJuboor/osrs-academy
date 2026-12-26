@@ -611,6 +611,18 @@ def test_a_replay_is_asked_of_its_world_once_and_only_by_a_kept_replays_id():
     assert len(world.calls) == 2
 
 
+def test_a_replays_link_without_a_world_finds_the_world_that_kept_it():
+    # Given a replay only Normal kept, and Express (the home) first asked
+    kept, none = gzip.compress(b'{"id": "n1"}'), (404, b"")
+    answers = {"http://express/api/league/replay?id=n1": none, "http://normal/api/league/replay?id=n1": (200, kept)}
+    site = serve.Site(CONFIG, fetch_gz=lambda url: answers.get(url, none))
+    # When its link names no world (the page asks with 0), Then it opens; one that no world kept is not found
+    assert site.league_replay({"world": "0", "id": "n1"}) == site.league_replay({"id": "n1"}) == (200, kept)
+    assert site.league_replay({"world": "0", "id": "n2"})[0] == 404
+    # And a world that is named is the only one asked
+    assert site.league_replay({"world": "6", "id": "n1"})[0] == 404
+
+
 def test_the_bench_list_and_its_replays_are_the_sites_own_kept_folder(tmp_path, monkeypatch):
     monkeypatch.setattr(serve, "BASELINE_ROWS", {})
     # Given a folder of the Bench's fights exported from the world that played them, and Express, which keeps none
