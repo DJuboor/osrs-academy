@@ -421,6 +421,10 @@ object BankSetups {
         val state = sorted(player) ?: return
         if (was != id && state.find(id) != null) return // it has a cell of its own
         state.pattern!!.flatMap { it.spots }.filter { it.id == was }.forEach { it.id = id; it.marks = it.marks.replace("o", "") }
+        for (setup in setOfNotNull(state.saved, state.setup)) { // where it was put by hand is where it is put
+            for (pins in setup.pins.values) pins.remove(was)?.let { pins.putIfAbsent(id, it) }
+            setup.moved.remove(was)?.let { setup.moved.putIfAbsent(id, it) }
+        }
         send(player)
     }
 

@@ -1,5 +1,6 @@
 package tests
 
+import content.item.ItemFamily
 import MockPlayer
 import MockSession
 import TestUtils
@@ -464,6 +465,25 @@ class BankSetupsTest {
         click(q, BAR, 7)
         drag(q, GRID, q.bank.getSlot(Item(995)), 39, 0); assertTrue("995m" in pattern(q))
         click(q, CELLS, cell(pattern(q), 995), 2); assertFalse("995m" in pattern(q))
+        assertNull(broken(q))
+    }
+
+    @Test fun anItemMovedByHandStaysThereAsAnotherOfItsVariants() {
+        val p = sorted("banksetupworn", listOf(995, 556, 555, 4708, 560, 565), auto = true)
+        click(p, BAR, 7)
+        drag(p, GRID, p.bank.getSlot(Item(4708)), 39, 0); assertTrue("4708m" in pattern(p)) // Ahrim's hood, sent to a tab
+        take(p, 4708); deposit(p, 4856) // and banked again worn
+        val at = tab(p, 4856); assertTrue("4856m" in pattern(p))
+        click(p, SORT); assertEquals(at, tab(p, 4856)); assertTrue("4856m" in pattern(p))
+        assertNull(broken(p))
+        val q = sorted("banksetupwornpin", listOf(4708, 4712, 4714, 4710))
+        click(q, BAR, 7)
+        val before = ids(q, 0)
+        drag(q, GRID, 0, GRID, before.lastIndex); assertTrue("${before[0]}p" in pattern(q))
+        val moved = ids(q, 0); assertNotEquals(before, moved)
+        val worn = ItemFamily.of(before[0]).let { fresh -> (4856..4999).first { ItemFamily.of(it) == fresh } }
+        take(q, before[0]); deposit(q, worn)
+        click(q, SORT); assertEquals(moved.map { if (it == before[0]) worn else it }, ids(q, 0)); assertTrue("${worn}p" in pattern(q))
         assertNull(broken(q))
     }
 
