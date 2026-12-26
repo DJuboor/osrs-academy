@@ -1,8 +1,8 @@
 package content.area.tutisland
 
 import content.skill.smithing.Bar
-import content.area.tutisland.RatPenDialogue
 import core.api.*
+import core.game.dialogue.ChatAnim
 import core.game.event.ResourceProducedEvent
 import core.game.node.scenery.Scenery
 import core.game.system.task.Pulse
@@ -44,15 +44,15 @@ class TutorialListeners : InteractionListener {
     val FURNACE = 3044
 
     /**
-     * Lets the player through one of the island's doors, which going through at [step] ends. It is shut before that step
-     * and open to them for good after it, and the step ends only with the walk through: a door somebody else is walking
-     * through does not open, and is there to be clicked again.
+     * Lets the player through one of the island's doors, which going through at [step] ends. It is shut before that step,
+     * and says [why], and open to them for good after it, and the step ends only with the walk through: a door somebody
+     * else is walking through does not open, and is there to be clicked again.
      */
-    private fun openDoor(player: Player, door: Scenery, step: Int): Boolean {
+    private fun openDoor(player: Player, door: Scenery, step: Int, why: String): Boolean {
         val stage = getAttribute(player, "tutorial:stage", 0)
-        if (stage >= step && handleAutowalkDoor(player, door) && stage == step) {
-            setAttribute(player, "tutorial:stage", step + 1)
-            TutorialStage.load(player, step + 1)
+        if (stage < step) openDialogue(player, ShutDoor(why))
+        else if (handleAutowalkDoor(player, door) && stage == step) {
+            TutorialStage.reach(player, step + 1)
         }
         return true
     }
@@ -63,11 +63,14 @@ class TutorialListeners : InteractionListener {
             return@on true
         }
 
-        on(GUIDE_HOUSE_DOOR, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 3) }
+        on(GUIDE_HOUSE_DOOR, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 3,
+            "You need to talk to the RuneScape Guide before you are allowed to proceed through this door.") }
 
-        on(FIRST_GATE, IntType.SCENERY, "open") { player, gate -> openDoor(player, gate as Scenery, 16) }
+        on(FIRST_GATE, IntType.SCENERY, "open") { player, gate -> openDoor(player, gate as Scenery, 16,
+            "You need to talk to the Survival Guide and complete her tasks before you are allowed to proceed through this gate.") }
 
-        on(COOKS_DOOR, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 17) }
+        on(COOKS_DOOR, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 17,
+            "You need to talk to the Survival Guide and complete her tasks before you are allowed to proceed through this door.") }
 
         fun cookBread(player: Player, dough: Item): Boolean {
             if (getAttribute(player, "tutorial:stage", 0) < 20) {
@@ -85,8 +88,7 @@ class TutorialListeners : InteractionListener {
                 } else {
                     replaceSlot(player, dough.slot, Item(Items.BREAD_2309), dough)
                     if (getAttribute(player, "tutorial:stage", 0) == 20) {
-                        setAttribute(player, "tutorial:stage", 21)
-                        TutorialStage.load(player, 21)
+                        TutorialStage.reach(player, 21)
                     }
                     return@queueScript stopExecuting(player)
                 }
@@ -101,17 +103,20 @@ class TutorialListeners : InteractionListener {
             return@onUseWith cookBread(player, dough as Item)
         }
 
-        on(COOKS_EXIT, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 22) }
+        on(COOKS_EXIT, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 22,
+            "You need to finish the Master Chef's tasks first.") }
 
-        on(QUEST_ENTER, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 26) }
+        on(QUEST_ENTER, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 26,
+            "You should try turning run on before continuing.") }
 
         on(QUEST_LADDER, IntType.SCENERY, "climb-down") { player, ladder ->
-            if(getAttribute(player, "tutorial:stage", 0) < 29)
+            if(getAttribute(player, "tutorial:stage", 0) < 29) {
+                openDialogue(player, NotYetDialogue(ChatAnim.FRIENDLY, "I don't think you're ready to go down there yet."), NPC(NPCs.QUEST_GUIDE_949))
                 return@on true
+            }
 
             if (getAttribute(player, "tutorial:stage", 0) == 29) {
-                setAttribute(player, "tutorial:stage", 30)
-                TutorialStage.load(player, 30)
+                TutorialStage.reach(player, 30)
             }
             core.game.global.action.ClimbActionHandler.climbLadder(player, ladder.asScenery(), "climb-down")
         }
@@ -134,30 +139,29 @@ class TutorialListeners : InteractionListener {
             if (getAttribute(player, "tutorial:stage", 0) != 31) {
                 return@on true
             }
-            setAttribute(player, "tutorial:stage", 32)
-            TutorialStage.load(player, 32)
+            TutorialStage.reach(player, 32)
             return@on true
         }
         on(COPPER_ROCK, IntType.SCENERY, "prospect") { player, _ ->
             if (getAttribute(player, "tutorial:stage", 0) != 33) {
                 return@on true
             }
-            setAttribute(player, "tutorial:stage", 34)
-            TutorialStage.load(player, 34)
+            TutorialStage.reach(player, 34)
             return@on true
         }
 
-        on(COMBAT_GATES, IntType.SCENERY, "open") { player, gate -> openDoor(player, gate as Scenery, 43) }
+        on(COMBAT_GATES, IntType.SCENERY, "open") { player, gate -> openDoor(player, gate as Scenery, 43,
+            "You need to finish with Mining and Smithing first.") }
 
         on(RAT_GATES, IntType.SCENERY, "open") { player, gate ->
             val stage = getAttribute(player, "tutorial:stage", 0)
             if (stage !in 50..53) {
-                openDialogue(player, RatPenDialogue(), NPC(NPCs.COMBAT_INSTRUCTOR_944))
+                openDialogue(player, if (stage == 54) NotYetDialogue(ChatAnim.ANGRY, "No, don't enter the pit.", "Range the rats from outside the cage.")
+                    else NotYetDialogue(ChatAnim.ANGRY, "Oi, get away from there!", "Don't enter my rat pen unless I say so!"), NPC(NPCs.COMBAT_INSTRUCTOR_944))
                 return@on true
             }
             if (stage == 50) {
-                setAttribute(player, "tutorial:stage", 51)
-                TutorialStage.load(player, 51)
+                TutorialStage.reach(player, 51)
             }
             handleAutowalkDoor(player, gate as Scenery)
             return@on true
@@ -166,20 +170,23 @@ class TutorialListeners : InteractionListener {
         on(COMBAT_EXIT, IntType.SCENERY, "climb-up") { player, ladder ->
             val stage = getAttribute(player, "tutorial:stage", 0)
             if (stage < 55) {
+                openDialogue(player, NotYetDialogue(ChatAnim.ANGRY, "You're not ready to continue yet.", "You need to know about combat before you go on."), NPC(NPCs.COMBAT_INSTRUCTOR_944))
                 return@on true
             }
             if (stage == 55) {
-                setAttribute(player, "tutorial:stage", 56)
-                TutorialStage.load(player, 56)
+                TutorialStage.reach(player, 56)
             }
             core.game.global.action.ClimbActionHandler.climbLadder(player, ladder.asScenery(), "climb-up")
         }
 
-        on(BANK_EXIT, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 57) }
+        on(BANK_EXIT, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 57,
+            "You need to open your bank first.") }
 
-        on(FINANCE_EXIT, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 59) }
+        on(FINANCE_EXIT, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 59,
+            "You need to talk to the Financial Advisor before you are allowed to proceed through this door.") }
 
-        on(CHURCH_EXIT, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 66) }
+        on(CHURCH_EXIT, IntType.SCENERY, "open") { player, door -> openDoor(player, door as Scenery, 66,
+            "You need to finish Brother Brace's tasks before you are allowed to proceed through this door.") }
 
         fun smeltBronzeBar(player: Player): Boolean {
             if (getAttribute(player, "tutorial:stage", 0) < 38) {

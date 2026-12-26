@@ -1,12 +1,17 @@
 package content.area.tutisland
 
+import core.api.addItemOrDrop
 import core.api.getAttribute
+import core.api.splitLines
 import core.game.component.Component.setUnclosable
+import core.game.dialogue.ChatAnim
+import core.game.dialogue.DialogueLabeller
+import core.game.dialogue.DialogueOption
 import core.game.event.DialogueCloseEvent
 import core.game.event.EventHook
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
-import core.game.world.GameWorld.settings
+import core.game.node.item.Item
 import kotlin.also
 
 fun sendStageDialog(player: Player, stage: Int) {
@@ -138,8 +143,9 @@ fun sendStageDialog(player: Player, stage: Int) {
         )
         16 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Well done!",
-            "You've just cooked your first meal. When you're ready, click on",
-            "the gate shown and follow the path."
+            "You've just cooked your first meal. If you'd like a recap on",
+            "anything so far, speak to the Survival Expert. When you're ready,",
+            "click on the gate shown and follow the path."
         )
         17 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Find your next instructor",
@@ -180,7 +186,7 @@ fun sendStageDialog(player: Player, stage: Int) {
             "The Music Player",
             "From here you can control the music that plays. As you explore",
             "the world, more tunes are unlocked. When you're done, use the",
-            "next door to continue."
+            "next door to continue. For a recap, speak to the Master Chef."
         )
         23 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Emotes",
@@ -319,7 +325,7 @@ fun sendStageDialog(player: Player, stage: Int) {
             "",
             "So let's move on. Go through the gates shown by the arrow.",
             "Remember, you may need to move the camera to see your",
-            "surroundings.",
+            "surroundings. Speak to the guide for a recap at any time."
         )
         44 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Combat",
@@ -400,12 +406,14 @@ fun sendStageDialog(player: Player, stage: Int) {
         55 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Moving on.",
             "You have completed the tasks here. To move on, click on the",
-            "ladder shown."
+            "ladder shown. If you need to go over any of what you learnt",
+            "here, just talk to the Combat Instructor and he'll tell you what",
+            "he can."
         )
         56 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Banking.",
             "Follow the path to the front of a building: the Bank of",
-            settings!!.name + ", where you can store your most valued items.",
+            "RuneScape, where you can store your most valued items.",
             "To open your bank, right-click the booth indicated and",
             "select 'Open'."
         )
@@ -500,7 +508,13 @@ fun sendStageDialog(player: Player, stage: Int) {
             "Ask the mage about it.",
             ""
         )
-        70 -> player.dialogueInterpreter.sendHintWithBlueTitle(
+        70 -> if (getAttribute(player, "tutorial:splashed", false)) player.dialogueInterpreter.sendHintWithBlueTitle(
+            "Cast Wind Strike at a chicken.",
+            "That's it, you cast a spell! Sadly it didn't have any effect this",
+            "time, but the more you practice, the better you'll get. Repeat",
+            "this process until you successfully cast the spell. Click the",
+            "Wind Strike icon again and then select one of the chickens."
+        ) else player.dialogueInterpreter.sendHintWithBlueTitle(
             "Cast Wind Strike at a chicken.",
             "Now you have the runes you should see the Wind Strike icon at the",
             "top-left of your spellbook, second in from the left. Walk over",
@@ -532,5 +546,72 @@ fun sendStageDialog(entity: Entity) {
 object TutorialDialogPreserver : EventHook<DialogueCloseEvent> {
     override fun process(entity: Entity, event: DialogueCloseEvent) {
         sendStageDialog(entity)
+    }
+}
+
+/** Hands [items] over, what the pack has no room for at [player]'s feet: what the instructor's box says of those, if any. */
+fun handOver(player: Player, vararg items: Item): Array<String> {
+    val fell = items.filter { gift ->
+        val room = player.inventory.hasSpaceFor(gift)
+        addItemOrDrop(player, gift.id, gift.amount)
+        !room
+    }
+    if (fell.isEmpty()) return emptyArray()
+    val what = when {
+        items.size == 1 -> if (items[0].amount > 1) "they are" else "it is"
+        fell.size > 1 -> "both are"
+        else -> fell[0].let { "the ${it.name.lowercase()}" + if (it.amount > 1) "s are" else " is" }
+    }
+    return splitLines("Your inventory is full: $what on the ground under your feet.")
+}
+
+/** Why a door is shut, as 2006's told it; the step's hint is back as it closes. */
+class ShutDoor(private val why: String) : DialogueLabeller() {
+    override fun addConversation() {
+        line(*splitLines(why))
+        exec { player, _ -> sendStageDialog(player) }
+    }
+}
+
+/** An instructor's words to one who goes where he may not yet, or no longer needs to. */
+class NotYetDialogue(private val mood: ChatAnim, private vararg val words: String) : DialogueLabeller() {
+    override fun addConversation() {
+        npc(mood, *words)
+        exec { player, _ -> sendStageDialog(player) }
+    }
+}
+
+/** What an instructor tells again: the menu's [option], how the player asks for it, and his [words]. */
+class Lesson(val option: String, val asked: String, vararg val words: String)
+
+/** An instructor who can be come back to: what he taught, as 2006's instructors told it again. */
+abstract class InstructorDialogue : DialogueLabeller() {
+    private var told: String? = null
+
+    /**
+     * The labels "recap", his menu of [lessons], and "nowhere", which gives the step's hint back. The menu comes again
+     * after each of several, until [enough]; [farewell] answers that. It holds five lines: with five lessons, the one just told
+     * makes room for [enough].
+     */
+    protected fun recap(lessons: List<Lesson>, enough: String, farewell: String? = null, title: String = "What would you like to hear more about?") {
+        goto("recap") // from the greeting before it
+
+        label("recap")
+        options(
+            *lessons.map { DialogueOption("recap:${it.option}", it.option, it.asked) { _, _ -> lessons.size < 5 || it.option != told } }.toTypedArray(),
+            DialogueOption("recap:enough", enough) { _, _ -> lessons.size < 5 || told != null },
+            title = title)
+        for (lesson in lessons) {
+            label("recap:${lesson.option}")
+            for (words in lesson.words) npc(ChatAnim.FRIENDLY, words)
+            exec { _, _ -> told = lesson.option }
+            goto(if (lessons.size > 1) "recap" else "nowhere")
+        }
+        label("recap:enough")
+        if (farewell != null) npc(ChatAnim.FRIENDLY, farewell)
+        goto("nowhere")
+
+        label("nowhere")
+        exec { player, _ -> sendStageDialog(player) }
     }
 }

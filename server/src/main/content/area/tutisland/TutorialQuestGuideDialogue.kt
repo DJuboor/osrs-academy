@@ -1,9 +1,10 @@
 package content.area.tutisland
 
 import core.api.getAttribute
-import core.api.setAttribute
+import core.api.openDialogue
 import core.api.setVarbit
 import core.game.component.Component
+import core.game.dialogue.ChatAnim
 import core.game.dialogue.DialoguePlugin
 import core.game.dialogue.FacialExpression
 import core.game.node.entity.npc.NPC
@@ -49,7 +50,7 @@ class TutorialQuestGuideDialogue(player: Player? = null) : DialoguePlugin(player
                 )
             )
 
-            else -> return false
+            else -> openDialogue(player, QuestGuideAgain(), npc)
         }
         return true
     }
@@ -107,8 +108,7 @@ class TutorialQuestGuideDialogue(player: Player? = null) : DialoguePlugin(player
                 ).also { stage++ }
                 3 -> {
                     end()
-                    setAttribute(player, "tutorial:stage", 29)
-                    TutorialStage.load(player, 29)
+                    TutorialStage.reach(player, 29)
                 }
             }
         }
@@ -118,5 +118,21 @@ class TutorialQuestGuideDialogue(player: Player? = null) : DialoguePlugin(player
 
     override fun getIds(): IntArray {
         return intArrayOf(NPCs.QUEST_GUIDE_949)
+    }
+}
+
+/** The quest guide once he has told all about quests. */
+class QuestGuideAgain : InstructorDialogue() {
+    override fun addConversation() {
+        exec { player, _ -> loadLabel(player, if (getAttribute(player, "tutorial:stage", 0) > 28) "again" else "nowhere") }
+
+        label("again")
+        npc(ChatAnim.ASKING, "Would you like to hear more about quests again?")
+        recap(listOf(
+            Lesson("Yes!", "Yes!",
+                "When you start a quest it will change colour to yellow, and to green when you've finished. This is so you can easily see what's complete, what's started and what's left to begin.",
+                "The start of quests are easy to find. Look out for the star icons on the minimap, just like the one you should see marking my house.",
+                "The quests themselves can vary greatly from collecting beads to hunting down dragons. Generally quests are started by talking to a non player character and will involve a series of tasks.",
+                "There's not a lot more I can tell you about questing. You have to experience the thrill of it yourself to fully understand. You may find some adventure in the caves under my house.")), "Nope, I'm ready to move on!", "Okay then.", "Would you like to hear more about quests again?")
     }
 }

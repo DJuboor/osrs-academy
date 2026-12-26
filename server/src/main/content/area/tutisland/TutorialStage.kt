@@ -4,6 +4,7 @@ import core.api.*
 import core.game.component.Component
 import content.area.tutisland.CharacterDesign
 import core.game.node.Node
+import core.game.node.entity.Entity
 import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.npc.NPC
@@ -26,6 +27,13 @@ import org.rs09.consts.NPCs
 object TutorialStage {
     /** The stages that wait for what the player has just begun, each with the stage that asks for it. */
     private val WAITING = mapOf(7 to 6, 9 to 8, 13 to 12, 36 to 35, 42 to 41, 52 to 51)
+
+    /** Takes [player] on to [step] and shows it. A step passed stays passed: whatever asks for an earlier one shows the player's own again. */
+    fun reach(player: Player, step: Int) {
+        val now = maxOf(step, getAttribute(player, "tutorial:stage", 0))
+        setAttribute(player, "/save:tutorial:stage", now)
+        load(player, now)
+    }
 
     /**
      * Performs stage actions for the player
@@ -504,6 +512,21 @@ object TutorialStage {
     @JvmStatic fun smithingLocked(player: Player, product: Int): Boolean =
         !player.isArtificial && !getAttribute(player, "tutorial:complete", false) && product != Items.BRONZE_DAGGER_1205
 
+    /**
+     * academy: the Magic Instructor's chickens, as in 2006: the first cast has no effect and the second lands and ends the
+     * step. Whether [entity]'s cast at [victim] lands, or null where the usual roll says so.
+     */
+    @JvmStatic fun castLands(entity: Entity, victim: Entity): Boolean? {
+        if (entity !is Player || victim !is NPC || victim.id != NPCs.CHICKEN_41 || getAttribute(entity, "tutorial:stage", 0) != 70) return null
+        if (getAttribute(entity, "tutorial:splashed", false)) {
+            reach(entity, 71)
+            return true
+        }
+        setAttribute(entity, "/save:tutorial:splashed", true)
+        sendStageDialog(entity)
+        return false
+    }
+
     @JvmStatic
     fun hideTabs(player: Player, login: Boolean)
     {
@@ -549,7 +572,7 @@ object TutorialStage {
     private fun updateProgressBar(player: Player)
     {
         val stage = getAttribute(player, "tutorial:stage", 0)
-        val percent = if(stage == 0) 0 else ((stage.toDouble() / 71.0) * 100.0).toInt()
+        val percent = if(stage == 0) 0 else ((stage.toDouble() / 72.0) * 100.0).toInt() // the last step is leaving, which takes the bar away
         val barPercent = if(stage == 0) 0 else (((percent.toDouble() / 100.0) * 20.0).toInt() + 1)
         setVarp(player, 406, barPercent)
         setInterfaceText(player, "$percent% Done", 371, 1)
