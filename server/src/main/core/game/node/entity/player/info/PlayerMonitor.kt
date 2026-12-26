@@ -11,6 +11,7 @@ import core.tools.Log
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import java.sql.Connection
+import java.sql.SQLException
 import java.util.concurrent.LinkedBlockingQueue
 import kotlin.math.abs
 
@@ -191,9 +192,19 @@ object PlayerMonitor {
         if (activeTask?.isActive == true)
             return
 
-        activeTask = db.runAsync {
-            while (eventQueue.isNotEmpty())
-                process(eventQueue.take(), it)
+        activeTask = db.runAsync { write(it) }
+    }
+
+    // academy: what is queued, oldest first. A row the database is too busy to take (another server's, over the same file) stays
+    // first in the queue for the next time; one that fails for any other reason is left out, so those behind it are written.
+    private fun write(conn: Connection) {
+        while (true) {
+            val event = eventQueue.peek() ?: return
+            try { process(event, conn) } catch (e: SQLException) {
+                if (e.errorCode == SQLITE_BUSY) return
+                core.api.log(this::class.java, Log.ERR, "a ${event.javaClass.simpleName} row was not written: ${e.message}")
+            }
+            eventQueue.remove()
         }
     }
 
@@ -202,10 +213,8 @@ object PlayerMonitor {
         init()
         if (activeTask != null)
             activeTask?.cancel("Interrupted by shutdown. This is probably fine.")
-        db.run {
-            while (eventQueue.isNotEmpty())
-                process(eventQueue.take(), it)
-        }
+        for (i in 1..FLUSHES) if (eventQueue.isNotEmpty()) db.run { write(it) } // academy: nothing writes a row left after these
+        if (eventQueue.isNotEmpty()) core.api.log(this::class.java, Log.ERR, "${eventQueue.size} player log events were not written: the database stayed busy")
     }
 
     private fun process(event: LogEvent, conn: Connection) {
@@ -269,6 +278,9 @@ object PlayerMonitor {
         data class WealthLog(val player: String, val uid: Int, val total: Long, val diff: Long, val timeStamp: Long) : LogEvent()
     }
 
+    private const val SQLITE_BUSY = 5
+    /** Tries at the last of the queue as the server stops, each up to the driver's 3 seconds for a busy database. */
+    private const val FLUSHES = 5
     private const val CHAT_LOG_INSERT = "INSERT INTO chat_logs(player,uid,type,message,timestamp) VALUES (?,?,?,?,?);"
     private const val TRADE_LOG_INSERT = "INSERT INTO trade_logs(player_a,player_b,uid_a,uid_b,items_a,items_b,timestamp) VALUES (?,?,?,?,?,?,?);"
     private const val MISC_LOG_INSERT = "INSERT INTO misc_logs(player,uid,type,details,timestamp) VALUES (?,?,?,?,?);"

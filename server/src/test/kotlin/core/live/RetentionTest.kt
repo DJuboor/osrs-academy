@@ -1,7 +1,10 @@
 package core.live
 
 import TestUtils
+import core.ServerConstants
+import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.PlayerMonitor
+import core.game.node.entity.skill.Skills
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotSame
 import org.junit.jupiter.api.Assertions.assertSame
@@ -9,7 +12,9 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.io.File
 import java.nio.file.Files
+import java.sql.DriverManager
 import java.time.LocalDate
+import kotlin.concurrent.thread
 
 import platform.live.Academy
 import platform.live.Retention
@@ -36,6 +41,36 @@ class RetentionTest {
         PlayerMonitor.prune(30) // rows other runs left
         assertEquals(0, PlayerMonitor.prune(30), "a row written just now is kept")
         assertTrue(PlayerMonitor.prune(30, System.currentTimeMillis() + 31 * 86_400_000L) >= 1, "31 days on, it goes")
+    }
+
+    private fun rows(p: Player): Int = DriverManager.getConnection("jdbc:sqlite:${ServerConstants.LOGS_PATH}playerlogs.db").use { c ->
+        c.createStatement().use { s -> s.executeQuery("SELECT COUNT(*) FROM chat_logs WHERE uid = ${p.details.uid} AND message = 'kept'").use { it.next(); it.getInt(1) } }
+    }
+
+    /** Two servers write the player log during an update's crossing: a row the other's write holds out is written after it. */
+    @Test fun aRowTheDatabaseWasTooBusyForIsWrittenLater() {
+        val p = TestUtils.getMockPlayer("busylog"); p.details.accountInfo.uid = 990_001
+        PlayerMonitor.forget(p.details.uid)
+        DriverManager.getConnection("jdbc:sqlite:${ServerConstants.LOGS_PATH}playerlogs.db").use { other ->
+            other.createStatement().use { it.execute("BEGIN IMMEDIATE") }
+            repeat(3) { PlayerMonitor.logChat(p, "public", "kept") }
+            val release = thread { Thread.sleep(4000); other.createStatement().use { it.execute("COMMIT") } } // past the 3 seconds a write waits
+            PlayerMonitor.flushRemainingEventsImmediately()
+            release.join()
+        }
+        assertEquals(3, rows(p))
+        PlayerMonitor.forget(p.details.uid)
+    }
+
+    /** A row that can never be written is left out, and those behind it are written. */
+    @Test fun aRowThatFailsHoldsUpNoneBehindIt() {
+        val p = TestUtils.getMockPlayer("bad'row"); p.details.accountInfo.uid = 990_002 // the quote ends the name in the xp row's SQL
+        PlayerMonitor.forget(p.details.uid)
+        PlayerMonitor.logXpGains(p, listOf(Skills.ATTACK to 1.0))
+        PlayerMonitor.logChat(p, "public", "kept")
+        PlayerMonitor.flushRemainingEventsImmediately()
+        assertEquals(1, rows(p))
+        PlayerMonitor.forget(p.details.uid)
     }
 
     /** The hiscores parse a save once and again only when the file changes. */
