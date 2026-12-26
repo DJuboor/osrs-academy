@@ -619,6 +619,7 @@ export class LiveMap {
         for (const t of list) {
             const m = t.m!;
             const npc = t.e.id != null;
+            if (npc && !this.players.form(t.e.id!)) continue; // nobody stands there, and nothing shows over it
             const size = m.size;
             const x = m.x + (size - 1) / 2,
                 z = m.z + (size - 1) / 2;

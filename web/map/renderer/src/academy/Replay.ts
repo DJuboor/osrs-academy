@@ -2007,6 +2007,7 @@ export class Replay {
         const taken: [number, number, number][] = []; // the names drawn: a name that would cover one goes above it
         for (const t of this.tracks.values()) {
             if (!this.shows(t.e.n, t.e.id != null)) continue;
+            if (t.e.id != null && !this.players.form(t.e.id)) continue; // nobody stands there, and nothing shows over it
             const size = this.size(t);
             const [x, z] = this.at(t, now).map((v) => v + (size - 1) / 2);
             const level = this.drawLevel(t.x1, t.z1, t.level);

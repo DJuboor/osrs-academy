@@ -536,8 +536,13 @@ export class NpcType extends Type {
             transformIndex = varManager.getVarp(this.transformVarp);
         }
 
+        // academy: a state without a form of its own takes the last, as one past the list does (rt4 NpcType.getMultiNpc)
         let transformId = this.transforms[this.transforms.length - 1];
-        if (transformIndex >= 0 && transformIndex < this.transforms.length - 1) {
+        if (
+            transformIndex >= 0 &&
+            transformIndex < this.transforms.length - 1 &&
+            this.transforms[transformIndex] !== -1
+        ) {
             transformId = this.transforms[transformIndex];
         }
 
@@ -545,5 +550,12 @@ export class NpcType extends Type {
             return undefined;
         }
         return loader.load(transformId);
+    }
+
+    /** academy: the type whose model stands for this one: its form where it goes by a player's state, else its own;
+     *  undefined where it has none, for which the client draws nothing (rt4 NpcType.getBodyModel). */
+    form(varManager: VarManager, loader: NpcTypeLoader): NpcType | undefined {
+        const form = this.transforms ? this.transform(varManager, loader) : this;
+        return form?.modelIds ? form : undefined;
     }
 }
