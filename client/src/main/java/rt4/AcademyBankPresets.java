@@ -453,6 +453,12 @@ public final class AcademyBankPresets {
 				}
 			}
 		}
+		for (int c = 25; c <= 42 && on; c++) { // the bank's script can lay its tabs out under the cover, as the bank changes
+			if (!all[c].hidden) {
+				all[c].hidden = true;
+				topTabHidden[c] = false;
+			}
+		}
 		if (!on) {
 			bankTitle = title.text == null ? null : title.text.toString();
 			return;

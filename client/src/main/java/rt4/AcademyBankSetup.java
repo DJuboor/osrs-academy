@@ -205,8 +205,10 @@ final class AcademyBankSetup {
 	/** Where things stand in a window [wide] or narrow (fixed mode), and [grow] px taller than 530's. */
 	static final class Layout {
 		final int cell, content, bar, viewH, scrollX, tabStep, nowX, barY, tabW;
+		final boolean wide;
 
 		Layout(boolean wide, int grow) {
+			this.wide = wide;
 			cell = wide ? 52 : 44;
 			content = wide ? 522 : 446; // from INDENT to where the headings and the list end
 			bar = wide ? 544 : 470;
@@ -1481,19 +1483,19 @@ final class AcademyBankSetup {
 		fill(x, y, b.w, b.h, lit ? LIT : DARK, 256);
 		outline(x, y, b.w, b.h, over ? PALE : lit ? AcademyOsrsUi.ORANGE : EDGE);
 		icon(g.icon, x + 5, y + 2, 24, 21, none ? 102 : 256);
-		int chip = x + b.w - 4 - 36, at = x + 35;
+		int chipW = layout.wide ? 36 : 32, chip = x + b.w - 4 - chipW, at = x + (layout.wide ? 35 : 31), gap = layout.wide ? 6 : 4;
 		String count = "" + g.count;
-		Font font = at + width(Fonts.p12Full, g.name) + 6 + width(Fonts.p11Full, count) < chip ? Fonts.p12Full : Fonts.p11Full;
-		at += text(font, g.name, at, y, b.h, lit ? 0xffffff : none ? 0xa98d63 : AcademyOsrsUi.ORANGE) + 6;
+		Font font = at + width(Fonts.p12Full, g.name) + gap + width(Fonts.p11Full, count) < chip ? Fonts.p12Full : Fonts.p11Full;
+		at += text(font, g.name, at, y, b.h, lit ? 0xffffff : none ? 0xa98d63 : AcademyOsrsUi.ORANGE) + gap;
 		text(Fonts.p11Full, count, at, y, b.h, COUNT);
-		fill(chip, y + 3, 36, 19, 0x1f1a14, 256);
+		fill(chip, y + 3, chipW, 19, 0x1f1a14, 256);
 		int icon = g.tab > 0 && g.tab <= screen.tabs.size() ? screen.tabs.get(g.tab - 1) : 0;
 		if (icon > 0) {
 			int w = width(Fonts.p11Full, "" + g.tab) + 20;
-			text(Fonts.p11Full, "" + g.tab, chip + (36 - w) / 2, y + 3, 19, 0xffff00);
-			icon(icon, chip + (36 - w) / 2 + w - 19, y + 4, 19, 17, 256);
+			text(Fonts.p11Full, "" + g.tab, chip + (chipW - w) / 2, y + 3, 19, 0xffff00);
+			icon(icon, chip + (chipW - w) / 2 + w - 19, y + 4, 19, 17, 256);
 		} else {
-			centred(g.tab > 0 ? "" + g.tab : "-", Fonts.p11Full, chip, y + 3, 36, 19, g.tab > 0 ? 0xffff00 : 0x7d735f);
+			centred(g.tab > 0 ? "" + g.tab : "-", Fonts.p11Full, chip, y + 3, chipW, 19, g.tab > 0 ? 0xffff00 : 0x7d735f);
 		}
 	}
 
