@@ -24,6 +24,7 @@ units) into server/tools/cache/rs601/ and out/rs601raw/, for src/Rs575.kt's 601 
 cache 283, 9 December 2010) into rs634/ for its 634 list: seqs, each with just its own frames, whose leading
 version byte (634's, 530's frames have none) is dropped, and objs (the Dungeoneering master cape)."""
 import bz2, json, lzma, os, struct, sys, urllib.request, zlib
+import pieces
 
 BUILD = 'rs634' if os.environ.get('RS634') else 'rs601' if os.environ.get('RS601') else 'rs575'
 CACHE = {'rs634': 283, 'rs601': 263}.get(BUILD, 2269)
@@ -170,10 +171,7 @@ def defn(kind, i):
 
 
 def save(rel, data):
-    p = os.path.join(OUT, rel)
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    if not (os.path.exists(p) and open(p, 'rb').read() == data):
-        with open(p, 'wb') as f: f.write(data)
+    pieces.save(os.path.join(OUT, rel), data)
 
 
 # --- 575's definition opcodes: each definition split into (opcode, payload), and the ids its payloads name. Every 575

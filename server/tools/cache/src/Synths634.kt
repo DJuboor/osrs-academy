@@ -12,14 +12,12 @@ const val SYNTHS = 4
  * Runs before the 575, 601 and 634 ports, whose seqs then keep the sounds they name ([synthIds], Rs575Porter.sounds).
  */
 fun editSynths(root: Path, dryRun: Boolean) {
-    val dir = root.toAbsolutePath().parent.parent.resolve("tools/cache/rs634/synth").toFile() // server/data/cache -> server/tools/...
-    val files = dir.listFiles().orEmpty().filter { it.name.endsWith(".dat") }.sortedBy { it.nameWithoutExtension.toInt() }
-    check(files.isNotEmpty()) { "$dir: rs634_synth.py's export is missing" }
+    val dir = root.toAbsolutePath().parent.parent.resolve("tools/cache/rs634/synth") // server/data/cache -> server/tools/...
+    val files = Pieces.ids(dir)
     openCache(root).use { cache ->
         var n = 0
-        for (f in files) {
-            val id = f.nameWithoutExtension.toInt()
-            val bytes = f.readBytes()
+        for (id in files) {
+            val bytes = Pieces.read(dir.resolve("$id.dat"))
             val have = if (cache.exists(SYNTHS, id, 0)) cache.read(SYNTHS, id, 0).bytes() else null
             if (have != null) { check(have.contentEquals(bytes)) { "sound $id is taken" }; continue }
             if (!dryRun) cache.write(SYNTHS, id, 0, Unpooled.wrappedBuffer(bytes))

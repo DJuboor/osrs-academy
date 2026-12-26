@@ -10,6 +10,7 @@ import core.game.world.map.RegionManager
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import java.io.File
+import java.util.zip.ZipFile
 import kotlin.random.Random
 
 /**
@@ -31,7 +32,9 @@ class DungeonMusicTest {
         }
         assertEquals(all.size, all.toSet().size, "a track in two sets")
         assertEquals(Boss.values().toSet(), FloorMusic.BOSS.keys)
-        val exported = File(repo, "server/tools/cache/rs634/music/song").list()!!.map { it.removeSuffix(".dat").toInt() }.toSet()
+        val music = File(repo, "server/tools/cache/rs634/music")
+        val exported = (ZipFile("$music.zip").use { z -> z.entries().toList().map { it.name } } + File(music, "song").list().orEmpty().map { "song/$it" })
+            .filter { it.startsWith("song/") }.map { it.removePrefix("song/").removeSuffix(".dat").toInt() }.toSet()
         assertEquals(emptyList<Int>(), (all + FloorMusic.DUNGEON_DEFEATED + FloorMusic.BORN_TO_DO_THIS).filter { it !in exported })
     }
 

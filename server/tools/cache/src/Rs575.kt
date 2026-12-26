@@ -379,7 +379,7 @@ internal class Rs575Porter(
 ) {
     /** Where a loc this export lacks is ported from (601's: cache 283's, under rs601/634). */
     var fallback: Rs575Porter? = null
-    fun file(rel: String): ByteArray = Files.readAllBytes(dir.resolve(rel).also { check(Files.exists(it)) { "${dir.fileName}/$rel: not exported" } })
+    fun file(rel: String): ByteArray = Pieces.read(dir.resolve(rel))
         .let { translate?.invoke(rel, it) ?: it }
     fun ours(archive: Int, group: Int, f: Int): ByteArray? = cache.readOrNull(archive, group, f)
 
@@ -506,7 +506,7 @@ internal class Rs575Porter(
 
     fun frameset(fs: Int, ids: Rs575Ids): Int = framesets.getOrPut(fs) {
         val d = dir.resolve("frames/$fs")
-        val files = d.toFile().list()!!.filter { it.endsWith(".dat") }.map { it.removeSuffix(".dat").toInt() }.sorted()
+        val files = Pieces.ids(d)
         val frames = files.associateWith { f -> file("frames/$fs/$f.dat").let { if (build == 634) Rs699Def.frame634(it) { b -> file("base/$b.dat") } else it }.also { it.put16(0, base(u16(it, 0), ids)) } }
         if (fs <= RS530_LAST.FRAMESET && cache.exists(FRAMES, fs) && cache.list(FRAMES, fs).asSequence().map { it.id }.toList() == files &&
             frames.all { (f, b) -> ours(FRAMES, fs, f)!!.contentEquals(b) }) return@getOrPut fs
@@ -875,7 +875,7 @@ internal class Rs575Porter(
 
     /** The loc a placement of [l] becomes: ported from this export, or from [fallback]'s when this one lacks it. */
     fun portLoc(l: Int, ids: Rs575Ids): Int =
-        if (l !in prefer && Files.exists(dir.resolve("loc/$l.dat"))) loc(placed(l), ids)
+        if (l !in prefer && Pieces.exists(dir.resolve("loc/$l.dat"))) loc(placed(l), ids)
         else checkNotNull(fallback) { "loc $l: not exported" }.portLoc(l, ids)
 
     val key by lazy { MapKeys(root) }
@@ -1024,8 +1024,8 @@ internal class Rs575Porter(
     }
 
     fun baseOf(fs: Int): String {
-        val f = dir.resolve("frames/$fs").toFile().list()!!.first()
-        val b = u16(Files.readAllBytes(dir.resolve("frames/$fs/$f")), 0)
+        val f = Pieces.ids(dir.resolve("frames/$fs")).first()
+        val b = u16(Pieces.read(dir.resolve("frames/$fs/$f.dat")), 0)
         return "$b->${bases[b]}"
     }
 

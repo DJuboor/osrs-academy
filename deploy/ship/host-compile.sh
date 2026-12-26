@@ -17,7 +17,7 @@ r=${R#\~/}
 server/tools/cache/build.sh || exit 2   # the game cache goes with server/ (research/rl/pool.sh's worlds read it), built when stale
 ssh $S "mkdir -p $R/compile/$name/server" || exit 2
 rsync -a --delete --exclude /target --exclude /tools/cache/target --exclude /tools/cache/base \
-  --exclude /tools/cache/osrs --exclude /tools/cache/models --exclude 'data/cache.build' --exclude 'data/players' \
+  --exclude /tools/cache/osrs --exclude /tools/cache/osrs.zip --exclude /tools/cache/models --exclude 'data/cache.build' --exclude 'data/players' \
   --exclude 'data/logs' --exclude 'data/academy/quest-helper/drafts' --filter 'P data/academy/quest-helper/' server/ $S:$r/compile/$name/server/ || exit 2
 rsync -a deploy/ship/remote-compile.sh $S:$r/compile/$name/compile.sh || exit 2
 # the copy is no git checkout: it carries its commit as the build (/health's build: an RL run's manifest records its worlds')

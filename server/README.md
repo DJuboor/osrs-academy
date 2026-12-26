@@ -50,6 +50,8 @@ compiles the whole server); with an ssh host they run there (`deploy/ship/host-t
   another cache, `--dry-run` an edit's before and after (a JDK 11 here: `ACADEMY_JAVA_HOME`).
 - An edit is code in `tools/cache/src/Edits.kt` and its neighbours, never a hand-changed cache file. Ported seqs and
   spots keep their ids from build to build: `tools/cache/ids/` (committed) pins each to the id it was first given.
+- What the edits read of other builds' caches is packed in a few archives there; a loose file wins over a packed one.
+  [tools/cache/README.md](tools/cache/README.md): looking into one, adding a piece, packing (`just server cache-pack`).
 
 </details>
 
