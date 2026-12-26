@@ -30,27 +30,14 @@ object AccountEmail {
     class Held(val email: String, val verifiedAt: Long)
     class Link(val account: String, val email: String)
 
-    @Volatile private var made: Any? = null
-
-    private fun key(account: String) = account.trim().lowercase().replace(' ', '_')
-    private fun hash(token: String) = MessageDigest.getInstance("SHA-256").digest(token.toByteArray()).joinToString("") { "%02x".format(it) }
 
     fun on() = LoginTokens.connect != null
     fun valid(email: String) = email.length <= 254 && SHAPE.matches(email)
 
-    private fun <T> db(block: (Connection) -> T): T? {
-        val connect = LoginTokens.connect ?: return null
-        return connect().use { c ->
-            if (made !== connect) {
-                core.tools.LegacyNames.renameTables(c, TABLE, LINKS)
-                c.createStatement().use {
-                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $TABLE (account VARCHAR(12) NOT NULL PRIMARY KEY, email VARCHAR(254) NOT NULL, set_at BIGINT NOT NULL, verified_at BIGINT NOT NULL)")
-                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $LINKS (hash CHAR(64) NOT NULL PRIMARY KEY, account VARCHAR(12) NOT NULL, kind VARCHAR(8) NOT NULL, email VARCHAR(254) NOT NULL, expires BIGINT NOT NULL)")
-                }
-                made = connect
-            }
-            block(c)
-        }
+    private val db = AccountTables { c, s ->
+        core.tools.LegacyNames.renameTables(c, TABLE, LINKS)
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $TABLE (account VARCHAR(12) NOT NULL PRIMARY KEY, email VARCHAR(254) NOT NULL, set_at BIGINT NOT NULL, verified_at BIGINT NOT NULL)")
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $LINKS (hash CHAR(64) NOT NULL PRIMARY KEY, account VARCHAR(12) NOT NULL, kind VARCHAR(8) NOT NULL, email VARCHAR(254) NOT NULL, expires BIGINT NOT NULL)")
     }
 
     /** [account]'s address; null when it has none. */

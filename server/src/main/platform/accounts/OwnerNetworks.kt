@@ -22,7 +22,6 @@ object OwnerNetworks {
     }
     @Volatile private var held: Pair<Long, Set<String>> = 0L to emptySet()
 
-    private fun key(account: String) = account.trim().lowercase().replace(' ', '_')
 
     private fun networks(): List<String> = core.game.system.config.ServerConfigParser.tomlData?.getList<String>("world.owner_networks").orEmpty()
 

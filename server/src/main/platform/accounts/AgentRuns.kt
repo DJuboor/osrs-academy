@@ -40,23 +40,11 @@ object AgentRuns {
     class Known(val cmd: Cmd, val goal: String?, val at: Long)
     private val known = ConcurrentHashMap<String, Known>()
 
-    @Volatile private var made: Any? = null
 
-    private fun key(name: String) = name.trim().lowercase().replace(' ', '_')
-
-    private fun <T> db(block: (Connection) -> T): T? {
-        val connect = LoginTokens.connect ?: return null
-        return connect().use { c ->
-            if (made !== connect) {
-                c.createStatement().use {
-                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $RUNS (runkey VARCHAR(40) NOT NULL PRIMARY KEY, account VARCHAR(12) NOT NULL, agent VARCHAR(24), machine VARCHAR(32) NOT NULL, goal VARCHAR($TEXT_MAX) NOT NULL, model VARCHAR(96) NOT NULL, state VARCHAR(16) NOT NULL, xph BIGINT NOT NULL, started BIGINT NOT NULL, beat BIGINT NOT NULL, cmd VARCHAR(8) NOT NULL)")
-                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $LINES (runkey VARCHAR(40) NOT NULL, account VARCHAR(12) NOT NULL, t BIGINT NOT NULL, said VARCHAR($TEXT_MAX) NOT NULL)")
-                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $INBOX (runkey VARCHAR(40) NOT NULL, t BIGINT NOT NULL, said VARCHAR($TEXT_MAX) NOT NULL)")
-                }
-                made = connect
-            }
-            block(c)
-        }
+    private val db = AccountTables { _, s ->
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $RUNS (runkey VARCHAR(40) NOT NULL PRIMARY KEY, account VARCHAR(12) NOT NULL, agent VARCHAR(24), machine VARCHAR(32) NOT NULL, goal VARCHAR($TEXT_MAX) NOT NULL, model VARCHAR(96) NOT NULL, state VARCHAR(16) NOT NULL, xph BIGINT NOT NULL, started BIGINT NOT NULL, beat BIGINT NOT NULL, cmd VARCHAR(8) NOT NULL)")
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $LINES (runkey VARCHAR(40) NOT NULL, account VARCHAR(12) NOT NULL, t BIGINT NOT NULL, said VARCHAR($TEXT_MAX) NOT NULL)")
+        s.executeUpdate("CREATE TABLE IF NOT EXISTS $INBOX (runkey VARCHAR(40) NOT NULL, t BIGINT NOT NULL, said VARCHAR($TEXT_MAX) NOT NULL)")
     }
 
     /** A run's row as the hub shows it. */
