@@ -1,4 +1,4 @@
-'''World-gorger Shukarhazh''' is one of the six bosses of [[Daemonheim]]'s Warped floors. It can guard any floor from 54 to 60 of [[Dungeoneering]]; floor 54 asks Dungeoneering level 107, and the Warped floors are for members. Three '''famished eyes''' in its room's walls limit how hard it can be hit until they are closed.
+'''World-gorger Shukarhazh''' is one of the six bosses of [[Daemonheim]]'s Warped floors. It can guard any floor from 54 to 60 of [[Dungeoneering]]; floor 54 asks Dungeoneering level 107, and the Warped floors are for members. Three '''famished eyes''' in its room's walls limit how hard it can be hit until two of them are closed.
 
 == Getting there ==
 * It waits behind the boss door, in the last room of a floor. Which boss guards a floor is chosen when the floor is made, from those the floor may have.
@@ -7,39 +7,42 @@
 == Levels ==
 The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
 {| class="wikitable"
-! Level !! Life points !! Melee !! Magic
+! Level !! Life points !! Melee !! Magic !! An eye's life points !! An eye's ball
 |-
-| 106 || 318 || 10 || 10
+| 106 || 318 || 17 || 17 || 51 || 24
 |-
-| 165 || 495 || 15 || 15
+| 165 || 495 || 22 || 22 || 69 || 25
 |-
-| 205 || 615 || 19 || 19
+| 205 || 615 || 26 || 26 || 79 || 26
 |-
-| 240 || 720 || 22 || 22
+| 240 || 720 || 29 || 29 || 88 || 27
 |}
 
 == The fight ==
-'''The World-gorger'''
-* '''Its swings''': its tail (melee) or a spell (magic), one at random each swing. Protect from Melee stops the tail whole. Protect from Magic cuts the spell to 60% of itself, not to nothing.
-* '''The stomp''': while anyone stands under it, every fourth tick they take anything up to the most its melee can hit, through prayer ("The creature crushes you as you move underneath it.").
-* '''The cap on your hits''': with all three eyes open, no hit on it does more than 50. With one eye closed, no hit does more than 150. With two or three closed there is no limit.
-* While an eye is closed, hits of that eye's style do a tenth of their damage to the World-gorger.
+'''The World-gorger''' attacks every 8 ticks.
+* '''With all three eyes open''' it swings its tail, in melee, at whoever it can walk up to. Protect from Melee stops it whole.
+* '''With any eye closed''' it casts a white ball of magic instead, at anyone in the room it can see. Protect from Magic lets 60% through.
+* '''The crush''': whoever stands under it is hit every 8 ticks for anything up to the most in the table, through prayer ("The creature crushes you as you move beneath it.").
+* '''The cap on your hits''': with all three eyes open, no hit on it does more than 5. With one closed, no hit does more than 15. With two or three closed there is no limit.
+* '''Its defences''': it has next to no defence against the style of an open eye, and a high one against the style of a closed eye. Crushing blows are the exception: it resists them even while the warrior-eye is open.
+* It tells you how your hits take: "Your attack is highly ineffective." with no eye closed, "Your attack is not very effective." with one, "Your attack is less effective than before." with two and "The creature seems resistant to your weapon." with all three.
+* In hard mode it heals a tenth of its life points every tick while nobody is in its room.
 
 '''The famished eyes'''
-* There are three, each in a wall: a warrior's (melee), a ranger's (ranged) and a mage's (magic). They don't move.
-* Each eye fires its first ball 5 to 15 ticks into the fight and another every 5 to 35 ticks after, at a player picked at random. The ball lands 2 ticks later on the tile that player stood on and bursts over the 3 by 3 tiles round it. Everyone there takes 25% to 100% of the most the eye's magic can hit. Protect from Missiles stops it whole.
-* A hit on an eye in its own style does full damage. A hit in either other style does a fifth.
-* An eye never dies. The hit that would finish it closes it instead ("The creature shifts, and one of its many eyes closes.").
-* A closed eye can't be hurt and doesn't fire. After 45 ticks it opens again at full life points ("The creature shifts, and one of its many eyes opens.").
+* As you come in, the warrior-eye (melee) is in the left wall, the ranger-eye (ranged) in the wall across from you and the mage-eye (magic) in the right wall. They don't move.
+* Hits in an eye's own style land easily. Those in the other two styles seldom do. The warrior-eye wants a slash or a stab: it resists crushing blows.
+* An eye never dies. The hit that would finish it closes it ("The creature shifts, and one of its many eyes closes."). It can't be attacked then and doesn't fire. After 50 ticks it opens again at full life points ("The creature shifts, and one of its many eyes opens.").
+* Each open eye spits a red ball every 24 ticks, the three in turn, so that one comes every 8 ticks while all are open. It flies at the tile of a player picked at random, lands 3 ticks later and bursts over the 3 by 3 tiles round it. Everyone there takes 25% to 100% of the most in the table. Protect from Missiles stops it whole.
 * The eyes go when the World-gorger dies.
 
 == Killing it ==
-* With all three eyes open no hit does more than 50, so close eyes first. Two closed lifts the limit.
-* Hit each eye in its own style: melee on the warrior's, ranged on the ranger's, magic on the mage's. Any other style does a fifth.
-* Close the eyes of the styles you won't use on the World-gorger. A closed eye's style does only a tenth to it.
-* The eyes open again 45 ticks after they close: close the second soon after the first, then put everything into the World-gorger.
-* Step off your tile when an eye fires, by 2 tiles or more, or pray Protect from Missiles. Spread out so one ball doesn't catch several of you.
-* Don't stand under it.
+* Choose the style you will kill it with and leave that eye open. Close the other two, each in its own style: that lifts the limit on your hits, and it has next to no defence against yours. In melee, use a slash or a stab and not a crushing weapon.
+* So alone you need all three styles with you: to kill it with slashes, shoot the ranger-eye shut, close the mage-eye with magic, then turn on the World-gorger.
+* An eye stays closed for 50 ticks. Close the second soon after the first, put everything into the World-gorger, and go back to each eye as it opens.
+* In a party, give each eye to someone who fights in its style. Two of you keep your eyes closed while whoever has the third eye's style kills it.
+* Don't close all three: it then resists everything.
+* While all three eyes are open, pray Protect from Melee if it is beside you and Protect from Missiles if it isn't. Once one is closed, pray Protect from Magic and step at least 2 tiles away from where you stood when an eye spits.
+* Spread out so that one ball doesn't catch several of you, and don't stand under it.
 
 == Drops ==
 * A '''spear''', lying where it died for the party to take: usually of the tier of its combat level, one tier for every 13 levels (Novite below level 26, then Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite, Promethium, and Primal from level 143).

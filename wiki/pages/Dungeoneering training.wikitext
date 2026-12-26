@@ -16,10 +16,10 @@ Clear every floor you can, from 1 to the deepest, once each. Then '''Reset''' yo
 * '''What a floor pays''': a first clear of floor 10 at prestige 10, medium, complexity 6, with every room opened and most monsters killed, shows {{World|dg_xp|3124}} experience at the end, before this world's experience rate for every skill is applied, and pays {{World|dg_tokens|312}} tokens. How fast you clear it sets your rate, so there is no hourly figure here.
 
 == How to get more from each floor ==
-* '''Open every room''' on the floors that pay well: up to 13% more. Kill the monsters too: up to 10% more.
-* '''Never die if you can help it.''' Each death costs 12%.
+* '''Open every room''' on the floors that pay well: up to 12.67% more. Kill the monsters too: up to 10% more, all of it once three in four of them are dead.
+* '''Never die if you can help it.''' Each death costs a tenth of what the floor pays, up to six deaths.
 * '''Play with others''' on large floors, and set the difficulty to the size of the party. A lower one costs experience.
-* '''Turn off Guide Mode''': it costs 5%.
+* '''Turn off Guide Mode''': it costs a tenth.
 * '''Don't leave early.''' You get half at best, and nothing if you opened fewer than half the rooms.
 
 == What to do at your level ==

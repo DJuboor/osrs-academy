@@ -7,35 +7,46 @@
 == Levels ==
 The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
 {| class="wikitable"
-! Level !! Life points !! Melee
+! Level !! Life points !! Melee !! Magic
 |-
-| 84 || 252 || 8
+| 84 || 71 || 17 || 17
 |-
-| 117 || 351 || 11
+| 117 || 205 || 21 || 21
 |-
-| 162 || 486 || 15
+| 162 || 340 || 25 || 25
 |-
-| 205 || 615 || 19
+| 205 || 465 || 29 || 29
 |}
 
 == The fight ==
-He swings in melee, and every 6 to 10 ticks he fights he does one of two things: three times in four his magic, one time in four a portal.
-* '''Magic''': a bolt at the player he fights, for up to his usual magic hit. If you pray Protect from Magic and have prayer points left, it does no damage and instead takes prayer points: half his usual magic hit, at least 1 ("Your prayer points feel drained.").
-* '''Portals''': he opens a portal over the three by three tiles round his target. It stays for 35 ticks and works every second tick on everyone standing in it, harder each time: the first time at full strength, then half as much again more for each time it has worked on a player (1, 1.5, 2, 2.5 times ...). The measure below is a quarter of his combat level.
-** '''Fire''' ("A flame portal will flush you out!"): burns for 35% to 55% of the measure, times the portal's strength, through prayer.
-** '''Miasma''' ("Taste miasma!"): poisons for 10% to 30% of the measure, times the portal's strength.
-** '''Draining''' ("This will cut you down to size!"): takes 2 or 3 levels, times the portal's strength, off one of your Attack, Defence, Strength, Ranged or Magic, chosen anew each time.
-* He doesn't open a portal over tiles another portal already covers: he casts his magic instead.
-* '''Smash''': every fifth tick, anyone standing under him has their protection prayers turned off and takes two hits, each up to three quarters of his usual melee hit.
-* His death closes the portals and cures the poison of everyone his miasma poisoned.
+He attacks every 5 ticks. Magic hits him most easily.
+* '''Swipe''': melee, only at a player beside him who prays against neither melee nor magic, and then as often as the sludge.
+* '''Sludge''': grey magic thrown at the player he fights, from any distance. If you pray Protect from Magic it does no damage. When it would have hit, it takes half as many prayer points instead ("Your prayer points feel drained.").
+* '''Both arms''': if anyone stands under him, he swings both arms at once. Everyone under or beside him takes two blows, each up to his usual hit, through prayer. If either hurts you, your protection prayers go out and stay out for 8 ticks ("You've been injured and can't use protection prayers!").
+
+He mostly fights from where he stands. After a sludge at a player who is not beside him and doesn't pray Protect from Magic, he walks up to them one time in ten.
+
+'''Portals''': one attack in four, he opens a portal over the three by three tiles round his target instead. It stays for 20 ticks and works every second tick on everyone standing in it, through prayer. It grows with its own age, not with how long you have stood in it.
+* '''Miasma''' ("Taste miasma!"), half of them: adds 5% of your life points to what your poison does, then 10%, then 15%, up to 50% a time. The poison hurts you every 30 ticks, long after you have left the portal.
+* '''Fire''' ("A flame portal will flush you out!"), a third of them: burns for 5% of your life points, then 10%, then 15%, up to 50% a time.
+* '''Draining''' ("This will cut you down to size!"), a sixth of them: takes one level off every skill except Hitpoints, Prayer, Summoning and Dungeoneering, then two, then three and so on, down to level 1.
+* Portals come half as often at a player who prays Protect from Magic, and twice as often at one with another player within a tile of them.
+* If you stand still where he can't get beside you, he opens one over you at once.
+* He opens no second portal at a player who still stands in one.
+
+His death closes the portals and cures the poison his miasma gave.
 
 == Killing it ==
-* Step out of a portal at once: it works every second tick and grows with each working, so the first two or three are light and the later ones are not. With two players inside it grows twice as fast.
-* A portal opens where his target stands. Keep moving the fight to clear floor and don't stand under him.
-* Protect from Magic turns his bolt into a prayer drain, not damage. Bring prayer points for it, or take the hit.
+* Walk out of a portal at once: two tiles take you clear, and the first times it works are the lightest. Don't walk back into an old one: it is at its worst just before it closes.
+* Bring a cure potion: it ends the poison, and while it lasts the miasma can't poison you. A stat restore potion brings back drained levels.
+* Pray Protect from Magic. It halves the portals, stops his swipes and turns the sludge into a prayer drain. Bring prayer potions for it.
+* Never stand under him: his two blows go through prayer and then keep your protection prayers off.
+* Attack with magic if you can. From a distance his arms can't reach you, but don't hide where he can't walk up to you.
+* In a party, stand at least two tiles apart: two players close together bring twice the portals and are caught by the same one.
+* If he keeps to one player, that player can run through under him: one time in three he turns on somebody else.
 
 == Drops ==
-* One '''rapier''' every kill, left where he died (or at the feet of whoever killed him, if that tile can't be walked to) for anyone in the party to take. Its tier follows his combat level: Novite below level 26, then one tier for every 13 levels (Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite, Promethium), and Primal from level 143.
+* One '''rapier''' every kill, left where he died (or at the feet of whoever did him the most damage, if that tile can't be walked to) for anyone in the party to take. Its tier follows his combat level: Novite below level 26, then one tier for every 13 levels (Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite, Promethium), and Primal from level 143.
 * One kill in ten, the rapier is of any of the eleven tiers instead, each as likely, so every kill has a chance at the Primal rapier.
 * A '''ladder''' out of the dungeon appears on the wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
 

@@ -2,53 +2,61 @@
 
 == Getting there ==
 * They wait behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
-* The warrior's combat level is one and a half times the level of the floor's monsters, and the sorcerer and the archer come at the same step as the warrior. The monsters' level follows your party's best combat level: it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. A hard mode floor's is always its highest.
+* The warrior has two combat levels at each step, one for each kind of prayer. The step is the one with the highest of all these levels at or below one and a half times the level of the floor's monsters, or the lowest if none is, and the sorcerer and the archer come at the same step. The monsters' level follows your party's best combat level: it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. A hard mode floor's is always its highest.
 
 == Levels ==
-The combat levels follow the floor, as above, the warrior's setting the other two's. Each step a floor can give, each skeleton's level, life points, and the most its ordinary attack can hit. The warrior's numbers change with his prayer: the first while he protects from melee, the bracketed one while he protects from ranged or magic. His life points carry over when he changes:
+Each row is a step a floor can give: each skeleton's level, the life points each of the three has, and the most each can hit. The warrior's level changes with his prayer: the first while he protects from melee, the bracketed one while he protects from ranged or magic. Nothing else about him changes with it.
 {| class="wikitable"
-! Warrior level !! Life points !! Melee !! Sorcerer level !! Life points !! Magic !! Archer level !! Life points !! Ranged
+! Warrior level !! Sorcerer level !! Archer level !! Life points, each !! Warrior's melee !! Sorcerer's magic !! Archer's ranged
 |-
-| 70 (54) || 210 (162) || 7 (6) || 61 || 183 || 7 || 61 || 183 || 7
+| 70 (54) || 61 || 61 || 75 || 20 || 20 || 13
 |-
-| 93 (71) || 279 (213) || 9 (7) || 82 || 246 || 9 || 82 || 246 || 9
+| 93 (71) || 82 || 82 || 113 || 28 || 28 || 18
 |-
-| 110 (83) || 330 (249) || 11 (8) || 96 || 288 || 11 || 96 || 288 || 11
+| 110 (83) || 96 || 96 || 140 || 36 || 36 || 23
 |-
-| 123 (93) || 369 (279) || 12 (9) || 108 || 324 || 12 || 108 || 324 || 12
+| 123 (93) || 108 || 108 || 165 || 40 || 40 || 26
 |-
-| 135 (102) || 405 (306) || 13 (10) || 118 || 354 || 13 || 118 || 354 || 13
+| 135 (102) || 118 || 118 || 186 || 44 || 44 || 29
 |-
-| 145 (111) || 435 (333) || 14 (11) || 128 || 384 || 14 || 128 || 384 || 14
+| 145 (111) || 128 || 128 || 208 || 48 || 48 || 32
 |-
-| 154 (119) || 462 (357) || 14 (11) || 136 || 408 || 15 || 136 || 408 || 15
+| 154 (119) || 136 || 136 || 226 || 52 || 52 || 35
 |-
-| 166 (128) || 498 (384) || 15 (12) || 147 || 441 || 16 || 147 || 441 || 16
+| 166 (128) || 147 || 147 || 252 || 56 || 56 || 38
 |-
-| 181 (143) || 543 (429) || 17 (13) || 162 || 486 || 17 || 162 || 486 || 17
+| 181 (143) || 162 || 162 || 287 || 60 || 60 || 41
 |-
-| 197 (157) || 591 (471) || 18 (15) || 177 || 531 || 19 || 177 || 531 || 19
+| 197 (157) || 177 || 177 || 325 || 64 || 64 || 44
 |-
-| 212 (172) || 636 (516) || 19 (16) || 192 || 576 || 20 || 192 || 576 || 20
+| 212 (172) || 192 || 192 || 363 || 69 || 69 || 47
 |-
-| 226 (185) || 678 (555) || 21 (17) || 206 || 618 || 22 || 206 || 618 || 22
+| 226 (185) || 206 || 206 || 400 || 73 || 73 || 50
 |-
-| 242 (200) || 726 (600) || 22 (18) || 220 || 660 || 23 || 220 || 660 || 23
+| 242 (200) || 220 || 220 || 438 || 75 || 75 || 50
+|-
+| 256 (213) || 234 || 234 || 477 || 77 || 77 || 51
+|-
+| 271 (227) || 249 || 249 || 519 || 78 || 78 || 52
 |}
 
 == The fight ==
-* All three fight at once, each in its own style.
-* Each prays against one of melee, ranged and magic, and the icon over its head shows which. A hit on it in that style does nothing.
-* Each starts on a prayer chosen at random and changes it every 25 to 50 ticks to one of the other two, each as likely. Its life points stay as they were.
-* The three change on their own clocks, so at any time they may pray alike or differently.
-* The boss is beaten when the last of the three dies. The ladder and the drop come then, not before.
+* All three fight at once. The '''warrior''' swings a two-handed sword every 6 ticks, the '''sorcerer''' casts Earth Wave every 4, and the '''archer''' shoots every 4. The warrior hits hard but his Attack is low, so he often misses.
+* Your protection prayers stop each one's hits whole: Protect from Melee the warrior's, Protect from Magic the sorcerer's, Protect from Missiles the archer's.
+* '''Their prayers''': each prays against one of melee, ranged and magic, and the icon over its head shows which. A hit on it in that style does nothing. Each changes at random and by itself, about once in 22 ticks on average, so it may change twice in a moment or hold one prayer for a long time, and two or all three may pray alike.
+* '''Whom they fight''': all three go for one player, then now and then all turn to another at once, about once in 25 ticks on average. The warrior also turns by himself: one swing in three sends him to someone else, until the three next turn together.
+* A binding spell holds any of them, even one that prays against magic.
+* One's death changes nothing for the others. The boss is beaten when the last of the three dies. The ladder and the drop come then, not before.
 
 == Killing it ==
 * Look at the icon over the one you fight and use a style it doesn't show. With two styles to hand you can always hurt each of them; with one, change target when your target's prayer turns against you.
-* A change is never to the same prayer, so the style a skeleton has just stopped praying against stays good for at least 25 ticks.
+* Magic lands most easily on all three. When one prays against it, use ranged on the sorcerer and melee on the warrior and the archer.
+* On your own, kill the sorcerer first with Protect from Magic on: it hits as hard as the warrior, more often, and misses less. Then turn to Protect from Missiles for the archer.
+* Only the warrior has to reach you. Bind him and stay away, and there are two styles to face, not three.
+* In a party, agree on one target so it falls quickly: two skeletons left hurt far less than three. When all three turn on you, pray, eat and leave the damage to the others for a moment.
 
 == Drops ==
-* One '''shortbow''' from the last of the three to die, left where it died (or at the feet of whoever killed it, if that tile can't be walked to) for anyone in the party to take. Its tier follows that skeleton's combat level: Tangle gum below level 26, then one tier for every 13 levels (Seeping elm, Blood spindle, Utuku, Spinebeam, Bovistrangler, Thigat, Corpsethorn, Entgallow, Grave creeper), and Sagittarian from level 143.
+* One '''shortbow''' from the last of the three to die, left where it died (or at the feet of whoever did it the most damage, if that tile can't be walked to) for anyone in the party to take. Its tier follows that skeleton's combat level: Tangle gum below level 26, then one tier for every 13 levels (Seeping elm, Blood spindle, Utuku, Spinebeam, Bovistrangler, Thigat, Corpsethorn, Entgallow, Grave creeper), and Sagittarian from level 143.
 * One time in ten, the shortbow is of any of the eleven tiers instead, each as likely, so every floor has a chance at the Sagittarian shortbow.
 * One time in two, '''125 arrows''' of the shortbow's tier come with it: Novite, Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite or Promethium arrows, or Sagittarian arrows with the Sagittarian shortbow.
 * The first two to die drop nothing.

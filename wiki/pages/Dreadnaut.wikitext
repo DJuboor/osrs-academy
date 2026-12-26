@@ -1,39 +1,41 @@
-'''Dreadnaut''' is one of the six bosses of [[Daemonheim]]'s Warped floors. He can guard any floor from 48 to 60 of [[Dungeoneering]]; floor 48 asks Dungeoneering level 95, and the Warped floors are for members. He fights in melee alone, and most of each blow goes through Protect from Melee.
+'''Dreadnaut''' is one of the six bosses of [[Daemonheim]]'s Warped floors. He can guard any floor from 48 to 60 of [[Dungeoneering]]; floor 48 asks Dungeoneering level 95, and the Warped floors are for members. He hurts only those in front of him, and Protect from Melee only softens his maul.
 
 == Getting there ==
 * He waits behind the boss door, in the last room of a floor. Which boss guards a floor is chosen when the floor is made, from those the floor may have.
 * His combat level is one and a half times that of the floor's monsters, which follows your party's best combat level, the floor, its difficulty and its complexity. In hard mode it is the most the floor allows.
 
 == Levels ==
-The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+The combat level follows the floor, as above. Each level a floor can give, his life points, and the most each ordinary attack can hit, leaving specials aside:
 {| class="wikitable"
-! Level !! Life points !! Melee
+! Level !! Life points !! Maul and beam !! Goo and scream
 |-
-| 102 || 306 || 10
+| 102 || 205 || 17 || 16
 |-
-| 138 || 414 || 13
+| 138 || 294 || 20 || 18
 |-
-| 173 || 519 || 16
+| 173 || 386 || 22 || 20
 |-
-| 209 || 627 || 19
+| 209 || 484 || 24 || 23
 |-
-| 244 || 732 || 22
+| 244 || 583 || 27 || 25
 |}
 
 == The fight ==
-* '''Melee''': his only swing. Protect from Melee cuts a blow to 60% of itself, not to nothing.
-* Every 8 to 14 ticks he fights, if his target is within a tile of him, he uses the beam or the splash, an even chance of each.
-* '''The beam''': a red beam from his shield at his target, for anything up to the most his melee can hit, through prayer. "You have been injured and are unable to use protection prayers.": all your prayers go out and stay out for 8 ticks.
-* '''The splash''': everyone within 2 tiles of his target is hit for anything up to the most his melee can hit, or 60% of that through Protect from Melee. Each player it hurts gets an '''orange blob''' on the tile they stand on.
-* '''Orange blobs''' lie for 50 ticks. Every second tick, whoever stands on one is hit for 1 up to a quarter of the life points they have left.
-* '''"You cannot run from me forever!"''': he shouts it once, after 25 ticks in all of fighting with someone in the room more than a tile from him. From then on each melee blow of his that does 10 or more lowers your Magic by a tenth of the damage.
+He walks after the player he fights and attacks every 5 ticks, only when they are beside him. "In front of him" is the whole half of the room on his target's side.
+* '''The brutes''': one time in four, two brutes stand by him as you come in and talk about what became of him ("Sir? What happened here?"). He does nothing until they are done, 19 ticks after someone enters, or until somebody attacks him. Then he kills them both with one blow and turns on you.
+* '''The maul''' (melee), at the player he fights. Protect from Melee lets 60% through.
+* '''The goo''': with each swing of the maul, goo flies at everyone else in front of him within 2 tiles of his target. It is ranged, and Protect from Missiles lets 60% through.
+* '''Puddles''': whoever the maul or the goo hurts gets a puddle on the tile they stand on. It lies for 50 ticks. Every second tick, whoever stands in it is hit for 1 up to a quarter of the life points they have left, and loses 3 prayer points.
+* '''The beam''', one attack in five: a red beam from the eye in his shield, at the player he fights, for anything up to the most his maul can hit, through prayer. "You have been injured and are unable to use protection prayers.": your protection prayers and deflect curses stay off for 8 ticks. Your other prayers stay on.
+* '''The scream''': if the player he fights stays out of his reach for 25 ticks without his getting an attack in, he shouts "You can't run forever!" and screams at everyone in front of him that he can see, however far away. The scream hits 2 ticks after the shout. It is ranged, Protect from Missiles lets 60% through, and it lowers your Magic by one level for each life point it takes. Then the count starts again.
 
 == Killing it ==
-* Keep Protect from Melee up. It still lets 60% through, so bring food.
-* Step off a blob as soon as it lands under you, and fight him away from the old ones: a blob takes up to a quarter of your life points every second tick.
-* After a beam your prayers are out for 8 ticks. Eat through it, and turn Protect from Melee back on when it ends.
-* The count to his shout runs only while someone stands more than a tile from him. A party that all stays beside him never hears it. Mages lose the most to it: stand next to him and cast from there.
-* The beam and the splash come only while his target is within a tile of him.
+* Step off your tile after every blow that hurts you: a puddle lies there. Lead him away from the old ones.
+* If he is on you, pray Protect from Melee. It lets 60% through, so bring food. After a beam it is off for 8 ticks: turn it back on when they are over.
+* Magic lands on him best. Stabs and arrows come next, and crushing blows land least.
+* In a party, let one player hold him and the rest stand behind him, where neither goo nor scream reaches. If you must stand in front, stay more than 2 tiles from the one he fights, or pray Protect from Missiles.
+* Alone you can lead him about and cast at him, as he hurts nobody he can't reach until he screams. Pray Protect from Missiles for the scream, or let him have one swing before 25 ticks are up. A mage loses the most to a scream.
+* A Blaster's snare (see [[Dungeoneering/Inside a dungeon#Ring of kinship classes|the ring of kinship's classes]]) doesn't hold him.
 
 == Drops ==
 * A '''platebody''', lying where he died for the party to take: usually of the tier of his combat level, one tier for every 13 levels (Novite below level 26, then Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite, Promethium, and Primal from level 143).

@@ -1,4 +1,4 @@
-The '''Hope devourer''' is one of the six bosses of [[Daemonheim]]'s Warped floors. It can guard any floor from 51 to 60 of [[Dungeoneering]]; floor 51 asks Dungeoneering level 101, and the Warped floors are for members. Its aura wears down everyone in the room, and its roar feeds on protection prayers.
+The '''Hope devourer''' is one of the six bosses of [[Daemonheim]]'s Warped floors. It can guard any floor from 51 to 60 of [[Dungeoneering]]; floor 51 asks Dungeoneering level 101, and the Warped floors are for members. Its aura wears down everyone in the room, and its roar feeds on protection prayers and makes it stronger.
 
 == Getting there ==
 * It waits behind the boss door, in the last room of a floor. Which boss guards a floor is chosen when the floor is made, from those the floor may have.
@@ -7,31 +7,36 @@ The '''Hope devourer''' is one of the six bosses of [[Daemonheim]]'s Warped floo
 == Levels ==
 The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
 {| class="wikitable"
-! Level !! Life points !! Melee
+! Level !! Life points !! Melee !! Aura
 |-
-| 117 || 351 || 11
+| 117 || 351 || 17 || 2
 |-
-| 163 || 489 || 15
+| 163 || 489 || 22 || 2
 |-
-| 203 || 609 || 19
+| 203 || 609 || 26 || 3
 |-
-| 236 || 708 || 21
+| 236 || 708 || 29 || 3
 |}
 
 == The fight ==
-* '''Melee''': its only swing, stopped whole by Protect from Melee.
-* '''The aura''': every 20 ticks, everyone in the room is hit for the same amount, through prayer ("You feel hopeless..."). The amount is set once a fight, at 10% to 15% of the most its melee can hit. Each time, one of your Attack, Strength, Defence, Ranged or Magic also falls by 1% to 6% of its level, at least 1.
-* Every 12 to 20 ticks it fights, it roars or knocks its target back. The knock-back comes only when its target is within a tile of it, half the time; otherwise it roars.
-* '''The roar''': "Grrrrrrrrrroooooooooaaaarrrrr", and 2 ticks later everyone in the room with a protection prayer on is hit for 85% to 100% of the most its melee can hit. Their prayers go out, all of them, and stay out for 3 ticks. It heals by all the damage the roar did. A player with no protection prayer on takes nothing.
-* '''The knock-back''': 85% to 100% of the most its melee can hit on its target, through prayer. It lowers your Defence by 1 (by more only for a blow of 400 or over) and throws you up to 2 tiles away from it.
-* '''The stomp''': while anyone stands under it, every fourth tick they take anything up to the most its melee can hit, through prayer.
+It attacks every 4 ticks, and apart from its roar and its aura it hurts only those it can reach.
+* '''Its tusks''' (melee), stopped whole by Protect from Melee.
+* '''The knock-back''', one attack in five when it doesn't roar: 85% to 100% of the most its melee can hit, through prayer. It throws you up to 2 tiles straight back, holds you for 3 ticks and lowers your Defence by 1.
+* '''The roar''', one attack in ten, whether or not anyone is in its reach: "Grrrroooooaarr...". Its breath comes 2 ticks later and hurts 2 ticks after that. Everyone in the room who then has a protection prayer or deflect curse on against melee, ranged or magic is hit for 85% to 100% of the most its melee can hit ("The hope devourer consumes your prayers and becomes stronger!"). Those prayers stay off for 8 ticks. Whoever has none of them on takes nothing, whatever else they pray. Its next attack comes 8 ticks after the shout.
+* '''What it eats''': it heals by all the damage the roar did, and its hits, Attack, Strength and Defence rise by 5%. They rise four times at most.
+* '''The stomp''': if anyone stands under it, its attack is a stomp on all of them, for anything up to the most its melee can hit, through prayer.
+* '''The aura''': every 20 ticks everyone in the room is hit for the amount in the table, through prayer. One of your Attack, Strength, Defence, Ranged or Magic, picked at random, also falls by 1% to 6%, at least 1 level ("You feel hopeless..."). Protect from Magic keeps the stat, not the life points.
+* It keeps to one player while they fight it. If they haven't hit it for 8 ticks it turns to someone else who has, more often to one who isn't praying against melee.
 * It won't step onto a tile a player stands on.
 
 == Killing it ==
-* Pray Protect from Melee, and turn it off when it roars: you have 2 ticks. With no protection prayer on, the roar does nothing and heals it nothing. Turn the prayer back on once the roar has passed.
-* The aura can't be stopped, and there is one every 20 ticks: the longer the fight, the lower your stats. Bring your best damage and enough food.
+* If it is on you, pray Protect from Melee and turn it off at "Grrrroooooaarr...": you have 4 ticks. Turn it back on once the breath has passed. A roar that finds nobody praying does nothing, heals it nothing and makes it no stronger.
+* Everyone must turn theirs off: one player still praying feeds it.
+* In a party, those it isn't fighting can pray Protect from Magic to keep their stats, and turn that off for the roar too.
+* Magic lands on it best, and arrows land least.
+* The one it fights should keep hitting it, so that it doesn't turn on the others. Another player standing in its way keeps it off whoever it is after, and then only its roar and its aura reach them.
+* Even while praying, keep more life points than the most its melee can hit, as the knock-back goes through. Add 5% for each time it has fed, up to four.
 * Don't stand under it.
-* It can't walk through you. A player standing in its way holds it off the others.
 
 == Drops ==
 * A '''body''' of leather, lying where it died for the party to take: usually of the tier of its combat level, one tier for every 13 levels (Protoleather below level 26, then Subleather, Paraleather, Archleather, Dromoleather, Spinoleather, Gallileather, Stegoleather, Megaleather, Tyrannoleather, and Sagittarian from level 143).

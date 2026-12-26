@@ -4,51 +4,55 @@
 * His room lies behind the '''boss door''', at the end of a floor. Floor 6, his first, asks Dungeoneering level 11.
 * A floor's boss is chosen when the floor is made, from those the floor may have. From floor 6 that is Lakhrahnaz, the [[Gluttonous behemoth]], [[Astea Frostweb]], [[Icy Bones]] or the [[Luminescent icefiend]], with [[To'Kash the Bloodchiller]] from floor 9.
 * His combat level is the highest he has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. On a hard mode floor it is the floor's most.
-* Once his room is open, ask the Smuggler in the start room about the boss: "Lakhrahnaz is resistant to magic and ranged attacks, though not immune to them."
+* Once his room is open, ask the Smuggler in the start room about the boss. He begins: "Plane-freezer Lakhrahnaz is a strange creature known as a stalker. It is resistant to ranged and magic attacks, but, unfortunately, striking it with your sword won't be easy."
 
 == Levels ==
-The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+The combat level follows the floor, as above. Each level a floor can give, his life points, and the most each attack can hit:
 {| class="wikitable"
-! Level !! Life points !! Melee !! Ranged
+! Level !! Life points !! Melee (shove) !! Ranged (orb) !! Magic (spikes)
 |-
-| 7 || 21 || 2 || 2
+| 7 || 15 || 2 || 2 || 2
 |-
-| 17 || 51 || 2 || 2
+| 17 || 38 || 3 || 3 || 3
 |-
-| 25 || 75 || 3 || 3
+| 25 || 57 || 3 || 3 || 3
 |-
-| 35 || 105 || 4 || 4
+| 35 || 81 || 4 || 4 || 4
 |-
-| 57 || 171 || 6 || 6
+| 57 || 133 || 6 || 6 || 6
 |-
-| 76 || 228 || 8 || 8
+| 76 || 178 || 7 || 7 || 7
 |-
-| 104 || 312 || 10 || 10
+| 104 || 244 || 9 || 9 || 9
 |-
-| 140 || 420 || 13 || 13
+| 140 || 342 || 12 || 12 || 12
 |-
-| 174 || 522 || 16 || 16
+| 174 || 435 || 15 || 15 || 15
 |-
-| 203 || 609 || 19 || 19
+| 203 || 523 || 17 || 17 || 17
 |}
 
 == The fight ==
-* '''The ice''': while he lives, a step on his floor becomes a slide. You go on in the direction you stepped, in any of eight, until the room's edge, a pillar, Lakhrahnaz himself or a mat stops you. You cannot turn or stop on the way.
-* '''The mats''': the two tiles before each of the room's four doorways are not ice. A slide that reaches one ends there.
-* He swings in '''melee''' and with '''ranged'''. The matching protection prayer stops a swing whole.
-* Every 12 to 20 ticks he fights he uses a special. With a player beside him it is the shove or the volley, as likely each; with nobody beside him it is the volley.
-* '''Volley''': a ranged shot at every player in the room, each for up to his usual ranged hit. Protect from Missiles stops it whole.
-* '''Shove''': he strikes one player beside him for up to his usual melee hit, and sends them sliding straight away from him until something stops them, 6 tiles at most. Protect from Melee stops the damage, not the slide.
-* When he dies the floor can be walked on as any other.
+* '''The ice''': a step on his floor becomes a slide. You go on in the direction you stepped, in any of eight, until the room's edge, a pillar, Lakhrahnaz himself or snow stops you. You cannot turn or stop on the way. The ice stays when he dies.
+* '''The snow''': two tiles at the entrance, two before the exit in the far wall, and one in each corner of the room. A slide that reaches snow ends there.
+* He attacks every 4 ticks. Most attacks are a blue '''orb''', ranged, at one player, near or far. Protect from Missiles stops it whole.
+* '''Ice spikes''': about one attack in six, he spins and throws a spike of ice at every player in the room. This is magic: Protect from Magic stops it whole.
+* '''Shove''': his eye turns red, and a tick later he strikes everyone beside him, in melee, and sends each sliding straight away from him until something stops them. It comes at most once every 25 to 33 ticks. Protect from Melee stops the damage, not the slide. He cannot shove anyone who stands on snow, or who has something solid right behind them.
+* '''Backing off''': with a player within two tiles he may step away from them, 1 to 3 tiles. He does it on about one attack in eight at full life, and more and more often as he weakens, up to one in two near death. A corner, a pillar or players in his way hold him.
+* When everyone has left his room he walks to its entrance and waits there. For 17 ticks after someone comes back he does not back off.
 
 == Killing it ==
 * Plan each move as a slide: pick the direction whose line ends where you want to be. To come up beside him, slide at him; he stops you.
-* The mats stop a slide with nothing solid behind them: use them to change direction.
-* With melee, expect to be shoved away now and then and slide back in.
-* At range, Protect from Missiles covers both his ranged swings and the volley, leaving only his melee if he comes to you.
+* Snow stops a slide with nothing solid behind it: use it to change direction.
+* Stab and slash weapons hit him best. His defence against crush, magic and ranged is higher at every level.
+* Pray Protect from Missiles: most of his attacks are orbs.
+* With melee, expect to be shoved away now and then and slide back in. If your back is against a wall or a pillar he cannot shove you.
+* Follow him as he backs off. Once he is in a corner he can go no further.
+* If you keep losing him, leave the room and let him come to the entrance. When you step back in you stand on snow right beside him, where he cannot shove you.
+* In a party, come at him from several sides: players in his way stop him backing off. Everyone beside him is shoved at once, so keep some at range to go on hitting him.
 
 == Drops ==
-* '''Gauntlets''' of his tier, every kill, where he died, for anyone in the party to take.
+* '''Gauntlets''' of his tier, every kill, on the snow before the exit, for anyone in the party to take.
 * The tier follows his combat level, one tier for every 13 levels: Novite below level 26, then Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite and Promethium, and Primal from level 143.
 * One kill in ten, the gauntlets are of any of the eleven tiers instead, each as likely.
 * By the ladder, one kill in four each: the floors' '''Mysterious chronicle''' and '''Stalker notes (part 1)''', for every party member who has not kept them.

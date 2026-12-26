@@ -1,61 +1,64 @@
-The '''Bulwark beast''' is one of the six bosses of [[Daemonheim]]'s Abandoned floors. It can guard any of floors 12 to 17 and 30 to 35 of [[Dungeoneering]], which are free floors. Its stone armour turns melee and ranged until a pickaxe breaks it.
+The '''Bulwark beast''' is one of the six bosses of [[Daemonheim]]'s Abandoned floors. It can guard any of floors 12 to 17 and 30 to 35 of [[Dungeoneering]], which are free floors. Its plates of stone stop melee and ranged until a pickaxe breaks them; magic goes straight through.
 
 == Getting there ==
 * Its room lies behind the '''boss door''', at the end of a floor. Floor 12, its first, asks Dungeoneering level 23; floor 30 asks 59.
 * A floor's boss is chosen when the floor is made, from those the floor may have. On floors 12 to 14 that is the beast, the [[Skeletal horde]] or the [[Hobgoblin Geomancer]]; the [[Unholy cursebearer]] joins them from floor 15, [[Shadow-Forger Ihlakhizan]] from 30 and [[Bal'lak the Pummeller]] from 33.
-* Its combat level is the highest it has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. On a hard mode floor it is the floor's most.
+* Its combat level is the highest it has at or below one and a half times the level of the floor's monsters, or its lowest if it has none that low. That level is your party's best combat level, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. On a hard mode floor it is the floor's most.
 
 == Levels ==
-The combat level follows the floor, as above. Each level a floor can give, its life points, and the most its ordinary melee swing can hit, leaving specials aside. Where the bare beast differs, its number follows in brackets:
+The combat level follows the floor, as above. Each level a floor can give, its life points, the most its bite, breath, lightning or trample can hit, and the most its falling rocks can hit. Where the bare beast differs, its number follows in brackets:
 {| class="wikitable"
-! Level !! Life points !! Melee
+! Level !! Life points !! Max hit !! Rocks
 |-
-| 19 || 57 || 3
+| 19 || 28 || 4 || 2
 |-
-| 27 || 81 || 3
+| 27 || 44 || 5 || 3
 |-
-| 38 (39 bare) || 114 (117 bare) || 4
+| 38 (39 bare) || 66 (68 bare) || 7 || 4
 |-
-| 52 || 156 || 5
+| 52 || 94 || 8 || 5
 |-
-| 70 || 210 || 7
+| 70 || 129 || 11 || 7
 |-
-| 92 || 276 || 9
+| 92 || 173 || 15 || 10
 |-
-| 115 || 345 || 11
+| 115 || 218 || 18 || 12
 |-
-| 129 || 387 || 12
+| 129 || 251 || 20 || 14
 |-
-| 142 || 426 || 13
+| 142 || 286 || 22 || 15
 |-
-| 153 || 459 || 14
+| 153 || 314 || 24 || 16
 |-
-| 169 || 507 || 16
+| 169 || 360 || 28 || 19
 |-
-| 194 || 582 || 18
+| 194 || 415 || 32 || 22
 |}
 
 == The fight ==
-* '''Armour''': it starts with 50 points of stone armour. While any is left, melee and ranged hits do nothing ("The beast's armour is too hard to damage like that."). Magic goes through from the start.
-* '''The pickaxe''': ''Take-pickaxe'' from the rock in the corner of the room ("You take a pickaxe from the rock."); the rock holds one. Wield it, or any pickaxe of your own, and attack in melee: each swing chips 1 to 5 points off the armour ("Your pickaxe chips away at the beast's armour plates.") and does no damage itself.
+* '''Armour''': a bar at the top of the screen, "Bulwark Beast's Armour", shows what is left of its plates. They start at 500, whatever its level. While any is left, your melee and ranged hits do nothing ("Your weapon fails to break through the beast's armour plates."). Magic goes through from the start, and so do a familiar's hits.
+* '''The pickaxe''': ''Take-pickaxe'' from the rock in the corner of the room ("You take a pickaxe from the rock."). It is a novite one, the rock holds only the one, and you need a free inventory slot to take it. Wield it, or any pickaxe of your own, and attack: every swing takes 1 to 40 off the armour with a novite pickaxe, and 2 more at most for each tier above (60 with a primal one). The swing never misses and does no damage itself ("Your pickaxe chips away at the beast's armour plates.").
 * At 0 the armour is gone for the rest of the fight ("Your pickaxe finally breaks through the heavy armour plates."), and melee and ranged hurt it as usual.
-* '''Melee''': its plain swing, at one player. Protect from Melee stops it whole.
-* Every 8 to 14 ticks it fights it throws one of two volleys at every player in the room, as likely each:
-** '''Rocks''': up to its usual ranged hit. Protect from Missiles stops it whole.
-** '''Sparks''': up to its usual magic hit. Protect from Magic stops it whole, but anyone praying it whom the beast is not fighting loses 10 prayer points.
-* '''Stomp''': a player standing under it is stomped every fourth tick for 1 to about 70% of its usual melee hit, through prayer.
+* It attacks every 4 ticks and walks up to the player it is fighting. In a party it turns to another player every 30 to 60 ticks.
+* '''Breath''' (ranged), its most common attack: stone at every player in the room. Protect from Missiles stops it whole.
+* '''Lightning''' (magic): a bolt at the player it is fighting, which then jumps to the nearest player not yet struck, a tick a jump, until everyone in the room has been. Protect from Magic stops it whole, but anyone it jumps to who is praying it loses 10 prayer points. The first player struck loses none.
+* '''Bite''' (melee): at the player it is fighting, if they stand beside it. Protect from Melee stops it whole.
+* '''Falling rocks''': about one attack in 15 it stamps, and 3 ticks later rocks hit every player in the room, through prayer. You cannot outrun them. They fall on the beast too: it loses 2 to 6 life points, and 20 to 60 of its armour.
+* '''Trample''': run under it and it tramples you, at most once every 4 ticks, for up to its usual hit, through prayer. If it steps over you itself it does not, until you have been out from under it.
 
 == Killing it ==
 * With magic, ignore the armour and cast.
-* With melee or ranged, take the pickaxe first and swing it until the armour breaks: 10 swings at best, 50 at worst. Then change to your own weapon.
-* In a party, one player with the pickaxe opens it for everyone.
-* Do not walk through it or stand under it.
-* The player it is fighting can pray Protect from Magic against the sparks at no cost. For everyone else the prayer costs 10 points a volley.
+* With melee or ranged, take the pickaxe first and swing it until the bar is empty: about 25 swings with the novite one, 13 at best. A better pickaxe is quicker. Then change to your own weapon.
+* In a party every pickaxe counts, so bring your own as well as the one from the rock. The mages can hurt it meanwhile.
+* Pray Protect from Missiles. The breath comes about four times as often as the lightning, and as the bite.
+* If you are not the one it is fighting, praying Protect from Magic costs you 10 points for each bolt.
+* Do not run under it.
+* Keep enough life points for the rocks: nothing stops them.
 
 == Drops ==
-* A '''hatchet''' of its tier, every kill, where it died, for anyone in the party to take.
+* A '''hatchet''' or a '''pickaxe''' of its tier, each as likely, every kill, where it died, for anyone in the party to take.
 * The tier follows its combat level, one tier for every 13 levels: Novite below level 26, then Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite and Promethium, and Primal from level 143.
-* One kill in ten, the hatchet is of any of the eleven tiers instead, each as likely.
+* One kill in ten, the piece is of any of the eleven tiers instead, each as likely.
 * By the ladder, one kill in four each: the floors' '''Mysterious chronicle''' and '''Behemoth notes (part 2)''', for every party member who has not kept them.
 * A '''ladder''' rises in the far wall when it dies ("The boss is dead: a ladder out of the dungeon has appeared."). Climb it to end the floor.
 

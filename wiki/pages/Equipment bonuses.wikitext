@@ -44,6 +44,7 @@ Ranged max hit uses the same shape with the Ranged level and the ''Ranged streng
 A combat spell hits up to its own listed maximum. Magic attack makes it land; it does not make it hit harder. These items do:
 * The arcane necklaces: [[Arcane pulse necklace|pulse]] 5%, [[Arcane blast necklace|blast]] 10%, [[Arcane stream necklace|stream]] 15%.
 * The [[Chaotic staff]] 20%, the [[Gravite staff]] 5%.
+* Inside [[Daemonheim]], its own staves: the empowered elemental staves 10%, the catalytic 15%, the empowered catalytic 20%, the Doomcore 25% and the celestial catalytic 30%.
 * On a [[Slayer]] task, any [[slayer helmet]] or a [[hexcrest]]: 15%.
 A spell takes 5 ticks at 2009's speed whatever staff you hold ([[Attack speed]]).
 

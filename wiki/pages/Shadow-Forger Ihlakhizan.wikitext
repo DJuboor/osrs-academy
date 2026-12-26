@@ -1,44 +1,49 @@
-'''Shadow-Forger Ihlakhizan''' is one of the six bosses of [[Daemonheim]]'s Abandoned floors. It can guard any of floors 30 to 35 of [[Dungeoneering]], which are free floors. It hangs over a pit and never moves; the room's pillars are the only cover from its flash.
+'''Shadow-Forger Ihlakhizan''' is one of the six bosses of [[Daemonheim]]'s Abandoned floors. It can guard any of floors 30 to 35 of [[Dungeoneering]], which are free floors. It hangs over a pit and never moves; the room's four pillars are the only cover from its flash.
 
 == Getting there ==
 * Its room lies behind the '''boss door''', at the end of a floor. Floor 30, its first, asks Dungeoneering level 59.
 * A floor's boss is chosen when the floor is made, from those the floor may have. On floors 30 to 32 that is Ihlakhizan, the [[Skeletal horde]], the [[Hobgoblin Geomancer]], the [[Bulwark beast]] or the [[Unholy cursebearer]]; [[Bal'lak the Pummeller]] joins them from floor 33.
-* Its combat level is the highest it has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. On a hard mode floor it is the floor's most.
+* Its combat level is the highest it has at or below one and a half times the level of the floor's monsters, or its lowest if it has none that low. That level is your party's best combat level, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. On a hard mode floor it is the floor's most.
 
 == Levels ==
-The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most its sweep, its beam or one blob of its acid can hit:
 {| class="wikitable"
-! Level !! Life points !! Melee !! Magic
+! Level !! Life points !! Max hit
 |-
-| 87 || 261 || 9 || 9
+| 87 || 168 || 11
 |-
-| 103 || 309 || 10 || 10
+| 103 || 209 || 13
 |-
-| 117 || 351 || 11 || 11
+| 117 || 245 || 16
 |-
-| 146 || 438 || 14 || 14
+| 146 || 319 || 20
 |-
-| 178 || 534 || 16 || 16
+| 178 || 412 || 23
 |-
-| 204 || 612 || 19 || 19
+| 204 || 488 || 27
 |}
 
 == The fight ==
-* '''Melee''': at a player beside it. Protect from Melee stops it whole.
-* '''Orange beam''': its magic, at one player. It goes through Protect from Magic at full strength.
-* Every 12 to 20 ticks it fights it uses a special: the glow two times in three, the acid one time in three.
-* '''The glow''': "The shadow-forger starts to glow." It stops attacking, and 3 ticks later it '''flashes'''. Every player without a pillar between them and it takes 1 to 74% of their maximum life points, and their Attack, Defence, Strength, Ranged, Magic and Prayer are halved ("You are caught in a blinding explosion!"). A stat is never taken below half your level.
-* '''Green acid''': it spits at up to 10 tiles about the room. The acid lands 2 ticks later, and anyone standing on one of those tiles takes 1 to its usual ranged hit, through prayer.
-* '''The shadow''': a player with a pillar between them and it is struck by a shadow for 1 to a tenth of their maximum life points, through prayer. It strikes each hiding player once, then not again until after its next special.
+* It attacks every 3 ticks. In a party it stays on one player for 20 to 40 ticks, then turns to another. It picks only a player it can see, and turns from one who steps behind a pillar. While it sees nobody it attacks nobody.
+* '''Sweep''' (melee): its body swings round the rim of the pit and hits every player beside it. Protect from Melee stops it whole.
+* '''Orange beam''': gathers on its head and strikes one player about 3 ticks later, through any prayer and any armour.
+* '''Green acid''' (ranged): 10 blobs fall about the room and land 2 ticks later. Each burns anyone on its tile or the eight round it, and two that land by you both hurt. Protect from Missiles halves it. It comes most often straight after a beam.
+* '''The glow''': every 40 to 60 ticks, "The shadow forger starts to glow." It attacks nobody for 6 ticks, and 4 ticks after the message it '''flashes'''. Every player it can see has their Attack, Defence, Strength, Ranged and Magic halved from what they are at that moment, and a tick later loses 75% to 85% of their maximum life points, through prayer.
+* '''Pillars''': you are hidden when a pillar crosses the straight line from the middle of its body to the middle of your tile. Any of the four will do. They do not stop the acid.
+* '''The shadow''': stay behind a pillar for 10 ticks and a shadow claws you out of the floor, for 1 to a tenth of your maximum life points, through prayer. It comes again every 10 ticks you stay. Stepping into the open starts the count afresh. It never strikes while the forger glows, and the count starts again after the flash.
 
 == Killing it ==
-* Fight in the open, beside a pillar. When the glow message comes you have 3 ticks to put the pillar on the line between you and its middle.
-* Step back out after the flash. Staying behind the pillar costs one shadow strike, up to a tenth of your life points, after every special; the flash costs up to 74% and half your stats.
-* Protect from Melee is the only protection prayer that does anything here, and only beside it. At range it has only the beam, which no prayer stops.
-* Watch where the acid is thrown and be off those tiles within 2 ticks.
+* Fight in the open, a step or two from a pillar. When the glow message comes you have 4 ticks to put the pillar on the line between you and its middle.
+* Below about 85% of your life points the flash can kill you outright. Do not take it to save a few hits.
+* Each flash halves what is left of your stats, so a second one leaves a quarter.
+* Step back out after the flash. You can stand behind a pillar for a little under 10 ticks before the shadow comes, which is time to eat. In a party the acid can still fall on you there.
+* Beside it, pray Protect from Melee; away from it, Protect from Missiles for the acid. Nothing stops the beam.
+* After a beam, expect acid. Its blobs reach the tiles round them, so two tiles from each is clear.
+* Its armour is strongest against crush. Slash it, or use magic or ranged and stay out of its sweep.
+* In a party, share out the pillars before you start, so that everyone has one within 4 ticks. A second glow comes about half a minute after the first.
 
 == Drops ==
-* A '''kiteshield''' of its tier, every kill, where it died, for anyone in the party to take.
+* A '''kiteshield''' of its tier, every kill, where it died or at the feet of whoever did it the most damage if that tile cannot be reached, for anyone in the party to take.
 * The tier follows its combat level, one tier for every 13 levels: Novite below level 26, then Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite and Promethium, and Primal from level 143.
 * One kill in ten, the kiteshield is of any of the eleven tiers instead, each as likely.
 * By the ladder, one kill in four each: the floors' '''Mysterious chronicle''' and '''Stalker notes (part 3)''', for every party member who has not kept them.

@@ -42,7 +42,7 @@ So doubling your roll over theirs lands about 75% of swings, and having half of 
 '''Monsters:''' floor(0.5 + (Strength + 9) x (strength bonus + 64) / 640).
 
 == Ranged maximum hit ==
-The same as melee, with your [[Ranged]] level in place of Strength and the ranged strength of your ammunition (or thrown weapon) in place of the strength bonus. Accurate style adds +3 to the damage level as well as to accuracy, and Void ranged multiplies the Ranged level by 1.2 for damage as well. A slayer helmet or [[focus sight]] gives 15% more accuracy and damage against your Slayer task; a plain black mask and the Salve amulet do nothing for ranged.
+The same as melee, with your [[Ranged]] level in place of Strength and the ranged strength of your ammunition (or thrown weapon) in place of the strength bonus. Accurate style adds +3 to the damage level as well as to accuracy, and Void ranged multiplies the Ranged level by 1.2 for damage as well. A slayer helmet or [[focus sight]] gives 15% more accuracy and damage against your Slayer task; a plain black mask and the Salve amulet do nothing for ranged. The hexhunter bow, found in [[Daemonheim]]'s dungeons, multiplies the maximum by 1 to 2, by the target's Magic level.
 
 Bolts with special effects (the enchanted bolts) can override this; when the diamond bolt effect fires, the shot lands automatically, hits 15% harder and ignores drained Ranged.
 
@@ -50,6 +50,7 @@ Bolts with special effects (the enchanted bolts) can override this; when the dia
 A player's spell hits up to the spell's own listed maximum. Your Magic level, prayers and magic attack bonus only make it land more often. A few items raise the damage itself:
 * The arcane necklaces: [[Arcane pulse necklace|pulse]] 5%, [[Arcane blast necklace|blast]] 10%, [[Arcane stream necklace|stream]] 15%.
 * The [[Chaotic staff]] 20%, the [[Gravite staff]] 5%.
+* Inside [[Daemonheim]], its own staves: the empowered elemental staves 10%, the catalytic 15%, the empowered catalytic 20%, the Doomcore 25% and the celestial catalytic 30%.
 * On a [[Slayer]] task, any [[slayer helmet]] or a [[hexcrest]]: 15%.
 A necklace and a staff add together; the Slayer bonus then multiplies the result. (Player spells pay their base experience even when they splash.) [[Salamander]]s use a Strength-like formula on your Magic level, and the [[polypore staff]] and [[trident of the swamp]] cast spells of their own that grow with it.
 

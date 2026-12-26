@@ -1,4 +1,4 @@
-'''Icy Bones''' is one of the six bosses of [[Daemonheim]]'s Frozen floors. He can guard any of floors 1 to 11 of [[Dungeoneering]], which are free floors. He hits everyone beside him at once, and has ice for those who keep away.
+'''Icy Bones''' is one of the six bosses of [[Daemonheim]]'s Frozen floors. He can guard any of floors 1 to 11 of [[Dungeoneering]], which are free floors. He clubs everyone beside him at once, walls his target in with stalagmites, and comes after whoever keeps away.
 
 == Getting there ==
 * His room lies behind the '''boss door''', at the end of a floor. Floor 1 asks Dungeoneering level 1.
@@ -7,44 +7,49 @@
 * Once his room is open, ask the Smuggler in the start room about the boss: "Icy Bones is a slow but strong ice troll. He will use ranged attacks unless he catches you, in which case he will pummel you with his club."
 
 == Levels ==
-The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+The combat level follows the floor, as above. Each level a floor can give, his life points, and the most each attack can hit:
 {| class="wikitable"
-! Level !! Life points !! Melee
+! Level !! Life points !! Melee !! Ranged !! Stalagmites
 |-
-| 5 || 15 || 1
+| 5 || 10 || 2 || 2 || 2
 |-
-| 14 || 42 || 2
+| 14 || 24 || 3 || 3 || 3
 |-
-| 23 || 69 || 3
+| 23 || 39 || 4 || 4 || 4
 |-
-| 32 || 96 || 4
+| 32 || 53 || 5 || 5 || 5
 |-
-| 41 || 123 || 5
+| 41 || 67 || 6 || 6 || 6
 |-
-| 56 || 168 || 6
+| 56 || 91 || 8 || 8 || 8
 |-
-| 71 || 213 || 7
+| 71 || 115 || 10 || 10 || 10
 |-
-| 95 || 285 || 9
+| 95 || 160 || 13 || 13 || 13
 |-
-| 124 || 372 || 12
+| 124 || 220 || 17 || 17 || 17
 |-
-| 154 || 462 || 14
+| 154 || 288 || 22 || 22 || 22
 |-
-| 188 || 564 || 17
+| 188 || 365 || 27 || 27 || 27
 |}
 
 == The fight ==
-* '''Melee''': each swing at his target also strikes every other player beside him, each for up to his usual hit. Protect from Melee stops only 40% of it ("Your prayer offers only partial protection against the attack.").
-* Every 12 to 20 ticks he fights, if any player stands away from him, he uses one of two specials on those players. With no spikes standing it is one or the other, as likely each; while spikes stand it is the freezing shot.
-* '''Ice spikes''': stalagmites rise under each player away from him, on about half the tiles of the ring two tiles out from him, and on 6 more tiles about the room. Anyone standing where one rises takes 1 to his usual melee hit, through prayer. The spikes stand 10 ticks, sink, and 3 ticks later rise once more on the same tiles, hurting whoever stands there then.
-* '''Freezing shot''': a shot at each player away from him. It lands 2 ticks later for up to his usual magic hit and freezes for 8 ticks. Protect from Magic stops the damage, not the freeze. Once a freeze wears off you cannot be frozen again for 7 ticks.
-* Neither special is aimed at a player beside him, and no spike rises on the tiles next to him.
+* He attacks every 4 ticks and walks after his target between attacks.
+* '''Club''': about two attacks in three on a target beside him.
+** Three swings in four draw a '''circle of ice''' about him and strike every player beside him. Protect from Melee takes only 40% off these ("Your prayer offers only partial protection against the attack.").
+** A swing without the circle strikes his target alone, and Protect from Melee stops it whole.
+* '''Ranged shot''': at his target. Beside him it is one attack in twelve; out of his club's reach it takes the place of every club swing. Protect from Missiles stops it whole.
+* '''Stalagmites''': about one attack in five, wherever his target stands. Two times in three they rise in a square around him, on the third tile out, with its corners open. One time in three they rise in two walls that run from his sides past his target to the edge of the room. Either way about one tile in five of the shape stays clear.
+* Whoever is still on a stalagmite's tile just after it rises takes 1 to his highest hit, through any prayer. They rise once, stand for 12 ticks and sink. While they stand you cannot walk through them.
+* '''Freeze''': one attack in twelve, a ball of ice at his target that lands 2 ticks later. It does no damage and no prayer stops it. It holds you where you stand for 6 ticks, so you cannot step off a stalagmite's tile, but you can go on fighting. He can freeze you again as soon as it ends.
 
 == Killing it ==
-* Fighting beside him means only his melee: pray Protect from Melee and expect 60% of each blow.
-* Fighting from a distance means no melee but both specials: pray Protect from Magic, and when spikes rise step off the tile and stay off it. They come up again in the same place.
-* In a party, players beside him all take every swing. One player beside him and the rest at range splits the damage: the melee on one, the specials on the others.
+* Beside him, pray Protect from Melee: it stops his plain swings and takes 40% off the rest.
+* When a stalagmite rises under you, step off its tile at once. The two tiles around him are clear of the square; the two walls start right at his sides, so the target in front of him is clear of them and a teammate at his side may not be.
+* Keeping away does not save you: he follows, shoots, and still sends stalagmites and the freeze at you. If you fight from range, pray Protect from Missiles and switch to Protect from Melee when he reaches you.
+* In a party, let one player with good armour stand beside him and hold his attention. Everyone else beside him takes the circle too, so mages and rangers should stand well off.
+* At range, never stop on the third tile out from him: if the freeze catches you there, the next stalagmites can hit you. In a party, keep out of the line that runs from him through his target as well. His shot and his freeze go at his target only.
 
 == Drops ==
 * '''Vambraces''' of his tier, every kill, where he died, for anyone in the party to take.

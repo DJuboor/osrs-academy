@@ -1,9 +1,9 @@
-The '''skeletal horde''' is one of the six bosses of [[Daemonheim]]'s Abandoned floors. It can guard any of floors 12 to 17 and 30 to 35 of [[Dungeoneering]], which are free floors. There is no one monster to kill: skeletons pour from five tunnels while the '''Divine skinweaver''' heals you, and the fight ends when every tunnel is blocked and every skeleton is dead.
+The '''skeletal horde''' is one of the six bosses of [[Daemonheim]]'s Abandoned floors. It can guard any of floors 12 to 17 and 30 to 35 of [[Dungeoneering]], which are free floors. There is no one monster to kill: skeletons pour from five tunnels while the '''Divine skinweaver''' heals whoever stands on her platform, and the fight ends when every tunnel is blocked and every skeleton is dead.
 
 == Getting there ==
 * Its room lies behind the '''boss door''', at the end of a floor. Floor 12, its first, asks Dungeoneering level 23; floor 30 asks 59.
 * A floor's boss is chosen when the floor is made, from those the floor may have. On floors 12 to 14 that is the horde, the [[Hobgoblin Geomancer]] or the [[Bulwark beast]]; the [[Unholy cursebearer]] joins them from floor 15, [[Shadow-Forger Ihlakhizan]] from 30 and [[Bal'lak the Pummeller]] from 33.
-* The skeletons are four fifths of the level of the floor's monsters. That level is your party's best combat level, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. On a hard mode floor it is the floor's most.
+* Each skeleton is given a level between nine tenths and one and a half times the level of the floor's monsters, and has the highest combat level of its kind at or below that, or the lowest if there is none. The floor's level is your party's best combat level, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. On a hard mode floor it is the floor's most.
 
 == Levels ==
 Each skeleton is a warrior, a ranger or a mage, its level following the floor as above. Each level one can have, its life points as it comes (half its full ones), and the most its attack can hit:
@@ -12,15 +12,23 @@ Each skeleton is a warrior, a ranger or a mage, its level following the floor as
 |-
 | Warrior || 15 || 7 || 2 (melee)
 |-
-| Warrior || 23 || 11 || 3 (melee)
+| Warrior || 23 || 11 || 4 (melee)
 |-
-| Warrior || 33 || 16 || 4 (melee)
+| Warrior || 33 || 16 || 6 (melee)
 |-
-| Warrior || 42 || 21 || 5 (melee)
+| Warrior || 42 || 21 || 9 (melee)
 |-
-| Warrior || 58 || 29 || 6 (melee)
+| Warrior || 58 || 29 || 12 (melee)
 |-
-| Warrior || 75 || 37 || 7 (melee)
+| Warrior || 75 || 37 || 16 (melee)
+|-
+| Warrior || 97 || 48 || 21 (melee)
+|-
+| Warrior || 122 || 61 || 27 (melee)
+|-
+| Warrior || 154 || 77 || 35 (melee)
+|-
+| Warrior || 178 || 89 || 40 (melee)
 |-
 | Ranger || 13 || 6 || 2 (ranged)
 |-
@@ -28,47 +36,68 @@ Each skeleton is a warrior, a ranger or a mage, its level following the floor as
 |-
 | Ranger || 26 || 13 || 4 (ranged)
 |-
-| Ranger || 37 || 18 || 5 (ranged)
+| Ranger || 37 || 18 || 6 (ranged)
 |-
-| Ranger || 48 || 24 || 6 (ranged)
+| Ranger || 48 || 24 || 8 (ranged)
 |-
-| Ranger || 60 || 30 || 7 (ranged)
+| Ranger || 60 || 30 || 10 (ranged)
 |-
-| Ranger || 72 || 36 || 8 (ranged)
+| Ranger || 72 || 36 || 12 (ranged)
 |-
-| Mage || 11 || 5 || 2 (magic)
+| Ranger || 85 || 42 || 14 (ranged)
 |-
-| Mage || 17 || 8 || 3 (magic)
+| Ranger || 99 || 49 || 17 (ranged)
 |-
-| Mage || 26 || 13 || 4 (magic)
+| Ranger || 111 || 55 || 19 (ranged)
 |-
-| Mage || 34 || 17 || 4 (magic)
+| Ranger || 120 || 60 || 20 (ranged)
 |-
-| Mage || 42 || 21 || 5 (magic)
+| Ranger || 136 || 68 || 23 (ranged)
 |-
-| Mage || 51 || 25 || 6 (magic)
+| Mage || 11 || 5 || 4 (magic)
 |-
-| Mage || 64 || 32 || 7 (magic)
+| Mage || 17 || 8 || 5 (magic)
 |-
-| Mage || 77 || 38 || 9 (magic)
+| Mage || 26 || 13 || 7 (magic)
+|-
+| Mage || 34 || 17 || 8 (magic)
+|-
+| Mage || 42 || 21 || 10 (magic)
+|-
+| Mage || 51 || 25 || 12 (magic)
+|-
+| Mage || 64 || 32 || 15 (magic)
+|-
+| Mage || 77 || 38 || 18 (magic)
+|-
+| Mage || 85 || 42 || 20 (magic)
+|-
+| Mage || 96 || 48 || 22 (magic)
+|-
+| Mage || 116 || 58 || 26 (magic)
+|-
+| Mage || 135 || 67 || 30 (magic)
 |}
 
 == The fight ==
 * '''The Divine skinweaver''' stands on her platform and never moves or fights.
-* '''Skeletons''': while you are in the room one climbs out of an open tunnel every 20 ticks, 20 at most at a time. Each is a skeleton of one of three kinds, picked at random, and comes with half its life points.
-* '''Her call''': after every third skeleton killed she calls for a tunnel to be blocked: "Ride the wind and smite the tunnel.", "We have little time, tear down the tunnel." or "Churra! Bring down the tunnel while you can." The line also shows in your chat box.
-* '''Blocking''': ''Block'' any open tunnel after she calls and it is sealed. One call seals one tunnel, and she does not call again until it is used.
-* ''Block'' a tunnel before she calls and it shocks you for a fifth of your maximum life points ("The portal is fully powered and shocks you with a large burst of energy.").
-* '''Her healing''': every 4 ticks she heals the hurt player nearest her, if they are within 3 tiles. One tile away it is about 26% of your maximum life points, two tiles about 17%, three about 9%.
+* '''Skeletons''': while you are in the room one climbs out of an open tunnel every 10 ticks, 5 at most at a time. Each is of one of the three kinds, picked at random, and comes with half its life points and half its Defence. They notice you from 11 tiles away, the shadow silk hood does not hide you from them, and they drop nothing.
+* Rangers attack every 3 ticks and mages every 5; a warrior swings every 4 or 5, by its weapon.
+* '''Her call''': when three skeletons have died she calls for a tunnel to be blocked: "Ride the wind and smite the tunnel, brah!", "The tunnel will soon collapse. Bring it down!", "We have little time, tear down the tunnel." or "Churra! Bring down the tunnel while you can." The line also shows in your chat box.
+* '''Blocking''': ''Block'' any open tunnel after she calls and it is sealed. One call seals one tunnel. Skeletons killed while a call still waits do not count towards the next.
+* ''Block'' a tunnel before she calls and it shocks you for a quarter of your maximum life points, through prayer ("The portal is fully powered and shocks you with a large burst of energy.").
+* '''Her healing''': every 4 ticks she heals one hurt player on her platform, the one nearest her. The platform is the raised floor within 3 tiles of her, but she does not heal anyone standing on her own tile. The longer you have stood there the more she heals: about 9% of your maximum life points at first, 17% after 4 ticks, 26% after 8, and 35% from 12 ticks on. Step off and it starts again at 9%.
 * Once all five tunnels are blocked no more skeletons come.
-* '''Ending it''': with five tunnels blocked and every skeleton dead, ''Talk-to'' the skinweaver: "I see little danger in this room so move on to the next with my thanks." The ladder rises and the drop falls at her feet. Before then she says "Chat later and kill the skeletons now, brah."
+* '''Ending it''': with five tunnels blocked and every skeleton dead, ''Talk-to'' the skinweaver: "I see little danger in this room so move on to the next with my thanks." The ladder rises and the drop falls at her feet. Before then she repeats her call if one waits, or says "Chat later and kill the skeletons now, brah."
 
 == Killing it ==
-* Fight within 3 tiles of the skinweaver, as near as you can: her heal costs nothing and is three times as large beside her as three tiles off.
-* Count kills in threes. Block as soon as she calls: until the call is used, further kills do not bring another.
+* Fight from the platform and stay on it. After 12 ticks each heal is worth over a third of your life points; every step off it costs you that.
+* She heals one player at a time. In a party, leave the platform to whoever is being hit.
+* Do not stand on her own tile.
+* Count kills in threes. Block as soon as she calls: until the call is used, further kills count for nothing.
 * Fifteen kills, each third one followed by a block, seal all five tunnels. Then clear what is left and talk to her.
-* Do not touch a tunnel early. The shock is a fifth of your life points and seals nothing.
-* The skeletons are of mixed kinds, so do not count on one protection prayer for the room. They come at half life points.
+* Do not touch a tunnel early. The shock is a quarter of your life points and seals nothing.
+* All three styles come at you, so no one protection prayer covers the room. Up to about level 120 a mage hits as hard as a warrior of its level or a little harder, and from afar; above that the warriors hit hardest. Pray against whichever of the two is on you. Rangers hit for less, but more often.
 
 == Drops ==
 * A '''full helm''' of the floor's tier, when you talk to the skinweaver at the end, at her feet, for anyone in the party to take.

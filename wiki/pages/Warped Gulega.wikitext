@@ -1,4 +1,4 @@
-The '''Warped Gulega''' is one of the six bosses of [[Daemonheim]]'s Warped floors. It can guard any floor from 48 to 60 of [[Dungeoneering]]; floor 48 asks Dungeoneering level 95, and the Warped floors are for members. Players' hits on it do half their damage, and its tentacles leave whoever they catch on 1 life point.
+The '''Warped Gulega''' is one of the six bosses of [[Daemonheim]]'s Warped floors. It can guard any floor from 48 to 60 of [[Dungeoneering]]; floor 48 asks Dungeoneering level 95, and the Warped floors are for members. Its attacks hit everyone in the room at once, players' hits on it do half their damage, and its tentacles leave whoever they catch on 1 life point.
 
 == Getting there ==
 * It waits behind the boss door, in the last room of a floor. Which boss guards a floor is chosen when the floor is made, from those the floor may have.
@@ -9,25 +9,31 @@ The combat level follows the floor, as above. Each level a floor can give, its l
 {| class="wikitable"
 ! Level !! Life points !! Melee !! Ranged !! Magic
 |-
-| 121 || 363 || 13 || 13 || 13
+| 121 || 363 || 18 || 18 || 18
 |-
-| 160 || 480 || 17 || 17 || 17
+| 160 || 480 || 23 || 23 || 23
 |-
-| 196 || 588 || 21 || 21 || 21
+| 196 || 588 || 26 || 26 || 26
 |-
-| 236 || 708 || 25 || 25 || 25
+| 236 || 708 || 30 || 30 || 30
 |}
 
 == The fight ==
-* '''Its swings''': a tentacle from the ground (melee), a glowing ball (magic) or a bolt (ranged), one at random each swing, at one player. Each is stopped whole by its protection prayer.
-* '''Half damage''': every hit a player lands on it is halved. A hit that would have killed it still does at least 1. A familiar's hits are not halved.
-* '''The tentacles''': every 14 to 22 ticks it fights, it smashes its arm down and marks the tile its target stands on. Four tentacles rise 2 tiles out from that tile a tick later, 1 tile out 2 ticks after that, and on the tile itself 2 ticks after that. A tick later, anyone standing on the marked tile is hit for all their life points but 1. Prayer does not stop it. A tile away is safe.
+It reaches its whole room from where it stands. It attacks every 5 ticks, with one of four attacks, each as likely. The first three are at everyone in the room, familiars too:
+* '''Tentacles from the floor''' (melee): its arms strike the floor and a pair of tentacles comes up under each of you. They hit whoever is still on that tile a tick later: too soon to step away once you see them, so they miss only those already on the move. Protect from Melee stops them whole.
+* '''A yellow orb''' (magic): it takes 3 ticks to land. Protect from Magic stops it whole, even if you turn it on while the orb is in the air.
+* '''A brown bolt''' (ranged): it takes 3 ticks to land. Protect from Missiles stops it whole in the same way.
+* '''The closing tentacles''': its arms strike the floor as for its melee, but it turns to one player, picked at random, and closes in on the tile they stand on. Four pairs of tentacles come up at the corners two tiles out, four more at the corners one tile out 2 ticks later, and one pair on the tile itself 2 ticks after that; there are fewer against a wall. 6 ticks after the strike, anyone on that tile is left with 1 life point, through prayer. A tile away is safe. Its next attack comes 7 ticks after the strike.
+
+'''Half damage''': every hit a player lands on it is halved. A hit that would have killed it still does at least 1. A familiar's hits are not halved, nor is what Vengeance gives back.
 
 == Killing it ==
-* When its arm comes down, step off the tile you were on: you have 6 ticks, and any other tile will do.
-* Its swing is one of three styles at random, so a protection prayer stops only the swings of its own style.
-* A familiar's damage counts in full while yours counts for half: a bloodrager, deathslinger or stormbringer made on the floor fights beside you (see [[Dungeoneering/Inside a dungeon#Resources and skills|Dungeoneering's familiars]]).
-* Caught, you are on 1 life point: eat at once, as its next swing can kill.
+* Keep Protect from Melee up. When you see the yellow orb, change to Protect from Magic; when you see the brown bolt, to Protect from Missiles. You have 3 ticks for either. Then change back at once, as its melee gives you no such time.
+* Whenever its arms strike the floor, step to another tile. Your prayer takes care of its melee, and the step takes you out of the closing tentacles, which no prayer stops.
+* A familiar's damage counts in full while yours counts for half: a bloodrager, deathslinger or stormbringer made on the floor fights beside you (see [[Dungeoneering/Inside a dungeon#Resources and skills|Dungeoneering's familiars]]). Its attacks hurt your familiar as well.
+* Caught, you are on 1 life point: eat at once, as its next attack is at everyone.
+* In a party, don't share a tile: everyone who stands on the marked one is caught.
+* Killing it in a solo dungeon without once being caught is one of the elite [[Dungeoneering/Daemonheim Tasks|Daemonheim Tasks]].
 
 == Drops ==
 * A '''robe top''', lying where it died for the party to take: usually of the tier of its combat level, one tier for every 13 levels (Salve below level 26, then Wildercress, Blightleaf, Roseblood, Bryll, Duskweed, Soulbell, Ecto, Runic, Spiritbloom, and Celestial from level 143).
