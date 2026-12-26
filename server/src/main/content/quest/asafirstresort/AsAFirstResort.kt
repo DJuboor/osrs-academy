@@ -377,16 +377,10 @@ class AsAFirstResort : Quest(Quests.AS_A_FIRST_RESORT, 147, 146, 1, VARP, VARBIT
         isQuestComplete(player, Quests.ZOGRE_FLESH_EATERS) && getStatLevel(player, Skills.HUNTER) >= 48 &&
             getStatLevel(player, Skills.FIREMAKING) >= 51 && getStatLevel(player, Skills.WOODCUTTING) >= 58
 
-    override fun setStage(player: Player, stage: Int) {
-        super.setStage(player, stage)
-        updateVarps(player)
-        if (stage >= SEEGUD) player.musicPlayer.unlock(468, false)   // Shaping Up
-        if (stage >= PESTS) player.musicPlayer.unlock(474, false)    // Bish Bash Bosh
-    }
-
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage, true)
+        if (stage >= BUGS_CLEARED) player.musicPlayer.unlock(468, false)   // Shaping Up: "unlocked after clearing the insects from the spa pools" (the wiki)
         sync(player)
     }
 }
