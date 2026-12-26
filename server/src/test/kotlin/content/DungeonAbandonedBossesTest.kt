@@ -618,6 +618,27 @@ class DungeonAbandonedBossesTest {
         assertTrue(p.skills.lifepoints < 5000, "in again")
     }
 
+    @Test fun the_bulwark_beast_tramples_in_an_attack_s_place_never_beside_it() = withBulwark("place", 1) { ps, _, b ->
+        val p = ps[0]; val npc = b.npc
+        p.skills.setStaticLevel(Skills.DEFENCE, 1)
+        p.properties.isRetaliating = false // stays where they are
+        fun tick() { p.skills.lifepoints = 5000; TestUtils.advanceTicks(1, false) }
+        fun beside() { p.properties.teleportLocation = npc.location.transform(npc.size(), 0, 0); repeat(6) { tick() } } // near enough that it stands still
+        fun due() = nextAttack.getInt(npc.properties.combatPulse)
+        beside(); npc.attack(p)
+        repeat(20) {
+            // it has just attacked: whoever runs under it now is let be till its next attack is due
+            var tries = 0; val was = due()
+            while (due() == was && tries++ < 50) tick()
+            assertTrue(tries < 50, "it attacks who is beside it")
+            p.properties.teleportLocation = npc.location.transform(2, 2, 0)
+            npc.animator.forceAnimation(core.game.world.update.flag.context.Animation(-1))
+            val seen = (1..4).map { tick(); npc.animator.animation?.id?.takeIf { it >= 0 } }
+            assertEquals(listOf(null, null, null, Dg.seq(13003)), seen)
+            beside()
+        }
+    }
+
     /** Its target changes in a party, all three are hurt, and its numbers are the wiki's. */
     @Test fun the_bulwark_beast_turns_about_a_party_and_its_numbers_are_the_wiki_s() = withBulwark("party", 3) { ps, d, b ->
         val npc = b.npc
