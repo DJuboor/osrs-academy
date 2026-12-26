@@ -7,10 +7,14 @@ import content.item.ItemFamily
 import content.item.Toolbelt
 import content.skill.farming.Plantable
 import content.skill.herblore.Herbs
+import core.api.StartupListener
+import core.api.log
 import core.cache.def.impl.ItemDefinition
+import core.game.ge.GEDB
 import core.game.ge.PriceIndex
 import core.game.node.entity.skill.Skills
 import core.game.system.config.ItemConfigParser
+import core.tools.Log
 import org.rs09.consts.Items
 import java.util.concurrent.ConcurrentHashMap
 
@@ -48,9 +52,9 @@ object BankFacts {
     fun price(id: Int): Int {
         if (id == Items.COINS_995) return 1
         val now = System.currentTimeMillis()
-        if (now - read > 300_000) {
+        if (now - read > 300_000 && GEDB.ready()) { // the exchange opens late in a start
             read = now
-            guides = try { PriceIndex.allValues() } catch (e: Exception) { guides } // a world with no exchange
+            guides = try { PriceIndex.allValues() } catch (e: Exception) { guides }
         }
         return guides[unnoted(id)] ?: 0
     }
@@ -276,7 +280,7 @@ object BankFacts {
     }
 
     /** Reads what the first plan would otherwise wait for: some hundred milliseconds, so not on the game's thread. */
-    fun warm() { twins.size; whole.size }
+    fun warm() { whole.size; twins.size }
 
     private fun slot(def: ItemDefinition) = def.getConfiguration(ItemConfigParser.EQUIP_SLOT, -1).let { if (it in SLOTS) it else -1 }
 
@@ -460,15 +464,15 @@ object BankFacts {
 
     // ---- what is missing
 
-    /** Each armour set's piece for each slot that a full one is made of: plate over chain, a full helm over a medium one, nothing trimmed. */
+    /** Each armour set's piece for each slot that a full one is made of: plate over chain, a full helm over a medium one, nothing trimmed or worn down. */
     private val whole: Map<Pair<String, String>, Map<Int, Int>> by lazy {
         val m = HashMap<Pair<String, String>, MutableMap<Int, Int>>()
         for (def in ItemDefinition.getDefinitions().values) {
             if (slot(def) < 0 || !def.isUnnoted || ItemFamily.rank(def.id) > 0) continue
             val (n, behind) = plain(def.name.orEmpty())
-            if (behind > .04 || CORRUPT.containsMatchIn(def.name.lowercase()) || "gauntlets" in n || "destabiliser" in n || "spiky" in n || "heraldic" in n) continue
+            if (behind > .14 || CORRUPT.containsMatchIn(def.name.lowercase()) || "gauntlets" in n || "destabiliser" in n || "spiky" in n || "heraldic" in n) continue
             val f = facts(def.id)
-            if (f.kind !in STYLES || f.set in SINGLE) continue
+            if (f.kind !in STYLES || f.set in SINGLE || f.set == "Void" && f.slot !in ARMOUR) continue // the mace and the seal are no part of what it does
             m.getOrPut(f.kind to f.set) { HashMap() }.merge(f.slot, def.id) { a, c -> if (facts(a).order <= facts(c).order) a else c }
         }
         m
@@ -489,5 +493,12 @@ object BankFacts {
             if (pair.count { it in herbs } == 1) out.add(piece(pair.first { it !in herbs }, 0, false))
         }
         return out
+    }
+}
+
+/** Reads the facts as the world comes up ([BankFacts.warm]). */
+class BankFactsReader : StartupListener {
+    override fun startup() {
+        Thread({ try { BankFacts.warm() } catch (e: Exception) { log(BankFacts::class.java, Log.WARN, "the bank's facts were not read: $e") } }, "bank-facts").apply { isDaemon = true; priority = Thread.MIN_PRIORITY }.start()
     }
 }
