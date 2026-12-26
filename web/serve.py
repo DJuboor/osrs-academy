@@ -19,7 +19,8 @@ A ranking or page a world answered stays as it was while that world is down (res
                                                       research/rl/league/releases.json), which the map names them by
     GET  /api/league/replays?world=&view=&name=&tournament=  the map's Replays tab (the world's /api/league/replays): picks,
                                                       a bracket, the Bench's leaders or one bot's
-    GET  /api/league/replay?world=&id=                one kept League replay, tick by tick (the world's /api/league/replay)
+    GET  /api/league/replay?world=&id=                one kept League replay, tick by tick (the world's /api/league/replay; without a
+                                                      world, the first that kept it)
     GET  /bench/traces?trace=&task=                   the Bench's Traces panel alone for a model and a task (traces/<job>.json beside
                                                       this file, research/rl/rs_rl/benchtrace.py)
     GET  /api/downloads                               the client's build and the files the last ship placed, each with where it is
@@ -730,8 +731,15 @@ class Site:
         """One kept League replay (the world's /api/league/replay: the fight, and every tick its fighters as the feed drew
         them, with their kits when they changed), as gzipped JSON bytes, the world's own; kept here once the world had it,
         so a crowd watching one replay asks for it once. 404 for anything the world did not keep."""
-        wid = int(q["world"]) if q.get("world", "").isdigit() else self.default_world()
+        wid = int(q["world"]) if q.get("world", "").isdigit() else 0
         rid = q.get("id", "")
+        if not wid:  # a link that names no world (the page asks with 0): each is asked, the home first
+            answers = []
+            for w in sorted(self.worlds, key=lambda w: w != self.default_world()):
+                answers.append(self.league_replay({"world": str(w), "id": rid}))
+                if answers[-1][0] == 200:
+                    return answers[-1]
+            return max(answers, key=lambda a: a[0])  # a world that does not answer may be the one that kept it
         if wid not in self.worlds or not REPLAY_ID.fullmatch(rid):
             return 404, b'{"error": "no such replay"}'
         if rid in BASELINE_IDS:
