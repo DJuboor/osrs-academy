@@ -400,6 +400,24 @@ class ShopTests {
         Assertions.assertEquals(1, general.getContainer(testPlayer).get(0).amount)
     }
 
+    // academy: an endless shop's own stock stays at its level through any purchase; what players sold over it can be bought off
+    @Test fun anEndlessShopsStockStaysAtItsLevel() {
+        val shop = Shop("Endless", arrayOf(core.game.shops.ShopItem(Items.MIND_RUNE_558, 100)), general = true, currency = Items.TOKKUL_6529, forceShared = true, endless = true)
+        val cont = shop.getContainer(testPlayer)
+        testPlayer.setAttribute("shop-cont", cont)
+        testPlayer.inventory.add(Item(Items.TOKKUL_6529, Integer.MAX_VALUE))
+        repeat(3) {
+            assertTransactionSuccess(shop.buy(testPlayer, 0, 100))
+            Assertions.assertEquals(100, cont.get(0).amount)
+        }
+        Assertions.assertEquals(300, testPlayer.inventory.getAmount(Items.MIND_RUNE_558))
+        cont.get(0).amount = 130
+        assertTransactionSuccess(shop.buy(testPlayer, 0, 20))
+        Assertions.assertEquals(110, cont.get(0).amount)
+        assertTransactionSuccess(shop.buy(testPlayer, 0, 50))
+        Assertions.assertEquals(100, cont.get(0).amount)
+    }
+
     @Test fun buyingItemWithOtherwiseFullInventoryStillBuysTheItemAndTakesTheCoins() {
         testPlayer.setAttribute("shop-cont", general.getContainer(testPlayer))
         testPlayer.inventory.clear()

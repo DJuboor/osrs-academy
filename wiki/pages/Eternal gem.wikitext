@@ -6,7 +6,7 @@ Every superior has its own roll for an eternal gem or an [[Imbued heart]] (equal
 == Options ==
 * '''Activate''': the enchanted gem's conversation with your Slayer master.
 * '''Check''': your task, how many are left and which master gave it (and your [[Skilling master]] task, if you have one).
-* '''Get new task''': a new task from your master, wherever you are. If you still have a task, the master offers to cancel it for {{World|point_price|30}} Slayer points and give you a new one.
+* ⟦when tasks_in_person⟧'''New tasks''' come only from your Slayer master: go back to them, or cast [[Magic#Lunar spells|NPC Contact]].⟦else⟧'''Get new task''': a new task from your master, wherever you are. If you still have a task, the master offers to cancel it for {{World|point_price|30}} Slayer points and give you a new one.⟦end⟧
 * '''Teleport''': to the master who gave your current task (or your last one). With no task ever taken, it goes to Sumona. After a teleport it needs 10 minutes before the next one.
 
 {| class="wikitable"

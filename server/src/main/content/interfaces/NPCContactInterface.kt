@@ -25,7 +25,8 @@ class NPCContactInterface : InterfaceListener {
         NPCs.MURPHY_464,
         NPCs.CHAELDAR_1598,
         NPCs.CYRISUS_432,
-        NPCs.LARRY_5424
+        NPCs.LARRY_5424,
+        content.skill.SkillingMaster.ID // academy: his own components, 53 and 54 (server/tools/cache Iface.kt CONTACT_COPIES)
     )
     val DialogueFiles = arrayOf<DialogueFile?>(
         /*TODO("Honest Jimmy"),
@@ -70,6 +71,7 @@ class NPCContactInterface : InterfaceListener {
             NPCs.BERT_3108 -> BertNPCContactDialogueFile()
             NPCs.ADVISOR_GHRIM_1375 -> content.quest.throneofmiscellania.GhrimDialogue(remote = true) // academy
             NPCs.CYRISUS_432 -> content.quest.dreammentor.DreamContact.dialogue() // academy: Dream Mentor
+            content.skill.SkillingMaster.ID -> content.skill.SkillingMaster.Dialogue() // academy: as in person
             else -> DialogueFiles.getOrNull(index)
         }
     }
@@ -117,6 +119,9 @@ class NPCContactInterface : InterfaceListener {
             player.packetDispatch.sendInterfaceConfig(429, 32, !showCyrisus)
             player.packetDispatch.sendInterfaceConfig(429, 33, !showCyrisus)
 
+            // academy: the Skilling master, in Honest Jimmy's place
+            player.packetDispatch.sendNpcOnInterface(content.skill.SkillingMaster.ID, 429, 53)
+
             return@onOpen true
         }
 
@@ -140,6 +145,7 @@ class NPCContactInterface : InterfaceListener {
                 29,48 -> 10
                 32,33 -> 11
                 34,49 -> 12
+                53,54 -> 13 // academy
                 else -> -1
             }
             if (index == -1) {

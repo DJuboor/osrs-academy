@@ -15,7 +15,7 @@ The '''Smuggler''' is the trader of [[Daemonheim]]'s dungeons. He sells the tool
 * '''Use an item on him''' and he tells you what it is and what he would pay for one. Of a few things (ashes, journals, bananas, power crystals, blastboxes, arrowtips and puzzle pieces) he says only "Never seen anything like it before. I've no idea, sorry."
 
 == His shop ==
-''Trade'' opens one window. Its tabs are '''Resources''', '''Supplies''' and '''Tools''', and a tab shows only when the floor's complexity gives it stock. He has 100 of each thing, and prices are in rusty coins.
+''Trade'' opens one window. Its tabs are '''Resources''', '''Supplies''' and '''Tools''', and a tab shows only when the floor's complexity gives it stock. He always has 100 of each thing, however much you buy, and prices are in rusty coins.
 
 {| class="wikitable"
 ! Complexity !! Resources !! Supplies !! Tools

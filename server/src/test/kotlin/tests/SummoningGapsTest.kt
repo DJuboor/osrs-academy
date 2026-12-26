@@ -30,6 +30,18 @@ class SummoningGapsTest {
         Assertions.assertNull(Headgear.of(p))
     }
 
+    @Test fun aHelmKeptElsewhereStaysCharged() {
+        val p = TestUtils.getMockPlayer("helm-away")
+        p.inventory.add(Item(Items.ARMADYL_HELMET_E_12670), Item(Items.HOWL_SCROLL_12425, 10))
+        Headgear.charge(p, p.inventory.get(p.inventory.getSlot(Item(Items.HOWL_SCROLL_12425))), p.inventory.get(p.inventory.getSlot(Item(Items.ARMADYL_HELMET_E_12670))))
+        Assertions.assertTrue(p.inventory.contains(Items.ARMADYL_HELMET_CHARGED_12671, 1))
+        p.equipment.replace(Item(Items.RUNE_FULL_HELM_1163), 0)
+        Headgear.uncharge(p, Items.ARMADYL_HELMET_CHARGED_12671, true)
+        Assertions.assertEquals(Items.RUNE_FULL_HELM_1163, p.equipment.get(0)?.id)
+        Assertions.assertEquals(10, Headgear.of(p)?.count)
+        Assertions.assertEquals(0, p.inventory.getAmount(Items.HOWL_SCROLL_12425))
+    }
+
     @Test fun onlyOneHelmChargedAndOnlyCombatScrolls() {
         val p = TestUtils.getMockPlayer("helm-one")
         p.inventory.add(Item(Items.ANTLERS_12204), Item(Items.LIZARD_SKULL_12207), Item(Items.HOWL_SCROLL_12425, 5), Item(Items.EGG_SPAWN_SCROLL_12428, 5))

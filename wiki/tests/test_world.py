@@ -95,8 +95,10 @@ def test_a_skill_with_its_own_rate_pays_and_levels_at_it():
     assert world.fill("⟦bone_xp(4.5)⟧ ⟦mining_ticks(4)⟧", world.defaults(7)) == "112.5 4"
     # And a rock is back the next tick with instant_resources, else at the respawn dial's rate
     assert [world.fill("⟦resource_respawn(15)⟧", x) for x in (d, world.defaults(7))] == ["1", "8"]
-    # And a red chinchompa's trap (level 63) is never certain at 2009's odds but certain from 63 at Express's x3
-    assert [world.fill("⟦trap_certain(63)⟧", x) for x in ({**d, "skill_success_multiplier": 1.0}, d)] == ["never (85% at 99)", "63"]
+    # And a red chinchompa (level 63, Jagex's -78 to 228) is never certain at the real odds but certain from 63 at Express's x3
+    real = {**d, "skill_success_multiplier": 1.0}
+    assert [world.fill("⟦trap_certain(-78,228,63)⟧", x) for x in (real, d)] == ["never (89% at 99)", "63"]
+    assert [world.fill("⟦catch_chance(-78,228,63)⟧", x) for x in (real, d)] == ["46%", "100%"]
 
 
 def test_only_known_functions_of_numbers_are_filled():

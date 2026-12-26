@@ -13,7 +13,7 @@ Clear every floor you can, from 1 to the deepest, once each. Then '''Reset''' yo
 |-
 | 71 to 120 || Rush the low floors on small, then clear the Occult and Warped floors properly || The low floors keep your prestige up; the deep ones pay
 |}
-* '''What a floor pays''': a first clear of floor 10 at prestige 10, medium, complexity 6, with every room opened and most monsters killed, shows {{World|dg_xp|3124}} experience at the end, before this world's experience rate for every skill is applied, and pays {{World|dg_tokens|312}} tokens. How fast you clear it sets your rate, so there is no hourly figure here.
+* '''What a floor pays''': a first clear of floor 10 at prestige 10, medium, complexity 6, with every room opened and most monsters killed, shows {{World|dg_xp|2811}} experience at the end, before this world's experience rate for every skill is applied, and pays {{World|dg_tokens|281}} tokens. How fast you clear it sets your rate, so there is no hourly figure here.
 
 == How to get more from each floor ==
 * '''Open every room''' on the floors that pay well: up to 12.67% more. Kill the monsters too: up to 10% more, all of it once three in four of them are dead.

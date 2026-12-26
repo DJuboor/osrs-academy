@@ -283,7 +283,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
     }
     const play = (row: ReplayRow, q?: Queue) => {
         if (!live || !row.id) return;
-        watch(live, row.id, replay?.world || live.world, q?.bot);
+        watch(live, row.id, q?.world || replay?.world || live.world, q?.bot);
         setQueue(q);
     };
     /** Back to the live map from a replay. */
@@ -608,7 +608,7 @@ function Dock({ live, tab, setTab, listed, setListed, mine, replay, queue, play,
             {open === "replays" && (!replay || listed) && (
                 <ReplaysBox
                     world={world}
-                    worldName={live.worlds.find((w) => w.id === world)?.name ?? ""}
+                    nameOf={(id) => live.worlds.find((w) => w.id === id)?.name ?? ""}
                     view={lists.view}
                     bot={lists.bot}
                     setList={(view, bot) => setLists({ view, bot })}

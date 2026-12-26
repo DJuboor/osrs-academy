@@ -44,9 +44,9 @@ class ExtremesTest {
         Consumables.getConsumableById(id)!!.consumable.consume(p.inventory.get(p.inventory.getSlot(Item(id))), p)
     }
 
-    @Test fun aGrenwallCaughtForItsSpikesGives726HunterXp() {
+    @Test fun aGrenwallCaughtForItsSpikesGives1100HunterXp() {
         val node = content.skill.hunter.Traps.BOX_TRAP.nodes.first { 7010 in it.npcIds }
-        assertEquals(77 to 726.0, node.level to node.experience)
+        assertEquals(77 to 1100.0, node.level to node.experience)
     }
 
     @Test fun extremeRangingTakesFiveSpikesAt92() {

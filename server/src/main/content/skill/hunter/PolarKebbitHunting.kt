@@ -1,5 +1,6 @@
 package content.skill.hunter
 
+import core.game.node.entity.player.Player
 import core.cache.def.impl.SceneryDefinition
 import core.game.node.item.Item
 import core.game.world.map.Location
@@ -10,6 +11,8 @@ import org.rs09.consts.Items
 
 @Initializable
 class PolarKebbitHunting : HunterTracking() {
+    /** Mod Ash: it slips the noose about 7% of the time at level 1, never from about level 3 (academy). */
+    override fun misses(player: Player) = core.tools.RandomFunction.RANDOM.nextDouble() * 100 < 3.5 * (3 - player.skills.getLevel(core.game.node.entity.skill.Skills.HUNTER))
 
     init {
         KEBBIT_ANIM = Animation(5256)

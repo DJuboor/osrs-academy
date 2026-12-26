@@ -56,17 +56,21 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
     }
     // as the surface's dragons: no dragon burns
     override fun getDragonfireProtection(fire: Boolean): Int = if (isDragon) 0x2 or 0x4 or 0x8 else super.getDragonfireProtection(fire)
+    /** A forgotten warrior's, which his swing and its sound follow; null for any other kind. */
+    private val weapon: ForgottenWeapon? get() = ForgottenWeapon.of(id)
     override fun getAudio(index: Int): core.game.node.entity.player.link.audio.Audio? =
         if (MonsterSounds.voiced(when (index) { 0 -> properties.attackAnimation; 1 -> properties.defenceAnimation; else -> properties.deathAnimation })) null
-        else MonsterSounds.audio(name, index) ?: super.getAudio(index)
+        else weapon?.sound?.takeIf { index == 0 }?.let { core.game.node.entity.player.link.audio.Audio(it) } ?: MonsterSounds.audio(name, index) ?: super.getAudio(index)
     /** Asked as the swing's animation has just started: a boss's special has sounds its plain swing may lack. */
     override fun getAttackAudio(style: core.game.node.entity.combat.CombatStyle?): core.game.node.entity.player.link.audio.Audio? =
         if (MonsterSounds.voiced(animator.animation)) null
+        else if (weapon != null) getAudio(0)
         else if (MonsterSounds.BY_NAME.containsKey(name?.trim())) MonsterSounds.attack(name, style) else super.getAttackAudio(style)
 
     override fun initConfig() {
         super.initConfig()
         Monsters.attackTicks(name)?.let { properties.attackSpeed = it }
+        weapon?.animation?.let { properties.attackAnimation = it }
         // a dragon casts at its Attack level (npc_configs), but its hide stops magic no better than before it cast (ours: no page tells)
         if (isDragon) setAttribute("academy:magic_defence_level", 1)
     }

@@ -13,8 +13,10 @@ class NetTrapNode(
     level: Int,
     experience: Double,
     rewards: Array<Item>,
-    private val summoningLevel: Int
-) : TrapNode(npcIds, level, experience, intArrayOf(), rewards) {
+    private val summoningLevel: Int,
+    rate: CatchRate,
+    vararg baits: Int
+) : TrapNode(npcIds, level, experience, intArrayOf(), rewards, rate, *baits) {
 
     override fun canCatch(wrapper: TrapWrapper, npc: NPC): Boolean {
         if (getStatLevel(wrapper.player, Skills.SUMMONING) < summoningLevel) {

@@ -125,6 +125,7 @@ ROLES = {
         "ladder": True,  # the Ladder's rated duels: bots, models and players queue at the Duel Arena (platform.live.Ladder)
         "action_buffer": True,  # each player's last 90 s of actions in memory, sent only with their bug report (platform.beta.Recorder)
         "ironman": True,  # the magic tutor offers ironman mode as Tutorial Island ends
+        "desert_armour_heat": False,  # armour doesn't make the desert's heat worse
         "questing_prices": True,  # freezes each season's price sheet for the Questing world's Open brackets (content.minigame.questing)
     },
     "dev": {
@@ -142,13 +143,14 @@ ROLES = {
         "name": "Beta", "list_name": "Beta", "activity": "Beta (recorded)", "preset": "express", "manual_tests": True,
         "group": "express", "saves": "own", "enable_castle_wars": True, "enable_stealing_creation": True,
         "enable_fist_of_guthix": True, "minigame_bots": True, "minigame_bots_cw": 32, "minigame_bots_sw": 50,
+        "desert_armour_heat": False,
         "tester": "beta_tester",  # the owner's test account: takes hits but never dies here (platform.beta.Tester; `just beta-tester`)
     },
     # quest speedruns (content.minigame.questing): Express's accounts, its own characters; Express's
     # rules without the quests done at login; no bots, so a run's spawns and shops are the same for every runner
     "quest": {
         "name": "Questing", "list_name": "Quest", "activity": "Quest Speedruns", "preset": "express", "questing": True,
-        "group": "express", "saves": "own", "enable_bots": False, "minigame_bots": False,
+        "group": "express", "saves": "own", "enable_bots": False, "minigame_bots": False, "desert_armour_heat": False,
         "questing_rl": True,  # RL policies' rl_ characters run quests here, their rows tagged RL (content.minigame.questing)
     },
     # the Normal world: 2009's rates and tick (the authentic preset, quests not done at login) on

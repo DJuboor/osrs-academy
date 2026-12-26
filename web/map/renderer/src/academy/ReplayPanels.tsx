@@ -682,7 +682,7 @@ export function ReplayNpcs({ replay }: { replay: Replay }): JSX.Element | null {
  *  the bots rated near it). A row plays its replay; one on now follows its fighter on the live map. */
 export function ReplaysBox(props: {
     world: number;
-    worldName: string;
+    nameOf: (world: number) => string;
     view: ListView;
     bot: string;
     setList: (view: ListView, bot: string) => void;
@@ -693,7 +693,8 @@ export function ReplaysBox(props: {
     back: () => void;
     spot: MutableRefObject<ListSpot | undefined>;
 }): JSX.Element {
-    const { world, worldName, view, bot, setList, fold, follow, watching, back, spot } = props;
+    const { world, nameOf, view, bot, setList, fold, follow, watching, back, spot } = props;
+    const worldName = nameOf(world);
     const key = `${world}/${view}/${bot}`;
     const [search, setSearch] = useState(bot);
     const [data, setData] = useState<any>();
@@ -714,7 +715,7 @@ export function ReplaysBox(props: {
     const scroller = useRef<HTMLDivElement>(null);
     // a replay picked: where the list was, so its way back opens it there
     const play = (row: ReplayRow, queue?: Queue) => {
-        spot.current = { key, task, tier, mode, format, top: scroller.current?.scrollTop ?? 0 };
+        spot.current = { key: `${from}/${view}/${bot}`, task, tier, mode, format, top: scroller.current?.scrollTop ?? 0 };
         props.play(row, queue);
     };
     // the list back as it was left, once it has loaded
@@ -748,6 +749,8 @@ export function ReplaysBox(props: {
         };
     }, [world, view, bot, worldName, format]);
 
+    // the world whose list it is: the home's Ladder on a world that runs none
+    const from = Number(data?.world) || world;
     // the tasks this list has replays of, each its icon: a chip a task, which keeps only its replays
     const all: ReplayRow[] = data
         ? [...(data.items ?? []), ...(data.bot?.picks ?? []), ...(data.bot?.bench ?? [])]
@@ -794,7 +797,7 @@ export function ReplaysBox(props: {
     // a tournament's whole bracket, from its first round
     const playTournament = async (id: string) => {
         setError("");
-        const queue = await tournamentQueue(world, id);
+        const queue = await tournamentQueue(from, id);
         if (queue) play(queue.items[0], queue);
         else setError("No matches are available for this bracket yet.");
     };
@@ -894,7 +897,7 @@ export function ReplaysBox(props: {
     } else if (data && view === "ladder") {
         body = (
             <>
-                {rows(data.items, { items: data.items ?? [] })}
+                {rows(data.items, { items: data.items ?? [], world: from })}
                 {!data.items?.length && <div className="live-dim rp-pad">No rated match yet.</div>}
             </>
         );
@@ -954,7 +957,7 @@ export function ReplaysBox(props: {
         <div className="live-panel live-box rs-border rs-background rp-box">
             <button type="button" className="live-header" aria-label="Collapse replays" onClick={fold}>
                 <span className="live-title">Replays</span>
-                <span className="live-host">{worldName}</span>
+                <span className="live-host">{nameOf(from)}</span>
                 <span className="live-toggle">−</span>
             </button>
             <div className="live-worlds" role="group" aria-label="Replays">

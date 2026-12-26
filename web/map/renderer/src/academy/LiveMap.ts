@@ -252,7 +252,8 @@ export class LiveMap {
         const out: [number, number, string][] = [];
         const near = (x: number, z: number) => Math.abs(x - cx) <= reach && Math.abs(z - cz) <= reach;
         for (const t of this.ents.values()) {
-            if (t.e.id != null && !this.players.form(t.e.id)) continue; // nobody stands there
+            const type = t.e.id != null ? this.players.form(t.e.id) : undefined;
+            if (t.e.id != null && !(type?.drawMapDot && type.isInteractable)) continue; // nobody stands there, or one the client's minimap leaves out
             const at = this.where(t.e.n)!;
             if (near(at.x, at.z) && t.e.n !== this.followName) out.push([at.x, at.z, t.e.id != null ? "#ffff00" : "#ffffff"]);
         }

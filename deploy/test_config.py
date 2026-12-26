@@ -39,6 +39,7 @@ def test_a_world_starts_from_its_roles_defaults_and_config_wins(tmp_path):
     # Then each keeps every upstream key, its role's switches, and config's value where it set one
     assert express["preset"] == '"express"' and express["minigame_bots_cw"] == "32" and "fixtures" not in express
     assert express["action_buffer"] == "true" and "action_buffer" not in dev
+    assert express["desert_armour_heat"] == "false" and "desert_armour_heat" not in dev
     assert dev["preset"] == '"express"' and dev["fixtures"] == "true" and dev["debug"] == "true"
     assert express["world_id"] == '"6"' and "database_password" in express
 

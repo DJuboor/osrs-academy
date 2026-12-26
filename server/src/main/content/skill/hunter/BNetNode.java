@@ -58,18 +58,31 @@ public class BNetNode {
 	private final Item reward;
 
 	/**
+	 * How often it is caught (academy).
+	 */
+	private final CatchRate rate;
+
+	/**
 	 * Constructs a new {@code ButterflyNetNode} {@code Object}.
 	 * @param npcs the npcs.
 	 * @param levels the levels.
 	 * @param experience the experience.
 	 * @param graphics the graphics.
 	 */
-	public BNetNode(int[] npcs, int[] levels, double[] experience, Graphics[] graphics, Item reward) {
+	public BNetNode(int[] npcs, int[] levels, double[] experience, Graphics[] graphics, Item reward, CatchRate rate) {
 		this.npcs = npcs;
 		this.levels = levels;
 		this.experience = experience;
 		this.graphics = graphics;
 		this.reward = reward;
+		this.rate = rate;
+	}
+
+	/**
+	 * How often it is caught (academy).
+	 */
+	public CatchRate getRate() {
+		return rate;
 	}
 
 	/**
@@ -77,8 +90,8 @@ public class BNetNode {
 	 * @param player the player.
 	 * @param npc the npc.
 	 */
-	public void reward(Player player, NPC npc) {
-		if (!isBareHand(player)) {
+	public void reward(Player player, NPC npc, boolean bareHand) {
+		if (!bareHand) {
 			if (player.getInventory().remove(getJar())) {
 				final Item item = getReward();
 			    player.getInventory().add(item);
@@ -96,14 +109,14 @@ public class BNetNode {
 	 * @param type the type.
 	 * @param success the success.
 	 */
-	public void message(Player player, int type, boolean success) {
+	public void message(Player player, int type, boolean success, boolean bareHand) {
 		if (!success) {
 			return;
 		}
 		switch (type) {
 		case 1:
 			player.getPacketDispatch().sendMessage("You manage to catch the butterfly.");
-			if (isBareHand(player)) {
+			if (bareHand) {
 				player.getPacketDispatch().sendMessage("You release the " + NPCDefinition.forId(npcs[0]).getName().toLowerCase() + " butterfly.");
 			}
 			break;
@@ -146,7 +159,10 @@ public class BNetNode {
 	 * @return {@code} True if so.
 	 */
 	public boolean isBareHand(Player player) {
-		return !hasNet(player) && player.getSkills().getLevel(Skills.HUNTER) >= getBareHandLevel() && player.getSkills().getLevel(Skills.AGILITY) >= getAgilityLevel();
+		if (hasNet(player) && (hasJar(player) || player.getEquipment().get(EquipmentContainer.SLOT_WEAPON) != null)) { // academy: a net on the toolbelt is only used with a jar
+			return false;
+		}
+		return player.getSkills().getLevel(Skills.HUNTER) >= getBareHandLevel() && player.getSkills().getLevel(Skills.AGILITY) >= getAgilityLevel();
 	}
 
 	/**

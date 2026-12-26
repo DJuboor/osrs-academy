@@ -92,11 +92,21 @@ class DungeonFloorsTest {
         assertEquals("b", party.leader.name)
     }
 
-    @Test fun xpMeetsTheWikisTwoNumbersAndItsModifiers() {
+    @Test fun xpMeetsTheNumbersOf2010And2011AndItsModifiers() {
         fun r(floor: Int, size: DungeonSize, c: Int = 6, deaths: Int = 0, repeat: Boolean = false, finished: Boolean = true, opened: Double = 1.0) =
             FloorResult(floor, floor, repeat, size, c, 1, 1, opened, 1.0, 1.0, deaths, finished)
-        assertEquals(1000.0, Floors.xp(r(1, DungeonSize.LARGE)).toDouble(), 250.0) // floor 1 "about 1,000 at max"
-        assertEquals(200_000.0, Floors.xp(r(60, DungeonSize.LARGE)).toDouble(), 10_000.0) // "about 200K"
+        // small, complexity 1, floor by floor (Talk:Dungeoneering/Prestige, 2011)
+        for ((floor, worth) in listOf(1 to 101, 10 to 299, 20 to 538, 30 to 1152, 35 to 1597))
+            assertEquals(worth.toDouble(), Floors.floorXp(floor, DungeonSize.SMALL, complexity = 1), 0.01, "floor $floor")
+        // the same table's prestiges: 42 on floors 1 and 30, 44 on floors 17 and 35
+        for ((prestige, floor, worth) in listOf(Triple(42, 1, 2189), Triple(42, 30, 2355), Triple(44, 17, 2528), Triple(44, 35, 2643)))
+            assertEquals(worth.toDouble(), Floors.prestigeXp(prestige, floor, DungeonSize.SMALL, complexity = 1), 30.0, "$prestige on $floor")
+        assertEquals(1903.0, Floors.floorXp(19, DungeonSize.SMALL), 5.0) // an end screen, spring 2010
+        assertEquals(1000.0, Floors.xp(r(1, DungeonSize.MEDIUM)).toDouble(), 100.0) // floor 1 "about 1,000 at max"
+        fun five(floor: Int) = Floors.xp(FloorResult(floor, floor, false, DungeonSize.LARGE, 6, 5, 5, 1.0, 1.0, 1.0, 0, true)).toDouble()
+        assertEquals(200_000.0, five(60), 10_000.0) // "about 200K"
+        assertEquals(45_000.0, five(32), 5_000.0) // floors 30 to 35 "40k-50k"
+        for (s in DungeonSize.values()) for (f in 1..59) assert(Floors.floorXp(f + 1, s) > Floors.floorXp(f, s)) // every floor pays more
         val full = Floors.xp(r(10, DungeonSize.SMALL))
         assertEquals(full * 0.9, Floors.xp(r(10, DungeonSize.SMALL, deaths = 1)).toDouble(), 2.0)
         assert(Floors.xp(r(10, DungeonSize.SMALL, c = 1)) < full * 0.6) // complexity 1: 50% off

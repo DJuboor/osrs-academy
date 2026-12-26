@@ -59,9 +59,9 @@ Right-clicking a worn item shows '''Remove''' and the item's own options, as in 
 |-
 | [[Ring of slaying]] || Check, Sumona, Slayer Tower, Fremennik Dungeon, Tarn's Lair
 |-
-| [[Gatherer's ring]] || Teleport, Check, Get new task
+| [[Gatherer's ring]] || Teleport, Check⟦when tasks_in_person⟧⟦else⟧, Get new task⟦end⟧
 |-
-| Slayer helmets, and hoods holding one || Check, Get new task (and, with a ring of slaying in it, Task master, Slayer Tower, Fremennik Dungeon, Tarn's Lair; an eternal gem gives Task master alone)
+| Slayer helmets, and hoods holding one || Check⟦when tasks_in_person⟧⟦else⟧, Get new task⟦end⟧ (and, with a ring of slaying in it, Task master, Slayer Tower, Fremennik Dungeon, Tarn's Lair; an eternal gem gives Task master alone)
 |-
 | [[Skillcape]]s || Boost (not Agility's), then the cape's own options; see [[Skillcape]]
 |-

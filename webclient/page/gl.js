@@ -1,16 +1,32 @@
 // The OpenGL the client's HD was written for (1.4 with vertex buffers and one ARB vertex program), on WebGL 2: its state is
 // kept here and a shader is made for each combination of it that is drawn with. com.jogamp.opengl.Web calls academyGl.
 "use strict";
-const glCanvas = document.getElementById("hd");
+let glCanvas = document.getElementById("hd"); // another in its place once its context is lost
 let academyGl = null; // null until the client asks for HD; while a display list is being written, what writes it down
 
 function academyGlOpen(samples) {
   academyGl?.close();
-  const c = glCanvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, powerPreference: "high-performance" });
-  if (!c) return false;
+  const open = () => glCanvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, powerPreference: "high-performance" });
+  let c = open();
+  if (c?.isContextLost()) { // a canvas has but one context, and a lost one may never come back
+    const anew = glCanvas.cloneNode();
+    glCanvas.replaceWith(anew);
+    glCanvas = anew;
+    c = open();
+  }
+  if (!c || c.isContextLost()) return false;
+  glCanvas.addEventListener("webglcontextlost", academyGlLost);
   academyGl = academyGlOn(c);
   academyGl.samples(samples);
   return true;
+}
+
+/** The browser took HD's context away, as a phone does from a page in the background: once the page is seen, the client starts HD anew (page.js
+ * academyHdAnew). Until then what it draws goes nowhere, and nothing it asks for may fail. */
+function academyGlLost(e) {
+  if (!academyGl || e.target !== glCanvas) return; // HD is off: its next start finds the context lost
+  if (document.hidden) document.addEventListener("visibilitychange", () => academyGlLost(e), { once: true });
+  else window.academyHdAnew();
 }
 
 // The client's calls come together (Web.java's CALLS): each a number, then what it is given.
@@ -249,7 +265,7 @@ void main() {
     const p = c.createProgram();
     for (const [t, s] of [[c.VERTEX_SHADER, v], [c.FRAGMENT_SHADER, f]]) { const o = c.createShader(t); c.shaderSource(o, s); c.compileShader(o); c.attachShader(p, o); }
     c.linkProgram(p);
-    if (!c.getProgramParameter(p, c.LINK_STATUS)) {
+    if (!c.getProgramParameter(p, c.LINK_STATUS) && !c.isContextLost()) {
       const why = c.getAttachedShaders(p).map((o) => c.getShaderInfoLog(o)).join("\n");
       throw new Error("a shader of the HD's: " + why + c.getProgramInfoLog(p) + "\n" + v + "\n" + f);
     }
@@ -610,7 +626,7 @@ void main() { o = texelFetch(s, ivec2(v), 0).bgra; if (o.a <= Q) discard; }`);
     bindFramebuffer(t, id) { flush(); c.bindFramebuffer(t, id ? made(frames, id, () => c.createFramebuffer()) : target); },
     framebufferTexture(t, at, id) { c.framebufferTexture2D(t, at, T2D, textures.get(id), 0); },
     framebufferRenderbuffer(t, at, id) { c.framebufferRenderbuffer(t, at, c.RENDERBUFFER, stores.get(id)); },
-    framebufferStatus(t) { return c.checkFramebufferStatus(t); },
+    framebufferStatus(t) { return c.isContextLost() ? c.FRAMEBUFFER_COMPLETE : c.checkFramebufferStatus(t); },
     bindRenderbuffer(id) { c.bindRenderbuffer(c.RENDERBUFFER, made(stores, id, () => c.createRenderbuffer())); },
     renderbufferStorage(n, format, w, h) { c.renderbufferStorageMultisample(c.RENDERBUFFER, n, format, w, h); },
     blitFramebuffer(...a) { flush(); c.blitFramebuffer(...a); },

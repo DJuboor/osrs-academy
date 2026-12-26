@@ -102,6 +102,7 @@ public class BankMemoryPlugin extends Plugin implements BanksListPanel.Listener
 
 	// the game's thread's
 	private String account; // the character playing, null when none is
+	private int world; // and the world it is on
 	private Item[] unsaved; // the bank as last sent, until it settles
 	private int settling;
 	private BankSave shown;
@@ -162,9 +163,10 @@ public class BankMemoryPlugin extends Plugin implements BanksListPanel.Listener
 	{
 		Player me = client.getLocalPlayer();
 		String name = me == null ? null : me.getName();
-		if (name != null && !name.equals(account))
+		if (name != null && (!name.equals(account) || world != client.getWorld()))
 		{
 			account = name;
+			world = client.getWorld();
 			showCurrent();
 		}
 		if (unsaved != null && (settling <= 0 || --settling == 0))
@@ -197,7 +199,7 @@ public class BankMemoryPlugin extends Plugin implements BanksListPanel.Listener
 	{
 		if (unsaved != null && account != null)
 		{
-			store.saveCurrent(BankSave.fromCurrentBank(account, unsaved));
+			store.saveCurrent(BankSave.fromCurrentBank(account, world, unsaved));
 		}
 		store.write();
 	}
@@ -208,7 +210,7 @@ public class BankMemoryPlugin extends Plugin implements BanksListPanel.Listener
 		{
 			return;
 		}
-		store.saveCurrent(BankSave.fromCurrentBank(account, unsaved));
+		store.saveCurrent(BankSave.fromCurrentBank(account, world, unsaved));
 		unsaved = null;
 		settling = 0;
 		showCurrent();
@@ -218,7 +220,7 @@ public class BankMemoryPlugin extends Plugin implements BanksListPanel.Listener
 	/** The playing character's bank in the panel; on the game's thread. */
 	private void showCurrent()
 	{
-		BankSave bank = account == null ? null : store.current(account);
+		BankSave bank = account == null ? null : store.current(account, world);
 		BankSave was = shown;
 		BankViewPanel view = panel.getCurrentBankViewPanel();
 		int prices = itemManager.getPricesRead();
@@ -236,7 +238,7 @@ public class BankMemoryPlugin extends Plugin implements BanksListPanel.Listener
 		{
 			savesChanged();
 		}
-		boolean another = was == null || !was.isOf(bank.getAccount());
+		boolean another = was == null || !was.isOf(bank.getAccount(), bank.getWorld());
 		List<ItemListEntry> entries = another || !samePrices || !Objects.equals(was.getItemData(), bank.getItemData()) ? items.entries(bank.getItemData()) : null;
 		phone.set(bank, entries);
 		SwingUtilities.invokeLater(() ->

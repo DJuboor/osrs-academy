@@ -29198,6 +29198,8 @@
     "examine": "A mime would wear this.",
     "archery_ticket_price": "0",
     "durability": null,
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0"
   },
   {
@@ -31014,7 +31016,6 @@
     "durability": null,
     "equipment_slot": "0",
     "ge_buy_limit": "100",
-    "remove_head": "true",
     "tradeable": "true",
     "weight": "2"
   },
@@ -31035,7 +31036,6 @@
     "durability": null,
     "equipment_slot": "0",
     "ge_buy_limit": "100",
-    "remove_head": "true",
     "shop_price": "300",
     "tradeable": "true",
     "weight": "2"
@@ -31057,7 +31057,6 @@
     "durability": null,
     "equipment_slot": "0",
     "ge_buy_limit": "100",
-    "remove_head": "true",
     "shop_price": "300",
     "tradeable": "true"
   },
@@ -31078,7 +31077,6 @@
     "durability": null,
     "equipment_slot": "0",
     "ge_buy_limit": "100",
-    "remove_head": "true",
     "tradeable": "true",
     "weight": "1.9"
   },
@@ -31099,7 +31097,6 @@
     "durability": null,
     "equipment_slot": "0",
     "ge_buy_limit": "100",
-    "remove_head": "true",
     "tradeable": "true",
     "weight": "2"
   },
@@ -31120,7 +31117,6 @@
     "durability": null,
     "equipment_slot": "0",
     "ge_buy_limit": "100",
-    "remove_head": "true",
     "tradeable": "true",
     "weight": "2"
   },
@@ -31141,7 +31137,6 @@
     "durability": null,
     "equipment_slot": "0",
     "ge_buy_limit": "100",
-    "remove_head": "true",
     "shop_price": "300",
     "tradeable": "true",
     "weight": "2"
@@ -31163,7 +31158,6 @@
     "durability": null,
     "equipment_slot": "0",
     "ge_buy_limit": "100",
-    "remove_head": "true",
     "shop_price": "300",
     "tradeable": "true"
   },
@@ -31184,7 +31178,6 @@
     "durability": null,
     "equipment_slot": "0",
     "ge_buy_limit": "100",
-    "remove_head": "true",
     "tradeable": "true",
     "weight": "1.9"
   },
@@ -37146,6 +37139,7 @@
     "examine": "Stops me breathing in too much dust.",
     "archery_ticket_price": "0",
     "durability": null,
+    "remove_beard": "true",
     "equipment_slot": "0",
     "ge_buy_limit": "100",
     "requirements": "{18,10}",
@@ -58835,6 +58829,7 @@
     "examine": "Examine what?",
     "archery_ticket_price": "0",
     "durability": null,
+    "remove_head": "true",
     "equipment_slot": "0",
     "weight": "2.2"
   },
@@ -58883,6 +58878,7 @@
     "examine": "Fishy, damp and smelly.",
     "archery_ticket_price": "0",
     "durability": null,
+    "remove_head": "true",
     "equipment_slot": "0",
     "weight": "1"
   },
@@ -86762,7 +86758,6 @@
     "equip_audio": "2240",
     "equipment_slot": "0",
     "ge_buy_limit": "2",
-    "remove_beard": "true",
     "remove_head": "true",
     "requirements": "{1,10}",
     "tradeable": "true",
@@ -89993,6 +89988,7 @@
     "examine": "A mime would wear this.",
     "archery_ticket_price": "0",
     "durability": null,
+    "remove_beard": "true",
     "equipment_slot": "0"
   },
   {
@@ -95833,7 +95829,6 @@
     "durability": null,
     "equipment_slot": "0",
     "lendable": "true",
-    "remove_head": "true",
     "tradeable": "true",
     "weight": "1"
   },
@@ -95850,6 +95845,7 @@
     "examine": "Essential mime wear.",
     "archery_ticket_price": "0",
     "durability": null,
+    "remove_beard": "true",
     "equipment_slot": "0",
     "remove_head": "true",
     "weight": "1"
@@ -108422,6 +108418,7 @@
     "name": "Stone of power",
     "examine": "A stone used to gather energy.",
     "archery_ticket_price": "0",
+    "bankable": "false",
     "defence_anim": "8999",
     "destroy": "true",
     "destroy_message": "You can reclaim this item from the place you found it.",
@@ -108444,6 +108441,7 @@
     "name": "Stone of power",
     "examine": "A stone used to gather energy.",
     "archery_ticket_price": "0",
+    "bankable": "false",
     "defence_anim": "8999",
     "destroy": "true",
     "destroy_message": "You can reclaim this item from the place you found it.",
@@ -108466,6 +108464,7 @@
     "name": "Stone of power",
     "examine": "A stone used to gather energy.",
     "archery_ticket_price": "0",
+    "bankable": "false",
     "defence_anim": "8999",
     "destroy": "true",
     "destroy_message": "You can reclaim this item from the place you found it.",
@@ -108488,6 +108487,7 @@
     "name": "Stone of power",
     "examine": "A stone used to gather energy.",
     "archery_ticket_price": "0",
+    "bankable": "false",
     "defence_anim": "8999",
     "destroy": "true",
     "destroy_message": "You can reclaim this item from the place you found it.",
@@ -108510,6 +108510,7 @@
     "name": "Stone of power",
     "examine": "A stone used to gather energy.",
     "archery_ticket_price": "0",
+    "bankable": "false",
     "defence_anim": "8999",
     "destroy": "true",
     "destroy_message": "You can reclaim this item from the place you found it.",
@@ -108532,6 +108533,7 @@
     "name": "Elemental rune",
     "examine": "A generic elemental rune",
     "archery_ticket_price": "0",
+    "bankable": "false",
     "durability": null
   },
   {
@@ -108539,6 +108541,7 @@
     "name": "Catalytic rune",
     "examine": "A generic non-elemental rune",
     "archery_ticket_price": "0",
+    "bankable": "false",
     "durability": null
   },
   {
@@ -108553,6 +108556,7 @@
     "name": "Bandages",
     "examine": "A box of bandages for healing.",
     "archery_ticket_price": "0",
+    "bankable": "false",
     "destroy_message": "You can reclaim this item from the place you found it.",
     "durability": null,
     "tradeable": "true"
@@ -108562,6 +108566,7 @@
     "name": "Tele-orb",
     "examine": "Teleports you to the centre of the arena.",
     "archery_ticket_price": "0",
+    "bankable": "false",
     "destroy_message": "You can reclaim this item from the place you found it.",
     "durability": null
   },
@@ -112404,6 +112409,7 @@
     "examine": "Comes with a free rabbit!",
     "archery_ticket_price": "0",
     "durability": null,
+    "remove_head": "true",
     "equipment_slot": "0",
     "lendable": "true",
     "tradeable": "true",
@@ -114022,7 +114028,6 @@
     "durability": null,
     "equipment_slot": "4",
     "ge_buy_limit": "100",
-    "remove_sleeves": "true",
     "shop_price": "300",
     "tradeable": "true",
     "weight": "1"
@@ -114045,7 +114050,6 @@
     "durability": null,
     "equipment_slot": "4",
     "ge_buy_limit": "100",
-    "remove_sleeves": "true",
     "shop_price": "300",
     "tradeable": "true",
     "weight": "1"
@@ -114068,7 +114072,6 @@
     "durability": null,
     "equipment_slot": "4",
     "ge_buy_limit": "100",
-    "remove_sleeves": "true",
     "shop_price": "300",
     "tradeable": "true",
     "weight": "1"
@@ -114498,6 +114501,7 @@
     "destroy": "true",
     "destroy_message": "Drop",
     "durability": null,
+    "remove_beard": "true",
     "equipment_slot": "0",
     "tradeable": "false"
   },
@@ -131325,6 +131329,7 @@
     "absorb": "5,2,0",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,8,-2,5,5,5,7,5,0,0,1,0,0",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "ge_buy_limit": "8",
     "rare_item": "true",
@@ -135755,6 +135760,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,1}-{6,1}",
@@ -135766,6 +135773,7 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,10}-{6,10}",
@@ -135777,6 +135785,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,20}-{6,20}",
@@ -135788,6 +135798,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,30}-{6,30}",
@@ -135799,6 +135811,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,40}-{6,40}",
@@ -135810,6 +135824,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,50}-{6,50}",
@@ -135821,6 +135837,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,60}-{6,60}",
@@ -135832,6 +135850,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,70}-{6,70}",
@@ -135843,6 +135863,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,80}-{6,80}",
@@ -135854,6 +135876,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,90}-{6,90}",
@@ -135865,6 +135889,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.5",
     "requirements": "{1,99}-{6,99}",
@@ -137847,6 +137873,7 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "equip_audio": "2238",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "remove_head": "true",
     "weight": "1",
@@ -137859,6 +137886,7 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "equip_audio": "2238",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "remove_head": "true",
     "weight": "0.9",
@@ -137871,6 +137899,7 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "equip_audio": "2238",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "remove_head": "true",
     "weight": "0.9",
@@ -137883,6 +137912,7 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "equip_audio": "2238",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "remove_head": "true",
     "weight": "0.9",
@@ -137895,6 +137925,7 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "equip_audio": "2238",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "remove_head": "true",
     "weight": "0.9",
@@ -137907,6 +137938,7 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "equip_audio": "2238",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "remove_head": "true",
     "weight": "0.9",
@@ -137919,6 +137951,7 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "equip_audio": "2238",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "remove_head": "true",
     "weight": "1",
@@ -138065,6 +138098,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "2",
     "requirements": "{1,1}-{4,1}",
     "bonuses": "-10,-10,-10,-15,3,7,6,9,2,8,0,0,0,0,0"
@@ -138077,6 +138111,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "4.9",
     "requirements": "{4,10}-{1,10}",
     "bonuses": "-10,-10,-10,-15,4,14,12,16,3,14,0,0,0,0,0"
@@ -138089,6 +138124,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{4,20}-{1,20}",
     "bonuses": "-10,-10,-10,-15,6,20,18,24,6,21,0,0,0,0,0"
@@ -138101,6 +138137,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "5",
     "requirements": "{4,30}-{1,30}",
     "bonuses": "-10,-10,-10,-15,8,28,24,32,11,29,0,0,0,0,0"
@@ -138113,6 +138150,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "4",
     "requirements": "{4,40}-{1,40}",
     "bonuses": "-10,-10,-10,-15,11,29,25,34,18,31,0,0,0,0,0"
@@ -138125,6 +138163,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{4,50}-{1,50}",
     "bonuses": "-10,-10,-10,-15,17,43,37,50,27,45,0,0,0,0,0"
@@ -138137,6 +138176,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,60}-{4,60}",
     "bonuses": "-10,-10,-10,-15,20,51,44,60,38,54,0,0,0,0,0"
@@ -138149,6 +138189,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{4,70}-{1,70}",
     "bonuses": "-10,-10,-10,-15,23,60,52,70,51,63,0,0,0,0,0"
@@ -138161,6 +138202,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "4.9",
     "requirements": "{1,80}-{4,80}",
     "bonuses": "-10,-10,-10,-15,27,69,60,81,66,73,0,0,0,0,0"
@@ -138173,6 +138215,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "4.9",
     "requirements": "{4,90}-{1,90}",
     "bonuses": "-10,-10,-10,-15,30,78,68,91,83,82,0,0,0,0,0"
@@ -138185,6 +138228,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "4.9",
     "requirements": "{4,99}-{1,99}",
     "bonuses": "-10,-10,-10,-15,33,87,76,101,100,91,0,0,0,0,0"
@@ -138207,6 +138251,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,1}",
     "bonuses": "0,0,0,-15,0,9,14,24,-3,11,0,0,0,0,0"
@@ -138218,6 +138263,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "7.00",
     "requirements": "{1,10}",
     "bonuses": "0,0,0,-15,0,19,26,42,-3,21,0,0,0,0,0"
@@ -138229,6 +138275,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,20}",
     "bonuses": "0,0,0,-15,0,29,40,63,-3,32,0,0,0,0,0"
@@ -138240,6 +138287,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,30}",
     "bonuses": "0,0,0,-15,0,39,54,87,-3,44,0,0,0,0,0"
@@ -138251,6 +138299,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6",
     "requirements": "{1,40}",
     "bonuses": "0,0,0,-15,0,50,69,111,-3,56,0,0,0,0,0"
@@ -138262,6 +138311,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,50}",
     "bonuses": "0,0,0,-15,0,62,86,135,-3,69,0,0,0,0,0"
@@ -138273,6 +138323,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,60}",
     "bonuses": "0,0,0,-15,0,74,102,161,-3,82,0,0,0,0,0"
@@ -138284,6 +138335,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,70}",
     "bonuses": "0,0,0,-15,0,87,119,188,-3,96,0,0,0,0,0"
@@ -138295,6 +138347,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,80}",
     "bonuses": "0,0,0,-15,0,100,137,216,-3,110,0,0,0,0,0"
@@ -138306,6 +138359,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,90}",
     "bonuses": "0,0,0,-15,0,113,155,245,-3,124,0,0,0,0,0"
@@ -138317,6 +138371,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,99}",
     "bonuses": "0,0,0,-15,0,125,172,272,-3,138,0,0,0,0,0"
@@ -143869,6 +143924,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,1}",
     "bonuses": "0,0,0,-15,0,9,14,24,-3,11,0,0,0,0,0"
@@ -143880,6 +143936,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "7.00",
     "requirements": "{1,10}",
     "bonuses": "0,0,0,-15,0,19,26,42,-3,21,0,0,0,0,0"
@@ -143891,6 +143948,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,20}",
     "bonuses": "0,0,0,-15,0,29,40,63,-3,32,0,0,0,0,0"
@@ -143902,6 +143960,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,30}",
     "bonuses": "0,0,0,-15,0,39,54,87,-3,44,0,0,0,0,0"
@@ -143913,6 +143972,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6",
     "requirements": "{1,40}",
     "bonuses": "0,0,0,-15,0,50,69,111,-3,56,0,0,0,0,0"
@@ -143924,6 +143984,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,50}",
     "bonuses": "0,0,0,-15,0,62,86,135,-3,69,0,0,0,0,0"
@@ -143935,6 +143996,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,60}",
     "bonuses": "0,0,0,-15,0,74,102,161,-3,82,0,0,0,0,0"
@@ -143946,6 +144008,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,70}",
     "bonuses": "0,0,0,-15,0,87,119,188,-3,96,0,0,0,0,0"
@@ -143957,6 +144020,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,80}",
     "bonuses": "0,0,0,-15,0,100,137,216,-3,110,0,0,0,0,0"
@@ -143968,6 +144032,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,90}",
     "bonuses": "0,0,0,-15,0,113,155,245,-3,124,0,0,0,0,0"
@@ -143979,6 +144044,7 @@
     "tradeable": "false",
     "absorb": "3,0,6",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,99}",
     "bonuses": "0,0,0,-15,0,125,172,272,-3,138,0,0,0,0,0"
@@ -143989,6 +144055,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,1}-{6,1}",
@@ -144000,6 +144068,7 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,10}-{6,10}",
@@ -144011,6 +144080,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,20}-{6,20}",
@@ -144022,6 +144093,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,30}-{6,30}",
@@ -144033,6 +144106,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,40}-{6,40}",
@@ -144044,6 +144119,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,50}-{6,50}",
@@ -144055,6 +144132,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,60}-{6,60}",
@@ -144066,6 +144145,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,70}-{6,70}",
@@ -144077,6 +144158,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,80}-{6,80}",
@@ -144088,6 +144171,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.4",
     "requirements": "{1,90}-{6,90}",
@@ -144099,6 +144184,8 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "absorb": "3,1,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "weight": "0.5",
     "requirements": "{1,99}-{6,99}",
@@ -146768,6 +146855,7 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "equip_audio": "2238",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "remove_head": "true",
     "weight": "1",
@@ -146780,6 +146868,7 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "equip_audio": "2238",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "remove_head": "true",
     "weight": "0.9",
@@ -146792,6 +146881,7 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "equip_audio": "2238",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "remove_head": "true",
     "weight": "0.9",
@@ -146804,6 +146894,7 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "equip_audio": "2238",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "remove_head": "true",
     "weight": "0.9",
@@ -146816,6 +146907,7 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "equip_audio": "2238",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "remove_head": "true",
     "weight": "0.9",
@@ -146828,6 +146920,7 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "equip_audio": "2238",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "remove_head": "true",
     "weight": "0.9",
@@ -146840,6 +146933,7 @@
     "archery_ticket_price": "0",
     "tradeable": "false",
     "equip_audio": "2238",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "remove_head": "true",
     "weight": "1",
@@ -148064,6 +148158,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "2",
     "requirements": "{1,1}-{4,1}",
     "bonuses": "-10,-10,-10,-15,3,7,6,9,2,8,0,0,0,0,0"
@@ -148076,6 +148171,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "4.9",
     "requirements": "{4,10}-{1,10}",
     "bonuses": "-10,-10,-10,-15,4,14,12,16,3,14,0,0,0,0,0"
@@ -148088,6 +148184,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{4,20}-{1,20}",
     "bonuses": "-10,-10,-10,-15,6,20,18,24,6,21,0,0,0,0,0"
@@ -148100,6 +148197,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "5",
     "requirements": "{4,30}-{1,30}",
     "bonuses": "-10,-10,-10,-15,8,28,24,32,11,29,0,0,0,0,0"
@@ -148112,6 +148210,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "4",
     "requirements": "{4,40}-{1,40}",
     "bonuses": "-10,-10,-10,-15,11,29,25,34,18,31,0,0,0,0,0"
@@ -148124,6 +148223,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{4,50}-{1,50}",
     "bonuses": "-10,-10,-10,-15,17,43,37,50,27,45,0,0,0,0,0"
@@ -148136,6 +148236,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{1,60}-{4,60}",
     "bonuses": "-10,-10,-10,-15,20,51,44,60,38,54,0,0,0,0,0"
@@ -148148,6 +148249,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "6.8",
     "requirements": "{4,70}-{1,70}",
     "bonuses": "-10,-10,-10,-15,23,60,52,70,51,63,0,0,0,0,0"
@@ -148160,6 +148262,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "4.9",
     "requirements": "{1,80}-{4,80}",
     "bonuses": "-10,-10,-10,-15,27,69,60,81,66,73,0,0,0,0,0"
@@ -148172,6 +148275,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "4.9",
     "requirements": "{4,90}-{1,90}",
     "bonuses": "-10,-10,-10,-15,30,78,68,91,83,82,0,0,0,0,0"
@@ -148184,6 +148288,7 @@
     "absorb": "0,6,3",
     "equip_audio": "2241",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "weight": "4.9",
     "requirements": "{4,99}-{1,99}",
     "bonuses": "-10,-10,-10,-15,33,87,76,101,100,91,0,0,0,0,0"
@@ -153641,6 +153746,8 @@
     "examine": "A basic visor onto which flakes may be sewn.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,2,0,0,0,0,3,0,0,0,0,0,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "ge_buy_limit": "100",
     "shop_price": "90",
@@ -153664,6 +153771,7 @@
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,3,0,0,0,0,4,0,0,0,0,0,0",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "ge_buy_limit": "100",
     "shop_price": "300",
     "tradeable": "true"
@@ -153674,6 +153782,8 @@
     "examine": "A visor encrusted with fungal flakes.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,5,-3,1,20,10,10,3,5,0,0,0,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "ge_buy_limit": "10",
     "requirements": "{1,25}-{6,25}",
@@ -153685,6 +153795,8 @@
     "examine": "A visor encrusted with fungal flakes.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,5,-3,1,20,10,10,3,5,0,0,0,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "requirements": "{1,25}-{6,25}",
     "tradeable": "false"
@@ -153695,6 +153807,8 @@
     "examine": "A visor encrusted with fungal flakes.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,5,-3,1,20,10,10,3,5,0,0,0,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "requirements": "{1,25}-{6,25}",
     "tradeable": "false"
@@ -153737,6 +153851,7 @@
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,20,-7,4,70,40,40,3,20,0,0,0,0",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "ge_buy_limit": "10",
     "requirements": "{1,25}-{6,25}",
     "tradeable": "true"
@@ -153748,6 +153863,7 @@
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,20,-7,4,70,40,40,3,20,0,0,0,0",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "requirements": "{1,25}-{6,25}",
     "tradeable": "false"
   },
@@ -153758,6 +153874,7 @@
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,20,-7,4,70,40,40,3,20,0,0,0,0",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "requirements": "{1,25}-{6,25}",
     "tradeable": "false"
   },
@@ -153767,6 +153884,8 @@
     "examine": "A visor encrusted with grifolic flakes.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,6,-5,3,30,20,12,4,8,0,0,0,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "ge_buy_limit": "10",
     "requirements": "{1,55}-{6,55}",
@@ -153778,6 +153897,8 @@
     "examine": "A visor encrusted with grifolic flakes.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,6,-5,3,30,20,12,4,8,0,0,0,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "requirements": "{1,55}-{6,55}",
     "tradeable": "false"
@@ -153788,6 +153909,8 @@
     "examine": "A visor encrusted with grifolic flakes.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,6,-5,3,30,20,12,4,8,0,0,0,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "requirements": "{1,55}-{6,55}",
     "tradeable": "false"
@@ -153830,6 +153953,7 @@
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,26,-9,5,80,50,52,4,25,0,0,0,0",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "ge_buy_limit": "10",
     "requirements": "{1,55}-{6,55}",
     "tradeable": "true"
@@ -153841,6 +153965,7 @@
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,26,-9,5,80,50,52,4,25,0,0,0,0",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "requirements": "{1,55}-{6,55}",
     "tradeable": "false"
   },
@@ -153851,6 +153976,7 @@
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,26,-9,5,80,50,52,4,25,0,0,0,0",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "requirements": "{1,55}-{6,55}",
     "tradeable": "false"
   },
@@ -153860,6 +153986,8 @@
     "examine": "A visor encrusted with ganodermic flakes.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,7,-3,5,35,25,14,5,10,0,0,0,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "ge_buy_limit": "10",
     "requirements": "{1,85}-{6,85}",
@@ -153871,6 +153999,8 @@
     "examine": "A visor encrusted with ganodermic flakes.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,7,-3,5,35,25,14,5,10,0,0,0,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "requirements": "{1,85}-{6,85}",
     "tradeable": "false"
@@ -153881,6 +154011,8 @@
     "examine": "A visor encrusted with ganodermic flakes.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,7,-3,5,35,25,14,5,10,0,0,0,0",
+    "remove_head": "true",
+    "remove_beard": "true",
     "equipment_slot": "0",
     "requirements": "{1,85}-{6,85}",
     "tradeable": "false"
@@ -153923,6 +154055,7 @@
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,32,-11,18,150,130,120,5,80,0,0,0,0",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "ge_buy_limit": "10",
     "requirements": "{1,85}-{6,85}",
     "tradeable": "true"
@@ -153934,6 +154067,7 @@
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,32,-11,18,150,130,120,5,80,0,0,0,0",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "requirements": "{1,85}-{6,85}",
     "tradeable": "false"
   },
@@ -153944,6 +154078,7 @@
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,32,-11,18,150,130,120,5,80,0,0,0,0",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "requirements": "{1,85}-{6,85}",
     "tradeable": "false"
   },
@@ -154743,6 +154878,7 @@
     "destroy": "true",
     "destroy_message": "You can get another from the court clerk in Seers' Village courthouse.",
     "equipment_slot": "4",
+    "remove_sleeves": "true",
     "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
   },
   {

@@ -42,7 +42,11 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             "clean_all": True, "instant_resources": True, "instant_farming": True, "ultra_pouch": True, "abyss_aggressive": True, "rocks_stay": True,
             "prayer_bones": 2.0, "charm_xp": 10.0, "pouch_capacity": 10.0, "rune_saving": 0.9, "smithing_ticks": 1.0, "mining_ticks": 1.0,
             "ammo_retention": 0.8, "player_attack_speed": 2.0,
-            "kill_coins": True, "starting_coins": 0, "quests_complete": True, "fairy_rings_no_staff": True}
+            "kill_coins": True, "starting_coins": 0, "quests_complete": True, "fairy_rings_no_staff": True,
+            # a host's own switch, not a preset's dial (ServerConstants.TASKS_IN_PERSON): new tasks only from the masters
+            "tasks_in_person": False,
+            # and Green thumb only for what is planted on a Farming task (ServerConstants.GREEN_THUMB_ON_TASK)
+            "green_thumb_on_task": False}
 TICK_MS = {6: 400, 7: 100}  # worldconf.TICK_MS by world id
 # where a world's preset differs from prod's Express on a dial in DEFAULTS: dev runs Research (presets.json)
 WORLD_DIALS = {7: {"skill_success_multiplier": 2.0, "slayer_points": 20.0, "farming_growth": 10.0, "skill_xp": {},
@@ -65,12 +69,17 @@ def defaults(world_id: int = PROD) -> dict:
     return {**DEFAULTS, **WORLD_DIALS.get(world_id, {}), "world_id": world_id, "tick_ms": TICK_MS.get(world_id, DEFAULTS["tick_ms"])}
 
 
-def trap_certain(d: dict, req: float) -> str:
-    """The Hunter level from which a trap always catches a creature of level req (TrapSetting.isSuccess: ceil((50 x level
-    - 17 x req) / req / 3 x 4) x the success dial, against a roll of 0 to 98), else "never" and its chance at 99."""
-    chance = lambda lvl: math.ceil((lvl * 50 - req * 17) / req / 3 * 4) * d["skill_success_multiplier"]
-    lvl = next((l for l in range(int(req), 100) if chance(l) >= 98), None)
-    return str(lvl) if lvl else f"never ({round(min(99, math.floor(chance(99)) + 1) / 99 * 100)}% at 99)"
+def catch_chance(d: dict, low: float, high: float, level: float) -> float:
+    """The chance in percent to catch a creature (CatchRate.percent: low and high out of 256 at levels 1 and
+    99, straight between them) x the success dial."""
+    base = min(1, max(0, (math.floor(low * (99 - level) / 98 + high * (level - 1) / 98 + 0.5) + 1) / 256))
+    return min(1, base * d["skill_success_multiplier"]) * 100
+
+
+def trap_certain(d: dict, low: float, high: float, req: float) -> str:
+    """The Hunter level from which a creature of level req is always caught, else "never" and its chance at 99."""
+    lvl = next((n for n in range(int(req), 100) if catch_chance(d, low, high, n) >= 100), None)
+    return str(lvl) if lvl else f"never ({round(catch_chance(d, low, high, 99))}% at 99)"
 
 
 def num(x: float) -> str:
@@ -553,6 +562,7 @@ FUNCS: dict[str, Callable[..., str]] = {
     "respawn_time": lambda d, ticks: duration(d, respawn(d, ticks)),
     # a rock, tree, stall or picked plant (Scaling.resourceRespawn): the next tick with instant_resources, else as respawn
     "trap_certain": trap_certain,
+    "catch_chance": lambda d, low, high, level: f"{round(catch_chance(d, low, high, level))}%",
     "resource_respawn": lambda d, ticks: num(1 if d["instant_resources"] and ticks > 0 else respawn(d, ticks)),
     "minigame_points": lambda d, points: num(minigame_points(d, points)),
     "minigame_wins": lambda d, cost, points: num(math.ceil(cost / minigame_points(d, points))),  # games paying points to afford cost

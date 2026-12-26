@@ -188,7 +188,7 @@ class BanksListPanel extends JPanel
 			add(new JLabel(title(save)), c);
 
 			c.gridy = 1;
-			JLabel subLabel = new JLabel(save.getAccount());
+			JLabel subLabel = new JLabel(save.owner());
 			subLabel.setFont(FontManager.getRunescapeSmallFont());
 			add(subLabel, c);
 

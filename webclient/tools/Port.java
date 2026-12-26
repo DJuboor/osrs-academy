@@ -17,6 +17,8 @@ import org.objectweb.asm.commons.*;
  *   things the browser never reaches (the updater, the relaunch, the test driver, a key store);
  * - a method TeaVM's class lacks becomes a call to academy.web.Compat's of that name (the receiver first) or, where it
  *   has none, one that throws. Those are listed in target/absent.txt: read it when the browser stops on one.
+ * The client's own calls to what throws are held against tools/absent.txt, those the page never comes to: one that is not
+ * there stops the build (a plugin's would end the plugin in the browser, and nowhere else).
  * Port teavm-classlib.jar out.jar real-classes(jar:jar) jre-dir,jre-dir... in.jar|dir...
  */
 public final class Port {
@@ -25,6 +27,8 @@ public final class Port {
 	private static final Map<String, byte[]> OTHER = new TreeMap<>(); // resources
 	private static final Map<String, Gen> GEN = new TreeMap<>();
 	private static final Map<String, String[]> ABSENTS = new TreeMap<>(); // name+desc: what it stands for
+	private static final Set<String> OWN = new TreeSet<>(); // "class method" of the client's own calls to what throws
+	private static String in; // the class being ported
 	private static final Map<String, Boolean> HAS = new HashMap<>();
 	private static final Set<String> COMPATS = new HashSet<>(), OBJECT = Set.of("wait()V", "wait(J)V", "notify()V", "notifyAll()V", "getClass()Ljava/lang/Class;");
 	/** Methods without their lock: a page's threads take turns only where one waits, and in these nothing does, so none
@@ -149,6 +153,12 @@ public final class Port {
 		}
 	};
 
+	private static void throwing(String what) {
+		if (in.startsWith("rt4/") || in.startsWith("net/runelite/")) {
+			OWN.add(in.replaceAll("\\$.*", "") + " " + what);
+		}
+	}
+
 	/** What a call to a JDK method becomes: null, itself; else {class, name, descriptor} of a static one. */
 	private static String[] call(int op, String owner, String method, String desc) {
 		if (owner.equals("com/google/gson/internal/$Gson$Types") && COMPATS.contains(method + desc)) {
@@ -167,6 +177,7 @@ public final class Port {
 			String n = owner.substring(owner.lastIndexOf('/') + 1).replace('$', '_') + "_" + method, to = op == Opcodes.INVOKESTATIC ? desc : "(L" + owner + ";" + desc.substring(1);
 			to = to.replaceAll("Ljava/lang/invoke/[^;]*;", "Ljava/lang/Object;");
 			ABSENTS.put(n + to, new String[] {n, to, owner + "." + method + desc});
+			throwing(owner + "." + method + desc);
 			return new String[] {ABSENT, n, to};
 		}
 		if (owner.startsWith("[") || !platform(owner) && !owner.equals("java/lang/Object") || IN.containsKey(owner) || OBJECT.contains(method + desc)) {
@@ -181,6 +192,7 @@ public final class Port {
 			if (HAS.computeIfAbsent(c, k -> has(owner, method + desc, new HashSet<>()))) {
 				return null;
 			}
+			throwing(c);
 			if (method.equals("<init>")) {
 				ABSENTS.put("constructor " + c, null);
 				return null;
@@ -198,6 +210,9 @@ public final class Port {
 			Gen g = gen(owner);
 			(desc.startsWith("(") ? g.methods : g.fields).put(n + (desc.startsWith("(") ? "" : " ") + desc, access);
 			if (desc.startsWith("(")) {
+				if (!(n + desc).equals("<init>()V")) { // that one does nothing
+					throwing(owner + "." + n + desc);
+				}
 				g.itf |= itf;
 			}
 		}
@@ -218,8 +233,9 @@ public final class Port {
 		return !plain[0];
 	}
 
-	private static byte[] port(byte[] in) {
-		ClassReader r = new ClassReader(in);
+	private static byte[] port(byte[] code) {
+		ClassReader r = new ClassReader(code);
+		in = r.getClassName();
 		ClassWriter w = new ClassWriter(0);
 		ClassVisitor calls = new ClassVisitor(Opcodes.ASM9, new ClassRemapper(w, NAMES)) {
 			@Override
@@ -455,6 +471,12 @@ public final class Port {
 		}
 		Files.write(new File(new File(a[1]).getParentFile(), "absent.txt").toPath(), list);
 		System.out.println("port: " + out.size() + " classes, " + WRITTEN.size() + " JDK classes written here, " + GEN.size() + " generated, " + ABSENTS.size() + " methods absent (target/absent.txt)");
+		OWN.removeAll(Files.readAllLines(new File("tools/absent.txt").toPath()));
+		if (!OWN.isEmpty()) {
+			System.err.println("port: the client calls what throws in the browser. Write it in academy.web.Compat or jre/, or, if the page never comes to it, add the line to webclient/tools/absent.txt:");
+			OWN.forEach(System.err::println);
+			System.exit(1);
+		}
 	}
 
 	private Port() {

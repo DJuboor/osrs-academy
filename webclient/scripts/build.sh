@@ -35,7 +35,8 @@ all=$(tr ':' '\n' < target/libs.txt | grep -v -E '/(lombok|junit|hamcrest|error_
 libs=$(echo "$all" | grep -v -E '/(flatlaf|gluegen|jogl)[^/]*$')
 java -Xmx2g -cp "target/tools:$teavm" Port "$lib" target/ported.jar "$(echo "$all" | paste -sd: -)" \
   target/jre,target/awt target/client.jar target/web $libs
-if [ ! -d target/patched ]; then
+if [ tools/patch.py -nt target/patched ]; then # none yet, or of older patches
+  rm -rf target/patched target/patched-src
   v="$(sed -n 's:.*<teavm>\(.*\)</teavm>.*:\1:p' pom.xml)"
   sources=()
   for a in core classlib; do

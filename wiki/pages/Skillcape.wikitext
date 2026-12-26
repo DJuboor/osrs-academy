@@ -124,7 +124,7 @@ Every cape has one more effect of this world's own. Passive ones work while the 
 |-
 | Fletching || Each feather, arrowhead, bolt tip or bowstring used is kept 10% of the time, worn or carried.
 |-
-| Slayer || '''Check''' and '''Get new task''' as the [[enchanted gem]]'s.
+| Slayer || ⟦when tasks_in_person⟧'''Check''' as the⟦else⟧'''Check''' and '''Get new task''' as the⟦end⟧ [[enchanted gem]]'s.
 |-
 | Hunter || Traps catch 10% more often.
 |-
@@ -147,7 +147,7 @@ Every cape has one more effect of this world's own. Passive ones work while the 
 The rest are teleports, in the table above. A day runs to midnight server time.
 
 === Effect: a different perk ===
-Fifteen capes have an '''Effect''' option, worn and in the backpack. It swaps the cape's extra effect above for the perk in this table, and back; the choice is kept when you log out. While a cape has its perk, its extra is off, and an option that is its extra (Search, Grapple, Restore, Check, Get new task, Renew) says so. The [[Max cape]] always has this world's extras.
+Fifteen capes have an '''Effect''' option, worn and in the backpack. It swaps the cape's extra effect above for the perk in this table, and back; the choice is kept when you log out. While a cape has its perk, its extra is off, and an option that is its extra (Search, Grapple, Restore, Check, ⟦when tasks_in_person⟧⟦else⟧Get new task, ⟦end⟧Renew) says so. The [[Max cape]] always has this world's extras.
 {| class="wikitable"
 ! Cape !! Its other perk
 |-
@@ -219,7 +219,7 @@ OSRS cape functions that need a place or item this 2009 world does not have:
 |-
 | Fletching || [[Fletching cape]] || Seers' Village || feathers, tips and bowstrings kept 10%, worn or carried
 |-
-| Slayer || [[Slayer cape]] || Check, Get new task, Teleport > (4), Effect || none
+| Slayer || [[Slayer cape]] || Check, ⟦when tasks_in_person⟧⟦else⟧Get new task, ⟦end⟧Teleport > (4), Effect || none
 |-
 | Construction || [[Construction cape]] || Teleport > Home and six house portals || plank back 5%
 |-
@@ -246,7 +246,7 @@ OSRS cape functions that need a place or item this 2009 world does not have:
 ''Teleport rules'': not above level 20 Wilderness, not while teleblocked. The trimmed cape of each skill has the same options and functions.
 
 == Hoods ==
-Every skillcape's hood, like the [[Max cape|Max hood]], holds a slayer helmet. Use a slayer helmet (plain, (e), (charged) or a [[Slayer helmet (ring)]]) on the hood to fit it in. Worn, the hood then counts as that helmet (its damage and accuracy on task, its protection) and keeps the hood's look. Its options become the helmet's: worn, ''Check'', ''Get new task'', ''Task master'', ''Slayer Tower'', ''Fremennik Dungeon'', ''Tarn's Lair'' and ''Remove helmet''; in the backpack, the teleports in a ''Teleport >'' sub-menu. The three places need a ring of slaying in the helmet, and Task master needs the ring or an [[eternal gem]]. ''Remove helmet'' gives the helmet back with its ring and charges, worn or carried. A hood that holds no helmet says so. How the helmet's options work: [[Slayer helmet (ring)]] and [[Slayer rewards]].
+Every skillcape's hood, like the [[Max cape|Max hood]], holds a slayer helmet. Use a slayer helmet (plain, (e), (charged) or a [[Slayer helmet (ring)]]) on the hood to fit it in. Worn, the hood then counts as that helmet (its damage and accuracy on task, its protection) and keeps the hood's look. Its options become the helmet's: worn, ''Check'', ⟦when tasks_in_person⟧⟦else⟧''Get new task'', ⟦end⟧''Task master'', ''Slayer Tower'', ''Fremennik Dungeon'', ''Tarn's Lair'' and ''Remove helmet''; in the backpack, the teleports in a ''Teleport >'' sub-menu. The three places need a ring of slaying in the helmet, and Task master needs the ring or an [[eternal gem]]. ''Remove helmet'' gives the helmet back with its ring and charges, worn or carried. A hood that holds no helmet says so. How the helmet's options work: [[Slayer helmet (ring)]] and [[Slayer rewards]].
 
 == Quest point cape ==
 The [[Quest point cape]] has '''Teleport''', in the backpack and worn (in place of Operate): an ordinary teleport to just south of the [[Legends' Guild]] gates, with no limit. The hood has no teleport. Both are always kept on death.
