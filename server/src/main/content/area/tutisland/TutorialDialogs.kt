@@ -587,9 +587,16 @@ class Lesson(val option: String, val asked: String, vararg val words: String)
 /** An instructor who can be come back to: what he taught, as 2006's instructors told it again. */
 abstract class InstructorDialogue : DialogueLabeller() {
     private var told: String? = null
+    private var said = ""
+
+    /** To the label "meanwhile": what he says to one who comes back in the middle of a lesson. */
+    protected fun meanwhile(player: Player, words: String) {
+        said = words
+        loadLabel(player, "meanwhile")
+    }
 
     /**
-     * The labels "recap", his menu of [lessons], and "nowhere", which gives the step's hint back. The menu comes again
+     * The labels "recap", his menu of [lessons], "meanwhile", and "nowhere", which gives the step's hint back. The menu comes again
      * after each of several, until [enough]; [farewell] answers that. It holds five lines: with five lessons, the one just told
      * makes room for [enough].
      */
@@ -609,6 +616,10 @@ abstract class InstructorDialogue : DialogueLabeller() {
         }
         label("recap:enough")
         if (farewell != null) npc(ChatAnim.FRIENDLY, farewell)
+        goto("nowhere")
+
+        label("meanwhile")
+        npc(ChatAnim.FRIENDLY, said)
         goto("nowhere")
 
         label("nowhere")

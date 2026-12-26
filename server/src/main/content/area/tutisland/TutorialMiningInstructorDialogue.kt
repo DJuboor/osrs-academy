@@ -35,10 +35,18 @@ class MiningInstructorDialogueFile : InstructorDialogue() {
         exec { player, _ ->
             when (val stage = getAttribute(player, "tutorial:stage", 0)) {
                 30 -> loadLabel(player, "hello")
+                31, 32, 33 -> meanwhile(player, "Let's prospect some of these rocks.")
                 34 -> loadLabel(player, "prospected")
-                35, 36, 37, 38, 39 -> loadLabel(player, if (lostPickaxe(player)) "lost pickaxe" else "nowhere")
+                35, 36, 37, 38, 39 -> if (lostPickaxe(player)) loadLabel(player, "lost pickaxe") else meanwhile(player,
+                    if (stage < 38) "The rocks around here contain tin and copper. You should try mining some."
+                    else "Now that you have some ore, you should smelt it into a bronze bar. You can use the furnace over there to do so.")
                 40 -> loadLabel(player, "make wep")
-                41, 42, 43, 44, 45, 46 -> loadLabel(player, if (lostPickaxe(player)) "lost pickaxe" else if (!inInventory(player, Items.HAMMER_2347)) "lost hammer" else if (stage > 42) "recap" else "nowhere")
+                41, 42, 43, 44, 45, 46 -> when {
+                    lostPickaxe(player) -> loadLabel(player, "lost pickaxe")
+                    !inInventory(player, Items.HAMMER_2347) -> loadLabel(player, "lost hammer")
+                    stage > 42 -> loadLabel(player, "recap")
+                    else -> meanwhile(player, "See if you can use the anvil here to make a bronze dagger.")
+                }
                 else -> loadLabel(player, if (stage > 46) "recap" else "nowhere")
             }
         }

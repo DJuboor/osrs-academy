@@ -28,11 +28,12 @@ class TutorialMagicTutorDialogue : InteractionListener {
     override fun defineListeners() {
         on(NPCs.MAGIC_INSTRUCTOR_946, NPC, "talk-to") { player, _ ->
             val stage = getAttribute(player, "tutorial:stage", 0)
-            if (stage == 70 && inInventory(player, Items.AIR_RUNE_556) && inInventory(player, Items.MIND_RUNE_558)) {
-                // Player should be killing chickens instead, and could be. Instead of opening the dialogue and doing nothing (which will make you lose the tutorial island dialog), do nothing at all
-                return@on true
-            }
-            openDialogue(player, TutorialMagicTutorDialogueFile(), NPC(NPCs.MAGIC_INSTRUCTOR_946))
+            openDialogue(player, when {
+                stage == 68 -> NotYetDialogue(ChatAnim.FRIENDLY, "All you have to do is open the magic interface by clicking on the flashing icon.")
+                stage == 70 && inInventory(player, Items.AIR_RUNE_556) && inInventory(player, Items.MIND_RUNE_558) ->
+                    NotYetDialogue(ChatAnim.FRIENDLY, "Sorry, I don't have any more runes just now. But I do see you have plenty.")
+                else -> TutorialMagicTutorDialogueFile()
+            }, NPC(NPCs.MAGIC_INSTRUCTOR_946))
             return@on true
         }
     }

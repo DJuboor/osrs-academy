@@ -68,6 +68,7 @@ class TutorialIslandTest {
         /** The instructors whose talks are plugins, registered once. */
         private val talks by lazy {
             for (talk in listOf(TutorialRSGuideDialogue(), TutorialMasterChefDialogue(), TutorialQuestGuideDialogue(), TutorialFinanceAdvisorDialogue(), TutorialPrayerDialogue())) talk.init()
+            content.area.tutisland.TutorialMagicTutorDialogue().defineListeners()
         }
     }
 
@@ -546,6 +547,7 @@ class TutorialIslandTest {
             NPCs.SURVIVAL_EXPERT_943 -> DialogueLabeller.open(p, SurvivalExpertDialogueFile(), npc)
             NPCs.MINING_INSTRUCTOR_948 -> DialogueLabeller.open(p, MiningInstructorDialogueFile(), npc)
             NPCs.COMBAT_INSTRUCTOR_944 -> DialogueLabeller.open(p, CombatInstructorDialogueFile(), npc)
+            NPCs.MAGIC_INSTRUCTOR_946 -> InteractionListeners.get(id, IntType.NPC.ordinal, "talk-to")!!.invoke(p, npc)
             else -> p.dialogueInterpreter.open(id, npc)
         }
     }
@@ -607,6 +609,27 @@ class TutorialIslandTest {
                 if (getAttribute(p, "tutorial:stage", 0) != step) wrong.add("$npc moved the step")
             }
             assertEquals(emptyList<String>(), wrong)
+        }
+    }
+
+    /** An instructor clicked in the middle of his lesson says what to do: none is silent, and the step's hint is back after. */
+    @Test fun noInstructorIsSilent() {
+        talks
+        val steps = mapOf(NPCs.SURVIVAL_EXPERT_943 to (5..15) - 11, NPCs.MASTER_CHEF_942 to 19..20, NPCs.MINING_INSTRUCTOR_948 to (31..42) - 34 - 40,
+            NPCs.COMBAT_INSTRUCTOR_944 to (45..54) - 47 - 53, NPCs.BROTHER_BRACE_954 to listOf(61, 63, 64), NPCs.MAGIC_INSTRUCTOR_946 to listOf(68, 70))
+        onStage("tut-mid", 5).use { p ->
+            for (id in intArrayOf(Items.BRONZE_AXE_1351, Items.TINDERBOX_590, Items.SMALL_FISHING_NET_303, Items.BUCKET_OF_WATER_1929, Items.POT_OF_FLOUR_1933, Items.BRONZE_PICKAXE_1265,
+                Items.HAMMER_2347, Items.BRONZE_SWORD_1277, Items.WOODEN_SHIELD_1171, Items.SHORTBOW_841, Items.BRONZE_ARROW_882, Items.AIR_RUNE_556, Items.MIND_RUNE_558)) p.inventory.add(Item(id))
+            val silent = ArrayList<String>()
+            for ((npc, during) in steps) for (step in during) {
+                setAttribute(p, "tutorial:stage", step)
+                TutorialStage.load(p, step)
+                talk(p, npc)
+                if (p.interfaceManager.chatbox?.id !in 241..244) silent.add("$npc at $step")
+                click(p)
+                if (p.interfaceManager.chatbox?.id !in listOf(372, 421) || getAttribute(p, "tutorial:stage", 0) != step) silent.add("$npc at $step: no hint after")
+            }
+            assertEquals(emptyList<String>(), silent)
         }
     }
 

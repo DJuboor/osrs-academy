@@ -35,10 +35,23 @@ class CombatInstructorDialogueFile : InstructorDialogue() {
         exec { player, _ ->
             when (val stage = getAttribute(player, "tutorial:stage", 0)) {
                 44 -> loadLabel(player, "hello")
+                45, 46 -> meanwhile(player, "Let's get started by teaching you to wield a weapon.")
                 47 -> loadLabel(player, "butter")
-                48, 49, 50, 51, 52 -> loadLabel(player, if (lostWeapon(player, Items.BRONZE_SWORD_1277)) "lost sword" else if (lostWeapon(player, Items.WOODEN_SHIELD_1171)) "lost shield" else "nowhere")
+                48, 49, 50, 51, 52 -> when {
+                    lostWeapon(player, Items.BRONZE_SWORD_1277) -> loadLabel(player, "lost sword")
+                    lostWeapon(player, Items.WOODEN_SHIELD_1171) -> loadLabel(player, "lost shield")
+                    else -> meanwhile(player, when (stage) {
+                        48 -> "Let's get you equipped."
+                        49 -> "You should check out the combat interface."
+                        else -> "Time for some actual combat! Head into the pen and kill one of those rats."
+                    })
+                }
                 53 -> loadLabel(player, "killed rat")
-                54 -> loadLabel(player, if (lostWeapon(player, Items.SHORTBOW_841)) "lost bow" else if (lostWeapon(player, Items.BRONZE_ARROW_882)) "lost arrows" else "nowhere")
+                54 -> when {
+                    lostWeapon(player, Items.SHORTBOW_841) -> loadLabel(player, "lost bow")
+                    lostWeapon(player, Items.BRONZE_ARROW_882) -> loadLabel(player, "lost arrows")
+                    else -> meanwhile(player, "Use your bow and arrows to kill one of those rats from outside the pen.")
+                }
                 else -> loadLabel(player, if (stage > 54) "again" else "nowhere")
             }
         }

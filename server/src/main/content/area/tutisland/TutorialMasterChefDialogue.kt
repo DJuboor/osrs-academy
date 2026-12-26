@@ -66,13 +66,13 @@ class MasterChefAgain : InstructorDialogue() {
     override fun addConversation() {
         exec { player, _ ->
             val stage = getAttribute(player, "tutorial:stage", 0)
-            loadLabel(player, when {
-                stage > 20 -> "again"
-                inInventory(player, Items.BREAD_DOUGH_2307) -> "nowhere"
-                !inInventory(player, Items.BUCKET_OF_WATER_1929) -> "spare water"
-                !inInventory(player, Items.POT_OF_FLOUR_1933) -> "spare flour"
-                else -> "nowhere"
-            })
+            when {
+                stage > 20 -> loadLabel(player, "again")
+                inInventory(player, Items.BREAD_DOUGH_2307) -> {}
+                !inInventory(player, Items.BUCKET_OF_WATER_1929) -> loadLabel(player, "spare water")
+                !inInventory(player, Items.POT_OF_FLOUR_1933) -> loadLabel(player, "spare flour")
+            }
+            meanwhile(player, "Time for you to learn the fine art of cooking bread.")
         }
 
         label("spare water")

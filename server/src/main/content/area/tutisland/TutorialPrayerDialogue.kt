@@ -71,7 +71,7 @@ class TutorialPrayerDialogue(player: Player? = null) : DialoguePlugin(player) {
 /** Brother Brace once he has told of prayers and friends. */
 class BrotherBraceAgain : InstructorDialogue() {
     override fun addConversation() {
-        exec { player, _ -> loadLabel(player, if (getAttribute(player, "tutorial:stage", 0) > 65) "again" else "nowhere") }
+        exec { player, _ -> if (getAttribute(player, "tutorial:stage", 0) > 65) loadLabel(player, "again") else meanwhile(player, "You should open the indicated menu to continue.") }
 
         label("again")
         npc(ChatAnim.FRIENDLY, "Peace be with you, my child.")

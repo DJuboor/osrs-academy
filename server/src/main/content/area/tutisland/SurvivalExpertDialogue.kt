@@ -40,7 +40,11 @@ class SurvivalExpertDialogueFile : InstructorDialogue() {
                     if (stage >= 11 && !inInventory(player, Items.SMALL_FISHING_NET_303)) {
                         loadLabel(player, "spare net")
                     }
-                    loadLabel(player, "nowhere")
+                    meanwhile(player, when (stage) {
+                        5, 10 -> "Hello again. You should take a look at that menu before we continue."
+                        in 6..9 -> "Next up you need to make a fire. First, you'll need to cut down a tree to get some logs."
+                        else -> "Hello again. Next thing is getting food in our bellies. We'll need something to cook. There are shrimp in the pond there. So let's catch and cook some."
+                    })
                 }
                 11 -> loadLabel(player, "fishing")
                 else -> loadLabel(player, if (stage >= 16) "again" else "nowhere")
