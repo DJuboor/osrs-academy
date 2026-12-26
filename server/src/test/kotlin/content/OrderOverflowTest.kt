@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test
 import org.rs09.consts.Components
 import org.rs09.consts.Items
 import org.rs09.consts.NPCs
+import platform.market.Recipes
 
 /** Orders and payouts whose amount times its price passes the largest Int: none is sold for less than it costs, none pays less than it is worth. */
 class OrderOverflowTest {
@@ -51,7 +52,7 @@ class OrderOverflowTest {
     private fun MockPlayer.has(id: Int) = amountInInventory(this, id)
     private fun MockPlayer.coins() = has(COINS).toLong() + amountInBank(this, COINS, false)
 
-    /** A splitbark body is 4 bark, 4 fine cloth and 37,000 coins; short of any of them, none is taken. */
+    /** A splitbark body is 4 bark, 4 fine cloth and 37,000 coins; short of any of them, none is taken. The exchange prices its materials by the same bill. */
     @Test fun splitbarkIsPaidForInFull() = player("of-bark", COINS to 80_000, Items.BARK_3239 to 4, Items.FINE_CLOTH_3470 to 3) { p ->
         val wizard = SplitbarkWizardDialogueFile().also { it.player = p; it.interpreter = p.dialogueInterpreter }
         wizard.make(p, NPC(NPCs.WIZARD_1263), SplitBark.BODY, 1_073_741_824)
@@ -65,6 +66,8 @@ class OrderOverflowTest {
         assertEquals(43_000, p.has(COINS))
         assertEquals(0, p.has(Items.BARK_3239))
         assertEquals(0, p.has(Items.FINE_CLOTH_3470))
+        val bill = Recipes.conversions.single { it.name == "splitbark BODY" }.inputs.associate { it.id to it.amount }
+        assertEquals(mapOf(Items.BARK_3239 to 4, Items.FINE_CLOTH_3470 to 4, COINS to 37_000), bill)
     }
 
     @Test fun ogleRootsArePaidForInFull() = player("of-roots", COINS to 100) { p ->
