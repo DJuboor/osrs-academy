@@ -1,6 +1,8 @@
 package tests
 
+import MockSession
 import TestUtils
+import content.quest.ratcatchers.Mansion
 import core.api.LoginListener
 import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
@@ -48,5 +50,21 @@ class CrossingTest {
             resting.get(10, TimeUnit.SECONDS)
             assertFalse(Crossing.ahead)
         } finally { GameWorld.loginListeners.remove(login); set("from", null); set("up", false); Crossing.coming = false; Crossing.ahead = false; Crossing.state = Crossing.State.NONE; old.close(); at.close() }
+    }
+
+    @Test fun whatTheTryStoppedStartsAgainForThoseWhoCome() {
+        core.game.world.map.zone.ZoneBuilder.configure(Mansion())
+        val p = TestUtils.getMockPlayer("cross_mansion").also { it.location = Location.create(2830, 5062, 0); it.details.saveParsed = true; TestUtils.advanceTicks(4, false) }
+        val state = JSONParser().parse(Passage.pack(p).toJSONString()) as JSONObject; Passage.gone(p)
+        TestUtils.advanceTicks(2, false)
+        assertTrue(Mansion.guards.isEmpty(), "nobody is there")
+        Crossing::class.java.getDeclaredMethod("rehearse", List::class.java, JSONObject::class.java).also { it.isAccessible = true }.invoke(Crossing, listOf(state), JSONObject(mapOf("npcs" to Common.standing())))
+        val q = Passage.arrive(listOf(state)) { MockSession() }.single()
+        try {
+            assertEquals(Mansion.ROUNDS.size, Mansion.guards.size)
+            val stood = Mansion.guards.associateWith { it.location }; val walked = HashSet<core.game.node.entity.npc.NPC>()
+            repeat(10) { TestUtils.advanceTicks(1, false); stood.forEach { (g, at) -> if (g.location != at) walked.add(g) } }
+            assertEquals(stood.keys, walked, "the guards walk their rounds")
+        } finally { q.details.saveParsed = false; Passage.gone(q); TestUtils.advanceTicks(2, false) }
     }
 }

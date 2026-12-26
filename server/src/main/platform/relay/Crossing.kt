@@ -422,7 +422,7 @@ object Crossing {
             val came = Passage.arrive(states)
             ms = (System.nanoTime() - began) / 1_000_000
             came.forEach { Passage.gone(it) }
-            GameWorld.Pulser.currentPulses.drop(pulses).forEach { it.stop() } // what a login leaves for the next tick: a thousand of them would fill it as the world comes
+            GameWorld.Pulser.currentPulses.drop(pulses).forEach { it.stop() } // what a login leaves for the next tick: a thousand of them would fill it as the world comes (a zone's shared one starts again with who comes next: it asks whether it runs)
         } while (++tries < TRIES || states.isNotEmpty() && System.nanoTime() - from < TRYING_MS * 1_000_000)
         log(Crossing::class.java, Log.INFO, "crossing: ${states.size} tried $tries times, the last in $ms ms")
         return ms

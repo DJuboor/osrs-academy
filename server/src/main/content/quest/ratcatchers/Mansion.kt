@@ -338,7 +338,7 @@ class Mansion : MapZone("Ratcatchers mansion", true), Plugin<Unit> {
         }
 
         private fun watch() {
-            if (watching != null) return
+            if (watching?.isRunning == true) return
             var tick = 0
             watching = object : Pulse(1) {
                 override fun pulse(): Boolean {
