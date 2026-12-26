@@ -82,7 +82,7 @@ import ssl
 import threading
 import time
 from collections import OrderedDict, deque
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
 from email.message import EmailMessage
 from email.utils import getaddresses
@@ -2083,14 +2083,19 @@ class Handler(BaseHTTPRequestHandler):
             body, extra = gzip.decompress(body), {k: v for k, v in extra.items() if k != "Content-Encoding"}  # gzipped already: undone for a client that takes none
         elif len(body) > 1024 and "gzip" in self.headers.get("Accept-Encoding", "") and ctype.startswith(("text/", "application/json")) and "Content-Encoding" not in (extra or {}):
             body, extra = gzip.compress(body, 5), {**(extra or {}), "Content-Encoding": "gzip"}
-        self.send_response(code)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(body)))
-        for k, v in {**SECURITY, "Vary": "Accept-Encoding", **(extra or {})}.items():
-            self.send_header(k, v)
-        self.end_headers()
+        self.head(code, ctype, len(body), {"Vary": "Accept-Encoding", **(extra or {})})
         if self.command != "HEAD":
             self.wfile.write(body)
+
+    def head(self, code: int, ctype: str, length: int, extra: dict, cookies: Iterable[str] = ()) -> None:
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(length))
+        for k, v in {**SECURITY, **extra}.items():
+            self.send_header(k, v)
+        for c in cookies:
+            self.send_header("Set-Cookie", c)
+        self.end_headers()
 
     def json(self, code: int, obj, cache: str = "no-store") -> None:
         self.send(code, json.dumps(obj).encode(), "application/json; charset=utf-8", {"Cache-Control": cache})
@@ -2145,14 +2150,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def answer(self, status: int, d: dict, cookies: list[str]) -> None:
         body = json.dumps(d).encode()
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        for k, v in {**SECURITY, "Cache-Control": "no-store"}.items():
-            self.send_header(k, v)
-        for c in cookies:
-            self.send_header("Set-Cookie", c)
-        self.end_headers()
+        self.head(status, "application/json; charset=utf-8", len(body), {"Cache-Control": "no-store"}, cookies)
         self.wfile.write(body)
 
     def address(self) -> str:
@@ -2354,12 +2352,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def stream(self, f: Path, start: int, end: int, code: int, ctype: str, extra: dict) -> None:
         """Bytes [start, end] of [f], sent 64 KB at a time."""
-        self.send_response(code)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(end - start + 1))
-        for k, v in {**SECURITY, **extra}.items():
-            self.send_header(k, v)
-        self.end_headers()
+        self.head(code, ctype, end - start + 1, extra)
         if self.command == "HEAD":
             return
         with f.open("rb") as fh:
@@ -2426,18 +2419,8 @@ class Handler(BaseHTTPRequestHandler):
             if "/static/" in rel and ctype.startswith(("text/", "application/javascript", "application/json", "application/wasm")):
                 body = self.packed[str(f)] = gzip.compress(body, 9)
         if str(f) in self.packed:
-            if "gzip" not in self.headers.get("Accept-Encoding", ""):
-                body = gzip.decompress(body)
-            else:
-                extra["Content-Encoding"] = "gzip"
-        self.send_response(200)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(body)))
-        for k, v in {**SECURITY, "Vary": "Accept-Encoding", **extra, "Content-Security-Policy": MAP_CSP}.items():
-            self.send_header(k, v)
-        self.end_headers()
-        if self.command != "HEAD":
-            self.wfile.write(body)
+            extra["Content-Encoding"] = "gzip"
+        self.send(200, body, ctype, {**extra, "Content-Security-Policy": MAP_CSP})
 
     def download(self, key: str) -> None:
         """Sends the visitor to a client zip where it is served from (the proxy's disk, else the world): never passed through here."""
