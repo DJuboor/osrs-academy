@@ -167,7 +167,9 @@ object DungeonGenerator {
             val it = links.iterator()
             while (left > 0 && it.hasNext()) {
                 val r = it.next()
-                if (r in used) continue
+                // a puzzle room's doors on are its puzzle's own and take no other lock (every puzzle template has its own door in
+                // each doorway but the way in; a fan server's rooms the same)
+                if (r in used || role[parent[r]] == RoomRole.PUZZLE) continue
                 val d = make(r) ?: continue
                 doors[r] = d; used += r; it.remove(); left--
             }

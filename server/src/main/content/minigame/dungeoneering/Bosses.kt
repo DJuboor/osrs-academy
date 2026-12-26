@@ -1049,7 +1049,7 @@ class Lakhrahnaz(npc: DungeonMonster) : BossFight(npc) {
     /** [p] steps from [from] to [to]: within his room the step becomes a slide (IceSlide), he alive or dead. */
     fun step(p: Player, from: Location, to: Location): Boolean {
         if (dungeon.map.roomAt(from) != npc.room || dungeon.map.roomAt(to) != npc.room) return true
-        return IceSlide.step(p, from, to, { dx, dy -> slide(from, dx, dy) }, SLIDING)
+        return IceSlide.step(p, from, to, { dx, dy -> slide(from, dx, dy) })
     }
 
     override fun dropsAt(l: Location): Location = dungeon.map.tile(npc.room, 7, 14)
@@ -1057,8 +1057,6 @@ class Lakhrahnaz(npc: DungeonMonster) : BossFight(npc) {
     companion object {
         /** The room's snow, unturned: 601's map, locs 49331 to 49334. */
         val SNOW = setOf(7 to 1, 8 to 1, 7 to 14, 8 to 14, 1 to 1, 1 to 14, 14 to 1, 14 to 14)
-        /** The arms-out stance of a player on ice (530's own, as the video has it). */
-        private const val SLIDING = 1429
         /** Clipping flags of a tile nothing may stand on, walls along its sides aside. */
         private const val SOLID = 0x12c0100
         private val SHOVE = 25..33

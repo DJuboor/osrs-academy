@@ -363,7 +363,7 @@ object PacketProcessor {
                 if (def.configFile != null)
                     pkt.player.debug("Varbit: ${def.configFile.id}")
                 pkt.player.debug("------------------------------")
-                pkt.player.sendMessage(content.minigame.dungeoneering.ColouredBookcases.examine(pkt.id) ?: content.minigame.dungeoneering.Supplies.examineLoc(pkt.player, pkt.id) ?: def.examine) // academy: the colour a coloured bookcase asks for
+                pkt.player.sendMessage(content.minigame.dungeoneering.ColouredBookcases.examine(pkt.id) ?: content.minigame.dungeoneering.Supplies.examineLoc(pkt.player, pkt.id) ?: content.minigame.dungeoneering.SkillDoor.examine(pkt.player, pkt.id) ?: def.examine) // academy: the colour a coloured bookcase asks for
             }
             is Packet.NpcExamine -> {
                 if (pkt.id !in 0 until core.cache.Cache.getNPCDefinitionsSize()) return // academy: as above

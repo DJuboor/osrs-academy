@@ -251,6 +251,52 @@ class DungeonDoorwaysTest {
         for (tool in listOf(1265, 1351, 590, 2347, 946, 229)) p.inventory.add(Item(tool)) // pickaxe, hatchet, tinderbox, hammer, knife, vial
     }
 
+    /** A dark spirit: examined, it tells the level; failed, it stays and takes a third of your life; exorcised, it is gone before the room beyond shows. */
+    @Test fun aDarkSpiritIsExorcised() {
+        val spirit = SkillDoor.DARK_SPIRIT
+        for (seed in 1L..300L) {
+            val p = TestUtils.getMockPlayer("dg-spirit-$seed")
+            var d: Dungeon? = null
+            try {
+                val floor = Dungeon(DungeonSettings(1, 6, DungeonSize.MEDIUM, 1), listOf(p), seed).also { it.start() }
+                d = floor
+                val beyond = floor.layout.rooms.firstOrNull { (floor.layout.doors[it] as? Door.Skill)?.skill == spirit.skill } ?: continue
+                val door = floor.layout.doors.getValue(beyond) as Door.Skill
+                val room = floor.layout.parent[beyond]
+                val side = Side.values().first { floor.layout.neighbour(room, it) == beyond }
+                floor.open(room)
+                TestUtils.advanceTicks(2, false)
+                p.properties.teleportLocation = floor.keyTile(room); TestUtils.advanceTicks(1, false)
+                val front = doors(floor.front(room, side)).single()
+                assertEquals("A dark spirit is blocking your path. (Prayer level ${door.level})", SkillDoor.examine(p, front.id))
+                p.skills.setStaticLevel(spirit.skill, 99); p.skills.setLevel(spirit.skill, 99)
+                p.skills.setStaticLevel(3, 90); p.skills.lifepoints = 90
+                // the dice told: 0 fails a door of one's own level, 99 never does
+                class Dice(val roll: Int) : kotlin.random.Random() { override fun nextBits(bitCount: Int) = 0; override fun nextInt(until: Int) = roll }
+                val own = Door.Skill(spirit.skill, 99)
+                assertFalse(SkillDoor.open(p, own, front, Dice(0)))
+                TestUtils.advanceTicks(3, false)
+                assertTrue(p.skills.lifepoints in 58..62, "a third of 90 lost: ${p.skills.lifepoints} left")
+                assertEquals(front, doors(floor.front(room, side)).single())
+                val option = front.definition.options.first { it != null }
+                assertEquals("Exorcise", option)
+                val xp = p.skills.getExperience(spirit.skill)
+                for (i in 1..20) { // it can fail at its level
+                    p.skills.lifepoints = 90
+                    if (beyond !in floor.unlocked) InteractionListeners.run(front.id, IntType.SCENERY, option, p, front)
+                    TestUtils.advanceTicks(1, false)
+                    if (beyond in floor.unlocked && beyond !in floor.map.opened) assertTrue(p.skills.getExperience(spirit.skill) > xp)
+                    TestUtils.advanceTicks(5, false)
+                    if (beyond in floor.map.opened) break
+                }
+                assertTrue(beyond in floor.map.opened, "the room beyond never showed")
+                assertEquals(emptyList<Scenery>(), doors(floor.front(room, side)), "the spirit is still there")
+                return
+            } finally { d?.leave(p, false); p.close() }
+        }
+        fail<Unit>("no seed in 300 has a dark spirit")
+    }
+
     @Test fun aCompanionReturnsTheSharedToolWhenTheLeaderLeaves() = toolTrip(cancel = true)
 
     @Test fun aCompanionBringsTheSharedToolAndUsesItAtTheDoor() = toolTrip(cancel = false)

@@ -76,6 +76,11 @@ class DungeonLayoutTest {
         for (room in d.rooms) if (d.doors[room] == Door.Guardian) assertEquals(RoomRole.NORMAL, d.role[d.parent[room]], "the room before guardian door $room")
     }
 
+    @Test fun aPuzzleRoomsDoorsOnTakeNoOtherLock() = each { _, d ->
+        for (room in d.rooms) if (d.parent[room] >= 0 && d.role[d.parent[room]] == RoomRole.PUZZLE)
+            assertTrue(d.doors[room] == Door.Open || d.doors[room] == Door.Boss, "${d.doors[room]} out of puzzle room ${d.parent[room]}")
+    }
+
     @Test fun theSameSeedTheSameFloor() {
         val a = DungeonGenerator.generate(sizes[1], 42); val b = DungeonGenerator.generate(sizes[1], 42)
         assertEquals(a.rooms, b.rooms); assertEquals(a.doors, b.doors); assertEquals(a.boss, b.boss)

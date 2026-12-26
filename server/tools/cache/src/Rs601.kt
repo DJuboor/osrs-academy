@@ -275,6 +275,12 @@ val KALGER_SPOTS = listOf(
     NewSpot(3718, 54552, 6271, scaleX = 160, scaleY = 160, ambient = 60, recolour = mapOf(52162 to 36816, 52159 to 36806, 52156 to 36796)),
     NewSpot(3719, 54707, 11461, scaleX = 60, scaleY = 70, ambient = 30, contrast = 255, recolour = mapOf(8485 to 36826, 8381 to 36811, 7468 to 36796)),
 )
+/**
+ * The dark spirit of a Prayer door (its idle, 13555, came with its loc): it strikes back at a failed prayer (13556, its eyes' beams)
+ * and is driven out (13557), each with its own sound (8813, 8838).
+ */
+val SPIRIT_SEQS: List<Int> = listOf(13556, 13557)
+val SPIRIT_IDS = DUNGEONEERING_IDS.copy(models = 163600..163619, seqs = 14640..14659, spots = 3720..3729, framesets = 4980..4989, bases = 4570..4579, bass = IntRange.EMPTY)
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 
@@ -286,7 +292,7 @@ fun rs601(dir: Path): List<Rs575Port> = FROZEN_LOCS.map { Rs575Loc(it, DUNGEONEE
     RESOURCE_LOCS.map { Rs575Loc(it, RESOURCE_IDS, note = "Frozen resource") } + RESOURCE_SEQS.map { Rs575Seq(it, RESOURCE_IDS) } +
     RESOURCE_SPOTS.map { Rs575Spot(it, RESOURCE_IDS) } + RESOURCE_NPCS.map { Rs575Npc(it, RESOURCE_IDS) } +
     DG_OBJS.map { Rs575Obj(it, DG_IDS, note = "bound copy or cape") } + DG_GUIDE_OBJS.map { Rs575Obj(it, DG_IDS, note = "Dungeoneering skill guide icon") } +
-    DG_REWARD_OBJS.map { Rs575Obj(it, DG_IDS, note = "Dungeoneering reward") } +
+    DG_REWARD_OBJS.map { Rs575Obj(it, DG_IDS, note = "Dungeoneering reward") } + SPIRIT_SEQS.map { Rs575Seq(it, SPIRIT_IDS, note = "Dark spirit") } +
     PUZZLE_LOCS2.map { Rs575Loc(it, PUZZLE_IDS, note = "Frozen puzzle") } + PUZZLE_SEQS2.map { Rs575Seq(it, PUZZLE_IDS) } +
     PUZZLE_SPOTS2.map { Rs575Spot(it, PUZZLE_IDS) } + PUZZLE_NPCS2.map { Rs575Npc(it, PUZZLE_IDS) } + puzzles3() + lateSquares() +
     abandoned(dir) + furnished(dir) + occult(dir) + warped(dir) +
