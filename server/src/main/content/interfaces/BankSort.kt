@@ -325,8 +325,11 @@ object BankSort {
         return n.replace(TIER, "")
     }
 
-    /** [id]'s place in a tab holding [tab] (its items' ids): what else is there decides which potion a shared ingredient stands with. */
-    fun key(id: Int, player: Player, tab: Set<Int> = emptySet()): Key {
+    /** What [food] heals [player], or anyone (null): 0 for one that heals by the eater's own level. */
+    private fun heals(food: Food, player: Player?) = if (player != null) food.getHealthEffectValue(player) else try { food.getHealthEffectValue(null) } catch (e: NullPointerException) { 0 }
+
+    /** [id]'s place in a tab holding [tab] (its items' ids): what else is there decides which potion a shared ingredient stands with. [player]: whose food it is, null for anyone's. */
+    fun key(id: Int, player: Player?, tab: Set<Int> = emptySet()): Key {
         capes[id]?.let { (cape, place) -> return key(cape, player).copy(sub = place) }
         tabled[id]?.let { return it }
         val def = ItemDefinition.forId(id)
@@ -339,7 +342,7 @@ object BankSort {
             return Key(Kind.HERBLORE, recipe.place, level = role, sub = dose, supply = supply) // a recipe's place and the part's role say it all: a potion's doses by [sub], (4) first
         }
         val consumable = Consumables.getConsumableById(id)?.consumable
-        if (consumable is Food) return Key(Kind.FOOD, level = -consumable.getHealthEffectValue(player), name = name).let { it.copy(supply = it.copy(kind = Kind.SUPPLY_FOOD)) }
+        if (consumable is Food) return Key(Kind.FOOD, level = -heals(consumable, player), name = name).let { it.copy(supply = it.copy(kind = Kind.SUPPLY_FOOD)) }
         val slot = EquipmentSlot.values().getOrNull(def.getConfiguration(ItemConfigParser.EQUIP_SLOT, -1))
         if (slot != null) {
             val required = COMBAT.maxOf { def.getRequirement(it) }
