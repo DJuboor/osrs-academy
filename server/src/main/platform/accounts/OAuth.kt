@@ -65,6 +65,8 @@ object OAuth {
     const val EXPIRES_S = 30L * 86_400
     const val REDIRECTS_MAX = 10
     private const val SIGN_INS_MAX = 10_000
+    /** The sign-ins one address has open at a time (an IPv6 /64 as one: Access.group): a new one past it ends its oldest. */
+    private const val SIGN_INS_EACH = 20
     private const val ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
     /** A user code's letters: consonants only (no word spelt by accident, nothing read as another: RFC 8628 6.1). */
     private const val USER_LETTERS = "BCDFGHJKLMNPQRSTVWXZ"
@@ -100,7 +102,7 @@ object OAuth {
 
     /** A sign-in under way: its client and what it returns to (the code grant) or its device code (the device grant). */
     class Pending(val id: String, val client: Client, val redirect: String?, val state: String?, val challenge: String?, val device: Device?, val expires: Long,
-                  val kind: String = McpTokens.Grant.PLAYER) {
+                  val kind: String = McpTokens.Grant.PLAYER, val from: String = "") {
         @Volatile var account: String? = null
         /** The name whose two-factor code is asked, or null for none. */
         @Volatile var codeFor: String? = null
@@ -228,10 +230,12 @@ object OAuth {
         users.values.removeIf { it.expires < now }
     }
 
-    private fun begin(client: Client, redirect: String?, state: String?, challenge: String?, device: Device?, kind: String, now: Long = clock()): Pending? {
+    /** A sign-in begun [from] an address; null while the world has too many under way. */
+    private fun begin(client: Client, redirect: String?, state: String?, challenge: String?, device: Device?, kind: String, from: String, now: Long = clock()): Pending? {
         sweep(now)
+        pending.values.filter { it.from == from }.sortedBy { it.expires }.dropLast(SIGN_INS_EACH - 1).forEach { pending.remove(it.id) }
         if (pending.size >= SIGN_INS_MAX) return null
-        return Pending(secret(32), client, redirect, state, challenge, device, now + PENDING_MS, kind).also { pending[it.id] = it }
+        return Pending(secret(32), client, redirect, state, challenge, device, now + PENDING_MS, kind, from).also { pending[it.id] = it }
     }
 
     // ---- the tokens ----
@@ -425,7 +429,7 @@ object OAuth {
         val kind = kind(q["scope"]) ?: return back("invalid_scope", "$SCOPE (play your own characters) or $AGENTS (run your agents)")
         // RFC 8707: a token is for this world's /mcp and nothing else
         q["resource"]?.let { r -> if (try { URI(r).path?.trimEnd('/') !in setOf("/mcp", "") } catch (e: Exception) { true }) return back("invalid_target", "the resource is this world's /mcp") }
-        val p = begin(client, to, state, challenge, null, kind) ?: return OAuthPages.problem(ex, o, "Too many sign-ins", "This world has too many sign-ins under way; try again in a few minutes.", 503)
+        val p = begin(client, to, state, challenge, null, kind, Access.group(Access.address(ex))) ?: return OAuthPages.problem(ex, o, "Too many sign-ins", "This world has too many sign-ins under way; try again in a few minutes.", 503)
         OAuthPages.signIn(ex, o, p)
     }
 
@@ -441,7 +445,7 @@ object OAuth {
         if (userCodes.blocked(address)) return OAuthPages.enterCode(ex, o, "", "Too many wrong codes: wait ten minutes.", 429)
         val d = users[typed]?.takeIf { it.expires >= clock() && it.account == null && !it.denied }
             ?: run { userCodes.wrong(address); return OAuthPages.enterCode(ex, o, q["user_code"].orEmpty().take(12), "That code is not right, or it has expired: your agent shows a new one if you start it again.", 400) }
-        val p = begin(d.client, null, null, null, d, d.kind) ?: return OAuthPages.problem(ex, o, "Too many sign-ins", "This world has too many sign-ins under way; try again in a few minutes.", 503)
+        val p = begin(d.client, null, null, null, d, d.kind, address) ?: return OAuthPages.problem(ex, o, "Too many sign-ins", "This world has too many sign-ins under way; try again in a few minutes.", 503)
         OAuthPages.signIn(ex, o, p)
     }
 
@@ -450,6 +454,10 @@ object OAuth {
         val now = clock()
         val p = pending[f["request"] ?: ""]?.takeIf { it.expires >= now && (it.device != null) == device }
             ?: return OAuthPages.problem(ex, o, "This sign-in has expired", "Sign-ins last ten minutes. Start again from your AI.", 400)
+        synchronized(p) { step(ex, o, f, p, now) } // one at a time: a step begins where the one before it ended
+    }
+
+    private fun step(ex: HttpExchange, o: String, f: Map<String, String>, p: Pending, now: Long) {
         val address = Access.address(ex)
         when (f["action"]) {
             "signin" -> {

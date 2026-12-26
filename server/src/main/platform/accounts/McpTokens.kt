@@ -196,6 +196,11 @@ object McpTokens {
         c.prepareStatement("SELECT owner FROM $LINKS WHERE account = ?").use { s -> s.setString(1, key(name)); s.executeQuery().use { r -> if (r.next()) r.getString(1) else null } }
     }
 
+    /** When [name] joined the account it is linked to, or null for a name that is its own. */
+    fun joined(name: String): Long? = db { c ->
+        c.prepareStatement("SELECT created FROM $LINKS WHERE account = ?").use { s -> s.setString(1, key(name)); s.executeQuery().use { r -> if (r.next()) r.getLong(1) else null } }
+    }
+
     /** [name] joined an account: its own tokens end (the account's play it from here). */
     private fun drop(c: Connection, name: String) {
         c.prepareStatement("DELETE FROM $TABLE WHERE account = ?").use { it.setString(1, key(name)); it.executeUpdate() }
@@ -228,7 +233,14 @@ object McpTokens {
                     null
                 }
             }
-        }.also { links.remove(key(owner)) }
+        }.also { links.remove(key(owner)); if (it == null) signedOut(key(account)) }
+    }
+
+    /** [name] joined an account, whose sign-in opens it from here: its own end, in every world of the group. */
+    private fun signedOut(name: String) {
+        LoginTokens.revokeAll(name); Computers.removeAll(name); WebSessions.endAll(name); AccountEmail.unlink(name, AccountEmail.RESET)
+        platform.agent.PlayerMcp.end(name)
+        platform.live.Moderation.signOut(name, "joined an account")
     }
 
     /** A deleted name's links: as a character of another account, and every name linked to it. */

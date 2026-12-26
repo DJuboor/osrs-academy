@@ -84,8 +84,8 @@ object Access {
 
     val guesses = Guesses()
     private val keys = ConcurrentHashMap<String, String>()
-    /** Each online player's login secret (IoSession.loginSecret), by the same name as [keys]; none for a client that sent none. */
-    private val secrets = ConcurrentHashMap<String, String>()
+    /** Each online player's login secret (IoSession.loginSecret) and when that login was, by the same name as [keys]; none for a client that sent none. */
+    private val secrets = ConcurrentHashMap<String, Pair<String, Long>>()
     private val random = SecureRandom()
 
     /** The token's file on the host (a test puts its own here). */
@@ -221,11 +221,12 @@ object Access {
         return false
     }
 
-    /** Whether the request carries [player]'s login secret in [LOGIN_HEADER] (answers nothing). */
+    /** Whether the request carries [player]'s login secret in [LOGIN_HEADER] (answers nothing), of a login since the name
+     *  joined its account, if it is on one (McpTokens.link). */
     fun hasLogin(ex: HttpExchange, player: String): Boolean {
-        val want = secrets[Live.key(player)]
-        val got = header(ex, LOGIN_HEADER)
-        return want != null && got != null && same(got, want)
+        val (want, at) = secrets[Live.key(player)] ?: return false
+        val got = header(ex, LOGIN_HEADER) ?: return false
+        return same(got, want) && (platform.accounts.McpTokens.joined(player) ?: 0L) <= at
     }
 
     /** For a player's own route: true to go on; otherwise the request has been answered 401. */
@@ -242,7 +243,7 @@ object Access {
         val key = "%08x%08x".format(hi, lo)
         keys[Live.key(p)] = key
         val secret = p.session?.loginSecret
-        if (secret.isNullOrEmpty()) secrets.remove(Live.key(p)) else secrets[Live.key(p)] = secret
+        if (secret.isNullOrEmpty()) secrets.remove(Live.key(p)) else secrets[Live.key(p)] = secret to System.currentTimeMillis()
         p.setAttribute(KEY_ATTR, key)
         setVarp(p, VARP_KEY_HI, hi)
         setVarp(p, VARP_KEY_LO, lo)
@@ -261,7 +262,7 @@ object Access {
     /** [p], come from another server while they play, keeps the [key] their client signs with. */
     internal fun keep(p: Player, key: String) {
         keys[Live.key(p)] = key
-        p.session?.loginSecret?.takeIf { it.isNotEmpty() }?.let { secrets[Live.key(p)] = it }
+        p.session?.loginSecret?.takeIf { it.isNotEmpty() }?.let { secrets[Live.key(p)] = it to p.details.lastLogin }
         p.setAttribute(KEY_ATTR, key)
     }
 

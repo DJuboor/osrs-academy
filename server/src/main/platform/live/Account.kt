@@ -121,6 +121,8 @@ object Account {
             LoginGuard.wrong.wrong(address)
             return null to (401 to mapOf("error" to "login"))
         }
+        // as at the game's login: a joined name opens with its account's sign-in, not with a password of its own
+        if (Characters.owner(n) != n) return null to refused("$n is a character of an account: sign in as that account")
         LoginGuard.succeeded(n, address)
         return n to (200 to emptyMap())
     }
@@ -214,7 +216,7 @@ object Account {
         val key = if ('@' in who) who else Signup.name(who)
         val quiet = perAccount.blocked(key)
         perAccount.wrong(key)
-        val names = if ('@' in who) AccountEmail.accounts(who) else listOf(Signup.name(who))
+        val names = (if ('@' in who) AccountEmail.accounts(who) else listOf(Signup.name(who))).map(Characters::owner).distinct() // a joined name's is its account's
         val mails = names.mapNotNull { n -> if (quiet) { AccountEmail.unlink(n, AccountEmail.RESET); null } else resetMail(n, now) }
         return 200 to mapOf("ok" to true, "mail" to mails)
     }
@@ -294,7 +296,6 @@ object Account {
     fun beginTwoFactor(raw: String, password: String, address: String): Pair<Int, Map<String, Any?>> {
         val (n, no) = password(raw, password, address)
         if (n == null) return no
-        Characters.owner(n).takeIf { it != n }?.let { return refused("$n is a character of $it: sign in as $it, whose two-factor covers it") }
         keyed(n)?.let { return it }
         val (secret, uri) = TwoFactor.begin(n, OAuth.name()) ?: return refused("two-factor is on already")
         return 200 to mapOf("ok" to true, "secret" to secret, "uri" to uri)

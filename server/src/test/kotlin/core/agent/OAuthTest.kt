@@ -437,12 +437,17 @@ class OAuthTest {
         assertNotNull(OAuth.client(used))
     }
 
-    @Test fun anAccountWithTwoFactorGivesItsCode() {
+    /** [name] with two-factor on: its secret. */
+    private fun enrolled(name: String): ByteArray {
         TwoFactor.key = { "test key" }; TwoFactor.clock = { now }
-        val (text, _) = TwoFactor.begin("oauthmod", "Test")!!
-        val secret = base32(text)
-        assertNotNull(TwoFactor.confirm("oauthmod", TwoFactor.code(secret, now / 1000 / TwoFactor.STEP_S), now))
+        val secret = base32(TwoFactor.begin(name, "Test")!!.first)
+        assertNotNull(TwoFactor.confirm(name, TwoFactor.code(secret, now / 1000 / TwoFactor.STEP_S), now))
         now += TwoFactor.STEP_S * 1000 // the confirming code's step is taken
+        return secret
+    }
+
+    @Test fun anAccountWithTwoFactorGivesItsCode() {
+        val secret = enrolled("oauthmod")
         val client = register().json["client_id"].toString()
         val page = authorize(client).body
         val asked = post("/authorize", "request" to request(page), "action" to "signin", "username" to "oauthmod", "password" to "hunter22")
@@ -454,6 +459,35 @@ class OAuthTest {
         val consent = post("/authorize", "request" to request(page), "action" to "code", "code" to TwoFactor.code(secret, now / 1000 / TwoFactor.STEP_S))
         assertTrue("Allow" in consent.body, consent.body)
         assertNotNull(query(post("/authorize", "request" to request(page), "action" to "allow").location!!)["code"])
+    }
+
+    /** A sign-in's steps are taken one at a time, each from where the one before it ended, however slow the accounts answer. */
+    @Test fun aSignInsStepsAreTakenOneAtATime() {
+        val secret = enrolled("oauthslow")
+        val request = request(authorize(register().json["client_id"].toString()).body)
+        val connect = LoginTokens.connect!!
+        LoginTokens.connect = { Thread.sleep(100); connect() }
+        val signIn = kotlin.concurrent.thread { post("/authorize", "request" to request, "action" to "signin", "username" to "oauthslow", "password" to "hunter22") }
+        val sent = ArrayList<String?>()
+        while (signIn.isAlive) sent += post("/authorize", "request" to request, "action" to "allow").location
+        LoginTokens.connect = connect
+        assertEquals(setOf(null), sent.toSet())
+        val consent = post("/authorize", "request" to request, "action" to "code", "code" to TwoFactor.code(secret, now / 1000 / TwoFactor.STEP_S))
+        assertTrue("Allow" in consent.body, consent.body)
+    }
+
+    /** An address has so many sign-ins open at a time: a new one ends its oldest, and nobody else's. */
+    @Test fun anAddressHoldsSoManySignInsAtATime() {
+        val client = register().json["client_id"].toString()
+        fun open(from: String): String {
+            now++ // each begun after the one before it
+            return request(http("GET", "/authorize?" + form("response_type" to "code", "client_id" to client, "redirect_uri" to redirect, "state" to "s", "code_challenge" to challenge,
+                "code_challenge_method" to "S256"), headers = mapOf("X-Forwarded-For" to from)).body)
+        }
+        fun signIn(request: String) = post("/authorize", "request" to request, "action" to "signin", "username" to "oauthme", "password" to "hunter22").code
+        val oldest = open("203.0.113.5"); val theirs = open("203.0.113.6")
+        val latest = (1..20).map { open("203.0.113.5") }.last()
+        assertEquals(400, signIn(oldest)); assertEquals(200, signIn(theirs)); assertEquals(200, signIn(latest))
     }
 
     private fun base32(text: String): ByteArray {
