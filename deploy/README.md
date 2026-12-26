@@ -98,9 +98,9 @@ are published from `research/` by `just research publish <name>`, pinned by comm
 runs the pinned image and restarts a service whose image changed. Without the pinned image or a registry (a clone of the
 public repository) both are built on the host from this tree.
 
-Each script's header says what it does and who runs it; its `test_*.py` sits beside it (`uv run --with pyyaml --with
-pytest pytest deploy -q`). `deploy/issues/` (`just bugs`, `just tests`) is the only side that talks to GitHub, with the
-developer's own `gh` login.
+Each script's header says what it does and who runs it; its `test_*.py` sits beside it (`just test-deploy`, which the gate
+does not run). `deploy/issues/` (`just bugs`, `just tests`) is the only side that talks to GitHub, with the developer's own
+`gh` login.
 
 ---
 
