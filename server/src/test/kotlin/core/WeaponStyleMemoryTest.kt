@@ -3,6 +3,7 @@ package core
 import MockPlayer
 import MockSession
 import TestUtils
+import content.interfaces.AutocastSelectPlugin
 import content.interfaces.CombatTabInterface
 import content.skill.magic.BloodSpells
 import core.game.component.Component
@@ -67,6 +68,23 @@ class WeaponStyleMemoryTest {
         }
     }
 
+    /** A deposit box closed, a trade declined, a lamp used: each opens the tabs again. */
+    @Test fun autocastKeepsItsStyleWhenTheTabsOpenAgain() {
+        for ((button, style) in listOf(4 to WeaponInterface.STYLE_DEFENSIVE_CAST, 5 to WeaponInterface.STYLE_CAST)) {
+            player("styletabs$button", Items.AHRIMS_STAFF_4710).use { p ->
+                p.wield(Items.AHRIMS_STAFF_4710)
+                p.click(3)
+                p.click(button)
+                AutocastSelectPlugin().handle(p, Component(797), 155, p.tab().getAutospellId(BLOOD_BLITZ), 0, -1)
+                val casting = p.styles()
+                assertEquals(style, casting.second, "the spell chosen")
+                p.interfaceManager.openDefaultTabs()
+                assertEquals(casting, p.styles(), "the tabs opened again")
+                assertEquals(BLOOD_BLITZ, p.properties.autocastSpell?.spellId)
+            }
+        }
+    }
+
     @Test fun everyKindOfWeaponKeepsItsOwnStyleThroughALogin() {
         val chosen = linkedMapOf( // weapon to the button clicked and the slot it selects
             Items.RUNE_CROSSBOW_9185 to (4 to 1), Items.MAGIC_SHORTBOW_861 to (3 to 2), Items.ABYSSAL_WHIP_4151 to (4 to 2),
@@ -91,7 +109,8 @@ class WeaponStyleMemoryTest {
         player("stylelogin", Items.RUNE_CROSSBOW_9185, Items.ABYSSAL_WHIP_4151).use { p ->
             p.wield(Items.RUNE_CROSSBOW_9185)
             p.click(4)
-            p.removeAttribute(WeaponInterface.ATTRIBUTE_CHOSEN_STYLES)
+            core.api.removeAttribute(p, WeaponInterface.ATTRIBUTE_CHOSEN_STYLES)
+            assertEquals(null, p.getAttribute<String?>(WeaponInterface.ATTRIBUTE_CHOSEN_STYLES), "no styles in the save")
             p.relog()
             LoginConfiguration.configureGameWorld(p)
             assertEquals(rapid, p.styles(), "after the login")

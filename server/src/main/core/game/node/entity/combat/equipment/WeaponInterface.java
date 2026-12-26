@@ -190,12 +190,14 @@ public final class WeaponInterface extends Component {
 		ComponentDefinition definition = ComponentDefinition.forId(Components.WEAPON_FISTS_SEL_92);
 		boolean resizable = player.getInterfaceManager().isResizable();
 		PacketRepository.send(Interface.class, new InterfaceContext(player, definition.getWindowPaneId(resizable), definition.getChildId(resizable), id, definition.isWalkable()));
-		int slot = chosenStyle(); // academy: the style last chosen for this kind of weapon, else the one carried over
-		if (slot < 0) {
-			slot = ensureStyleIndex(player, player.getSettings().getAttackStyleIndex());
+		int slot = player.getSettings().getAttackStyleIndex();
+		AttackStyle[] styles = current.getAttackStyles();
+		if (slot < 0 || slot >= styles.length || player.getProperties().getAttackStyle() != styles[slot]) { // academy: the tab opened again keeps the style in use, a staff's casting too
+			int chosen = chosenStyle(); // academy: the style last chosen for this kind of weapon, else the one carried over
+			slot = chosen < 0 ? ensureStyleIndex(player, slot) : chosen;
 		}
 		player.getSettings().toggleAttackStyleIndex(slot); // academy: always told: a staff's casting leaves the client on another (checkStaffConfigs)
-		player.getProperties().setAttackStyle(current.getAttackStyles()[slot]);
+		player.getProperties().setAttackStyle(styles[slot]);
 		checkStaffConfigs(slot);
 	}
 
