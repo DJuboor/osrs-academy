@@ -160,6 +160,26 @@ def test_speedruns_are_the_questing_worlds_boards_without_the_kits():
     assert site.hiscores({"world": "8"})[0] == 404
 
 
+def test_a_runner_is_found_on_the_speedrun_boards_and_has_a_page_of_its_runs():
+    # Given a character of the Questing world alone, with one run there, and Express that ranks another
+    run = {"quest": "Cook's Assistant", "ticks": 250, "rank": 2, "of": 3, "finished": 1765000000000, "source": "player", "multi": 0}
+    world = World({"http://quest/api/questing/runner?name=Anna": (200, {"account": "anna", "tickMs": 400, "runs": [{**run, "kit": {}}]}),
+                   "http://quest/api/questing/runner": (404, {"error": "no runs"}),
+                   "http://express/api/hiscores/player?name=bramble": (200, {"name": "bramble", "skills": [], "speedruns": []}),
+                   "http://express/api/hiscores/player": (404, {"error": "not ranked"})})
+    site = serve.Site({**CONFIG, "worlds": CONFIG["worlds"] + [{"id": 8, "name": "Questing", "url": "http://quest", "boards": ["speedruns"]}]}, fetch=world)
+    # When it is looked for on the boards, Then every quest it finished is there with its time and place, without its kit
+    assert site.speedruns({"name": "Anna"}) == (200, {"world": 8, "quest": None, "tickMs": 400, "rows": [run], "name": "anna"})
+    # And its page, which its name on a board links to, is those runs; a ranked character's page is its world's as before
+    assert site.player({"name": "Anna"}) == (200, {"name": "anna", "world": 8, "tickMs": 400, "speedruns": [run]})
+    assert site.player({"name": "bramble"}) == (200, {"name": "bramble", "skills": [], "speedruns": [], "world": 6})
+    # And someone with neither is found nowhere, and a name the game refuses is never asked
+    asked = len(world.calls)
+    assert site.speedruns({"name": "<script>"}) == (404, {"error": "No speedruns by that name"}) and len(world.calls) == asked
+    assert site.speedruns({"name": "nobody"}) == (404, {"error": "No speedruns by that name"})
+    assert site.player({"name": "nobody"}) == (404, {"error": "No such player", "world": 6})
+
+
 def test_hiscores_default_to_the_home_world_and_say_when_it_is_down():
     site = serve.Site(CONFIG, fetch=World({}))
     status, body = site.hiscores({})

@@ -9,7 +9,7 @@ A ranking or page a world answered stays as it was while that world is down (res
     GET  /api/worlds                                  the listed worlds with who is playing now: humans, AI, RL agents, game bots
     GET  /api/hiscores?world=&skill=&who=&page=&name= one page of a ranking (the world's /api/hiscores/table; skill=Wealth: the richest)
     GET  /api/player?world=&name=                     a character's page (the world's /api/hiscores/player): skills, wealth, kills, log, runs
-    GET  /api/speedruns?quest=                        the Questing world's boards: every quest's record, or one quest's fastest runs
+    GET  /api/speedruns?quest=&name=                  the Questing world's boards: every quest's record, one quest's fastest runs, or one runner's best of every quest
     GET  /api/ladder?world=                           the Open ladder's tables (the world's /api/ladder): an arena a kit, each entrant's
                                                       live rating and season fit, its declared model, harness and spend, its replays on
                                                       the map; its rows as a board, the latest matches a pairing, and
@@ -264,7 +264,7 @@ IMMUTABLE = "public, max-age=31536000, immutable"
 EXPORT_PATH = re.compile(r"^(item|ui|map)/[A-Za-z0-9_./-]+\.(png|webp|json)$")
 KEPT = 24 * 3600  # seconds a world's last answer stands in for it while it is down
 RANKED = ["skills", "wealth"]  # the boards a listed world keeps unless the config says (a world's "boards")
-RUN = ("rank", "quest", "account", "source", "ticks", "finished", "multi")  # what the site says of a speedrun: never its kit
+RUN = ("rank", "of", "quest", "account", "source", "ticks", "finished", "multi")  # what the site says of a speedrun: never its kit
 # the League's replays (/api/league/*): the Replays tab's views, a replay's id, a bot's or tournament's name and a Ladder
 # format (duel-kits, duel-byok/10m) as a world takes them, and how many replay bodies are kept here (a kept one never changes)
 REPLAY_VIEWS = ("picks", "ladder", "brackets", "bench", "bot")  # brackets: the Ladder list's older name, an old link's
@@ -623,22 +623,27 @@ class Site:
         return hit
 
     def speedruns(self, q: dict[str, str]) -> tuple[int, dict]:
-        """The Questing world's Standard boards as the game ranks them: every quest's record, or with `quest` that
-        quest's fastest runs (each account's best), a run said as its rank, runner, ticks and day."""
+        """The Questing world's Standard boards as the game ranks them: every quest's record, with `quest` that quest's
+        fastest runs (each account's best), or with `name` one runner's best of every quest and its place there. A run is
+        said as its rank, runner, ticks and day."""
         w = next((w for w in self.worlds.values() if "speedruns" in w.get("boards", RANKED)), None)
         if not w:
             return 404, {"error": "no world runs speedruns"}
-        quest = q.get("quest", "")[:64]
-        url = w["url"] + ("/api/questing/board?" + urlencode({"quest": quest, "limit": 50}) if quest else "/api/questing/records")
+        quest, name = q.get("quest", "")[:64], q.get("name", "").strip()
+        if name and not NAME.fullmatch(name):
+            return 404, {"error": "No speedruns by that name"}
+        url = w["url"] + ("/api/questing/runner?" + urlencode({"name": name}) if name
+                          else "/api/questing/board?" + urlencode({"quest": quest, "limit": 50}) if quest else "/api/questing/records")
         try:
             status, d = self.ask(url)
         except Exception as e:
             log.warning("world %s: speedruns failed (%s)", w["id"], e)
             return 502, {"error": "Speedrun boards unavailable"}
         if status != 200:
-            return (404, {"error": "No such quest"}) if status == 400 else (502, {"error": "Speedrun boards unavailable"})
-        rows = [{k: r[k] for k in RUN if k in r} for r in d.get("runs" if quest else "records", [])]
-        return 200, {"world": w["id"], "quest": d.get("quest"), "tickMs": d.get("tickMs", 600), "rows": rows, **({"stale": True} if d.get("stale") else {})}
+            return (404, {"error": "No speedruns by that name" if name else "No such quest"}) if status in (400, 404) else (502, {"error": "Speedrun boards unavailable"})
+        rows = [{k: r[k] for k in RUN if k in r} for r in d.get("records" if not (name or quest) else "runs", [])]
+        return 200, {"world": w["id"], "quest": d.get("quest"), "tickMs": d.get("tickMs", 600), "rows": rows, **({"name": d["account"]} if name else {}),
+                     **({"stale": True} if d.get("stale") else {})}
 
     def ladder(self, q: dict[str, str]) -> tuple[int, dict]:
         """The Ladder's tables from the asked world (the home world unless `world` says): each arena's entrants with
@@ -865,7 +870,8 @@ class Site:
 
     def player(self, q: dict[str, str]) -> tuple[int, dict]:
         """A character's page from the asked world: its skills and ranks, wealth with its top slots, boss kills,
-        collection log and quest speedruns (the world says only what a hiscores page may)."""
+        collection log and quest speedruns (the world says only what a hiscores page may). A character ranked nowhere
+        but on the speedrun boards has those alone."""
         wid = int(q["world"]) if q.get("world", "").isdigit() else self.default_world()
         if wid not in self.worlds or "skills" not in self.worlds[wid].get("boards", RANKED):
             return 404, {"error": "no such world"}
@@ -878,9 +884,11 @@ class Site:
         except Exception as e:
             log.warning("world %s: player failed (%s)", wid, e)
             return 502, {"error": f"{self.worlds[wid]['name']} not answering: hiscores unavailable until it is back"}
-        if status != 200:
-            return (404, {"error": "No such player", "world": wid}) if status in (400, 404) else (502, {"error": "Hiscores unavailable"})
-        return 200, {**d, "world": wid}
+        if status in (400, 404):
+            ran, runs = self.speedruns({"name": name})
+            return (200, {"name": runs["name"], "world": runs["world"], "tickMs": runs["tickMs"], "speedruns": runs["rows"]}) if ran == 200 \
+                else (404, {"error": "No such player", "world": wid})
+        return (200, {**d, "world": wid}) if status == 200 else (502, {"error": "Hiscores unavailable"})
 
     def downloads(self) -> dict:
         """What a visitor can download: the client's build as the last ship placed it."""

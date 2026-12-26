@@ -365,6 +365,20 @@ class QuestingTest {
         assertEquals(1 to 1, QuestingStore.place("eric", "Cook's Assistant", Kits.STANDARD, null))
     }
 
+    /** A runner's own list, the website's: its best of every quest with its place there, a multi run unranked, nothing of another's. */
+    @Test fun aRunnersPlacesAreTheBoardsOwn() {
+        fun run(account: String, quest: String, ticks: Int, multi: Boolean = false) = QuestingStore.record(QuestingStore.Record(account, quest, Kits.STANDARD, "player",
+            Kits.standard(Quests.COOKS_ASSISTANT).json(), 0, "", ticks, emptyList(), null, multi = multi)).get()
+        run("fara", "Sheep Shearer", 400); run("fara", "Sheep Shearer", 300); run("gils", "Sheep Shearer", 200)
+        run("fara", "Cook's Assistant", 90, multi = true)
+        val places = QuestingStore.places("fara")
+        assertEquals(listOf("Cook's Assistant", "Sheep Shearer"), places.map { it["quest"] })
+        assertEquals(listOf(300, 2, 2), places[1].let { listOf(it["ticks"], it["rank"], it["of"]) })
+        assertNull(places[0]["rank"])
+        assertTrue(places.all { (it["finished"] as Number).toLong() > 0 })
+        assertEquals(emptyList<Any>(), QuestingStore.places("nobody"))
+    }
+
     /** Open kits are valued at the season's price sheet, frozen by the first world to write it (live, at its start). */
     @Test fun openKitsAreValuedAtTheSeasonsFrozenSheet() {
         val season = QuestingStore.season()

@@ -69,13 +69,8 @@ object Profiles {
         game { core.game.world.repository.Repository.getPlayerByName(name)?.takeIf { it.isActive }?.let(::live) }
             ?: File(dir, "$name.json").takeIf { it.isFile }?.let(::saved)
 
-    /** [account]'s best Standard time of each quest with its place on that quest's board, fastest first; none where this world keeps no runs. */
-    fun speedruns(account: String): List<Map<String, Any?>> = try {
-        QuestingStore.bests(account, Kits.STANDARD).entries.sortedBy { it.key }.map { (quest, ticks) ->
-            val place = QuestingStore.place(account, quest, Kits.STANDARD, null)
-            mapOf("quest" to quest, "ticks" to ticks, "rank" to place?.first, "of" to place?.second)
-        }
-    } catch (e: Exception) { emptyList() }
+    /** [account]'s best Standard time of each quest with its place on that quest's board ([QuestingStore.places]); none where this world keeps no runs. */
+    fun speedruns(account: String): List<Map<String, Any?>> = try { QuestingStore.places(account) } catch (e: Exception) { emptyList() }
 
     /** The page of [name] from table [t] and its [details] (null: only what the table holds), with its [runs]; null when unranked. */
     fun view(t: Hiscores.Table, name: String, details: Details?, runs: List<Map<String, Any?>> = emptyList()): Map<String, Any?>? {

@@ -656,6 +656,7 @@ const stale = d => d.stale ? `World not answering: as it stood${d.at ? ' at ' + 
 const ICON = { Overall: 898, Attack: 197, Strength: 198, Defence: 199, Ranged: 200, Prayer: 201, Magic: 202, Hitpoints: 203, Agility: 204, Herblore: 205, Thieving: 206, Crafting: 207, Fletching: 208, Mining: 209, Smithing: 210, Fishing: 211, Cooking: 212, Firemaking: 213, Woodcutting: 214, Runecraft: 215, Slayer: 216, Farming: 217, Hunter: 220, Construction: 221, Summoning: 222, Dungeoneering: 3028 };
 const ORDER = ['Overall', 'Attack', 'Defence', 'Strength', 'Hitpoints', 'Ranged', 'Prayer', 'Magic', 'Cooking', 'Woodcutting', 'Fletching', 'Fishing', 'Firemaking', 'Crafting', 'Smithing', 'Mining', 'Herblore', 'Agility', 'Thieving', 'Slayer', 'Farming', 'Runecraft', 'Hunter', 'Construction', 'Summoning', 'Dungeoneering'];
 const BOARDS = ['skills', 'wealth', 'speedruns'];
+const placed = r => r.rank ? fmt(r.rank) + (r.of ? ' of ' + fmt(r.of) : '') : '-';  // a run's place on its quest's board
 const RUNNER = AI ? { rl: 'RL', resident: 'AI', copilot: 'AI' } : { rl: 'trained bot', resident: 'resident bot' };
 function hiscores() {
     const q = new URLSearchParams(location.search);
@@ -663,7 +664,7 @@ function hiscores() {
     const table = $('#hs-table'), tbody = $('tbody', table), msg = $('#hs-msg'), pager = $('#hs-pager'), nav = $('#hs-skills');
     const href = over => {
         const s = { ...st, ...over }, p = new URLSearchParams();
-        const keys = s.board === 'speedruns' ? ['board', 'quest'] : s.board === 'wealth' ? ['board', 'world', 'who', 'page', 'name'] : ['world', 'skill', 'who', 'page', 'name'];
+        const keys = s.board === 'speedruns' ? ['board', 'quest', 'name'] : s.board === 'wealth' ? ['board', 'world', 'who', 'page', 'name'] : ['world', 'skill', 'who', 'page', 'name'];
         for (const k of keys) if (s[k] && !(k === 'page' && s[k] === 1)) p.set(k, s[k]);
         return '/hiscores?' + p;
     };
@@ -672,16 +673,17 @@ function hiscores() {
     // a run's time as the game's boards write it (m:ss.t at the world's tick), and the day it finished
     const time = (ticks, tickMs) => { const t = Math.floor(ticks * tickMs / 100); return `${Math.floor(t / 600)}:${String(Math.floor(t / 10) % 60).padStart(2, '0')}.${t % 10}`; };
     const day = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-    const runner = r => profile(r.account) + [RUNNER[r.source], r.multi ? 'multi' : ''].filter(Boolean).map(t => ` <small>${t}</small>`).join('');
+    const tags = r => [RUNNER[r.source], r.multi ? 'multi' : ''].filter(Boolean).map(t => ` <small>${t}</small>`).join('');
+    const runner = r => profile(r.account) + tags(r);
     // a name opens its page on the world it is ranked on
     const profile = (name, world) => `<a href="/player?${new URLSearchParams({ ...(world ? { world } : {}), name })}">${esc(shown(name))}</a>`;
     const fail = d => { tbody.innerHTML = ''; pager.hidden = true; msg.className = 'msg bad'; msg.textContent = d.error || 'Hiscores unavailable.'; };
-    nav.addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); go(st.board === 'speedruns' ? { quest: a.dataset.quest } : { skill: a.dataset.skill, page: 1, name: '' }); } });
-    tbody.addEventListener('click', e => { const a = e.target.closest('a[data-quest]'); if (a) { e.preventDefault(); go({ quest: a.dataset.quest }); } });
+    nav.addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); go(st.board === 'speedruns' ? { quest: a.dataset.quest, name: '' } : { skill: a.dataset.skill, page: 1, name: '' }); } });
+    tbody.addEventListener('click', e => { const a = e.target.closest('a[data-quest]'); if (a) { e.preventDefault(); go({ quest: a.dataset.quest, name: '' }); } });
     $('#hs-board').addEventListener('click', e => { if (e.target.dataset.board) go({ board: e.target.dataset.board, page: 1, name: '' }); });
     $('#hs-who').addEventListener('click', e => { if (e.target.dataset.who) go({ who: e.target.dataset.who, page: 1, name: '' }); });
     $('#hs-worlds').addEventListener('click', e => { if (e.target.dataset.world) go({ world: e.target.dataset.world, page: 1, name: '' }); });
-    $('#hs-search').addEventListener('submit', e => { e.preventDefault(); go({ name: e.target.name.value.trim(), page: 1 }); });
+    $('#hs-search').addEventListener('submit', e => { e.preventDefault(); go({ name: e.target.name.value.trim(), page: 1, quest: '' }); });
     pager.addEventListener('click', e => { if (e.target.dataset.step) go({ page: st.page + Number(e.target.dataset.step), name: '' }); });
     // the worlds that keep rankings are the world tabs; the speedruns are offered when a listed world runs them
     get('/api/worlds').then(([, d]) => {
@@ -691,7 +693,7 @@ function hiscores() {
         mark();
     }).catch(() => {});
     const mark = () => {
-        for (const a of nav.querySelectorAll('a')) a.classList.toggle('on', st.board === 'speedruns' ? a.dataset.quest === st.quest : a.dataset.skill === st.skill);
+        for (const a of nav.querySelectorAll('a')) a.classList.toggle('on', st.board === 'speedruns' ? !st.name && a.dataset.quest === st.quest : a.dataset.skill === st.skill);
         for (const b of document.querySelectorAll('#hs-board button')) b.classList.toggle('on', b.dataset.board === st.board);
         for (const b of document.querySelectorAll('#hs-who button')) b.classList.toggle('on', b.dataset.who === st.who);
         for (const b of document.querySelectorAll('#hs-worlds button')) b.classList.toggle('on', b.dataset.world === String(st.world));
@@ -699,7 +701,7 @@ function hiscores() {
     let listed = '';  // what the side list holds: the skills, or the quests
     function frame() {
         const runs = st.board === 'speedruns';
-        for (const id of ['#hs-worlds', '#hs-who', '#hs-search']) $(id).hidden = runs;
+        for (const id of ['#hs-worlds', '#hs-who']) $(id).hidden = runs;
         nav.hidden = st.board === 'wealth' || (runs && listed !== 'quests');
         $('.hs-body').classList.toggle('one', nav.hidden);
         nav.classList.toggle('quests', runs);
@@ -709,7 +711,7 @@ function hiscores() {
         }
     }
     async function speedruns() {
-        // every quest's record names the quests that have a board; one quest's board is its fastest runs
+        // every quest's record names the quests that have a board; one quest's board is its fastest runs, a found player's its best of every quest
         const [status, all] = await get('/api/speedruns').catch(() => [0, {}]);
         if (st.board !== 'speedruns') return;  // the visitor went to another board meanwhile
         if (status !== 200) return fail(all);
@@ -717,19 +719,20 @@ function hiscores() {
         nav.innerHTML = [''].concat(all.rows.map(r => r.quest)).map(n => `<a href="${href({ quest: n })}" data-quest="${esc(n)}"><span>${n ? esc(n) : 'All records'}</span></a>`).join('');
         frame(); mark();
         pager.hidden = true;
+        $('#hs-title').innerHTML = st.name ? 'Quest speedruns: ' + profile(st.name) : esc(st.quest || 'Quest speedrun records');
+        head(st.name ? ['Quest', 'Time', 'Rank', 'Date'] : st.quest ? ['Rank', 'Player', 'Time', 'Date'] : ['Quest', 'Record', 'Player', 'Date']);
+        table.className = st.quest ? '' : 'records';
         let d = all;
-        if (st.quest) {
-            const [s, one] = await get('/api/speedruns?quest=' + encodeURIComponent(st.quest)).catch(() => [0, {}]);
+        if (st.name || st.quest) {
+            const [s, one] = await get('/api/speedruns?' + new URLSearchParams(st.name ? { name: st.name } : { quest: st.quest })).catch(() => [0, {}]);
             if (st.board !== 'speedruns') return;
             if (s !== 200) return fail(one);
             d = one;
         }
-        $('#hs-title').textContent = st.quest ? d.quest || st.quest : 'Quest speedrun records';
-        head(st.quest ? ['Rank', 'Player', 'Time', 'Date'] : ['Quest', 'Record', 'Player', 'Date']);
-        table.className = st.quest ? '' : 'records';
-        tbody.innerHTML = d.rows.map(r => st.quest
-            ? `<tr><td>${r.rank || '-'}</td><td>${runner(r)}</td><td>${time(r.ticks, d.tickMs)}</td><td>${day(r.finished)}</td></tr>`
-            : `<tr><td><a href="${href({ quest: r.quest })}" data-quest="${esc(r.quest)}">${esc(r.quest)}</a></td><td>${time(r.ticks, d.tickMs)}</td><td>${runner(r)}</td><td>${day(r.finished)}</td></tr>`).join('');
+        const board = r => `<a href="${href({ quest: r.quest, name: '' })}" data-quest="${esc(r.quest)}">${esc(r.quest)}</a>`;
+        tbody.innerHTML = d.rows.map(r => '<tr>' + (st.name ? [board(r), time(r.ticks, d.tickMs) + tags(r), placed(r), r.finished ? day(r.finished) : '-']
+            : st.quest ? [r.rank || '-', runner(r), time(r.ticks, d.tickMs), day(r.finished)]
+            : [board(r), time(r.ticks, d.tickMs), runner(r), day(r.finished)]).map(c => `<td>${c}</td>`).join('') + '</tr>').join('');
         msg.className = 'msg';
         msg.textContent = d.rows.length ? stale(d) : 'No finished runs yet.';
     }
@@ -1244,6 +1247,16 @@ async function player() {
     const [status, d] = await get('/api/player?' + new URLSearchParams({ ...(q.get('world') ? { world: q.get('world') } : {}), name })).catch(() => [0, {}]);
     if (status !== 200) { msg.className = 'msg bad'; msg.textContent = d.error || 'Hiscores unavailable.'; return; }
     msg.className = 'msg'; msg.textContent = stale(d);
+    const time = t => { const s = Math.floor(t * (d.tickMs || 600) / 100); return `${Math.floor(s / 600)}:${String(Math.floor(s / 10) % 60).padStart(2, '0')}.${s % 10}`; };
+    $('tbody', $('#pl-runs')).innerHTML = d.speedruns.length ? d.speedruns.map(r => `<tr><td><a href="/hiscores?${new URLSearchParams({ board: 'speedruns', quest: r.quest })}">${esc(r.quest)}</a></td>`
+        + `<td>${time(r.ticks)}</td><td>${placed(r)}</td></tr>`).join('') : '<tr><td class="dim">No quest speedruns yet.</td><td></td><td></td></tr>';
+    if (!d.skills) {  // a character of the Questing world alone: its speedruns are its page
+        $('#pl-back').href = '/hiscores?board=speedruns';
+        $('#pl-sub').textContent = 'Ranked on the speedrun boards only';
+        $('#pl-body').replaceChildren($('#pl-speedruns'));
+        $('#pl-body').hidden = false;
+        return;
+    }
     const who = { resident: AI ? 'AI' : 'Resident bot', bot: 'Game bot' }[d.who];
     // what an AI did is counted from a day on (aiSince and the like): a person's is an amount and its share, never a share
     // alone; an AI's or a bot's is all of it
@@ -1264,9 +1277,6 @@ async function player() {
     items('#pl-top', w.top, 'Nothing of value.'); items('#pl-worn', w.worn, 'Nothing worn.'); if (w.bankPrivate) $('#pl-bank').innerHTML = '<span class="dim">Bank private.</span>'; else items('#pl-bank', w.bank, 'Empty bank.');
     $('#pl-kills-since').textContent = AI && d.aiKillsSince ? `with an AI counted since ${day(d.aiKillsSince)}` : '';
     $('tbody', $('#pl-kills')).innerHTML = d.kills.length ? d.kills.map(k => `<tr><td>${esc(k.boss)}</td><td>${fmt(k.count)}</td>${AI ? `<td>${k.ai ? fmt(k.ai) : '-'}</td>` : ''}</tr>`).join('') : '<tr><td class="dim">No boss kills yet.</td><td></td>' + (AI ? '<td></td>' : '') + '</tr>';
-    const time = t => { const s = Math.floor(t * (d.tickMs || 600) / 100); return `${Math.floor(s / 600)}:${String(Math.floor(s / 10) % 60).padStart(2, '0')}.${s % 10}`; };
-    $('tbody', $('#pl-runs')).innerHTML = d.speedruns.length ? d.speedruns.map(r => `<tr><td><a href="/hiscores?${new URLSearchParams({ board: 'speedruns', quest: r.quest })}">${esc(r.quest)}</a></td>`
-        + `<td>${time(r.ticks)}</td><td>${r.rank ? fmt(r.rank) + (r.of ? ' of ' + fmt(r.of) : '') : '-'}</td></tr>`).join('') : '<tr><td class="dim">No quest speedruns yet.</td><td></td><td></td></tr>';
     $('#pl-log-count').textContent = `${fmt(d.log.have)} / ${fmt(d.log.of)}`
         + (AI && d.log.ai ? ` · ${fmt(d.log.ai)} (${pct(Math.floor(100 * d.log.ai / d.log.have), d.log.ai)}) obtained with an AI, counted since ${day(d.log.aiSince)}` : '');
     // an item an AI obtained: marked, and how many on hover
