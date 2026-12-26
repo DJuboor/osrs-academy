@@ -11,13 +11,14 @@ const AGAIN_MS = 60_000;
 /** The replay to come back to, and the tick it showed. */
 export type Kept = { id: string; world: number; queue?: Queue; tick: number; playing: boolean };
 
-/** Keeps [replay] for the page about to be opened again; false where it was only just opened again for this. */
+/** Keeps [replay] for the page about to be opened again; false where it was only just opened again for this, and the
+ *  visitor is to do it. */
 export function keepPlace(replay: Kept | undefined, now = Date.now()): boolean {
     try {
         const last = JSON.parse(sessionStorage.getItem(KEY) ?? "{}").at ?? 0;
-        if (now - last < AGAIN_MS) return false;
-        sessionStorage.setItem(KEY, JSON.stringify({ at: now, replay }));
-        return true;
+        const again = now - last < AGAIN_MS;
+        sessionStorage.setItem(KEY, JSON.stringify({ at: again ? last : now, replay }));
+        return !again;
     } catch {
         return false; // no storage, so no telling how often
     }
