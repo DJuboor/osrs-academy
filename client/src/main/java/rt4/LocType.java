@@ -786,15 +786,16 @@ public final class LocType {
 		return copy;
 	}
 
+	/** academy: this loc's model for [shape] turned [rotation] in the stores below; the id is in the low bits, which alone say which of a store's lists it goes in. */
+	private long entityKey(int rotation, int shape) {
+		return (long) (this.shapes == null ? rotation : rotation + (shape << 3)) << 32 | this.id;
+	}
+
 	@OriginalMember(owner = "client!pb", name = "a", descriptor = "(II[[III[[IZLclient!ek;BZI)Lclient!sm;")
 	public LocEntity getStaticEntity(@OriginalArg(0) int rotation, @OriginalArg(1) int tileX, @OriginalArg(2) int[][] heightmap, @OriginalArg(3) int shape, @OriginalArg(4) int tileY, @OriginalArg(5) int[][] overlayHeightmap, @OriginalArg(6) boolean shareLight, @OriginalArg(7) SoftwareIndexedSprite shadowSprite, @OriginalArg(9) boolean castShadow, @OriginalArg(10) int plane) {
 		@Pc(29) long cacheKey;
 		if (GlRenderer.enabled) {
-			if (this.shapes == null) {
-				cacheKey = (this.id << 10) + rotation;
-			} else {
-				cacheKey = rotation + (this.id << 10) + (shape << 3);
-			}
+			cacheKey = this.entityKey(rotation, shape);
 			@Pc(225) LocEntity entity = (LocEntity) LocTypeList.staticEntityCache.get(cacheKey);
 			@Pc(235) GlModel glModel;
 			@Pc(265) SoftwareIndexedSprite shadow;
@@ -826,17 +827,13 @@ public final class LocType {
 			if (this.hillskewType != 0) {
 				copy.alignToTerrain(this.hillskewType, this.hillskewAmount, glModel, heightmap, overlayHeightmap, tileX, tileY, plane);
 			}
+			copy.mergeable = mergeVertexColors;
 			copy.uploadBuffers(this.interactable == 0 && !this.dynamic, true, true, this.interactable == 0, true, false);
 			tempLocEntity.model = copy;
-			copy.mergeable = mergeVertexColors;
 			tempLocEntity.sprite = shadow;
 			return tempLocEntity;
 		}
-		if (this.shapes == null) {
-			cacheKey = (this.id << 10) + rotation;
-		} else {
-			cacheKey = (shape << 3) + ((this.id << 10) + rotation);
-		}
+		cacheKey = this.entityKey(rotation, shape);
 		@Pc(50) boolean sharedLight;
 		if (shareLight && this.computeVertexColors) {
 			cacheKey |= Long.MIN_VALUE;
@@ -883,11 +880,7 @@ public final class LocType {
 	public LocEntity getAnimatedEntity(@OriginalArg(0) int plane, @OriginalArg(1) int tileX, @OriginalArg(2) SoftwareIndexedSprite shadowSprite, @OriginalArg(3) int tileY, @OriginalArg(4) SeqType seqType, @OriginalArg(5) int rotation, @OriginalArg(6) int[][] heightmap, @OriginalArg(7) boolean castShadow, @OriginalArg(8) int currentFrame, @OriginalArg(10) int[][] overlayHeightmap, @OriginalArg(11) int delayClock, @OriginalArg(12) int shape, @OriginalArg(13) int tweenFrame) {
 		@Pc(30) long cacheKey;
 		if (!GlRenderer.enabled) {
-			if (this.shapes == null) {
-				cacheKey = (this.id << 10) + rotation;
-			} else {
-				cacheKey = rotation + (this.id << 10) + (shape << 3);
-			}
+			cacheKey = this.entityKey(rotation, shape);
 			@Pc(195) SoftwareModel softModel = (SoftwareModel) LocTypeList.animatedEntityCache.get(cacheKey);
 			if (softModel == null) {
 				@Pc(204) RawModel rawModel = this.getRawModel(rotation, shape);
@@ -918,11 +911,7 @@ public final class LocType {
 			tempLocEntity.model = softModel;
 			return tempLocEntity;
 		}
-		if (this.shapes == null) {
-			cacheKey = rotation + (this.id << 10);
-		} else {
-			cacheKey = (shape << 3) + ((this.id << 10) + rotation);
-		}
+		cacheKey = this.entityKey(rotation, shape);
 		@Pc(46) GlModel cachedModel = (GlModel) LocTypeList.animatedEntityCache.get(cacheKey);
 		if (cachedModel == null) {
 			cachedModel = this.getGlModel(rotation, true, shape);

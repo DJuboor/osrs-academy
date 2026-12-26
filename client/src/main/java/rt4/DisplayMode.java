@@ -266,7 +266,7 @@ public final class DisplayMode {
 			GameShell.thread.setPriority(5);
 			SoftwareRaster.frameBuffer = null;
 			SoftwareModel.enableDepthSortMode();
-			((Js5GlTextureProvider) Rasteriser.textureProvider).setCapacity(200);
+			((Js5GlTextureProvider) Rasteriser.textureProvider).setCapacity(500);
 			if (Preferences.highDetailLighting) {
 				Rasteriser.setBrightness(0.7F);
 			}
