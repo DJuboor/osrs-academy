@@ -569,6 +569,18 @@
     pointer-events: none;
 }
 
+/* over the panels, which play on beside the blank view */
+.live-button.lm-lost {
+    position: fixed;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    padding: 8px 12px;
+    white-space: nowrap;
+    z-index: 30;
+}
+
 .lm-loading-box {
     padding: 2px 4px 6px;
     border: 1px solid #ffffff;
