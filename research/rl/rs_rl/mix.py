@@ -569,7 +569,7 @@ class Remote:
 
     def __init__(self, ctx, args, tasks: list[str], weights: dict[str, float], index: dict[str, int]):
         self.tasks, self.inbox, self.outbox = tasks, ctx.Queue(), ctx.Queue()
-        self.proc = ctx.Process(target=serve, args=(args, TASKS, tasks, weights, index, self.inbox, self.outbox), name=f"mix-{'-'.join(tasks)}")
+        self.proc = ctx.Process(target=serve, args=(args, TASKS, tasks, weights, index, self.inbox, self.outbox), name=f"mix-{'-'.join(tasks)}", daemon=True)  # ends with the trainer, one that failed to start too
         self.proc.start()
 
     def go(self, update: int | None, live: list[str], version: int, held: dict | None, save: int | None) -> None:
@@ -656,8 +656,10 @@ class Mix:
             align_saves(self.out / "tasks", tasks)
         if args.mix_workers:
             ctx = mp.get_context("spawn")
-            self.players = [Remote(ctx, args, g, weights, index) for g in split(weights, args.mix_workers)]
-            hello = [p.get()[1] for p in self.players]
+            self.players, hello = [], []
+            for g in split(weights, args.mix_workers):  # one at a time: CUDA contexts opened together run out on a host whose free memory is in small pieces
+                self.players.append(Remote(ctx, args, g, weights, index))
+                hello.append(self.players[-1].get()[1])
             torch.manual_seed(args.seed)
             torch.set_num_threads(args.threads)
             self.dev = torch.device(args.device)
@@ -793,7 +795,8 @@ class Mix:
                             there[i] = 1.0
                         elif w[t] > 0:  # the specialist's draws on these rows, in float32 as it trained
                             with torch.no_grad(), torch.autocast(dev.type, enabled=False):
-                                drawn.append(self.policy(self.kick[t], p.wire, x.repeat(k, 1).float(), m.repeat(k, 1))[0])
+                                y = p.wire.old(x) if self.kick[t].config.get("view", 1) < 2 else x
+                                drawn.append(self.policy(self.kick[t], p.wire, y.repeat(k, 1).float(), m.repeat(k, 1))[0])
                             kmask.append(m.repeat(k, 1))
                             krow.append((at + torch.arange(len(idx), device=dev)).repeat(k))
                             kseg.append(torch.full((k * len(idx),), i, device=dev))

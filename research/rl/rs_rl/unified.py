@@ -588,7 +588,7 @@ def hold(net: EntityNet, heads: list[int], p: float) -> None:
 def net_config(args: argparse.Namespace, ent: Entity) -> dict:
     if args.net == "ego":
         return dict(net="ego", widths=ent.widths, priv=ent.priv, width=args.ego_width, critic=args.ego_critic, value=args.value, span=args.value_span,
-                    names=ent.names())
+                    names=ent.names(), view=VIEW)
     if args.value != "mse":
         raise ValueError("--value hl is the ego network's (--net ego)")
     return dict(widths=ent.widths, priv=ent.priv, trunk=args.trunk, d=args.d, layers=args.layers, heads=args.attn_heads, hidden=args.hidden,
@@ -900,6 +900,8 @@ class Trainer:
         elif args.init:
             missing = self.net.load_state_dict(grown(torch.load(args.init, map_location=self.dev, weights_only=False), self.ent)[0], strict=False).missing_keys
             held = {int(k.split(".")[2]): args.hold_new for k in missing if k.startswith("heads.mlps.")} | held
+            if args.net == "ego":
+                self.net.wake()
             for i, p in held.items():
                 hold(self.net, [i], p)
             log.info("from %s; heads new to it or named, held at option 0: %s", args.init, {NAMES[i]: p for i, p in held.items()})
