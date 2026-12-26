@@ -120,7 +120,8 @@ class LadderMatchTest {
             "quest points ${q.questRepository.points}", "recoil ${q.savedData.globalData.recoilDamage}").joinToString(" | ")
     }
 
-    private fun step(n: Int = 1) = platform.rl.Lockstep.step(n)
+    /** [n] ticks, each after the anchor bodies called in the last are in: they log in by the wall clock, which these ticks run ahead of. */
+    private fun step(n: Int = 1) = repeat(n) { platform.rl.Lockstep.step(1); while (Ladder.bodiesLoggingIn) Thread.sleep(1) }
     private fun stepUntil(max: Int = 60, done: () -> Boolean) { var n = 0; while (!done() && n++ < max) step() }
     private fun fighting(q: Player) = q.getExtension<DuelSession>(DuelSession::class.java)?.fightState == 1
     private fun worn(q: Player) = (0 until 14).mapNotNull { q.equipment[it]?.id }.sorted()
