@@ -493,7 +493,8 @@ object GroupFinder {
                 return kind
             }
             if (kind == Kind.BOT) {
-                val bot = idleBots(g.activity).firstOrNull { b -> groupOf(b) == null } ?: continue
+                val free = idleBots(g.activity).filter { b -> groupOf(b) == null }
+                val bot = g.activity.bots?.invoke()?.companion(free, g.members.mapNotNull { it.player }) ?: continue
                 add(g, bot, Kind.BOT)
                 taken()
                 g.members.forEach { it.player?.sendMessage("${bot.username} (scripted bot) takes a place in ${g.name}.") }

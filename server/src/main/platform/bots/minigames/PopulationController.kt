@@ -46,6 +46,9 @@ abstract class PopulationController(val key: String) {
     /** Once a tick before the bots think: hand out sides, count games played. */
     open fun organise() {}
 
+    /** Which of the [free] bots takes an empty place among [team], a group of the Group Finder's; null leaves it empty for now. */
+    open fun companion(free: List<Player>, team: List<Player>): Player? = free.firstOrNull()
+
     val now: Int get() = GameWorld.ticks
 
     fun isPerson(p: Player?) = p != null && p.isActive && !p.isArtificial

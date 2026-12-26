@@ -146,18 +146,26 @@ object DaemonheimBots : PopulationController("dg") {
             nextOut[room] = now + OUT_EVERY.random()
             val people = team.filter { !it.isArtificial }
             val free = bots.filter { b -> !b.retiring && !committed(b) && b.memory[TO] == null && WaitingRooms.roomAt(b.player.location).let { it == null || WaitingRooms.wanting(it) == null } }
-            val bot = free.filter { WaitingRooms.fits(it.player, people, room) }.randomOrNull() ?: run {
-                val out = free.randomOrNull()
-                if (out == null && bots.size >= wanted) return@run null
-                out?.retiring = true
-                fitting = people
-                try { spawn() } finally { fitting = null }
-            } ?: continue
+            val bot = free.filter { WaitingRooms.fits(it.player, people, room) }.randomOrNull() ?: newcomer(people, free) ?: continue
             bot.memory[TO] = room
             bot.nextAct = now
         }
     }
     private const val TO = "dg:to"
+
+    /** One of [people]'s level, in the place of one of the [free]; null when the castle is full of bots that are not. */
+    private fun newcomer(people: List<Player>, free: List<MinigameBot>): MinigameBot? {
+        if (people.isEmpty()) return null
+        val out = free.randomOrNull()
+        if (out == null && bots.size >= wanted) return null
+        out?.retiring = true
+        fitting = people
+        return try { spawn() } finally { fitting = null }
+    }
+
+    /** One who keeps the group from none of its floors, or a newcomer who does. */
+    override fun companion(free: List<Player>, team: List<Player>): Player? = free.firstOrNull { WaitingRooms.suits(it, team) }
+        ?: newcomer(team.filter { !it.isArtificial }, bots.filter { !it.retiring && !committed(it) && it.memory[TO] == null })?.player
     /** Ticks between two bots setting out for a waiting room (ours). */
     private val OUT_EVERY = 1..3
 
