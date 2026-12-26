@@ -71,7 +71,7 @@ object Parties {
 
     /**
      * Guide mode (the Party Details' toggle, RuneHQ's 2010 guide): the leader's, as floor and complexity are (601's dark
-     * overlay dims its box for the rest); on, the map marks the way to the boss and the floor pays 5% less.
+     * overlay dims its box for the rest); on, the map marks the way to the boss and the floor pays 10% less.
      */
     fun guide(p: Player): Boolean = group(p)?.let { it.id in guided } == true
 

@@ -156,6 +156,7 @@ open class MeleeSwingHandler (vararg flags: SwingHandlerFlag)
                 }
                 effectiveAttackLevel *= getSetMultiplier(entity, Skills.ATTACK)
                 effectiveAttackLevel *= content.minigame.dungeoneering.KinshipClasses.levelBoost(entity, Skills.ATTACK) // academy: the ring of kinship's tactician
+                effectiveAttackLevel *= content.minigame.dungeoneering.SlayerUniques.attackBoost(entity) // academy: the Frostbite dagger with the Flameburst defender
                 effectiveAttackLevel = floor(effectiveAttackLevel)
                 if (!flags.contains(SwingHandlerFlag.IGNORE_STAT_BOOSTS_ACCURACY))
                     effectiveAttackLevel *= styleAttackBonus
@@ -221,7 +222,7 @@ open class MeleeSwingHandler (vararg flags: SwingHandlerFlag)
                     effectiveStrengthLevel *= SlayerEquipmentFlags.getDamAccBonus(entity) //Slayer Helm/ Black Mask/ Slayer cape
                 }
 
-                return (floor((0.5 + (effectiveStrengthLevel / 640.0))) * modifier).toInt()
+                return content.minigame.dungeoneering.SlayerUniques.maxHit(entity, (floor((0.5 + (effectiveStrengthLevel / 640.0))) * modifier).toInt()) // academy: the Frostbite dagger with the Flameburst defender
             }
             is NPC -> {
                 val strengthLevel = entity.skills.getLevel(Skills.STRENGTH) + 9

@@ -34,7 +34,6 @@ object MonsterSounds {
     private val OGRE = s(S.ZOGRE_ATTACK_914, S.ZOGRE_HIT_917, S.ZOGRE_DEATH_916)
     private val BEAST = s(S.BEAST_ATTACK_1262, S.BEAST_HIT_1264, S.BEAST_DEATH_1263)
     private val DARK_BEAST = s(S.DARK_BEAST_ATTACK_389, S.DARK_BEAST_HIT_391, S.DARK_BEAST_DEATH_390)
-    private val GOLEM = s(S.GOLEM_ATTACK_474, S.GOLEM_HIT_476, S.GOLEM_DEATH_475)
     private val ICEFIEND = s(S.ICEFIEND_ATTACK_531, S.ICEFIEND_HIT_533, S.ICEFIEND_DEATH_532)
     private val ANIMATED = s(S.STABSWORD_STAB_2549, S.BLADE4_1979, S.HUMAN_DEATH_512) // the surface's animated armour
 
@@ -67,20 +66,34 @@ object MonsterSounds {
         "Nechryael" to s(S.NECHRAYEL_ATTACK_645, S.NECHRAYEL_HIT_647, S.NECHRAYEL_DEATH_646), "Edimmu" to GHOST, "Soulgazer" to DARK_BEAST,
         "Death spawn" to GHOST,
         // bosses
-        "Gluttonous behemoth" to BEAST, "Astea Frostweb" to HUMAN,
-        "Icy Bones" to s(S.SKELETAL_HELLHOUND_ATTACK_1187, S.SKELETAL_HELLHOUND_HIT_1185, S.SKELETAL_HELLHOUND_DEATH_1188),
-        "Luminescent icefiend" to ICEFIEND, "Plane-freezer Lakhrahnaz" to DARK_BEAST, "To'Kash the Bloodchiller" to GIANT,
-        "Divine skinweaver" to HUMAN, "Hobgoblin Geomancer" to s(S.GOBLIN_ATTACK_469, S.GOBLIN_HIT_472, S.GOBLIN_DEATH_471),
-        "Bulwark beast" to BEAST, "Unholy cursebearer" to SKELETON,
-        "Shadow-Forger Ihlakhizan" to s(S.SHADOW_BEAST_ATTACK_749, S.SHADOW_BEAST_HIT_751, S.SHADOW_BEAST_DEATH_750),
-        "Bal'lak the Pummeller" to OGRE, "Rammernaut" to BEAST, "Stomp" to GOLEM, "Har'Lakk the Riftsplitter" to DEMON,
-        "Lexicus Runewright" to HUMAN, "Sagittare" to HUMAN, "Night-gazer Khighorahk" to DARK_BEAST,
+        "Gluttonous behemoth" to BEAST, "Astea Frostweb" to s(S.NEWSTAFF_2555, S.FEMALE_HIT_506, S.FEMALE_DEATH_505), // a staff she does not hold; the surface women's
+        "Icy Bones" to s(8982, 8979, 8993), // his own, 634's: his swing's, and the two heard in a video of 2010-11 at each hit on him and as he died
+        "To'Kash the Bloodchiller" to s(9089, 9108, 9094), // his own, 634's: his claw's, and the two in a video of 2010 at each hit on him and as he died
+        "Luminescent icefiend" to ICEFIEND, "Plane-freezer Lakhrahnaz" to DARK_BEAST,
+        "Divine skinweaver" to HUMAN,
+        "Hobgoblin Geomancer" to s(7371, 7395, 7388), // his own, 634's: his staff's, and the likeliest in a video of 2010-11 at the hits on him and as he died
+        "Bulwark beast" to BEAST,
+        "Unholy cursebearer" to s(8961, 8966, 8965), // his own, 634's: his staff's, and the two of his block of ids no animation names, as long as his block and his fall (which is which: ours)
+        "Shadow-Forger Ihlakhizan" to s(8872, 8869, 8864), // his own, 634's, which his animations carry: his sweep's, his block's and his fall's
+        "Bal'lak the Pummeller" to s(9089, 9108, 9094), // To'Kash's, 634's: the two move alike, and share every sound their animations carry
+        "Rammernaut" to s(9172, 9170, 9169), // his own, 634's, which his animations carry: his swing's, his block's and his fall's
+        "Stomp" to s(8901, S.GOLEM_HIT_476, 8893), // his own, 634's, which his animations carry: his claw's and his fall's; his block has none, and nothing tells of one (the golem's, ours)
+        "Har'Lakk the Riftsplitter" to s(9089, 9108, 9094), // To'Kash's, 634's: until 2010-11 the three demons moved alike, and share every sound their animations carry
+        "Lexicus Runewright" to HUMAN, "Sagittare" to HUMAN,
+        "Night-gazer Khighorahk" to s(8849, 8852, 8850), // his own, 634's: his shot's and his fall's, which his animations carry, and the one of his block of ids no animation names, as long as a cry (ours)
         "Skeletal warrior" to SKELETON, "Skeletal sorcerer" to SKELETON, "Skeletal archer" to SKELETON,
-        "Runebound behemoth" to GOLEM, "Gravecreeper" to ZOMBIE, "Necrolord" to HUMAN, "Flesh-Spoiler Haasghenahk" to DARK_BEAST,
-        "Yk'Lagor the Thunderous" to s(S.DEMON_CHAMPION_ATTACK_396, S.DEMON_CHAMPION_HIT_402, S.DEMON_CHAMPION_DEATH_401),
-        "Blink" to HUMAN, "Warped Gulega" to BEAST, "Dreadnaut" to GOLEM,
-        "Hope devourer" to s(S.ABYSSAL_ATTACK_276, S.ABYSSAL_HIT_278, S.ABYSSAL_DEATH_277), "World-gorger Shukarhazh" to DARK_BEAST,
-        "Kal'Ger the Warmonger" to BLACK_DEMON,
+        "Gravecreeper" to s(9685, 9686, 9692), // his own, 634's: his axe's whoosh (ours, of his block of ids no animation names; his sword's animation carries its own), and his block's and his fall's, which his animations carry
+        "Necrolord" to s(S.EARTHBLAST_CAST_AND_FIRE_128, S.VAMPIRE_HIT_884, S.VAMPIRE_DEATH_882), // a hiss at each hit on him, and he dies like a vampyre (the wiki, 2011-03 and 04)
+        "Skeletal minion" to SKELETON, // its swing's animation carries its own
+        "Runebound behemoth" to s(8901, 9587, 9586), // his own, 634's: his bite's and his fall's, which his animations carry, and the one after his fall's in his block of ids, which no animation names (ours)
+        "Flesh-Spoiler Haasghenahk" to s(9635, 9617, 9634), // his own, 634's: his light's, his block's and his fall's, which his animations carry
+        "Flesh-Spoiler spawn" to s(9620, 9614, 9616), // their own, 634's: their bite's and block's, which their animations carry, and the one of their block of ids no animation names, for the fall that has none (ours)
+        "Yk'Lagor the Thunderous" to s(9671, 9661, 9648), // his own, 634's: his blow's, his block's and his fall's, which his animations carry
+        "Blink" to HUMAN, "Warped Gulega" to BEAST,
+        "Dreadnaut" to s(9172, 9170, 9169), // the Rammernaut's, 634's, whom he was: his own (2965, 2975 and 2957) are recordings, which our client can't play
+        "Hope devourer" to s(10079, 10094, 10096), // its own, 634's, which its animations carry: its tusks', its block's and its fall's
+        "World-gorger Shukarhazh" to s(10133, 10122, 10124), // his own, 634's, which his animations carry: his tail's, his block's and his fall's
+        "Kal'Ger the Warmonger" to s(10061, 10058, 10055), // his own, 634's: his blow's, his block's and his fall's, which his animations carry
     )
 
     /** The kinds whose shot is a bow's (a humanoid's own attack sound is a grunt meant for its melee swing). */

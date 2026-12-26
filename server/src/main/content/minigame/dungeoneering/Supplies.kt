@@ -52,6 +52,8 @@ object Supplies {
     /**
      * The icefiend's daggers (their 2011 pages: "a 20% chance to deal an extra 50 magic damage with each hit", 100 with a
      * flameburst defender): 5 of our hitpoints, 10 with the defender, on a melee hit that lands.
+     * It is a magic hit: a foe that prays against magic stops it, one that prays against melee does not, and it gives Magic
+     * experience (ours: 2 for each hitpoint, as a spell's damage).
      */
     @JvmStatic fun iceDagger(attacker: core.game.node.entity.Entity?, victim: core.game.node.entity.Entity?, hit: Int) {
         val p = attacker as? Player ?: return
@@ -59,8 +61,10 @@ object Supplies {
         val weapon = p.equipment[3]?.name ?: return
         if (!weapon.startsWith("Frostbite dagger") && !weapon.startsWith("Hailstorm dagger")) return
         if (core.tools.RandomFunction.random(5) != 0) return
+        if (victim.properties.protectStyle == core.game.node.entity.combat.CombatStyle.MAGIC) return
         val extra = if (p.equipment[5]?.name?.startsWith("Flameburst defender") == true) 10 else 5
         victim.impactHandler.manualHit(p, extra, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+        p.skills.addExperience(Skills.MAGIC, extra * 2.0, true)
     }
 
     /** An item's examine with its tier after it, for one of Daemonheim's tiered items. */

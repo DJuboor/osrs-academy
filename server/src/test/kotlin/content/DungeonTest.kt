@@ -416,19 +416,22 @@ class DungeonTest {
         }
     }
 
-    @Test fun the_end_screen_hides_the_boxes_over_its_base_xp() = withFloor("endscreen") { p, d ->
-        // 601's components 20-22 are opaque boxes its scripts kept out of sight; ours, with no scripts, stood over the
-        // Base XP boxes' text (the 2011 wiki's winterface shot shows "Floor 37: 11734" in them)
+    @Test fun the_end_screen_sends_what_its_scripts_show() = withFloor("endscreen") { p, d ->
         val s = p.details.session as MockSession
         core.net.packet.PacketWriteQueue.flush()
         s.receivedPackets.clear()
-        EndScreen.open(p, d, Floors.breakdown(FloorResult(10, 12, false, DungeonSize.SMALL, 6, 1, 1, 1.0, 1.0, 1.0, 0, true)))
+        val x = Floors.breakdown(FloorResult(10, 12, false, DungeonSize.SMALL, 6, 1, 3, 1.0, 1.0, 1.0, 0, true))
+        EndScreen.open(p, d, x)
         core.net.packet.PacketWriteQueue.flush()
-        val hidden = s.receivedPackets.filter { it.opcode == 21 }.associate { pk ->
-            val v = java.nio.ByteBuffer.wrap(pk.payload, 3, 4).order(java.nio.ByteOrder.LITTLE_ENDIAN).int
-            v to (-pk.payload[0] == 1)
+        val sent = s.receivedPackets.filter { it.opcode == 65 || it.opcode == 69 }.associate { pk -> // varcs, by a byte or an int
+            val b = pk.payload.map { it.toInt() and 0xff }
+            if (pk.opcode == 65) (((b[3] - 128) and 0xff) or (b[4] shl 8)) to (-b[2] and 0xff)
+            else ((b[6] shl 8) or ((b[7] - 128) and 0xff)) to java.nio.ByteBuffer.wrap(pk.payload, 2, 4).int
         }
-        for (c in 20..22) assertEquals(true, hidden[EndScreen.IFACE shl 16 or c], "component $c hidden")
+        for ((varc, value) in EndScreen.values(x)) assertEquals(value, sent[varc], "varc $varc")
+        assertEquals(-1520, sent[EndScreen.Varc.DIFFICULTY], "a loss keeps its sign")
+        assertEquals(listOf(1, 0, 0, 0, 0), (0 until 5).map { sent[EndScreen.Varc.MEMBERS + it] })
+        assertTrue(p.interfaceManager.hasMainComponent(EndScreen.IFACE))
     }
 
     @Test fun a_restart_mid_floor_wakes_you_outside_without_the_floors_items() = withFloor("restart") { p, d ->

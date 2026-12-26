@@ -183,6 +183,7 @@ public final class ImpactHandler {
 			impactQueue.add(impact);
 			return impact;
 		}
+		hit = entity.takes(hit, state); // academy: a Dungeoneering boss may stop a hit short
 		hit -= entity.getSkills().hit(hit);
 		if (type == null || type == HitsplatType.NORMAL) {
 			if (hit == 0) {

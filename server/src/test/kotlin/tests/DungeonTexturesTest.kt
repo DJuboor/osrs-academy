@@ -34,10 +34,11 @@ class DungeonTexturesTest {
         val n = (u8(0) shl 8) or u8(1)
         val defined = (0 until n).filter { u8(2 + it) == 1 }
         fun column(c: Int, id: Int) = u8(2 + n + c * defined.size + defined.indexOf(id))
-        // the armour's (724, 726-733), the behemoth's (747) and a wall's that 601 numbers 7 (697)
-        val shiny = listOf(697, 724, 726, 727, 728, 729, 730, 731, 732, 733, 741, 746, 747, 748, 768, 772)
+        // the armour's (724, 726-733), the behemoth's (747), a wall's that 601 numbers 7 (697) and the bulwark beast's stone shot (910)
+        val shiny = listOf(697, 724, 726, 727, 728, 729, 730, 731, 732, 733, 741, 746, 747, 748, 768, 772, 910)
         val plain = shiny.filter { column(1, it) != 1 || column(6, it) != 1 || column(7, it) !in 1..3 }
         assertTrue(plain.isEmpty(), "shiny textures HD would draw with holes: $plain")
+        assertTrue(column(1, 679) == 0 && column(6, 679) == 0, "530's ice titan is no longer glassy")
         val opaque = listOf(698, 712, 718, 735, 813, 879).filter { column(1, it) != 0 }
         assertTrue(opaque.isEmpty(), "see-through textures marked opaque: $opaque")
     }
