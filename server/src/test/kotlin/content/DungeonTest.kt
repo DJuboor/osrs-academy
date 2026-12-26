@@ -134,6 +134,20 @@ class DungeonTest {
         assertNotEquals(153, p.interfaceManager.opened?.id, "no death tips window")
     }
 
+    /** The Smuggler's stock is unlimited: all 100 of his rune essence bought, he still has 100 to sell. */
+    @Test fun the_smugglers_stock_never_falls() = withFloor("smuggler") { p, _ ->
+        val shop = Smuggler.tab(Smuggler.shops(5), Dg.obj(17776))!!
+        val slot = shop.getStockSlot(Dg.obj(17776))
+        core.api.setAttribute(p, "shop-cont", shop.getContainer(p))
+        p.inventory.add(Item(Smuggler.COINS, 1_000_000))
+        val had = p.inventory.getAmount(Dg.obj(17776))
+        repeat(2) {
+            assertTrue(shop.buy(p, slot, 100) is core.game.shops.Shop.TransactionStatus.Success)
+            assertEquals(100, shop.getContainer(p)[slot].amount)
+        }
+        assertEquals(had + 200, p.inventory.getAmount(Dg.obj(17776)))
+    }
+
     /** 2013: what a party member drops on a floor the whole party sees, the one who dropped it too, and picks up at once, and it stays. */
     @Test fun a_party_members_drop_is_the_partys_at_once() {
         val a = TestUtils.getMockPlayer("dg-dropa"); val b = TestUtils.getMockPlayer("dg-dropb")

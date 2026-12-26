@@ -17,8 +17,8 @@ import core.tools.END_DIALOGUE
  * minimal stock at 2, full at 5 and 6). His stock at each complexity is 601's own (enums 2989-2994, and 2987-2988 from
  * complexity 5); each item's price is its rusty_coin_price (item_configs.json: 601's value times its obj param 1046);
  * he pays 30% of an item's value (the wiki's "Smuggler value" on the forgotten warrior and mage pages). Ours: where he
- * stands (a fan server's: start-room tile 8, 8), his talk (the fan server's) and 100 of each item in stock, which with
- * the academy's shops never runs out.
+ * stands (a fan server's: start-room tile 8, 8), his talk (the fan server's) and the 100 of each item his window shows.
+ * Buying never lowers it: his stock is unlimited (wiki, Shop (Smuggler)).
  */
 object Smuggler {
     const val NPC_ID = 11226
@@ -56,7 +56,7 @@ object Smuggler {
     fun shops(complexity: Int): List<Shop> {
         val ids = stock(complexity)
         val tabs = listOf(ids.filter { it in RESOURCES }, ids.filter { it !in RESOURCES && it !in TOOLS }, ids.filter { it in TOOLS }).map { of ->
-            if (of.isEmpty()) null else Shop("Smuggler", of.map { ShopItem(it, 100) }.toTypedArray(), general = true, currency = COINS, forceShared = true)
+            if (of.isEmpty()) null else Shop("Smuggler", of.map { ShopItem(it, 100) }.toTypedArray(), general = true, currency = COINS, forceShared = true, endless = true)
         }
         tabs.forEach { it?.tabs = tabs }
         return tabs.filterNotNull()
