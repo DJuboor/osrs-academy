@@ -17,6 +17,8 @@ for these, without off-hands or dual wield). Sources:
   pairs (`Dg.loc`).
 - A fan server's (darkan) ids for monster attack, block and death seqs, the Frozen bosses' spots, rooms and spawn tiles,
   read for ids only; the wiki wins on behaviour.
+- A forgotten warrior's weapon, told by its worn model (`ForgottenWeapon.kt`): a sword's and a maul's swing is
+  Daemonheim's own in 601, which carries Jagex's sounds; an axe's, hammer's, dagger's and spear's sound is Jagex's 2004 one.
 
 ## What the wiki gives and what is ours
 
