@@ -612,6 +612,19 @@ class PlayerMcpTest {
         } finally { McpTokens.guesses = was.first; McpTokens.targets = was.second }
     }
 
+    /** By account too, as at the game's login: guesses from ever new addresses still run out, at the password routes and at a link. */
+    @Test fun guessesAtAPasswordRunOutWhereverTheyComeFrom() {
+        val was = platform.accounts.LoginGuard.tries
+        platform.accounts.LoginGuard.tries = platform.live.Guesses(platform.accounts.LoginGuard.PER_ACCOUNT, Int.MAX_VALUE, platform.accounts.LoginGuard.WINDOW_MS)
+        try {
+            fun list(password: String, from: Int) = post("/api/mcp-token/list", mapOf("player" to "pm_spread", "password" to password), mapOf("X-Forwarded-For" to "198.51.100.$from")).first
+            repeat(platform.accounts.LoginGuard.PER_ACCOUNT) { assertEquals(401, list("guess$it", it)) }
+            assertEquals(429, list("hunter22", 99))
+            val who = mapOf("player" to "pmguesser2", "password" to "hunter22")
+            assertEquals(429, post("/api/mcp-token/link", who + mapOf("character" to "pm_spread", "characterPassword" to "hunter22")).first)
+        } finally { platform.accounts.LoginGuard.tries = was }
+    }
+
     @Test fun aVisitorNamesItsOwnAddressOnlyThroughAProxy() {
         val direct = java.net.InetAddress.getByName("203.0.113.9")
         val proxy = java.net.InetAddress.getByName("127.0.0.1")

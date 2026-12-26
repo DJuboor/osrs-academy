@@ -138,6 +138,19 @@ class CharactersTest {
         assertEquals("an account holds at most 4 characters", assertThrows(Characters.Refused::class.java) { Characters.create("maker", 5, "mk0", "198.51.100.90", t0 + 3 * day) }.message)
     }
 
+    @Test fun charactersMadeAtOnceKeepToTheLimitToo() {
+        limits("characters_per_day = 2")
+        login("hasty")
+        val make = Characters.makeLogin
+        Characters.makeLogin = { n -> Thread.sleep(50); make(n) }
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(6)
+        try {
+            val made = (0 until 6).map { n -> pool.submit<Boolean> { try { Characters.create("hasty", 6, "hst$n", from); true } catch (_: Characters.Refused) { false } } }
+            assertEquals(2, made.count { it.get() })
+            assertEquals(2, Characters.of("hasty").size)
+        } finally { pool.shutdownNow() }
+    }
+
     /** A signed-in account's new characters count against its own day's limit, not its address's new accounts: a crew of
      *  six agents is made from one machine. A removed name is made again cleanly. */
     @Test fun anAccountsCrewIsMadeFromOneAddressAndARemovedNameAgain() {

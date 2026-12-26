@@ -249,8 +249,9 @@ object Characters {
      * [MAX] characters an account and [PER_DAY] new a day ([address] is the caller's, kept for the log). The character is
      * made in the world at its first login. [fresh]: only a name with no character on any world (an agent's: a name of
      * the player's on another world would be the agent's, and kept online it would turn the player's own login away).
+     * One at a time: the limits are counted before the character is.
      */
-    fun create(account: String, world: Int, raw: String, address: String, now: Long = System.currentTimeMillis(), fresh: Boolean = false): Char {
+    @Synchronized fun create(account: String, world: Int, raw: String, address: String, now: Long = System.currentTimeMillis(), fresh: Boolean = false): Char {
         val owner = key(account)
         val name = key(raw)
         refusal(owner, world, name, now, fresh)?.let { throw Refused(it) }
@@ -458,10 +459,10 @@ object Characters {
         if (ex.requestURI.path.endsWith("/link")) {
             val other = key(b["character"]?.toString() ?: "")
             // its password is a guess like any other: counted by the caller's address and by the name guessed at
-            if (McpTokens.guesses.blocked(address) || McpTokens.targets.blocked(McpTokens.target(other, address))) return platform.live.Http.json(ex, mapOf("error" to "too many wrong attempts; wait a minute"), 429)
-            if (other.isEmpty() || !McpTokens.password(other, b["characterPassword"]?.toString() ?: "")) {
-                McpTokens.guesses.wrong(address); if (other.isNotEmpty()) McpTokens.targets.wrong(McpTokens.target(other, address))
-                return platform.live.Http.json(ex, mapOf("error" to "wrong name or password for that character"), 401)
+            when (McpTokens.proves(other, b["characterPassword"]?.toString() ?: "", address)) {
+                null -> return platform.live.Http.json(ex, mapOf("error" to "too many wrong attempts; wait a minute"), 429)
+                false -> return platform.live.Http.json(ex, mapOf("error" to "wrong name or password for that character"), 401)
+                true -> {}
             }
             if (!McpTokens.coded(ex, b, other, "$other has two-factor on: add it on the website's Account page.")) return
             return McpTokens.link(account, other)?.let { platform.live.Http.json(ex, mapOf("error" to it), 409) }
