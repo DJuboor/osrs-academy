@@ -1125,14 +1125,14 @@ public class Container {
      * @return the wealth.
      */
     public int getWealth() {
-        int wealth = 0;
+        long wealth = 0;
         for (Item i : items) {
             if (i == null) {
                 continue;
             }
-            wealth += i.getDefinition().getValue() * i.getAmount();
+            wealth += (long) i.getDefinition().getValue() * i.getAmount();
         }
-        return wealth;
+        return (int) Math.min(Integer.MAX_VALUE, wealth); // academy: a sum past an int is the most one holds
     }
 
     /**

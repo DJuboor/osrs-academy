@@ -204,7 +204,7 @@ public final class BalloonManager extends OptionHandler {
 	 * @return the wealth.
 	 */
 	public int getWealth() {
-		return PartyRoomPlugin.getChestQueue().getWealth() + PartyRoomPlugin.getPartyChest().getWealth();
+		return (int) Math.min(Integer.MAX_VALUE, (long) PartyRoomPlugin.getChestQueue().getWealth() + PartyRoomPlugin.getPartyChest().getWealth());
 	}
 
 	/**
