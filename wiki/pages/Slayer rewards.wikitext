@@ -97,7 +97,7 @@ The tier belongs to you, not to the item. If you lose a container (dropped, dest
 |-
 | Duly noted || 200 || Mithril dragons drop their mithril bars as banknotes while you're on a mithril dragon task.
 |-
-| Gold accumulator || 150 || The coins your kills drop go straight into your inventory, on task or off, when it has room for them. The [[Skilling master]] sells the same unlock for 150 skilling points; buy it from either.
+| Gold accumulator || 150 || Picks up gold automatically: the coins your kills drop go straight into your inventory, on task or off, when it has room for them, with no looting by hand. The [[Skilling master]] sells the same unlock for 150 skilling points; buy it from either.
 |-
 | Seeing red || 50 || Slayer masters may assign red dragons.
 |-

@@ -270,15 +270,17 @@ object Knowledge {
         // the wiki's pages on the same words: concepts, guides, random events, what does not exist in 2009
         val wikiHits = if (want == null && query.isNotBlank()) WikiClient.search(query).take(3) else emptyList()
         val wikiPart = if (wikiHits.isEmpty()) emptyMap() else mapOf("wikiPages" to wikiHits, "wikiHint" to "read one with wiki {query: \"<title>\"}")
-        if (hits.isEmpty()) return mapOf("results" to emptyList<Any>(), "hint" to "no game thing matches \"$query\"; try fewer or other words (item, NPC, scenery, shop or quest names)") + wikiPart
+        if (hits.isEmpty()) return mapOf("results" to emptyList<Any>(), "hint" to "no game thing matches \"$query\"; try fewer or other words (item, NPC, scenery, shop or quest names)" + Names.near(query, load().filter { want == null || it.kind == want }.map { it.name })) + wikiPart
         // pages that share the best hit's name: the one with the nearest place wins
         if (f != null && hits.size > 1) {
             val n = norm(hits[0].name)
             val best = hits.filter { norm(it.name) == n }.minByOrNull { p -> if (p.where.isEmpty()) Int.MAX_VALUE else p.where.minOf { dist(it, f) } }!!
             hits = listOf(best) + hits.filter { it !== best }
         }
-        return mapOf("page" to render(hits[0], f), "others" to hits.drop(1).take(limit - 1).map { "${it.slug}: ${it.title}${brief(it).let { b -> if (b.isNotEmpty()) " - $b" else "" }}" }) +
-            (if (hits.size > limit) mapOf("more" to hits.size - limit) else emptyMap()) + wikiPart
+        val found = mapOf("page" to render(hits[0], f), "others" to hits.drop(1).take(limit - 1).map { "${it.slug}: ${it.title}${brief(it).let { b -> if (b.isNotEmpty()) " - $b" else "" }}" }) +
+            (if (hits.size > limit) mapOf("more" to hits.size - limit) else emptyMap())
+        // a thing with no page here, found by its row there: before the pages that share a word of its name
+        return if (wikiHits.firstOrNull() is Map<*, *> && hits.none { named(it, query) }) wikiPart + found else found + wikiPart
     }
 
     private const val WIKI_TEXT = 5500  // a tool result is cut at 6,000 characters in the residents' context

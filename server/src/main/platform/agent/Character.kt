@@ -55,6 +55,14 @@ object Character {
         if (core.api.hasSlayerTask(p)) out["slayer"] = content.skill.slayer.SlayerManager.getInstance(p).let { s ->
             mapOf("task" to s.taskName, "left" to s.amount, "master" to s.master?.let { m -> core.cache.def.impl.NPCDefinition.forId(m.npc).name })
         }
+        val skilling = content.skill.SkillingTasks.of(p)
+        skilling.active?.let { t -> out["skilling"] = linkedMapOf<String, Any?>("task" to t.describe(maxOf(skilling.assigned, skilling.amount)), "left" to skilling.amount).also {
+            if (skilling.assigned > 0) it["done"] = skilling.assigned - skilling.amount
+        } }
+        // the masters' points, and what they have bought
+        val slayerPoints = content.skill.slayer.Points.SLAYER.balance(p)
+        if (slayerPoints + skilling.points > 0) out["points"] = mapOf("slayer" to slayerPoints, "skilling" to skilling.points)
+        RewardWindows.unlocked(p).takeIf { it.isNotEmpty() }?.let { out["unlocks"] = it }
 
         val effects = LinkedHashMap<String, Any?>()
         if (core.api.isPoisoned(p)) effects["poisoned"] = true

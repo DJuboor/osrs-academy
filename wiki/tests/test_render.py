@@ -2,7 +2,7 @@
 
 
 
-from render import AGENT_URL, DOWNLOADS_URL, Context, norm, render, sections, tile_link  # noqa: E402
+from render import AGENT_URL, DOWNLOADS_URL, Context, norm, render, sections, table_rows, tile_link  # noqa: E402
 
 CTX = Context(exists=lambda t: t in {"Lumbridge", "Quests", "Bucket"})
 
@@ -131,3 +131,11 @@ def test_a_long_section_is_served_in_parts():
     # Then it comes in parts under 5,000 characters, named after the section, and no line is lost
     assert [x["heading"] for x in s] == ["Walk", "Walk (2)", "Walk (3)"]
     assert all(len(x["text"]) <= 5000 for x in s) and sum(x["text"].count("Step ") for x in s) == 300
+
+
+def test_table_rows_are_the_table_rows_that_say_what_a_thing_does():
+    secs = [{"heading": "Unlock", "text": "Buy these:\nUnlock | Points | What it does\nRing bling | 300 | Learn to craft rings of slaying.\nSeeing red | ⟦point_price(50)⟧ | Red."},
+            {"heading": "Unlock (2)", "text": "Gold accumulator | 150 | The coins your kills drop.\nThat is all."},
+            {"heading": "Drops", "text": "Item | Quantity | Rate\nBones | 1 | always"}]
+    assert table_rows(secs) == [("Ring bling", "Unlock", "Ring bling: Points: 300; What it does: Learn to craft rings of slaying."),
+                          ("Gold accumulator", "Unlock (2)", "Gold accumulator: Points: 150; What it does: The coins your kills drop.")]

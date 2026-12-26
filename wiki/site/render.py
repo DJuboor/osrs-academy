@@ -523,6 +523,23 @@ class _Text(HTMLParser):
         self.sections[-1]["parts"].append(s)
 
 
+def table_rows(secs: list[dict]) -> list[tuple[str, str, str]]:
+    """(name, section, text) of each table row in a page's [secs] that says what its name is or does, with its columns'
+    headings: what a search finds of a thing that has no page. A row of numbers or short names (a drop, a shop's price) has no
+    cell of five words, and one over 600 characters is a text of its own."""
+    out, head = [], []
+    for s in secs:
+        if not re.search(r" \(\d+\)$", s["heading"]):  # a long section's next part goes on with its table
+            head = []
+        for line in s["text"].split("\n"):
+            cells = [c.strip() for c in line.split(" | ")]
+            if len(cells) != len(head):
+                head = cells if len(cells) > 1 else []
+            elif cells != head and any(len(re.findall(r"[^\W\d]+", re.sub(r"⟦.*?⟧", "", c))) >= 5 for c in cells[1:]) and len(line) <= 600:
+                out.append((cells[0], s["heading"], cells[0] + ": " + "; ".join(f"{h}: {c}" for h, c in zip(head[1:], cells[1:]) if c)))
+    return out
+
+
 def sections(page_html: str) -> list[dict]:
     """[{heading, level, text}] of a rendered page; the first has no heading (the lead, academy notes first)."""
     p = _Text()

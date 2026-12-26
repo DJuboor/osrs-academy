@@ -16,12 +16,14 @@ import argparse
 import html
 import json
 import logging
+import math
 import mimetypes
 import os
 import re
 import sqlite3
 import threading
 import time
+from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, parse_qsl, quote, unquote, urlencode, urlparse
@@ -43,7 +45,8 @@ SEARCH_LIMIT = 40
 # words a query carries that say nothing about which page it wants (the residents' "Ernest the Chicken quest guide")
 FILLER = frozenset("a an the of in on at to for and or is do i how what where which who quest guide answer location "
                    "find start runescape 2009 wiki page can my me does did you your it are am be there this that with get when "
-                   "should will have has if".split())
+                   "should will have has if from as let getting".split())
+ROWS, ROW_SHARE, UNSAID = 3, 0.5, 2.0  # the rows a search shows, how much of what was asked one says, and what a word that no row has counts for
 WEIGHT = {"ours": 1.5, "data": 0.9}  # what a kind of page (kinds.py) makes of its full-text score; 1 for the others
 KIND_NAME = {"ours": "This world's page", "guide": "Quest guide", "2009": "2009 article", "past": "2009 article: RuneScape's own history"}
 # the menu, a box each: (label, title). A page this server's wiki lacks is left out (Handler.menu)
@@ -191,7 +194,9 @@ class Wiki:
         """Pages for a query: the page of that title, then pages whose whole title (or another name, build.py's ALSO) is in
         the query (the longest first: "Priest in Peril quest start" finds Priest in Peril), then the full-text hits: those
         with every word that says something ("quest", "guide" and "how do I" don't), then those with any, each by its score
-        and its kind (WEIGHT). The 2009 articles about RuneScape's own past come after everything else."""
+        and its kind (WEIGHT). The 2009 articles about RuneScape's own past come after everything else. A page one of whose
+        table rows is what was asked for (rows_for) comes with that row: by the row's name as by a title, else among the first
+        full-text hits. A query that is all one page's title wants no row."""
         raw = re.findall(r"\w+", q.lower())
         if not raw:
             return []
@@ -213,10 +218,41 @@ class Wiki:
                 best[dest] = max(best.get(dest, (0, 0)), (len(ws), sum(map(len, ws))))
         pos = {t: i for i, t in enumerate(snip)}
         order = sorted(best, key=lambda d: (-best[d][0], -best[d][1], pos.get(d, len(pos))))
-        found = [t for t in dict.fromkeys(order + list(snip)) if t != exact]
+        rows = {} if exact or any(rest <= ws for ws, dest in self.titles() if dest in best) else self.rows_for(content)
+        named, hits = [t for t in rows if rows[t][2]], list(snip)
+        found = [t for t in dict.fromkeys(order + named + hits[:1] + list(rows)[:1] + hits[1:2] + list(rows) + hits) if t != exact]
         found.sort(key=lambda t: kinds.get(t) == "past")
         out = (([exact] if exact else []) + found)[:SEARCH_LIMIT]
-        return [{"title": t, "url": url(t), "kind": kinds.get(t, ""), "snippet": snip.get(t) or self.lead(t)} for t in out]
+        return [{"title": t, "url": url(t), "kind": kinds.get(t, ""), "snippet": snip.get(t) or self.lead(t)}
+                | ({"section": rows[t][0], "row": rows[t][1]} if t in rows else {}) for t in out]
+
+    def rows_for(self, asked: list[str]) -> dict[str, tuple[str, str, bool]]:
+        """page -> (section, row, whether the query has its name): the table rows (render.table_rows) of things with no page
+        that are named in the [asked] words or say most of them, the rarest among them: a rare word counts for more than a
+        common one, and "auto" is in "automatically". The best of a page, of ROWS pages."""
+        c = self.conn()
+        if not c.execute("select 1 from sqlite_master where name='rows'").fetchone():
+            return {}
+        n = c.execute("select count(*) from rows").fetchone()[0]
+        terms = [f'"{w}"' + "*" * (len(w) > 3) for w in dict.fromkeys(asked)]
+        said, total, rarest = Counter(), 0.0, (0.0, set())
+        for term in terms:
+            hits = [r for r, in c.execute("select rowid from rows where rows match ?", (term,))]
+            weight = math.log(n / len(hits)) if hits else UNSAID
+            total += weight
+            said.update(dict.fromkeys(hits, weight))
+            rarest = max(rarest, (weight, set(hits)), key=lambda r: r[0] if r[1] else 0.0)
+        have, out = set(words(" ".join(asked))), {}
+        found = []
+        for rowid, name, text, page, section in c.execute("select rowid, name, text, page, section from rows where rows match ? order by bm25(rows, 3.0, 1.0)", (" OR ".join(terms),)):
+            ws = set(words(name)) - FILLER
+            named = bool(ws) and ws <= have and (len(ws) > 1 or ws == have) and not self.resolve(name)
+            if named or said[rowid] >= ROW_SHARE * total and rowid in rarest[1]:
+                found.append((-said[rowid], page, section, text, named))
+        for _, page, section, text, named in sorted(found, key=lambda r: r[0]):
+            if len(out) < ROWS:
+                out.setdefault(page, (section, text, named))
+        return out
 
     def lead(self, title: str) -> str:
         """The first words of a page, for a result found by its name alone."""
@@ -479,7 +515,7 @@ class Handler(BaseHTTPRequestHandler):
         if exact and not missing:
             return self.redirect(url(exact))
         res = self.wiki.search(qs)
-        items = "".join(f'<li><a class="t" href="{r["url"]}">{html.escape(r["title"])}</a><div class="snip">{r["snippet"]}</div>'
+        items = "".join(f'<li><a class="t" href="{r["url"]}">{html.escape(r["title"])}</a><div class="snip">{html.escape(r["row"]) if "row" in r else r["snippet"]}</div>'
                         + (f'<div class="meta {r["kind"]}">{KIND_NAME[r["kind"]]}</div>' if r["kind"] in KIND_NAME else "") + "</li>" for r in res)
         lead = f"<p>There is no page titled “{html.escape(qs)}”.</p>" if missing else ""
         body = lead + (f'<ul class="results">{items}</ul>' if res else "<p>No results. Try fewer words, or the <a href=\"/\">main page</a>.</p>")

@@ -1539,4 +1539,143 @@ class AgentToolGapsTest {
         assertTrue(Knowledge.bankOpensAt(3091, 3243, 0))
         assertFalse(Knowledge.bankOpensAt(3096, 3242, 0))
     }
+
+    private fun fixtures(run: () -> Unit) {
+        val conf = ServerConfigParser.tomlData
+        ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(conf).read("[world]\nfixtures = true")
+        try { run() } finally { ServerConfigParser.tomlData = conf }
+    }
+
+    /** setup gives the Skilling master's points, a task and unlocks; observe tells them: the task's done and left, both masters' points, what is owned. */
+    @Test fun setupGivesSkillingAndObserveTellsIt() = fixtures {
+        agent("gapskilling").use { p ->
+            assertNull(call("observe", "gapskilling").let { it["skilling"] ?: it["points"] ?: it["unlocks"] })
+            call("setup", "gapskilling", "skillingPoints" to 1600, "slayerPoints" to 150, "skillingTask" to "21 golden warblers", "unlocks" to listOf("Rich pickings", "Large herb sack"))
+            content.skill.SkillingTasks.of(p).amount -= 4
+            val o = call("observe", "gapskilling")
+            assertEquals(mapOf("task" to "Catch 21 golden warblers", "left" to 17, "done" to 4), o["skilling"])
+            assertEquals(mapOf("slayer" to 150, "skilling" to 1600), o["points"])
+            assertEquals(listOf("Rich pickings", "Large herb sack"), o["unlocks"])
+            val e = assertThrows(ToolError::class.java) { call("setup", "gapskilling", "unlocks" to listOf("gold acumulator")) }
+            assertTrue(e.message!!.contains("nearest: Gold accumulator"), e.message)
+        }
+    }
+
+    /** The masters' window is named with its rows, prices and what is owned, by observe and interface; rewards buys and cancels by name through it. */
+    @Test fun aRewardsWindowIsReadAndBoughtFromByName() = fixtures {
+        content.skill.slayer.SlayerRewardsInterfaceListener().defineInterfaceListeners()
+        content.skill.SkillingMaster.Listener().defineListeners()
+        agent("gaprewards").use { p ->
+            call("setup", "gaprewards", "skillingPoints" to 200, "skillingTask" to "21 golden warblers", "unlocks" to listOf("Green thumb"))
+            val far = assertThrows(ToolError::class.java) { call("rewards", "gaprewards", "of" to "skilling", "buy" to "Gold accumulator") }
+            assertTrue(far.message!!.contains("no Skilling master within 15 tiles"), far.message)
+            val listed = call("rewards", "gaprewards", "of" to "skilling")
+            assertEquals("200 skilling points", listed["have"])
+            assertEquals("150 points", rows(listed, "rewards").single { it["name"] == "Gold accumulator" }["price"])
+            assertTrue(rows(listed, "rewards").any { it["name"] == "I'd like more Mining" }, "the Extend tab's too")
+
+            content.skill.slayer.SlayerRewardsInterface.openSkilling(p)
+            val w = (call("observe", "gaprewards")["open"] as Map<String, Any?>)["window"] as Map<String, Any?>
+            assertEquals(listOf("Skilling master's rewards", "200 skilling points"), listOf(w["name"], w["have"]))
+            val gold = rows(w, "rewards").single { it["name"] == "Gold accumulator" }
+            assertEquals(true, rows(w, "rewards").single { it["name"] == "Green thumb" }["owned"])
+            val main = screen("gaprewards", "main")
+            assertEquals("Skilling master's rewards", (main["window"] as Map<String, Any?>)["name"])
+            assertTrue(rows(main, "buttons").single { it["component"] == gold["button"] }["label"].toString().startsWith("Gold accumulator: 150 points"), "$main")
+            assertFalse(rows(main, "text").any { "|" in it["text"].toString() }, "no text packed for the client's drawing")
+            val make = assertThrows(ToolError::class.java) { call("make", "gaprewards") }
+            assertTrue(make.message!!.contains("Skilling master's rewards"), make.message)
+
+            assertEquals("50 skilling points", call("rewards", "gaprewards", "of" to "skilling", "buy" to "gold accumulator")["have"])
+            assertTrue(content.skill.slayer.Capability.GOLD_ACCUMULATOR.has(p))
+            assertNull(p.interfaceManager.opened, "closed behind it")
+
+            // by the master himself, standing near
+            val master = NPC.create(content.skill.SkillingMaster.ID, p.location.transform(1, 0, 0)).also { it.init() }
+            try {
+                val dear = assertThrows(ToolError::class.java) { call("rewards", "gaprewards", "of" to "skilling", "buy" to "Rich pickings") }
+                assertTrue(dear.message!!.contains("You need 150 skilling points"), dear.message)
+                assertEquals("20 skilling points", call("rewards", "gaprewards", "of" to "skilling", "cancel_task" to true)["have"], "a cancel costs ${content.skill.slayer.SlayerRewardsInterface.CANCEL_PRICE}")
+                assertNull(content.skill.SkillingTasks.of(p).active)
+                val wrong = assertThrows(ToolError::class.java) { call("rewards", "gaprewards", "of" to "skilling", "buy" to "rich picking") }
+                assertTrue(wrong.message!!.contains("yours already") || wrong.message!!.contains("nearest: Rich pickings"), wrong.message)
+            } finally { master.clear() }
+        }
+    }
+
+    /** Every window that sells for points, tokens or tickets is named, with what there is to spend and its rows. */
+    @Test fun everyRewardsWindowNamesWhatItSells() {
+        agent("gapwindows").use { p ->
+            val sold = mapOf(164 to "Rune pouch", 267 to "Void Knight Mace", 491 to "Fighter torso", 197 to "Infinity hat", 809 to "Creeping hand", 732 to "Irit gloves",
+                811 to "Volatile clay tool", 1120 to "Scroll of life", 779 to "Air talisman", 686 to "Tomato seed")
+            for ((id, name) in sold) {
+                val w = platform.agent.RewardWindows.view(p, id)!!
+                assertTrue(w["name"].toString().isNotEmpty() && w["have"].toString().first().isDigit(), "$id: $w")
+                assertTrue(rows(w, "rewards").any { it["name"].toString().equals(name, true) && it["price"].toString().any(Char::isDigit) }, "$id sells no $name: ${rows(w, "rewards").map { it["name"] }}")
+            }
+            assertEquals("0 tickets", platform.agent.RewardWindows.view(p, 6)!!["have"])
+            assertNull(platform.agent.RewardWindows.view(p, 300))
+        }
+    }
+
+    /** fight's loot: named drops are picked up between kills while the pack has room; without it a common drop lies where it fell, as with a full pack. */
+    @Test fun aFightSessionPicksUpTheDropsItIsToldTo() {
+        content.item.PickupPlugin().newInstance(null)
+        agent("gaploot").use { p ->
+            var row = 0
+            fun coins(loot: List<String>): Int {
+                val s = platform.agent.Fights.start("gaploot", "Nothing here", platform.agent.Fights.Until(null, null, null, false), loot)
+                val had = p.inventory.getAmount(Items.COINS_995)
+                val at = p.location.transform(2, row++, 0) // a pile of its own
+                val cow = NPC(org.rs09.consts.NPCs.COW_81, at)
+                cow.definition.dropTables.createDrop(Item(Items.COINS_995, 7), p, cow, at)
+                cow.definition.dropTables.createDrop(Item(Items.COWHIDE_1739), p, cow, at)
+                repeat(12) { Agents.tick(); TestUtils.advanceTicks(1, false) }
+                platform.agent.Fights.stop("gaploot"); assertTrue(s.ended == null || s.ended != "error", "${s.ended}")
+                repeat(5) { Agents.tick(); TestUtils.advanceTicks(1, false) }
+                return p.inventory.getAmount(Items.COINS_995) - had
+            }
+            p.inventory.clear()
+            assertEquals(0, coins(emptyList()), "off, as ever")
+            assertEquals(7, coins(listOf("coins")))
+            assertEquals(0, p.inventory.getAmount(Items.COWHIDE_1739), "only what was named")
+            p.inventory.clear(); while (p.inventory.freeSlots() > 0) p.inventory.add(Item(Items.SHARK_385))
+            assertEquals(0, coins(listOf("coins")))
+            assertEquals(28, p.inventory.getAmount(Items.SHARK_385), "nothing given up for a common drop")
+        }
+        platform.agent.Fights.sessions.remove("gaploot")
+    }
+
+    /** A name nothing has is answered with the nearest that exist. */
+    @Test fun aWrongNameIsAnsweredWithTheNearest() {
+        fun nearest(asked: String, tool: String, vararg args: Pair<String, Any?>) = assertThrows(ToolError::class.java) { call(tool, "gapnames", *args) }.message!!.also { assertTrue(asked in it, it) }
+        agent("gapnames").use { p ->
+            p.inventory.clear(); p.inventory.add(Item(Items.ADAMANTITE_BAR_2361))
+            nearest("nearest: Adamantite bar", "ge_book", "item" to "Adamant bar")
+            nearest("Adamantite bar", "price", "item" to "Adamant bar")
+            nearest("nearest: Cowhide", "ge_book", "item" to "Cow hide")
+            nearest("nearest: Adamantite bar", "use_item", "item" to "Adamant bar", "target" to "Anvil")
+            nearest("Cook's Assistant", "quest_helper", "quest" to "Cooks Asistant")
+            // find: beside what shares a word of it, or alone
+            val pages = platform.agent.Knowledge::class.java.getDeclaredField("pages").also { it.isAccessible = true }
+            val was = pages.get(platform.agent.Knowledge)
+            pages.set(platform.agent.Knowledge, listOf("Skilling master", "Master Crafter").map { platform.agent.Knowledge.Page(org.json.simple.JSONValue.parse(
+                """{"slug": "npc/$it", "kind": "npc", "title": "$it", "facts": {}, "where": [{"x": ${p.location.x}, "y": ${p.location.y}, "z": 0}]}""") as org.json.simple.JSONObject).also { page -> page.fields = listOf(platform.agent.Knowledge.tokens(it) to 4) } })
+            try {
+                nearest("nearest: Skilling master", "find", "name" to "Skiling mastr")
+                assertTrue(call("find", "gapnames", "name" to "Skiling master")["note"].toString().endsWith("nearest: Skilling master"))
+                assertNull(call("find", "gapnames", "name" to "Skilling master")["note"])
+            } finally { pages.set(platform.agent.Knowledge, was) }
+        }
+        assertEquals("", platform.agent.Names.near("xyzzy", listOf("Adamantite bar")))
+    }
+
+    /** price says which offers fill at once, against the world's bots, beside the guide price. */
+    @Test fun priceSaysWhatFills() {
+        val row = mapOf("tradeable" to true, "botBuy" to 180, "botSell" to 230, "ask" to null, "bid" to null)
+        assertEquals("bots sell it at 230: a buy offer below that waits for a player; bots buy it at 180: a sell offer above that waits for a player", platform.agent.Economy.fills(row))
+        assertEquals("bots have none to sell: a buy offer waits for a player, one of whom asks 90; bots don't buy it: a sell offer waits for a player", platform.agent.Economy.fills(row + mapOf("botBuy" to null, "botSell" to null, "ask" to 90)))
+        assertEquals("not traded on the Grand Exchange", platform.agent.Economy.fills(mapOf("tradeable" to false)))
+        agent("gapprice").use { assertTrue(rows(call("price", "gapprice", "item" to "Lobster"), "items").all { "offer" in it["offers"].toString() || "not traded" in it["offers"].toString() }) }
+    }
 }
