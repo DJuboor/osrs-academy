@@ -2,6 +2,7 @@ package platform.agent
 
 import core.api.StartupListener
 import core.api.TickListener
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.ClientInfo
 import core.game.node.entity.player.info.PlayerDetails
@@ -189,6 +190,13 @@ object Agents {
             if (maxOf(kotlin.math.abs(p.location.x - speaker.location.x), kotlin.math.abs(p.location.y - speaker.location.y)) > 15) continue
             a.log.add("chat", mapOf("channel" to "public", "from" to speaker.username, "text" to text, Agent.UNTRUSTED to true))
         }
+    }
+
+    /** What [npc] shouts over its head, a boss's warning among it: an event for every agent within 15 tiles on the same floor. */
+    @JvmStatic
+    fun shouted(npc: NPC, text: String) {
+        for (a in online.values) if (a.player?.location?.withinMaxnormDistance(npc.location, 15) == true)
+            a.log.add("shout", mapOf("npc" to npc.name, "id" to npc.id, "index" to npc.index, "x" to npc.location.x, "y" to npc.location.y, "text" to text))
     }
 
     /**

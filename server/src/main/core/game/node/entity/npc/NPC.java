@@ -530,6 +530,12 @@ public class NPC extends Entity {
 		}
 	}
 
+	@Override
+	public boolean sendChat(String string) {
+		platform.agent.Agents.shouted(this, string); // academy: agents nearby hear it (they have no client to show it)
+		return super.sendChat(string);
+	}
+
 	private boolean walkToNextDest() {
 		if (RandomFunction.nextBool()) return true;
 		setNextWalk();

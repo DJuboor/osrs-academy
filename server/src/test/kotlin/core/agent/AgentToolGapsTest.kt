@@ -568,6 +568,16 @@ class AgentToolGapsTest {
         } }
     }
 
+    @Test fun anNpcsShoutNearbyIsAnEvent() {
+        agent("gapshout").use { p ->
+            val at = p.location
+            val near = core.game.node.entity.npc.NPC(13447, at.transform(3, 0, 0)); val far = core.game.node.entity.npc.NPC(13447, at.transform(40, 0, 0))
+            near.sendChat("Fear the shadow!"); far.sendChat("Not heard")
+            val shout = events("gapshout", "shout").single()
+            assertEquals(listOf(13447, at.x + 3, at.y, "Fear the shadow!"), listOf("id", "x", "y", "text").map { shout[it] })
+        }
+    }
+
     @Test fun aTradeIsReadFromBothSidesAndAccepted() {
         agent("gaptrada").use { a -> agent("gaptradb").use { b ->
             a.inventory.add(Item(Items.LOBSTER_379, 3))
