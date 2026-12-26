@@ -307,7 +307,7 @@ object Passage {
         val came = states.map { st -> make(st, session(st["session"] as JSONObject)) to st }
         UpdateSequence.renderablePlayers.sync()
         for ((p, st) in came) { icons(p, st["icons"] as List<*>); sees(p, st["sees"] as JSONObject) }
-        for ((p, st) in came) (st["group"] as? JSONObject)?.let { GroupFinder.arrived(p, it) }
+        for ((p, st) in came) { (st["group"] as? JSONObject)?.let { GroupFinder.arrived(p, it) }; GroupFinder.lost(p) }
         return came.map { it.first }
     }
 
