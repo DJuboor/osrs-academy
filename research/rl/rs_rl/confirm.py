@@ -44,7 +44,7 @@ from .botview import TASKS, Schema, load_bot
 from .client import ToolError, World
 from .env import RsSharedVectorEnv
 from .grade import (ARENAS, ATTACK_SPEED, CW_TICKS, DUEL_ARGS, GAME_ARGS, JAD_ARGS, SC_TICKS, SEAT_ARGS, TEAM_ARGS, WALK_IN, Local, Player, Policy,
-                    Sandboxed, Teams, dungeon_score, kits_of, seeds_of)
+                    Sandboxed, Teams, dungeon_score, kits_of, rosters_of, seeds_of)
 
 LEAGUE = pathlib.Path(__file__).resolve().parents[1] / "league"
 # env_reset's arguments for each task on the engine, as the grader's kernel arenas set them (rs_rl.grade.ARENAS): Express's
@@ -200,7 +200,7 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
     schema = Schema(task)
     # the bot: in this process when it is ours, else as the verifier runs a handed-in one; the opponents are the panel's
     if bot_py.endswith(".pt"):
-        players: list[Player] = [Policy(names[0], bot_py, task, device, cap)]
+        players: list[Player] = [Policy(names[0], bot_py, task, device, cap, rosters_of(LEAGUE / "bench"))]
     else:
         players = [Local(names[0], load_bot(bot_py), schema) if scripted else Sandboxed(names[0], bot_py, task, isolate=isolate)]
     players += [Local(n, load_bot(p), schema) for n, p in zip(names[1:], paths[1:])]
@@ -283,7 +283,7 @@ def graded(bot_py: str, task: str, url: str, token: str | None, seeds: dict, see
         scripted = LEAGUE in pathlib.Path(bot_py).resolve().parents
     schema = Schema(task)
     if bot_py.endswith(".pt"):
-        bot: Player = Policy(names[0], bot_py, task, device, cap)
+        bot: Player = Policy(names[0], bot_py, task, device, cap, rosters_of(LEAGUE / "bench"))
     else:
         bot = Local(names[0], load_bot(bot_py), schema) if scripted else Sandboxed(names[0], bot_py, task, isolate=isolate)
     others = [Local(n, load_bot(p), schema) for n, p in zip(names[1:], against)]

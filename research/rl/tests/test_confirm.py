@@ -1,7 +1,9 @@
 """A Bench confirmation run's seats and result (rs_rl.confirm): who plays each seat, and who won."""
 
+import pytest
+
 from rs_rl import byok
-from rs_rl.confirm import sides, winner
+from rs_rl.confirm import LEAGUE, sides, winner
 
 
 def test_seats_follow_each_arena():
@@ -112,6 +114,30 @@ def test_a_run_brings_each_sides_sealed_team_and_says_what_it_is_worth():
     assert a.place(0)["loadout"] == kits[0] and b.place(1) == {"seat": 0, "loadout": anchor[0], "gold": gold, "levels": levels}
     worth = byok.worth(byok.parse(anchor[0]))
     assert note == f"{gold:,} coins, total level {levels:,}: {byok.price(4587):,} and 184 v {worth:,} and {byok.total_level(byok.parse(anchor[0]))}"
+
+
+def test_a_checkpoint_brings_the_teams_the_board_gives_it(monkeypatch, tmp_path):
+    from rs_rl import confirm
+    from rs_rl.grade import rosters_of
+    given = []
+
+    class Unplayed:
+        failed = "not in this test"
+
+        def __init__(self, name, checkpoint, task, device, cap, rosters=None):
+            given.append((name, rosters))
+
+        def close(self):
+            pass
+    monkeypatch.setattr(confirm, "Policy", Unplayed)
+    monkeypatch.setattr(confirm, "LEAGUE", tmp_path)
+    (tmp_path / "bench").mkdir()
+    (tmp_path / "bench" / "rosters.json").write_text('{"next": {"duel-byok": {"max/693": [[1, "a kit"]]}}}')
+    panel = [str(LEAGUE / "bench" / "duel-byok" / "tests" / "panel" / "baseline.py")]
+    for play in (confirm.run, confirm.graded):
+        with pytest.raises(SystemExit):
+            play("next.pt", "duel-byok", "", None, seeds={"master": 1, "brackets": [[None, 693]]}, against=panel, name="next", scripted=True)
+    assert given == [("next", rosters_of(tmp_path / "bench"))] * 2
 
 
 def test_a_runs_bracket_is_named_as_the_replay_list_shows_it():
