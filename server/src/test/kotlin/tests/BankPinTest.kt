@@ -63,7 +63,7 @@ class BankPinTest {
     @Test fun aSeedBoxUsedOnABooth() {
         fun box(p: MockPlayer) = SlayerRewards.of(p).seeds.amount(Items.RANARR_SEED_5295)
         asked("pin-seeds",
-            { p -> p.bank.add(Item(Items.RANARR_SEED_5295, 50)) },
+            { p -> SlayerRewards.of(p).seedBoxTier = 3; p.bank.add(Item(Items.RANARR_SEED_5295, 50)) },
             { p -> use(p, RewardItems.SEED_BOX) },
             { p -> assertEquals(50 to 0, p.bank.getAmount(Items.RANARR_SEED_5295) to box(p)) },
             { p -> assertEquals(0 to 50, p.bank.getAmount(Items.RANARR_SEED_5295) to box(p)) })

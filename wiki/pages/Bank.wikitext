@@ -57,7 +57,7 @@ A [[Group Ironman|group ironman]]'s bank has a group helm button on its row of t
 Besides the 2009 chests, the [[Crafting Guild]] has a bank chest in the corner where its wall turns (about 2935, 3279), where the Crafting cape's teleport lands.
 
 == Bank PIN ==
-A '''[[Bank PIN]]''' guards the bank and the Grand Exchange: once set, both ask for it before they open. Setting one takes effect after a recovery delay of 3 days (or 7, if you choose the long delay), so a PIN set by someone else on your account can be cancelled before it locks you out. Cancel or change it from the PIN settings in the bank.
+A '''[[Bank PIN]]''' guards the bank and the Grand Exchange: once set, both ask for it before they open. A servant sent to your bank, an ultra pouch or a [[seed box]] filled at a bank booth and your kingdom's coffers ask for it too. Setting one takes effect after a recovery delay of 3 days (or 7, if you choose the long delay), so a PIN set by someone else on your account can be cancelled before it locks you out. Cancel or change it from the PIN settings in the bank.
 
 == The bank on the hiscores ==
 A player's page on the hiscores shows their account's value, what they wear and their most valuable items, the bank's best among them. To keep your bank private, type '''/bankprivacy''' in the chat box (see [[Commands]]): your page then shows only what you wear and carry and says your bank is private, while your account value and its rank on the richest board stay. Type it again to show your bank.
