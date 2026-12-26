@@ -329,6 +329,16 @@ class TutorialIslandTest {
         }
     }
 
+    /** An AI's new character is taken off the island at its designer's step: the step's hint goes with it. */
+    @Test fun anAgentsNewCharacterLeavesTheHintBehind() {
+        onStage("tut-ai-skip", 0).use { p ->
+            TutorialStage.load(p, 0, login = true)
+            assertEquals(372, p.interfaceManager.chatbox?.id)
+            platform.agent.Tutorial.skip(p)
+            assertTrue(p.interfaceManager.chatbox?.id != 372, "the hint is still up")
+        }
+    }
+
     /** One who logs in has every tab the steps before opened, and is told to do again what the logout broke off. */
     @Test fun loggingInComesBackToTheStep() {
         onStage("tut-login", 1).use { p ->

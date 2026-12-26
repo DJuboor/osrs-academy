@@ -41,6 +41,7 @@ object Tutorial {
         setVarbit(p, 3756, 0)
         setVarp(p, 281, 1000, true)
         closeOverlay(p)
+        p.removeAttribute("close_c_") // the step's hint refuses to close while it is set (Component.setUnclosable)
         p.interfaceManager.closeChatbox()
         p.setAttribute("char-design:accepted", true) // the designer refuses to close until accepted: its default look is kept
         p.interfaceManager.close()
