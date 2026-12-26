@@ -650,7 +650,7 @@ main > *, .pair > * { min-width: 0; }
     .ev-rares li { width: calc(50% - 4px); }
     .ev-lights i:nth-child(n+15) { display: none; }
     .hs-body, .pl-body { grid-template-columns: minmax(0, 1fr); }
-    #pl-skills th:last-child { white-space: normal; }
+    #pl-skills th, #pl-skills td { padding: 4px 3px; white-space: nowrap; }
     .skills { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 2px; }
     .skills a { justify-content: center; padding: 8px 0; }
     .skills a span { display: none; }
