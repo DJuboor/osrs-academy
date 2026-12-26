@@ -98,6 +98,25 @@ data class TextEdit(val archive: Int, val group: Int, val file: Int, val from: S
     }
 }
 
+/** An if3 component [to] of interface [iface] added: [from] whole, with every null-ended string of [texts] the one it maps to. */
+data class If3Copy(val iface: Int, val from: Int, val to: Int, val texts: Map<String, String>)
+
+/** Applies [CONTACT_COPIES]; a component already so is left alone, another in its place stops the tool. */
+fun editContactWindow(root: Path, dryRun: Boolean) {
+    openCache(root).use { cache ->
+        for (c in CONTACT_COPIES) {
+            val bytes = c.texts.entries.fold(cache.read(IFACES, c.iface, c.from).bytes()) { b, (was, now) -> TextEdit(IFACES, c.iface, c.from, was, now).apply(b) }
+            if (cache.exists(IFACES, c.iface, c.to)) {
+                check(cache.read(IFACES, c.iface, c.to).bytes().contentEquals(bytes)) { "interface ${c.iface}:${c.to} is another component" }
+                println("interface ${c.iface}:${c.to} (unchanged)")
+                continue
+            }
+            println("interface ${c.iface}:${c.to}: ${c.iface}:${c.from}, ${c.texts.values}")
+            if (!dryRun) cache.write(IFACES, c.iface, c.to, Unpooled.wrappedBuffer(bytes))
+        }
+    }
+}
+
 /** Applies [TEXT_EDITS] and [BODY_TAB] to the base's own components and scripts. */
 fun editTexts(root: Path, dryRun: Boolean) {
     openCache(root).use { cache ->

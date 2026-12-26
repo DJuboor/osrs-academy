@@ -190,7 +190,7 @@
   {
    "name": "Defence potion(3)",
    "level": 30,
-   "xp": 45.0,
+   "xp": 75.0,
    "icon": 133
   },
   {
@@ -352,7 +352,7 @@
   {
    "name": "Sup. energy mix(2)",
    "level": 56,
-   "xp": 42.0,
+   "xp": 39.0,
    "icon": 11481
   },
   {
@@ -454,13 +454,13 @@
   {
    "name": "Sanfew serum(1)",
    "level": 65,
-   "xp": 60.0,
+   "xp": 36.0,
    "icon": 10931
   },
   {
    "name": "Sanfew serum(2)",
    "level": 65,
-   "xp": 60.0,
+   "xp": 48.0,
    "icon": 10929
   },
   {
@@ -472,13 +472,13 @@
   {
    "name": "Sanfew serum(4)",
    "level": 65,
-   "xp": 60.0,
+   "xp": 72.0,
    "icon": 10925
   },
   {
    "name": "Super defence(3)",
    "level": 66,
-   "xp": 160.0,
+   "xp": 150.0,
    "icon": 163
   },
   {
@@ -598,7 +598,7 @@
   {
    "name": "Overload",
    "level": 96,
-   "xp": 450.0,
+   "xp": 1000.0,
    "icon": 14713
   }
  ]

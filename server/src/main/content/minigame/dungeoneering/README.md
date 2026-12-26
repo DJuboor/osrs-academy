@@ -35,6 +35,8 @@ Each part below says what the wiki gives and what is ours.
   pairs (`Dg.loc`).
 - A fan server's (darkan) ids for monster attack, block and death seqs, the Frozen bosses' spots, rooms and spawn tiles,
   read for ids only; the wiki wins on behaviour.
+- A forgotten warrior's weapon, told by its worn model (`ForgottenWeapon.kt`): a sword's and a maul's swing is
+  Daemonheim's own in 601, which carries Jagex's sounds; an axe's, hammer's, dagger's and spear's sound is Jagex's 2004 one.
 
 </details>
 
@@ -45,7 +47,6 @@ Each part below says what the wiki gives and what is ours.
 | | The wiki | Ours |
 |---|---|---|
 | Room templates | the cache's template squares; rooms stand apart in black, the doors in the gaps (the wiki's 2011 floor shot, "Dungeoneering Pic Another Slice Of HAM6": the templates' walls stand inside their outer ring of tiles, as ours) | how a floor picks and turns them (`Rooms.kt`) |
-| Doors | first click shows the room, next passes; keys, guardians, skill doors from complexity 5, level x 5 XP, failure lines | the failure chance (20% at the level, 2% less a level above) and its damage (a tenth of max life points) |
 | Furnished | its floors (18-29), templates, monsters (the 2011 Monsters page's Furnished column: guard dogs, dungeon spiders, brutes, iron dragons, bats, giant bats), all fifteen skill doors | as Abandoned's; its puzzle-state twins by the next id of each family (`Rs601.kt`'s `THEME_STATES`) |
 | Coloured bookcases | Occult's room in the icy pads' chunk: four rotating bookcases, four flying books, each to its colour's bookcase, told by examining the wall bookcase; facing bookcases throw their books to each other, a book home stays (Puzzles page, 2011) | a bookcase's colour is the wall bookcase's in its row (634's rooms put one in each); a bookcase faces north or south; books fly every four ticks, start one to a bookcase and none home (`ColouredBookcases.kt`) |
 | Sleeping guards | Furnished's room in the icy pads' chunk: four sleeping brutes with keys; take one (Thieving helps), or wake them by running over the bottles, a failed take, or a door tried with no key, then kill one for its key (Puzzles page, 2011) | one guard room key in the cache, so any guard's opens the doors; walking over a bottle wakes them one time in twenty; the guards' beds (`SleepingGuards.kt`) |
@@ -78,6 +79,7 @@ Each part below says what the wiki gives and what is ours.
 
 **The wiki**
 
+- "one or two keys" a room (Rooms page, 2010-04-26), the start room too (Jagex, 2013-10-15: the Smuggler "will no longer spawn on top of Dungeoneering keys")
 - a key taken goes to the party, not the taker's pack, and any member opens its door anywhere on the floor
 - "Your party found a key: ..." to every member (11 April 2012's key bag, the later keys page; 2010's keys were carried)
 
@@ -85,6 +87,7 @@ Each part below says what the wiki gives and what is ours.
 
 - the 2012 tool belt's keys tab (a 2013 interface): the keys held show on the map, and in a box of their own at the top left of the screen while on a floor, in the look of the client's plugins (our 1174: 601 has no key overlay; `DungeonKeyBag.kt`)
 - a boss's armour bar is on the same overlay (`ArmourBar`)
+- which rooms: any but the boss room, the start room passed over every other time so it gets no more than the rest (`DungeonGenerator.keyRoom`)
 
 </details>
 
@@ -105,18 +108,51 @@ Each part below says what the wiki gives and what is ours.
 </details>
 
 <details>
+<summary>Doors</summary>
+
+**The wiki**
+
+- first click shows the room, next passes
+- keys, guardians, skill doors from complexity 5, level x 5 XP, failure lines and examines (Doors page, 2011-05)
+- a puzzle room's doors on are its puzzle's alone, with no key or skill (its templates' own doors; a fan server's rooms)
+- a failed exorcism "roughly 1/3 of your hitpoints" (Dark spirit page, 2010-10), its spirit striking back (601's 13556) or driven out (13557), each with its sound
+
+**Ours**
+
+- the failure chance (20% at the level, 2% less a level above) and the other doors' damage (a tenth of max life points)
+- the level told after the examine
+
+</details>
+
+<details>
+<summary>Skill doors' animations</summary>
+
+**The wiki**
+
+- what each door and its player play, opening and failing (`Moves`): 601's door seqs, each on its door's own framebase, with their sounds, and 634's of the doorframe and padlock
+- the hatchet's and pickaxe's by tier
+- which is opening and which failing told by how each ends (gone, or idle again) and by its length beside its player's, most as a fan server has them
+
+**Ours**: which of the chain's two is the fall, which hand takes the bar, the players at the runed door, barrier, debris and ramokee (530's own seqs 791, 4411, 733 and 725, a fan server's), the vines' player on failing, that a try hurts two ticks in
+
+</details>
+
+<details>
 <summary>Floor XP</summary>
 
 **The wiki**
 
 - the end screen's lines and their bounds
-- floor 1 "about 1,000 at max"
-- prestige 60 floor 60 "about 200K"
+- what floors 1 to 35 are worth in a small one of complexity 1, and how prestige XP falls off (Talk:Dungeoneering/Prestige, 2011-04 to 07)
+- end screens of floor 19 small (2010) and 37 medium (2011-07)
+- floors 30 to 35 large "40k-50k" (2010-06)
+- prestige 60 floor 60 "about 200K" (2010-12)
 - what size, bonus rooms, difficulty by party, complexity, guide mode and deaths give or take, and how they join, from 634's end screen scripts 3267 and 3273 to 3275 (`Floors.breakdown`)
 
 **Ours**
 
-- the floor-XP curve fitted to those two numbers for a clean floor, its size counted in (`Floors.floorXp`)
+- floors 36 to 60 by the growth of those below, what a whole medium and large are worth beside a small, and complexities 2 to 5 between 1's and 6's (`Floors.floorXp`)
+- the wiki's floor 1 "about 1,000 at max" fits a medium one, not a large
 - the world's dials on what a floor pays, `dg_xp` on its XP and `dg_tokens` on its tokens (Express 5 and 10; `Floors.paid`)
 - the end screen shows the XP given, the world's XP rate on top of `dg_xp` (`FloorEnd.reward`)
 
@@ -184,7 +220,7 @@ Each part below says what the wiki gives and what is ours.
 
 **The wiki**
 
-- the lever room (all five switches down before they reset, gas for those in the room), the flip-tile room (Imbue flips a tile and its four neighbours, Force one alone and hurts, one colour solves it) and Frozen's icy pressure pad room (slide in eight directions, stopping on a pad, beside an obstacle or at a wall; land on all four pads), the toxin maze (a switch opens the way in; reach the chest at the centre before the toxin, then it pays), the crystal room (power the lodestones with Magic, stand on a colour's pad as its light reaches the large crystal and it stays; all four lit), the sliding statues (push the two movable groups to match the fixed ones), the suspicious grooves (one safe set to each of three lines; a wrong one springs spikes that keep hurting), the Fremennik camp (cook, smith and fletch the scout's three crates; he hands out a knife and hammer), the fishing ferret (fish, cook and throw vile fish to lead the ferret round the holes to the plate), the sliding tiles (move eight blocks back into order), the coloured recess (push or pull four blocks onto the coloured recesses and colour each with its vial from the shelves), the monolith (keep the shades off it while it charges), the collapsing room (mine the rocks; mend the struts so the small ones stay up), the ghosts (only the possessed one can be hurt), the three and ten statue weapon rooms (mine a block, carve a sword, bow or staff, arm the statues to win the combat triangle), follow the leader (copy the statues' emotes from the pads), lodestone power (carry the crystal over the gaps past the guardian sphere), the agility maze (grooves, wires, pendulum and blades), the hunter ferret (a trap from the branches, or by hand), the magical construct (carve, imbue, fit and charge a part; it clears the rune-covered doors), the grapple tightrope and winch bridge (a climbing hook from heads, meatcorn, wheel and anvil), the pondskaters (catch the one with the key), the unhappy ghost (return the ring, mend the pot and pillar, unlock the coffin and bless the remains), the broken plank bridge (jump it, take planks, lay them), the statue bridge (mend the statue with mined stone, push it onto the plate), return the flow (mend the pillars, mine the rubble), the mercenary leader (his men come while he fights), the ramokee familiars (the skinweaver heals) and the coloured ferrets (herd each onto its plate), the enigmatic hoardstalker (show it the item its riddle names: the riddles, the items and where each lies behind the side rooms' locked doors), flower roots (chop the small flowers of the big one's colour, uproot it), the poltergeist (the inscription's herb picked, consecrated and burnt in the censers, the sarcophagus opened) and the keystone bridge (mine, carve, set the keystone)
+- the lever room (all five switches down before they reset, gas for those in the room), the flip-tile room (Imbue flips a tile and its four neighbours, Force one alone and hurts, one colour solves it) and Frozen's icy pressure pad room (slide in eight directions, arms out as on 530's own ice stance 1429 whose run seq carries the slide's sounds, stopping on a pad, beside an obstacle, on the template's snow (a live game's bot of 2011) or at a wall; land on all four pads; the ice stays slippery after), the toxin maze (a switch opens the way in; reach the chest at the centre before the toxin, then it pays), the crystal room (power the lodestones with Magic, stand on a colour's pad as its light reaches the large crystal and it stays; all four lit), the sliding statues (push the two movable groups to match the fixed ones), the suspicious grooves (one safe set to each of three lines; a wrong one springs spikes that keep hurting), the Fremennik camp (cook, smith and fletch the scout's three crates; he hands out a knife and hammer), the fishing ferret (fish, cook and throw vile fish to lead the ferret round the holes to the plate), the sliding tiles (move eight blocks back into order), the coloured recess (push or pull four blocks onto the coloured recesses and colour each with its vial from the shelves), the monolith (keep the shades off it while it charges), the collapsing room (mine the rocks; mend the struts so the small ones stay up), the ghosts (only the possessed one can be hurt), the three and ten statue weapon rooms (mine a block, carve a sword, bow or staff, arm the statues to win the combat triangle), follow the leader (copy the statues' emotes from the pads), lodestone power (carry the crystal over the gaps past the guardian sphere), the agility maze (grooves, wires, pendulum and blades), the hunter ferret (a trap from the branches, or by hand), the magical construct (carve, imbue, fit and charge a part; it clears the rune-covered doors), the grapple tightrope and winch bridge (a climbing hook from heads, meatcorn, wheel and anvil), the pondskaters (catch the one with the key), the unhappy ghost (return the ring, mend the pot and pillar, unlock the coffin and bless the remains), the broken plank bridge (jump it, take planks, lay them), the statue bridge (mend the statue with mined stone, push it onto the plate), return the flow (mend the pillars, mine the rubble), the mercenary leader (his men come while he fights), the ramokee familiars (the skinweaver heals) and the coloured ferrets (herd each onto its plate), the enigmatic hoardstalker (show it the item its riddle names: the riddles, the items and where each lies behind the side rooms' locked doors), flower roots (chop the small flowers of the big one's colour, uproot it), the poltergeist (the inscription's herb picked, consecrated and burnt in the censers, the sarcophagus opened) and the keystone bridge (mine, carve, set the keystone)
 - a puzzle room's doors on are locked until it is solved (wiki puzzle list, 2011-01-04)
 
 **Ours**
@@ -193,7 +229,7 @@ Each part below says what the wiki gives and what is ours.
 - the poltergeist's ghost and round, inscription, hurt and four herbs, and flower roots' plants, colour order and turns (a fan server's)
 - the hoardstalker's place, the item's tiles and barrel, ten summoning points an asking, the unholy symbol's riddle left out (no dungeon has one), the keystone carved with a hammer (ours)
 - the timer, the gas's and Force's damage (a fan server's), the skill levels asked and their XP
-- the ice room's layouts (random, kept only when every pad and the way out can be reached), its pads staying down, the ice ending once solved (`Puzzles.kt`)
+- the ice room's layouts (random, kept only when every pad and doorway can be reached), its pads staying down, the party's bots keeping their feet once it is solved (`Puzzles.kt`)
 - the toxin maze's corridors and obstacles, its time and damage, the crystal lights' paths, the statues' squares, the camp's and the ferret's layouts and animations, the sliding tiles' shuffle and the recess blocks' start (a fan server's)
 - the sliding tiles' and recess blocks' damage and levels (a fan server's and ours)
 - the grooves' damage (a fifth of life points: the wiki gives none)
@@ -441,9 +477,10 @@ Each part below says what the wiki gives and what is ours.
 |---|---|---|
 | Gear | bonuses and wield levels (the items' pages, 2010-2011) | the anims and slots of the overworld item of the same kind |
 | Start room stations | furnace, anvils, Runecrafting altar, spinning wheel, Summoning obelisk, water trough "by complexity" (Rooms page 2010-07) | which complexity brings which (3: furnace, anvils, altar; 4: wheel; 5: obelisk, trough), as the template columns hold them (`Floors.startColumn`) |
-| Making | smelting and the smithing tables (2010-05), spinning (2011-10, the earliest with it), sewing cloth and leather, fletching bows and staves (2010-04), shafts, arrows and traps (2011-10), runes at a tenth of the overworld's XP and staves (2010-04, 2011-08), herblore's herbs, potions and secondaries (2011-06) | duskweed spinning XP (6, unknown there), a staff's fletching XP (the shortbow's), a thread a sewn piece; one made every three ticks (`Crafts.kt`) |
+| Making | smelting and the smithing tables (2010-05), spinning (2011-10, the earliest with it), sewing cloth and leather, fletching bows and staves (2010-04), shafts, arrows and traps (2011-10), runes at a fiftieth of the overworld's XP (2010-04-15 on) and staves (2010-04, 2011-08), herblore's herbs, potions and secondaries (2011-06) | duskweed spinning XP (6, unknown there), a staff's fletching XP (the shortbow's), a thread a sewn piece; one made every three ticks (`Crafts.kt`) |
 | Food and drink | branches' Firemaking levels and XP, fish and potato dishes' levels, XP and heals (life points over ten), crops' levels and XP (2010-04), potions' effects (2011-06) | burning (half at the level, 2.5% less a level, less on a range and with better branches), a fire's minute or two, a range staying lit, crops 50 ticks a stage with 3-6 harvests, weapon poison lasting while wielded (`Provisions.kt`) |
 | Hunter | traps' and mastyxes' levels and XP, big bones and hides; a higher-tier trap catches better (2010-04) | the catch chance (half at one tier, a tenth a tier above), 2-4 hides a skinning, a mastyx in 1 room in 3 from complexity 4 (`Hunter.kt`) |
+| Prayer altars | Prayer back from the floor's store (`Floors.prayerCap`), Quick-Recharge (2010-10-06); the floor's bones offered for four times burying's XP (2010-07-19 on; the Prayer page, 2010-12) | the offering's look and pace, a house altar's (`DungeonAltars.kt`); frost dragons drop dragon bones here, not their own (180 XP, 720 at an altar) |
 | Summoning | the obelisk infuses a pouch from its charm and tertiary (no shards or pouch since 28 April 2010), each family's levels and infusing XP (Dungeoneering/Summoning 2011-08); a higher charm made lower at the obelisk | renewing points to full at once; ten scrolls from a pouch at the obelisk, for no XP, as on the surface (`Summoning.kt`) |
 | Blood necklace | its pulse every 15 s: each monster next to its wearer that is fighting a player is hit for 2011's 40 (4 here, scaled down by Hitpoints below 91) and the wearer healed by what it dealt; its bonuses (+11 melee, +8 magic and ranged, attack and defence, +11 strength), neck slot, no requirement (601's obj params) (2011-10 and 2012-11 Blood necklace pages) | (`BloodNecklace.kt`) |
 | Seeker's charm | its bonuses (+15 ranged, +10 magic attack and defence, -3 melee attack, -4 strength), neck slot, no requirement; nothing more (2011-10 Seeker's charm page: no effect) | the seekers drop nothing yet (`open-notes.md`) |

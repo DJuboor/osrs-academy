@@ -251,9 +251,14 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 - No source says how a team spreads out, so these are ours: up to three rooms from the person, one of three or more (and a lone
   one) within one; two to a room with monsters, one to a key or a door; 15 to 35 ticks at the start and 4 to 14 between two jobs.
 - They all come to the person under 60% of their hitpoints in a fight, at the boss's door or in its room. One under 40% with
-  nothing to eat goes to the person and stays till 70%.
+  nothing to eat goes to the person and stays till 70%, at work on nothing but that room's keys and puzzle.
 - Their trade levels are about their Dungeoneering level (90 at most, 12 either way). A floor asks its trades of the people's
   best level, not a companion's, so none of its doors or puzzles is put out of the people's reach.
+- Their Slayer level is the person's own, and a floor's Slayer creatures come by the people's level alone: a companion helps with
+  every one that comes, and brings none that only it could hurt.
+- What a puzzle or a door asks for and nobody has (a knife, a vial, a fly fishing rod, feathers) they get from the Smuggler for
+  nothing, as they carry no coins. A puzzle of several trades they do between them, handing things on to the one who can.
+- They fish, cook and craft for no one but a puzzle: food and gear for the party are the people's to see to.
 ## stubs: the Sailors between Rellekka and Miscellania
 
 - The OSRS wiki gives the route and its quest, no fare; here it is free. The words to one who is not a Fremennik are ours.

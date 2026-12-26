@@ -20,6 +20,8 @@ import core.game.node.scenery.SceneryBuilder
 class Hoardstalker(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     override val solvedMessage = "The hoardstalker steps aside, and you hear a click. All the doors in the room are now unlocked."
     lateinit var riddle: Riddle; private set
+    /** Whether the party has heard the riddle. */
+    var told = false; private set
     lateinit var stalker: NPC
     /** The barrel holding the item, where it is a barrel's (its template tile). */
     var barrel: Pair<Int, Int>? = null; private set
@@ -84,6 +86,7 @@ class Hoardstalker(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         val points = p.skills.getLevel(Skills.SUMMONING)
         if (points <= 0) { sendMessage(p, "You need summoning points to commune with the hoardstalker."); return }
         p.skills.setLevel(Skills.SUMMONING, maxOf(0, points - POINTS))
+        told = true
         sendNPCDialogue(p, stalker.id, riddle.text, FacialExpression.THINKING)
     }
 

@@ -174,6 +174,10 @@ class DungeonListeners : InteractionListener {
 
         on(Dg.locs(DungeonAltars.ALTARS), IntType.SCENERY, "pray-at", "recharge") { player, _ -> DungeonAltars.pray(player, quick = false); true }
         on(Dg.locs(DungeonAltars.ALTARS), IntType.SCENERY, "quick-recharge") { player, _ -> DungeonAltars.pray(player, quick = true); true }
+        onUseWith(IntType.SCENERY, DungeonAltars.BONES.map { it.itemId }.toIntArray(), *Dg.locs(DungeonAltars.ALTARS)) { player, used, _ ->
+            DungeonAltars.offer(player, used.id)
+            return@onUseWith true
+        }
 
         // the start room's ladder out (601's 51156, Climb-up): a player leaves the floor before its end, as at the boss
         // room's ladder before the boss falls (it had no handler, so a floor could not be left)

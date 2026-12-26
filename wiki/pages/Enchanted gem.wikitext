@@ -1,4 +1,4 @@
-The '''enchanted gem''' lets you talk to your [[Slayer]] master from anywhere. Use it to see how many monsters are left, and to get your next task without walking back.
+The '''enchanted gem''' lets you talk to your [[Slayer]] master from anywhere. Use it to see how many monsters are left,⟦when tasks_in_person⟧ and who gave you the task.⟦else⟧ and to get your next task without walking back.⟦end⟧
 
 == Getting one ==
 Every [[Slayer]] master sells it: use Trade.
@@ -6,9 +6,9 @@ Every [[Slayer]] master sells it: use Trade.
 == Options ==
 * '''Activate''': talk to your Slayer master.
 * '''Check''': your task, how many are left and who gave it. It shows your [[Skilling master]] task too, if you have one.
-* '''Get new task''': a new task from the master who gave your last one. If you still have a task, you can cancel it for {{World|point_price|30}} Slayer points. Turael replaces another master's task for free.
+* ⟦when tasks_in_person⟧'''New tasks''' come only from your Slayer master: go back to them, or cast [[Magic#Lunar spells|NPC Contact]].⟦else⟧'''Get new task''': a new task from the master who gave your last one. If you still have a task, you can cancel it for {{World|point_price|30}} Slayer points. Turael replaces another master's task for free.⟦end⟧
 
 == Things that do the same ==
-The [[Slayer helmet]], the [[Ring of slaying]] and the [[Eternal gem]] show and get your tasks too. The eternal gem also teleports you to your master. The [[Gatherer's gem]] is the same for the Skilling master's tasks.
+The [[Slayer helmet]], the [[Ring of slaying]] and the [[Eternal gem]] ⟦when tasks_in_person⟧show your task too.⟦else⟧show and get your tasks too.⟦end⟧ The eternal gem also teleports you to your master. The [[Gatherer's gem]] is the same for the Skilling master's tasks.
 
 [[Category:Academy pages]] [[Category:Slayer]]

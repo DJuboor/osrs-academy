@@ -53,7 +53,7 @@ class NpcSoundsTest {
         assertTrue(npcs.none { it["combat_audio"] == "0,0,0" }, "no monster's three sounds all 0")
         val byId = npcs.associateBy { it["id"] as String }
         // a Brimhaven pirate, a zombie pirate, a wolf, a snake: a person's, then Jagex's own
-        for ((id, audio) in mapOf("184" to "511,513,512", "2837" to "924,926,925", "95" to "909,912,911", "128" to "797,800,798")) {
+        for ((id, audio) in mapOf("184" to "2566,513,512", "2837" to "924,926,925", "95" to "909,912,911", "128" to "797,800,798")) {
             assertEquals(audio, byId.getValue(id)["combat_audio"], "npc $id ${byId.getValue(id)["name"]}")
             assertTrue(audio.split(',').all { it.toInt() in sounds }, "npc $id: sounds the game has")
         }
@@ -77,7 +77,7 @@ class NpcSoundsTest {
             "5417" to "3326,3330,3328",  // terror dog
             "1106" to "867,868,866",     // mountain troll
             "1158" to "563,565,564", "1160" to "551,554,553",  // Kalphite Queen, each form
-            "6854" to "626,628,627", "479" to "453,455,454", "894" to "511,513,512")
+            "6854" to "626,628,627", "479" to "453,455,454", "894" to "2560,513,512")
         for ((id, audio) in expected) {
             assertEquals(audio, byId.getValue(id)["combat_audio"], "npc $id ${byId.getValue(id)["name"]}")
             assertTrue(audio.split(',').filter { it != "0" }.all { it.toInt() in sounds }, "npc $id: sounds the game has")
@@ -127,5 +127,33 @@ class NpcSoundsTest {
             "86" to "710,713,711")   // Giant rat: the Tolna rift's angry rat's
         for ((id, audio) in expected) assertEquals(audio, byId.getValue(id)["combat_audio"], "npc $id ${byId.getValue(id)["name"]}")
         assertEquals(emptyList<String>(), npcs.filter { (it["combat_audio"] as? String)?.split(",")?.contains("931") == true }.map { it["name"] as String }, "a house trap's sound")
+    }
+
+    /**
+     * People attacked with the grunt of one blocking (Jagex's human_block_1), whatever they held, or with an elf's cry.
+     * Each now makes its weapon's sound: the one 2004's configs name for that npc, else live servers' recording of it, else
+     * the one 2004's obj configs give the weapon it holds for its swing; the empty-handed punch, bowmen shoot.
+     */
+    @Test fun people_attack_with_the_sound_of_what_they_hold() {
+        val byId = npcs.associateBy { it["id"] as String }
+        val expected = mapOf(
+            "1" to "2566,513,512",       // Man: unarmed_punch
+            "27" to "2693,513,512",      // Archer: arrowlaunch2
+            "20" to "2500,513,512",      // Paladin, a longsword: hacksword_slash
+            "32" to "2567,513,512",      // Guard, named by 2004: warhammer_crush
+            "447" to "2508,513,512",     // Jail guard, a mace: mace_crush
+            "253" to "2498,513,512",     // Khazard Guard: baxe_slash
+            "191" to "2562,513,512", "478" to "2562,513,512", // a spear, not an elf's three: staff_stab
+            "188" to "160,",             // Monk of Zamorak: his fire strike's cast
+            "13" to "0,",                // Wizard: his spell plays its own
+            "4397" to "328,330,329",     // Catablepon: its own three, not a person's
+            "408" to "2321,")            // Strange Plant: triffid_attack, not a league trophy's chime
+        for ((id, audio) in expected) assertTrue((byId.getValue(id)["combat_audio"] as String).startsWith(audio), "npc $id ${byId.getValue(id)["name"]}: ${byId.getValue(id)["combat_audio"]}")
+        fun attackers(sound: String) = npcs.filter { (it["combat_audio"] as? String)?.startsWith("$sound,") == true && (it["name"] as String?).orEmpty().isNotBlank() }.map { it["name"] as String }.distinct().sorted()
+        // left as they were: a troll nobody fights, and dark wizards whose spell nothing tells of
+        assertEquals(listOf("Dark wizard", "Ug"), attackers("511"), "a grunt for an attack")
+        assertEquals(emptyList<String>(), attackers("425").filterNot { it.contains("elf", ignoreCase = true) }, "an elf's cry")
+        for (n in npcs) (n["combat_audio"] as? String)?.takeIf { it.isNotBlank() }?.split(',')?.first()?.toInt()?.takeIf { it in setOf(2497, 2498, 2500, 2508, 2548, 2549, 2562, 2565, 2566, 2567, 2693) }
+            ?.let { assertTrue(it in sounds, "npc ${n["id"]}: a sound the game has") }
     }
 }

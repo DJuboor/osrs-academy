@@ -6,7 +6,7 @@ Use a gold bar on a furnace with an eternal gem and a ring mould (carried or on 
 The eternal gem is a drop of [[Superior slayer monster]]s only.
 
 == Options ==
-* '''Check''' and '''Get new task''': as the [[Enchanted gem]]'s.
+* ⟦when tasks_in_person⟧'''Check''': as⟦else⟧'''Check''' and '''Get new task''': as⟦end⟧ the [[Enchanted gem]]'s.
 * '''Teleport''' (worn, each place is its own option): Sumona in Pollnivneach, the Slayer Tower, the Fremennik Slayer Dungeon and Tarn's Lair (after [[Haunted Mine]]). No charge is used.
 
 Use it on a plain [[Slayer helmet]] or a hood holding a plain helmet. If the helmet already has a ring, remove the helmet from its hood and disassemble it first. The fitted eternal ring keeps its unlimited teleports. Disassemble the [[Slayer helmet (ring)]] to recover both items. The separate [[Eternal gem]] removes the Task master cooldown.

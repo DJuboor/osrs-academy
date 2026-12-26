@@ -6,7 +6,7 @@ The '''gatherer's gem''' is a lime green gem that keeps you in touch with the [[
 == Options ==
 * '''Activate''': a conversation with the Skilling master: how you are doing, who and where he is, and tips for your task.
 * '''Check''': your task and what is left, such as "You're assigned to mine iron ore; only 12 more to go."
-* '''Get new task''': a new task without walking to him. With a task still going, he offers to cancel it for {{World|point_price|30}} skilling points and give you a new one, or to keep it.
+* ⟦when tasks_in_person⟧'''New tasks''' come only from the [[Skilling master]]: go back to him, or cast [[Magic#Lunar spells|NPC Contact]].⟦else⟧'''Get new task''': a new task without walking to him. With a task still going, he offers to cancel it for {{World|point_price|30}} skilling points and give you a new one, or to keep it.⟦end⟧
 
 == Made into a ring ==
 With Ring bling unlocked and 75 [[Crafting]], use the gem on a furnace with a gold bar and a ring mould to make a [[Gatherer's ring]].

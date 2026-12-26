@@ -25,7 +25,7 @@ It has 8 charges. With the last one it turns back into a gatherer's gem.
 The same in your backpack and worn:
 * '''Teleport''': to the Skilling master. It uses one charge, and works up to level 30 [[Wilderness]].
 * '''Check''': your skilling task and what is left.
-* '''Get new task''': a new task without walking to him. With a task still going, he offers to cancel it for {{World|point_price|30}} skilling points.
+* ⟦when tasks_in_person⟧'''New tasks''' come only from the [[Skilling master]]: go back to him, or cast [[Magic#Lunar spells|NPC Contact]].⟦else⟧'''Get new task''': a new task without walking to him. With a task still going, he offers to cancel it for {{World|point_price|30}} skilling points.⟦end⟧
 
 == Gatherer's ring (eternal) ==
 The '''gatherer's ring (eternal)''', with its orange gem, never runs out. Make it the same way with a [[Harvest gem]] in place of the gatherer's gem: 75 Crafting, Ring bling, a gold bar and a ring mould. Using the harvest gem on the furnace always makes this ring. In the furnace's window an [[Enchanted gem]], [[Eternal gem]] or gatherer's gem you carry goes first. The harvest gem is used up.

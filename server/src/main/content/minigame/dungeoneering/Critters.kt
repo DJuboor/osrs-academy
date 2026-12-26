@@ -259,8 +259,9 @@ class Pondskaters(dungeon: Dungeon, room: Int) : CritterRoom(dungeon, room) {
     val water = ArrayList<Pair<Int, Int>>()
     val at = ArrayList<Int>()
     private var tick = 0
-    /** The pond's middle four, south-west first (the key's), where the four gather. */
+    /** The pond's middle four, south-west first (the key's), where the four gather; whether they are gathered now (the companions wait till they part, platform.bots.minigames.daemonheim.PuzzleHands). */
     var middle: List<Pair<Int, Int>> = emptyList(); private set
+    var gathered = true; private set
 
     override fun start() {
         for (s in locs(LEDGE)) {
@@ -287,9 +288,9 @@ class Pondskaters(dungeon: Dungeon, room: Int) : CritterRoom(dungeon, room) {
     /** One turn of the cycle: gathered, the key's yawns; then they swim out to the edges, about, and back. */
     private fun cycle(t: Int) {
         when {
-            t == 0 -> for (k in skaters.indices) { at[k] = -1; swim(k, middle[k]) }
+            t == 0 -> { gathered = true; for (k in skaters.indices) { at[k] = -1; swim(k, middle[k]) } }
             t < GATHER -> if (t % 3 == 1 && !skaters[0].walkingQueue.isMoving) animate(skaters[0], Dg.seq(YAWN)) // only the key's yawns, the key on its tongue
-            t == GATHER || (t > GATHER && t % SKATE == 0) -> skate()
+            t == GATHER || (t > GATHER && t % SKATE == 0) -> { gathered = false; skate() }
         }
     }
 

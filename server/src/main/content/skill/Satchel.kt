@@ -1,5 +1,6 @@
 package content.skill
 
+import core.ServerConstants
 import core.api.addItemOrDrop
 import core.api.openDialogue
 import core.api.removeAttribute
@@ -75,8 +76,13 @@ object Satchel {
         sendMessage(player, "You have completed ${s.streak} skilling tasks in a row.")
     }
 
-    /** Get new task: a new one from the master, or, still gathering, the offer to cancel it for the Tasks tab's price ([Replace]). */
+    /** Get new task: a new one from the master, or, still gathering, the offer to cancel it for the Tasks tab's price ([Replace]).
+     *  Not where tasks come only from the masters (world.tasks_in_person). */
     fun newTask(player: Player) {
+        if (ServerConstants.TASKS_IN_PERSON) {
+            sendMessage(player, "You need to speak to the Skilling master to get a new task.")
+            return
+        }
         when (val asking = SkillingTasks.newTask(player)) {
             SkillingTasks.Assignment.STILL_GATHERING -> {
                 val price = SlayerRewardsInterface.CANCEL_PRICE

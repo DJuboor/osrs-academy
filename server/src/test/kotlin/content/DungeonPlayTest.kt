@@ -138,6 +138,46 @@ class DungeonPlayTest {
         listOf(mage, ranger, rat).forEach { it.clear() }
     }
 
+    /** A forgotten warrior's swing and its sound are his weapon's: Jagex's own for swords and mauls, 2004's for the rest. */
+    @Test fun a_forgotten_warrior_swings_and_sounds_as_his_weapon_does() = with("warriors", DungeonSettings(1, 1, DungeonSize.SMALL, 1)) { _, d ->
+        val melee = core.game.node.entity.combat.CombatStyle.MELEE
+        val sounds = core.cache.Cache.getIndexes()[4]
+        val own = mapOf(ForgottenWeapon.LONGSWORD to setOf(7050, 7051, 7052, 7054), ForgottenWeapon.RAPIER to setOf(7050, 7051, 7052, 7054),
+            ForgottenWeapon.TWO_HANDED_SWORD to (6977..6989).toSet() - 6987, ForgottenWeapon.MAUL to setOf(9206, 9208, 9214, 9219, 9220))
+        val warriors = Monsters.byName.getValue("Forgotten warrior")
+        for ((id, _) in warriors) assertNotNull(ForgottenWeapon.of(id), "warrior $id's weapon")
+        assertEquals(231, warriors.size)
+        for (w in ForgottenWeapon.values()) {
+            val m = DungeonMonster(warriors.first { ForgottenWeapon.of(it.first) == w }.first, d.map.tile(d.layout.start, 8, 8), d, d.layout.start).also { it.init() }
+            m.animator.animate(m.properties.attackAnimation)
+            val named = core.cache.def.impl.AnimationDefinition.forId(m.properties.attackAnimation.id).handledSounds?.filterNotNull().orEmpty()
+                .flatMap { s -> listOf(s[0] shr 8) + s.drop(1) }.toSet()
+            val heard = own[w]
+            if (heard != null) { assertEquals(heard, named, "$w"); assertNull(m.getAttackAudio(melee), "$w: its swing's own") }
+            else { assertTrue(named.isEmpty(), "$w"); assertEquals(w.sound, m.getAttackAudio(melee)?.id, "$w") }
+            for (s in heard ?: setOf(w.sound!!)) assertNotNull(sounds.getFileData(s, 0), "$w sound $s")
+            for (i in 1..2) assertNotNull(m.getAudio(i), "$w $i")
+            m.clear()
+        }
+        assertNull(ForgottenWeapon.of(Monsters.byName.getValue("Forgotten ranger").first().first))
+    }
+
+    /** Earth warriors and spiritual guardians hit with the mace and hammer they hold, not with a grunt; a reborn warrior's swing carries its own sounds. */
+    @Test fun monsters_with_a_hammer_sound_like_one() = with("hammers", DungeonSettings(1, 1, DungeonSize.SMALL, 1)) { _, d ->
+        for (name in listOf("Earth warrior", "Reborn warrior", "Spiritual guardian")) for ((id, _) in Monsters.byName.getValue(name)) {
+            val m = DungeonMonster(id, d.map.tile(d.layout.start, 8, 8), d, d.layout.start).also { it.init() }
+            m.animator.animate(m.properties.attackAnimation)
+            val sound = m.getAttackAudio(core.game.node.entity.combat.CombatStyle.MELEE)?.id
+            if (name == "Reborn warrior") {
+                assertNull(sound, "$name $id")
+                val own = core.cache.def.impl.AnimationDefinition.forId(m.properties.attackAnimation.id).handledSounds.filterNotNull().flatMap { s -> listOf(s[0] shr 8) + s.drop(1) }
+                for (s in own) assertNotNull(core.cache.Cache.getIndexes()[4].getFileData(s, 0), "$name sound $s")
+            } else assertEquals(org.rs09.consts.Sounds.WARHAMMER_CRUSH_2567, sound, "$name $id")
+            if (name != "Reborn warrior") for (i in 1..2) assertNotNull(m.getAudio(i), "$name $id $i")
+            m.clear()
+        }
+    }
+
     /** From inside the boss room the way back out is the floor's plain door, not a black gap. */
     @Test fun the_boss_room_shows_its_way_out() = with("bossdoor", DungeonSettings(1, 1, DungeonSize.SMALL, 1)) { _, d ->
         val boss = d.layout.boss
@@ -481,7 +521,7 @@ class DungeonPlayTest {
     @Test fun a_rooms_keys_are_two_at_most_and_lie_apart() {
         val rules = Floors.rules(DungeonSettings(20, 6, DungeonSize.LARGE, 3)) { 99 }
         val piled = (1L..300L).count { seed -> DungeonGenerator.generate(rules, seed).doors.values.filterIsInstance<Door.Key>().groupingBy { it.keyRoom }.eachCount().values.any { it > 2 } }
-        assertTrue(piled < 75, "$piled floors of 300 pile three keys in a room") // a third only where no room behind keys is left either
+        assertEquals(0, piled, "floors of 300 that pile three keys in a room")
         for (size in DungeonSize.values()) for (c in 1..6) for (seed in 0L until 60L) {
             val l = DungeonGenerator.generate(Floors.rules(DungeonSettings(1, c, size, size.minParty)) { 60 }, seed)
             assertTrue(DungeonGenerator.solvable(l.rooms, l.parent, l.doors.filterValues { it !is Door.Skill }), "$size c$c seed $seed: a key behind its own door")

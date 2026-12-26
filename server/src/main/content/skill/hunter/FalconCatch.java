@@ -8,7 +8,7 @@ import core.game.node.item.Item;
  * @author Vexia
  */
 public enum FalconCatch {
-	SPOTTED_KEBBIT(5098, 43, 104, new Item(10125)), DARK_KEBBIT(5099, 57, 132, new Item(10115)), DASHING_KEBBIT(5100, 69, 156, new Item(10127));
+	SPOTTED_KEBBIT(5098, 43, 104, new Item(10125), new CatchRate(26, 310)), DARK_KEBBIT(5099, 57, 132, new Item(10115), new CatchRate(0, 253)), DASHING_KEBBIT(5100, 69, 156, new Item(10127), new CatchRate(0, 205));
 
 	/**
 	 * Represents the npc.
@@ -31,17 +31,30 @@ public enum FalconCatch {
 	private final Item item;
 
 	/**
+	 * How often the falcon catches it (academy).
+	 */
+	private final CatchRate rate;
+
+	/**
 	 * Constructs a new {@code FalconCatch} {@code Object}.
 	 * @param npc the npc.
 	 * @param level the level.
 	 * @param experience the experience.
 	 * @param item the item.
 	 */
-	FalconCatch(int npc, int level, double experience, Item item) {
+	FalconCatch(int npc, int level, double experience, Item item, CatchRate rate) {
 		this.npc = npc;
 		this.level = level;
 		this.experience = experience;
 		this.item = item;
+		this.rate = rate;
+	}
+
+	/**
+	 * How often the falcon catches it (academy).
+	 */
+	public CatchRate getRate() {
+		return rate;
 	}
 
 	/**

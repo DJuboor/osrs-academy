@@ -79,6 +79,7 @@ public class PluginManager
 		net.runelite.client.plugins.supplytracker.SupplyTrackerPlugin.class,
 		net.runelite.client.plugins.woodcutting.WoodcuttingPlugin.class,
 		net.runelite.client.plugins.mining.MiningPlugin.class,
+		net.runelite.client.plugins.hunter.HunterPlugin.class, // academy: RuneLite's Hunter on this world's traps
 		net.runelite.client.plugins.slayer.SlayerPlugin.class,
 		net.runelite.client.plugins.skillingtask.SkillingSlayerPlugin.class, // academy: the Skilling master's tasks
 		net.runelite.client.plugins.barrows.BarrowsPlugin.class,

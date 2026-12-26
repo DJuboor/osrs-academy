@@ -15,14 +15,14 @@ import core.plugin.Plugin;
 public final class WaterSkinPlugin extends UseWithHandler {
 
 	/**
-	 * Represents the full skill item.
+	 * Represents the full skin item.
 	 */
-	private final Item FULL_SKIN = new Item(1823);
+	private static final int FULL_SKIN = 1823;
 
 	/**
-	 * Represents data of water skin filling vessils.
+	 * Represents data of water skin filling vessils: full, emptied, and (academy) the doses each holds, as in OSRS.
 	 */
-	private final int[][] data = new int[][] { { 1937, 1935 }, { 1929, 1925 }, { 1921, 1923 }, { 227, 229 } };
+	private final int[][] data = new int[][] { { 1937, 1935, 2 }, { 1929, 1925, 4 }, { 1921, 1923, 3 }, { 227, 229, 1 } };
 
 	/**
 	 * Constructs a new {@code WaterSkinPlugin} {@code Object}.
@@ -44,9 +44,9 @@ public final class WaterSkinPlugin extends UseWithHandler {
 		final Item waterSkin = event.getUsedItem().getName().contains("skin") ? event.getUsedItem() : event.getBaseItem();
 		final Item vessil = !event.getUsedItem().getName().contains("skin") ? event.getUsedItem() : event.getBaseItem();
 		if (event.getPlayer().getInventory().remove(waterSkin)) {
-			event.getPlayer().getInventory().add(vessil.getId() == 227 ? new Item(waterSkin.getId() - 2) : FULL_SKIN);
 			for (int i = 0; i < data.length; i++) {
 				if (data[i][0] == vessil.getId() && event.getPlayer().getInventory().remove(vessil)) {
+					event.getPlayer().getInventory().add(new Item(Math.max(FULL_SKIN, waterSkin.getId() - 2 * data[i][2])));
 					event.getPlayer().getInventory().add(new Item(data[i][1]));
 				}
 			}

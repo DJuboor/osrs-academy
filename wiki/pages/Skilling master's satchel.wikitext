@@ -11,10 +11,10 @@ Carried in your backpack or worn (shield slot), it works on your current skillin
 
 == Options ==
 * '''Check''': your task, what is left, and how many tasks you have done in a row.
-* '''Get new task''': a task from the Skilling master without walking to him. With a task still going, it offers to cancel it for {{World|point_price|30}} skilling points and give a new one at once, or to keep it.
+* ⟦when tasks_in_person⟧'''New tasks''' come only from the [[Skilling master]]: go back to him, or cast [[Magic#Lunar spells|NPC Contact]].⟦else⟧'''Get new task''': a task from the Skilling master without walking to him. With a task still going, it offers to cancel it for {{World|point_price|30}} skilling points and give a new one at once, or to keep it.⟦end⟧
 
 == In the cape ==
-Use the satchel on a [[Skilling master's cape]] to set it in. The cape, carried or worn, then does everything above and gets Check, Get new task and Remove satchel; Remove satchel gives the satchel back. See [[Skilling master's cape]].
+Use the satchel on a [[Skilling master's cape]] to set it in. The cape, carried or worn, then does everything above and gets Check⟦when tasks_in_person⟧⟦else⟧, Get new task⟦end⟧ and Remove satchel; Remove satchel gives the satchel back. See [[Skilling master's cape]].
 
 == Other facts ==
 * No requirements and no stats.

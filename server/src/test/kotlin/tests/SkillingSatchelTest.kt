@@ -92,6 +92,27 @@ class SkillingSatchelTest {
         Assertions.assertTrue(player.inventory.containsItem(Item(Satchel.ID)), "given back")
     }
 
+    @Test fun noItemGivesATaskWhereTheyComeOnlyFromTheMaster() {
+        SkillingTasks.of(player).task = null
+        try {
+            core.ServerConstants.TASKS_IN_PERSON = true
+            for (id in intArrayOf(Satchel.ID, content.skill.SkillingGem.ID, content.skill.SkillingRing.ETERNAL) + content.skill.SkillingRing.RINGS) {
+                player.inventory.clear()
+                player.inventory.add(Item(id))
+                core.game.interaction.InteractionListeners.run(id, core.game.interaction.IntType.ITEM, "Get new task", player, player.inventory[0])
+                Assertions.assertNull(SkillingTasks.of(player).active, "item $id")
+            }
+            // the master himself, by NPC Contact: his picture, then "I need another assignment."
+            content.interfaces.NPCContactInterface().defineInterfaceListeners()
+            SkillingTasks.of(player).completed = 1
+            core.game.interaction.InterfaceListeners.run(player, core.game.component.Component(429), 155, 53, -1, -1)
+            repeat(20) { if (SkillingTasks.of(player).active == null) player.dialogueInterpreter.handle(0, 2) }
+            Assertions.assertNotNull(SkillingTasks.of(player).active, "the Skilling master answers NPC Contact")
+        } finally {
+            core.ServerConstants.TASKS_IN_PERSON = false
+        }
+    }
+
     @Test fun wornSatchelHasCheckAndGetNewTask() {
         Assertions.assertEquals(listOf("Check", "Get new task"), ItemOps.options(Satchel.ID, ItemOps.WORN))
     }

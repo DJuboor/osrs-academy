@@ -2,6 +2,7 @@ package content.skill.slayer
 
 import content.data.EnchantedJewellery
 import content.data.Quests
+import core.ServerConstants
 import core.api.Container
 import core.api.addItemOrDrop
 import core.api.hasRequirement
@@ -135,7 +136,7 @@ object SlayerHelmetRing {
     @JvmStatic
     fun examine(player: Player, id: Int): String? {
         if (id in SlayerItems.HELMETS && (player.inventory.contains(id, 1) || player.equipment.contains(id, 1)))
-            return "${ItemDefinition.forId(id).examine} Check and Get new task work without a ring."
+            return "${ItemDefinition.forId(id).examine} ${if (ServerConstants.TASKS_IN_PERSON) "Check works" else "Check and Get new task work"} without a ring."
         if (id != HELM) return null
         val helm = player.equipment.toArray().firstOrNull { it?.id == HELM } ?: player.inventory.toArray().firstOrNull { it?.id == HELM }
         val base = ItemDefinition.forId(HELM).examine

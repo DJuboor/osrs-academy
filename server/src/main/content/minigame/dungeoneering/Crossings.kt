@@ -138,7 +138,7 @@ class AgilityMaze(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
 
     override fun start() {}
 
-    private fun inside(s: Scenery, l: Location) = l.x in s.location.x until s.location.x + s.sizeX && l.y in s.location.y until s.location.y + s.sizeY
+    internal fun inside(s: Scenery, l: Location) = l.x in s.location.x until s.location.x + s.sizeX && l.y in s.location.y until s.location.y + s.sizeY
 
     override fun step(p: Player, from: Location, to: Location): Boolean {
         val trap = locs(*TRAPS.toIntArray()).firstOrNull { inside(it, to) && !inside(it, from) } ?: return true
@@ -151,7 +151,7 @@ class AgilityMaze(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     }
 
     /** The open tile past trap [s], straight across from [from] or the nearest to that. */
-    private fun over(s: Scenery, from: Location): Location {
+    internal fun over(s: Scenery, from: Location): Location {
         val l = s.location; val w = s.sizeX; val h = s.sizeY
         val (far, side) = when {
             from.x < l.x -> from.transform(w + l.x - from.x, 0, 0) to (0 until h).map { Location.create(l.x + w, l.y + it, l.z) }
@@ -191,7 +191,7 @@ class AgilityMaze(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         /** 601's wall of wires, pendulum and spinning blades (walked into), the grooves (634's, stepped onto), the door. */
         val TRAPS = listOf(49656, 49659, 49662)
         /** The one walked through: the template fences off the others' tiles. */
-        private const val BLADES = 49662
+        const val BLADES = 49662
         const val GROOVES = 49665
         const val DOOR = 49693
     }

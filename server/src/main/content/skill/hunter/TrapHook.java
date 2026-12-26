@@ -35,9 +35,8 @@ public class TrapHook {
 	 * @return the location.
 	 */
 	public Location getChanceLocation() {
-		final double chance = wrapper.getChanceRate();
 		final int roll = RandomFunction.random(99);
-		final double successChance = (GameWorld.getSettings().isDevMode() ? 100 : 55.0) + chance;
+		final double successChance = (GameWorld.getSettings().isDevMode() ? 100 : 55.0); // academy: bait and smoke help the catch, not the walk (TrapWrapper.getBonus)
 		if (successChance > roll) {
 			return RandomFunction.getRandomElement(locations);
 		}
