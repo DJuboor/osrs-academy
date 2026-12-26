@@ -27,6 +27,9 @@ public final class Port {
 	private static final Map<String, String[]> ABSENTS = new TreeMap<>(); // name+desc: what it stands for
 	private static final Map<String, Boolean> HAS = new HashMap<>();
 	private static final Set<String> COMPATS = new HashSet<>(), OBJECT = Set.of("wait()V", "wait(J)V", "notify()V", "notifyAll()V", "getClass()Ljava/lang/Class;");
+	/** Methods without their lock: a page's threads take turns only where one waits, and in these nothing does, so none
+	 *  can be met halfway. With it each may wait, and so may all that calls them: every GL call, for the names GlRenderer interns. */
+	private static final Set<String> TURNS = Set.of("rt4/JagString.intern", "rt4/Buffer.allocate", "rt4/Bzip2Decompressor.bunzip2");
 	private static ClassLoader real;
 
 	private static final class Gen {
@@ -218,8 +221,9 @@ public final class Port {
 		ClassVisitor calls = new ClassVisitor(Opcodes.ASM9, new ClassRemapper(w, NAMES)) {
 			@Override
 			public MethodVisitor visitMethod(int access, String n, String d, String s, String[] e) {
-				if (n.equals("fillInStackTrace")) {
-					access &= ~Opcodes.ACC_SYNCHRONIZED; // a lock may wait, and so would every method that checks an index (tools/patch.py, TClass)
+				boolean turns = TURNS.contains(r.getClassName() + "." + n) || n.equals("fillInStackTrace"); // that one: every index and null check makes an exception
+				if (turns) {
+					access &= ~Opcodes.ACC_SYNCHRONIZED;
 				}
 				return new MethodVisitor(Opcodes.ASM9, super.visitMethod(access, n, d, s, e)) {
 					@Override
@@ -231,6 +235,11 @@ public final class Port {
 						}
 						member(owner, name, desc, op == Opcodes.INVOKESTATIC ? Opcodes.ACC_STATIC : 0, itf);
 						super.visitMethodInsn(op, owner, name, desc, itf);
+					}
+
+					@Override
+					public void visitInsn(int op) {
+						super.visitInsn(turns && (op == Opcodes.MONITORENTER || op == Opcodes.MONITOREXIT) ? Opcodes.POP : op);
 					}
 
 					@Override
