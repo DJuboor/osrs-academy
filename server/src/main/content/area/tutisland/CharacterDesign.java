@@ -174,9 +174,11 @@ public final class CharacterDesign {
 	 */
 	public static boolean handleButtons(Player player, int buttonId) {
 		switch (buttonId) {
-		case 37:
-		case 40:
-			player.getSettings().toggleMouseButton();
+		case 37: // two buttons
+		case 40: // one button
+			if (player.getSettings().isSingleMouseButton() != (buttonId == 40)) {
+				player.getSettings().toggleMouseButton();
+			}
 			break;
 		case 92://hair style left arrow
 		case 93://hair style right arrow

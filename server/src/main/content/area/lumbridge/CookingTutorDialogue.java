@@ -120,7 +120,7 @@ public final class CookingTutorDialogue extends DialoguePlugin {
 			stage = 20;
 			break;
 		case 230:
-			interpreter.sendDoubleItemMessage(6697, 1985, "The nearest dairy cow is noth of the nearby water mill. Take buckets of milk with you to the churn and use the milk on the churn to make butter or cheese.");
+			interpreter.sendDoubleItemMessage(6697, 1985, "The nearest dairy cow is north of the nearby water mill. Take buckets of milk with you to the churn and use the milk on the churn to make butter or cheese.");
 			stage = 20;
 			break;
 		case 240:

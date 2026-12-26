@@ -54,7 +54,7 @@ public final class MiningtutorDialogue extends DialoguePlugin {
 				stage = 10;
 				break;
 			case 2:
-				interpreter.sendDialogues(player, FacialExpression.HALF_GUILTY, "Are there are mining related quests?");
+				interpreter.sendDialogues(player, FacialExpression.HALF_GUILTY, "Are there any mining related quests?");
 				stage = 20;
 				break;
 			case 3:
@@ -72,7 +72,7 @@ public final class MiningtutorDialogue extends DialoguePlugin {
 			stage = 12;
 			break;
 		case 12:
-			interpreter.sendDialogues(npc, FacialExpression.HALF_GUILTY, "To mine, simply click on the rock to mine it, but make", "sue you have your pick with you.");
+			interpreter.sendDialogues(npc, FacialExpression.HALF_GUILTY, "To mine, simply click on the rock to mine it, but make", "sure you have your pick with you.");
 			stage = 13;
 			break;
 		case 13:

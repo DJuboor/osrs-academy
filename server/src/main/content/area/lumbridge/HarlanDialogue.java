@@ -118,7 +118,7 @@ public final class HarlanDialogue extends DialoguePlugin {
 			}
 			if (hasItem(SHIELD)) {
 				interpreter.sendDialogues(npc, null, "You already have a shield but I can give you a sword.");
-				stage = 16;
+				stage = 19;
 				return true;
 			}
 			if (hasItem(SWORD)) {
@@ -143,6 +143,14 @@ public final class HarlanDialogue extends DialoguePlugin {
 			break;
 		case 18:
 			end();
+			break;
+		case 19:
+			if (player.getInventory().add(SWORD)) {
+				interpreter.sendItemMessage(SWORD, "Harlan gives you a training sword.");
+			} else {
+				end();
+			}
+			stage = 18;
 			break;
 		case 20:
 			interpreter.sendDialogues(npc, null, "Of course. Skillcapes are a symbol of achievement. Only", "people who have mastered a skill and reached level 99", "can get their hands on them and gain the benefits they", "carry. Is there something else I can help you with,");

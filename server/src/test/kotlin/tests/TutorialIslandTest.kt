@@ -4,21 +4,27 @@ import MockPlayer
 import MockSession
 import TestUtils
 import com.moandjiezana.toml.Toml
+import content.area.tutisland.CharacterDesign
 import content.area.tutisland.TutorialFireReceiver
 import content.area.tutisland.TutorialInteractionReceiver
 import content.area.tutisland.TutorialMagicTutorDialogueFile
 import content.area.tutisland.TutorialStage
 import content.quest.plaguecity.PlagueCityListeners
 import core.api.getAttribute
+import core.api.getVarbit
+import core.api.getVarp
 import core.api.setAttribute
 import core.game.dialogue.DialogueLabeller
 import core.game.event.InteractionEvent
 import core.game.event.LitFireEvent
 import core.game.event.TickEvent
+import core.game.interaction.IntType
+import core.game.interaction.InteractionListeners
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.link.HintIconManager
 import core.game.node.entity.player.link.quest.QuestRepository
 import core.game.node.entity.skill.Skills
+import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.system.config.NPCSpawner
@@ -41,7 +47,7 @@ import platform.scaling.Preset
 
 /** Tutorial Island's stages with the academy's conveniences: each way the world offers to do a step passes it. */
 class TutorialIslandTest {
-    companion object { init { TestUtils.preTestSetup() } }
+    companion object { init { TestUtils.preTestSetup(); content.area.tutisland.TutorialListeners().defineListeners() } }
 
     private fun onStage(name: String, stage: Int) = TestUtils.getMockPlayer(name).also {
         it.flagTutComplete(false)
@@ -223,6 +229,183 @@ class TutorialIslandTest {
             assertFalse(TutorialStage.smithingLocked(p, Items.BRONZE_DAGGER_1205))
             p.flagTutComplete(true)
             assertFalse(TutorialStage.smithingLocked(p, Items.BRONZE_MED_HELM_1139))
+        }
+    }
+
+    /** What the packets of [block] say to [p], as text. */
+    private fun said(p: MockPlayer, block: () -> Unit): String {
+        val from = sent(p).size
+        block()
+        return sent(p).drop(from).joinToString("\n") { String(it.payload, Charsets.ISO_8859_1) }
+    }
+
+    /** [option] on [target], as when the player has walked up to it. */
+    private fun act(p: MockPlayer, target: Scenery, option: String) = InteractionListeners.get(target.id, IntType.SCENERY.ordinal, option)!!.invoke(p, target)
+
+    /** The island's doors and gates, each with its tile and the step it ends. */
+    private val doors = mapOf(3014 to (Location(3098, 3107) to 3), 3016 to (Location(3089, 3091) to 16), 3017 to (Location(3079, 3084) to 17),
+        3018 to (Location(3072, 3090) to 22), 3019 to (Location(3086, 3126) to 26), 3021 to (Location(3095, 9502) to 43),
+        3024 to (Location(3125, 3124) to 57), 3025 to (Location(3130, 3124) to 59), 3026 to (Location(3122, 3102) to 66))
+    private fun open(p: MockPlayer, door: Int, taken: Boolean = false): Boolean {
+        val tile = doors[door]!!.first
+        val at = (Direction.values().map { tile.transform(it) } + tile).firstNotNullOf { l -> RegionManager.getObject(l)?.takeIf { it.id == door } }
+        val free = at.charge
+        p.logoutListeners.remove("autowalk")
+        p.location = at.location
+        if (taken) at.charge = 88 // DoorActionHandler's: somebody is walking through
+        act(p, at, "open")
+        at.charge = free
+        return "autowalk" in p.logoutListeners
+    }
+
+    /** A door ends its step by letting the player through: with somebody else in it the step stays, and one who is put
+     *  back on its near side (a logout in the doorway) is let through again. */
+    @Test fun aDoorNeverLocksThePlayerIn() {
+        onStage("tut-doors", 1).use { p ->
+            val wrong = ArrayList<String>()
+            for ((door, at) in doors) {
+                val step = at.second
+                fun now() = getAttribute(p, "tutorial:stage", 0)
+                setAttribute(p, "tutorial:stage", step - 1)
+                if (open(p, door) || now() != step - 1) wrong.add("$door opens before its step")
+                setAttribute(p, "tutorial:stage", step)
+                if (open(p, door, taken = true) || now() != step) wrong.add("$door ends step $step with somebody else in it")
+                if (!open(p, door) || now() != step + 1) wrong.add("$door does not open at step $step")
+                if (!open(p, door) || now() != step + 1) wrong.add("$door is shut after its step")
+            }
+            assertEquals(emptyList<String>(), wrong)
+        }
+    }
+
+    /** The designer's two mice each set what they are drawn as, clicked once or again. */
+    @Test fun theDesignersMouseIsTheOneClicked() {
+        onStage("tut-mouse", 0).use { p ->
+            for ((button, single) in listOf(37 to false, 37 to false, 40 to true, 40 to true, 37 to false)) {
+                CharacterDesign.handleButtons(p, button)
+                assertEquals(single, p.settings.isSingleMouseButton, "button $button")
+            }
+        }
+    }
+
+    /** The first screen's box speaks of the designer alone, for as long as it is open. */
+    @Test fun theDesignersStepSaysNothingOfAnArrow() {
+        onStage("tut-design", 0).use { p ->
+            val text = said(p) { TutorialStage.load(p, 0); TestUtils.advanceTicks(12, false) }
+            assertTrue("design your character" in text)
+            assertFalse("flashing" in text, "no arrow is up yet")
+        }
+    }
+
+    /** The worn tab's step says what to click, at once; a player who has moved on is not told it again. */
+    @Test fun theWornTabsStepSaysWhatToClick() {
+        onStage("tut-worn", 45).use { p ->
+            assertFalse("dagger" in said(p) { TutorialStage.load(p, 45) }, "the dagger is the next step's")
+            setAttribute(p, "tutorial:stage", 46)
+            TutorialStage.load(p, 46)
+            assertFalse("Wielding weapons" in said(p) { TestUtils.advanceTicks(12, false) })
+        }
+    }
+
+    /** A tab's arrow is up until it is opened, and the progress bar only grows. */
+    @Test fun theTabsArrowGoesOnceItIsOpened() {
+        onStage("tut-tabs", 5).use { p ->
+            var bar = 0
+            for (stage in 5..22) {
+                setAttribute(p, "tutorial:stage", stage)
+                TutorialStage.load(p, stage)
+                assertEquals(mapOf(5 to 4, 10 to 2, 21 to 14)[stage] ?: 0, getVarbit(p, 3756), "the tab arrow at step $stage")
+                assertTrue(getVarp(p, 406) >= bar, "the bar at step $stage")
+                bar = getVarp(p, 406)
+            }
+        }
+    }
+
+    @Test fun skippingFromATabsStepTakesItsArrowAway() {
+        TestUtils.getMockPlayer("tut-skip-arrow").use { p ->
+            TutorialStage.load(p, 1)
+            assertEquals(12, getVarbit(p, 3756))
+            TutorialStage.load(p, 71)
+            assertEquals(0, getVarbit(p, 3756))
+        }
+    }
+
+    /** One who logs in has every tab the steps before opened, and is told to do again what the logout broke off. */
+    @Test fun loggingInComesBackToTheStep() {
+        onStage("tut-login", 1).use { p ->
+            fun login(stage: Int) { setAttribute(p, "tutorial:stage", stage); TutorialStage.load(p, stage, login = true) }
+            login(27); assertEquals(null, p.interfaceManager.tabs[2])
+            login(28); assertEquals(Components.QUESTJOURNAL_V2_274, p.interfaceManager.tabs[2]?.id)
+            login(49); login(50); assertTrue(p.interfaceManager.tabs[0] != null, "the combat tab")
+            for ((waiting, again) in mapOf(7 to 6, 9 to 8, 13 to 12, 36 to 35, 42 to 41, 52 to 51)) {
+                login(waiting)
+                assertEquals(again, getAttribute(p, "tutorial:stage", 0), "logged out at $waiting")
+            }
+        }
+    }
+
+    /** The shrimp's step asks for a fire first, and for the shrimp on it once it is lit. */
+    @Test fun theShrimpWantsAFireFirst() {
+        onStage("tut-shrimp", 14).use { p ->
+            assertTrue("First light a" in said(p) { TutorialStage.load(p, 14) })
+            p.inventory.add(Item(Items.RAW_SHRIMPS_317))
+            assertTrue("the fire you just lit" in said(p) { TutorialFireReceiver.process(p, LitFireEvent(Items.LOGS_1511)) })
+            assertEquals(14, getAttribute(p, "tutorial:stage", 0))
+        }
+    }
+
+    /** What an instructor hands over is never lost: a tool lost while the shrimp burnt, or one given to a full pack. */
+    @Test fun theInstructorsToolsAreAlwaysToBeHad() {
+        onStage("tut-tools", 15).use { p ->
+            DialogueLabeller.open(p, content.area.tutisland.SurvivalExpertDialogueFile(), NPC(NPCs.SURVIVAL_EXPERT_943, p.location))
+            assertEquals(1, p.inventory.getAmount(Items.BRONZE_AXE_1351), "a spare axe at the burnt shrimp's step")
+            for ((stage, tool) in mapOf(35 to Items.BRONZE_PICKAXE_1265, 41 to Items.HAMMER_2347)) {
+                p.inventory.clear()
+                if (stage == 41) p.inventory.add(Item(Items.BRONZE_PICKAXE_1265))
+                p.inventory.add(Item(Items.TIN_ORE_438, p.inventory.freeSlots()))
+                setAttribute(p, "tutorial:stage", stage)
+                DialogueLabeller.open(p, content.area.tutisland.MiningInstructorDialogueFile(), NPC(NPCs.MINING_INSTRUCTOR_948, p.location))
+                assertTrue(GroundItemManager.get(tool, p.location, p) != null, "$tool with a full pack")
+            }
+        }
+    }
+
+    /** Bread baked and bars smelted again, later on, take nobody back to those steps. */
+    @Test fun doingAStepAgainGoesNowhere() {
+        onStage("tut-again", 44).use { p ->
+            p.inventory.add(Item(Items.BREAD_DOUGH_2307), Item(Items.COPPER_ORE_436), Item(Items.TIN_ORE_438))
+            val text = said(p) {
+                act(p, Scenery(3039, p.location), "use"); TestUtils.advanceTicks(20, false)
+                act(p, Scenery(3044, p.location), "use"); TestUtils.advanceTicks(20, false)
+            }
+            assertEquals(1, p.inventory.getAmount(Items.BREAD_2309))
+            assertEquals(1, p.inventory.getAmount(Items.BRONZE_BAR_2349))
+            assertEquals(44, getAttribute(p, "tutorial:stage", 0))
+            assertFalse("made a bronze bar!" in text)
+        }
+    }
+
+    /** Dough mixed at its step ends it; from the chef's second flour and water, later on, it is only dough. */
+    @Test fun mixingDoughAgainGoesNowhere() {
+        content.skill.cooking.DoughMakingListener().defineListeners()
+        onStage("tut-dough", 19).use { p ->
+            for ((step, after) in listOf(19 to 20, 20 to 20, 30 to 30)) {
+                p.inventory.clear()
+                p.inventory.add(Item(Items.BUCKET_OF_WATER_1929), Item(Items.POT_OF_FLOUR_1933))
+                setAttribute(p, "tutorial:stage", step)
+                val water = p.inventory.get(Item(Items.BUCKET_OF_WATER_1929))
+                val flour = p.inventory.get(Item(Items.POT_OF_FLOUR_1933))
+                InteractionListeners.get(water.id, flour.id, IntType.ITEM.ordinal)!!.invoke(p, water, flour)
+                assertEquals(1, p.inventory.getAmount(Items.BREAD_DOUGH_2307), "dough at step $step")
+                assertEquals(after, getAttribute(p, "tutorial:stage", 0), "mixed at step $step")
+            }
+        }
+    }
+
+    /** The bank's step is done by a banker's Bank as by the booth beside him. */
+    @Test fun theBankersBankPassesTheBankStep() {
+        onStage("tut-banker", 56).use { p ->
+            TutorialInteractionReceiver.process(p, InteractionEvent(NPC(494, p.location), "bank"))
+            assertEquals(57, getAttribute(p, "tutorial:stage", 0))
         }
     }
 
