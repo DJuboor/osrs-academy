@@ -62,13 +62,13 @@ class TimerManager (val entity: Entity) {
 
     fun saveTimers (root: JSONObject) {
         for (timer in activeTimers) {
-            if (timer !is PersistTimer) continue
+            if (timer !is PersistTimer || timer in toRemoveTimers) continue // academy: one removed this tick is gone (a player saved as they leave)
             val obj = JSONObject()
             timer.save(obj, entity)
             root [timer.identifier] = obj
         }
         for (timer in newTimers) {
-            if (timer !is PersistTimer) continue
+            if (timer !is PersistTimer || timer in toRemoveTimers) continue // academy: one removed this tick is gone (a player saved as they leave)
             val obj = JSONObject()
             timer.save(obj, entity)
             root [timer.identifier] = obj
