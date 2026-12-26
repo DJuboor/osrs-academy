@@ -1,5 +1,6 @@
 package platform.agent
 
+import content.interfaces.BookInterface
 import core.cache.def.impl.ComponentType
 import core.cache.def.impl.IfaceDefinition
 import core.game.node.entity.player.Player
@@ -40,6 +41,10 @@ object Screen {
             // the house's teleport windows, drawn by the client from one packed line: their rows by name
             content.skill.construction.JewelleryBox.IFACE -> out.putAll(content.skill.construction.JewelleryBox.buttons(p))
             content.skill.construction.PortalNexus.IFACE -> out.putAll(content.skill.construction.PortalNexus.buttons(p))
+            // a book's arrows, which are pictures only
+            BookInterface.FANCY_BOOK_26 -> out.putAll(arrows(BookInterface.FANCY_BOOK_26_BUTTON_IDS))
+            BookInterface.FANCY_BOOK_2_27 -> out.putAll(arrows(BookInterface.FANCY_BOOK_2_27_BUTTON_IDS))
+            BookInterface.FANCY_BOOK_3_49 -> out.putAll(arrows(BookInterface.FANCY_BOOK_3_49_BUTTON_IDS))
         }
         val wi = p.getExtension<core.game.node.entity.combat.equipment.WeaponInterface>(core.game.node.entity.combat.equipment.WeaponInterface::class.java)
         if (wi != null && wi.weaponInterface.interfaceId == id) {
@@ -53,6 +58,8 @@ object Screen {
         }
         return out
     }
+
+    private fun arrows(ids: Array<Int>) = mapOf(ids[0] to ("Previous page" to listOf("Turn")), ids[1] to ("Next page" to listOf("Turn")))
 
     /**
      * The duel set-up screens' rule boxes (friendly 637, staked 631) by component, each with whether it is ticked: the

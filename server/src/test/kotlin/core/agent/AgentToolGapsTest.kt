@@ -289,6 +289,23 @@ class AgentToolGapsTest {
         }
     }
 
+    /** A book's arrows are pictures with no words of their own, so interface did not list them and no page could be turned. */
+    @Test fun aBooksArrowsReadByNameAndTurnItsPages() {
+        val books = content.interfaces.BookInterface()
+        books.defineInterfaceListeners()
+        val of = content.interfaces.BookInterface.Companion
+        agent("gapbook").use { p ->
+            for (book in listOf(of.FANCY_BOOK_26, of.FANCY_BOOK_2_27, of.FANCY_BOOK_3_49)) {
+                val pages = Array(2) { content.interfaces.PageSet(content.interfaces.Page(content.interfaces.BookLine("page ${it + 1}", 97))) }
+                of.openBook(p, book) { r, _, _ -> of.pageSetup(r, book, "A book", pages); true }
+                fun arrows() = ((call("interface", "gapbook", "id" to book)["interfaces"] as List<Map<String, Any?>>).single()["buttons"] as List<Map<String, Any?>>).filter { it["options"] == listOf("Turn") }.associate { it["label"] to it["component"] }
+                assertEquals(setOf("Next page"), arrows().keys, "$book: its first page")
+                call("press_button", "gapbook", "interface" to book, "component" to arrows()["Next page"])
+                assertEquals(setOf("Previous page"), arrows().keys, "$book: its last page")
+            }
+        }
+    }
+
     /** Home Teleport's channel reads as busy "teleporting": cast_spell answered "idle" at once while the player still
      *  stood at the Void Knights' Outpost, and the cast looked like nothing. */
     @Test fun aHomeTeleportReadsAsTeleportingUntilItLands() {
