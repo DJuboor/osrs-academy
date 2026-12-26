@@ -1410,11 +1410,7 @@ public class Cs1ScriptRunner {
 						ScriptRunner.run(hookRequest);
 					}
 					if (InterfaceList.dragTargetComponent != null && InterfaceList.getDragRenderParent(draggedComponent) != null) {
-						Protocol.outboundBuffer.p1isaac(79);
-						Protocol.outboundBuffer.mp4(draggedComponent.id);
-						Protocol.outboundBuffer.ip2(InterfaceList.dragTargetComponent.createdComponentId);
-						Protocol.outboundBuffer.p4(InterfaceList.dragTargetComponent.id);
-						Protocol.outboundBuffer.ip2(draggedComponent.createdComponentId);
+						ClientProt.sendDrag(draggedComponent.id, draggedComponent.createdComponentId, InterfaceList.dragTargetComponent.id, InterfaceList.dragTargetComponent.createdComponentId);
 					}
 				} else if ((VarpDomain.mouseButtons == 1 || MiniMenu.isComponentOptionAction(MiniMenu.size - 1)) && MiniMenu.size > 2) {
 					ScriptRunner.layoutMiniMenu();

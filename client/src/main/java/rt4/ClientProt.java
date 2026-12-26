@@ -33,6 +33,16 @@ public class ClientProt {
 	public static final int CLOSE_MODAL = 184;
 	public static final int NO_TIMEOUT = 93; // assumed
 
+	/** academy: one component dragged onto another (530's IF_BUTTOND): the slots are the created children's, -1 for a component of the interface's own. */
+	public static void sendDrag(int from, int slot, int to, int toSlot) {
+		AcademyDriver.sent(from, slot, to, toSlot);
+		Protocol.outboundBuffer.p1isaac(79);
+		Protocol.outboundBuffer.mp4(from);
+		Protocol.outboundBuffer.ip2(toSlot);
+		Protocol.outboundBuffer.p4(to);
+		Protocol.outboundBuffer.ip2(slot);
+	}
+
 	@OriginalMember(owner = "client!vg", name = "a", descriptor = "(Lclient!na;IIBI)V")
 	public static void sendButtonClick(@OriginalArg(0) JagString opBase, @OriginalArg(1) int childId, @OriginalArg(2) int op, @OriginalArg(4) int componentId) {
 		@Pc(8) Component component = InterfaceList.getComponent(componentId, childId);
@@ -57,6 +67,7 @@ public class ClientProt {
 		if (AcademyFleet.closeLocally(componentId)) { // academy: the world map's Close while a watch opened it here
 			return;
 		}
+		AcademyDriver.sent(componentId, childId, op); // academy: the test client's log
 		if (op == 1) {
 			Protocol.outboundBuffer.p1isaac(155);
 			Protocol.outboundBuffer.p4(componentId);
