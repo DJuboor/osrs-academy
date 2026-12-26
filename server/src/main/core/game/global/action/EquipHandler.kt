@@ -114,7 +114,7 @@ class EquipHandler : InteractionListener {
             if (slot < 0 || slot > 13) {
                 return
             }
-            val item = player.equipment[slot] ?: return
+            val item = player.equipment[slot]?.takeIf { it.id == itemId } ?: return // academy: the item clicked, by its own rules
             val lock = player.locks.equipmentLock
             if (lock != null && lock.isLocked) {
                 if (lock.message != null) {

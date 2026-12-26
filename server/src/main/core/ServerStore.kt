@@ -89,6 +89,12 @@ class ServerStore : PersistWorld {
             fileMap[name] = data
         }
 
+        /** Forgets archive [name], its file too: what it held is in the world again. */
+        fun forget(name: String) {
+            fileMap.remove(name)
+            ServerConstants.STORE_PATH?.let { File(it, "$name.json").delete() }
+        }
+
         fun clearDailyEntries() {
             fileMap.keys.toTypedArray().forEach {
                 if(it.toLowerCase().contains("daily")) fileMap[it]?.clear()

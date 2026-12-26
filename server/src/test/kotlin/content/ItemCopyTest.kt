@@ -9,11 +9,24 @@ import content.boss.zulrah.ZulrahItems
 import content.data.EnchantedJewellery
 import content.quest.dwarfcannon.DMCHandler
 import content.quest.ratcatchers.RatPits
+import content.skill.construction.Servant
+import content.skill.construction.ServantErrands
+import content.skill.construction.ServantType
+import content.skill.hunter.ImpBoxListener
 import content.skill.summoning.BurdenBeast
 import content.skill.summoning.BurdenInterfacePlugin
+import content.skill.summoning.FamiliarSpecial
 import content.skill.summoning.PackYakNPC
 import content.skill.summoning.Pets
+import content.system.CollectorItems
+import content.system.CollectorsSave
+import content.system.LootingBag
+import content.system.groupironman.GroupIronman
 import core.api.amountInInventory
+import core.api.dumpContainer
+import core.game.container.Container
+import core.game.interaction.IntType
+import core.game.interaction.InteractionListeners
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -22,6 +35,7 @@ import core.game.shops.Shops
 import core.game.world.map.Location
 import core.net.packet.PacketProcessor
 import core.net.packet.`in`.Packet
+import org.json.simple.JSONObject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -375,5 +389,59 @@ class ItemCopyTest {
         chest.takeItem(chest.getSlot(Item(WORN)), 1); chest.takeItem(chest.getSlot(Item(Items.FEATHER_314)), 30)
         assertEquals(listOf(10, 1000), p.inventory.toArray().filterNotNull().filter { it.id == WORN }.map { it.charge }.sorted())
         assertEquals(50, p.has(Items.FEATHER_314)); assertEquals(0, chest.itemCount())
+    }
+
+    // ---- an item's charge goes where the item goes --------------------------------------------------------------------
+
+    private fun Container.charges(id: Int) = toArray().filterNotNull().filter { it.id == id && it.amount > 0 }.map { it.charge }.sorted()
+
+    @Test fun whatAYakAnImpOrAServantTakesToTheBankIsAsWornThere() {
+        ImpBoxListener().defineListeners()
+        val p = yakOwner("ic-sent")
+        p.inventory.add(Item(Items.WINTER_STORAGE_SCROLL_12435)); p.inventory.add(Item(Items.IMP_IN_A_BOX2_10027))
+        fun sent(how: (Item) -> Unit) {
+            p.inventory.add(Item(Items.SHARK_385, 1, 10))
+            how(p.inventory.get(p.inventory.getSlot(Item(Items.SHARK_385))))
+            assertEquals(0, p.has(Items.SHARK_385)); assertEquals(listOf(10), p.bank.charges(Items.SHARK_385))
+            p.bank.clear()
+        }
+        sent { p.beast.executeSpecialMove(FamiliarSpecial(it, -1, -1, it)) }
+        val imp = p.inventory.get(p.inventory.getSlot(Item(Items.IMP_IN_A_BOX2_10027)))
+        sent { shark -> repeat(200) { if (p.has(Items.SHARK_385) > 0) InteractionListeners.run(shark, imp, IntType.ITEM, p) } } // it refuses one time in ten
+        sent { ServantErrands.use(p, Servant(ServantType.BUTLER), it); p.dialogueInterpreter.actions.removeLast().handle(p, 2) }
+    }
+
+    @Test fun aLootingBagHoldsWhatIsWornAsWorn() {
+        val p = player("ic-bag", Item(CollectorItems.LOOTING_BAG), Item(Items.SHARK_385, 1, 10))
+        assertEquals(1, LootingBag.deposit(p, Items.SHARK_385))
+        JSONObject().let { save -> CollectorsSave().savePlayer(p, save); CollectorsSave().parsePlayer(p, save) } // a relog
+        LootingBag.bank(p)
+        assertEquals(listOf(10), p.bank.charges(Items.SHARK_385))
+    }
+
+    @Test fun aGroupsStorageKeepsWornAndNewApart() {
+        val storage = GroupIronman.Group("ic").storage
+        storage.add(Item(Items.SHARK_385, 1, 10)); storage.add(Item(Items.SHARK_385))
+        assertEquals(listOf(10, 1000), storage.charges(Items.SHARK_385))
+    }
+
+    @Test fun aFullBankLeavesInThePackWhatItHasNoSlotFor() {
+        val p = player("ic-full", Item(Items.SHARK_385), Item(Items.SHARK_385, 1, 10))
+        p.setAttribute("/save:academy:bank-placeholders", true)
+        p.bank.add(Item(Items.SHARK_385)); p.bank.add(Item(Items.LOBSTER_379))
+        p.bank.takeItem(1, 1) // its place waits for it
+        for (slot in 2 until p.bank.capacity()) p.bank.replace(Item(Items.BUCKET_1925, 1, 2000 + slot), slot, false)
+        p.bank.addItem(1, 1); p.bank.addItem(p.inventory.getSlot(Item(Items.LOBSTER_379)), 1)
+        assertEquals(listOf(10, 1000), p.inventory.charges(Items.SHARK_385)); assertEquals(1, p.bank.getAmount(Items.LOBSTER_379))
+        dumpContainer(p, p.inventory)
+        assertEquals(listOf(10), p.inventory.charges(Items.SHARK_385))
+        assertEquals(listOf(1000), p.bank.charges(Items.SHARK_385)); assertEquals(2, p.bank.getAmount(Items.SHARK_385))
+    }
+
+    @Test fun whatIsLeftOfAStackStaysAsItWas() {
+        val p = player("ic-left")
+        p.bank.add(Item(Items.SHARK_385, 5, 10))
+        p.bank.remove(Item(Items.SHARK_385))
+        assertEquals(listOf(10), p.bank.charges(Items.SHARK_385)); assertEquals(4, p.bank.getAmount(Items.SHARK_385))
     }
 }

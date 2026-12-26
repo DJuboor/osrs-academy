@@ -159,6 +159,9 @@ public class MTAShop {
 				return;
 			}
 		}
+		if (itemToRemove != null && itemToRemove.exists() && !itemToRemove.remove()) { // academy: the master wand's owner has none to hand in
+			return;
+		}
 		if (container.getAmount(item) - 1 <= 0) {
 			container.get(slot).setAmount(0);
 		} else {
@@ -168,10 +171,8 @@ public class MTAShop {
 			player.getSavedData().getActivityData().setBonesToPeaches(true);
 			player.getDialogueInterpreter().sendDialogue("The guardian teaches you how to use the Bones to Peaches spell!");
 		} else {
-			if (itemToRemove == null || itemToRemove.remove()) {
-				player.getInventory().add(item);
-				content.system.CollectionLog.obtain(player, item.getId(), 1); // academy: the collection log's Magic Training Arena
-			}
+			player.getInventory().add(item);
+			content.system.CollectionLog.obtain(player, item.getId(), 1); // academy: the collection log's Magic Training Arena
 		}
 		for (int i = 0; i < prices.length; i++) {
 			decrementPoints(player, i, prices[i]);

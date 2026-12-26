@@ -127,12 +127,12 @@ object BARewards {
             val prize = roll(tier)
             val n = if (prize.max > prize.min) Random.nextInt(prize.min, prize.max + 1) else prize.min
             val id = if (prize.noted) ItemDefinition.forId(prize.id).noteId.takeIf { it > 0 } ?: prize.id else prize.id
+            addItemOrDrop(pl, id, n)
+            if (prize.id in DRAGON || prize.id == 10589) { content.system.CollectionLog.obtain(pl, prize.id); announceIfRare(pl, Item(prize.id)) }
             val lines = listOf(arrayOf("Let's see...", "Got something!", "You've won..."), arrayOf("Okay, here we go...", "I've got my hand on something!", "Hmmm, not bad, it's..."),
                 arrayOf("What can I find?", "Ah, found something!", "You've got..."))[Random.nextInt(3)]
             sendNPCDialogueLines(pl, BarbAssault.CONNAD, core.game.dialogue.FacialExpression.HAPPY, false, "Gamble, you say! Let me take something from my big bag of prizes!", lines[0], lines[1], lines[2])
             addDialogueAction(pl) { pl2, _ ->
-                addItemOrDrop(pl2, id, n)
-                if (prize.id in DRAGON || prize.id == 10589) { content.system.CollectionLog.obtain(pl2, prize.id); announceIfRare(pl2, Item(prize.id)) }
                 sendItemDialogue(pl2, prize.id, "${getItemName(prize.id)} (x $n!)<br>${TIER[tier]} level gamble count: <col=ff0000>${BarbAssault.gambles(pl2, tier)}</col>.")
             }
         }

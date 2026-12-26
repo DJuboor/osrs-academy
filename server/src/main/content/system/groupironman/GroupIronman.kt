@@ -4,6 +4,7 @@ import core.ServerConstants
 import core.api.PersistWorld
 import core.game.container.Container
 import core.game.container.ContainerType
+import core.game.container.SortType
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.login.PlayerSaver
 import core.game.node.entity.player.link.IronmanMode
@@ -33,7 +34,7 @@ object GroupIronman {
     const val NAME_LENGTH = 12
 
     class Group(var name: String, val members: MutableList<String> = ArrayList(), val invites: MutableSet<String> = LinkedHashSet()) {
-        val storage = Container(SLOTS, ContainerType.ALWAYS_STACK)
+        val storage = Container(SLOTS, ContainerType.ALWAYS_STACK, SortType.HASH)
     }
 
     private val groups = ArrayList<Group>()

@@ -365,7 +365,7 @@ public class Container {
                 }
                 return true;
             }
-            items[slot] = new Item(item.getId(), oldItem.getAmount() - item.getAmount(), item.getCharge());
+            items[slot] = new Item(item.getId(), oldItem.getAmount() - item.getAmount(), oldItem.getCharge());
             items[slot].setIndex(slot);
             event.flag(slot, items[slot]);
             if (fireListener) {
@@ -781,8 +781,10 @@ public class Container {
     public int getMaximumAdd(Item item) {
         if (type != ContainerType.NEVER_STACK) {
             if (item.getDefinition().isStackable() || type == ContainerType.ALWAYS_STACK || type == ContainerType.SHOP) {
-                if (getAmount(item) > 0) { // academy: a real stack; contains() is true for a toolbelt tool (thread), which is no stack to add to
-                    return Integer.MAX_VALUE - getAmount(item);
+                boolean hash = sortType == SortType.HASH; // academy: in the bank another charge is another stack, and a placeholder a place
+                int held = hash ? getAmountHash(item) : getAmount(item);
+                if (held > 0 || hash && getSlotHash(item) != -1) { // academy: a real stack; contains() is true for a toolbelt tool (thread), which is no stack to add to
+                    return Integer.MAX_VALUE - held;
                 }
                 return freeSlots() > 0 ? Integer.MAX_VALUE : 0;
             }

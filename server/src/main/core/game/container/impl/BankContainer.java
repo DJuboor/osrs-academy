@@ -223,22 +223,21 @@ public final class BankContainer extends Container {
 	 * @param slot The item slot.
 	 * @param amount The amount.
 	 */
-	public void addItem(int slot, int amount) {
+	public int addItem(int slot, int amount) { // academy: how many went in
 		if (slot < 0 || slot > player.getInventory().capacity() || amount < 1) {
-			return;
+			return 0;
 		}
 		Item item = player.getInventory().get(slot);
 		if (item == null) {
-			return;
+			return 0;
 		}
 		if (content.interfaces.PotionStore.takes(player, item)) { // academy: a potion into the potion storage, as doses
-			content.interfaces.PotionStore.deposit(player, slot, amount);
-			return;
+			return content.interfaces.PotionStore.deposit(player, slot, amount);
 		}
 
 		if (!item.getDefinition().getConfiguration(ItemConfigParser.BANKABLE, true)) {
 			player.sendMessage("A magical force prevents you from banking this item");
-			return;
+			return 0;
 		}
 
 		int maximum = player.getInventory().getAmountHash(item); // academy: copies at this charge only (Container.removeHash)
@@ -255,14 +254,16 @@ public final class BankContainer extends Container {
 			item.setAmount(maxCount);
 			if (maxCount < 1) {
 				player.getPacketDispatch().sendMessage("There is not enough space left in your bank.");
-				return;
+				return 0;
 			}
 		}
 
-		if (player.getInventory().removeHash(item, slot, false)) {
-			deposit(add, true); // academy: into its tab
-			player.getInventory().update();
+		if (!player.getInventory().removeHash(item, slot, false)) {
+			return 0;
 		}
+		deposit(add, true); // academy: into its tab
+		player.getInventory().update();
+		return item.getAmount();
 	}
 
 	/**

@@ -443,7 +443,7 @@ object BankPresets {
     }
 
     /** Room in the bank for [item] as a deposit (its unnoted form), as the bank's own deposit checks it. */
-    private fun bankTakes(player: Player, item: Item): Boolean = player.bank.getMaximumAdd(Item(item.id, item.amount)) >= item.amount
+    private fun bankTakes(player: Player, item: Item): Boolean = player.bank.getMaximumAdd(item) >= item.amount
 
     /** Whether the bank takes [item] at all; if not, the bank's own message, and it stays where it is. */
     private fun bankable(player: Player, item: Item): Boolean {
@@ -499,7 +499,7 @@ object BankPresets {
                 else -> 0
             }
             if (n < 1 || !bankable(player, item)) continue
-            if (!bankTakes(player, Item(item.id, n).toUnnotedItem())) { r.stayed++; continue }
+            if (!bankTakes(player, Item(item.id, n, item.charge).toUnnotedItem())) { r.stayed++; continue }
             player.bank.addItem(slot, n)
         }
     }

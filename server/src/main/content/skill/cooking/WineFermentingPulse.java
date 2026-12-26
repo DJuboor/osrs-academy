@@ -34,38 +34,32 @@ public final class WineFermentingPulse extends Pulse {
 
 	@Override
 	public boolean pulse() {
-		if (count++ >= 16) {
-			int rand = RandomFunction.random(1, 3);
-			switch (rand) {
-			case 1:
-				if (player.getInventory().contains(1995, 1)) {
-					player.getInventory().replace(new Item(1991, 1), player.getInventory().getSlot(new Item(1995, 1)));
-				} else if (player.getBank().contains(1995, 1)) {
-					player.getBank().replace(new Item(1991, 1), player.getBank().getSlot(new Item(1995, 1)));
-				}
-				return true;
-			case 2:
-				if (player.getInventory().contains(1995, 1)) {
-					player.getInventory().replace(new Item(1993, 1), player.getInventory().getSlot(new Item(1995, 1)));
-					player.getSkills().addExperience(Skills.COOKING, 200, true);
-				} else if (player.getBank().contains(1995, 1)) {
-					player.getBank().replace(new Item(1993, 1), player.getBank().getSlot(new Item(1995, 1)));
-					player.getSkills().addExperience(Skills.COOKING, 200);
-				}
-				return true;
-			case 3:
-				if (player.getInventory().contains(1995, 1)) {
-					player.getInventory().replace(new Item(1993, 1), player.getInventory().getSlot(new Item(1995, 1)));
-					player.getSkills().addExperience(Skills.COOKING, 200);
-				} else if (player.getBank().contains(1995, 1)) {
-					player.getBank().replace(new Item(1993, 1), player.getBank().getSlot(new Item(1995, 1)));
-					player.getSkills().addExperience(Skills.COOKING, 200);
-				}
-				return true;
-			}
+		if (count++ < 16) {
+			count++;
+			return false;
+		}
+		int rand = RandomFunction.random(1, 3);
+		boolean carried = player.getInventory().contains(1995, 1);
+		if (ferment(rand == 1 ? 1991 : 1993) && rand != 1) {
+			player.getSkills().addExperience(Skills.COOKING, 200, carried && rand == 2);
+		}
+		return true;
+	}
+
+	/** academy: one unfermented jug, carried or else in the bank, becomes [made]; one the bank has no slot for stays as it is. */
+	private boolean ferment(int made) {
+		int slot = player.getInventory().getSlot(new Item(1995, 1));
+		if (slot != -1) {
+			player.getInventory().replace(new Item(made, 1), slot);
 			return true;
 		}
-		count++;
+		if (!player.getBank().remove(new Item(1995, 1))) {
+			return false;
+		}
+		if (player.getBank().deposit(new Item(made, 1), true)) {
+			return true;
+		}
+		player.getBank().add(new Item(1995, 1));
 		return false;
 	}
 

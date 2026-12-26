@@ -5,7 +5,6 @@ import core.plugin.Initializable;
 import core.game.dialogue.DialoguePlugin;
 import core.game.interaction.OptionHandler;
 import core.game.node.Node;
-import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.player.link.TeleportManager.TeleportType;
 import core.game.node.item.Item;
@@ -104,20 +103,9 @@ public final class TeleportCrystalPlugin extends OptionHandler {
 
 		@Override
 		public boolean handle(int interfaceId, int buttonId) {
-			NPC npc = new NPC(2376);
-			NPC billTeach = new NPC(3155);
-			switch (stage) {
-			case 100:
-				switch(buttonId) {
-				case 1:
-					player.getTeleporter().send(new Location(2329, 3172), TeleportType.NORMAL);
-					degrade(player, new Item(itemId));
-			        break;
-                case 2:
-                    end();
-                    break;
-				}
-				break;
+			end();
+			if (buttonId == 1 && player.getInventory().contains(itemId, 1) && player.getTeleporter().send(new Location(2329, 3172), TeleportType.NORMAL)) {
+				degrade(player, new Item(itemId));
 			}
 			return true;
 		}

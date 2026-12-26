@@ -47,27 +47,20 @@ object ServantErrands {
         }
         if (!ready(player, servant)) return
         val noted = !used.definition.isUnnoted
-        val n = minOf(amountInInventory(player, used.id), servant.type.capacity)
+        val n = minOf(player.inventory.getAmountHash(used), servant.type.capacity)
         val options = listOf("Take to the bank ($n)") + (if (noted) listOf("Un-note ($n)") else emptyList()) + "Cancel"
         sendDialogueOptions(player, used.name, *options.toTypedArray())
         addDialogueAction(player) { p, button ->
             when {
-                button == 2 -> bank(p, servant, used.id, n)
+                button == 2 -> bank(p, servant, used, n)
                 button == 3 && noted -> unnote(p, servant, used.id, n)
             }
         }
     }
 
-    fun bank(player: Player, servant: Servant, id: Int, amount: Int) {
-        val item = Item(id, amount)
-        val banked = if (item.definition.isUnnoted) item else Item(item.noteChange, amount)
-        if (!ready(player, servant) || amountInInventory(player, id) < amount) return
-        if (!player.bank.hasSpaceFor(banked)) {
-            say(player, servant, "Your bank has no room for those.")
-            return
-        }
-        if (!player.inventory.remove(item)) return
-        player.bank.add(banked)
+    /** [amount] of [used], at its charge, by the bank's own deposit, which says why when nothing goes in. */
+    fun bank(player: Player, servant: Servant, used: Item, amount: Int) {
+        if (!ready(player, servant) || player.bank.addItem(player.inventory.getSlotHash(used), amount) < 1) return
         say(player, servant, "I'll take these to the bank at once.")
         trip(player, servant) { }
     }

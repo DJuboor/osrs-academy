@@ -129,6 +129,12 @@ public final class GroundItemManager {
 		return publicItem;
 	}
 
+	/** academy: whether [item] itself still lies there; get() answers with any of its kind on the tile. */
+	public static boolean lies(GroundItem item) {
+		RegionChunk chunk = RegionManager.peekRegionChunk(item.getLocation());
+		return chunk != null && !item.isRemoved() && chunk.getItems().stream().anyMatch(i -> i == item);
+	}
+
 	/**
 	 * Increases the amount of a ground item on the floor, or creates a new
 	 * ground item.

@@ -11,8 +11,6 @@ import core.game.interaction.InteractionListener
 import core.game.interaction.InterfaceListener
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.info.LogType
-import core.game.node.entity.player.info.PlayerMonitor.log
 import core.game.node.entity.player.link.IronmanMode
 import core.game.node.item.Item
 import core.game.system.config.ItemConfigParser
@@ -149,26 +147,7 @@ class ImpBoxListener : InteractionListener, InterfaceListener {
             return
         }
 
-        // try to add the item to bank
-        if (addItem(player, unnote(item).id, item.amount, Container.BANK)) {
-            // if successful, remove the player's item
-            if (removeItem(player, item)) {
-                // banking is successful, decrement the imp box
-                decrementBox(player)
-            } else {
-                // add was successful, but removal was not. THIS IS ITEM DUPING AND SHOULD NEVER HAPPEN.
-                if (removeItem(player, item, Container.BANK)) {
-                    // removed the item from bank
-                    log(player, LogType.DUPE_ALERT, "Successfully recovered from potential dupe attempt involving the imp-in-a-box.")
-                } else {
-                    // item is duped :(
-                    log(player, LogType.DUPE_ALERT, "Failed to recover from potential dupe attempt involving the imp-in-a-box.")
-                }
-            }
-        } else {
-            // adding to bank failed
-            sendMessage(player, "There is not enough space left in your bank.")
-        }
+        if (player.bank.addItem(item.slot, item.amount) > 0) decrementBox(player) // academy: the bank's own deposit, so its charge goes with it
     }
 
     // decrements the box
