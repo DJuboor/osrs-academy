@@ -38,10 +38,11 @@ import core.tools.RandomFunction
 
 private fun DialogueLabeller.pn() = player!!.username
 
-/** Grubfoot outside Dorgesh-Kaan (6480) and following the player (6479). */
-class GrubfootLotgDialogue : DialogueLabeller() {
+/** Grubfoot outside Dorgesh-Kaan (6480) and following the player (6479); from [talk] where he speaks first. */
+class GrubfootLotgDialogue(private val talk: String? = null) : DialogueLabeller() {
     override fun addConversation() {
         exec { player, _ ->
+            if (talk != null) return@exec loadLabel(player, talk)
             val s = LandOfTheGoblins.stage(player)
             loadLabel(player, when {
                 s == 0 -> "start"
@@ -121,6 +122,12 @@ class GrubfootLotgDialogue : DialogueLabeller() {
 
         label("following")
             npc("Will you take me into Dorgesh-city now?")
+            options(
+                DialogueOption("followme", "Follow me."),
+                DialogueOption("dismiss", "I need to do something else.")
+            )
+        label("city")
+            npc("So big...so many Dorgesh-goblins...")
             options(
                 DialogueOption("followme", "Follow me."),
                 DialogueOption("dismiss", "I need to do something else.")

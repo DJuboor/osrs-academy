@@ -37,6 +37,7 @@ import core.game.world.map.Location
 import core.plugin.Initializable
 import org.rs09.consts.Items
 import org.rs09.consts.NPCs
+import platform.scaling.Batching
 
 /**
  * Dialogue between Auguste and the player for the Enlightened Journey quest.
@@ -768,7 +769,7 @@ class AugusteDialogueFile : DialogueLabeller() {
                     player.familiarManager.hasFamiliar() -> loadLabel(player, "maiden_voyage_pet") // academy: transcript's pet check
                     player.settings.weight > 40.0 -> loadLabel(player, "maiden_voyage_heavy")
                     amountInInventory(player, Items.TINDERBOX_590) < 1 -> loadLabel(player, "maiden_voyage_tinderbox")
-                    amountInInventory(player, Items.LOGS_1511) < 10 -> loadLabel(player, "maiden_voyage_logs")
+                    Batching.held(player, Items.LOGS_1511) < 10 -> loadLabel(player, "maiden_voyage_logs")
                     else -> loadLabel(player, "maiden_voyage_start")
                 }
             }
@@ -787,7 +788,7 @@ class AugusteDialogueFile : DialogueLabeller() {
 
         label("maiden_voyage_start")
             exec { player, _ ->
-                if (removeItem(player, Item(Items.LOGS_1511, 10))) {
+                if (Batching.take(player, Item(Items.LOGS_1511, 10))) {
                     BalloonFlightInterface.startQuestFlight(player)
                 } else {
                     loadLabel(player, "maiden_voyage_logs")

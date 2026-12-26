@@ -353,6 +353,32 @@ class TutorialIslandTest {
         }
     }
 
+    /** Who walks away from the tree, the fishing spot or the rock is asked for it again: 'Please wait' lasts as long as the work. */
+    @Test fun walkingAwayFromTheTreeSpotOrRockComesBackToTheStep() {
+        content.skill.woodcutting.WoodcuttingListener().defineListeners()
+        val spot = NPC.create(NPCs.FISHING_SPOT_952, Location.create(3101, 3092, 0)).also { it.init() } // the fishing step's arrow is over it
+        try {
+            onStage("tut-left", 6).use { p ->
+                fun stage() = getAttribute(p, "tutorial:stage", 0)
+                p.location = Location.create(2972, 3530, 0) // an open field
+                p.inventory.add(Item(Items.BRONZE_AXE_1351))
+                TutorialStage.load(p, 6, login = true)
+                val tree = Scenery(1276, p.location.transform(5, 0, 0))
+                InteractionListeners.run(tree.id, IntType.SCENERY, "chop down", p, tree)
+                TestUtils.advanceTicks(2, false)
+                assertEquals(7, stage(), "on the way to the tree")
+                p.scripts.reset(); p.pulseManager.clear() // a click on the ground
+                assertTrue("Cut down a tree" in said(p) { TestUtils.advanceTicks(1, false) }, "the tree's step again")
+                assertEquals(6, stage())
+                for ((waiting, again) in mapOf(13 to 12, 36 to 35)) {
+                    setAttribute(p, "tutorial:stage", waiting)
+                    TestUtils.advanceTicks(1, false)
+                    assertEquals(again, stage())
+                }
+            }
+        } finally { spot.clear() }
+    }
+
     /** The shrimp's step asks for a fire first, and for the shrimp on it once it is lit. */
     @Test fun theShrimpWantsAFireFirst() {
         onStage("tut-shrimp", 14).use { p ->

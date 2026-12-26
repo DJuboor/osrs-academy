@@ -266,3 +266,8 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 - The helpers are left out when the trawler's catch is split; people split it evenly among themselves.
 - The Flamtaer temple: three builders and two guards for one person, one fewer for each more, each builder with six sets
   of materials and 50 Crafting or more, all of combat level 60 or more (a Loar shade is 40).
+
+## area/kandarin: the pyre ship's levels (PyreSiteListener.kt)
+
+- The OSRS wiki gives each log's level, of Crafting and of Firemaking both, and not what the site says to who lacks one: the
+  words are ours. OSRS has no eucalyptus; its 68 is from the RuneScape wiki's table of Crafting levels.

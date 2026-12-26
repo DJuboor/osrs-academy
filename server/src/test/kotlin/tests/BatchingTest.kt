@@ -25,6 +25,50 @@ class BatchingTest {
     private fun noted(id: Int) = ItemDefinition.forId(id).noteId
     private fun held(p: core.game.node.entity.player.Player, id: Int) = p.inventory.getAmount(id) + p.inventory.getAmount(noted(id))
 
+    /** Fred takes the balls of wool a batch left noted, as every quest giver who counts goods does; where nothing is batched he takes none. */
+    @Test fun aQuestGiverTakesTheNotesABatchMade() {
+        fun deliver(name: String) = TestUtils.getMockPlayer(name).use { p ->
+            p.inventory.add(Item(Items.BALL_OF_WOOL_1759, 3), Item(noted(Items.BALL_OF_WOOL_1759), 30))
+            content.quest.sheepshearer.SheepShearer.deliverBallsOfWool(p) to held(p, Items.BALL_OF_WOOL_1759)
+        }
+        assertEquals(20 to 13, at("express") { deliver("wool-express") })
+        assertEquals(3 to 30, at("authentic") { deliver("wool-authentic") })
+    }
+
+    /** A pack kept full by the rest of a stack of notes still gets what was made from them: at the player's feet. */
+    @Test fun aFullPackOfNotesStillGetsWhatItPaidFor() = at("express") {
+        core.game.node.entity.player.link.quest.QuestRepository.register(content.quest.anma.AnimalMagnetism())
+        fun handIn(name: String, goods: Int, made: Int, talk: (core.game.node.entity.player.Player) -> Unit) = TestUtils.getMockPlayer(name).use { p ->
+            p.inventory.add(Item(noted(goods), 30))
+            while (p.inventory.freeSlots() > 0) p.inventory.add(Item(Items.BRONZE_AXE_1351))
+            talk(p)
+            assertTrue(core.game.node.item.GroundItemManager.get(made, p.location, p) != null, "$name: ${core.api.getItemName(made)}")
+            held(p, goods)
+        }
+        assertEquals(26, handIn("full-ned", Items.BALL_OF_WOOL_1759, Items.ROPE_954) { p ->
+            content.quest.dragonslayer.NedDialogue(p).apply { stage = 122 }.handle(0, 0)
+        })
+        for ((questStage, talkStage) in listOf(26 to 4, 27 to 2)) assertEquals(25, handIn("full-witch$questStage", Items.IRON_BAR_2351, 10488) { p ->
+            p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(content.data.Quests.ANIMAL_MAGNETISM), questStage)
+            content.quest.anma.WitchDialogue(p).apply { open(); stage = talkStage }.handle(0, 0)
+        })
+    }
+
+    /** Commander Montai's six logs may be the notes a batch of chopping left. */
+    @Test fun commanderMontaiTakesNotedLogs() {
+        core.game.node.entity.player.link.quest.QuestRepository.register(content.quest.tree.TreeGnomeVillage())
+        fun deliver(name: String) = TestUtils.getMockPlayer(name).use { p ->
+            val quest = content.data.Quests.TREE_GNOME_VILLAGE
+            p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(quest), 20)
+            p.inventory.add(Item(Items.LOGS_1511, 2), Item(noted(Items.LOGS_1511), 10))
+            p.dialogueInterpreter.open(content.quest.tree.CommanderMontaiDialogue(), core.game.node.entity.npc.NPC(org.rs09.consts.NPCs.COMMANDER_MONTAI_470))
+            repeat(3) { p.dialogueInterpreter.handle(0, 0) }
+            core.api.getQuestStage(p, quest) to held(p, Items.LOGS_1511)
+        }
+        assertEquals(25 to 6, at("express") { deliver("logs-express") })
+        assertEquals(20 to 12, at("authentic") { deliver("logs-authentic") })
+    }
+
     @Test fun farmedStumpsCanBeDugUpEvenWithInstantResources() = at("express") {
         val trees = content.skill.woodcutting.WoodcuttingNode.values().filter { it.isFarming }
         assertEquals(5, trees.size)

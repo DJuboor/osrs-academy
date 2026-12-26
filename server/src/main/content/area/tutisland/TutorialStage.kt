@@ -26,6 +26,16 @@ import org.rs09.consts.NPCs
 object TutorialStage {
     /** The stages that wait for what the player has just begun, each with the stage that asks for it. */
     private val WAITING = mapOf(7 to 6, 9 to 8, 13 to 12, 36 to 35, 42 to 41, 52 to 51)
+    /** Those that wait for a tree, a fishing spot and a rock. */
+    private val GATHERING = setOf(7, 13, 36)
+
+    /** Takes a player who walked away from the tree, spot or rock before it gave anything back to the step that asks for it. */
+    fun backIfLeft(player: Player) {
+        val stage = getAttribute(player, "tutorial:stage", 0)
+        if (stage !in GATHERING || player.scripts.working() || player.dialogueInterpreter.dialogue != null) return
+        setAttribute(player, "tutorial:stage", WAITING.getValue(stage))
+        load(player, WAITING.getValue(stage))
+    }
 
     /**
      * Performs stage actions for the player

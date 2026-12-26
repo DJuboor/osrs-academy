@@ -5,6 +5,7 @@ import content.minigame.pestcontrol.PestControlActivityPlugin
 import content.minigame.pestcontrol.PestControlSession
 import core.game.activity.ActivityManager
 import core.game.node.entity.npc.NPC
+import core.game.world.map.Location
 import core.game.world.map.path.Pathfinder
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
@@ -16,6 +17,16 @@ class PestControlPortalTest {
         init {
             TestUtils.preTestSetup()
             activity = PestControlActivityPlugin().also { ActivityManager.register(it) }
+        }
+    }
+
+    /** The novice lander's zone, where no fire is lit and no follower called, ends a tile past its deck, not over the island north of it. */
+    @Test
+    fun a_landers_zone_is_the_lander() {
+        TestUtils.getMockPlayer("pc-zone").use { p ->
+            fun aboard(y: Int): Boolean { p.location = Location.create(2661, y, 0); p.zoneMonitor.updateLocation(p.location); return p.zoneMonitor.isInZone("pest control lander") }
+            for (y in listOf(2638, 2643, 2644)) assertTrue(aboard(y), "$y")
+            for (y in listOf(2645, 2650, 2664)) assertFalse(aboard(y), "$y")
         }
     }
 

@@ -97,6 +97,10 @@ class PyreSiteListener : InteractionListener {
                 sendDialogue(player, "You don't have any logs.")
                 return@on true
             }
+            if (getDynLevel(player, Skills.CRAFTING) < type.level || getDynLevel(player, Skills.FIREMAKING) < type.level) {
+                sendDialogue(player, "You need a Crafting and a Firemaking level of ${type.level} to make a pyre ship from these logs.")
+                return@on true
+            }
             val ferociousSpirit = getAttribute(player, BarbarianTraining.attributeFerociousSpirit, null as NPC?)
             if (ferociousSpirit != null && ferociousSpirit.isActive) {
                 sendDialogue(player, "You must defeat the barbarian spirit first.")

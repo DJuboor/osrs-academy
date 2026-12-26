@@ -38,6 +38,7 @@ import core.game.node.item.Item
 import core.game.shops.Shops
 import core.tools.RandomFunction
 import org.rs09.consts.Items
+import platform.scaling.Batching
 
 /*
  * Talk-to dialogues of As a First Resort..., word for word from the RuneScape wiki's transcript of the quest
@@ -821,8 +822,8 @@ class ChargurrDialogue : DialogueLabeller() {
                 s < BALNEA_JOB -> "dessert"
                 s == BALNEA_JOB -> "fire"
                 s == LOGS_ASKED -> when {
-                    amountInInventory(player, Items.ACHEY_TREE_LOGS_2862) >= 8 && amountInInventory(player, Items.EUCALYPTUS_LOGS_12581) >= 10 -> "logs_all"
-                    inInventory(player, Items.ACHEY_TREE_LOGS_2862) || inInventory(player, Items.EUCALYPTUS_LOGS_12581) -> "logs_some"
+                    Batching.held(player, Items.ACHEY_TREE_LOGS_2862) >= 8 && Batching.held(player, Items.EUCALYPTUS_LOGS_12581) >= 10 -> "logs_all"
+                    Batching.held(player, Items.ACHEY_TREE_LOGS_2862) > 0 || Batching.held(player, Items.EUCALYPTUS_LOGS_12581) > 0 -> "logs_some"
                     else -> "logs_again"
                 }
                 s == LOGS_LAID -> "spears"
@@ -915,7 +916,7 @@ class ChargurrDialogue : DialogueLabeller() {
             npc("Thank you, human. You put dem right dere, on de fire pit, den come talk to me, okay?")
             player("Sure thing!")
             exec { player, _ ->
-                if (removeItem(player, Item(Items.ACHEY_TREE_LOGS_2862, 8)) && removeItem(player, Item(Items.EUCALYPTUS_LOGS_12581, 10))) {
+                if (Batching.take(player, Item(Items.ACHEY_TREE_LOGS_2862, 8)) && Batching.take(player, Item(Items.EUCALYPTUS_LOGS_12581, 10))) {
                     animate(player, 827)
                     setStage(player, LOGS_LAID)
                 }

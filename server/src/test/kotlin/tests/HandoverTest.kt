@@ -115,6 +115,7 @@ class HandoverTest {
         val floor = content.minigame.dungeoneering.Dungeon.of(p)!!
         val carried = p.inventory.toArray().map { it?.id }
         val stood = p.location
+        old.lastPing = System.currentTimeMillis() // its client has just said something, however long the floor took to make
         assertNull(again(p), "who still plays is not come back to")
         old.disconnect()
         TestUtils.advanceTicks(60)

@@ -138,8 +138,9 @@ class DaemonheimLobbyTest {
         try {
             for (i in 0 until 60) { if (DaemonheimBots.bots.size == 6) break; TestUtils.advanceTicks(1, false) }
             assertEquals(6, DaemonheimBots.bots.size)
-            for (i in 0 until 200) { if (GroupFinder.groups.values.any { it.activity.key == Parties.ACTIVITY }) break; TestUtils.advanceTicks(1, false) }
-            val g = GroupFinder.groups.values.first { it.activity.key == Parties.ACTIVITY && it.state == GroupFinder.FORMING }
+            fun open() = GroupFinder.groups.values.firstOrNull { it.activity.key == Parties.ACTIVITY && it.state == GroupFinder.FORMING && it.members.size < it.size } // their first may be full already
+            for (i in 0 until 200) { if (open() != null) break; TestUtils.advanceTicks(1, false) }
+            val g = open()!!
             assertNull(GroupFinder.join(person, g), "a person joins the bots' party")
             TestUtils.advanceTicks(30, false)
             assertEquals(person.name, g.leader, "and leads it")

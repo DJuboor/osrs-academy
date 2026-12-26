@@ -1,5 +1,6 @@
 package core.worker
 
+import core.api.log
 import core.api.sendMessage
 import com.google.protobuf.Message
 import core.game.system.communication.ClanEntry
@@ -30,6 +31,7 @@ import proto.management.SendClanInfo.ClanMember
 import proto.management.SendContactInfo
 import proto.management.SendContactInfo.Contact
 import core.auth.UserAccountInfo
+import core.tools.Log
 import core.tools.SystemLogger
 import core.game.world.GameWorld
 import core.game.world.repository.Repository
@@ -53,7 +55,9 @@ object ManagementEvents {
             try {
                 handleEvent(event)
                 handleLoggingFor(event)
-            } catch (ignored: Exception) {}
+            } catch (e: Throwable) { // academy: said, and the next event is handled all the same
+                log(ManagementEvents::class.java, Log.ERR, "Error handling a ${event::class.java.simpleName}: ${e.stackTraceToString()}")
+            }
         }
     }
 

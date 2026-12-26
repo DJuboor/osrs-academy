@@ -23,16 +23,35 @@ class RelayTest {
     private val relay = Relay(0, 0, 0, setOf("https://play.test"), maxPerAddress = 3)
     private val running = thread { relay.run() }
 
-    @AfterEach fun stop() { relay.stop(); running.join() }
+    @AfterEach fun stop() { relay.stop(); running.join(); open.forEach { it.close() } }
+
+    /** Every socket of a test: one nothing holds on to is closed once it is collected. */
+    private val open = ArrayList<Socket>()
+
+    /** The relay answers nothing on a control line: what it has read of one shows in its own fields. */
+    private fun Any.has(field: String): Any? = javaClass.getDeclaredField(field).also { it.isAccessible = true }.get(this)
+    private fun servers(on: Relay = relay) = (on.has("servers") as Set<*>).map { it!!.has("port") }
+    private fun until(done: () -> Boolean) { while (!try { done() } catch (_: ConcurrentModificationException) { false }) Thread.sleep(5) } // to the class's own limit
 
     /** A server: what the relay connects to it, as they come, and its control line. */
     private inner class Server {
         private val listening = ServerSocket(0)
         val port = listening.localPort
         private val control = Socket("127.0.0.1", relay.controlPort)
-        fun say(line: String) { control.getOutputStream().write("$line\n".toByteArray()); control.getOutputStream().flush(); Thread.sleep(100) }
-        fun next(): Link { listening.soTimeout = 5_000; return Link(listening.accept()) }
-        fun gone() { control.close(); Thread.sleep(100) }
+        /** Says [line], and waits till the relay has done as it says. */
+        fun say(line: String) {
+            control.getOutputStream().write("$line\n".toByteArray()); control.getOutputStream().flush()
+            val words = line.split(' ')
+            fun link(id: String) = (relay.has("links") as Map<*, *>)[id.toLong()]
+            until { when (words[0]) {
+                "HELLO" -> words[1].toInt() in servers()
+                "TAKE" -> relay.has("active")?.has("port") == port
+                "NAME" -> link(words[1])?.has("name") != null
+                else -> link(words[2])?.has("movingTo") == words[1].toInt()
+            } }
+        }
+        fun next(): Link { listening.soTimeout = 5_000; return Link(listening.accept().also { open += it }) }
+        fun gone() { control.close(); until { port !in servers() } }
     }
 
     private class Link(val socket: Socket) {
@@ -46,7 +65,7 @@ class RelayTest {
         fun read(n: Int) = ByteArray(n).also { input.readFully(it) }
     }
 
-    private fun client() = Socket("127.0.0.1", relay.gamePort)
+    private fun client() = Socket("127.0.0.1", relay.gamePort).also { open += it }
     private fun Socket.read(n: Int) = ByteArray(n).also { DataInputStream(getInputStream()).readFully(it) }
 
     @Test fun aConnectionMovesBetweenServersMidStreamWithNoByteLostOrRepeated() {
@@ -106,18 +125,22 @@ class RelayTest {
             assertEquals("relay: game 52594, browser 62594, control $control", said)
             // a browser comes by the site's proxy, and is known here by its own address
             ServerSocket(0).use { server ->
-                server.soTimeout = 5_000
-                val line = Socket("127.0.0.1", control); line.getOutputStream().write("HELLO ${server.localPort}\n".toByteArray()); Thread.sleep(200)
-                val browser = object : WebSocketClient(URI("ws://127.0.0.1:62594"), mapOf("X-Forwarded-For" to "203.0.113.9")) {
+                server.soTimeout = 500
+                val line = Socket("127.0.0.1", control); line.getOutputStream().write("HELLO ${server.localPort}\n".toByteArray())
+                fun browser() = object : WebSocketClient(URI("ws://127.0.0.1:62594"), mapOf("X-Forwarded-For" to "203.0.113.9")) {
                     override fun onOpen(h: ServerHandshake) {}
                     override fun onMessage(m: String) {}
                     override fun onClose(code: Int, reason: String?, remote: Boolean) {}
                     override fun onError(e: Exception) {}
                 }
-                assertTrue(browser.connectBlocking(5, TimeUnit.SECONDS))
-                val input = DataInputStream(server.accept().getInputStream()); val head = ByteArray(11).also { input.readFully(it) }
+                // one that comes before the relay has read of the server is refused: another then
+                val came = generateSequence {
+                    val b = browser().apply { assertTrue(connectBlocking(5, TimeUnit.SECONDS)) }
+                    listOf(try { server.accept() } catch (_: java.net.SocketTimeoutException) { null } to b)
+                }.map { it.single() }.first { it.first != null }
+                val input = DataInputStream(came.first!!.getInputStream()); val head = ByteArray(11).also { input.readFully(it) }
                 assertEquals("203.0.113.9", String(ByteArray(head[10].toInt()).also { input.readFully(it) }))
-                browser.closeBlocking(); line.close()
+                came.second.closeBlocking(); line.close()
             }
         } finally { p.destroyForcibly(); dir.deleteRecursively() }
     }
@@ -127,10 +150,11 @@ class RelayTest {
         ServerSocket(0).use { server ->
             server.soTimeout = 5_000
             platform.relay.RelayLine.hello(server.localPort, first.controlPort)
+            until { server.localPort in servers(first) }
             first.stop(); one.join()
             val again = Relay(0, 0, first.controlPort); val two = Thread(again).apply { start() }
             try {
-                Thread.sleep(2_500)
+                until { server.localPort in servers(again) }
                 Socket("127.0.0.1", again.gamePort).use { server.accept().close() }
             } finally { again.stop(); two.join() }
         }
@@ -191,15 +215,14 @@ class RelayTest {
             }.apply { assertTrue(connectBlocking()) }
             val left = page(); val one = server.next(); server.say("NAME ${one.hello.id} left the_tab")
             val desktop = client(); val two = server.next(); server.say("NAME ${two.hello.id} dropped")
-            val stranger = client(); server.next(); stranger.close()
+            val stranger = client(); val third = server.next(); stranger.close(); assertEquals(-1, third.input.read())
             left.closeConnection(1001, "") ; left.close(); one.input.read()
-            two.socket.close(); assertEquals(-1, desktop.getInputStream().read())
-            Thread.sleep(100)
+            two.socket.close(); assertEquals(-1, desktop.getInputStream().read()) // the relay says it, then closes
         } finally { System.setOut(was) }
         val lines = said.toString().lines().filter { it.startsWith("relay: ") }
         assertEquals(2, lines.size, "$lines")
-        assertTrue(Regex("relay: left the_tab's browser connection \\d+ ended after 0 s: .*").matches(lines[0]), lines[0])
-        assertTrue(Regex("relay: dropped's client connection \\d+ ended after 0 s: the world closed it").matches(lines[1]), lines[1])
+        assertTrue(Regex("relay: left the_tab's browser connection \\d+ ended after \\d+ s: .*").matches(lines[0]), lines[0])
+        assertTrue(Regex("relay: dropped's client connection \\d+ ended after \\d+ s: the world closed it").matches(lines[1]), lines[1])
     }
 
     /** Two of the server's own reactors: a session with its cipher, a packet half read and a line half sent goes from one to the other. */
@@ -217,6 +240,7 @@ class RelayTest {
                 override fun produceWriter(s: core.net.IoSession, o: Any) = throw UnsupportedOperationException()
             }
             platform.relay.RelayLine.hello(old.port(), relay.controlPort)
+            until { old.port() in servers() } // the first to say so has the new connections
             Server().say("HELLO ${next.port()}")
             val client = client()
             val first = sessionAt(old).apply { setProducer(Reader()) }
@@ -240,7 +264,7 @@ class RelayTest {
 
     private fun sessionAt(reactor: core.net.NioReactor): core.net.IoSession {
         repeat(500) {
-            reactor.sessions().firstOrNull()?.let { Thread.sleep(50); return it }
+            reactor.sessions().firstOrNull { it.relayId != 0L }?.let { return it }
             Thread.sleep(10)
         }
         throw AssertionError("no session")

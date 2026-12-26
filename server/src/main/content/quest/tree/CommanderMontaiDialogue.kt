@@ -5,7 +5,9 @@ import core.api.*
 import org.rs09.consts.Items
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FacialExpression
+import core.game.node.item.Item
 import core.tools.END_DIALOGUE
+import platform.scaling.Batching
 
 class CommanderMontaiDialogue : DialogueFile(){
     override fun handle(componentID: Int, buttonID: Int) {
@@ -31,14 +33,14 @@ class CommanderMontaiDialogue : DialogueFile(){
                 }
             }
         } else if (questStage == 20) {
-            if(inInventory(player!!, Items.LOGS_1511,6)){
+            if(Batching.held(player!!, Items.LOGS_1511) >= 6){
                 when(stage) {
                     0 -> playerl("Hello.").also { stage++ }
                     1 -> npcl(FacialExpression.OLD_NORMAL, "Hello again, we're still desperate for wood soldier.").also { stage++ }
                     2 -> playerl("I have some here. (You give six loads of logs to the commander.)").also{ stage++ }
                     3 -> {
                         // Remove the 6 normal logs
-                        for(i in 1..6) { removeItem(player!!,Items.LOGS_1511) }
+                        Batching.take(player!!, Item(Items.LOGS_1511, 6))
                         setQuestStage(player!!, Quests.TREE_GNOME_VILLAGE, 25)
                         npcl(FacialExpression.OLD_NORMAL, "That's excellent, now we can make more defensive battlements. Give me a moment to organize the troops and then come speak to me. I'll inform you of our next phase of attack.")
                         stage = END_DIALOGUE

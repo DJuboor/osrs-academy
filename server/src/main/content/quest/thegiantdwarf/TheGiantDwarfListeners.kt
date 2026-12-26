@@ -49,6 +49,7 @@ import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.path.Pathfinder
 import org.rs09.consts.Components
+import platform.scaling.Batching
 
 /**
  * The Giant Dwarf's people, objects and items: the boat ride that breaks the statue, the library's bookcases,
@@ -422,7 +423,7 @@ object TradeTasks {
     fun deliver(player: Player): Boolean {
         val item = getAttribute(player, ATTR_TASK_ITEM, 0)
         val amount = getAttribute(player, ATTR_TASK_AMOUNT, 0)
-        if (item <= 0 || amount <= 0 || amountInInventory(player, item) < amount || !removeItem(player, Item(item, amount))) return false
+        if (item <= 0 || amount <= 0 || !Batching.take(player, Item(item, amount))) return false
         val director = fromDirector(player)
         val counter = if (director) ATTR_DIR_TASKS else ATTR_SEC_TASKS
         setAttribute(player, counter, getAttribute(player, counter, 0) + 1)

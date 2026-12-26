@@ -12,6 +12,7 @@ import content.diary.NedDiaryDialogue
 import core.game.world.GameWorld.settings
 import core.tools.END_DIALOGUE
 import content.data.Quests
+import platform.scaling.Batching
 
 
 /**
@@ -77,7 +78,7 @@ class NedDialogue(player: Player? = null) : core.game.dialogue.DialoguePlugin(pl
                 npc("Do you want some rope or not?")
                 stage = 15
             }
-            15 -> stage = if (!player.inventory.containsItem(WOOL)) {
+            15 -> stage = if (Batching.held(player, WOOL.id) < WOOL.amount) {
                 options(
                     "Okay, please sell me some rope.",
                     "That's a little more than I want to pay.",
@@ -161,8 +162,10 @@ class NedDialogue(player: Player? = null) : core.game.dialogue.DialoguePlugin(pl
                 stage = 122
             }
             122 -> {
-                if (player.inventory.remove(WOOL)) {
-                    player.inventory.add(ROPE)
+                if (Batching.take(player, WOOL)) {
+                    if (!player.inventory.add(ROPE)) {
+                        GroundItemManager.create(ROPE, player)
+                    }
                 }
                 end()
             }
