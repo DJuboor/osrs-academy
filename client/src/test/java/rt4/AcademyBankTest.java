@@ -335,4 +335,11 @@ public class AcademyBankTest {
 		}
 		assertTrue("as big as OSRS's", drawn[2] - drawn[0] >= 23 && drawn[3] - drawn[1] >= 23);
 	}
+
+	@Test
+	public void aTabGoesByOsrssNumber() {
+		assertEquals("View tab 1", AcademyBank.counted(JagString.of("View tab 2"), 1).toString());
+		assertEquals("Click here to select tab 8", AcademyBank.counted(JagString.of("Click here to select tab 9"), 8).toString());
+		assertEquals("Create a new tab", AcademyBank.counted(JagString.of("Create a new tab"), 3).toString());
+	}
 }

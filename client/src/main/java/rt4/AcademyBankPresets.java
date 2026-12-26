@@ -21,7 +21,7 @@ package rt4;
  *
  * The picker also chooses a bank tab's icon (the server's BankTabIcons): VARP_PICKER
  * holds TAB_PICKER + the tab, and the results are First slot (PICK_FIRST_SLOT, the default: the tab's first item) and
- * the tab's own items, the search narrowing them by name. Tabs are named as the bank's menus name them ("View tab 2" for
+ * the tab's own items, the search narrowing them by name. Tabs are named as the bank's menus name them ("View tab 1" for
  * the first after View all).
  */
 public final class AcademyBankPresets {
@@ -473,7 +473,7 @@ public final class AcademyBankPresets {
 		all[GRID].hidden = all[GRID_SCROLLBAR].hidden = all[SEARCH_GRID].hidden = true;
 		int shown = selected(), bankTab = pickingTab();
 		JagString name = shown >= 0 ? all[NAME + shown].text : null;
-		String n = bankTab > 0 ? "tab " + (bankTab + 1) : name == null || name.length() == 0 ? "Preset " + (shown + 1) : name.toString();
+		String n = bankTab > 0 ? "tab " + bankTab : name == null || name.length() == 0 ? "Preset " + (shown + 1) : name.toString();
 		title.text = JagString.of(AcademyBankSetup.shown() ? AcademyBankSetup.title() : picking() ? "Choose an icon for " + n : n);
 	}
 
@@ -792,7 +792,7 @@ public final class AcademyBankPresets {
 		java.util.Arrays.fill(cells, null);
 		int cols = Math.max(1, (results.width + 1) / PITCH_X), y = 0, used = 0, texts = 0;
 		int faceSlot = 0;
-		String[] heads = {bankTab > 0 ? "Tab " + (bankTab + 1) : "Items", "Skills", "Bosses"};
+		String[] heads = {bankTab > 0 ? "Tab " + bankTab : "Items", "Skills", "Bosses"};
 		java.util.List<java.util.List<Integer>> groups = java.util.Arrays.asList(items, skills, bosses);
 		for (int g = 0; g < 3; g++) {
 			java.util.List<Integer> group = groups.get(g);

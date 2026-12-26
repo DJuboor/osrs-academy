@@ -111,6 +111,8 @@ final class AcademyBankSetup {
 					b.worth = f[3];
 					b.all = number(f[4]);
 					s.cells.add(f[5]);
+				} else if (f[0].equals("K")) {
+					s.cells.addKit(f[1], f[2]);
 				} else if (f[0].equals("A")) {
 					s.askCount = Integer.parseInt(f[1]);
 					s.askWorth = f[2];
@@ -723,7 +725,6 @@ final class AcademyBankSetup {
 
 	/**
 	 * With the mouse on a group of the list, a row for each tab it can go to; on an item, the options only some have.
-	 * What a gold line or a set is saved as is the world's to say.
 	 */
 	static void menu() {
 		Box b = !showing || Cs1ScriptRunner.isMenuOpen ? null : under(Mouse.lastMouseX, Mouse.lastMouseY);
@@ -749,18 +750,12 @@ final class AcademyBankSetup {
 			}
 		} else if (b.kind == B_CELL && screen.cells.ids[b.slot] >= 0 && !screen.is('w')) {
 			JagString name = JagString.of(base(b));
-			String kit = kit(b.slot);
 			if (screen.clean) {
 				if (screen.cells.is(b.slot, AcademyBankPattern.LOCKED)) {
 					row("Unlock", name, OP_CELL, b.slot, 3);
 				}
 			} else {
-				if (screen.cells.is(b.slot, AcademyBankPattern.PINNED)) {
-					letSortPlace(name, b.slot);
-				}
-				if (kit != null) {
-					row("Save " + kit + " gear as preset", OP_CELL, b.slot, 2);
-				}
+				rows(screen.cells, b.slot, name);
 			}
 			if (before > 1) {
 				AcademyMenu.promote(before - 1);
@@ -768,9 +763,14 @@ final class AcademyBankSetup {
 		}
 	}
 
-	/** The row that gives an item moved by hand back to Sort. */
-	static void letSortPlace(JagString item, int cell) {
-		row("Let Sort place", item, OP_CELL, cell, 3);
+	/** The rows only some items have: one moved by hand is given back to Sort, a gold line or a set is saved as a preset. */
+	static void rows(AcademyBankPattern.Cells cells, int cell, JagString item) {
+		if (cells.is(cell, AcademyBankPattern.PINNED | AcademyBankPattern.SENT)) {
+			row("Let Sort place", item, OP_CELL, cell, 3);
+		}
+		if (cells.kits.containsKey(cell)) {
+			row("Save " + cells.kits.get(cell) + " gear as preset", OP_CELL, cell, 2);
+		}
 	}
 
 	private static void row(String words, int action, int slot, int what) {
@@ -803,48 +803,6 @@ final class AcademyBankSetup {
 
 	private static void dropped(int from, int slot, int to, int toSlot) {
 		ClientProt.sendDrag(BANK << 16 | from, slot, BANK << 16 | to, toSlot);
-	}
-
-	/**
-	 * What the gear at a cell is called as a preset: its style on a gold line, its set where two or more pieces of it stand
-	 * in the plan ("Dharok"); null for the rest.
-	 */
-	static String kit(int cell) {
-		AcademyBankPattern.Cells c = screen.cells;
-		int g = c.groups[cell];
-		if (g < 0 || c.is(cell, AcademyBankPattern.OUTLINE)) {
-			return null;
-		}
-		Group group = screen.groups.get(g);
-		if (c.is(cell, AcademyBankPattern.ROW | AcademyBankPattern.LEFT | AcademyBankPattern.RIGHT)) {
-			return group.name;
-		}
-		if (group.name.equals("Void") || group.name.equals("Slayer gear")) {
-			return group.name.replace(" gear", "");
-		}
-		String set = setOf(c.ids[cell]);
-		if (group.star < 0 || set == null) {
-			return null;
-		}
-		for (int i = 0; i < c.size; i++) {
-			if (i != cell && c.groups[i] == g && c.ids[i] != c.ids[cell] && c.ids[i] >= 0 && !c.is(i, AcademyBankPattern.OUTLINE) && set.equals(setOf(c.ids[i]))) {
-				return set;
-			}
-		}
-		return null;
-	}
-
-	/** The set a piece of armour names ("Dharok's helm"): its first word, without its 's; null for what is not worn. */
-	private static String setOf(int id) {
-		ObjType type = ObjTypeList.get(id);
-		String name = AcademyOsrsUi.name(id).toString();
-		int cut = name.indexOf(' ');
-		boolean worn = false;
-		for (int i = 0; type.iops != null && i < type.iops.length; i++) {
-			String op = String.valueOf(type.iops[i]);
-			worn |= op.equals("Wear");
-		}
-		return !worn || cut < 0 ? null : name.substring(0, cut).replace("'s", "");
 	}
 
 	// ---- the mouse ----

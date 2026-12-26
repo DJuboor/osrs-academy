@@ -134,6 +134,11 @@ public final class AcademyBank {
 				baseTabEvents[tab] = InterfaceList.getServerActiveProperties(old[tab]).events;
 			}
 		}
+		for (Component c : old) { // the headings between tabs under View all
+			if (c != null && c.text != null && c.text.toString().matches("Tab [2-9]")) {
+				c.text = counted(c.text, c.text.toString().charAt(4) - '0' - 1);
+			}
+		}
 		java.util.List<Component> add = new java.util.ArrayList<>();
 		for (int i = 0; i < QTY.length; i++) {
 			add.add(tip(button(X_QTY + i * QTY_STEP, "Default quantity: " + QTY[i]), QTY_TIPS[i]));
@@ -354,7 +359,8 @@ public final class AcademyBank {
 	/**
 	 * With a world that moves tabs: the tabs drag onto each other and each offers "New items here" (View all, to turn it
 	 * off), and a tab Change icon (the server's BankTabIcons: the preset tabs' picker, AcademyBankPresets). The bank's scripts
-	 * rewrite a filled tab's ops ("View tab 2", "Collapse tab 2"), so ours go back on after.
+	 * rewrite a filled tab's ops ("View tab 2", "Collapse tab 2"), so ours go back on after, and its number is OSRS's: 1 for the
+	 * first after View all, where 530's scripts say 2.
 	 */
 	private static void tabs(Component[] all) {
 		if (!tabsMove || baseTabEvents == null) {
@@ -369,6 +375,13 @@ public final class AcademyBank {
 			if (c.ops.length <= last) {
 				c.ops = java.util.Arrays.copyOf(c.ops, last + 1);
 			}
+			for (Object[] words : new Object[][] {c.ops, c.onMouseRepeat}) {
+				for (int i = 0; tab != TAB_ALL && words != null && i < words.length; i++) {
+					if (words[i] instanceof JagString) {
+						words[i] = counted((JagString) words[i], (TAB_ALL - tab) / 2);
+					}
+				}
+			}
 			c.ops[place] = JagString.of(NEW_ITEMS_HERE);
 			c.ops[last] = JagString.of(tab == TAB_ALL ? "Banked Herblore XP" : CHANGE_ICON);
 			int events = baseTabEvents[tab] | 1 << 1 | 1 << 2 | (tab == TAB_ALL ? 1 << 5 : 1 << 3 | 1 << 4 | 1 << 18);
@@ -376,6 +389,13 @@ public final class AcademyBank {
 				c.properties = new ServerActiveProperties(events, -1);
 			}
 		}
+	}
+
+	/** [words] with [tab] for the number they end with ("View tab 2"); others as they are. */
+	static JagString counted(JagString words, int tab) {
+		String s = words.toString();
+		int end = s.length() - 1;
+		return end < 1 || s.charAt(end) < '0' || s.charAt(end) > '9' || s.charAt(end - 1) != ' ' || s.charAt(end) == '0' + tab ? words : JagString.of(s.substring(0, end) + tab);
 	}
 
 	/**

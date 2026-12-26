@@ -20,6 +20,10 @@ public class AcademyBankPatternTest {
 		assertEquals("one tab's cells follow another's", p.to[1], p.from[2]);
 		assertEquals("no untabbed items: an empty tab", p.from[0], p.to[0]);
 		assertEquals("a tab it does not name", -1, p.from[8]);
+		AcademyBankPattern.Pattern set = AcademyBankPattern.parse("Q~1~4151 995m _|Q~0~4716 4718p|K~Dharok~3 4|");
+		assertEquals("Dharok", set.cells.kits.get(4));
+		assertNull(set.cells.kits.get(0));
+		assertTrue(set.cells.is(1, AcademyBankPattern.SENT));
 		assertTrue(p.cells.is(14, AcademyBankPattern.OUTLINE) || p.cells.is(8, AcademyBankPattern.OUTLINE));
 	}
 

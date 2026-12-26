@@ -114,6 +114,9 @@ object BankPlan {
     /** The group [piece] is sorted with; "@" and a tab's key for one that belongs to a tab itself. */
     fun groupOf(piece: Piece, setup: Setup, pieces: List<Piece>): String = Planner(pieces, setup).home(piece)
 
+    /** [groupOf] each of [pieces]. */
+    fun homes(pieces: List<Piece>, setup: Setup): Map<Piece, String> = Planner(pieces, setup).let { planner -> pieces.associateWith(planner::home) }
+
     /**
      * Every tab's cells, then the untabbed items'. Each owned piece is in exactly one cell that is not a copy. [now]: the key of the
      * tab a piece is in at present (0 none), where it stays when Auto tabs is off and its group has no tab. A group split that way is laid
