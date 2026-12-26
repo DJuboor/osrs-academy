@@ -160,7 +160,8 @@ class DungeonAbandonedBossesTest {
     @Test fun the_horde_sees_through_the_shadow_silk_hood() = withBoss(Boss.DIVINE_SKINWEAVER, "horde-hood", 80) { p, _, f ->
         val hood = (0 until 24_000).first { core.cache.def.impl.ItemDefinition.forId(it)?.let { d -> d.name.equals("Shadow silk hood", true) && d.isUnnoted } == true }
         p.equipment.replace(core.game.node.item.Item(hood), 0)
-        val s = (f as SkeletalHorde).spawnSkeleton()!!
+        val h = f as SkeletalHorde
+        val s = generateSequence { h.skeletons.toList().forEach { it.clear() }; h.spawnSkeleton() }.first { it.properties.combatPulse.style != CombatStyle.MAGIC } // a mage sees the wearer in any room
         assertTrue(SlayerUniques.hidden(s, p), "it would hide from any other")
         assertTrue(s.canSelectTarget(p))
         s.seesHidden = false
