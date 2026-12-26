@@ -273,26 +273,28 @@ object Tools {
         Tool("walk_to", "Walk (or run) to a tile nearby with the game's own pathfinder (up to 25 tiles; farther needs travel_to). The result is idle only when you stand on the tile. When a closed door or gate (or nothing at all) stands between you and the tile, or the tile is not one to stand on, the result is unreachable with the reason (and blockedBy: the thing to open, its tile and option); a walk that ended short of a tile you could reach is stopped_short.",
             player + mapOf("x" to int("tile x"), "y" to int("tile y"), "run" to bool("run this walk (as ctrl-click) even with run off; default: your run toggle decides"), "maxTicks" to int("default 40")), listOf("player", "x", "y")) { args ->
             val a = need(args)
-            game { designing(a.player!!) }
-            val since = a.log.last
             var tx = n(args, "x")!!; var ty = n(args, "y")!!
-            // a tile no one can stand on (an anvil's, a booth's, a wall's): the walk is to the nearest one that can be, as
-            // travel_to's is (the residents aimed at objects' own tiles 402 times in one day, and walked nowhere)
             var note: String? = null
-            game { nearestWalkable(Location.create(tx, ty, a.player!!.location.z)) }?.let { near ->
-                note = "$tx,$ty can't be stood on (water, a wall or an object); walked to the nearest tile that can, ${near.x},${near.y}"
-                tx = near.x; ty = near.y
-            }
-            game {
-                lockedCheck(a.player!!)
+            // all of it on one trip to the game thread: a trip is a tick, and a step off a boss's special has two or three
+            val since = game {
+                val p = a.player!!; val at = p.location
+                designing(p)
+                // a tile no one can stand on (an anvil's, a booth's, a wall's): the walk is to the nearest one that can be, as
+                // travel_to's is (the residents aimed at objects' own tiles 402 times in one day, and walked nowhere)
+                nearestWalkable(Location.create(tx, ty, at.z))?.let { near ->
+                    note = "$tx,$ty can't be stood on (water, a wall or an object); walked to the nearest tile that can, ${near.x},${near.y}"
+                    tx = near.x; ty = near.y
+                }
+                lockedCheck(p)
                 // a floor that drops or hurts a walker off its safe tiles: a click's walk may cross it anywhere, so the walk
                 // is left to travel_to, which steps only the safe ones (residents died on the Underground Pass grid)
-                val at = a.player!!.location
                 platform.agent.nav.Collision.NEVER_WALKED.firstOrNull { it.near(tx, ty, at.z, 0) || it.near(at.x, at.y, at.z, 0) }
                     ?.let { throw ToolError("the ${it.name} has a floor that traps a walker off its safe tiles: travel_to walks only those") }
-                a.send(Packet.WorldspaceWalk(a.player!!, tx, ty, args["run"] == true))
+                a.log.last.also { a.send(Packet.WorldspaceWalk(p, tx, ty, args["run"] == true)) }
             }
-            fun after(r: Map<String, Any?>): Map<String, Any?> = r + (unreachable(a, tx, ty) ?: short(a, r, tx, ty) ?: emptyMap()) + (note?.let { mapOf("note" to it) } ?: emptyMap())
+            // what stopped a walk is asked of the planner, some ticks more: not of one that stands on its tile or is still on its way
+            fun after(r: Map<String, Any?>): Map<String, Any?> = r + (note?.let { mapOf("note" to it) } ?: emptyMap()) +
+                (if (r["x"] == tx && r["y"] == ty || "moving" in r["busy"] as List<*>) emptyMap() else unreachable(a, tx, ty) ?: short(a, r, tx, ty) ?: emptyMap())
             val ticks = (n(args, "maxTicks") ?: 40).coerceIn(1, 300)
             if (platform.rl.Lockstep.on) return@Tool after(settle(a, ticks, since))
             // what the walk came to is read with the planner once it settles, which holds a thread for a tick or two
