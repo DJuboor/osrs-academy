@@ -78,6 +78,12 @@ object BarbAssault {
     val ARROWS = intArrayOf(882, 884, 886, 888)
     val ELEMENT_RUNES = intArrayOf(556, 555, 557, 554)
     val CATALYSTS = intArrayOf(558, 562, 560, 565) // mind, chaos, death, blood
+    /** The ordinary things the arena lends: they stay behind, less what a player brought. */
+    val SUPPLIES = (MATERIALS + ARROWS + ELEMENT_RUNES + CATALYSTS).toList()
+
+    /** How many of [id] [p] has on them: carried, worn as ammunition or in the rune pouch. */
+    fun held(p: Player, id: Int) = amountInInventory(p, id) + (p.equipment.get(EquipmentContainer.SLOT_ARROWS)?.takeIf { it.id == id }?.amount ?: 0) +
+        content.skill.slayer.SlayerRewards.of(p).pouch.amount(id)
 
     /** Everything the arena hands out and takes back when a player leaves it. */
     val GAME_ITEMS: IntArray = (intArrayOf(SCROLL, CRACKERS, TOFU, WORMS, GREEN_EGG, RED_EGG, BLUE_EGG, YELLOW_EGG, POISONED_EGG,

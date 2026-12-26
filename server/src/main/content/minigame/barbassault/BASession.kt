@@ -2,6 +2,8 @@ package content.minigame.barbassault
 
 import content.minigame.barbassault.BarbAssault.Channel
 import content.minigame.barbassault.BarbAssault.Role
+import content.skill.slayer.RunePouchVarps
+import content.skill.slayer.SlayerRewards
 import core.api.*
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.CombatStyle
@@ -176,6 +178,8 @@ class BASession(val wave: Int) {
     val given = HashMap<Player, HashMap<Int, Int>>()
     /** the logs and hammers each player came in with: any more on leaving are the arena's */
     private val brought = HashMap<Player, Map<Int, Int>>()
+    /** What each one's rune pouch held as they came down. */
+    private val pouched = HashMap<Player, Map<Int, Int>>()
     /** the defender's logs and hammer lying in the north of the arena */
     val materials = ArrayList<GroundItem>()
     val penance = ArrayList<NPC>()
@@ -253,7 +257,8 @@ class BASession(val wave: Int) {
     fun join(p: Player, role: Role) {
         members[p] = role
         given[p] = HashMap()
-        brought[p] = BarbAssault.MATERIALS.associateWith { amountInInventory(p, it) }
+        brought[p] = BarbAssault.SUPPLIES.associateWith { BarbAssault.held(p, it) }
+        pouched[p] = BarbAssault.SUPPLIES.associateWith { SlayerRewards.of(p).pouch.amount(it) }
         setAttribute(p, BASessions.ATTR, this)
         registerLogoutListener(p, BASessions.LOGOUT) { pl -> leave(pl, false); pl.location = BarbAssault.LOBBY }
         val lvl = BarbAssault.level(p, role)
@@ -705,10 +710,13 @@ class BASession(val wave: Int) {
         GroundItemManager.create(g)
     }
 
-    /** What the arena gave [p], to be taken back: from the machines, and the logs and hammers they didn't bring themselves. */
+    /** What the arena gave [p], to be taken back: from the machines, and what they hold beyond what they brought; their rune pouch goes back to what it held. */
     private fun handedOut(p: Player): Map<Int, Int> {
         val own = brought.remove(p) ?: emptyMap()
-        return (given.remove(p) ?: emptyMap<Int, Int>()) + BarbAssault.MATERIALS.associateWith { (amountInInventory(p, it) - (own[it] ?: 0)).coerceAtLeast(0) }
+        val got = given.remove(p) ?: emptyMap()
+        val pouch = SlayerRewards.of(p).pouch
+        if (pouched.remove(p)?.count { (id, n) -> pouch.take(id, pouch.amount(id) - n) > 0 } ?: 0 > 0) RunePouchVarps.send(p)
+        return BarbAssault.SUPPLIES.associateWith { maxOf(got[it] ?: 0, BarbAssault.held(p, it) - (own[it] ?: 0)) }
     }
 
     /**

@@ -114,7 +114,7 @@ class ImpBoxListener : InteractionListener, InterfaceListener {
         }
 
         // check for regular unbankable items
-        if (!item.definition.getConfiguration(ItemConfigParser.BANKABLE, true)) {
+        if (!item.definition.getConfiguration(ItemConfigParser.BANKABLE, true) || content.minigame.barbassault.BASessions.of(player) != null) {
             sendMessage(player, "The imp seems uneasy about teleporting that.")
             return
         }

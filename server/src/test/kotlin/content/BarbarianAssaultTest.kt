@@ -4,6 +4,9 @@ import TestUtils
 import content.minigame.barbassault.*
 import content.minigame.barbassault.BarbAssault.Channel
 import content.minigame.barbassault.BarbAssault.Role
+import content.skill.hunter.ImpBoxListener
+import content.skill.slayer.RewardMoves
+import content.skill.slayer.SlayerRewards
 import core.api.addItem
 import core.api.amountInInventory
 import core.api.getScenery
@@ -12,7 +15,9 @@ import core.cache.Cache
 import core.cache.def.impl.AnimationDefinition
 import core.game.global.action.PickupHandler
 import core.game.interaction.IntType
+import core.game.component.Component
 import core.game.interaction.InteractionListeners
+import core.game.interaction.InterfaceListeners
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.GroundItemManager
@@ -753,6 +758,51 @@ class BarbarianAssaultTest {
             last[0].clear(); s.died(last[0], p)
             assertTrue(s.allDead(Kind.FIGHTER))
             assertEquals(1, BATrackerVarps.state(p) shr 18 and 15, "only the fighters")
+        }
+    }
+
+    @Test
+    fun the_arena_keeps_its_own_runes_and_arrows() {
+        TestUtils.getMockPlayer("ba-runes").use { p ->
+            ready(p)
+            val pouch = SlayerRewards.of(p).pouch
+            pouch.add(560, 50) // their own
+            BALobby.start(1, linkedMapOf(p to Role.DEFENDER), null)
+            val s = BASessions.of(p)!!
+            addItem(p, 560, 30); addItem(p, 556, 100); addItem(p, 888, 30) // a team-mate's, passed on
+            RewardMoves.deposit(p, pouch, 560, 30)
+            assertEquals(80, pouch.amount(560))
+            s.leave(p, false)
+            assertEquals(50, pouch.amount(560), "their own stay in the pouch, no more")
+            for (id in listOf(556, 560, 888)) assertEquals(0, amountInInventory(p, id), "$id stays in the arena")
+        }
+    }
+
+    @Test
+    fun a_players_own_runes_leave_the_arena_with_them() {
+        TestUtils.getMockPlayer("ba-own").use { p ->
+            ready(p)
+            val pouch = SlayerRewards.of(p).pouch
+            pouch.add(560, 50)
+            BALobby.start(1, linkedMapOf(p to Role.DEFENDER), null)
+            RewardMoves.withdraw(p, pouch, 560, 20)
+            BASessions.of(p)!!.leave(p, false)
+            assertEquals(50, pouch.amount(560) + amountInInventory(p, 560))
+        }
+    }
+
+    @Test
+    fun an_imp_carries_nothing_out_of_the_arena() {
+        TestUtils.getMockPlayer("ba-imp").use { p ->
+            ImpBoxListener().defineInterfaceListeners()
+            val s = solo(p, Role.ATTACKER)
+            p.inventory.clear()
+            addItem(p, 10027); addItem(p, 560, 30)
+            val slot = p.inventory.getSlot(Item(560))
+            repeat(20) { if (p.inventory[slot] != null) InterfaceListeners.run(p, Component(ImpBoxListener.RELEASE_IFACE), 155, 14, slot, 560) } // it refuses one in ten anyway
+            assertEquals(30, amountInInventory(p, 560))
+            assertEquals(0, p.bank.getAmount(560))
+            s.leave(p, false)
         }
     }
 }
