@@ -142,8 +142,7 @@ class BankSetupsTest {
         val links = state.links.toList()
         if (links.drop(used + 1).any { it != 0 }) return "a link to a tab that is not there: $links of $used"
         if (links.filter { it != 0 }.let { it.size != it.toSet().size }) return "two tabs are one: $links"
-        val groups = BankPlan.groups(setup.style).map { it.key }.sorted()
-        for (tabs in listOf(setup.autoTabs, setup.ownTabs)) {
+        for ((tabs, groups) in listOfNotNull(setup, state.saved).flatMap { s -> listOf(s.autoTabs, s.ownTabs).map { it to BankPlan.groups(s.style).map { g -> g.key }.sorted() } }) {
             if ((tabs.tabs.flatMap { it.groups } + tabs.free).sorted() != groups) return "groups ${tabs.tabs.map { it.groups }} ${tabs.free}"
             if (tabs.tabs.map { it.key }.let { it.size != it.toSet().size }) return "tab keys ${tabs.tabs.map { it.key }}"
         }
@@ -482,6 +481,65 @@ class BankSetupsTest {
         click(p, BAR, 13); assertEquals(0, state(p).setup!!.tabs.tabs.size, "tabs without a group are not made")
     }
 
+    // ---- a setup that is only looked at, and one that is taken back
+
+    /** The bank stands as it was sorted: [tabs], what is [shown] of them, an item of each out and in again, and the Sort button. */
+    private fun stands(p: Player, tabs: List<List<Int>>, shown: String, why: String) {
+        assertEquals(tabs, (0..8).map { ids(p, it) }, why)
+        p.interfaceManager.close(); open(p)
+        assertEquals(shown, pattern(p), "$why: the pattern")
+        for ((t, tab) in tabs.withIndex()) if (tab.isNotEmpty()) { take(p, tab.last()); deposit(p, tab.last(), 5); assertEquals(t, tab(p, tab.last()), "$why: ${tab.last()} out and in") }
+        assertEquals(shown, pattern(p), "$why: the pattern after that")
+        click(p, SORT); assertEquals(tabs, (0..8).map { ids(p, it) }, "$why: sorted again")
+        assertNull(broken(p))
+    }
+    private fun three(name: String) = sorted(name, listOf(385, 373, 379), listOf(1163, 1127, 4151), listOf(556, 555, 557), listOf(995)).also { click(it, BAR, 7) }
+
+    @Test fun aSetupClosedWithoutSortLeavesTheBankAndTheButtonAsTheyWere() {
+        val p = three("banksetuplook")
+        val tabs = (0..8).map { ids(p, it) }
+        val shown = pattern(p)
+        for (look in listOf(listOf(4), listOf(2), listOf(3, 4, 4), listOf(1, 4, 5), listOf(3, 12, 10))) {
+            click(p, SORT, 0, 1); for (c in look) click(p, BAR, c)
+            val seen = screen(p)
+            click(p, BAR, 15)
+            stands(p, tabs, shown, "after $look")
+            if (10 !in look) { click(p, SORT, 0, 1); assertEquals(seen, screen(p), "the screen keeps what was chosen there"); click(p, BAR, 15) }
+        }
+        // an item moved by hand changes its own tab, by the setup the bank stands by
+        drag(p, GRID, p.bank.getSlot(Item(tabs[1][0])), GRID, p.bank.getSlot(Item(tabs[1][1])))
+        assertEquals(tabs.map { it.toSet() }, (0..8).map { ids(p, it).toSet() }); assertNotEquals(tabs[1], ids(p, 1)); assertEquals(tabs.drop(2), (2..8).map { ids(p, it) })
+        val moved = ids(p, 1); click(p, SORT); assertEquals(moved, ids(p, 1), "it stays there when sorted")
+        assertFalse(state(p).setup!!.auto)
+        // and so does a tab closed with another setup on the screen
+        click(p, SORT, 0, 1); click(p, BAR, 4); click(p, BAR, 15); p.bank.collapseTab(2)
+        assertEquals(listOf(moved.toSet(), setOf(555, 556, 557)), (1..2).map { ids(p, it).toSet() })
+        assertTrue("Q~2~" in pattern(p) && "Q~3~" !in pattern(p), pattern(p)); assertNull(broken(p))
+    }
+
+    @Test fun undoBringsBackTheSetupTheBankStoodBy() {
+        val p = three("banksetupback")
+        val tabs = (0..8).map { ids(p, it) }
+        val shown = pattern(p)
+        click(p, SORT, 0, 1); click(p, BAR, 4); click(p, BAR, 7); assertTrue(state(p).setup!!.auto)
+        click(p, SORT, 0, 3)
+        stands(p, tabs, shown, "undone")
+        click(p, SORT, 0, 1); assertFalse(state(p).setup!!.auto); click(p, BAR, 6); click(p, BAR, 11)
+        assertTrue(state(p).setup!!.auto, "the setup it was tried with is one Undo away")
+    }
+
+    @Test fun anItemThatChangedWhileItWasOutHasItsCellBack() {
+        for (placeholders in listOf(true, false)) {
+            val p = sorted("banksetupworn$placeholders", listOf(4716, 1127, 4151, 1163), listOf(995))
+            p.setAttribute("/save:academy:bank-placeholders", placeholders)
+            click(p, BAR, 7)
+            val shown = pattern(p)
+            take(p, 4716); deposit(p, 4880) // Dharok's helm, worn down
+            assertEquals(shown.replace("4716", "4880"), pattern(p), "placeholders $placeholders"); assertEquals(1, tab(p, 4880))
+            assertNull(broken(p))
+        }
+    }
+
     // ---- kept
 
     @Test fun aSetupIsReadBackFromItsSaveAndOneThatCannotBeReadIsNone() {
@@ -552,6 +610,18 @@ class BankSetupsTest {
         assertNull(broken(p))
     }
 
+    @Test fun aSectionsMarkAllIsItsOwnWithTheOnesBeforeItEmpty() {
+        val p = sorted("banksetupmarkall", listOf(1131, 1129, 590, 995))
+        click(p, SORT, 0, 2)
+        val sections = screen(p).split('|').filter { it.startsWith("C~") }.map { it.split('~') }
+        for ((n, name) in listOf(1 to "Outgrown gear and ammo", 2 to "Stacks worth under 10k")) {
+            assertEquals(name, sections.getOrNull(n)?.get(1), "$sections")
+            click(p, BAR, 30 + n)
+            assertEquals(sections[n][5].split(' ').filter { 'l' !in it }.map(String::toInt).toSet(), state(p).screen.clean.marked.map { it shr 16 and 0xffff }.toSet())
+            click(p, BAR, 21)
+        }
+    }
+
     @Test fun aBeginnersOnlySwordIsNoJunk() {
         val p = sorted("banksetupfirst", listOf(1277, 1965))
         click(p, SORT, 0, 2)
@@ -580,6 +650,6 @@ class BankSetupsTest {
         p.interfaceManager.close()
         val before = ids(p, 0)
         click(p, BAR, 7); drag(p, GRID, 0, GRID, 2); drag(p, CELLS, 0, CELLS, 1)
-        assertEquals(before, ids(p, 0)); assertFalse(state(p).saved)
+        assertEquals(before, ids(p, 0)); assertNull(state(p).saved)
     }
 }

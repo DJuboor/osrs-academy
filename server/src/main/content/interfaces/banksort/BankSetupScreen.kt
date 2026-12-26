@@ -10,8 +10,8 @@ import core.game.node.item.Item
 /**
  * The Sort button's setup screen, over the bank's grid: a style, Auto tabs or tabs of one's own, and under Customise which group goes to
  * which tab, their order and each one's layout, all shown on the player's own bank. The world lays it out and says what to draw ([SCREEN], a
- * hidden text); the client draws it and answers with clicks and drags. Sort there saves the setup and sorts; closed with its X, what was changed
- * stays, for the Sort button too once a setup is saved. Clean up bank ([BankCleanup]) is shown the same way.
+ * hidden text); the client draws it and answers with clicks and drags. Sort there saves the setup and sorts. Closed with its X, the screen keeps
+ * what was changed, while the bank and the Sort button go by the setup that is saved. Clean up bank ([BankCleanup]) is shown the same way.
  *
  * SCREEN is records ending with "|", their fields split by "~": "setup" (style, flags, the tab in view, the title); "T" a tab (its icon); "G" a group
  * (name, icon, count, tab, layouts, the one chosen, gold line, order); "S" a block (a line above it or not, its groups, its cells). A cell is an
@@ -78,6 +78,7 @@ object BankSetupScreen {
         val state = BankSetups.of(player)
         done(state)
         state.screen.mode = Mode.BANK
+        state.saved?.let { if (it !== state.setup && BankSetups.write(it) == state.setup?.let(BankSetups::write)) state.setup = it } // nothing was changed
         draw(player)
     }
 
@@ -89,8 +90,8 @@ object BankSetupScreen {
 
     private fun drop(state: BankState) {
         val setup = state.setup ?: return
-        setup.autoTabs.tabs.removeAll { !BankSetups.stays(state, it) }
-        setup.ownTabs.tabs.removeAll { it.key !in state.ownLinks && !BankSetups.stays(state, it) }
+        setup.autoTabs.tabs.removeAll { !BankSetups.stays(state, setup, it) }
+        setup.ownTabs.tabs.removeAll { it.key !in state.ownLinks && !BankSetups.stays(state, setup, it) }
     }
 
     fun draw(player: Player) {
@@ -106,14 +107,14 @@ object BankSetupScreen {
         val setup = BankSetups.prepare(player, state)
         val groups = BankPlan.groups(setup.style)
         val number = groups.withIndex().associate { it.value.key to it.index }
-        val sections = BankSetups.plan(player, state, BankSetups.pieces(player, state))
+        val sections = BankSetups.plan(player, state, setup, BankSetups.pieces(player, state, setup))
         val tabs = setup.tabs.tabs
         if (view.tab > tabs.size) view.tab = 0
         val flags = (if (setup.auto) "a" else "") + (if (setup.missing) "m" else "") + (if (view.now) "w" else "") + (view.customise ?: "") +
             (if (view.customise != null && state.history.isNotEmpty()) "u" else "") + (if (setup.edited) "e" else "")
         val title = (if (view.customise != null) "Customise: " else "Sort setup: ") + if (view.now) "bank as it is now" else STYLES[setup.style] + if (setup.edited) " (yours)" else ""
         val out = StringBuilder("setup~${setup.style}~${flags.ifEmpty { "-" }}~${view.tab}~$title|")
-        if (!view.now) tabs.forEach { out.append("T~${icon(player, state, it)}|") }
+        if (!view.now) tabs.forEach { out.append("T~${icon(player, state, setup, it)}|") }
         val counts = sections.flatMap { it.blocks }.flatMap { it.cells }.filter { it.piece?.owned == true && !it.copy }.groupingBy { it.group }.eachCount()
         for (group in groups) {
             val layout = setup.layout[group.key] ?: 0
@@ -149,13 +150,13 @@ object BankSetupScreen {
             }
         }
         view.cells = cells
-        if (!view.now) out.append(kits(player, state, cells.map { (it.cell.piece?.id ?: 0) to it.cell.group.takeIf { _ -> it.cell.edge != null } }))
+        if (!view.now) out.append(kits(player, state, setup, cells.map { (it.cell.piece?.id ?: 0) to it.cell.group.takeIf { _ -> it.cell.edge != null } }))
         return out.toString()
     }
 
     /** A tab's icon: the one the player chose in the bank, else the setup's, else the first item of the bank's tab. */
-    private fun icon(player: Player, state: BankState, tab: Tab): Int {
-        val at = state.links.indexOf(tab.key).takeIf { it > 0 } ?: return tab.icon
+    private fun icon(player: Player, state: BankState, setup: Setup, tab: Tab): Int {
+        val at = state.links(setup).indexOf(tab.key).takeIf { it > 0 } ?: return tab.icon
         return BankTabIcons.icon(player, at).takeIf { it > 0 && it !in state.icons } ?: tab.icon.takeIf { it > 0 } ?: BankTabIcons.items(player, at).firstOrNull() ?: 0
     }
 
@@ -183,6 +184,7 @@ object BankSetupScreen {
     private fun open(player: Player, mode: Mode) {
         val state = BankSetups.of(player)
         done(state)
+        if (mode == Mode.SETUP && state.setup === state.saved) state.setup = state.setup?.let(BankSetups::copy)
         state.screen.mode = mode
         state.screen.now = false
         state.screen.clean.open()
@@ -235,7 +237,6 @@ object BankSetupScreen {
         fun style(style: Int) {
             BankSetups.keep(state)
             view.now = false; view.tab = 0
-            state.laid = false
             state.setup = BankSetups.styled(player, state, style, setup)
             draw(player)
         }
@@ -258,9 +259,8 @@ object BankSetupScreen {
             8 -> { view.customise = 't'; draw(player) }
             9 -> { view.customise = 's'; draw(player) }
             10 -> newTab(player, state)
-            11 -> state.history.removeLastOrNull()?.let { (was, laid) ->
+            11 -> state.history.removeLastOrNull()?.let { was ->
                 state.setup = was.also { it.missing = setup.missing }
-                state.laid = laid
                 view.now = false
                 draw(player)
             }
@@ -279,7 +279,7 @@ object BankSetupScreen {
         state.screen.made += tab.key
         setup.tabs.tabs += tab
         setup.edited = true
-        if (setup.auto) state.laid = true
+        if (setup.auto) setup.laid = true
         state.screen.run { customise = 't'; now = false; this.tab = setup.tabs.tabs.size }
         draw(player)
         say(player, "A new tab. Click the groups that go in it.")
@@ -301,7 +301,7 @@ object BankSetupScreen {
         if (group.key in GEAR) GEAR.forEach { unpin(setup, it) }
         (setup.tabs.tabs.map { it.groups } + listOf(setup.tabs.free)).forEach { it.remove(group.key) }
         place(setup.tabs)
-        if (setup.auto) state.laid = true
+        if (setup.auto) setup.laid = true
     }
 
     /** [group] to tab [tab] of the setup: 0 none, [NEW_TAB] a new one. */
@@ -328,8 +328,8 @@ object BankSetupScreen {
         val piece = shown.cell.piece ?: return
         val setup = state.setup ?: return
         when (opcode) {
-            OP_1 -> say(player, describe(player, state, piece, shown.cell.copy))
-            OP_2 -> if (!state.screen.now && piece.owned) save(player, state, piece, shown.cell.group.takeIf { shown.cell.edge != null })
+            OP_1 -> say(player, describe(player, state, setup, piece, shown.cell.copy))
+            OP_2 -> if (!state.screen.now && piece.owned) save(player, state, setup, piece, shown.cell.group.takeIf { shown.cell.edge != null })
             OP_3 -> if (!state.screen.now) {
                 edit(player, state) { BankSetups.unpin(setup, piece.id); setup.moved.remove(piece.id) }
                 say(player, "Sort places ${piece.name} again.")
@@ -342,17 +342,17 @@ object BankSetupScreen {
         val state = BankSetups.sorted(player) ?: return
         val (_, spot) = BankSetups.cell(state, n)?.takeIf { it.second.id > 0 } ?: return
         val piece = BankSetups.piece(player, spot.id)
+        val setup = state.saved!!
         when (opcode) {
-            OP_1 -> say(player, describe(player, state, piece, 'c' in spot.marks))
-            OP_2 -> if ('o' !in spot.marks) save(player, state, piece, spot.group.takeIf { spot.marks.any { it in "gab" } })
+            OP_1 -> say(player, describe(player, state, setup, piece, 'c' in spot.marks))
+            OP_2 -> if ('o' !in spot.marks) save(player, state, setup, piece, spot.group.takeIf { spot.marks.any { it in "gab" } })
             OP_3 -> { BankSetups.release(player, state, spot.id); say(player, "Sort places ${piece.name} again.") }
         }
     }
 
-    private fun describe(player: Player, state: BankState, piece: Piece, copy: Boolean): String {
+    private fun describe(player: Player, state: BankState, setup: Setup, piece: Piece, copy: Boolean): String {
         if (copy) return "${piece.name} is best here too. It is one item in one bank space, shown again."
-        val setup = state.setup!!
-        val home = BankPlan.groupOf(piece, setup, BankSetups.pieces(player, state))
+        val home = BankPlan.groupOf(piece, setup, BankSetups.pieces(player, state, setup))
         val group = BankPlan.groups(setup.style).find { it.key == home }?.name
         val amount = player.bank.getAmount(piece.id)
         return piece.name + (if (amount > 1) " x %,d".format(amount) else "") + "." + (if (group != null) " Group: $group." else "") + (if (piece.price > 1) " %,d gp each.".format(piece.price) else "")
@@ -367,8 +367,8 @@ object BankSetupScreen {
     private const val AMMUNITION = 13
 
     /** Every item in the group it is of itself, whatever the style and the tabs. */
-    fun lines(state: BankState) = Setup(style = BankPlan.COMBAT, autoTabs = Tabs(free = BankPlan.groups(BankPlan.COMBAT).mapTo(ArrayList()) { it.key }),
-        moved = state.setup?.moved.orEmpty().filterValues { !it.startsWith(BankPlan.TAB) }.toMutableMap())
+    fun lines(setup: Setup?) = Setup(style = BankPlan.COMBAT, autoTabs = Tabs(free = BankPlan.groups(BankPlan.COMBAT).mapTo(ArrayList()) { it.key }),
+        moved = setup?.moved.orEmpty().filterValues { !it.startsWith(BankPlan.TAB) }.toMutableMap())
 
     /** The gear of each set of two pieces or more. */
     private fun sets(homes: Map<Piece, String>) = homes.filterValues { it in GEAR }.keys.filter { it.set !in LOOSE }.groupBy { it.set }.filterValues { it.size > 1 }
@@ -380,17 +380,17 @@ object BankSetupScreen {
         if (piece.set == "Void") "Void ${void(if (piece.slot == HEAD) piece else set.find { it.slot == HEAD }).orEmpty()}".trim() else piece.set.replaceFirstChar(Char::uppercase)
 
     /** The "K" records of [cells], each an item and the gold line it lies in: the names of their presets ([kit]), with the numbers of the cells. */
-    fun kits(player: Player, state: BankState, cells: List<Pair<Int, String?>>): String {
-        val names = sets(BankPlan.homes(BankSetups.pieces(player, state).filter { it.owned }, lines(state))).values
+    fun kits(player: Player, state: BankState, setup: Setup?, cells: List<Pair<Int, String?>>): String {
+        val names = sets(BankPlan.homes(BankSetups.pieces(player, state, setup).filter { it.owned }, lines(setup))).values
             .flatMap { set -> set.filter { it.kind != "every" }.map { it.id to named(it, set) } }.toMap()
         return cells.withIndex().filter { it.value.first > 0 }.groupBy { (_, cell) -> cell.second?.replaceFirstChar(Char::uppercase) ?: names[cell.first] }
             .entries.joinToString("") { (name, of) -> if (name == null) "" else "K~$name~${of.joinToString(" ") { it.index.toString() }}|" }
     }
 
     /** What is worn with item [id]: with [gold] (a gold line's style) that line, else its set over its style's gold line. Null for what is of neither. */
-    fun kit(player: Player, state: BankState, id: Int, gold: String?): Pair<String, Map<Int, Piece>>? {
-        val pieces = BankSetups.pieces(player, state).filter { it.owned }
-        val lines = lines(state)
+    fun kit(player: Player, state: BankState, setup: Setup?, id: Int, gold: String?): Pair<String, Map<Int, Piece>>? {
+        val pieces = BankSetups.pieces(player, state, setup).filter { it.owned }
+        val lines = lines(setup)
         val line = BankPlan.plan(pieces, lines).flatMap { it.blocks }.flatMap { it.cells }.filter { it.edge != null && it.piece != null }
         fun best(style: String) = line.filter { it.group == style }.associateTo(LinkedHashMap()) { it.piece!!.slot to it.piece }
         if (gold != null) return gold.replaceFirstChar(Char::uppercase) to best(gold).also { if (it[WEAPON]?.let(::twoHanded) == true) it.remove(SHIELD) }
@@ -408,8 +408,8 @@ object BankSetupScreen {
     private val VOID = mapOf("melee" to "melee", "ranger" to "ranged", "mage" to "magic")
     private fun twoHanded(piece: Piece) = Item(piece.id).definition.getConfiguration(core.game.system.config.ItemConfigParser.TWO_HANDED, false)
 
-    private fun save(player: Player, state: BankState, piece: Piece, gold: String?) {
-        val (name, worn) = kit(player, state, piece.id, gold) ?: return
+    private fun save(player: Player, state: BankState, setup: Setup, piece: Piece, gold: String?) {
+        val (name, worn) = kit(player, state, setup, piece.id, gold) ?: return
         val at = BankPresets.add(player, name, worn.mapValues { (_, p) -> Item(p.id, if (Item(p.id).definition.isStackable) maxOf(1, player.bank.getAmount(p.id)) else 1) })
         if (at < 0) return say(player, "All ${BankPresets.COUNT} of your presets are in use. Delete one to save another.")
         leave(player)
@@ -462,7 +462,7 @@ object BankSetupScreen {
     private fun sendTo(player: Player, state: BankState, piece: Piece, group: String, name: String) {
         edit(player, state) {
             BankSetups.unpin(it, piece.id); it.moved.remove(piece.id)
-            if (BankPlan.groupOf(piece, it, BankSetups.pieces(player, state)) != group) it.moved[piece.id] = group
+            if (BankPlan.groupOf(piece, it, BankSetups.pieces(player, state, it)) != group) it.moved[piece.id] = group
         }
         say(player, "${piece.name} now always goes to $name.")
     }

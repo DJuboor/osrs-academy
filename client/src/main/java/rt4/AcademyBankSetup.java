@@ -371,23 +371,43 @@ final class AcademyBankSetup {
 		out.add(new Box(B_BAR, CLOSE, l.scrollX, 23, 16, 16, null));
 	}
 
-	/** The question's boxes, the frame first, over the window's middle; its items scroll in [rows] rows. */
+	/** The question's boxes, the frame first, over the window's middle; its items scroll a row at a time. */
 	private static void question(Screen s, Layout l, List<Box> out) {
 		int w = 420, x = LEFT + (l.bar + 16 - w) / 2, rows = Math.max(1, (s.ask.length + 9) / 10);
 		askRows = Math.min(rows, Math.max(1, Math.min(4, (l.barY - TOP - 106) / 32)));
 		int h = 126 + askRows * 32, y = Math.max(TOP + 20, Math.min(TOP + 78, l.barY + 40 - h));
-		askMax = rows - askRows;
-		out.add(new Box(B_ASK, 0, x, y, w, h, "Destroy " + s.askCount + (s.askCount > 1 ? " items" : " item") + " worth " + s.askWorth + "?"));
+		askMax = (rows - askRows) * ASK_ROW;
+		out.add(ask = new Box(B_ASK, 0, x, y, w, h, "Destroy " + s.askCount + (s.askCount > 1 ? " items" : " item") + " worth " + s.askWorth + "?"));
 		askScroll = Math.max(0, Math.min(askScroll, askMax));
-		for (int i = askScroll * 10; i < s.ask.length && i < (askScroll + askRows) * 10; i++) {
+		for (int i = askRow() * 10; i < s.ask.length && i < (askRow() + askRows) * 10; i++) {
 			int row = i / 10 * 10, inRow = Math.min(10, s.ask.length - row);
-			out.add(new Box(B_ASK_ITEM, i, x + (w - inRow * 36) / 2 + i % 10 * 36, y + 38 + (i / 10 - askScroll) * 32, 36, 32, null));
+			out.add(new Box(B_ASK_ITEM, i, x + (w - inRow * 36) / 2 + i % 10 * 36, y + ASK_Y + (i / 10 - askRow()) * ASK_ROW, 36, 32, null));
 		}
 		out.add(new Box(B_BAR, YES, x + w / 2 - 93, y + h - 50, 90, 36, "Destroy"));
 		out.add(new Box(B_BAR, NO, x + w / 2 + 3, y + h - 50, 90, 36, "Cancel"));
 	}
 
-	private static int askRows, askScroll, askMax;
+	private static final int ASK_ROW = 32, ASK_Y = 38; // its rows of items, from this far under its top
+	private static Box ask; // its frame
+	private static int askRows, askScroll, askMax; // the rows in view, and how far it is scrolled, in px as the list is
+
+	/** The first row of the question's items in view. */
+	private static int askRow() {
+		return (askScroll + ASK_ROW / 2) / ASK_ROW;
+	}
+
+	/** Scrolls what is in front, the question's items or the list. */
+	private static void scrollTo(int y) {
+		if (screen.ask != null) {
+			askScroll = Math.max(0, Math.min(askMax, y));
+		} else {
+			scroll = y;
+		}
+	}
+
+	private static int scrolled() {
+		return screen.ask != null ? askScroll : scroll;
+	}
 
 	// ---- the components, and the screen's state ----
 
@@ -509,7 +529,7 @@ final class AcademyBankSetup {
 			scrolledFor = place;
 			scroll = 0;
 		}
-		String now = AcademyBank.wide + " " + h + " " + Inv.updatedInventoriesWriterIndex + " " + sentTo + " " + sentSlot + " " + marking.size() + " " + marks + " " + askScroll;
+		String now = AcademyBank.wide + " " + h + " " + Inv.updatedInventoriesWriterIndex + " " + sentTo + " " + sentSlot + " " + marking.size() + " " + marks + " " + askRow();
 		if (!now.equals(laidOutFor)) {
 			laidOutFor = now;
 			layOut(new Layout(AcademyBank.wide > 0, h - 334));
@@ -872,11 +892,7 @@ final class AcademyBankSetup {
 		}
 		int x = Mouse.lastMouseX - originX, y = Mouse.lastMouseY - originY;
 		if (MouseWheel.wheelRotation != 0 && (inView(x, y) || x >= layout.scrollX && x < layout.scrollX + 16 && y >= VIEW_Y && y < VIEW_Y + layout.viewH)) {
-			if (screen.ask != null) {
-				askScroll = Math.max(0, Math.min(askMax, askScroll + MouseWheel.wheelRotation));
-			} else {
-				scroll += MouseWheel.wheelRotation * CELL_H;
-			}
+			scrollTo(scrolled() + MouseWheel.wheelRotation * (screen.ask != null ? ASK_ROW : CELL_H));
 			AcademyZoom.consumed = true;
 		}
 		bar(x, y);
@@ -894,30 +910,32 @@ final class AcademyBankSetup {
 		scroll = Math.max(0, Math.min(scroll, height - layout.viewH));
 	}
 
-	/** The scrollbar: its arrows, its track and its thumb. */
+	/** The scrollbar of what is in front, the question or the list: its arrows, its track and its thumb. */
 	private static void bar(int x, int y) {
-		int range = height - layout.viewH, size = Math.max(10, layout.viewH * (layout.viewH - 32) / Math.max(1, height));
-		if (range <= 0 || screen.ask != null) {
+		boolean asks = screen.ask != null;
+		int left = asks ? ask.x + ask.w - 22 : layout.scrollX, top = asks ? ask.y + ASK_Y : VIEW_Y, h = asks ? askRows * ASK_ROW : layout.viewH, step = asks ? ASK_ROW : CELL_H;
+		int range = asks ? askMax : height - h, size = Math.max(10, h * (h - 32) / Math.max(1, range + h));
+		if (range <= 0) {
 			thumb = false;
 			return;
 		}
 		thumb &= Mouse.pressedButton != 0;
-		int cx = Mouse.clickX - originX, cy = Mouse.clickY - originY - VIEW_Y;
+		int cx = Mouse.clickX - originX, cy = Mouse.clickY - originY - top;
 		if (Mouse.clickButton == 1 && Mouse.clickTime != handledClick && !Cs1ScriptRunner.isMenuOpen
-				&& cx >= layout.scrollX && cx < layout.scrollX + 16 && cy >= 0 && cy < layout.viewH) {
+				&& cx >= left && cx < left + 16 && cy >= 0 && cy < h) {
 			handledClick = Mouse.clickTime;
 			Mouse.clickButton = 0;
 			if (cy < 16) {
-				scroll -= CELL_H;
-			} else if (cy >= layout.viewH - 16) {
-				scroll += CELL_H;
+				scrollTo(scrolled() - step);
+			} else if (cy >= h - 16) {
+				scrollTo(scrolled() + step);
 			} else {
 				thumb = true;
 				y = Mouse.clickY - originY;
 			}
 		}
 		if (thumb) {
-			scroll = (y - VIEW_Y - 16 - size / 2) * range / Math.max(1, layout.viewH - 32 - size);
+			scrollTo((y - top - 16 - size / 2) * range / Math.max(1, h - 32 - size));
 		}
 	}
 
@@ -925,7 +943,7 @@ final class AcademyBankSetup {
 		handledClick = Mouse.clickTime;
 		Box b = under(mx, my);
 		boolean place = picked != null && b != null && (b.kind == B_TAB || held(b));
-		boolean pan = AcademyPhone.on && inView(mx - originX, my - originY) && screen.ask == null && (b == null || held(b) || b.kind >= ANSWERS.length);
+		boolean pan = AcademyPhone.on && (screen.ask != null ? b != null : inView(mx - originX, my - originY)) && (b == null || held(b) || b.kind >= ANSWERS.length);
 		if (!held(b) && !place && !pan) {
 			picked = null;
 			return; // a button: the click is the component's
@@ -934,7 +952,7 @@ final class AcademyBankSetup {
 		press = b == null ? new Box(B_LINE, 0, 0, 0, 0, 0, null) : b;
 		pressX = lastX = mx - originX;
 		pressY = lastY = my - originY;
-		pressScroll = scroll;
+		pressScroll = scrolled();
 		panned = false;
 		paint = -1;
 		if (!AcademyPhone.on && screen.clean && b.kind == B_CELL) {
@@ -947,7 +965,7 @@ final class AcademyBankSetup {
 		if (AcademyPhone.on) { // a finger moves the list
 			panned |= moved;
 			if (panned) {
-				scroll = pressScroll + pressY - y;
+				scrollTo(pressScroll + pressY - y);
 			}
 			return;
 		}
@@ -1241,7 +1259,7 @@ final class AcademyBankSetup {
 				centred(b.text, Fonts.p12Full, x, y + 14, b.w, 16, AcademyOsrsUi.ORANGE);
 				centred("You can take them back until you log out.", Fonts.p11Full, x, y + b.h - 80, b.w, 18, 0xffffff);
 				if (askMax > 0) {
-					AcademyScrollbar.render(askScroll, askMax + askRows, x + b.w - 22, y + 38, askRows * 32);
+					AcademyScrollbar.render(askScroll, askMax + askRows * ASK_ROW, x + b.w - 22, y + ASK_Y, askRows * ASK_ROW);
 				}
 				break;
 			default:

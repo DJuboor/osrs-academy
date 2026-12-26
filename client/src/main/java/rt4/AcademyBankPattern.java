@@ -392,10 +392,10 @@ final class AcademyBankPattern {
 		return AcademyBankPresets.column(left + cell % COLUMNS * PITCH);
 	}
 
-	/** The grid's own item [id], wherever it stands; null when it is not on screen. */
-	private static Component real(Component grid, int id) {
+	/** The grid's own item [id], wherever it stands: hidden, but with its amount and options, while another tab is viewed (script 1452). Null when it is not in the bank. */
+	static Component real(Component grid, int id) {
 		for (Component c : grid.createdComponents) {
-			if (c != null && !c.hidden && c.objId == id) {
+			if (c != null && c.objId == id) {
 				return c;
 			}
 		}
