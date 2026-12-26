@@ -102,7 +102,7 @@ object SkillingRewards {
         item(SkillingItems.LEGS, "Gatherer's legs", "+0.6% Mining, Woodcutting, Fishing and Hunter XP. $FULL_OUTFIT", 200),
         item(SkillingItems.BOOTS, "Gatherer's boots", "+0.2% Mining, Woodcutting, Fishing and Hunter XP. $FULL_OUTFIT", 100),
         item(Satchel.ID, "Skilling master's satchel", "Banks your task's resources as you gather, with a chance of a bonus haul. Sets into the cape.", 300),
-        item(SkillingRing.RINGS[0], "Gatherer's ring", "Teleports you to the Skilling master (8 charges).", platform.scaling.Scaling.pointPrice(75)),
+        item(SkillingRing.RINGS[0], "Gatherer's ring", "Teleports you to the Skilling master (8 charges).", 75),
     )
 
     class Listener : InteractionListener {
