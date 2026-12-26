@@ -166,7 +166,7 @@ object StaffTools {
     val ACTIONS = linkedMapOf(
         "attention" to Staff.Action(2, "The players worth a look, the most pressing first, and why (Overview tab)."),
         "handled" to Staff.Action(2, "Takes a player off the Overview, a bot flag cleared, until something new. Logged."),
-        "players" to Staff.Action(2, "Every account by name, last login or state (Players tab)."),
+        "players" to Staff.Action(2, "The players' accounts by name, last login or state, and ours apart (Account records tab)."),
         "player" to Staff.Action(2, "One player whole: the account, its flags, its net worth and where it came from. Looking is logged."),
         "alts" to Staff.Action(2, "The other accounts that last played from a player's address. Logged."),
         "note" to Staff.Action(2, "Writes a note about an account in the audit log."),
@@ -213,11 +213,20 @@ object StaffTools {
         if (!on && !java.io.File(path()).isFile) return
         BotWatch.forget(uid); GoldWatch.forget(uid); EconomyWatch.forget(uid)
         settle()
-        db { c ->
-            for (t in listOf("activity", "training", "sessions", "flags", "income", "sales", "worth", "holdings", "seen", "looks", "owed", "boxes", "nowhere", "pace", "dear")) c.put("DELETE FROM $t WHERE uid = ?", uid)
-            c.put("DELETE FROM moves WHERE a = ? OR b = ?", uid, uid)
-        }
+        db { c -> c.drop(uid); c.put("DELETE FROM moves WHERE a = ? OR b = ?", uid, uid) }
     }
+    private fun Connection.drop(uid: Int) {
+        for (t in listOf("activity", "training", "sessions", "flags", "income", "sales", "worth", "holdings", "seen", "looks", "owed", "boxes", "nowhere", "pace", "dear")) put("DELETE FROM $t WHERE uid = ?", uid)
+    }
+
+    /** Once a start: what was kept of a character before it was known as the house's own goes; what passed between it and a player stays, as a bot's. */
+    internal fun tidy() = work { db { c ->
+        for ((uid, name) in c.rows("SELECT uid, name FROM holdings") { it.getInt(1) to it.getString(2) }) if (Visitors.house(name)) {
+            c.drop(uid)
+            for (side in listOf("a", "b")) c.put("UPDATE moves SET $side = -$side, ${side}_name = ${side}_name || ' (bot)' WHERE $side = ?", uid)
+        }
+        c.put("DELETE FROM moves WHERE a <= 0 AND b < 0") // a rise of its own, or a deal with another bot
+    } }
 
     /** A renamed character's rows carry its [new] name, so they still lead to it. */
     internal fun renamed(old: String, new: String) {
@@ -231,17 +240,20 @@ object StaffTools {
     internal fun json(v: Any?): String = JSONValue.toJSONString(v)
     internal fun parse(s: String?): Any? = s?.let(JSONValue::parse)
 
-    /** Whether [p]'s play and gold are watched: a person's character, not a bot's or the RL arena's. */
-    internal fun person(p: Player) = !p.isArtificial && !platform.rl.Duel.arenaCharacter(p)
+    /** Whether [p]'s play and gold are watched: a person's character, not a bot's, the RL arena's or the house's own ([Visitors.house]: a resident, a model that plays the Bench). */
+    internal fun person(p: Player) = !p.isArtificial && !platform.rl.Duel.arenaCharacter(p) && !Visitors.house(Live.key(p))
+    /** The uids of the house's characters seen on: where a record has a uid alone (an exchange offer's owner, coins by the hour). */
+    internal val house: MutableSet<Int> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /** The game's own calls: a login, a logout, a minute's turn and a stop. */
     class Hooks : LoginListener, LogoutListener, TickListener, ShutdownListener {
-        override fun login(player: Player) { if (on && person(player)) { GoldWatch.snapshot(player); if (platform.relay.Passage.mutes(player)) EconomyWatch.arrived(player) else EconomyWatch.look(player) } }
+        override fun login(player: Player) { if (on) player.details.uid.let { if (person(player)) house.remove(it) else house.add(it) }; if (on && person(player)) { GoldWatch.snapshot(player); if (platform.relay.Passage.mutes(player)) EconomyWatch.arrived(player) else EconomyWatch.look(player) } }
         override fun logout(player: Player) { if (on && person(player)) { GoldWatch.snapshot(player); EconomyWatch.look(player); BotWatch.left(player) } }
         override fun tick() {
             if (!on) return
             val now = System.currentTimeMillis()
             if (now - turned < MINUTE) return
+            if (turned == 0L) tidy()
             turned = now
             val people = Repository.players.filter { it != null && it.isActive && person(it) }
             BotWatch.turn(people, now)

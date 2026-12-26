@@ -110,6 +110,11 @@ object Staff {
     private fun staffAccounts(): Set<String> =
         (WorldPreset.owners.map(::key).filter { Auth.storageProvider.checkUsernameTaken(it) } + WorldPreset.granted().keys + WorldPreset.staffList().map { key(it["account"].toString()) }).toSet()
 
+    /** Every staff account, and each of its characters. */
+    internal fun characters(): Set<String> = staffAccounts().flatMap(Characters::names).toSet()
+    /** The owners' accounts, and each of their characters. */
+    internal fun ownersCharacters(): Set<String> = (WorldPreset.owners.map(::key) + WorldPreset.granted().keys).flatMap(Characters::names).toSet()
+
     /** A two-factor code of [me] is checked by [check] (null: wrong), within the wrong ones its account and address may give. */
     private fun <T : Any> code(me: String, address: String, check: () -> T?): T {
         val c = TwoFactor.counted(me, address) { check() }
