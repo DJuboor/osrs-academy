@@ -35,4 +35,12 @@ public class AcademyUiDesignTest {
 		assertEquals("<col=800000>Hello", AcademyUi.chatText(JagString.of("<col=ff5256>Hello")).toString());
 		assertEquals("<col=800080>Hello", AcademyUi.chatText(JagString.of("<col=ff78d9>Hello")).toString());
 	}
+
+	/** A bright message goes dark on the parchment; a tab's "On" under the box keeps its green. */
+	@Test
+	public void aBrightMessageIsDarkOnTheSolidChatBox() {
+		assertEquals("<col=006000>Happy Holidays!", AcademyUi.chatText(JagString.of("<col=66ff33>Happy Holidays!")).toString());
+		assertEquals("<col=006000>Hello", AcademyUi.chatText(JagString.of("<col=00ff00>Hello")).toString());
+		assertEquals(0x00ff00, AcademyUi.chatColour(0x00ff00));
+	}
 }
