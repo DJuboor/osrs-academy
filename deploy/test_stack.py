@@ -19,6 +19,9 @@ SSH = """#!/bin/sh
 while [ "$1" = -o ]; do shift 2; done   # ssh's options (stack.sh's connect retries)
 echo "$1: $2" >> "$STUB/ssh.log"
 case "$2" in
+  *config-hash*) [ -f "$STUB/proxy" ] ;;   # the TLS proxy runs with the settings it would be made with (STUB/proxy)
+  *"caddy reload"*|*"caddy validate"*) [ ! -f "$STUB/refused" ] ;;   # its new Caddyfile is taken, unless STUB/refused
+  *"ss -Htn"*) cat "$STUB/players" 2>/dev/null || echo 0 ;;   # the browser connections open through it
   "test -f "*/.built) grep -qx "$1" "$STUB/built" ;;
   "test -s "*/standby.id) test -f "$STUB/standby" ;;   # a standby was made (STUB/standby)
   "test -s "*) exit 1 ;;   # no file of rl-runs is there yet
@@ -32,6 +35,10 @@ case "$2" in
     echo yes; case "$2" in *"{{.State.Running}}"*) [ ! -f "$STUB/dead" ] && echo true || echo false ;; esac ;;
   *"{{.State.Running}}"*academy-express-server-1*) [ ! -f "$STUB/dead" ] && echo true || echo false ;;   # the running server is gone (STUB/dead)
   *"{{.State.Running}}"*) echo true ;;
+  "cat ~/rs/services."*) f=${2#*/services.}; cat "$STUB/services.${f%% *}" 2>/dev/null ;;   # what the services last went up from, as the last run noted it
+  "echo "*" > "*/services.*) set -- $2; echo "$2" > "$STUB/${4##*/}" ;;
+  "rm -f "*/services.envsum) rm -f "$STUB/services.envsum" ;;
+  "docker ps --format '{{.Names}}'") cat "$STUB/names" 2>/dev/null ;;   # the containers that run
   "cat "*/relay" "*) cat "$STUB/relay" 2>/dev/null || true ;;   # the world's relay, and a handover under way
   "cat "*/moving" "*) cat "$STUB/moving" 2>/dev/null || true ;;
   *PASSAGE_PORT*) case "$2" in *server-1*) echo 17001 ;; *) echo 17002 ;; esac ;;
@@ -71,7 +78,7 @@ def stack(tmp_path):
     (tree / "deploy/host").mkdir()
     (tree / "deploy/host/hostagent.py").symlink_to(ROOT / "deploy/host/hostagent.py")
     (tree / "server/tools/cache").mkdir(parents=True)
-    stub.mkdir()
+    stub.mkdir(exist_ok=True)
     for path, text in [(tree / "server/tools/cache/build.sh", "#!/bin/sh\n"), *((stub / n, t) for n, t in STUBS.items())]:
         path.write_text(text)
         path.chmod(0o755)
@@ -378,6 +385,72 @@ def test_the_services_bring_the_host_agent_up_and_the_website_its_socket(stack):
     assert svc["web"]["group_add"] == ["${HOST_GID:-65534}"] and "${DATA_DIR}/hostagent:/hostagent" in svc["web"]["volumes"]
     assert svc["web"]["environment"]["HOSTAGENT_TOKEN"] == "${HOSTAGENT_TOKEN:-}"
     assert [n for n, v in svc.items() if "hostagent" in json.dumps(v)] == ["web"]
+
+
+PLAYED = "host: box\ndata_dir: ~/rs\ndomain: example.org\nlogin_modulus: '1234567'\naddress: play.example.org\nviewer: {bind: 127.0.0.1}\nweb: {play: true}\nworlds:\n  express: {id: 6}\n  normal: {id: 5}\n"
+PROXY_UP = f"{COMPOSE} up -d --no-deps tls >/dev/null"
+
+
+def test_the_services_go_up_without_ending_a_browser_players_connection(stack, tmp_path):
+    # Given the proxy that every browser player's connection goes through, running with the settings it would be made with
+    (tmp_path / "stub").mkdir(exist_ok=True)
+    (tmp_path / "stub/proxy").touch()
+    told = stack(PLAYED, "up", "services")
+    box = " | ".join(told["box"])
+    # Then its sites go to a folder no build changes, by a reload when they differ, and the proxy is neither made anew nor restarted
+    assert "cat > ~/rs/proxy/Caddyfile.new" in told["box"] and "caddy reload --config /etc/caddy/Caddyfile.new" in box
+    assert "docker restart" not in box and PROXY_UP not in box
+    # and the rest go up without it
+    assert f"{COMPOSE} up -d --remove-orphans $({COMPOSE.split(' && ')[1]} config --services | grep -vx tls) >/dev/null" in told["box"]
+    assert any(c.startswith("echo ") and "services.envsum" in c for c in told["box"])
+    # and nothing it is made from is a path of the build's
+    import yaml
+    tls = yaml.safe_load((ROOT / "deploy/docker/services.yml").read_text())["services"]["tls"]
+    assert "${DATA_DIR}/proxy:/etc/caddy:ro" in tls["volumes"] and not [v for v in tls["volumes"] if v.startswith(".")]
+
+
+def test_a_caddyfile_the_proxy_refuses_fails_the_deploy(stack, tmp_path):
+    (tmp_path / "stub").mkdir(exist_ok=True)
+    (tmp_path / "stub/proxy").touch()
+    (tmp_path / "stub/refused").touch()
+    told = stack(PLAYED, "up", "services", ok=False)
+    assert "refused its new Caddyfile and runs on with the one it had" in told["out"]
+    assert not any("> ~/rs/services.envsum" in c for c in told["box"])
+
+
+@pytest.mark.parametrize("players", ["0", "2", ""])
+def test_a_proxy_that_must_be_made_anew_waits_until_nobody_plays_in_a_browser(stack, tmp_path, players):
+    # Given a proxy that runs with other settings, and so many browser connections open ("": the host does not say)
+    (tmp_path / "stub").mkdir(exist_ok=True)
+    (tmp_path / "stub/players").write_text(players)
+    told = stack(PLAYED, "up", "services")
+    # Then it is made anew only when there is none; otherwise it runs on, and the next `up services` comes to it again
+    assert any("dport = :53600 or dport = :53599" in c for c in told["box"])
+    assert (PROXY_UP in " | ".join(told["box"])) == (players == "0") == any("> ~/rs/services.envsum" in c for c in told["box"])
+    assert ("runs on as it was" in told["out"]) == (players != "0")
+
+
+def test_a_proxy_left_running_is_made_anew_by_the_next_up_services_though_nothing_else_moved(stack, tmp_path):
+    # Given services that went up whole, and a second time with nothing moved
+    stub = tmp_path / "stub"
+    stub.mkdir(exist_ok=True)
+    (stub / "proxy").touch()
+    stack(PLAYED, "up", "services")
+    names = subprocess.run([sys.executable, str(ROOT / "deploy/config.py"), "services-containers"], capture_output=True, text=True, check=True,
+                           env={**os.environ, "RA_CONFIG": str(tmp_path / "config.yaml")}).stdout
+    (stub / "names").write_text(names)
+    assert "services as they are" in stack(PLAYED, "up", "services")["out"]
+    # When the proxy's settings alone change while somebody plays in a browser
+    (stub / "proxy").unlink()
+    (stub / "diff").write_text("deploy/docker/services.yml\n")
+    (stub / "players").write_text("2")
+    told = stack(PLAYED, "up", "services")
+    assert "runs on as it was" in told["out"] and PROXY_UP not in " | ".join(told["box"])
+    # Then the next one, with nobody there and nothing else moved, makes it anew, and the one after has nothing to do
+    (stub / "diff").write_text("")
+    (stub / "players").write_text("0")
+    assert PROXY_UP in " | ".join(stack(PLAYED, "up", "services")["box"])
+    assert "services as they are" in stack(PLAYED, "up", "services")["out"]
 
 
 def test_the_discord_feeds_cron_line_is_for_a_host_with_the_bots_token_and_a_site(stack, tmp_path):

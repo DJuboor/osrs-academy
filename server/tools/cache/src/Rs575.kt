@@ -143,6 +143,15 @@ internal class IdPins(private val file: Path) {
  */
 val RIG_BASES = setOf(0)
 
+/** 601's npcs that keep the sound they make as they stand (opcode 134), its id 634's own (rs634/synth): Shadow-forger Ihlakhizan's 8871, Stomp's 8883. */
+val AMBIENT_601: Set<Int> = ((10143..10156) + (9782..9841)).toSet()
+
+/** 634's locs that keep the hum they stand with (opcode 78), its id 634's own (rs634/synth): the runebound behemoth's three crystals, charged. */
+val AMBIENT_LOCS_634: Set<Int> = (53977..53979).toSet()
+
+/** First options Jagex gave 601's locs in a later build, by 601's loc: the debris Stomp brings down can be mined in build 727 (OpenRS2 cache 309, 2012) and on. */
+val LATER_OPTIONS_601: Map<Int, String> = mapOf(49268 to "Mine")
+
 /**
  * 575's loc opcode 107 (a map element) to 530's map function (opcode 60), read off the locs both games have with one
  * each; a 575 element not in it is dropped.
@@ -418,9 +427,12 @@ internal class Rs575Porter(
     /** Textures past 530's this build's models keep: ported under their own ids (Rs601Textures). */
     var keptTextures: Set<Int> = emptySet()
 
+    /** 530's textures this build's models take our copy of (Rs601Textures.SHINY). */
+    var copiedTextures: Map<Int, Int> = emptyMap()
+
     /** [b] with every face textured with a texture 530 hasn't alike (nor [keptTextures]) plain in that texture's colour. */
     fun retextured(b: ByteArray, keepColour: Boolean = false): ByteArray =
-        Rs575Models.retexture(b, { t -> t in keptTextures || t <= RS530_LAST.TEXTURE && textures575.same(t, textures530) }, textures575::colour, keepColour)
+        Rs575Models.retexture(b, { t -> t in keptTextures || t <= RS530_LAST.TEXTURE && textures575.same(t, textures530) }, textures575::colour, keepColour, copiedTextures)
 
     /** Model [m] as exported, in 530's layout (634's versioned layout rewritten). */
     private fun modelBytes(m: Int): ByteArray = file("model/$m.dat").let { if (build >= 634) Rs601Models.encode(Rs601Models.decode(it)) else it }
@@ -632,7 +644,7 @@ internal class Rs575Porter(
             106 -> null // 575's weighted animations: the first becomes opcode 24 below
             107 -> MAP_FUNCTIONS[u16(p, 0)]?.let { 60 to b16(it) } ?: null.also { notes += "loc $l: map element ${u16(p, 0)} dropped (no 530 map function known)" }
             77, 92 -> if (multiKept(p)) op to multi(p, op == 92) { loc(it, ids) } else null.also { notes += "loc $l: multiloc dropped (575's varbit/varp)" }
-            78, 79 -> null // ambient sounds: 575's sound ids
+            78, 79 -> if (build == 634 && l in AMBIENT_LOCS_634) op to p else null // ambient sounds: 575's sound ids
             99, 100 -> null // mouse cursors: 575's cursor ids
             103, 104 -> null // 575's, which 530's LocType hasn't
             249 -> null // params: 575's param ids
@@ -645,6 +657,7 @@ internal class Rs575Porter(
         if (!copy) locs[l]?.let { return it }
         var ops = locOps(l, ids)
         if (solid) ops = ops.filter { it.first != 74 }
+        if (build == 601) LATER_OPTIONS_601[l]?.let { ops = ops.filter { it.first != 30 } + (30 to (it.toByteArray(Charsets.ISO_8859_1) + 0)) }
         if (options != null) ops = ops.filter { it.first !in 30..34 } + options.mapIndexedNotNull { i, o -> o?.let { (30 + i) to (it.toByteArray(Charsets.ISO_8859_1) + 0) } }
         if (name != null) ops = ops.map { if (it.first == 2) 2 to (name.toByteArray(Charsets.ISO_8859_1) + 0) else it }
         if (fixed == null && l <= RS530_LAST.LOC) ours(LOCS, l ushr 8, l and 0xff)?.let {
@@ -718,7 +731,8 @@ internal class Rs575Porter(
                 1, 60 -> modelList(op, p, after = 0, ids, keep530 = ids.keep530)
                 127 -> op to b16(if (bas530) u16(p, 0).also { b -> check(ours(2, 32, b)?.contentEquals(file("bas/$b.dat")) == true) { "npc $n: its BAS $b is not 530's byte for byte" } } else bas(u16(p, 0), ids, basId, n))
                 106, 118 -> if (multiKept(p)) op to multi(p, op == 118) { npc(it, ids) } else null.also { notes += "npc $n: multinpc dropped (575's varbit/varp)" }
-                134 -> null // sounds: 575's ids
+                103 -> if (build == 634 && n in WALL_EYES_634) null else op to p // how fast it turns
+                134 -> if (build == 601 && n in AMBIENT_601) op to p else null // sounds: 575's ids
                 135, 136, 137 -> null // cursors: 575's ids
                 138, 140, 141, 142, 143, 155, in 158..168 -> null // 575's, 601's and 634's (tints, quest ids, flags), which 530's NpcType hasn't
                 249 -> null // params: 575's param ids
@@ -1079,9 +1093,10 @@ class Textures(b: ByteArray, val columns: Int = 8) {
 }
 
 /** 575's models are 530's formats; only a face textured with a texture 530 hasn't the same changes, to a plain face in
- * the texture's average colour, or, in the new format with [keepColour], in its own (the old format's colour is the texture). */
+ * the texture's average colour, or, in the new format with [keepColour], in its own (the old format's colour is the texture).
+ * One of [copies]' textures becomes its copy. */
 object Rs575Models {
-    fun retexture(m: ByteArray, keep: (Int) -> Boolean, colour: (Int) -> Int, keepColour: Boolean = false): ByteArray {
+    fun retexture(m: ByteArray, keep: (Int) -> Boolean, colour: (Int) -> Int, keepColour: Boolean = false, copies: Map<Int, Int> = emptyMap()): ByteArray {
         fun u8(i: Int) = m[i].toInt() and 0xff
         val out = m.copyOf()
         if (u8(m.size - 2) == 0xff && u8(m.size - 1) == 0xff) {
@@ -1104,6 +1119,7 @@ object Rs575Models {
             val colours = modelColourOffset(m)
             for (face in 0 until faces) {
                 val t = u16(m, tex + 2 * face) - 1
+                copies[t]?.let { out.put16(tex + 2 * face, it + 1) }
                 if (t < 0 || keep(t)) continue
                 out.put16(tex + 2 * face, 0)
                 if (!keepColour) out.put16(colours + 2 * face, colour(t))
@@ -1123,6 +1139,7 @@ object Rs575Models {
         for (face in 0 until faces) {
             if (u8(types + face) and 2 == 0) continue
             val t = u16(m, colours + 2 * face)
+            copies[t]?.let { out.put16(colours + 2 * face, it) }
             if (keep(t)) continue
             out[types + face] = (u8(types + face) and 2.inv()).toByte()
             out.put16(colours + 2 * face, colour(t))

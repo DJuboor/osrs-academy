@@ -55,7 +55,8 @@ val FROZEN_LOCS: List<Int> = listOf(49696, 50346, 50350) + (50353..50416) + (502
  * trader, the tutor and Thok; Frozen's six bosses; its monsters (ice spiders, icefiends, ice warriors, ice elementals,
  * hydras, ice giants, frost dragons, ice and thrower trolls); the forgotten warriors, rangers and mages, giant rats and
  * mysterious shades; the mastyxes with their traps and corpses, the bovimastyx (Hunter's); the Smuggler; the frozen
- * adventurer, a player To'Kash has frozen.
+ * adventurer, a player To'Kash has frozen. The behemoth's 17 (9948-9964) are those of cache 775 (16 March 2011), the same
+ * but for their levels, lower since Jagex's update the day before took part of its health.
  */
 val FROZEN_NPCS: List<Int> = (9711..9713) + (9912..10021) + (10024..10057) + (10157..10167) + (10212..10218) + (10225..10235) +
     (10246..10363) + (10386..10468) + (10480..10486) + (10507..10603) + (10610..10618) + (10762..10775) + (10782..10796) +
@@ -161,6 +162,114 @@ val RESOURCE_IDS = DUNGEONEERING_IDS.copy(models = 96000..99999, locs = 65000..6
 val RESOURCE_LOCS: List<Int> = (49923..49932) + (49940..49949) + (49972..49991) + (50078..50113)
 val RESOURCE_SEQS: List<Int> = (13074..13084) + (13118..13128) + listOf(13659, 13662) + listOf(13255, 13259, 13260, 13261, 13262, 13264, 13349)
 val RESOURCE_SPOTS: List<Int> = listOf(2571)
+/** Astea Frostweb's spikes of ice, with their two sounds (9054 as they rise, 9056 as they break); her other spots are 530's. */
+val ASTEA_SPOTS: List<Int> = listOf(2146)
+/** The luminescent icefiend's heap of ice as it dies (with its sound, 8997, as it falls in) and its spell's coil on whom it hits. */
+val ICEFIEND_SPOTS: List<Int> = listOf(2527, 2528)
+val ICEFIEND_IDS = DUNGEONEERING_IDS.copy(models = 163040..163059, seqs = 14080..14099, spots = 3440..3449, framesets = 4700..4709, bases = 4290..4299, bass = IntRange.EMPTY)
+/**
+ * Icy Bones's cast of stalagmites, his ranged shot, his freeze and its victim's pose, his club, and the circle of ice he
+ * draws with it; what [FROZEN_SEQS] and [FROZEN_SPOTS] name of him were a fan server's and in part another troll's.
+ */
+val ICY_BONES_SEQS: List<Int> = listOf(13624, 13628, 13631, 13633, 13636)
+val ICY_BONES_SPOTS: List<Int> = listOf(2598)
+val ICY_BONES_IDS = DUNGEONEERING_IDS.copy(models = 163020..163039, seqs = 14060..14079, spots = 3430..3439, framesets = 4690..4699, bases = 4280..4289, bass = IntRange.EMPTY)
+/** The behemoth's second carcass, a party's: another look than the first ([FROZEN_LOCS]'s 49283). */
+val BEHEMOTH_LOCS: List<Int> = listOf(49284)
+val BEHEMOTH_IDS = DUNGEONEERING_IDS.copy(models = 163100..163119, locs = 65200..65209, seqs = 14140..14159, spots = 3470..3479, framesets = 4730..4739, bases = 4320..4329, bass = IntRange.EMPTY)
+/** The burst of To'Kash's ice where it lands, with its three sounds; his own seqs and other spots are in [FROZEN_SEQS] and [FROZEN_SPOTS]. */
+val TOKASH_SPOTS: List<Int> = listOf(2547)
+val TOKASH_IDS = DUNGEONEERING_IDS.copy(models = 163080..163099, seqs = 14120..14139, spots = 3460..3469, framesets = 4720..4729, bases = 4310..4319, bass = IntRange.EMPTY)
+/** The bulwark beast's bolt of lightning in flight, which its other spots' list ([ABANDONED_SPOTS]) lacked. */
+val BULWARK_SPOTS: List<Int> = listOf(2398)
+val BULWARK_IDS = DUNGEONEERING_IDS.copy(models = 163160..163179, seqs = 14200..14219, spots = 3500..3509, framesets = 4760..4769, bases = 4350..4359, bass = IntRange.EMPTY)
+/** The hobgoblin geomancer's earth blast, 2010's new look of it: on him as he casts, in flight, where it lands. Only 634 has them. */
+val GEOMANCER_SPOTS_634: List<Int> = listOf(2715, 2720, 2725)
+val GEOMANCER_IDS = DUNGEONEERING_IDS.copy(models = 163140..163159, seqs = 14180..14199, spots = 3490..3499, framesets = 4750..4759, bases = 4340..4349, bass = IntRange.EMPTY)
+/** Bal'lak the Pummeller's pool of fumes, that bubbles every other tick (its silent twin 2588 is in [ABANDONED_SPOTS]), and the ball of fire in his hand as he casts. */
+val BALLAK_SPOTS: List<Int> = listOf(2587, 2589)
+val BALLAK_IDS = DUNGEONEERING_IDS.copy(models = 163220..163239, seqs = 14260..14279, spots = 3530..3539, framesets = 4790..4799, bases = 4380..4389, bass = IntRange.EMPTY)
+/** Sagittare's own death: he drops to his knees with his bow and falls on his face; his other seqs and spots are Furnished's. */
+val SAGITTARE_SEQS: List<Int> = listOf(13353)
+val SAGITTARE_IDS = DUNGEONEERING_IDS.copy(models = 163320..163339, seqs = 14360..14379, spots = 3580..3589, framesets = 4840..4849, bases = 4430..4439, bass = IntRange.EMPTY)
+/**
+ * Night-gazer Khighorahk's rise from the floor into his second form (13764) and that form's quick squirt (13496), which
+ * [FURNISHED_SEQS] lacked; the goo that flies off him as he spins (2384), the glint in his eye before his flash, at the top
+ * eye for his first form's (2387, with 13434) and at the front one for his second's (2388, with 13433), and the stars about
+ * whom it stuns (2389). And from 634, whose files the client can read where 601's cannot, a player lighting one of his pillars.
+ */
+val NIGHT_GAZER_SEQS: List<Int> = listOf(13496, 13764)
+val NIGHT_GAZER_SEQS_634: List<Int> = listOf(13354, 13355)
+val NIGHT_GAZER_SPOTS: List<Int> = listOf(2384, 2387, 2388, 2389)
+val NIGHT_GAZER_IDS = DUNGEONEERING_IDS.copy(models = 163340..163359, seqs = 14380..14399, spots = 3590..3599, framesets = 4850..4859, bases = 4440..4449, bass = IntRange.EMPTY)
+/**
+ * The skeletal trio's: the warrior's swing and block with his two-handed sword, the archer's shot and block, the sorcerer's
+ * block (its cast, 14209, and its spots are the necrolord's). Daemonheim's own seqs, on 601's as on 634's players.
+ */
+val TRIO_SEQS: List<Int> = listOf(13052, 13051, 13037, 11974, 12806)
+/** The archer's arrow, the sagittarian: on the string (601 puts 366 on it, which is here) and in flight. */
+val TRIO_SPOTS: List<Int> = listOf(2486, 2487)
+val TRIO_IDS = DUNGEONEERING_IDS.copy(models = 163360..163379, seqs = 14400..14419, spots = 3600..3609, framesets = 4860..4869, bases = 4450..4459, bass = IntRange.EMPTY)
+/**
+ * The Gravecreeper's burning ground (133, as Jagex redrew it on 12 October 2011: model 65505, seven pools round a square), the
+ * stones he digs up (175), the rings of his burn (301) and the splash of a bursting tomb (2750); OCCULT_SPOTS_634 has the rest.
+ */
+val GRAVECREEPER_SPOTS_634: List<Int> = listOf(133, 175, 301, 2750)
+val GRAVECREEPER_IDS = DUNGEONEERING_IDS.copy(models = 163400..163419, seqs = 14440..14459, spots = 3620..3629, framesets = 4880..4889, bases = 4470..4479, bass = IntRange.EMPTY)
+/** The runebound behemoth's: the orbs of his special as they burst (the rest of it is [OCCULT_SPOTS_634]'s). 634's, whose files hold frames 601's lack. */
+val RUNEBOUND_SPOTS_634: List<Int> = listOf(2773)
+val RUNEBOUND_IDS = DUNGEONEERING_IDS.copy(models = 163380..163399, seqs = 14420..14439, spots = 3610..3619, framesets = 4870..4879, bases = 4460..4469, bass = IntRange.EMPTY)
+/**
+ * Flesh-Spoiler Haasghenahk's: his eyeball blow (13320, which in 601 is still another creature's animation, so 634's) and the burst he goes
+ * out in (2766), and the orb of his flesh-spoiling (2774; its burst, 2775, is ported with the others'). 634's; the rest of his is in [OCCULT_SEQS_634] and [OCCULT_SPOTS_634].
+ */
+val FLESH_SPOILER_SEQS_634: List<Int> = listOf(13320)
+val FLESH_SPOILER_SPOTS_634: List<Int> = listOf(2766, 2774)
+val FLESH_SPOILER_IDS = DUNGEONEERING_IDS.copy(models = 163440..163459, seqs = 14480..14499, spots = 3640..3649, framesets = 4900..4909, bases = 4490..4499, bass = IntRange.EMPTY)
+/**
+ * Blink's cloud of magic, his Kapow and his steam: 634's 2854, 2855 and 2869, which are particles alone, so nothing in our client. Made of the burst of dust
+ * upstream drew for the Kalphite King (54707 with 11461), in the colours of their particles: white with blue specks (0033ff to 00ccff), and cyan to grey (33ffff to 999999).
+ */
+val BLINK_SPOTS = listOf(
+    NewSpot(3660, 54707, 11461, scaleX = 45, scaleY = 50, ambient = 30, contrast = 255, recolour = mapOf(8485 to 34798, 8381 to 34767, 7468 to 41919)),
+    NewSpot(3661, 54707, 11461, scaleX = 70, scaleY = 90, ambient = 30, contrast = 255, recolour = mapOf(8485 to 34798, 8381 to 34767, 7468 to 41919)),
+    NewSpot(3662, 54707, 11461, scaleX = 60, scaleY = 45, ambient = 30, contrast = 255, recolour = mapOf(8485 to 33740, 8381 to 33111, 7468 to 33101)),
+)
+/**
+ * Dreadnaut's scream (634's 2863, a cone of grey breath before his mouth, and 2864, the same about the head of whoever it reaches), which
+ * [WARPED_SPOTS_634] lacked: Jagex's files have the two among his own, before his red beam's two, which are made alike.
+ */
+val DREADNAUT_SPOTS_634: List<Int> = listOf(2863, 2864)
+val DREADNAUT_IDS = DUNGEONEERING_IDS.copy(models = 163520..163539, seqs = 14560..14579, spots = 3680..3689, framesets = 4940..4949, bases = 4530..4539, bass = IntRange.EMPTY)
+/** Warped Gulega's: what flies up about it as its arms strike the floor (2877). 634's; the rest of its is in [WARPED_SEQS_634] and [WARPED_SPOTS_634]. */
+val GULEGA_SPOTS_634: List<Int> = listOf(2877)
+val GULEGA_IDS = DUNGEONEERING_IDS.copy(models = 163500..163519, seqs = 14540..14559, spots = 3670..3679, framesets = 4930..4939, bases = 4520..4529, bass = IntRange.EMPTY)
+/**
+ * World-gorger Shukarhazh's: the white ball of his magic (2847), which [WARPED_SPOTS_634] lacked between its start (2846) and its
+ * end (2848). 634's; the rest of his is in [WARPED_SEQS_634] and [WARPED_SPOTS_634].
+ */
+val WORLD_GORGER_SPOTS_634: List<Int> = listOf(2847)
+val WORLD_GORGER_IDS = DUNGEONEERING_IDS.copy(models = 163560..163579, seqs = 14600..14619, spots = 3700..3709, framesets = 4960..4969, bases = 4550..4559, bass = IntRange.EMPTY)
+/**
+ * His eyes in the walls, open and shut. 634 lets them not turn at all (opcode 103, 0), which 530's client takes for facing south: an
+ * eye in another wall than the west one showed its brick back. Without it they keep the way the server faces them.
+ */
+val WALL_EYES_634: Set<Int> = ((12436..12477) + (12523..12537) + (12568..12586) + (12602..12646) + (12662..12676) + (12692..12736)).toSet()
+/**
+ * Kal'Ger's: his block with the bow (14539), and what his warped sphere does to whoever touches it, their going (13493 with 2437) and
+ * their coming (13494 with 2435). 634's; the rest of his is in [WARPED_SEQS_634] and [WARPED_SPOTS_634].
+ */
+val KALGER_SEQS_634: List<Int> = listOf(13493, 13494, 14539)
+val KALGER_SPOTS_634: List<Int> = listOf(2435, 2437)
+val KALGER_IDS = DUNGEONEERING_IDS.copy(models = 163580..163599, seqs = 14620..14639, spots = 3710..3719, framesets = 4970..4979, bases = 4560..4569, bass = IntRange.EMPTY)
+/**
+ * The orb his staff throws and its burst: 634's 2875 and 2873, which are particles alone, so nothing in our client. Made of upstream's orb and dust for the
+ * Kalphite King (54552 with 6271, 54707 with 11461), in the blue of Jagex's own picture of him (2010-10-30).
+ */
+val KALGER_SPOTS = listOf(
+    NewSpot(3718, 54552, 6271, scaleX = 160, scaleY = 160, ambient = 60, recolour = mapOf(52162 to 36816, 52159 to 36806, 52156 to 36796)),
+    NewSpot(3719, 54707, 11461, scaleX = 60, scaleY = 70, ambient = 30, contrast = 255, recolour = mapOf(8485 to 36826, 8381 to 36811, 7468 to 36796)),
+)
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 
@@ -178,7 +287,17 @@ fun rs601(dir: Path): List<Rs575Port> = FROZEN_LOCS.map { Rs575Loc(it, DUNGEONEE
     abandoned(dir) + furnished(dir) + occult(dir) + warped(dir) +
     KINSHIP_TELEPORT_SEQS.map { Rs575Seq(it, DG_IDS) } + KINSHIP_TELEPORT_SPOTS.map { Rs575Spot(it, DG_IDS) } +
     DRAGON_SEQS.map { Rs575Seq(it, DRAGON_IDS, note = "Daemonheim dragon") } + DRAGON_SPOTS.map { Rs575Spot(it, DRAGON_IDS, note = "Daemonheim dragonfire") } +
-    CAPE_SEQS.map { Rs575Seq(it, CAPE_IDS) } + CAPE_SPOTS.map { Rs575Spot(it, CAPE_IDS) } + CAPE_NPCS.map { Rs575Npc(it, CAPE_IDS, note = "Dungeoneering cape emote form") }
+    CAPE_SEQS.map { Rs575Seq(it, CAPE_IDS) } + CAPE_SPOTS.map { Rs575Spot(it, CAPE_IDS) } + CAPE_NPCS.map { Rs575Npc(it, CAPE_IDS, note = "Dungeoneering cape emote form") } +
+    ASTEA_SPOTS.map { Rs575Spot(it, DG_IDS, note = "Astea Frostweb's spikes") } +
+    ICEFIEND_SPOTS.map { Rs575Spot(it, ICEFIEND_IDS, note = "Luminescent icefiend") } +
+    ICY_BONES_SEQS.map { Rs575Seq(it, ICY_BONES_IDS, note = "Icy Bones") } + ICY_BONES_SPOTS.map { Rs575Spot(it, ICY_BONES_IDS, note = "Icy Bones") } +
+    BEHEMOTH_LOCS.map { Rs575Loc(it, BEHEMOTH_IDS, note = "Gluttonous behemoth's second carcass") } +
+    TOKASH_SPOTS.map { Rs575Spot(it, TOKASH_IDS, note = "To'Kash the Bloodchiller") } +
+    BULWARK_SPOTS.map { Rs575Spot(it, BULWARK_IDS, note = "Bulwark beast's lightning") } +
+    BALLAK_SPOTS.map { Rs575Spot(it, BALLAK_IDS, note = "Bal'lak the Pummeller") } +
+    SAGITTARE_SEQS.map { Rs575Seq(it, SAGITTARE_IDS, note = "Sagittare") } +
+    NIGHT_GAZER_SEQS.map { Rs575Seq(it, NIGHT_GAZER_IDS, note = "Night-gazer Khighorahk") } + NIGHT_GAZER_SPOTS.map { Rs575Spot(it, NIGHT_GAZER_IDS, note = "Night-gazer Khighorahk") } +
+    TRIO_SEQS.map { Rs575Seq(it, TRIO_IDS, note = "Skeletal trio") } + TRIO_SPOTS.map { Rs575Spot(it, TRIO_IDS, note = "Skeletal trio") }
 
 /**
  * The Dungeoneering capes' Skillcape emote (content.skill.skillcapes.CapeEmote; ids from a fan server's emote table, read
@@ -225,8 +344,16 @@ val THEMED_LOCS_634: Set<Int> = setOf(35241, 35242, 35245, 39920, 39925, 39928, 
 fun rs634(dir: Path): List<Rs575Port> = ((12125..12132) + (13024..13028)).map { Rs575Npc(it, PUZZLE_634_IDS) } +
     (19869..19876).map { Rs575Obj(it, PUZZLE_634_IDS) } + puzzles3634() + lateSquares634() +
     listOf(13089, 13090).map { Rs575Npc(it, SNEAK_IDS, note = "Sneakerpeeper pet") } + abandoned634(dir) + furnished634(dir) +
-    occult634(dir) + warped634(dir) + FAMILIARS_634 + C12_COURT_SCENE_634 +
-    MASTER_CAPE_SEQS.map { Rs575Seq(it, CAPE_IDS) } + MASTER_CAPE_SPOTS.map { Rs575Spot(it, CAPE_IDS) }
+    occult634(dir) + warped634(dir) + GEOMANCER_SPOTS_634.map { Rs575Spot(it, GEOMANCER_IDS, note = "Hobgoblin Geomancer's earth blast") } + FAMILIARS_634 + C12_COURT_SCENE_634 +
+    MASTER_CAPE_SEQS.map { Rs575Seq(it, CAPE_IDS) } + MASTER_CAPE_SPOTS.map { Rs575Spot(it, CAPE_IDS) } +
+    NIGHT_GAZER_SEQS_634.map { Rs575Seq(it, NIGHT_GAZER_IDS, note = "Lighting Night-gazer's pillars") } +
+    GRAVECREEPER_SPOTS_634.map { Rs575Spot(it, GRAVECREEPER_IDS, note = "Gravecreeper") } +
+    RUNEBOUND_SPOTS_634.map { Rs575Spot(it, RUNEBOUND_IDS, note = "Runebound behemoth") } +
+    FLESH_SPOILER_SEQS_634.map { Rs575Seq(it, FLESH_SPOILER_IDS, note = "Flesh-Spoiler Haasghenahk") } + FLESH_SPOILER_SPOTS_634.map { Rs575Spot(it, FLESH_SPOILER_IDS, note = "Flesh-Spoiler Haasghenahk") } +
+    DREADNAUT_SPOTS_634.map { Rs575Spot(it, DREADNAUT_IDS, note = "Dreadnaut's scream") } +
+    GULEGA_SPOTS_634.map { Rs575Spot(it, GULEGA_IDS, note = "Warped Gulega") } +
+    KALGER_SEQS_634.map { Rs575Seq(it, KALGER_IDS, note = "Kal'Ger the Warmonger") } + KALGER_SPOTS_634.map { Rs575Spot(it, KALGER_IDS, note = "Kal'Ger the Warmonger") } +
+    WORLD_GORGER_SPOTS_634.map { Rs575Spot(it, WORLD_GORGER_IDS, note = "World-gorger Shukarhazh's magic") }
 
 /**
  * The Daemonheim familiars (content.minigame.dungeoneering.DgFamiliars): 634's npcs 11106-11225, 601's ids too, six
@@ -269,6 +396,7 @@ fun editRs601(root: Path, dryRun: Boolean) {
         val own634 = Rs601Textures.ids(dir.resolve("634"))
         porter.keptTextures = Rs601Textures.ids(dir) + own634
         fallback.keptTextures = Rs601Textures.ids(dir).filter { fallback.textures575.same(it, porter.textures575) && fallback.textures575.colour(it) == porter.textures575.colour(it) }.toSet() + own634
+        porter.copiedTextures = Rs601Textures.SHINY; fallback.copiedTextures = Rs601Textures.SHINY
         Rs601Textures.port(porter, porter to dir, fallback to dir.resolve("634"))
         porter.port()
         fallback.port()
@@ -310,11 +438,12 @@ val DG_OBJS: List<Int> = BOUND_OBJS.toList() + (18508..18510)
 
 /**
  * 601's Dungeoneering interfaces, each into one of ours whole, its components keeping 601's numbers (rs601_cache.py
- * iface exports them): the ring of kinship's party panel, the end-of-floor screen, the floor and the complexity choice;
+ * iface exports them): the ring of kinship's party panel, the floor and the complexity choice (the end-of-floor screen is
+ * 634's, with its scripts: DgEndScreen634.kt);
  * and the skills tab over 530's ([DG_SCRIPTED]); the Rewards trader's shop at our 1120
  * (in ours 1120-1159); the Dungeon Journal at our 1172 (in this file's 1170-1179).
  */
-val DG_IFACES = mapOf(939 to 804, 933 to 761, 947 to 753, 938 to 714, 320 to 320, 940 to 1120, 948 to 1172)
+val DG_IFACES = mapOf(939 to 804, 947 to 753, 938 to 714, 320 to 320, 940 to 1120, 948 to 1172)
 
 /**
  * The rewards shop's item list (601's 940 layer 2, which its scripts filled and scrolled): [REWARD_CELLS] cells, seven
@@ -513,10 +642,12 @@ fun enumWith(d: ByteArray, key: Int, value: String): ByteArray {
  * handler and trigger goes and the world fills the interface, unless [keepHooks] (the scripts are ours or ported); an
  * option stays where 601's flags enable it, it reads something and is not in [DG_DROPPED_OPS]; keys, drag targets and
  * target masks go. A sprite in [alpha] is drawn with its own transparency (530's flag for it); a model, where [seqs] is
- * given, plays its seq's id there and is still if it is not in it.
+ * given, plays its seq's id there and is still if it is not in it. [hook], where given, changes a kept handler's script and
+ * arguments (its number in 530's order, onLoad 0).
  */
 fun if601To530(d: ByteArray, keepHooks: Boolean = false, moved: Map<Int, Int> = DG_MOVED, models: Map<Int, Int> = emptyMap(),
-               alpha: Set<Int> = emptySet(), onLoad: List<Int>? = null, seqs: Map<Int, Int>? = null): ByteArray {
+               alpha: Set<Int> = emptySet(), onLoad: List<Int>? = null, seqs: Map<Int, Int>? = null,
+               hook: ((Int, List<Any>) -> List<Any>)? = null): ByteArray {
     val b = java.nio.ByteBuffer.wrap(d)
     fun u8() = b.get().toInt() and 0xff
     fun skip(n: Int) { b.position(b.position() + n) }
@@ -573,8 +704,14 @@ fun if601To530(d: ByteArray, keepHooks: Boolean = false, moved: Map<Int, Int> = 
         repeat(21) { h ->
             val from = b.position()
             val n = u8()
-            repeat(n) { if (u8() == 0) skip(4) else str() }
-            if (h == 0) check(n == 0) { "601's first event handler, which 530 hasn't, is set" } else hooks.write(d, from, b.position() - from)
+            val args = List<Any>(n) { if (u8() == 0) b.int else str() }
+            if (h == 0) check(n == 0) { "601's first event handler, which 530 hasn't, is set" }
+            else if (hook == null) hooks.write(d, from, b.position() - from)
+            else hook(h - 1, args).let { a ->
+                hooks.write(a.size)
+                for (v in a) if (v is Int) { hooks.write(0); hooks.write(java.nio.ByteBuffer.allocate(4).putInt(v).array()) }
+                    else { hooks.write(1); hooks.write((v as String).toByteArray(Charsets.ISO_8859_1)); hooks.write(0) }
+            }
         }
         val from = b.position()
         repeat(5) { skip(4 * u8()) }
@@ -653,6 +790,7 @@ fun portDgInterfaces(cache: Cache, dir: Path, dryRun: Boolean) {
     portDgMap(::write)
     portDgSpellbook(dir.resolveSibling("rs634"), ::write, ::ours)
     buildDgAutocast(::write, ::ours)
+    portDgEndScreen(dir.resolveSibling("rs634").resolve("endscreen"), ::write, ::ours)
     println("601 interfaces and sprites: ${if (changed == 0) "nothing to change" else if (dryRun) "$changed would change" else "$changed changed"}")
     portDg634Interfaces(cache, dir.resolve("634"), dir, dryRun)
     portCourt634Interfaces(cache, dir.resolve("634"), dryRun)
@@ -995,7 +1133,8 @@ val FURNISHED_NPCS: List<Int> = (9725..9911) + (10694..10705) + (10726..10735) +
  * none): guard dog, the other dragons' (the iron dragon, whose they were taken for, has its own skeleton: [DRAGON_SEQS]), crawling hand, cave crawler, cave slime, pyrefiend, night
  * spider, jelly, spiritual guardian, nechryael and death spawn; the seeker's and soulgazer's, the edimmu's, the
  * sleeping guard's and brute's and the tomes' skeletons whole. Then every seq of the bosses' own skeletons their BAS
- * does not name: Night-gazer's, Rammernaut's, Stomp's, Lexicus's, Sagittare's (a man's: its casts and teleport) and
+ * does not name: Night-gazer's, Rammernaut's, Stomp's, Lexicus's, Sagittare's (a man's: its shots and teleport; 13271 and 13276
+ * are build 650's, 601's own with his bow's sounds) and
  * Har'Lakk's (To'Kash's skeleton).
  */
 val FURNISHED_SEQS: List<Int> = (listOf(6562, 6563, 6564, 13151, 13153, 13154, 9125, 9126, 9127, 266, 267, 265, 1789, 1792, 8080, 8084,
@@ -1006,7 +1145,7 @@ val FURNISHED_SEQS: List<Int> = (listOf(6562, 6563, 6564, 13151, 13153, 13154, 9
 /**
  * Their spots (the fan server's boss scripts name them): Night-gazer's shot, hit and smash, Stomp's falling rock, throw
  * and spit, Lexicus's teleport, shots and exploding books, Sagittare's shots, binds and arrow rain, Har'Lakk's shot
- * and his three portals' rain.
+ * and his three portals' rain (its two seqs, 13690 and 13780, are 634's: 601's own, with the sound of each ball's fall).
  */
 val FURNISHED_SPOTS: List<Int> = listOf(2385, 2386, 2390, 2391) + (2400..2407) + listOf(1576, 1577) + (2408..2410) + (2421..2426) +
     (2532..2542) + (2579..2586)
@@ -1061,7 +1200,7 @@ val OCCULT_NPCS_634: List<Int> = (11708..11984) + (11999..12088) + listOf(12175,
  * The monsters' attack, block and death seqs 601 has (the overworld kin's on the same skeleton: skel.py): hellhound,
  * demons, fire giant (the hill giant's skeleton: its own attack, block and death), both ghosts.
  */
-val OCCULT_SEQS: List<Int> = listOf(6581, 6578, 6576, 64, 65, 67, 4666, 4665, 4668, 5540, 5541, 5542, 5532, 5533, 5534, 13320)
+val OCCULT_SEQS: List<Int> = listOf(6581, 6578, 6576, 64, 65, 67, 4666, 4665, 4668, 5540, 5541, 5542, 5532, 5533, 5534)
 
 /**
  * The bosses' seqs only 634 has: every seq of each boss's own skeleton near its BAS's that the BAS does not name (the fan

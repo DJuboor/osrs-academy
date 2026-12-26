@@ -4,39 +4,48 @@ The '''Gluttonous behemoth''' is one of the six bosses of [[Daemonheim]]'s Froze
 * Its room lies behind the '''boss door''', at the end of a floor. Floor 1 asks Dungeoneering level 1.
 * A floor's boss is chosen when the floor is made, from those the floor may have. On floors 1 and 2 that is the behemoth, [[Astea Frostweb]] or [[Icy Bones]].
 * Its combat level is the highest it has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. On a hard mode floor it is the floor's most.
+* Once its room is open, ask the Smuggler in the start room about the boss. He ends: "A warning to you: it will ferociously attack anyone blocking its path."
 
 == Levels ==
-The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each attack can hit:
 {| class="wikitable"
-! Level !! Life points !! Melee !! Ranged !! Magic
+! Level !! Life points !! Melee !! Ranged !! Magic !! Stomp
 |-
-| 8 || 24 || 2 || 2 || 2
+| 5 || 12 || 2 || 2 || 2 || 2
 |-
-| 31 || 93 || 4 || 4 || 4
+| 25 || 47 || 4 || 4 || 4 || 4
 |-
-| 50 || 150 || 5 || 5 || 5
+| 41 || 66 || 7 || 7 || 7 || 7
 |-
-| 76 || 228 || 8 || 8 || 8
+| 63 || 110 || 10 || 10 || 10 || 10
 |-
-| 108 || 324 || 10 || 10 || 10
+| 91 || 177 || 14 || 14 || 14 || 14
 |-
-| 156 || 468 || 15 || 15 || 15
+| 132 || 300 || 17 || 17 || 17 || 17
+|-
+| 170 || 400 || 22 || 22 || 22 || 22
+|-
+| 199 || 471 || 26 || 26 || 26 || 26
 |}
 
 == The fight ==
-* It is five squares wide and '''holds its spot''' in the middle of the room: it doesn't follow you, and leaves its spot only to eat.
-* It swings in '''melee''', '''magic''' and '''ranged'''. The matching protection prayer stops a swing whole.
-* A '''bovimastyx carcass''' lies by the room's west wall. A party of two or more gets a second, by the east wall.
-* '''Feeding''': once it is below half its life points it stops fighting, walks to a carcass and eats. It heals a twentieth of its life points every tick it eats.
-* '''Blocking''': it will not go to a carcass with a player within two tiles of it, which is every tile between the two, and it stops eating the moment a player comes that near. It then walks back to its spot.
-* '''Stomp''': it stomps on anyone who stands under it, whatever they pray.
-* It eats back to full only once a fight. A feed cut short does not count: below half its life points it goes to eat again.
+* It is five squares wide and '''holds its spot''' by the far wall: it doesn't follow you, and leaves its spot only to eat. It attacks every 5 ticks.
+* Beside it you get '''melee''', '''magic''' and '''ranged''', each as often as the others. Anywhere else in its room it reaches you with magic and ranged, as often each. The matching protection prayer stops an attack whole.
+* '''Stomp''': it stomps on everyone who stands under it, every 5 ticks, for 1 to its highest hit, whatever they pray.
+* A '''bovimastyx carcass''' lies by one side wall, with a gap one tile wide between it and the behemoth. A party of two or more gets a second carcass, by the other side wall.
+* '''Feeding''': once it is below half its life points it walks to a carcass nobody blocks and eats. Every tick it eats heals it 5 to 10 life points, whatever its level. It does not fight while it feeds, and hitting it does not turn it from its meal.
+* '''Blocking''': a player right beside a carcass, as in the gap, keeps it from that carcass, and stops it at once if it is already eating. It then walks back to its spot before it fights again.
+* '''Blockers are its target''': below half its life points, with every carcass blocked, it turns on whoever stands by the food and attacks nobody else. Its stomp still hits anyone under it.
+* It eats back to full only once a fight. A feed cut short does not count: below half its life points it goes to eat again. Once it has eaten to full it leaves the food alone and does not mind who stands by it.
 
 == Killing it ==
-* Alone, stand between it and the one carcass and fight from there: it cannot feed.
-* In a party, put a player between it and each carcass before it drops below half. One carcass left open is enough for it to heal to full.
-* If it starts eating, step up to the carcass at once. Every tick costs you a twentieth of its life points.
-* After it has eaten to full once, the carcasses no longer matter.
+* Alone, stand in the gap between it and the carcass and fight from there: it cannot feed.
+* The gap is beside the behemoth, so all three styles come at you there. A tile that is beside the carcass but not beside the behemoth still blocks the food, and leaves it only magic and ranged.
+* In a party, put a player by each carcass before it drops below half. One carcass left open is enough for it to heal to full.
+* From half its life points down only the blockers are hit. Give that job to those with the best armour, food and prayer, and let the rest attack from anywhere else, but not from under it.
+* If it starts eating, step up to the carcass at once.
+* If you die or leave its room alone with it below half, it eats while you are away.
+* With a melee weapon, slash: its defence against slash is lower than against stab or crush at every level.
 
 == Drops ==
 * '''Boots''' of its tier, every kill, where it died, for anyone in the party to take.

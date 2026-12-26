@@ -68,6 +68,36 @@ class TormentedDemonTest {
         } finally { p.close(); d.clear() }
     }
 
+    /** The styles [d] turns through in [ticks] of fighting a player [away] tiles east of it, each once a turn. */
+    private fun turns(away: Int, ticks: Int): List<CombatStyle> {
+        val at = spawns.last()
+        Region.load(RegionManager.forId(at.regionId))
+        RegionManager.getLocalNPCs(at, 64).filter { it.id in 8349..8366 }.forEach { it.isRespawn = false; it.clear() }
+        val d = demon(at)
+        val p = fighter("td-turns$away")
+        try {
+            p.location = at.transform(away, 0, 0)
+            p.properties.isRetaliating = false // it stands where it is, not walks up to hit back
+            val out = arrayListOf(d.attackStyle)
+            repeat(ticks) {
+                p.skills.lifepoints = 5000
+                if (d.properties.combatPulse.getVictim() !== p) d.attack(p)
+                TestUtils.advanceTicks(1, false)
+                if (d.attackStyle != out.last()) out += d.attackStyle
+            }
+            return out
+        } finally { p.close(); d.clear() }
+    }
+
+    /** "The demons will ... not try to use melee attacks if the opponent is attacking them from a distance" (the wiki's
+     *  4 December 2008 update): one that turned to melee there went back to the magic it had just been casting. */
+    @Test fun aDemonFoughtFromADistanceTurnsBetweenMagicAndRangedAlone() {
+        val far = turns(7, 2000)
+        assertTrue(far.size > 40, "turns in 2000 ticks: $far")
+        assertTrue(CombatStyle.MELEE !in far, "it turned to melee out of reach: $far")
+        assertEquals(CombatStyle.values().toSet(), turns(3, 1000).toSet(), "beside it, it uses all three")
+    }
+
     /** [p] fights [d] for [ticks], or until a hit does damage when [first]; the damage each hit did. */
     private fun hits(p: core.game.node.entity.player.Player, d: TormentedDemonNPC, ticks: Int, first: Boolean = false): List<Int> {
         val out = ArrayList<Int>()

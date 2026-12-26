@@ -57,6 +57,8 @@ fun dgMapComponents(): List<ByteArray> {
  * plugins' panels): 601 has no such overlay (its keys showed on the map; the 2012 tool belt's keys tab came later), so ours, in
  * the plugins' look: a translucent brown box with a thin border, its title, and a key's icon for each the party holds,
  * four to a row, the box as tall as the rows in use (content.minigame.dungeoneering.DungeonKeyBag mirrors these numbers).
+ * Then a boss's armour (28-36, hidden until it has any): a name over a bar that empties from the right, at the top middle, as a
+ * video of the bulwark beast has it. 601's own overlay for it was not found; the sizes and colours are the video's.
  */
 const val DG_KEYS = 1174
 const val KEYS_ROWS = 4
@@ -73,6 +75,17 @@ fun dgKeysComponents(): List<ByteArray> {
     for (r in 0 until KEYS_ROWS) c += rect(0, 18 + 34 * r, 34, true, 0x463d32, 100, true) // 4-7 each row's band
     for (r in 0 until KEYS_ROWS) c += rect(0, 0, 18 + 34 * (r + 1) + 2, false, 0x382f23, 0, true) // 8-11 the border, one per height
     for (i in 0 until 4 * KEYS_ROWS) c += if3Graphic(4 + 34 * (i % 4) + 1, 18 + 34 * (i / 4) + 1, 32, 32, 1, -1, hidden = true) // 12-27
+    fun part(x: Int, y: Int, w: Int, h: Int, layer: Int, filled: Boolean, rgb: Int, alpha: Int = 0) =
+        if3(3, x, y, w, h, layer, java.nio.ByteBuffer.allocate(6).putInt(rgb).put(if (filled) 1 else 0).put(alpha.toByte()).array())
+    c += if3(0, 180, 4, 152, 30, 0, byteArrayOf(0, 0, 0, 0, 0), hidden = true) // 28 the armour's box
+    c += part(0, 0, 152, 30, 28, true, 0x14130c, 60) // 29
+    c += part(0, 0, 152, 30, 28, false, 0x4c4a43) // 30
+    c += if3Text(0, 1, 152, 11, 28, "", 0xd8d82a, font = 494) // 31 whose it is
+    c += part(3, 12, 146, 14, 28, true, 0x000000) // 32
+    c += if3Layer(4, 13, 144, 12, 28) // 33 the bar, which clips what slides out on its left
+    c += if3Layer(0, 0, 144, 12, 33) // 34 what is left of it: slid left by what is gone
+    c += part(0, 0, 144, 12, 34, true, 0xda7400) // 35
+    c += part(0, 1, 144, 4, 34, true, 0xff960f) // 36
     return c
 }
 

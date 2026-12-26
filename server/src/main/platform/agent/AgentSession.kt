@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap
  * The session of an agent's player: an ordinary Player with no client socket. It is not an AIPlayer, whose
  * isArtificial turns off saving, random events, GE offers in its own name and outbound packets. Nothing goes over a
  * network. What the server sends is offered to [capture] by the one academy hook in PacketRepository.send. The ping never
- * goes stale, so MajorUpdateWorker's 20 s timeout never disconnects it.
+ * goes stale, so MajorUpdateWorker's timeout never disconnects it.
  */
 class AgentSession(val agentName: String, caller: String? = null) : IoSession(null, null, remote(agentName, caller)) {
     companion object {

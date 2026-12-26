@@ -51,7 +51,7 @@ class WebSocketIoSession(
         try {
             socket.send(data)
         } catch (e: WebsocketNotConnectedException) {
-            disconnect()
+            disconnect("its connection had ended")
             return
         }
         // the queue is walked when what was added since the last look could be past the limit, not at each of a tick's packets
@@ -98,7 +98,7 @@ class WebSocketIoSession(
 
     /** Closed at once: a goodbye waits behind all that the peer has not taken. */
     fun cut() {
-        disconnect()
+        disconnect("the world closed it: too much waited in it")
         socket.closeConnection(1008, "too much waiting")
     }
 

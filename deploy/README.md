@@ -59,6 +59,12 @@ before the services, the push and the notes. While players are on both servers `
 command or health check starts, stops or removes a server of that world; a ship cut off then is finished with
 `stack.sh handover <world>`.
 
+**The TLS proxy stays up.** Every browser player's connection goes through it (`/wire`), so `up services` leaves it running
+(`stack.sh up_proxy`): its Caddyfile is in `<data_dir>/proxy`, and a changed one is taken in by a reload that ends no
+connection; one it refuses is not taken, and the command fails. Only a change of its image or of its settings in
+`docker/services.yml` makes it anew, which cuts every browser player off: that waits, with a line saying so, for an
+`up services` with none of them connected. `PROXY=1 deploy/stack.sh up services` does it at once.
+
 **A move onto a changed game cache.** A client that plays on keeps the index of the cache it started with. Each start of a
 world on another cache keeps the one it had in `<world>/data/caches` (the newest three, 127 MB each), and the next server
 gives a client whose file fails its checksum the file as that client's own cache had it (`core.cache.OlderCaches`), so nobody

@@ -2,40 +2,47 @@
 
 == Getting there ==
 * He waits behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
-* His combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level: it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. A hard mode floor's is always its highest.
+* His combat level is the highest he has at or below one and a half times the level of the floor's monsters, or his lowest if none is. That level follows your party's best combat level: it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. A hard mode floor's is always its highest.
 
 == Levels ==
-The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most any of his spells can hit; then the level, life points and highest hit of the minions he raises:
 {| class="wikitable"
-! Level !! Life points !! Magic
+! Level !! Life points !! Magic !! Minion level !! Life points !! Melee
 |-
-| 77 || 231 || 9
+| 77 || 249 || 5 || 25 || 13 || 11
 |-
-| 108 || 324 || 12
+| 108 || 350 || 8 || 36 || 15 || 15
 |-
-| 141 || 423 || 15
+| 141 || 451 || 11 || 52 || 18 || 18
 |-
-| 169 || 507 || 18
+| 169 || 552 || 12 || 63 || 20 || 22
 |-
-| 202 || 606 || 21
+| 202 || 653 || 15 || 70 || 23 || 25
 |-
-| 235 || 705 || 24
+| 235 || 754 || 19 || 76 || 25 || 28
 |}
 
 == The fight ==
-He stands behind a barrier of dead hands and never walks, so melee can't reach him: fight him with Magic or Ranged. He casts magic at the player he fights. Every 10 to 16 ticks he fights he adds one of three things, each as likely:
-* '''The bind''': a spell at the tile where his target stands. Two ticks later it lands, and everyone within one tile of that tile is held for 8 ticks. It does no damage, and it doesn't hold someone who is already held.
-* '''The weary blast''': aimed the same way, landing two ticks later on the same three by three. Everyone there loses half the run energy they have ("You feel weary.") and takes from 1 up to his usual magic hit, through prayer.
-* '''Skeletal minions''': he raises one '''skeletal minion''' for each player of the party, to one side of the room or the other. They rise two ticks later, at the level of the floor's monsters, and go for the player he fights.
-* The minions crumble if he has been out of combat for 50 ticks, and when he dies.
+A row of dead hands runs across his room, and only magic and arrows pass over it, so melee can't reach him. As you come in he walks up to the hands and stays there. He attacks every 5 ticks, and one time in four a tick sooner or later:
+* '''Earth Wave''', half of the time, at one player. Protect from Magic stops it whole.
+* '''The bind''', one time in four, at the tile a player stands on. It lands three to five ticks later, the later the farther off you are. Everyone within one tile of the spot takes from 1 up to his highest hit, through prayer, and is held for 8 ticks. It doesn't hold someone who is held already or has only just come free.
+* '''The weary blast''', one time in four, aimed and timed the same way. Everyone within one tile of the spot takes from 1 up to his highest hit, through prayer, and loses half the run energy they have ("You feel weary.").
+* '''Skeletal minions''': with one attack in ten he also throws a purple ball for each player of the party on to the floor on your side, and a '''skeletal minion''' stands up from each.
+** A minion goes for whoever comes within 7 tiles and attacks every 3 ticks. It hits often through robes and leather, but metal armour turns most of its blows. Protect from Melee lets 60% of a hit through.
+** Nobody can walk through a minion, and while one stands in the line between you and the Necrolord you can't attack him. His own spells pass over them.
+** They give no combat experience and drop nothing. Poison doesn't hurt them.
+** They stay until killed, and more come while they stand. They crumble when he dies, or once the room has stood empty for 50 ticks (30 seconds).
 
 == Killing it ==
-* Both of his aimed spells land on where you stood two ticks before: step two tiles away when he casts and neither reaches you.
-* The weary blast's damage goes through prayer, and each one halves the run energy you have left.
-* Minions come about once every three specials and stay until killed, so they pile up in a long fight. Leaving him alone for 50 ticks clears them.
+* Bring magic or ranged for him; magic lands a little more easily. Bring a melee weapon for the minions too: it hardly ever misses them, while magic and ranged do more often.
+* Keep Protect from Magic on. It stops half of what he casts, and you can walk out of the rest: when he casts at the floor, step two tiles from where you stood and you feel nothing.
+* Kill each minion as it rises. It has very few life points but hits harder than he does, and left alone they pile up, hem you in and block your shots.
+* If a minion stands in your line and you don't want to stop for it, step to one side until the line is clear.
+* In a party, spread out, two tiles or more from each other, so one spell doesn't catch two of you. A full party brings five minions at once: have a melee fighter kill them while the others shoot.
+* If there are too many, leave the room together for 50 ticks and they crumble. One player left inside keeps them standing.
 
 == Drops ==
-* One pair of '''chaps''' every kill, left where he died (or at the feet of whoever killed him, if that tile can't be walked to) for anyone in the party to take. Their tier follows his combat level: Protoleather below level 26, then one tier for every 13 levels (Subleather, Paraleather, Archleather, Dromoleather, Spinoleather, Gallileather, Stegoleather, Megaleather, Tyrannoleather), and Sagittarian from level 143.
+* One pair of '''chaps''' every kill, left where he died (or at the feet of whoever did him the most damage, if that tile can't be walked to) for anyone in the party to take. Their tier follows his combat level: Protoleather below level 26, then one tier for every 13 levels (Subleather, Paraleather, Archleather, Dromoleather, Spinoleather, Gallileather, Stegoleather, Megaleather, Tyrannoleather), and Sagittarian from level 143.
 * One kill in ten, the chaps are of any of the eleven tiers instead, each as likely, so every kill has a chance at the Sagittarian chaps.
 * A '''ladder''' out of the dungeon appears on the wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
 

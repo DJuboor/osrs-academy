@@ -7,52 +7,58 @@
 == Levels ==
 The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
 {| class="wikitable"
-! Level !! Life points !! Melee
+! Level !! Life points !! Melee !! Ranged !! Magic
 |-
-| 54 || 162 || 6
+| 54 || 82 || 8 || 8 || 8
 |-
-| 59 || 177 || 6
+| 59 || 98 || 8 || 8 || 8
 |-
-| 65 || 195 || 7
+| 65 || 116 || 8 || 8 || 8
 |-
-| 75 || 225 || 7
+| 75 || 147 || 9 || 9 || 9
 |-
-| 88 || 264 || 9
+| 88 || 188 || 10 || 10 || 10
 |-
-| 104 || 312 || 10
+| 104 || 238 || 11 || 11 || 11
 |-
-| 122 || 366 || 12
+| 122 || 294 || 13 || 13 || 13
 |-
-| 143 || 429 || 13
+| 143 || 359 || 15 || 15 || 15
 |-
-| 168 || 504 || 16
+| 168 || 437 || 17 || 17 || 17
 |-
-| 195 || 585 || 18
+| 195 || 522 || 20 || 20 || 20
 |}
 
 == The fight ==
-Stomp never moves. Its life points are three bars, and hits alone can't kill it: a blow that would is cut to leave it on 1 life point, and the second hit of a double-hitting attack does nothing to it.
+Stomp is stuck in its portal in the far wall, with a '''lodestone''' on either side, and never moves or turns. Its life points go in three thirds, and hits alone can't kill it: they always leave it 1 life point. Stabbing and slashing weapons hit it most easily.
 
-It swings in melee at whoever stands beside it, and every 4 to 6 ticks it fights it adds one of these:
-* '''Rocks''': thrown at everyone in the room, each for up to its usual ranged hit. Protect from Missiles stops them whole. Until its first bar is gone this is all it adds.
-* '''Magic ball''' (once a bar is gone): at the player it fights, up to its usual magic hit. Protect from Magic stops it whole. Two times in three with one bar gone.
-* '''The stone''' (once two bars are gone, about one time in nine): a mark on the tile where its target stands. Four ticks later a stone lands there and takes a quarter of the life points of whoever stands on that tile, through prayer.
+It attacks every 4 ticks, and reaches you anywhere in the room:
+* '''Claw''': melee at the player it fights, if they stand beside it. About half its attacks on them. Protect from Melee stops it.
+* '''Stones''': thrown at everyone in the room, up to its usual hit each. Protect from Missiles stops them. Each throw also breaks 6 to 8 of the rocks lying about.
+* '''Magic ball''' (once a third is gone): at the player it fights, up to its usual hit. Protect from Magic stops it. Away from Stomp, about half its attacks are the ball and half the stones.
+* '''Slow stone''' (in the last third, one attack in ten): a stone thrown at the tile you stand on. It lands four ticks later and takes a quarter of the life points of everyone within one tile of it. Protect from Missiles halves that.
+* '''In the last third''' protection prayers stop only half of the claw, the stones and the ball.
 
-'''The defensive stance''': when its life points fall to two thirds, then to one third, then to 1, Stomp stands guard for 37 ticks ("Stomp enters a defensive stance. It is currently invulnerable, but no longer protecting the portal's lodestones!"). Nothing hurts it while it does.
-* Two '''crystals''' of one colour (red, green or blue) land on the floor, and eleven '''shadows''' appear on the tiles of the room's middle.
-* Three ticks in, rocks fall on the shadows: anyone standing on one takes from 1 up to 80% of their life points. The debris lies there for 50 ticks.
-* Six ticks after the rocks fall, Stomp fires a magic beam unless both lodestones are charged. Put a fallen rock between you and Stomp to take cover.
-* Pick up the crystals and ''Charge'' each of the room's two '''lodestones''' with one ("You place the crystal into the device and it powers up.", then "The lodestone has been fully activated."). Without a crystal: "You need a ... to activate this lodestone."
-* If both are charged when the stance ends, a bar is gone for good ("The portal weakens, harming Stomp!"): its life points can't be above two thirds after the first, a third after the second, and the third kills it.
-* If not, it heals a third of its life points and the crystals vanish. The stance comes again when its life points fall back to the mark.
+'''The defensive stance''': when its life points fall to two thirds, then to one third, then to 1, Stomp stands guard for 27 ticks ("Stomp enters a defensive stance. It is currently invulnerable, but no longer protecting the portal's lodestones!"). Nothing hurts it, and it doesn't attack.
+* Thirteen '''shadows''' show where things will fall. Two ticks in, two '''crystals''' land on two of them: blue in the first third, green in the second, red in the last.
+* Six ticks in, '''rocks''' land on the other eleven. Anyone standing under one loses a quarter of their life points, or an eighth with Protect from Missiles, and that tile stays clear.
+* The rocks stay there and block the way until Stomp's stones break them. With a pickaxe you can ''Mine'' one away in three ticks.
+* Pick up the crystals and ''Charge'' each lodestone with one ("You place the crystal into the device and it powers up.", and once both are in "The lodestone has been fully activated."). Without the right crystal: "You need a ... to activate this lodestone."
+* If both are charged when the 27 ticks end, that third is gone for good ("The portal weakens, harming Stomp!"). The third time, Stomp dies.
+* If not, Stomp heals a third of its life points and the stance comes again when they fall back to the mark. Crystals left on the floor vanish. One you picked up stays with you and works the next time, but a crystal already in a lodestone is lost.
 
 == Killing it ==
-* Stomp dies only by its lodestones: bring it to each mark, then charge both lodestones inside the 37 ticks. Alone, that means one player carries both crystals to both lodestones, so start as the crystals land.
-* Step off the shadows before the third tick of the stance, and off the stone's mark within four ticks.
-* Pray Protect from Missiles away from it: the rocks reach everyone. Beside it, its melee swings come too.
+* Stomp dies only by its lodestones: bring it to each mark, then charge both within 27 ticks. Its stance runs the full time even if you are done early.
+* As the stance starts, step off the shadows: the crystals are down after two ticks, the rocks land on the sixth.
+* Alone, take both crystals in one round and then go to the lodestones. In a party, one player takes each crystal and goes to a lodestone of their own.
+* Bring a pickaxe: a rock can lie between you and a crystal or a lodestone.
+* If the time runs out, keep any crystal you hold: next time you need only find what is missing.
+* Away from Stomp, Protect from Missiles is the prayer to use: it stops the stones, and halves the rocks and the slow stone. Once a third is gone the ball comes as often, so swap to Protect from Magic if you are the one it fights and can afford the stones.
+* In the last third, move at least two tiles when a stone flies at your tile, and keep your life points up: prayer only halves what it does.
 
 == Drops ==
-* One '''coif''' every kill, left where it died (or at the feet of whoever dealt the last blow, if that tile can't be walked to) for anyone in the party to take. Its tier follows Stomp's combat level: Protoleather below level 26, then one tier for every 13 levels (Subleather, Paraleather, Archleather, Dromoleather, Spinoleather, Gallileather, Stegoleather, Megaleather, Tyrannoleather), and Sagittarian from level 143.
+* One '''coif''' every kill, left on the floor in front of it (or at the feet of whoever did it the most damage, if that tile can't be walked to) for anyone in the party to take. Its tier follows Stomp's combat level: Protoleather below level 26, then one tier for every 13 levels (Subleather, Paraleather, Archleather, Dromoleather, Spinoleather, Gallileather, Stegoleather, Megaleather, Tyrannoleather), and Sagittarian from level 143.
 * One kill in ten, the coif is of any of the eleven tiers instead, each as likely, so every kill has a chance at the Sagittarian coif.
 * A '''ladder''' out of the dungeon appears on the wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
 

@@ -12,6 +12,7 @@ import core.game.world.map.Location
 import core.game.world.repository.Repository
 import core.net.IoSession
 import core.net.packet.IoBuffer
+import core.net.packet.`in`.Login
 import core.net.packet.`in`.LoginInfo
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -30,7 +31,7 @@ class HandoverTest {
     companion object { init { TestUtils.preTestSetup() } }
 
     /** A connection whose close is IoSession's own: a player still on it is logged out by it. */
-    private class Client : MockSession() {
+    private class Client(address: String? = null) : MockSession(address) {
         val replies = ArrayList<Any>()
         var closed = false
         override fun write(context: Any, instant: Boolean) {
@@ -51,15 +52,15 @@ class HandoverTest {
 
     private val made = ArrayList<Player>()
 
-    private fun playing(name: String): Pair<Player, Client> {
+    private fun playing(name: String, from: String? = null): Pair<Player, Client> {
         val p = TestUtils.getMockPlayer(name).also { made += it }
-        val c = Client().also { it.clientInfo = ClientInfo(0, 2, 765, 503); it.associatedUsername = name; it.lastPing = System.currentTimeMillis(); it.`object` = p }
+        val c = Client(from).also { it.clientInfo = ClientInfo(0, 2, 765, 503); it.associatedUsername = name; it.lastPing = System.currentTimeMillis(); it.`object` = p }
         p.details.session = c
         p.renders = true
         return p to c
     }
 
-    private fun arrive(name: String, ticket: String): Client = Client().also {
+    private fun arrive(name: String, ticket: String, from: String? = null): Client = Client(from).also {
         Handover.login(it, LoginInfo.createDefault().apply { username = name; password = ticket; windowMode = 2; loginSecret = "0123456789abcdef0123456789abcdef" })
     }
 
@@ -103,7 +104,7 @@ class HandoverTest {
     }
 
     /** A login of the character's own, its password checked: what LoginReadEvent asks first. */
-    private fun again(p: Player): Client? = Client().takeIf {
+    private fun again(p: Player, from: String? = null): Client? = Client(from).takeIf {
         Handover.resume(it, LoginInfo.createDefault().apply { username = p.name; windowMode = 2; loginSecret = "0123456789abcdef0123456789abcdef" }, p, 0)
     }
 
@@ -134,6 +135,30 @@ class HandoverTest {
         assertNull(content.minigame.dungeoneering.Dungeon.of(p))
     }
 
+    /** A page whose one thread is held a minute sends nothing meanwhile, and plays on after it; one that never comes back is let go. */
+    @Test fun aClientThatSaysNothingForAMinuteKeepsItsPlace() {
+        val (p, client) = playing("hand_stall")
+        val since = client.lastPing
+        val worker = core.game.world.GameWorld.majorUpdateWorker
+        for (s in listOf(20, 30, 60, 75)) worker.endIfQuiet(client, since + s * 1000L)
+        assertFalse(client.closed, "a minute's silence is no end")
+        assertFalse(p.name in Repository.disconnectionQueue)
+        worker.endIfQuiet(client, since + 100_000L)
+        assertTrue(client.closed && p.name in Repository.disconnectionQueue, "one gone for good is not waited for")
+    }
+
+    /** A network that vanished: the world has not seen the old connection end, and its player is already back on another. */
+    @Test fun aPlayerWhoseOldConnectionWentSilentIsLetInAtOnce() {
+        val (p, old) = playing("hand_silent")
+        TestUtils.advanceTicks(2)
+        old.lastPing = System.currentTimeMillis() - core.net.IoSession.SILENT_MS - 1
+        val new = again(p)!!
+        TestUtils.advanceTicks(1)
+        assertSame(new, p.session)
+        assertTrue(old.closed)
+        assertTrue(p.isActive && p.username !in Repository.disconnectionQueue)
+    }
+
     /** Nobody comes back: the floor is not held for good. */
     @Test fun aLostConnectionIsNotKeptForEver() {
         val (p, old) = playing("hand_lost")
@@ -143,6 +168,37 @@ class HandoverTest {
         TestUtils.advanceTicks(core.tools.secondsToTicks(5 * 60) + 6)
         assertNull(Repository.getPlayerByName("hand_lost"))
         assertNull(content.minigame.dungeoneering.Dungeon.of(p))
+    }
+
+    /** An address is held to at a handover and at a return what an ordinary login from it is: its ban, and its characters at once. */
+    @Test fun anAddressIsRefusedAsAtALogin() {
+        val file = java.io.File.createTempFile("handover-bans", ".db")
+        val was = platform.live.Moderation.connect
+        platform.live.Moderation.connect = { java.sql.DriverManager.getConnection("jdbc:sqlite:${file.path}") }
+        try {
+            val by = platform.live.Moderation.By("hand_admin", 2)
+            platform.live.Moderation.banAddress(by, "203.0.113.9", 60_000, "test")
+            val (p, old) = playing("hand_ban", "198.51.100.3")
+            p.details.rights = core.game.node.entity.player.info.Rights.REGULAR_PLAYER
+            val refused = arrive("hand_ban", Handover.issue("hand_ban"), "203.0.113.9")
+            assertEquals(listOf<Any>(AuthResponse.AccountDisabled), refused.replies)
+            TestUtils.advanceTicks(1)
+            assertSame(old, p.session, "the player plays on where they are")
+            for (i in 1..Login.perAddress("198.51.100.77")) playing("hand_crowd$i", "198.51.100.77")
+            assertEquals(listOf<Any>(AuthResponse.LoginLimitExceeded), arrive("hand_ban", Handover.issue("hand_ban"), "198.51.100.77").replies)
+
+            content.minigame.dungeoneering.DungeonFixture.stage(p, 1, null, "small", 6, open = false)
+            TestUtils.advanceTicks(3)
+            old.disconnect()
+            TestUtils.advanceTicks(3)
+            assertEquals(listOf<Any>(AuthResponse.AccountDisabled), again(p, "203.0.113.9")!!.replies)
+            TestUtils.advanceTicks(1)
+            assertSame(old, p.session)
+            val new = again(p, "198.51.100.4")!!
+            TestUtils.advanceTicks(1)
+            assertSame(new, p.session, "another address of the player's own is let in")
+            assertEquals("198.51.100.4", p.details.ipAddress)
+        } finally { platform.live.Moderation.connect = was; file.delete() }
     }
 
     @Test fun theNewClientShowsWhatTheOldOneDid() {

@@ -3,6 +3,7 @@ package tests
 import MockPlayer
 import MockSession
 import TestUtils
+import content.system.groupfinder.GroupFinder
 import core.api.registerTimer
 import core.api.spawnTimer
 import core.game.node.entity.npc.NPC
@@ -187,6 +188,62 @@ class PassageTest {
         p.dialogueInterpreter.open(object : core.game.dialogue.DialogueFile() { override fun handle(componentID: Int, buttonID: Int) { npcl("Yes?") } }, NPC(1))
         p.interfaceManager.openComponent(762); p.interfaceManager.closeChatbox(); p.interfaceManager.close(); assertNull(why(), "a talk whose box the bank closed")
         p.properties.combatPulse.attack(NPC.create(1, p.location.transform(1, 0, 0)).also { it.init(); npcs += it }); assertEquals("a fight", why())
+    }
+
+    @Test fun aPlannedRouteKeepsNobodyWaiting() {
+        val p = player("pass_routed")
+        TestUtils.advanceTicks(10, false)
+        content.quest.myths.LandOfSnow.safe(p)
+        assertNull(Passage.busy(p, Passage.held()))
+    }
+
+    @Test fun nothingButAnAttributeHoldsOneForTwoMinutes() {
+        val p = player("pass_marked")
+        TestUtils.advanceTicks(10, false)
+        p.setAttribute("a:mark", Any())
+        fun ask(ticks: Int): String? { var why: String? = null; repeat(ticks) { why = Passage.busy(p, emptyMap()); core.game.world.GameWorld.ticks++ }; return why }
+        assertEquals("the attribute a:mark", ask(Passage.PATIENCE))
+        p.locks.lockMovement(2)
+        assertEquals("locked", Passage.busy(p, emptyMap()))
+        p.locks.unlockMovement()
+        assertEquals("the attribute a:mark", ask(Passage.PATIENCE), "counted from when they were free")
+        assertNull(ask(1))
+        assertNull(move(p).single().getAttribute<Any?>("a:mark", null))
+    }
+
+    @Test fun aPartyIsStillOneWhereItGoesOneByOne() {
+        val (a, b) = listOf("pass_lead", "pass_mate").map { player(it) }
+        try {
+            val dg = content.system.groupfinder.Activities.get("dg")!!
+            val g = GroupFinder.create(a, dg, size = 5, first = -1)!!
+            assertNull(GroupFinder.join(b, g))
+            assertNull(content.minigame.dungeoneering.Parties.choose(a, 1, 1))
+            fun pack(p: Player) = Passage.pack(p).toJSONString().also { Passage.gone(p); here -= p }
+            val texts = listOf(pack(a), pack(b))
+            assertNull(GroupFinder.groupOf(b), "none is left behind")
+            fun come(t: String) = Passage.arrive(listOf(JSONParser().parse(t) as JSONObject)) { MockSession() }.single().also { here += it }
+            val mate = come(texts[1]); GroupFinder.tick()
+            val lead = come(texts[0]); GroupFinder.tick()
+            val now = GroupFinder.groupOf(mate)!!
+            assertSame(now, GroupFinder.groupOf(lead))
+            assertEquals("pass_lead", now.leader)
+            assertEquals(1 to 1, content.minigame.dungeoneering.Parties.picked(lead))
+            assertSame(now.clan, lead.communication.clan)
+            assertEquals(2, now.clan.players.size)
+        } finally { GroupFinder.clear() }
+    }
+
+    @Test fun oneWhoseGroupDidNotComeIsShownNone() {
+        val p = player("pass_alone")
+        try {
+            GroupFinder.create(p, content.system.groupfinder.Activities.get("dg")!!, size = 5, first = -1)!!
+            val st = JSONParser().parse(Passage.pack(p).toJSONString()) as JSONObject
+            (st as MutableMap<String, Any?>)["clan"] = GroupFinder.groupOf(p)!!.clan.owner; st.remove("group")
+            Passage.gone(p); here -= p
+            val q = Passage.arrive(listOf(st)) { MockSession() }.single().also { here += it }
+            assertEquals(0, core.api.getVarp(q, GroupFinder.VARP_STATE))
+            assertFalse(q.communication.clan?.owner?.startsWith("group ") == true)
+        } finally { GroupFinder.clear() }
     }
 
     @Test fun aFamiliarGoesAlongAndKeepsNobodyWaiting() {

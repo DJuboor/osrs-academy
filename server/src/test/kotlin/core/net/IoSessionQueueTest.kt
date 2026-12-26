@@ -22,6 +22,24 @@ class IoSessionQueueTest {
         return IoSession(accepted.register(Selector.open(), SelectionKey.OP_READ), Executors.newSingleThreadExecutor()) to peer
     }
 
+    /** Who played on a connection, for how long, and who ended it: one line; a connection nobody played on has none. */
+    @Test fun theEndOfACharactersConnectionIsOneLineInTheLog() {
+        TestUtils.preTestSetup()
+        fun lines() = core.tools.SystemLogger.recentWith("'s connection ended after", 2000).filter { "sessionline" in it }
+        val (login, a) = session()
+        login.associatedUsername = "sessionline"
+        login.disconnect("the client closed it")
+        assertTrue(lines().isEmpty(), "a login that got no further")
+        val (session, b) = session()
+        session.associatedUsername = "sessionline"
+        session.producer = core.net.producer.GameEventProducer()
+        session.opened = System.currentTimeMillis() - 125_000
+        session.disconnect("the world closed it: a test")
+        session.disconnect("again")
+        assertTrue(lines().single().endsWith("sessionline's connection ended after 125 s: the world closed it: a test"), "${lines()}")
+        a.close(); b.close()
+    }
+
     @Test fun aSessionWhosePeerReadsNothingIsClosedAtTheCapNotKeptInMemory() {
         val (session, peer) = session()
         peer.use {

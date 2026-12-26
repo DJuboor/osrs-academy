@@ -57,6 +57,9 @@ object RelayLine {
         if (sessions.isNotEmpty()) say("MOVE $port " + sessions.joinToString(" ") { it.relayId.toString() })
     }
 
+    /** [name] plays on the connection [id]: for the relay's log (one that knows no such word passes over it). */
+    @JvmStatic fun named(id: Long, name: String) { try { say("NAME $id $name") } catch (_: IOException) { } }
+
     @Synchronized private fun say(line: String) {
         val out = (control ?: throw IOException("no relay")).getOutputStream()
         out.write("$line\n".toByteArray()); out.flush()

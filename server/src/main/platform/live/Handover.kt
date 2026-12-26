@@ -3,7 +3,11 @@ package platform.live
 import com.sun.net.httpserver.HttpExchange
 import core.auth.AuthResponse
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.info.LogType
+import core.game.node.entity.player.info.PlayerMonitor
+import core.game.node.entity.player.info.Rights
 import core.net.IoSession
+import core.net.packet.`in`.Login
 import core.net.packet.`in`.LoginInfo
 import platform.accounts.LoginGuard
 import platform.accounts.LoginTokens
@@ -62,7 +66,9 @@ object Handover {
     /** [session] logs in with a ticket as its password (LoginReadEvent, on the login pool). */
     fun login(session: IoSession, info: LoginInfo) {
         if (!spend(info.username, info.password)) { LoginGuard.wrong.wrong(LoginGuard.net(session.address)); session.write(AuthResponse.InvalidCredentials); return }
-        val rights = core.game.world.repository.Repository.getPlayerByName(info.username)?.details?.rights?.ordinal ?: 0
+        val held = core.game.world.repository.Repository.getPlayerByName(info.username)
+        if (held != null) refused(session, held)?.let { session.write(it); return }
+        val rights = held?.details?.rights?.ordinal ?: 0
         session.loginSecret = info.loginSecret
         session.associatedUsername = info.username
         Watch.login(session, info, rights, takes = true)
@@ -78,20 +84,41 @@ object Handover {
     /** Whether [p] is still here though its connection is gone, and nobody asked for that. */
     fun dropped(p: Player): Boolean = !p.isArtificial && p.session?.isActive == false && p.isAfkLogout != true && !p.getAttribute(LEAVING, false)
 
+    /** Whether [p]'s client says nothing on a connection that is still open here: its network vanished, or it is stuck. */
+    private fun silent(p: Player): Boolean = p.session?.let { it.isActive && System.currentTimeMillis() - it.lastPing > IoSession.SILENT_MS } == true
+
     /** The player asks to log out: this is no lost connection. */
     fun leaving(p: Player) = p.setAttribute(LEAVING, true)
     private const val LEAVING = "logout:asked"
 
     /**
-     * [session], whose login is checked, is [p]'s player back after their connection died: they go on where they stand, as at
-     * a handover, in place of a logout there and a login. False: not so, or [p] is dying or leaves just now.
+     * [session], whose login is checked, is [p]'s player back after their connection died, seen here ([dropped]) or not yet
+     * ([silent]): they go on where they stand, as at a handover, in place of a logout there and a login. False: not so, or [p]
+     * is dying or leaves just now.
      */
     fun resume(session: IoSession, info: LoginInfo, p: Player, rights: Int): Boolean {
-        if (!dropped(p) || !p.isActive || p.name !in core.game.world.repository.Repository.disconnectionQueue) return false
+        val queued = p.name in core.game.world.repository.Repository.disconnectionQueue
+        if (!p.isActive || !(silent(p) && !queued || dropped(p) && queued)) return false
+        refused(session, p)?.let { session.write(it); return true }
         session.loginSecret = info.loginSecret
         session.associatedUsername = info.username
         Watch.login(session, info, rights, takes = true)
         return true
+    }
+
+    /**
+     * Why [session]'s address may not go on with [p], as an ordinary login from it would be answered (Login.proceedWith), or
+     * null: the address is banned, or, where it is another than [p] played from, has its characters in this world already.
+     * Another address is written down as a login's is: the staff's record of where an account was played from.
+     */
+    private fun refused(session: IoSession, p: Player): AuthResponse? {
+        val address = session.address
+        if (Moderation.refusesLogin(p.details, address)) return AuthResponse.AccountDisabled
+        if (address == p.details.ipAddress) return null
+        val staff = p.rights == Rights.ADMINISTRATOR || p.rights == Rights.PLAYER_MODERATOR
+        if (!staff && Login.crowded(address)) return AuthResponse.LoginLimitExceeded
+        PlayerMonitor.log(p, LogType.IP_LOG, address)
+        return null
     }
 
     /** [w] has its snapshot and its first updates of [p]: from here on it is [p]'s connection. On the game thread. */
@@ -118,7 +145,7 @@ object Handover {
         // nothing the old connection does from here reaches the player: it names no one (IoSession.getPlayer)
         old.`object` = null
         old.write(core.net.packet.IoBuffer(LOGOUT_OPCODE), true)
-        old.disconnect()
+        old.disconnect("the player went on in another client")
         p.interfaceManager.switchWindowMode(window)
         Access.issue(p)
         Update.show(p)

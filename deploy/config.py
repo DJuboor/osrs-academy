@@ -532,7 +532,8 @@ def play_routes(c: dict, wid: int) -> str:
             "\thandle @asks {\n\t\theader Access-Control-Allow-Methods \"GET, POST, PUT, DELETE\"\n"
             "\t\theader Access-Control-Allow-Headers \"Content-Type, X-Academy-Key, X-Academy-Login\"\n"
             "\t\theader Access-Control-Max-Age 600\n\t\trespond 204\n\t}\n"
-            f"\thandle /wire {{\n\t\treverse_proxy 127.0.0.1:{53594 + wid}\n\t}}\n")
+            # a reload ends the connections of the sites it replaces unless told to wait: longer than anybody plays on
+            f"\thandle /wire {{\n\t\treverse_proxy 127.0.0.1:{53594 + wid} {{\n\t\t\tstream_close_delay 30d\n\t\t}}\n\t}}\n")
 
 
 def caddyfile(c: dict) -> str:
@@ -585,13 +586,13 @@ def caddyfile(c: dict) -> str:
         if c["web"].get("play"):
             site = site.replace("\troute {", (PLAY.replace("{domain}", d) if k == 0 else "") + play_routes(c, wid) + "\troute {", 1)
         out += site
-    # Caddy runs on the host's network, so its admin API (127.0.0.1:2019) would let any program on the host rewrite the
-    # public sites; nothing needs it, since stack.sh restarts the proxy to read a new Caddyfile
+    # Caddy runs on the host's network, so its admin API on a port would let any program on the host rewrite the public
+    # sites: it is a socket in the proxy's own container, by which stack.sh (up_proxy) has it read a new Caddyfile
     # web.server_header false: no answer names its server (Caddy's own, or the website's and wiki's "BaseHTTP/... Python/...");
     # a deletion is applied as the answer is written, so it covers what reverse_proxy hands back too
     if c["web"].get("server_header") is False:
         out = re.sub(r"(?m)^([^\s{#][^\n]*) \{\n", lambda m: m.group(0) + "\theader -Server\n", out)
-    return "{\n\tadmin off\n}\n\n" + out
+    return "{\n\tadmin unix//run/caddy-admin.sock\n\tpersist_config off\n}\n\n" + out
 
 
 def monitor(c: dict, h: str, alerts: bool = True) -> dict:

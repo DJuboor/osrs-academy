@@ -54,6 +54,17 @@ class TimerTests {
         }
     }
 
+    @Test fun timerRemovedThisTickShouldNotBeSaved() {
+        TestUtils.getMockPlayer("removedunsaved").use { p ->
+            applyPoison(p, p, 100)
+            TestUtils.advanceTicks(2, false)
+            curePoison(p)
+            val saved = org.json.simple.JSONObject()
+            p.timers.saveTimers(saved)
+            Assertions.assertFalse("poison" in saved, "a cured poison comes back with the save: $saved")
+        }
+    }
+
     @Test fun skillRestoreTimerShouldSlowlyRaiseLoweredStats() {
         TestUtils.getMockPlayer("statrestore-slowrestore").use { p ->
             val timer = SkillRestore()

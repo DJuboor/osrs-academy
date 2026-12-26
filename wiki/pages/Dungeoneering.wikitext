@@ -8,7 +8,7 @@
 # '''Bank everything''' at the Fremennik banker by the castle. Only your ring of kinship goes in with you.
 # '''Form a party''', even to go alone: use the ring's ''Open party interface'', then ''Form party''.
 # '''Pick a floor and a complexity.''' Start at floor 1, complexity 1. The party's leader then goes in at the castle's entrance.
-# '''Take the gear''' in the first room: food, armour, a weapon and tools.
+# '''Take the gear''' on the first room's tables: food, armour and weapons. You arrive with some food, a suit of armour and a weapon already; tools come with you from complexity 2.
 # '''Explore.''' Kill what guards a room, pick up keys, and open doors until you find the boss.
 # '''Kill the boss''' and climb its ladder. You get your experience and tokens at the end.
 
@@ -16,10 +16,11 @@ If you die you wake up in the first room with your things, and lose a little of 
 
 == How it works ==
 * '''Floors''': there are 60. {{World|dg_floor_opens}}. Deeper floors pay more.
-* '''Complexity''' (1 to 6): a higher one uses more skills and pays in full only at 6. Clear a floor at your highest complexity to open the next.
+* '''Complexity''' (1 to 6): a higher one uses more skills and pays in full only at 6. Clear a floor at your highest complexity to open the next. To open 6 you must also make a Summoning pouch on that complexity 5 floor.
 * '''Size''': a medium floor pays twice as much as a small one, and a large one three times (large needs three players).
 * '''Prestige''': the number of different floors you have cleared since your last reset. A higher prestige pays more, so clear each floor once and then press '''Reset'''.
 * '''Binding''': you can bind a few items, such as a weapon and armour, and start every floor with them.
+* '''Companions''': with nobody to go with, wait in one of the castle's waiting rooms. Bots take the empty places, explore the floor with you and know how each boss fights. See [[Dungeoneering/Inside a dungeon#Companions|Companions]].
 * '''Tokens''': a floor pays {{World|dg_tokens}} times the tokens it did in 2010 on this world.
 
 {| class="wikitable"
@@ -48,7 +49,7 @@ If you die you wake up in the first room with your things, and lose a little of 
 * [[Dungeoneering training]]: the fastest way up.
 * [[Dungeoneering/Floors]]: monsters and bosses, theme by theme, and hard mode.
 * [[Dungeoneering/Puzzle rooms]]: how to solve each puzzle.
-* [[Dungeoneering/Inside a dungeon]]: starting gear, parties, making things, binding and leaving.
+* [[Dungeoneering/Inside a dungeon]]: starting gear, parties, companions, making things, binding and leaving.
 * [[Dungeoneering/Daemonheim Tasks]]: the diary and its aura.
 * [[:Category:Dungeoneering bosses|Every boss]] has its own page.
 

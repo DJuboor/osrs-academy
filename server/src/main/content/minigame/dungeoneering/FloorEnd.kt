@@ -7,7 +7,6 @@ import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.tools.minutesToTicks
-import core.tools.secondsToTicks
 import platform.scaling.Scaling
 import java.util.WeakHashMap
 import kotlin.math.roundToInt
@@ -17,15 +16,19 @@ import kotlin.math.roundToInt
  *  - Once the boss is dead, a member who climbs its ladder and says yes starts a countdown of (party - 1) minutes, a
  *    minute less for each further member who says yes; when everyone has, the floor ends at once.
  *  - Each member then gets their XP and tokens and the end screen ([EndScreen]), where each picks Ready (on to the next
- *    floor) or Leave. The next floor starts once everyone has picked, or after 30 seconds; whoever has not picked by
- *    then goes on with the party (ours: the page names no default).
+ *    floor) or Leave. The next floor starts once everyone has picked, or when the chatbox's count from 30 is over, two
+ *    ticks a count (a floor 9 end filmed in 2010: 6.1 seconds for five), which leaves the screen's animation (35
+ *    seconds) time to finish; whoever has not picked by then goes on with the party (ours: the page names no default).
+ *    While the players go over to an update's server the party comes out instead.
  *  - The next floor is the one after, if every member left may enter it, else the same again; complexity, size and
  *    difficulty stay, cut to what the smaller party may pick.
  */
 object FloorEnd {
     const val READY = 1
     const val LEAVE = 2
-    val CHOICE_TICKS: Int get() = secondsToTicks(30)
+    const val COUNT_FROM = 30
+    const val COUNT_TICKS = 2
+    const val CHOICE_TICKS = COUNT_FROM * COUNT_TICKS
 
     private class State {
         val yes = LinkedHashSet<String>()
@@ -35,6 +38,8 @@ object FloorEnd {
         val choice = HashMap<String, Int>()
         var choiceDue = 0L
         val shown = HashMap<String, FloorXp>()
+        /** The members at the floor's end, in the order every screen shows them. */
+        var party = emptyList<String>()
     }
 
     private val states = WeakHashMap<Dungeon, State>()
@@ -63,16 +68,23 @@ object FloorEnd {
         if (s.ended) return
         s.ended = true
         s.choiceDue = now() + CHOICE_TICKS
-        for (p in d.players.toList()) {
+        val party = d.players.toList()
+        s.party = party.map { it.name }
+        for (p in party) {
             s.shown[p.name] = reward(d, p, true)
             DaemonheimTasks.finished(d, p)
             if (d.settings.hard) HardMode.completed(p, d.settings.floor)
-            EndScreen.open(p, d, s.shown.getValue(p.name))
+            EndScreen.open(p, d, s.shown.getValue(p.name), party)
+            EndScreen.countdown(p, COUNT_FROM)
         }
         submitWorldPulse(object : Pulse(1) {
             override fun pulse(): Boolean {
                 if (d.players.isEmpty()) return true
-                if (now() < s.choiceDue && d.players.any { it.name !in s.choice }) return false
+                if (now() < s.choiceDue && d.players.any { it.name !in s.choice }) {
+                    val left = (s.choiceDue - now()).toInt()
+                    if (left < CHOICE_TICKS && left % COUNT_TICKS == 0) d.players.forEach { EndScreen.countdown(it, left / COUNT_TICKS) }
+                    return false
+                }
                 next(d)
                 return true
             }
@@ -88,13 +100,20 @@ object FloorEnd {
     /** [name]'s choice on [d]'s end screen ([READY] or [LEAVE]), or null before they pick. */
     fun choice(d: Dungeon, name: String): Int? = states[d]?.takeIf { it.ended }?.choice?.get(name)
 
+    /** Whether [p] is on an end screen and has yet to pick. */
+    fun undecided(p: Player): Boolean = Dungeon.of(p)?.let { states[it] }?.let { it.ended && p.name in it.party && p.name !in it.choice } ?: false
+
+    /** [p]'s place on the end screen of the floor they are on, or -1. */
+    fun place(p: Player): Int = Dungeon.of(p)?.let { states[it] }?.party?.indexOf(p.name) ?: -1
+
     /** [p] picks Ready or Leave on the end screen; the others see it. */
     fun choose(p: Player, choice: Int) {
         val d = Dungeon.of(p) ?: return
         val s = states[d]?.takeIf { it.ended } ?: return
         if (s.choice.containsKey(p.name)) return
         s.choice[p.name] = choice
-        d.players.forEach { EndScreen.choices(it, d, s.choice) }
+        val waiting = d.players.count { it.name !in s.choice }
+        d.players.forEach { EndScreen.chosen(it, s.party.indexOf(p.name), p.username, choice, waiting) }
     }
 
     /** Everyone has picked, or the time is up: leavers go, the rest start the next floor together. */
@@ -103,6 +122,10 @@ object FloorEnd {
         val stay = d.players.filter { s.choice[it.name] != LEAVE }
         for (p in d.players.toList()) { EndScreen.close(p); d.leave(p, false) }
         if (stay.isEmpty()) return
+        if (platform.relay.Crossing.leaving) { // a party going on floor after floor kept the world's update waiting for it
+            stay.forEach { sendMessage(it, "The world is being updated. Go back into the waiting room to start your next floor.") }
+            return
+        }
         val leaderName = stay.firstNotNullOfOrNull { Parties.group(it)?.leader } ?: stay.first().name
         val party = stay.sortedBy { if (it.name == leaderName) 0 else 1 }
         Dungeoneering.start(party, following(d.settings, Parties.of(party), party.size))
@@ -115,8 +138,9 @@ object FloorEnd {
         return DungeonSettings(floor, minOf(s.complexity, party.complexity), size, s.difficulty.coerceIn(1, count), guide = s.guide)
     }
 
-    /** [p]'s XP and tokens for [d], and their progress if they [finished] it. */
+    /** [p]'s XP and tokens for [d], and their progress if they [finished] it; who leaves a floor that has ended has had them. */
     fun reward(d: Dungeon, p: Player, finished: Boolean): FloorXp {
+        if (!finished) states[d]?.shown?.get(p.name)?.let { return it }
         val progress = Dungeoneering.progress(p)
         val layout = d.layout
         val bonus = layout.rooms.filter { it !in layout.criticalPath }

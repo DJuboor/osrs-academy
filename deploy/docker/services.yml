@@ -213,7 +213,9 @@ services:
   tls:   # config.yaml's `domain`: Caddy on the host's network answers 443 for the website, wiki.<domain> and each world's w<id>.play.<domain> with its
     # own Let's Encrypt certificates (kept in <data_dir>/caddy) and hands the requests to the wiki and the worlds' agent
     # layers on this host, the public paths only (deploy/config.py caddyfile); the names' DNS records must point here first.
-    # The downloads it serves from disk itself: the client's files a ship places and the released models'
+    # The downloads it serves from disk itself: the client's files a ship places and the released models'. Every browser
+    # player's connection goes through it: nothing here may change with the build (a path of its folder), or each ship
+    # would make it anew and cut them all off; stack.sh up_proxy starts and reloads it
     <<: *harden
     cap_add: [NET_BIND_SERVICE]   # 80 and 443; Caddy stays root in its container
     profiles: [tls]
@@ -222,7 +224,7 @@ services:
     logging: *logging
     network_mode: host
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${DATA_DIR}/proxy:/etc/caddy:ro   # its Caddyfile: the folder, as a file put in place of a mounted one is not seen
       - ${DATA_DIR}/caddy:/data
       - ${DATA_DIR}/web/client:/srv/client:ro   # /client/: version.json and each build's jar and zips (deploy/client_files.py)
       - ${DATA_DIR}/web/play:/srv/play:ro   # play.<domain>: the browser client (webclient/scripts/place.sh)

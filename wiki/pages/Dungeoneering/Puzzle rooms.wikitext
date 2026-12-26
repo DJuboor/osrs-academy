@@ -1,6 +1,8 @@
 Some rooms in a [[Dungeoneering]] floor are puzzles. Solve the puzzle and the other doors open. This page tells how to solve each kind.
 
-From complexity 3, some rooms hold a puzzle. Their doors onward stay locked until it is solved; the way you came in stays open. Each room has a page of its own, with the steps, what a mistake costs and the skills it asks. A puzzle's skill levels are set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party, so the way on is never shut; in a room off it, anything from 30 to 105. Each skill gives experience for its first four uses in a room.
+From complexity 3, some rooms hold a puzzle. Their doors onward stay locked until it is solved; the way you came in stays open. Each room has a page of its own, with the steps, what a mistake costs and the skills it asks. A puzzle's skill levels are set when the floor is made: in a room on the way to the boss or to a key, at most ten below the best level in your party, so the way on is never shut; in a room off it, anything from 30 to 105 (99 at most in Prayer). A [[Dungeoneering/Inside a dungeon#Companions|companion]]'s level counts here only in Strength, Ranged, Prayer and Magic. Each skill gives experience for its first four uses in a room.
+
+Companions help with some of them: the collapsing room, the Fremennik camp, Return the flow, the flip tiles, the monolith, the levers, Follow the leader, and the rooms that are fights. The rest are left to you.
 {| class="wikitable sortable"
 ! Puzzle !! Skills !! Level !! What to do
 |-
@@ -28,7 +30,7 @@ From complexity 3, some rooms hold a puzzle. Their doors onward stay locked unti
 |-
 | [[Fremennik camp]] || Cooking, Smithing, Fletching || * || Cook the scout's fish, smith his bars into battleaxes and fletch his logs into bows. He has a knife and hammer if you need them.
 |-
-| [[Ghosts (Dungeoneering)|Ghosts]] || combat || – || Three ghosts: only the possessed one can be hurt, and the spirit moves on every 15 ticks and when its ghost dies. Kill all three.
+| [[Ghosts (Dungeoneering)|Ghosts]] || combat || – || Four ghosts for one player and one more for each further member. Only the possessed one can be hurt. The spirit moves on every 15 ticks, healing the ghost it leaves to full, and when its ghost dies. Kill them all.
 |-
 | [[Grapple tightrope]] || Smithing, Crafting, Ranged, Agility || * || Make a climbing hook: smith a broken hook head whole at the anvil (a hammer), spin meatcorn into rope at the wheel, tie them together; fire it across and walk the rope.
 |-
@@ -64,7 +66,7 @@ From complexity 3, some rooms hold a puzzle. Their doors onward stay locked unti
 |-
 | [[Seeker sentinel]] || none || – || Abandoned's, in the icy pads' place. A sentinel turns in the middle of the room while four seeker spawns patrol round it, resting at the corners. A spawn that sees you calls out: you are hurt and put behind one of the stone walls. ''Subdue'' a spawn while both it and the sentinel face away from you, slip past, and reach another door.
 |-
-| [[Sliding statues]] || none || – || Push each movable statue in the south until it stands where its partner stands among the fixed statues to the north.
+| [[Sliding statues]] || none || – || Push each movable statue in the half of the room you came in by until it stands where its partner stands among the fixed statues in the far half.
 |-
 | [[Sliding tiles]] || none || – || Eight blocks in a frame of nine. ''Move'' them back into order from wherever you stand: the frame is walled and you never walk up to a block. Only the right block will move, and straining at the wrong one costs a fifth of your life points.
 |-
@@ -82,6 +84,6 @@ From complexity 3, some rooms hold a puzzle. Their doors onward stay locked unti
 |-
 | [[Winch bridge]] || Smithing, Crafting, Ranged, Strength || * || Make a climbing hook (as for the tightrope), fire it across, and wind the bridge over with the winch.
 |}
-<nowiki>*</nowiki> At most ten below your party's best in that skill on the way to the boss; 30 to 105 off it.
+<nowiki>*</nowiki> At most ten below your party's best in that skill on the way to the boss or to a key; 30 to 105 off it (99 at most in Prayer).
 
 [[Category:Academy pages]] [[Category:Dungeoneering]]

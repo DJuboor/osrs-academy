@@ -44,7 +44,7 @@ import platform.scaling.Preset
 
 /** Daemonheim's parties, the end of a floor and what is kept between floors: binds and the ring. */
 class DungeonPartyTest {
-    companion object { init { TestUtils.preTestSetup(); DungeonListeners().defineListeners(); Shops().defineInterfaceListeners() } }
+    companion object { init { TestUtils.preTestSetup(); KinshipListeners().defineInterfaceListeners(); DungeonListeners().defineListeners(); Shops().defineInterfaceListeners() } }
 
     private val ring = Dg.obj(Dungeon.RING_OF_KINSHIP)
     private val made = ArrayList<Player>()
@@ -219,7 +219,7 @@ class DungeonPartyTest {
     }
 
     /** Guide mode, the leader's toggle, marks the rooms on the way to the boss on the map for 5% of the XP (RuneHQ's guide). */
-    @Test fun guide_mode_is_the_leaders_and_marks_the_way_to_the_boss_for_five_percent() {
+    @Test fun guide_mode_is_the_leaders_and_marks_the_way_to_the_boss_for_a_tenth() {
         val p = dungeoneer("guide")
         Parties.form(p)
         PartyPanel.click(p, PartyPanel.GUIDE, 155)
@@ -234,7 +234,7 @@ class DungeonPartyTest {
         for (r in d.layout.rooms.filter { it !in d.layout.criticalPath }) assertFalse(DungeonMapView.GUIDE + DungeonMapView.cell(d, r) in shown)
         d.layout.rooms.forEach { d.open(it) }
         assertTrue(d.layout.criticalPath.all { DungeonMapView.GUIDE + DungeonMapView.cell(d, it) in DungeonMapView.shown(d) })
-        assertEquals(-0.05, d.reward(p, true).guideMode, 1e-9)
+        assertEquals(0.9, d.reward(p, true).guideKept, 1e-9)
     }
 
     @Test fun the_floor_window_lights_each_members_open_floors_with_the_marker_under_them() {
@@ -375,6 +375,17 @@ class DungeonPartyTest {
         assertEquals(Dungeon.OUTSIDE, p.location)
     }
 
+    @Test fun leaving_the_party_on_the_end_screen_pays_nothing_more() {
+        val p = dungeoneer("paidonce")
+        val d = Dungeoneering.start(listOf(p), DungeonSettings(1, 1, DungeonSize.SMALL, 1))!!
+        TestUtils.advanceTicks(2, false)
+        climbTheBossLadder(p, d)
+        val paid = p.skills.getExperience(Skills.DUNGEONEERING) to Dungeoneering.tokens(p)
+        Parties.leave(p)
+        assertNull(Dungeon.of(p))
+        assertEquals(paid, p.skills.getExperience(Skills.DUNGEONEERING) to Dungeoneering.tokens(p))
+    }
+
     @Test fun ready_goes_on_to_the_next_floor() {
         val p = dungeoneer("next", level = 3)
         val d = Dungeoneering.start(listOf(p), DungeonSettings(1, 1, DungeonSize.SMALL, 1))!!
@@ -385,6 +396,59 @@ class DungeonPartyTest {
         val next = Dungeon.of(p)
         assertNotNull(next); assertNotSame(d, next)
         assertEquals(2, next!!.settings.floor)
+    }
+
+    @Test fun each_member_picks_on_their_own_numbered_box() {
+        val (a, b) = listOf(dungeoneer("box1"), dungeoneer("box2"))
+        val d = Dungeoneering.start(listOf(a, b), DungeonSettings(1, 1, DungeonSize.SMALL, 2))!!
+        TestUtils.advanceTicks(2, false)
+        FloorEnd.end(d)
+        EndScreen.click(a, 13, 155) // the arrow only skips the animation
+        EndScreen.click(a, EndScreen.BOXES[1], 155) // the other's box
+        assertNull(FloorEnd.choice(d, a.name)); assertNull(FloorEnd.choice(d, b.name))
+        EndScreen.click(a, EndScreen.BOXES[0], 155)
+        EndScreen.click(b, EndScreen.BOXES[1], 196) // its second option
+        assertEquals(FloorEnd.READY, FloorEnd.choice(d, a.name)); assertEquals(FloorEnd.LEAVE, FloorEnd.choice(d, b.name))
+        TestUtils.advanceTicks(2, false)
+        assertNotNull(Dungeon.of(a)); assertNotSame(d, Dungeon.of(a))
+        assertNull(Dungeon.of(b))
+    }
+
+    @Test fun closing_the_end_screen_early_asks_in_the_chatbox() {
+        val p = dungeoneer("esc")
+        val d = Dungeoneering.start(listOf(p), DungeonSettings(1, 1, DungeonSize.SMALL, 1))!!
+        TestUtils.advanceTicks(2, false)
+        FloorEnd.end(d)
+        p.interfaceManager.close()
+        assertFalse(p.interfaceManager.hasMainComponent(EndScreen.IFACE))
+        TestUtils.advanceTicks(2, false)
+        assertNotNull(p.dialogueInterpreter.dialogue)
+        p.dialogueInterpreter.handle(228, 3) // the second option
+        assertEquals(FloorEnd.LEAVE, FloorEnd.choice(d, p.name))
+    }
+
+    @Test fun the_next_floor_starts_when_the_count_is_over() {
+        val p = dungeoneer("count")
+        val d = Dungeoneering.start(listOf(p), DungeonSettings(1, 1, DungeonSize.SMALL, 1))!!
+        TestUtils.advanceTicks(2, false)
+        FloorEnd.end(d)
+        TestUtils.advanceTicks(FloorEnd.CHOICE_TICKS - 3, false)
+        assertSame(d, Dungeon.of(p)) // the animation has its 35 seconds
+        TestUtils.advanceTicks(5, false)
+        assertNotNull(Dungeon.of(p)); assertNotSame(d, Dungeon.of(p))
+    }
+
+    @Test fun ready_brings_the_party_out_while_the_world_moves_to_its_update() {
+        val p = dungeoneer("moves", level = 3)
+        val d = Dungeoneering.start(listOf(p), DungeonSettings(1, 1, DungeonSize.SMALL, 1))!!
+        TestUtils.advanceTicks(2, false)
+        climbTheBossLadder(p, d)
+        platform.relay.Crossing.state = platform.relay.Crossing.State.MOVING
+        try {
+            FloorEnd.choose(p, FloorEnd.READY)
+            TestUtils.advanceTicks(2, false)
+        } finally { platform.relay.Crossing.state = platform.relay.Crossing.State.NONE }
+        assertNull(Dungeon.of(p)); assertEquals(Dungeon.OUTSIDE, p.location)
     }
 
     @Test fun a_bound_item_comes_back_worn_on_the_next_floor() {

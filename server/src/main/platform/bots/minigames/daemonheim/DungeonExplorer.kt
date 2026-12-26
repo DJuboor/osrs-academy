@@ -93,12 +93,14 @@ internal object DungeonExplorer {
         val p = bot.player
         val s = state(bot, d)
         val leash = leash(d, p)
-        val all = goals(d, p, his, leash).filter { (s.skip[it.id] ?: 0) <= now }
+        fun open(within: Int) = goals(d, p, his, within).filter { (s.skip[it.id] ?: 0) <= now }
+        // with nothing left nearer, a key the way on waits for is fetched from any distance
+        val all = open(leash).ifEmpty { if (leash == FAR) open(Int.MAX_VALUE).filter { it.kind == Kind.KEY } else emptyList() }
         val had = s.goal
         var g = had?.let { h -> all.firstOrNull { it.id == h.id } }
         if (g == null) {
             if (had != null) { s.goal = null; s.pause = now + PAUSE.random() }
-            if (now < s.pause) return hops(d, mine, his) <= leash
+            if (now < s.pause) return hops(d, mine, his) <= leash || all.isNotEmpty()
             val taken = DaemonheimBots.bots.filter { it !== bot && Dungeon.of(it.player) === d }.mapNotNull { goal(it)?.id }
             g = all.filter { o -> taken.count { it == o.id } < hands(d, o) }.minByOrNull { hops(d, mine, it.room) * 10 + it.kind.ordinal } ?: return false
             s.tried = 0

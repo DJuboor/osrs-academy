@@ -71,7 +71,7 @@ object Parties {
 
     /**
      * Guide mode (the Party Details' toggle, RuneHQ's 2010 guide): the leader's, as floor and complexity are (601's dark
-     * overlay dims its box for the rest); on, the map marks the way to the boss and the floor pays 5% less.
+     * overlay dims its box for the rest); on, the map marks the way to the boss and the floor pays 10% less.
      */
     fun guide(p: Player): Boolean = group(p)?.let { it.id in guided } == true
 
@@ -140,6 +140,15 @@ object Parties {
         members(g).forEach { sendMessage(it, "${m.player?.username ?: m.name} now leads the party.") }
         GroupFinder.changed(g)
         return null
+    }
+
+    /** What the leader of [g] set, for the server the party goes to: floor, complexity, guide mode ([GroupFinder.carried]). */
+    fun carried(g: GroupFinder.Group): List<Any?> = listOf(chosen[g.id]?.first, chosen[g.id]?.second, g.id in guided)
+    fun arrived(g: GroupFinder.Group, set: List<*>?) {
+        chosen.remove(g.id); guided.remove(g.id)
+        if (set == null) return
+        (set[0] as Number?)?.let { chosen[g.id] = it.toInt() to (set[1] as Number).toInt() }
+        if (set[2] == true) guided += g.id
     }
 
     /** Tests: every party gone. */

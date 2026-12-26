@@ -77,6 +77,8 @@ class DungeonRewardItemsTest {
         p.inventory.add(Item(R.GRAVITE_STAFF, 1, 500)); p.inventory.add(Item(Items.COINS_995, 500_000))
         assertTrue(R.repair(p, p.inventory.toArray().first { it?.id == R.GRAVITE_STAFF }!!, false))
         assertEquals(0, amountInInventory(p, Items.COINS_995))
+        assertEquals(Pair(50_000, 3_250), R.cost(Item(R.GRAVITE_STAFF, 1, 500), true), "1,000 coins and 65 tokens for each 1%")
+        assertEquals(Pair(100_000, 6_500), R.cost(Item(R.broken(R.GRAVITE_STAFF)), true), "from nothing")
     }
 
     @Test fun the_reward_shields_soak_the_part_of_a_hit_over_200() {

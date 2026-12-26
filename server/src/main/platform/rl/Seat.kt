@@ -2,6 +2,7 @@ package platform.rl
 
 import content.data.Quests
 import core.api.LoginListener
+import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.login.PlayerSaver
@@ -48,7 +49,7 @@ object Seat {
         s["attackStyle"] = p.settings.attackStyleIndex
         s["quests"] = JSONObject(b.quests.associateWith { q -> Quests.values().firstOrNull { it.questName == q }?.let { p.questRepository.getStage(it) } ?: 0 })
         s["build"] = b.name
-        s["attributes"] = JSONObject(b.attributes.keys.associateWith { p.getAttribute<Any?>(it, null) }) // the main's Knight Waves: theirs back after
+        s["attributes"] = JSONObject((b.attributes.keys + WeaponInterface.ATTRIBUTE_CHOSEN_STYLES).associateWith { p.getAttribute<Any?>(it, null) }) // the main's Knight Waves, the styles chosen for the kit's weapons: theirs back after
         s["recoil"] = p.savedData.globalData.recoilDamage // a ring of recoil's charges are the character's, not the ring's: their own ring's back after
         p.setAttribute(KEY, s.toJSONString())
         Duel.clear(p) // as a champion starts a fight: nothing worn, no prayers, no clocks, full energies
@@ -87,7 +88,7 @@ object Seat {
             p.questRepository.setStageNonmonotonic(quest, (stage as Number).toInt())
             if (live) quest.updateVarps(p)
         }
-        (s["attributes"] as? JSONObject)?.forEach { (k, v) -> if (v == null) p.removeAttribute(k.toString()) else p.setAttribute(k.toString(), v) }
+        (s["attributes"] as? JSONObject)?.forEach { (k, v) -> if (v == null) core.api.removeAttribute(p, k.toString()) else p.setAttribute(k.toString(), v) }
         (s["recoil"] as? Number)?.let { p.savedData.globalData.recoilDamage = it.toInt() }
         p.questRepository.syncPoints()
         p.skills.updateCombatLevel()

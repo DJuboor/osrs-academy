@@ -123,6 +123,7 @@ public final class LoginConfiguration {
                     // Put player's weapon style back to how it was before it was re-equipped
                     if (!inter.restoreAutocast()) {
                         inter.restoreAttackStyle(savedAttackStyle);
+                        inter.rememberStyle(); // academy: the style they left with is this weapon's from here on
                     }
                 }
             }
