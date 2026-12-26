@@ -24,6 +24,7 @@ Outside PvP, some untradeable rewards are '''always kept''', whatever killed you
 * every [[slayer helmet]] (plain, (e), (charged) and the [[Slayer helmet (ring)]]);
 * every [[defender]], bronze to rune, dragon and avernic;
 * the [[imbued heart]], the [[eternal gem]] and the [[Slayer ring (eternal)]] made from it;
+* the [[Harvest gem]] and the [[Gatherer's ring|gatherer's ring (eternal)]] made from it;
 * the Skilling master's cape and (t), the Gatherer's outfit (hat, top, legs, boots) and the Skilling master's satchel.
 They come back to your inventory when you respawn, as they were: a hood keeps the slayer helmet fitted in it, a ring helmet its charges. If your inventory cannot hold them all, the rest lie at your feet where you respawn, visible only to you.
 

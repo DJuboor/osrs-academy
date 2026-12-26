@@ -73,7 +73,7 @@ public final class Web implements GL2 {
 
 	@Override
 	public void glGetIntegerv(int k, int[] v, int o) {
-		v[o] = k == 0x84E2 ? 3 : k == 0x8871 || k == 0x8872 ? 8 : k == 0x864B ? -1 : 0; // MAX_TEXTURE_UNITS, _COORDS, _IMAGE_UNITS, PROGRAM_ERROR_POSITION
+		v[o] = k == 0x84E2 ? 3 : k == 0x8871 || k == 0x8872 ? 8 : k == 0x864B ? -1 : k == 0x8D57 ? maxSamples() : 0; // MAX_TEXTURE_UNITS, _COORDS, _IMAGE_UNITS, PROGRAM_ERROR_POSITION, MAX_SAMPLES
 	}
 
 	@Override
@@ -593,6 +593,10 @@ public final class Web implements GL2 {
 
 	@Override
 	public void glTexImage2D(int t, int level, int in, int w, int h, int border, int f, int type, Buffer b) {
+		if (b == null) { // room for a picture that is drawn to
+			texStorage(t, 1, w, h);
+			return;
+		}
 		texImage(t, level, w, h, 1, f, bytes(b), from, size);
 	}
 
@@ -606,7 +610,197 @@ public final class Web implements GL2 {
 		texSubImage(t, level, x, y, w, h, bytes(b), from, size);
 	}
 
+	// ---- the client's own pictures and shader
+
+	/** A shader's text, and by a program's number the text of the one attached: compiled and linked as one, by the page. */
+	private final java.util.Map<Integer, String> code = new java.util.HashMap<>();
+	private boolean linked;
+
+	@Override
+	public void glGenFramebuffers(int n, int[] ids, int o) {
+		names(n, ids, o);
+	}
+
+	@Override
+	public void glGenRenderbuffers(int n, int[] ids, int o) {
+		names(n, ids, o);
+	}
+
+	@Override
+	public void glBindFramebuffer(int t, int id) {
+		bindFramebuffer(t, id);
+	}
+
+	@Override
+	public void glBindRenderbuffer(int t, int id) {
+		bindRenderbuffer(id);
+	}
+
+	@Override
+	public void glFramebufferRenderbuffer(int t, int at, int kind, int id) {
+		framebufferRenderbuffer(t, at, id);
+	}
+
+	@Override
+	public void glFramebufferTexture2D(int t, int at, int kind, int id, int level) {
+		framebufferTexture(t, at, id);
+	}
+
+	@Override
+	public void glRenderbufferStorage(int t, int f, int w, int h) {
+		renderbufferStorage(0, f, w, h);
+	}
+
+	@Override
+	public void glRenderbufferStorageMultisample(int t, int samples, int f, int w, int h) {
+		renderbufferStorage(samples, f, w, h);
+	}
+
+	@Override
+	public void glBlitFramebuffer(int x0, int y0, int x1, int y1, int tx0, int ty0, int tx1, int ty1, int mask, int filter) {
+		blitFramebuffer(x0, y0, x1, y1, tx0, ty0, tx1, ty1, mask, filter);
+	}
+
+	@Override
+	public int glCheckFramebufferStatus(int t) {
+		return framebufferStatus(t);
+	}
+
+	@Override
+	public void glDeleteFramebuffers(int n, int[] ids, int o) {
+		for (int i = 0; i < n; i++) {
+			deleteFramebuffer(ids[o + i]);
+		}
+	}
+
+	@Override
+	public void glDeleteRenderbuffers(int n, int[] ids, int o) {
+		for (int i = 0; i < n; i++) {
+			deleteRenderbuffer(ids[o + i]);
+		}
+	}
+
+	@Override
+	public void glBlendFuncSeparate(int a, int b, int c, int d) {
+		blendFuncSeparate(a, b, c, d);
+	}
+
+	@Override
+	public int glCreateShader(int t) {
+		return name(1);
+	}
+
+	@Override
+	public void glShaderSource(int id, int n, String[] text, java.nio.IntBuffer lengths) {
+		code.put(id, String.join("", text));
+	}
+
+	@Override
+	public void glCompileShader(int id) {
+	}
+
+	@Override
+	public void glDeleteShader(int id) {
+		code.remove(id);
+	}
+
+	@Override
+	public int glCreateProgram() {
+		return name(1);
+	}
+
+	@Override
+	public void glAttachShader(int program, int shader) {
+		code.put(program, code.get(shader));
+	}
+
+	@Override
+	public void glLinkProgram(int id) {
+		linked = linkProgram(id, code.remove(id));
+	}
+
+	@Override
+	public void glGetProgramiv(int id, int k, int[] v, int o) {
+		v[o] = linked ? 1 : 0; // LINK_STATUS, the one asked for, right after the link
+	}
+
+	@Override
+	public void glDeleteProgram(int id) {
+		deleteProgram(id);
+	}
+
+	@Override
+	public void glUseProgram(int id) {
+		useProgram(id);
+	}
+
+	@Override
+	public int glGetUniformLocation(int program, String name) {
+		return uniformAt(program, name);
+	}
+
+	@Override
+	public void glUniform1f(int at, float x) {
+		uniform1f(at, x);
+	}
+
+	@Override
+	public void glUniform2f(int at, float x, float y) {
+		uniform2f(at, x, y);
+	}
+
 	// ---- page/gl.js
+
+	@JSBody(params = {"t", "id"}, script = "academyGl.bindFramebuffer(t, id);")
+	private static native void bindFramebuffer(int t, int id);
+
+	@JSBody(params = "id", script = "academyGl.bindRenderbuffer(id);")
+	private static native void bindRenderbuffer(int id);
+
+	@JSBody(params = {"t", "at", "id"}, script = "academyGl.framebufferRenderbuffer(t, at, id);")
+	private static native void framebufferRenderbuffer(int t, int at, int id);
+
+	@JSBody(params = {"t", "at", "id"}, script = "academyGl.framebufferTexture(t, at, id);")
+	private static native void framebufferTexture(int t, int at, int id);
+
+	@JSBody(params = {"n", "f", "w", "h"}, script = "academyGl.renderbufferStorage(n, f, w, h);")
+	private static native void renderbufferStorage(int n, int f, int w, int h);
+
+	@JSBody(params = {"a", "b", "c", "d", "e", "f", "g", "h", "mask", "filter"}, script = "academyGl.blitFramebuffer(a, b, c, d, e, f, g, h, mask, filter);")
+	private static native void blitFramebuffer(int a, int b, int c, int d, int e, int f, int g, int h, int mask, int filter);
+
+	@JSBody(params = "t", script = "return academyGl.framebufferStatus(t);")
+	private static native int framebufferStatus(int t);
+
+	@JSBody(params = "id", script = "academyGl.deleteFramebuffer(id);")
+	private static native void deleteFramebuffer(int id);
+
+	@JSBody(params = "id", script = "academyGl.deleteRenderbuffer(id);")
+	private static native void deleteRenderbuffer(int id);
+
+	@JSBody(script = "return academyGl.maxSamples();")
+	private static native int maxSamples();
+
+	@JSBody(params = {"a", "b", "c", "d"}, script = "academyGl.blendFuncSeparate(a, b, c, d);")
+	private static native void blendFuncSeparate(int a, int b, int c, int d);
+
+	@JSBody(params = {"id", "source"}, script = "return academyGl.linkProgram(id, source);")
+	private static native boolean linkProgram(int id, String source);
+
+	@JSBody(params = "id", script = "academyGl.deleteProgram(id);")
+	private static native void deleteProgram(int id);
+
+	@JSBody(params = "id", script = "academyGl.useProgram(id);")
+	private static native void useProgram(int id);
+
+	@JSBody(params = {"id", "name"}, script = "return academyGl.uniformAt(id, name);")
+	private static native int uniformAt(int id, String name);
+
+	@JSBody(params = {"at", "x"}, script = "academyGl.uniform1f(at, x);")
+	private static native void uniform1f(int at, float x);
+
+	@JSBody(params = {"at", "x", "y"}, script = "academyGl.uniform2f(at, x, y);")
+	private static native void uniform2f(int at, float x, float y);
 
 	@JSBody(params = "samples", script = "return academyGlOpen(samples);")
 	static native boolean open(int samples);

@@ -746,6 +746,7 @@ object Ladder {
     private val called = HashMap<String, Call>()
     /** Bodies logging in, off the game thread. */
     private val logging = ConcurrentHashMap.newKeySet<String>()
+    internal val bodiesLoggingIn: Boolean get() = logging.isNotEmpty()
     /** The tick an anchor's body last failed to log in, by anchor: none of it is called for [WAIT_TICKS] after. */
     private val failed = ConcurrentHashMap<String, Int>()
     /** Whether the seat server answers ([askSeats]; tests set it). */

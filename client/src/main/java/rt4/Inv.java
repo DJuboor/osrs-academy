@@ -28,6 +28,9 @@ public final class Inv extends Node {
 	@OriginalMember(owner = "client!qe", name = "u", descriptor = "[I")
 	public int[] objectStackSizes = new int[]{0};
 
+	/** academy: sent whole since the login, not only some of its slots (AcademyRuneLite.containerChanged). */
+	boolean whole;
+
 	@OriginalMember(owner = "client!ba", name = "a", descriptor = "(IB)I")
 	public static int getFreeSpace(@OriginalArg(0) int invId) {
 		if (invId < 0) {
@@ -293,6 +296,14 @@ public final class Inv extends Node {
 				inv.objectIds[i] = -1;
 				inv.objectStackSizes[i] = 0;
 			}
+		}
+	}
+
+	/** academy: a container the world has just sent whole. */
+	static void whole(int invId) {
+		Inv inv = (Inv) objectContainerCache.get(invId);
+		if (inv != null) {
+			inv.whole = true;
 		}
 	}
 }

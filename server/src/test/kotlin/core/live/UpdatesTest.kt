@@ -23,6 +23,11 @@ class UpdatesTest {
         assertEquals(emptyList<String>(), Updates.list(listOf(mapOf("time" to "2026-12-01T10:00:00+00:00", "line" to "an old one")), 0L)[0]["notes"])
     }
 
+    @Test fun aShipWithoutALineIsNoUpdate() {
+        val bare = mapOf("time" to Instant.ofEpochMilli(start + 9 * day).toString(), "sha" to "abc1234", "client" to "abc1234", "line" to null)
+        assertEquals(listOf("ship 2", "ship 1"), Updates.list(listOf(ship(1), bare, ship(2)) + List(25) { bare }, 0L).map { it["title"] })
+    }
+
     @Test fun whatShippedSinceTheLastLoginIsNewUntilTheNextVisit() {
         val ships = (1..6).map { ship(it) }
         TestUtils.getMockPlayer("updates-reader").use { p ->

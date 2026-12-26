@@ -2160,6 +2160,7 @@ public class Protocol {
 			}
 			InterfaceList.redrawActiveInterfaces();
 			Inv.updatedInventories[Inv.updatedInventoriesWriterIndex++ & 0x1F] = containerId & 0x7FFF;
+			AcademyRuneLite.containerChanged(containerId); // academy: the plugins' ItemContainerChanged
 			opcode = -1;
 			return true;
 		} else if (opcode == ServerProt.CAM_RESET) {
@@ -2369,11 +2370,13 @@ public class Protocol {
 				}
 				Inv.updateContainer(itemId - 1, slot, amount, containerId);
 			}
+			Inv.whole(containerId); // academy
 			if (component != null) {
 				InterfaceList.redraw(component);
 			}
 			InterfaceList.redrawActiveInterfaces();
 			Inv.updatedInventories[Inv.updatedInventoriesWriterIndex++ & 0x1F] = containerId & 0x7FFF;
+			AcademyRuneLite.containerChanged(containerId); // academy: the plugins' ItemContainerChanged
 			opcode = -1;
 			return true;
 		} else if (opcode == ServerProt.SET_SETTINGS_STRING) {
@@ -3438,8 +3441,17 @@ public class Protocol {
 	}
 
 
-	/** academy: the furnace jewellery screen's slayer ring slot, and the ring the eternal gem makes there. */
-	static final int FURNACE_SLAYER_RING = 446 << 16 | 34, ETERNAL_SLAYER_RING = 14709;
+	/** academy: the furnace jewellery screen's slayer ring slot, and the rings the eternal, gatherer's and harvest gems make there. */
+	static final int FURNACE_SLAYER_RING = 446 << 16 | 34, ETERNAL_SLAYER_RING = 14709, GATHERERS_RING = 14725, ETERNAL_GATHERERS_RING = 14733;
+
+	private static String furnaceRing(int obj) {
+		switch (obj) {
+			case ETERNAL_SLAYER_RING: return "Slayer ring (eternal)";
+			case GATHERERS_RING: return "Gatherer's ring";
+			case ETERNAL_GATHERERS_RING: return "Gatherer's ring (eternal)";
+			default: return "Slayer Ring";
+		}
+	}
 
 	/** The queued varc and component updates (DelayedStateChange), once a logic loop. */
 	static void applyDelayedStateChanges() {
@@ -3523,11 +3535,11 @@ public class Protocol {
 						component.objCount = change.intArg3;
 						InterfaceList.redraw(component);
 					}
-					// academy: the furnace's slayer ring slot (446:34) shows the eternal ring when that is the one made
-					// (the server's JewelleryCrafting.makesEternal): its options (446:35) name it, not the cache's "Slayer Ring"
+					// academy: the furnace's slayer ring slot (446:34) shows the eternal or a gatherer's ring when that is the one made
+					// (the server's JewelleryCrafting.gemRing): its options (446:35) name it, not the cache's "Slayer Ring"
 					if (i == FURNACE_SLAYER_RING) {
 						Component ops = InterfaceList.getComponent(i + 1);
-						if (ops != null) ops.optionBase = JagString.of("<col=ff9040>" + (change.intArg1 == ETERNAL_SLAYER_RING ? "Slayer ring (eternal)" : "Slayer Ring"));
+						if (ops != null) ops.optionBase = JagString.of("<col=ff9040>" + furnaceRing(change.intArg1));
 					}
 				} else if (type == 10) {
 					component = InterfaceList.getComponent(i);

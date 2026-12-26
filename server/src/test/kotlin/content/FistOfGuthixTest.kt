@@ -14,7 +14,11 @@ import core.game.node.item.Item
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.plugin.ClassScanner
+import platform.bots.minigames.BotProfile
+import platform.bots.minigames.Competence
+import platform.bots.minigames.Levels
 import platform.bots.minigames.fistofguthix.FistOfGuthixBots
+import platform.bots.minigames.fistofguthix.FogRole
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
@@ -269,6 +273,21 @@ class FistOfGuthixTest {
             platform.bots.minigames.MinigameBots.countOverride.remove("fog")
             for (m in FogLobby.matches.toList()) m.forfeit(m.first)
         }
+    }
+
+    @Test
+    fun a_house_hugger_and_an_elite_run_on_until_they_are_hurt_and_a_brawler_never_shelters() {
+        // inside a house the stone gathers nothing: sheltering at full health, the best bots stored the fewest charges
+        platform.bots.minigames.MinigameBots.enabledOverride = true
+        platform.bots.minigames.MinigameBots.countOverride["fog"] = 0
+        try {
+            fun bot(role: FogRole, able: Competence) = FistOfGuthixBots.spawn(Fog.LOBBY_EXIT).also {
+                FistOfGuthixBots.refit(it, BotProfile(role.name, Levels.combat(75, 0), 5, 0.8, able)); it.player.fullRestore() }
+            val runner = bot(FogRole.RUNNER, Competence.AVERAGE); val elite = bot(FogRole.TANK, Competence.ELITE); val brawler = bot(FogRole.BRAWLER, Competence.SKILLED)
+            for (b in listOf(runner, elite, brawler)) assertFalse(FistOfGuthixBots.shelters(b), "${b.profile.role} hides unhurt")
+            for (b in listOf(runner, elite, brawler)) b.player.skills.lifepoints = b.maxHp * 2 / 5
+            assertTrue(FistOfGuthixBots.shelters(runner)); assertTrue(FistOfGuthixBots.shelters(elite)); assertFalse(FistOfGuthixBots.shelters(brawler))
+        } finally { platform.bots.minigames.MinigameBots.countOverride.remove("fog") }
     }
 
     @Test

@@ -130,7 +130,7 @@ public class RangedTutorDialogue extends DialoguePlugin {
 			stage = 11;
 			break;
 		case 11:
-			interpreter.sendDialogues(npc, FacialExpression.HALF_GUILTY, "Mikasi, the Magic Combat tutor and I both give you", "items every 30 minutes, however you must choose", "wether you want runes or ranged equipment. To", "claim ranged equipment, right-click on me and choose");
+			interpreter.sendDialogues(npc, FacialExpression.HALF_GUILTY, "Mikasi, the Magic Combat tutor and I both give you", "items every 30 minutes, however you must choose", "whether you want runes or ranged equipment. To", "claim ranged equipment, right-click on me and choose");
 			stage = 12;
 			break;
 		case 12:
@@ -157,7 +157,7 @@ public class RangedTutorDialogue extends DialoguePlugin {
 			end();
 			break;
 		case 20:
-			interpreter.sendDialogues(npc, FacialExpression.HALF_GUILTY, "Ahh the art of making your own bow and arrows. It's", "quite simple really. You'll need an axe to cut some logs", "from trees and a knife. Knives can be found in and", "arround the Lumbridge castle and in the Varrock");
+			interpreter.sendDialogues(npc, FacialExpression.HALF_GUILTY, "Ahh the art of making your own bow and arrows. It's", "quite simple really. You'll need an axe to cut some logs", "from trees and a knife. Knives can be found in and", "around the Lumbridge castle and in the Varrock");
 			stage = 21;
 			break;
 		case 21:

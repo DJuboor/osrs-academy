@@ -42,6 +42,7 @@ import core.game.world.map.path.Pathfinder
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
+import org.rs09.consts.NPCs
 
 class LotgListeners : InteractionListener, InterfaceListener {
 
@@ -454,6 +455,22 @@ class LotgCompanion(id: Int, location: Location, val owner: Player) : NPC(id, lo
             of(player, id)?.clear()
             removeAttribute(player, key(id))
             LandOfTheGoblins.quest(player).updateVarps(player)
+        }
+
+        private val COUNCIL = intArrayOf(NPCs.UR_ZEK_5770, NPCs.UR_VASS_5771, NPCs.UR_TAAL_5772, NPCs.UR_MEG_5773)
+
+        /** Talk-to on [npc], one of Dorgesh-Kaan's people, with Grubfoot along on his way to Zanik: what they make of him; whether it was. */
+        fun talk(player: Player, npc: NPC): Boolean {
+            if (LandOfTheGoblins.stage(player) != LandOfTheGoblins.STARTED || !LandOfTheGoblins.DORGESH_KAAN_CITY.insideBorder(npc.location)) return false
+            if (of(player, GRUBFOOT)?.location?.withinDistance(npc.location, 10) != true) return false
+            val label = when {
+                npc.id in COUNCIL -> "council"
+                npc.name == "Guard" -> "guard" + RandomFunction.random(1, 4)
+                npc.name == "Cave goblin" -> "citizen" + RandomFunction.random(1, 4)
+                else -> return false
+            }
+            DialogueLabeller.open(player, GrubfootInCityDialogue(label), npc)
+            return true
         }
 
         /** Grubfoot breaks Oldak's sphere and goes home to Goblin Village. */

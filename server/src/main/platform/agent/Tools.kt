@@ -231,7 +231,7 @@ object Tools {
             settleLater(a, (n(args, "maxTicks") ?: 30).coerceIn(1, 300), since)
         },
         Tool("inventory_option", "Click an option on an inventory item by name (Wield, Wear, Eat, Drink, Drop, Bury, Empty, ...), or \"Remove\", \"Operate\" or one of its own options (observe lists them on the equipment) on an equipped item, then wait until idle or a dialogue or interface opens.",
-            player + mapOf("item" to str("item name as shown"), "option" to str("the option, e.g. Wield, Eat, Drop, Remove")), listOf("player", "item", "option")) { args ->
+            player + mapOf("item" to str("item name as shown"), "option" to str("the option, e.g. Wield, Eat, Drop, Remove"), "maxTicks" to int("default 20; 1 is enough to eat or drink on the move")), listOf("player", "item", "option")) { args ->
             val a = need(args)
             val since = a.log.last
             val item = args["item"].toString(); val option = args["option"].toString()
@@ -259,7 +259,7 @@ object Tools {
                 val wornOpt = option.equals("Remove", true) || option.equals("Operate", true)
                 throw ToolError("no \"$item\" in your inventory${if (wornOpt) " or equipment" else ""}; inventory: ${p.inventory.toArray().filterNotNull().map { it.name }.distinct().joinToString()}")
             }
-            settleLater(a, 20, since)
+            settleLater(a, (n(args, "maxTicks") ?: 20).coerceIn(1, 300), since)
         },
         Tool("use_item", "Use an inventory item on a target: another inventory item, or the nearest NPC, object or ground item with that name (raw fish on a range, tinderbox on logs, ore on a furnace), or a nearby player by name (a cracker). Waits like interact; a make-X menu that opens is answered with dialogue_choose or press_button.",
             player + mapOf("item" to str("inventory item name; \"Name (id)\" picks one of several with the same name"), "target" to str("inventory item, NPC, object or ground item name"), "x" to int("optional tile x: of several with the name, the one nearest this tile"), "y" to int("optional tile y"), "radius" to int("search radius, default 15"), "maxTicks" to int("default 100 (a long walk to the target fits)")),

@@ -121,7 +121,7 @@ b=$data/builds/$sha
 # Its files are the commit's alone, from git: the host keeps a bare copy of the repository (<data_dir>/repo.git) that
 # fetches origin over its own link, and this checkout pushes it only what origin lacks (a dev ship's unpushed branch,
 # under refs/builds/), so a ship's tree crosses the network from here only as its new objects. The game cache is no
-# commit's (built from its base, server/tools/cache) and goes as before: built here, copied over the host's last one.
+# commit's (built from its base, server/tools/cache, which stays here) and goes as before: built here, copied over the host's last one.
 tree_here() {
   server/tools/cache/build.sh   # the game cache goes with the tree: built here from its base when this tree's is stale
   local repo=$data/repo.git full url
@@ -137,7 +137,7 @@ tree_here() {
   on "set -o pipefail; [ -e $b/server/data/academy/build.txt ] || { rm -rf $b; mkdir -p $b/server/data; p=\$(ls -td $data/builds/*/ 2>/dev/null | grep -v '/$sha/\$' | head -1); \
       [ -z \"\$p\" ] || [ ! -d \"\$p/server/data/cache\" ] || cp -a \"\$p/server/data/cache\" $b/server/data/; \
       git -C $repo archive $full -- . ':(exclude)client' ':(exclude)docs' ':(exclude)research' ':(exclude)server/src/test/kernel-golden' \
-        ':(exclude)server/tools/cache/base' | tar -x -C $b && git -C $repo archive $full -- research/rl/league/releases.json research/rl/league/bench/models.json client/sprites | tar -x -C $b; }" || { echo "up: no tree of $sha on $host"; exit 1; }
+        ':(exclude)server/tools/cache' | tar -x -C $b && git -C $repo archive $full -- research/rl/league/releases.json research/rl/league/bench/models.json client/sprites | tar -x -C $b; }" || { echo "up: no tree of $sha on $host"; exit 1; }
   sync -a --delete server/data/cache/ "$b/server/data/cache/"
   on "echo $sha > $b/server/data/academy/build.txt"   # world_info's build: the commit the image was made from
 }
@@ -542,7 +542,7 @@ hostagent() {
 }
 
 wiki_from="wiki deploy/docker/services.yml deploy/docker/Dockerfile server/data/academy/presets.json server/data/academy/sprites/item server/data/configs server/tools/cache"   # what its image is made from
-web_from="web research/rl/league/releases.json research/rl/league/bench/models.json server/data/academy/sprites/ui server/data/academy/sprites/item server/data/academy/sprites/task server/data/academy/fonts"
+web_from="web research/rl/league/releases.json research/rl/league/bench/models.json server/data/academy/sprites server/data/academy/fonts server/tools/cache"
 viewer_from="server/tools/viewer server/tools/cache server/data/configs/item_configs.json deploy/docker/services.yml"
 camera_from="deploy/camera.py client/sprites deploy/docker/Dockerfile"
 # image_moved <web|viewer|camera>: the first file its image is made from that moved since it was last built (services.<name>.sha);
@@ -595,8 +595,8 @@ up_services() {
   # random quest details differ every run, so no sum of it tells), and the rebuild is 20 to 30 minutes, most of it the
   # wiki's own database (no rebuild it does not need). The ship says when
   # code moved and the wiki stayed; WIKI=1 rebuilds it anyway. The viewer's: its tool (server/tools/viewer, the sets with
-  # it), the cache and the item table it exports from. The website's (web/): its pages and server, the UI and item sprites
-  # and fonts it copies; seconds to build. The research half's images are built nowhere here: rl_image's (academy-rl, the
+  # it), the cache and the item table it exports from. The website's (web/): its pages and server, the sprites and fonts it
+  # copies, and the cache its live map and interface sprites are read from; seconds to build. The research half's images are built nowhere here: rl_image's (academy-rl, the
   # seat, fight and wall servers) and the residents' (academy-agents) are pulled as published (deploy/publish.sh), and
   # their services restart when the image they run by changed.
   local envsum last lasta lastr lastenv wiki=first agents="" viewer="" web="" camera="" rl="" code="" conf="" s id

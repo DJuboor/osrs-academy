@@ -85,6 +85,9 @@ public class ItemManager
 	private final ScheduledExecutorService executor;
 	private final LoginRefresh loginRefresh = new LoginRefresh();
 	private volatile Map<Integer, Price> prices = Collections.emptyMap();
+	/** How many times the prices have been read: a list of them made before is out of date. */
+	@lombok.Getter
+	private volatile int pricesRead;
 	private volatile Map<Integer, Integer> smuggler = Collections.emptyMap();
 	private volatile Map<Integer, Integer> dungeonTiers = Collections.emptyMap();
 	private volatile Map<Integer, Stats> stats = Collections.emptyMap();
@@ -194,6 +197,7 @@ public class ItemManager
 			{
 				com.google.gson.JsonElement json = gson.fromJson(in, com.google.gson.JsonElement.class);
 				prices = parsePrices(gson, json);
+				pricesRead++;
 				smuggler = parseSmuggler(gson, json);
 				dungeonTiers = parseDungeonTiers(gson, json);
 				log.info("{} item prices", prices.size());

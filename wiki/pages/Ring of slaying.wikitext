@@ -27,4 +27,6 @@ Each teleport uses one charge. It works up to level 30 [[Wilderness]].
 * Use it on a plain [[Slayer helmet]] to make the [[Slayer helmet (ring)]]. The helmet keeps the charges and takes more rings, up to 100.
 * The [[Slayer ring (eternal)]] never runs out.
 
+The [[Gatherer's ring]] is the same for [[Skilling master|skilling tasks]].
+
 [[Category:Academy pages]] [[Category:Slayer]]

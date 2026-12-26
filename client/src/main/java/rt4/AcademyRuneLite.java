@@ -301,6 +301,14 @@ public final class AcademyRuneLite {
 		RuneLite.eventBus().post(new StatChanged(s, rl.getSkillExperience(s), rl.getRealSkillLevel(s), rl.getBoostedSkillLevel(s)));
 	}
 
+	/** A container the world sent, once it has been sent whole: ItemContainerChanged. A change to one not held yet tells of its slots alone. */
+	static void containerChanged(int id) {
+		Inv inv = (Inv) Inv.objectContainerCache.get(id);
+		if (RuneLite.isRunning() && inv != null && inv.whole) {
+			RuneLite.eventBus().post(new net.runelite.api.events.ItemContainerChanged(id, rl.getItemContainer(id)));
+		}
+	}
+
 	/** A varp the world set: VarbitChanged. */
 	public static void varpChanged(int id, int value) {
 		if (RuneLite.isRunning()) {
@@ -358,6 +366,8 @@ public final class AcademyRuneLite {
 				RuneLite.keyManager().processKeyPressed(e);
 			} else if (e.getID() == java.awt.event.KeyEvent.KEY_RELEASED) {
 				RuneLite.keyManager().processKeyReleased(e);
+			} else {
+				RuneLite.keyManager().processKeyTyped(e);
 			}
 		}
 		return e.isConsumed();
@@ -366,6 +376,11 @@ public final class AcademyRuneLite {
 	/** A mouse press, before the game has it: true when a plugin consumed it. */
 	public static boolean mousePressed(java.awt.event.MouseEvent e) {
 		return RuneLite.isRunning() && RuneLite.mouseManager().processMousePressed(e).isConsumed();
+	}
+
+	/** A turn of the mouse wheel, before the game has it: true when a plugin (or the phone's sheet) consumed it. */
+	static boolean mouseWheel(java.awt.event.MouseWheelEvent e) {
+		return RuneLite.isRunning() && RuneLite.mouseManager().processMouseWheelMoved(e).isConsumed();
 	}
 
 	/** A mouse move, drag or release: RuneLite's mouse listeners see it (the game sees it too). */

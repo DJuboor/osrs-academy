@@ -29,6 +29,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.GridLayout;
 import java.util.regex.Pattern;
 import javax.swing.JFormattedTextField;
@@ -66,6 +67,28 @@ class UICalculatorInputArea extends JPanel
 		uiFieldTargetLevel = addComponent("Target Level");
 		uiFieldTargetXP = addComponent("Target Experience");
 		uiFieldXPMultiplier = addMultiplicationSpinnerComponent("XP Multiplier", MAX_XP_MULTIPLIER);
+		showXPMultiplier(false);
+	}
+
+	/** academy: the multiplier's box, only for a world that pays other than 1x; without it, two rows and no gap. */
+	void showXPMultiplier(boolean show)
+	{
+		final Component box = uiFieldXPMultiplier.getParent();
+		if (show == (box.getParent() == this))
+		{
+			return;
+		}
+		if (show)
+		{
+			add(box);
+		}
+		else
+		{
+			remove(box);
+		}
+		setLayout(new GridLayout(show ? 3 : 2, 2, 7, 7));
+		revalidate();
+		repaint();
 	}
 
 	int getCurrentLevelInput()

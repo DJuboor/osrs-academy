@@ -508,7 +508,7 @@ class ShopTests {
         TestUtils.getMockPlayer("chest-restock").use { p ->
             p.questRepository.incrementPoints(40)
             TestUtils.advanceTicks((150 - core.game.world.GameWorld.ticks % 100) % 100, false) // half way between two restocks
-            content.area.lumbridge.CulinomancerShop().login(p)
+            val chests = content.area.lumbridge.CulinomancerShop().also { it.login(p); core.game.world.GameWorld.tickListeners.add(it) } // as the server's own is
             val shop = content.area.lumbridge.CulinomancerShop.getShop(p, true)
             val stock = shop.getContainer(p)
             p.setAttribute("shop-cont", stock)
@@ -517,7 +517,9 @@ class ShopTests {
             assertTransactionSuccess(shop.buy(p, 0, 1))
             Assertions.assertEquals(full - 1, stock[0].amount)
             TestUtils.advanceTicks(100, false)
+            core.game.world.GameWorld.tickListeners.remove(chests)
             Assertions.assertEquals(full, stock[0].amount)
+            Assertions.assertFalse(p in platform.relay.Passage.held(), "and nothing of it keeps them from an update's next server")
         }
     }
 }

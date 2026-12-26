@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds server/data/cache: the first commit's cache (base/, never rewritten) with every step of the cache tool applied
 # in one run. Skipped when the cache's build.key is this tree's: a hash of the tool's inputs (this folder, tracked or
-# not, and data/configs/xteas.json), so an unchanged tree never rebuilds. usage: server/tools/cache/build.sh [--force]
+# not, but its README, and data/configs/xteas.json), so an unchanged tree never rebuilds. usage: server/tools/cache/build.sh [--force]
 # A build writes data/cache.build and moves it into place, so a stopped one leaves no half cache. Two builds of one tree
 # are byte-identical. The tool also writes data/dungeoneering's id maps. It runs on config.yaml's test host when there is
 # one (about a minute, this machine left free), else here with JDK 11: ACADEMY_JAVA_HOME, else the Mac's, else a Maven
@@ -16,7 +16,7 @@ if [ -z "${CACHE_LOCKED:-}" ]; then
 fi
 # the id pins (ids/, IdPins in Rs575.kt) are an input the build also writes: the key is taken again after it, so a build that
 # pins new ids is not built once more for them
-inputs=(server/tools/cache server/data/configs/xteas.json)
+inputs=(server/tools/cache ':!server/tools/cache/README.md' server/data/configs/xteas.json)
 inputs_key() { { git ls-files -s -- "${inputs[@]}"
   git ls-files -m -o --exclude-standard -- "${inputs[@]}" | while IFS= read -r f; do
     if [ -f "$f" ]; then echo "$f $(git hash-object -- "$f")"; else echo "$f gone"; fi; done; } | shasum | cut -c1-16; }
@@ -50,8 +50,12 @@ on_host() {
   rsync -a "$host:$dir/server/data/dungeoneering/" server/data/dungeoneering/ &&
   rsync -a "$host:$dir/server/tools/cache/ids/" server/tools/cache/ids/
 }
+# asked six times over, so that one lost answer does not make the build this machine's (minutes of every processor)
+answers() { local i; for i in 1 2 3 4 5 6; do ssh -n -o ConnectTimeout=5 "$1" true && return; [ $i = 6 ] || sleep 5; done; return 1; }
 host=$(conf get test_host || true)
-if [ -n "$host" ] && [ "$host" != local ] && conf test-host-check "$host" && ssh -n -o ConnectTimeout=5 "$host" true; then echo "cache: on $host"; on_host
+if [ -z "$host" ] || [ "$host" = local ] || ! conf test-host-check "$host"; then host=; echo "cache: building on this machine (no test host in config.yaml)"
+elif ! answers "$host"; then echo "cache: $host does not answer: building on this machine, which takes its processors for some minutes"; host=; fi
+if [ -n "$host" ]; then echo "cache: on $host"; on_host
 elif [ -d "$jh" ]; then (cd server && JAVA_HOME=$jh nice sh mvnw -q -B -f tools/cache/pom.xml compile exec:java -Dexec.args="$PWD/data/cache.build")
 else deploy/ship/local-mvn.sh -f tools/cache/pom.xml compile exec:java -Dexec.args=/app/server/data/cache.build
 fi > "$log" 2>&1 || { tail -30 "$log"; echo "cache: the build failed (the whole log: $log)"; exit 1; }

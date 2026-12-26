@@ -404,6 +404,11 @@ public class NPC extends Entity {
 	}
 	
 	@Override
+	public int takes(int hit, BattleState state) {
+		return behavior.takes(this, hit, state);
+	}
+
+	@Override
 	public boolean isAttackable(Entity entity, CombatStyle style, boolean message) {
 		if (isInvisible()) {
 			return false;

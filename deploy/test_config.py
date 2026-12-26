@@ -1215,6 +1215,8 @@ def test_the_browser_client_is_served_only_where_web_play_is_on(tmp_path):
     assert sites.count("handle @play {") == 1 and sites.count("handle /wire {") == 2
     first = sites.split("w6.play.example.org, play.example.org {")[1].split("w5.play.example.org {")[0]
     assert "\t\thost play.example.org\n" in first and "handle @play {" in first and "/mcp" in first  # not on the website; the world's own routes stay
+    # the page may ask its worlds and the wiki (the drop tables), and nobody else
+    assert "connect-src 'self' https://*.play.example.org wss://*.play.example.org https://wiki.example.org;" in first
     w5 = sites.split("w5.play.example.org {")[1]
     # (a game connection outlives every reload of the proxy: without the delay each one ends them all)
     assert "reverse_proxy 127.0.0.1:53599 {\n\t\t\tstream_close_delay 30d\n" in w5 and "header Origin https://play.example.org\n" in w5 and "PUT" in w5

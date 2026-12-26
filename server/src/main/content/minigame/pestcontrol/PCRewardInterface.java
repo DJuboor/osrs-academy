@@ -1,8 +1,5 @@
 package content.minigame.pestcontrol;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import core.cache.def.impl.ItemDefinition;
 import core.game.component.Component;
 import core.game.component.ComponentDefinition;
@@ -14,6 +11,7 @@ import core.game.node.item.GroundItemManager;
 import core.game.node.item.Item;
 import core.plugin.Plugin;
 import core.tools.RandomFunction;
+import org.rs09.consts.Items;
 
 import static core.api.ContentAPIKt.getStatLevel;
 
@@ -62,6 +60,51 @@ public final class PCRewardInterface extends ComponentPlugin {
 	 * Represents the amount of charms to get the from the points.
 	 */
 	public static final int[] CHARM_AMOUNTS = new int[] { 1, 14, 28 };
+
+	/**
+	 * The least and most of each herb in a herb pack, in the pack's order.
+	 */
+	private static final int[][] HERB_AMOUNTS = { { 2, 4 }, { 2, 3 }, { 1, 4 }, { 2, 4 }, { 1, 4 }, { 1, 5 } };
+
+	/**
+	 * What each of a seed pack's three rolls draws from, as seed, amount, weight: OSRS's table without its later seeds (snape
+	 * grass, celastrus and redwood). A plain roll, not a drop table's: the preset's drop dials are for what monsters drop.
+	 */
+	private static final int[][] SEEDS = {
+		{ Items.POTATO_SEED_5318, 14, 200 },
+		{ Items.SWEETCORN_SEED_5320, 3, 120 },
+		{ Items.TOMATO_SEED_5322, 6, 110 },
+		{ Items.LIMPWURT_SEED_5100, 2, 100 },
+		{ Items.ONION_SEED_5319, 11, 100 },
+		{ Items.CABBAGE_SEED_5324, 9, 100 },
+		{ Items.WATERMELON_SEED_5321, 2, 90 },
+		{ Items.STRAWBERRY_SEED_5323, 2, 90 },
+		{ Items.ACORN_5312, 1, 30 },
+		{ Items.WILLOW_SEED_5313, 1, 20 },
+		{ Items.RANARR_SEED_5295, 1, 20 },
+		{ Items.MAPLE_SEED_5314, 1, 10 },
+		{ Items.YEW_SEED_5315, 1, 8 },
+		{ Items.MAGIC_SEED_5316, 1, 1 },
+		{ Items.SPIRIT_SEED_5317, 1, 1 },
+	};
+
+	/**
+	 * Rolls a seed pack's seeds once.
+	 * @return the seeds.
+	 */
+	private static Item rollSeeds() {
+		int total = 0;
+		for (int[] seed : SEEDS) {
+			total += seed[2];
+		}
+		int roll = RandomFunction.random(total);
+		for (int[] seed : SEEDS) {
+			if ((roll -= seed[2]) < 0) {
+				return new Item(seed[0], seed[1]);
+			}
+		}
+		throw new IllegalStateException();
+	}
 
 	@Override
 	public Plugin<Object> newInstance(Object arg) throws Throwable {
@@ -297,15 +340,15 @@ public final class PCRewardInterface extends ComponentPlugin {
 		String message;
 		player.getInterfaceManager().close();
 		if (player.getSavedData().getActivityData().getPestPoints() >= points) {
+			if (!reward.isSkillReward() && !reward.checkItemRequirement(player, option)) { // academy: before the points go, not after
+				return;
+			}
 			player.getSavedData().getActivityData().decreasePestPoints(points);
 			if (reward.isSkillReward()) {
 				int experience = calculateExperience(player, reward.getSkill(), points);
 				player.getSkills().addExperienceAsListed(reward.getSkill(), experience); // academy: bought XP, as listed (x1; the points already come at the preset's rate)
 				message = "The Void Knight has granted you " + experience + " " + reward.getName() + ".";
 			} else {
-				if (!reward.checkItemRequirement(player, option)) {
-					return;
-				}
 				if (!reward.charm) {
 					if (reward.getReward().length > 1) {
 						Item[] pack = reward.constructPack();
@@ -340,7 +383,7 @@ public final class PCRewardInterface extends ComponentPlugin {
 	 * @author 'Vexia
 	 */
 	public enum Reward {
-		ATTACK(Skills.ATTACK, new int[] { 10, 34, 49, 56 }), STRENGTH(Skills.STRENGTH, new int[] { 11, 35, 50, 57 }), DEFENCE(Skills.DEFENCE, new int[] { 12, 36, 51, 58 }), RANGE(Skills.RANGE, new int[] { 13, 37, 52, 59 }), MAGIC(Skills.MAGIC, new int[] { 14, 38, 53, 60 }), HITPOINTS(Skills.HITPOINTS, new int[] { 15, 39, 54, 61 }), PRAYER(Skills.PRAYER, new int[] { 16, 40, 55, 62 }), HERB_PACK("Herb Pack", 30, new Item[] { Herbs.HARRALANDER.getHerb(), Herbs.RANARR.getHerb(), Herbs.TOADFLAX.getHerb(), Herbs.IRIT.getHerb(), Herbs.AVANTOE.getHerb(), Herbs.KWUARM.getHerb(), Herbs.GUAM.getHerb(), Herbs.MARRENTILL.getHerb() }, new int[] { 32, 45 }) {
+		ATTACK(Skills.ATTACK, new int[] { 10, 34, 49, 56 }), STRENGTH(Skills.STRENGTH, new int[] { 11, 35, 50, 57 }), DEFENCE(Skills.DEFENCE, new int[] { 12, 36, 51, 58 }), RANGE(Skills.RANGE, new int[] { 13, 37, 52, 59 }), MAGIC(Skills.MAGIC, new int[] { 14, 38, 53, 60 }), HITPOINTS(Skills.HITPOINTS, new int[] { 15, 39, 54, 61 }), PRAYER(Skills.PRAYER, new int[] { 16, 40, 55, 62 }), HERB_PACK("Herb Pack", 30, new Item[] { Herbs.HARRALANDER.getHerb(), Herbs.RANARR.getHerb(), Herbs.TOADFLAX.getHerb(), Herbs.IRIT.getHerb(), Herbs.AVANTOE.getHerb(), Herbs.KWUARM.getHerb() }, new int[] { 32, 45 }) {
 			@Override
 			public boolean checkItemRequirement(final Player player, final int option) {
 				if (player.getSkills().getLevel(Skills.HERBLORE) < 25) {
@@ -350,7 +393,7 @@ public final class PCRewardInterface extends ComponentPlugin {
 				return true;
 			}
 		},
-		MINERAL_PACK("Mineral Pack", 15, new Item[] { new Item(453), new Item(440) }, new int[] { 47, 46 }) {
+		MINERAL_PACK("Mineral Pack", 15, new Item[] { new Item(453, 25), new Item(440, 18) }, new int[] { 47, 46 }) {
 			@Override
 			public boolean checkItemRequirement(final Player player, final int option) {
 				if (player.getSkills().getLevel(Skills.MINING) < 25) {
@@ -674,36 +717,19 @@ public final class PCRewardInterface extends ComponentPlugin {
 		}
 
 		/**
-		 * Represents the maximum build of an item array pack.
-		 */
-		private static final int MAX_BUILD = 18;
-
-		/**
-		 * Represents the minimum build of an item array pack.
-		 */
-		private static final int MIN_BUILD = 13;
-
-		/**
-		 * Method used to generate an item back.
-		 * @return the item pack.
+		 * Method used to open an item pack (academy: OSRS's amounts, which the packs shown in 2009 agree with).
+		 * @return the items in the pack.
 		 */
 		public Item[] constructPack() {
-			final int build = this == SEED_PACK || this == HERB_PACK ? RandomFunction.random(MIN_BUILD, MAX_BUILD) : RandomFunction.random(38, 43);
-			int left = build;
-			List<Item> pack = new ArrayList<>(20);
-			int amt = 0;
-			for (Item i : getReward()) {
-				amt = this == SEED_PACK || this == HERB_PACK ? RandomFunction.random(1, 5) : RandomFunction.random(16, 25);
-				if (amt > left) {
-					amt = left;
-				}
-				if (amt < 1) {
-					continue;
-				}
-				pack.add(new Item(this != SEED_PACK ? ItemDefinition.forId(i.getId()).getNoteId() : i.getId(), amt));
-				left -= amt;
+			if (this == SEED_PACK) {
+				return new Item[] { rollSeeds(), rollSeeds(), rollSeeds() };
 			}
-			return pack.toArray(new Item[] {});
+			final Item[] pack = new Item[getReward().length];
+			for (int i = 0; i < pack.length; i++) {
+				final int amount = this == HERB_PACK ? RandomFunction.random(HERB_AMOUNTS[i][0], HERB_AMOUNTS[i][1] + 1) : getReward()[i].getAmount();
+				pack[i] = new Item(ItemDefinition.forId(getReward()[i].getId()).getNoteId(), amount);
+			}
+			return pack;
 		}
 
 		/**

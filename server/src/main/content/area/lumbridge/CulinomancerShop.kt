@@ -4,37 +4,29 @@ import content.quest.recipefordisaster.RecipeForDisaster
 import core.api.*
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
-import core.game.system.task.Pulse
 import org.rs09.consts.Items
 import core.game.shops.Shop
 import core.game.shops.ShopItem
 import core.game.world.GameWorld
+import core.game.world.repository.Repository
 import java.lang.Integer.min
 import kotlin.collections.HashMap
 
-class CulinomancerShop : LoginListener {
+class CulinomancerShop : LoginListener, TickListener {
     // academy: the chest follows Recipe for Disaster once the Cook's part is done (the quest's own varbit shows it); the
     // quest-point fallback below stays for players who haven't got that far, so nobody loses a chest they use today.
     override fun login(player: Player) {
         if(tier(player) > 0){
             if (!RecipeForDisaster.chestUnlocked(player)) setVarbit(player, 1850, 5)
             setAttribute(player, "culino-tier", tier(player)) //Set this, so we can check if the player has gained a tier during server runtime
-
-            //Restock pulse for this player (yes, this means the chest will only restock if the player has logged in. Shop system needs work in order to do otherwise.)
-            // academy: every tick, for the ones Shop.restock moves stock on (its rate's multiples), whatever tick the player logged in on
-            val restockPulse = object : Pulse(1){
-                override fun pulse(): Boolean {
-                    if (GameWorld.ticks % 100 != 0) return false // the chest's one rate (ShopItem.restockRate)
-                    getShop(player, false).restock()
-                    getShop(player, true).restock()
-                    return false
-                }
-            }
-            GameWorld.Pulser.submit(restockPulse)
-            //Stop the pulse if the player logs out (easy way to avoid a player having multiple restock pulses by relogging a bunch)
-            //Stopped pulses are cleared from the list on the next tick cycle
-            player.logoutListeners["culino-restock"] = {restockPulse.stop()}
         }
+    }
+
+    // academy: each online player's chest, on the ticks Shop.restock moves stock (its one rate, ShopItem.restockRate); a pulse
+    // of the player's own kept them from an update's next server (platform.relay.Passage.held)
+    override fun tick() {
+        if (GameWorld.ticks % 100 != 0) return
+        for (p in Repository.players) if (p != null && !p.isArtificial && getAttribute(p, "culino-tier", 0) > 0) for (food in listOf(false, true)) getShop(p, food).restock()
     }
 
     companion object {

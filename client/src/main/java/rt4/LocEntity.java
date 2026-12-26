@@ -12,4 +12,7 @@ public final class LocEntity {
 	@OriginalMember(owner = "client!sm", name = "j", descriptor = "Lclient!th;")
 	public Entity model;
 
+	/** academy: the sun that [sprite] is the shadow under, as FogManager has it. */
+	public int lightX, lightZ;
+
 }

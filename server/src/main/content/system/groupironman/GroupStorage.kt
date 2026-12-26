@@ -46,9 +46,12 @@ object GroupStorage {
         setVarp(p, VARP, if (GroupIronman.of(p) != null) 1 else 0)
     }
 
-    /** The bank window closed. */
+    /** The bank window closed: on the group side, the client gets the own bank back (its Bank Memory reads it). */
     @JvmStatic fun closed(p: Player) {
+        if (!p.getAttribute(SHOWN, false)) return
         p.removeAttribute(SHOWN)
+        setVarp(p, VARP, if (GroupIronman.of(p) != null) 1 else 0)
+        p.bank.send()
     }
 
     /** The chip: the other side of the window. */

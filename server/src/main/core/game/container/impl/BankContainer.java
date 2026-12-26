@@ -190,6 +190,22 @@ public final class BankContainer extends Container {
 	}
 
 	/**
+	 * academy: the whole bank to the player's client, open or not: its copy, which the client's Bank Memory reads, is right
+	 * from here on, as every change is sent too. Nothing while the bank's PIN hides it.
+	 */
+	public void send() {
+		if (hidden(player)) {
+			return;
+		}
+		PacketRepository.send(ContainerPacket.class, new ContainerContext(player, 762, 64000, 95, content.interfaces.PotionStore.view(player, toArray()), capacity(), false));
+	}
+
+	/** academy: whether the bank waits for its PIN, as open() asks: what is in it is no one's to see until then (BankPinManager sends it). */
+	public static boolean hidden(Player player) {
+		return !player.getBankPinManager().isUnlocked() && !GameWorld.getSettings().isDevMode();
+	}
+
+	/**
 	 * Closes the bank.
 	 */
 	public void close() {
@@ -940,8 +956,8 @@ public final class BankContainer extends Container {
 
 		@Override
 		public void update(Container c, ContainerEvent event) {
-			if (c instanceof BankContainer && content.system.groupironman.GroupStorage.shown(player)) {
-				return; // academy: the window shows the group's storage, not the bank
+			if (c instanceof BankContainer && (c != player.getBank() || hidden(player) || content.system.groupironman.GroupStorage.shown(player))) {
+				return; // academy: the window shows the group's storage, not the bank; or this is the account not in use, or its PIN is still to come
 			}
 			if (c instanceof BankContainer) {
 				PacketRepository.send(ContainerPacket.class, new ContainerContext(player, 762, 64000, 95, content.interfaces.PotionStore.view(player, event.getItems()), false, event.getSlots())); // academy: linked slots at their counts
@@ -954,11 +970,11 @@ public final class BankContainer extends Container {
 
 		@Override
 		public void refresh(Container c) {
-			if (c instanceof BankContainer && content.system.groupironman.GroupStorage.shown(player)) {
+			if (c instanceof BankContainer && (c != player.getBank() || hidden(player) || content.system.groupironman.GroupStorage.shown(player))) {
 				return; // academy: as update
 			}
 			if (c instanceof BankContainer) {
-				PacketRepository.send(ContainerPacket.class, new ContainerContext(player, 762, 64000, 95, content.interfaces.PotionStore.view(player, c.toArray()), c.capacity(), false));
+				((BankContainer) c).send();
 				player.getBank().setTabConfigurations();
 				player.getBank().sendBankSpace();
 			} else {

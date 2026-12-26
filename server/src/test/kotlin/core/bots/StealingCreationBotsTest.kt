@@ -10,11 +10,14 @@ import core.game.node.item.Item
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.plugin.ClassScanner
+import org.json.simple.JSONObject
+import org.json.simple.parser.JSONParser
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import platform.bots.minigames.*
 import platform.bots.minigames.stealingcreation.*
+import platform.relay.Crossing
 
 /** Stealing Creation's bots: two even teams about the level of the people in the game, and the tactics the able use. */
 class StealingCreationBotsTest {
@@ -55,6 +58,32 @@ class StealingCreationBotsTest {
             until(1200, "a game") { StealingCreationLobby.game != null }
             TestUtils.advanceTicks(2, false)
             body(StealingCreationLobby.game!!, me)
+        }
+    }
+
+    /** An update's next server (platform.relay.Crossing); here both are this one. */
+    @Test fun a_bot_that_waited_in_a_pen_on_the_server_before_has_its_own_kit_when_it_climbs_out() {
+        MinigameBots.enabledOverride = true
+        for (k in MinigameBots.DEFAULTS.keys) MinigameBots.countOverride[k] = 0
+        for (k in listOf("bh_crowd", "clanwars_crowd", "tb")) MinigameBots.countOverride[k] = 0
+        fun penned() = StealingCreationBots.bots.filter { it.player in StealingCreationLobby.blue || it.player in StealingCreationLobby.red }
+        fun worn(p: Player) = p.equipment.toArray().map { it?.id }
+        for (sent in listOf(true, false)) {
+            MinigameBots.countOverride["sc"] = 12
+            until(600, "twelve in the pens") { penned().size == 12 }
+            val kits = penned().associate { it.name to it.player.getAttribute<Pair<List<Item?>, *>>(StealingCreation.OWN_KIT, null)!!.first.map { i -> i?.id } }
+            val come = StealingCreationBots.written().map { JSONParser().parse(it.toJSONString()) as JSONObject }
+            if (!sent) come.forEach { it.remove("kit") } // as a server that knows nothing of it
+            StealingCreationBots.clear()
+            Crossing.coming = true // nobody is let go
+            try {
+                StealingCreationBots.comeAlong(come)
+                assertEquals(kits.keys, penned().map { it.name }.toSet())
+                assertTrue(penned().all { it.player.equipment.isEmpty })
+                MinigameBots.countOverride["sc"] = 2
+                until(200, "ten back in the camp, dressed") { penned().size == 2 && StealingCreationBots.bots.none { it !in penned() && it.player.equipment.isEmpty } }
+                if (sent) for (b in StealingCreationBots.bots) if (b.name in kits && b !in penned()) assertEquals(kits[b.name], worn(b.player), b.name)
+            } finally { Crossing.coming = false; StealingCreationBots.clear() }
         }
     }
 

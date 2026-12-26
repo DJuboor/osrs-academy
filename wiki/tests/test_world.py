@@ -34,7 +34,7 @@ def test_defaults_are_the_deployed_worlds(monkeypatch):
         # the skilling dials the skill pages quote, per world
         for key in ("skill_xp", "free_construction", "clean_all", "instant_resources", "rocks_stay", "instant_farming", "ultra_pouch",
                     "prayer_bones", "charm_xp", "pouch_capacity", "rune_saving", "smithing_ticks", "mining_ticks", "ammo_retention",
-                    "player_attack_speed", "fairy_rings_no_staff"):
+                    "player_attack_speed", "fairy_rings_no_staff", "even_clue_odds"):
             assert d[key] == dials[key], (name, key)
     # And every other dial a page can depend on is prod's preset's value by default
     prod = presets[conf.table(c, next(iter(c["worlds"])))["preset"]]["dials"]

@@ -257,6 +257,26 @@ public class ImageUtil
 	}
 
 	/**
+	 * Re-size a BufferedImage's canvas to the given dimensions.
+	 *
+	 * @param image     The image whose canvas should be re-sized.
+	 * @param newWidth  The width to set the BufferedImage to.
+	 * @param newHeight The height to set the BufferedImage to.
+	 * @return          The BufferedImage centered within canvas of given dimensions.
+	 */
+	public static BufferedImage resizeCanvas(final BufferedImage image, final int newWidth, final int newHeight)
+	{
+		final BufferedImage dimg = new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_INT_ARGB);
+		final int centeredX = newWidth / 2 - image.getWidth() / 2;
+		final int centeredY = newHeight / 2 - image.getHeight() / 2;
+
+		final Graphics2D g2d = dimg.createGraphics();
+		g2d.drawImage(image, centeredX, centeredY, null);
+		g2d.dispose();
+		return dimg;
+	}
+
+	/**
 	 * Rotates an image around its center by a given number of radians.
 	 *
 	 * @param image The image to be rotated.

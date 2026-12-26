@@ -169,6 +169,16 @@ public final class AcademyBankWorn {
 		c.halign = halign;
 	}
 
+	/** Whether a component of the bank window is one of the worn items' slots (the Emote Clue Items plugin marks those). */
+	public static boolean wornItem(int componentId) {
+		for (Component c : items) {
+			if (c != null && c.id == componentId) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private AcademyBankWorn() {
 	}
 }

@@ -226,11 +226,16 @@ public final class WildernessZone extends MapZone {
 			if (p.getDetails().getRights() == Rights.ADMINISTRATOR) {
 				return true;
 			}
-			if (!checkTeleport(p, (node != null && node instanceof Item && (((Item) node).getName().contains("glory") || ((Item) node).getName().contains("slaying")) ? 30 : 20))) {
+			if (!checkTeleport(p, node instanceof Item && reachesLevel30(((Item) node).getName()) ? 30 : 20)) {
 				return false;
 			}
 		}
 		return true;
+	}
+
+	/** Whether the teleport of the jewellery called [name] works up to level 30: a glory's, a ring of slaying's and (academy) a gatherer's ring's. */
+	private static boolean reachesLevel30(String name) {
+		return name.contains("glory") || name.contains("slaying") || name.contains("Gatherer's ring");
 	}
 
 	/**

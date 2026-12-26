@@ -81,6 +81,8 @@ object MorttonTempleBots : PopulationController("temple") {
 
     override fun committed(bot: MinigameBot) = false
 
+    override fun recall(bot: MinigameBot, o: org.json.simple.JSONObject) = dress(bot) // for the quest it has done
+
     /** Nobody logs out with a shade on them, while anyone is there to see it. */
     override fun readyToLeave(bot: MinigameBot) = !bot.fighting() || visitors().isEmpty()
 

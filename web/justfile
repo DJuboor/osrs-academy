@@ -28,8 +28,8 @@ map:
     [ -d map/renderer/node_modules ] || (cd map/renderer && npm ci --legacy-peer-deps --no-audit --no-fund)
     cd map/renderer && CI=false GENERATE_SOURCEMAP=false PUBLIC_URL=/map/renderer BUILD_PATH=build-map npm run build
 
-# the sprite export: item icons, the sprite archive and the map's squares drawn from this tree's cache, written into
-# server/data/academy/sprites by the page at http://localhost:<port>/map/export (`?what=items,ui,map`); needs `just web map`
+# the sprite export: item icons and the map's squares drawn from this tree's cache, written into
+# server/data/academy/sprites by the page at http://localhost:<port>/map/export (`?what=items,map`); needs `just web map`
 export port="7850":
     uv run -q --script ../deploy/config.py web-config > "${TMPDIR:-/tmp}/web-config.json"
     uv run -q serve.py --config "${TMPDIR:-/tmp}/web-config.json" --sprites ../server/data/academy/sprites --fonts ../server/data/academy/fonts \

@@ -378,7 +378,7 @@ const academyCache = {
     const have = new Set((await this.kept.keys()).map((r) => r.url.replace(/.*\//, ""))), want = this.names.filter((n) => !have.has(n));
     const one = async () => {
       while (want.length && this.kept) {
-        while (this.asked) await new Promise((r) => setTimeout(r, 50));
+        if (this.asked) { await new Promise((r) => setTimeout(r, 50)); continue; } // the others go on meanwhile
         const r = await this.get(want.shift()).catch(() => null);
         await r?.body?.cancel().catch(() => {});
       }

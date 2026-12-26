@@ -39,7 +39,7 @@ of its own, at the game's own size, and the card enlarges it for Stretched Mode 
 the game's size, not the window's); the panels are on the canvas over it, as in HD. A phone, a browser without WebGL 2
 or with one drawn by the processor keeps the client's own enlarging; `?card` on the address tries the card all the same.
 
-HD is the desktop client's HD plugin, in the same list; `academyHdSwitch(true)` in the browser's console turns it on without
+HD is the desktop client's HD plugin, in the same list; `academyHdSwitch(true)` in the console of the game's frame turns it on without
 the plugin, as the test client's `hd on` does.
 
 ## A new build while someone plays

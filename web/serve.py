@@ -99,6 +99,7 @@ import mailcaps
 import mailstyle
 import maphide
 import qr
+import uisprites
 
 log = logging.getLogger("web")
 HERE = Path(__file__).resolve().parent
@@ -259,7 +260,7 @@ TIMEOUT = 4.0  # seconds a world gets to answer
 MAP_ARCHIVES = 400
 MAP_TTL, MAP_PLAYER_TTL = 1.0, 3.0
 IMMUTABLE = "public, max-age=31536000, immutable"
-# what the sprite export (/map/export, a local run's) may write: the item/, ui/ and map/ files the sprites are served from
+# what the sprite export (/map/export, a local run's) may write: the item/ and map/ files the sprites are served from, and ui/interfaces.json
 EXPORT_PATH = re.compile(r"^(item|ui|map)/[A-Za-z0-9_./-]+\.(png|webp|json)$")
 KEPT = 24 * 3600  # seconds a world's last answer stands in for it while it is down
 RANKED = ["skills", "wealth"]  # the boards a listed world keeps unless the config says (a world's "boards")
@@ -2081,7 +2082,7 @@ class Handler(BaseHTTPRequestHandler):
     sprites: Path
     fonts: Path
     research: Path | None = None
-    archives: Archives | None = None  # the game's cache, for the map's renderer
+    archives: Archives | None = None  # the game's cache, for the map's renderer and the interface sprites
     map: Path | None = None  # web/map: the renderer's build (renderer/build-map) and the panels' layout (ifaces.js)
     export_to: Path | None = None  # where the sprite export's files are written (a local run's --export-to), else no export
     packed: dict[str, bytes] = {}  # the renderer's files gzipped, each once
@@ -2285,6 +2286,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.page("research", doc=doc) if doc else self.page("missing", 404)
             if icons.answer(self, path):  # the game's icons enlarged, for Discord's posts
                 return
+            # an interface sprite is made from the game's cache (uisprites.py); every other sprite is a file
+            if path.startswith("/sprite/ui/") and (sprite := uisprites.sprite(self.archives, path[11:])):
+                return self.send(200, sprite, "image/png", {"Cache-Control": "max-age=86400"})
             for prefix, root, age in (("/static/", self.site.part("static", path[8:]), 3600), ("/sprite/", self.sprites, 86400), ("/font/", self.fonts, 86400)):
                 if path.startswith(prefix):
                     return self.file(root, path[len(prefix):], age)
@@ -2447,7 +2451,7 @@ def main() -> None:
     ap.add_argument("--config", type=Path, required=True, help="the worlds, links and reels (deploy/config.py web-config)")
     ap.add_argument("--sprites", type=Path, required=True, help="the exported sprites (server/data/academy/sprites)")
     ap.add_argument("--fonts", type=Path, required=True, help="the game's fonts (server/data/academy/fonts: RuneScape-Plain-11.ttf, RuneScape-Plain-12.ttf, RuneScape-Bold-12.ttf)")
-    ap.add_argument("--cache", type=Path, help="the game's cache (server/data/cache, with ../configs/xteas.json): the map's renderer reads it here")
+    ap.add_argument("--cache", type=Path, help="the game's cache (server/data/cache, with ../configs/xteas.json): the map's renderer reads it here, and the interface sprites are made from it")
     ap.add_argument("--map", type=Path, help="web/map: the renderer's build (renderer/build-map) and ifaces.js, for the map")
     ap.add_argument("--export-to", type=Path, help="server/data/academy/sprites: opens the sprite export at /map/export, which writes there (a local run only)")
     ap.add_argument("--research", type=Path, help="the released models' directory (research/rl/rs_rl/release.py): the RL model page's block and /research/view; "
@@ -2467,7 +2471,7 @@ def main() -> None:
     Site.bench_kept = args.research / "bench-replays" if args.research else None
     Handler.archives = Archives(args.cache) if args.cache and (args.cache / "main_file_cache.dat2").is_file() else None
     if not Handler.archives or not args.map:
-        log.warning("no cache or renderer (--cache, --map): the map page cannot draw the world")
+        log.warning("no cache or renderer (--cache, --map): the map page cannot draw the world; without the cache the pages have no interface sprites")
     if not Handler.site.token:
         log.warning("no SIGNUP_TOKEN: the signup page sends visitors to the client's own create window")
     if any(turnstile) and not all(turnstile):

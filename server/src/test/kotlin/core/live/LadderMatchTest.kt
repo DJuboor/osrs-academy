@@ -7,6 +7,7 @@ import content.minigame.duel.DuelSession
 import core.api.setAttribute
 import core.game.container.Container
 import core.game.global.action.DropListener
+import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.login.PlayerSaver
 import core.game.node.entity.player.link.SpellBookManager
@@ -120,7 +121,8 @@ class LadderMatchTest {
             "quest points ${q.questRepository.points}", "recoil ${q.savedData.globalData.recoilDamage}").joinToString(" | ")
     }
 
-    private fun step(n: Int = 1) = platform.rl.Lockstep.step(n)
+    /** [n] ticks, each after the anchor bodies called in the last are in: they log in by the wall clock, which these ticks run ahead of. */
+    private fun step(n: Int = 1) = repeat(n) { platform.rl.Lockstep.step(1); while (Ladder.bodiesLoggingIn) Thread.sleep(1) }
     private fun stepUntil(max: Int = 60, done: () -> Boolean) { var n = 0; while (!done() && n++ < max) step() }
     private fun fighting(q: Player) = q.getExtension<DuelSession>(DuelSession::class.java)?.fightState == 1
     private fun worn(q: Player) = (0 until 14).mapNotNull { q.equipment[it]?.id }.sorted()
@@ -207,6 +209,21 @@ class LadderMatchTest {
         assertEquals(before, own(q), "their own, exactly")
         val row = Ladder.table(Ladder.KITS).firstOrNull { it["entrant"] == e.id } ?: throw AssertionError("no rated result: ${Ladder.state(q.username)["last"]}")
         assertEquals(1, row["matches"]); assertEquals(0, row["wins"]); assertTrue((row["rating"] as Double) < 1000.0)
+    }
+
+    /** A kit's whip is of the kind of their own: the style used in the kit does not stay with it, on the server or on the combat tab. */
+    @Test fun theirOwnStyleIsBackAfterAKitWithTheSameWeapon() = world {
+        val q = person("ldstyle")
+        q.equipment.replace(Item(Items.ABYSSAL_WHIP_4151), 3)
+        val tab = WeaponInterface(q).also { it.open(q) }
+        fun styles() = core.api.getVarp(q, 43) to q.properties.attackStyle.style
+        tab.setAttackStyle(4)
+        assertEquals(2 to WeaponInterface.STYLE_DEFENSIVE, styles())
+        Seat.take(q, Duel.PURE)
+        tab.setAttackStyle(2)
+        assertEquals(0 to WeaponInterface.STYLE_ACCURATE, styles(), "in the kit")
+        Seat.leave(q)
+        assertEquals(2 to WeaponInterface.STYLE_DEFENSIVE, styles(), "their own whip in hand again")
     }
 
     /** An anchor's bodies are in the world only for their matches: none stands about while nobody queues, five versions

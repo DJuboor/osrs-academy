@@ -193,7 +193,7 @@ object TutorialInteractionReceiver : EventHook<InteractionEvent>
             }
 
             //Open bank
-            56 -> if(event.target.name.contains("booth", true) && (event.option == "use" || event.option == "open")){ // academy: booths say Open (server/tools/cache Edits.kt)
+            56 -> if(event.target.name.contains("booth", true) && (event.option == "use" || event.option == "open") || event.target.name == "Banker" && event.option == "bank"){ // academy: booths say Open (server/tools/cache Edits.kt)
                 setAttribute(entity, "tutorial:stage", 57)
                 TutorialStage.load(entity, 57)
             }
@@ -265,6 +265,12 @@ object TutorialFireReceiver : EventHook<LitFireEvent>
             8, 9 -> { // academy: logs' Light (server/tools/cache Edits.kt) lights the fire without stage 8's tinderbox-on-logs
                 setAttribute(entity, "tutorial:stage", 10)
                 TutorialStage.load(entity, 10)
+            }
+
+            //A fire to cook the shrimp on
+            14 -> {
+                setAttribute(entity, "tutorial:fire", true)
+                sendStageDialog(entity)
             }
         }
     }

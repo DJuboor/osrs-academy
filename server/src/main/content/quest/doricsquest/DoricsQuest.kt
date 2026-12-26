@@ -51,6 +51,7 @@ class DoricsQuest : Quest(Quests.DORICS_QUEST, 17, 16, 1, 31, 0, 1, 100) {
         player ?: return
         var line = 10
 
+        setInterfaceText(player, "You have completed Doric's Quest!", Components.QUEST_COMPLETE_SCROLL_277, 4)
         sendItemZoomOnInterface(player, Components.QUEST_COMPLETE_SCROLL_277, 5, Items.STEEL_PICKAXE_1269)
         drawReward(player, "1 Quest Point", line++)
         drawReward(player, "1300 Mining XP", line++)

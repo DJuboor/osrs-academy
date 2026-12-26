@@ -271,6 +271,7 @@ object Toolbelt {
         setVarp(player, VARP, OP_TOOLS.withIndex().sumOf { (i, id) -> if (holds(player, id)) 1 shl i else 0 })
         setInterfaceText(player, ToolbeltInterface.info(player), ToolbeltInterface.EQUIPMENT, ToolbeltInterface.INFO)
         if (ToolbeltInterface.isOpen(player)) ToolbeltInterface.send(player)
+        content.skill.SkillingTaskVarps.send(player) // the task panel shows which of the task's tools are on the belt
     }
 }
 

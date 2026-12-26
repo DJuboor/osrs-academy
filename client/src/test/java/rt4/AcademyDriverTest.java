@@ -45,4 +45,39 @@ public class AcademyDriverTest {
 		driver.join(2000);
 		assertEquals(ID + ":" + VARP + "[2..5]", out.get());
 	}
+
+	/** Between SD and HD there is no picture to take: `shot` waits for the first finished frame after it. */
+	@Test
+	public void aShotAskedBetweenSdAndHdWaitsForTheNextFrame() throws Exception {
+		java.io.File png = java.io.File.createTempFile("shot", ".png");
+		AtomicReference<Object> out = new AtomicReference<>();
+		int w = GameShell.canvasWidth, h = GameShell.canvasHeight;
+		try {
+			GameShell.canvasWidth = 4;
+			GameShell.canvasHeight = 3;
+			SoftwareRaster.frameBuffer = null;
+			Thread driver = new Thread(() -> {
+				try {
+					out.set(AcademyDriver.run("shot " + png));
+				} catch (Exception e) {
+					out.set(e);
+				}
+			});
+			driver.start();
+			driver.join(200);
+			assertTrue("waits: " + out.get(), driver.isAlive());
+			FrameBuffer fb = new ImageProducerFrameBuffer();
+			fb.width = 4;
+			fb.height = 3;
+			fb.pixels = new int[12];
+			SoftwareRaster.frameBuffer = fb;
+			driver.join(5000);
+			assertEquals("ok 4x3", out.get());
+		} finally {
+			SoftwareRaster.frameBuffer = null;
+			GameShell.canvasWidth = w;
+			GameShell.canvasHeight = h;
+			png.delete();
+		}
+	}
 }

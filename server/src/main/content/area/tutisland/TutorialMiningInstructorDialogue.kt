@@ -55,7 +55,7 @@ class MiningInstructorDialogueFile : DialogueLabeller() {
         npc(ChatAnim.FRIENDLY, "Absolutely right, ${player?.username}. These two ore types can be smelted together to make bronze.", unclosable = true)
         npc(ChatAnim.FRIENDLY, "So now you know what ore is in the rocks over there, why don't you have a go at mining some tin and copper? Here, you'll need this to start with.", unclosable = true)
         exec { player, _ ->
-            addItem(player, Items.BRONZE_PICKAXE_1265)
+            addItemOrDrop(player, Items.BRONZE_PICKAXE_1265)
             setAttribute(player, "tutorial:stage", 35)
             TutorialStage.load(player, 35)
         }
@@ -66,7 +66,7 @@ class MiningInstructorDialogueFile : DialogueLabeller() {
         player(ChatAnim.ASKING, "How do I make a weapon out of this?", unclosable = true)
         npc(ChatAnim.FRIENDLY, "Okay, I'll show you how to make a dagger out of it. You'll be needing this.", unclosable = true)
         exec { player, _ ->
-            addItem(player, Items.HAMMER_2347)
+            addItemOrDrop(player, Items.HAMMER_2347)
             setAttribute(player, "tutorial:stage", 41)
             TutorialStage.load(player, 41)
         }
@@ -74,7 +74,7 @@ class MiningInstructorDialogueFile : DialogueLabeller() {
         goto("nowhere")
 
         label("lost pickaxe")
-        exec { player, _ -> addItem(player, Items.BRONZE_PICKAXE_1265) }
+        exec { player, _ -> addItemOrDrop(player, Items.BRONZE_PICKAXE_1265) }
         item(Item(Items.BRONZE_PICKAXE_1265), "Dezzick gives you a spare pickaxe.", unclosable = true)
         exec { player, _ ->
             val stage = getAttribute(player, "/save:tutorial:stage", 0)
@@ -85,7 +85,7 @@ class MiningInstructorDialogueFile : DialogueLabeller() {
         goto("nowhere")
 
         label("lost hammer")
-        exec { player, _ -> addItem(player, Items.HAMMER_2347) }
+        exec { player, _ -> addItemOrDrop(player, Items.HAMMER_2347) }
         item(Item(Items.HAMMER_2347), "Dezzick gives you a spare hammer.", unclosable = true)
         goto("nowhere")
 

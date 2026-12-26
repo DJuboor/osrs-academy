@@ -246,7 +246,10 @@ public final class ImpactHandler {
 					}
 				}
 			} else if (p.getZoneMonitor().getType() != ZoneType.SAFE.getId()) {
-				content.skill.skillcapes.SkillcapeFunctions.defenceCapeSaves(p); // academy: OSRS's Defence cape has the ring of life's effect
+				if (!content.skill.skillcapes.SkillcapeFunctions.defenceCapeSaves(p) // academy: OSRS's Defence cape has the ring of life's effect
+					&& p.getFamiliarManager().hasFamiliar()) {
+					p.getFamiliarManager().getFamiliar().ownerHurt(); // academy: the void shifter's rescue
+				}
 			}
 		}
 		return impact;

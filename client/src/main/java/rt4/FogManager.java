@@ -165,6 +165,9 @@ public final class FogManager {
 		light1Position[2] = -z;
 		lightX = (int) (x * 256.0F / y);
 		lightZ = (int) (z * 256.0F / y);
+		if (!Preferences.highDetailLighting) { // academy: the sun is then in the colours of the kept models
+			LocTypeList.clear();
+		}
 	}
 
 	@OriginalMember(owner = "client!mk", name = "d", descriptor = "()I")

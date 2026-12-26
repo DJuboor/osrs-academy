@@ -14705,7 +14705,7 @@
     "examine": "A spiky mace.",
     "archery_ticket_price": "0",
     "attack_anims": "401,401,400,401",
-    "attack_audios": "2508,2508,25092508",
+    "attack_audios": "2508,2508,2509,2508",
     "attack_speed": "5",
     "bonuses": "4,-2,9,0,0,0,0,0,0,0,0,7,1,0,0",
     "defence_anim": "403",
@@ -14732,7 +14732,7 @@
     "examine": "A spiky mace.",
     "archery_ticket_price": "0",
     "attack_anims": "401,401,400,401",
-    "attack_audios": "2508,2508,25092508",
+    "attack_audios": "2508,2508,2509,2508",
     "attack_speed": "5",
     "bonuses": "1,-2,6,0,0,0,0,0,0,0,0,5,1,0,0",
     "defence_anim": "403",
@@ -14759,7 +14759,7 @@
     "examine": "A spiky mace.",
     "archery_ticket_price": "0",
     "attack_anims": "401,401,400,401",
-    "attack_audios": "2508,2508,25092508",
+    "attack_audios": "2508,2508,2509,2508",
     "attack_speed": "5",
     "bonuses": "7,-2,13,0,0,0,0,0,0,0,0,11,2,0,0",
     "defence_anim": "403",
@@ -14787,7 +14787,7 @@
     "examine": "A spiky mace.",
     "archery_ticket_price": "0",
     "attack_anims": "401,401,400,401",
-    "attack_audios": "2508,2508,25092508",
+    "attack_audios": "2508,2508,2509,2508",
     "attack_speed": "5",
     "bonuses": "8,-2,16,0,0,0,0,0,0,0,0,13,2,0,0",
     "defence_anim": "403",
@@ -14814,7 +14814,7 @@
     "examine": "A spiky mace.",
     "archery_ticket_price": "0",
     "attack_anims": "401,401,400,401",
-    "attack_audios": "2508,2508,25092508",
+    "attack_audios": "2508,2508,2509,2508",
     "attack_speed": "5",
     "bonuses": "11,-2,18,0,0,0,0,0,0,0,0,16,3,0,0",
     "defence_anim": "403",
@@ -14842,7 +14842,7 @@
     "examine": "A spiky mace.",
     "archery_ticket_price": "0",
     "attack_anims": "401,401,400,401",
-    "attack_audios": "2508,2508,25092508",
+    "attack_audios": "2508,2508,2509,2508",
     "attack_speed": "5",
     "bonuses": "13,-2,25,0,0,0,0,0,0,0,0,23,3,0,0",
     "defence_anim": "403",
@@ -14870,7 +14870,7 @@
     "examine": "A spiky mace.",
     "archery_ticket_price": "0",
     "attack_anims": "401,401,400,401",
-    "attack_audios": "2508,2508,25092508",
+    "attack_audios": "2508,2508,2509,2508",
     "attack_speed": "5",
     "bonuses": "20,-2,39,0,0,0,0,0,0,0,0,36,4,0,0",
     "defence_anim": "403",
@@ -14899,7 +14899,7 @@
     "examine": "A spiky mace.",
     "archery_ticket_price": "0",
     "attack_anims": "401,401,400,401",
-    "attack_audios": "2508,2508,25092508",
+    "attack_audios": "2508,2508,2509,2508",
     "attack_speed": "5",
     "bonuses": "40,-2,60,0,0,0,0,0,0,0,0,55,5,0,0",
     "defence_anim": "403",
@@ -58170,7 +58170,7 @@
     "examine": "A spiky mace.",
     "archery_ticket_price": "0",
     "attack_anims": "390,390,381,390",
-    "attack_audios": "2508,2508,25092508",
+    "attack_audios": "2508,2508,2509,2508",
     "attack_speed": "5",
     "bonuses": "8,-2,16,0,0,0,0,0,0,0,0,13,3,0,0",
     "defence_anim": "397",
@@ -75569,7 +75569,7 @@
     "requirements": "{0,42}-{1,42}-{2,42}-{3,42}-{4,42}-{5,22}-{6,42}",
     "shop_price": "250",
     "tradeable": "false",
-    "weight": "6.5"
+    "weight": "6.803"
   },
   {
     "id": "8840",
@@ -75582,7 +75582,7 @@
     "requirements": "{0,42}-{1,42}-{2,42}-{3,42}-{4,42}-{5,22}-{6,42}",
     "shop_price": "250",
     "tradeable": "false",
-    "weight": "8"
+    "weight": "8.164"
   },
   {
     "id": "8841",
@@ -75590,7 +75590,7 @@
     "examine": "A mace used by the order of the Void Knights.",
     "archery_ticket_price": "0",
     "attack_anims": "401,401,401,401",
-    "attack_audios": "2508,2508,25092508",
+    "attack_audios": "2508,2508,2509,2508",
     "attack_speed": "5",
     "bonuses": "22,0,41,8,0,2,2,2,2,2,0,38,6,0,0",
     "durability": null,
@@ -75601,20 +75601,20 @@
     "shop_price": "250",
     "tradeable": "false",
     "weapon_interface": "1",
-    "weight": "1"
+    "weight": "1.814"
   },
   {
     "id": "8842",
     "name": "Void knight gloves",
     "examine": "Gloves as used by the order of the Void Knights.",
     "archery_ticket_price": "0",
-    "bonuses": "0,0,0,0,0,6,6,6,6,6,6,0,0,0,0",
+    "bonuses": "0,0,0,0,0,6,6,6,4,6,6,0,0,0,0",
     "durability": null,
     "equipment_slot": "9",
     "requirements": "{0,42}-{1,42}-{2,42}-{3,42}-{4,42}-{5,22}-{6,42}",
     "shop_price": "150",
     "tradeable": "false",
-    "weight": "0.5"
+    "weight": "0.453"
   },
   {
     "id": "8844",
@@ -94017,7 +94017,7 @@
     "id": "11058",
     "name": "Mace",
     "archery_ticket_price": "0",
-    "attack_audios": "2508,2508,25092508",
+    "attack_audios": "2508,2508,2509,2508",
     "attack_speed": "5",
     "durability": null
   },
@@ -94045,7 +94045,7 @@
     "examine": "It has ancient goblin symbols on it.",
     "archery_ticket_price": "0",
     "attack_anims": "390,390,381,390",
-    "attack_audios": "2508,2508,25092508",
+    "attack_audios": "2508,2508,2509,2508",
     "attack_speed": "5",
     "bonuses": "10,-2,16,0,0,0,0,0,0,0,0,14,3,0,0",
     "defence_anim": "397",
@@ -98270,18 +98270,18 @@
     "examine": "A mage helm from the order of the Void Knights.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,0,0,6,6,6,6,6,6,0,0,0,0",
-    "destroy": "true",
     "durability": null,
     "equipment_slot": "0",
     "remove_head": "true",
     "requirements": "{0,42}-{1,42}-{2,42}-{3,42}-{4,42}-{5,22}-{6,42}",
     "shop_price": "200",
-    "tradeable": "false"
+    "tradeable": "false",
+    "weight": "0.453"
   },
   {
     "id": "11664",
     "name": "Void ranger helm",
-    "examine": "A ranger helm from the order of the Void Knights",
+    "examine": "A ranger helm from the order of the Void Knights.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,0,0,6,6,6,6,6,6,0,0,0,0",
     "durability": null,
@@ -98290,7 +98290,7 @@
     "requirements": "{0,42}-{1,42}-{2,42}-{3,42}-{4,42}-{5,22}-{6,42}",
     "shop_price": "200",
     "tradeable": "false",
-    "weight": "3.6"
+    "weight": "0.453"
   },
   {
     "id": "11665",
@@ -98304,79 +98304,95 @@
     "requirements": "{0,42}-{1,42}-{2,42}-{3,42}-{4,42}-{5,22}-{6,42}",
     "shop_price": "200",
     "tradeable": "false",
-    "weight": "1"
+    "weight": "0.453"
   },
   {
     "id": "11666",
     "name": "Void seal(8)",
+    "examine": "A seal storing the power of the Void Knights.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,0,0,1,1,1,1,1,1,0,0,0,0",
     "durability": null,
     "equipment_slot": "2",
-    "tradeable": "false"
+    "tradeable": "false",
+    "weight": "0.005"
   },
   {
     "id": "11667",
     "name": "Void seal(7)",
+    "examine": "A seal storing the power of the Void Knights.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,0,0,1,1,1,1,1,1,0,0,0,0",
     "durability": null,
     "equipment_slot": "2",
-    "tradeable": "false"
+    "tradeable": "false",
+    "weight": "0.005"
   },
   {
     "id": "11668",
     "name": "Void seal(6)",
+    "examine": "A seal storing the power of the Void Knights.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,0,0,1,1,1,1,1,1,0,0,0,0",
     "durability": null,
     "equipment_slot": "2",
-    "tradeable": "false"
+    "tradeable": "false",
+    "weight": "0.005"
   },
   {
     "id": "11669",
     "name": "Void seal(5)",
+    "examine": "A seal storing the power of the Void Knights.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,0,0,1,1,1,1,1,1,0,0,0,0",
     "durability": null,
     "equipment_slot": "2",
-    "tradeable": "false"
+    "tradeable": "false",
+    "weight": "0.005"
   },
   {
     "id": "11670",
     "name": "Void seal(4)",
+    "examine": "A seal storing the power of the Void Knights.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,0,0,1,1,1,1,1,1,0,0,0,0",
     "durability": null,
     "equipment_slot": "2",
-    "tradeable": "false"
+    "tradeable": "false",
+    "weight": "0.005"
   },
   {
     "id": "11671",
     "name": "Void seal(3)",
+    "examine": "A seal storing the power of the Void Knights.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,0,0,1,1,1,1,1,1,0,0,0,0",
     "durability": null,
     "equipment_slot": "2",
-    "tradeable": "false"
+    "tradeable": "false",
+    "weight": "0.005"
   },
   {
     "id": "11672",
     "name": "Void seal(2)",
+    "examine": "A seal storing the power of the Void Knights.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,0,0,1,1,1,1,1,1,0,0,0,0",
     "durability": null,
     "equipment_slot": "2",
-    "tradeable": "false"
+    "tradeable": "false",
+    "weight": "0.005"
   },
   {
     "id": "11673",
     "name": "Void seal(1)",
+    "examine": "A seal storing the power of the Void Knights.",
     "archery_ticket_price": "0",
     "bonuses": "0,0,0,0,0,1,1,1,1,1,1,0,0,0,0",
     "durability": null,
     "equipment_slot": "2",
-    "tradeable": "false"
+    "tradeable": "false",
+    "weight": "0.005"
   },
   {
     "id": "11674",
@@ -115637,7 +115653,7 @@
     "absorb": "0,0,0",
     "archery_ticket_price": "0",
     "attack_anims": "390,390,381,390",
-    "attack_audios": "2508,2508,25092508",
+    "attack_audios": "2508,2508,2509,2508",
     "attack_speed": "5",
     "bonuses": "40,-2,60,0,0,0,0,0,0,0,0,55,0,5,0",
     "defence_anim": "397",
@@ -119687,7 +119703,7 @@
     "examine": "A spiky mace.",
     "absorb": "0,0,0",
     "archery_ticket_price": "0",
-    "attack_audios": "2508,2508,25092508",
+    "attack_audios": "2508,2508,2509,2508",
     "attack_speed": "5",
     "bonuses": "20,-2,39,0,0,0,0,0,0,0,0,36,0,4,0",
     "destroy": "true",
@@ -122807,7 +122823,7 @@
     "absorb": "0,0,0",
     "archery_ticket_price": "0",
     "attack_anims": "390,390,381,390",
-    "attack_audios": "2508,2508,25092508",
+    "attack_audios": "2508,2508,2509,2508",
     "attack_speed": "5",
     "bonuses": "40,-2,60,1,0,0,0,0,0,0,0,55,0,5,0",
     "defence_anim": "397",
@@ -122827,7 +122843,7 @@
     "examine": "This item degrades while worn, and will turn to dust.",
     "archery_ticket_price": "0",
     "attack_anims": "390,390,381,390",
-    "attack_audios": "2508,2508,25092508",
+    "attack_audios": "2508,2508,2509,2508",
     "attack_speed": "4",
     "defence_anim": "397",
     "destroy": "true",
@@ -122845,7 +122861,7 @@
     "absorb": "0,0,0",
     "archery_ticket_price": "0",
     "attack_anims": "390,390,381,390",
-    "attack_audios": "2508,2508,25092508",
+    "attack_audios": "2508,2508,2509,2508",
     "attack_speed": "5",
     "bonuses": "40,-2,60,1,0,0,0,0,0,0,0,55,0,5,0",
     "defence_anim": "397",
@@ -130459,6 +130475,14 @@
     "tradeable": "false"
   },
   {
+    "id": "14710",
+    "name": "Gatherer's gem",
+    "examine": "I can contact the Skilling master with this.",
+    "archery_ticket_price": "0",
+    "durability": null,
+    "shop_price": "1"
+  },
+  {
     "id": "14713",
     "name": "Overload(4)",
     "examine": "4 doses of overload potion.",
@@ -130573,6 +130597,84 @@
     "requirements": "{0,99}-{1,99}-{2,99}-{3,99}-{4,99}-{5,99}-{6,99}-{7,99}-{8,99}-{9,99}-{10,99}-{11,99}-{12,99}-{13,99}-{14,99}-{15,99}-{16,99}-{17,99}-{18,99}-{19,99}-{20,99}-{21,99}-{22,99}-{23,99}-{24,99}",
     "tradeable": "false",
     "weight": "0.4"
+  },
+  {
+    "id": "14725",
+    "name": "Gatherer's ring(8)",
+    "examine": "It takes me to the Skilling master.",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+    "equipment_slot": "12",
+    "tradeable": "false"
+  },
+  {
+    "id": "14726",
+    "name": "Gatherer's ring(7)",
+    "examine": "It takes me to the Skilling master.",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+    "equipment_slot": "12",
+    "tradeable": "false"
+  },
+  {
+    "id": "14727",
+    "name": "Gatherer's ring(6)",
+    "examine": "It takes me to the Skilling master.",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+    "equipment_slot": "12",
+    "tradeable": "false"
+  },
+  {
+    "id": "14728",
+    "name": "Gatherer's ring(5)",
+    "examine": "It takes me to the Skilling master.",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+    "equipment_slot": "12",
+    "tradeable": "false"
+  },
+  {
+    "id": "14729",
+    "name": "Gatherer's ring(4)",
+    "examine": "It takes me to the Skilling master.",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+    "equipment_slot": "12",
+    "tradeable": "false"
+  },
+  {
+    "id": "14730",
+    "name": "Gatherer's ring(3)",
+    "examine": "It takes me to the Skilling master.",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+    "equipment_slot": "12",
+    "tradeable": "false"
+  },
+  {
+    "id": "14731",
+    "name": "Gatherer's ring(2)",
+    "examine": "It takes me to the Skilling master.",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+    "equipment_slot": "12",
+    "tradeable": "false"
+  },
+  {
+    "id": "14732",
+    "name": "Gatherer's ring(1)",
+    "examine": "It takes me to the Skilling master.",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+    "equipment_slot": "12",
+    "tradeable": "false"
+  },
+  {
+    "id": "14733",
+    "name": "Gatherer's ring (eternal)",
+    "examine": "A gatherer's ring whose gem never runs dry.",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+    "equipment_slot": "12",
+    "tradeable": "false"
+  },
+  {
+    "id": "14734",
+    "name": "Harvest gem",
+    "examine": "The pick of the richest pickings. It would make a fine ring.",
+    "tradeable": "false"
   },
   {
     "id": "14740",

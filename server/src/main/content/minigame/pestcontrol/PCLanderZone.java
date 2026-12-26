@@ -5,6 +5,7 @@ import core.game.node.Node;
 import core.game.node.entity.Entity;
 import core.game.node.entity.player.Player;
 import core.game.node.scenery.Scenery;
+import core.game.world.map.Location;
 import core.game.world.map.zone.MapZone;
 import core.game.world.map.zone.ZoneBorders;
 import core.game.world.map.zone.ZoneRestriction;
@@ -14,6 +15,11 @@ import core.game.world.map.zone.ZoneRestriction;
  * @author Emperor
  */
 public final class PCLanderZone extends MapZone {
+
+	/**
+	 * Each lander's deck, in the activities' order: the zone's borders take in land as well.
+	 */
+	private static final ZoneBorders[] DECKS = { new ZoneBorders(2660, 2638, 2663, 2643), new ZoneBorders(2638, 2642, 2641, 2647), new ZoneBorders(2632, 2649, 2635, 2654) };
 
 	/**
 	 * The activities.
@@ -68,6 +74,22 @@ public final class PCLanderZone extends MapZone {
 			}
 		}
 		return super.teleport(e, type, node);
+	}
+
+	/**
+	 * Whoever is on a deck waits to sail, however they came there: over the plank, or from the server before this one at an update.
+	 */
+	@Override
+	public void locationUpdate(Entity e, Location last) {
+		if (!(e instanceof Player) || e.getProperties().getTeleportLocation() != null) {
+			return; // on their way off: down the ladder, or to the island
+		}
+		for (int i = 0; i < DECKS.length; i++) {
+			if (DECKS[i].insideBorder(e) && !activities[i].getWaitingPlayers().contains(e)) {
+				activities[i].getWaitingPlayers().add((Player) e);
+				activities[i].openLanderInterface((Player) e);
+			}
+		}
 	}
 
 	@Override

@@ -17,7 +17,7 @@ Cut them with a chisel.
 == Gold jewellery ==
 Use a gold bar on a furnace with the mould. Gem jewellery takes the cut gem too. Amulets still need stringing with a [[ball of wool]]. Enchanting them with [[Magic]] gives them their powers.
 {{Products|Crafting|gold bar}}
-The [[ring of slaying]] and [[Slayer ring (eternal)]] need the Ring bling unlock from [[Slayer rewards]].
+The [[ring of slaying]], [[Slayer ring (eternal)]] and [[Gatherer's ring]]s need the Ring bling unlock from [[Slayer rewards]] or the [[Skilling master]].
 
 == Silver ==
 Use a silver bar on a furnace with the mould.

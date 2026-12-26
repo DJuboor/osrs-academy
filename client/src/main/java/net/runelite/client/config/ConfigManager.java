@@ -96,10 +96,10 @@ public class ConfigManager
 		rt4.AcademySync.changed();
 	}
 
-	/** academy: a key AcademySync keeps on the world: not an account's saved state, nor an overlay's place (this screen's). */
+	/** academy: a key AcademySync keeps on the world: not an account's saved state, nor an overlay's place (this screen's), nor Bank Memory's saves (large, and this computer's). */
 	public static boolean sharedKey(String wholeKey)
 	{
-		return !wholeKey.contains("." + RSPROFILE_GROUP + ".") && !wholeKey.matches("runelite\\.[^.]*_(preferred|origin).*");
+		return !wholeKey.contains("." + RSPROFILE_GROUP + ".") && !wholeKey.startsWith("bankMemory.") && !wholeKey.matches("runelite\\.[^.]*_(preferred|origin).*");
 	}
 
 	/** academy: the config AcademySync keeps on the world, every shared key with its value. */

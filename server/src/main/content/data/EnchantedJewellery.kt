@@ -181,6 +181,14 @@ enum class EnchantedJewellery(
             Items.SKILLS_NECKLACE1_11111,
             Items.SKILLS_NECKLACE_11113
     ),
+    // academy: the Skilling master's ring (content.skill.SkillingRing), beside him in Falador Park
+    GATHERERS_RING(arrayOf<String>(),
+            arrayOf(
+                    Location.create(2997, 3367, 0)
+            ),
+            true,
+            *content.skill.SkillingRing.RINGS
+    ),
     RING_OF_LIFE(arrayOf<String>(),
             arrayOf(
                 Location.create(ServerConstants.HOME_LOCATION!!)
@@ -272,7 +280,8 @@ enum class EnchantedJewellery(
                         return@queueScript stopExecuting(player)
                     }
                     if (isLastItemIndex(itemIndex)) {
-                        if (isSlayerRing(item)) {
+                        val gem = gemOf(item)
+                        if (gem != null) {
                             if (isEquipped) {
                                 // Remove it now, but only addItemOrDrop the gem after the teleport has procced
                                 if (removeItem(player, item, Container.EQUIPMENT)) {
@@ -281,7 +290,7 @@ enum class EnchantedJewellery(
                                 log(this.javaClass, Log.ERR, "Error replacing slayer ring with enchanted gem (removeItem from equipment)")
                             }
                             // Not equipped -> can replace fluently
-                            if (replaceSlot(player, item.slot, Item(Items.ENCHANTED_GEM_4155), item) == item) {
+                            if (replaceSlot(player, item.slot, Item(gem), item) == item) {
                                 return@queueScript stopExecuting(player)
                             }
                             log(this.javaClass, Log.ERR, "Error replacing slayer ring with enchanted gem (replaceSlot)")
@@ -299,8 +308,8 @@ enum class EnchantedJewellery(
                     }
                 }
                 2 -> {
-                    addItemOrDrop(player, Items.ENCHANTED_GEM_4155)
-                    sendMessage(player, "Your Ring of Slaying reverts back into a regular enchanted gem.")
+                    addItemOrDrop(player, gemOf(item)!!)
+                    sendMessage(player, if (isSlayerRing(item)) "Your Ring of Slaying reverts back into a regular enchanted gem." else "Your gatherer's ring turns back into a gatherer's gem.")
                 }
             }
             return@queueScript stopExecuting(player)
@@ -324,6 +333,13 @@ enum class EnchantedJewellery(
 
     private fun isSlayerRing(item: Item): Boolean {
         return (item.id in RING_OF_SLAYING.ids)
+    }
+
+    /** The gem a ring turns back into with its last charge, or null for a piece that crumbles. */
+    private fun gemOf(item: Item): Int? = when {
+        isSlayerRing(item) -> Items.ENCHANTED_GEM_4155
+        this == GATHERERS_RING -> content.skill.SkillingGem.ID // academy: the ring of slaying's twin
+        else -> null
     }
 
     private fun slayerProgressDialogue(player: Player) {

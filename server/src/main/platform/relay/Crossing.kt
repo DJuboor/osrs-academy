@@ -1,5 +1,6 @@
 package platform.relay
 
+import content.system.groupfinder.PartyStatus
 import core.api.log
 import core.game.ge.GrandExchange
 import core.game.node.entity.player.Player
@@ -27,10 +28,12 @@ import java.util.concurrent.TimeUnit
  * - `boot`: it passes its hold (platform.live.Standby) and boots on; `up` once it ticks. Until then nothing here has changed,
  *   and whatever fails leaves this server as it was ([state] says why).
  * - `try`: everyone as they are now, made there and dropped again, until it does so quickly; `ready`. One who can't be made there
- *   ends the update with nobody moved.
- * - `world`, with the first players: the shared state goes whole ([Common]) and is the next server's from there on.
+ *   ends the update with nobody moved. The bots about them come with it and stay (platform.bots.Along).
+ * - `world`, with the first players, or a tick before them where they are many: the shared state goes whole ([Common]) and is the next server's from there on; each bot is
+ *   where it stands now.
  * - `players`: those who go this tick. It makes them, answers `here`, and waits: only on `go` do they live there, and only after
  *   `go` are they gone here, so at every moment one server has a player. Both game threads stand still between the two.
+ * - `parties`: what those still here are told of their group, whose client asks the agents' port: the next server's by now.
  * - `left`: those who logged out here meanwhile, so they may log in there; `end`: nobody is left here.
  * The one before is an older build: what it does not know to send is missing, and the next one does without.
  */
@@ -42,6 +45,9 @@ object Crossing {
     private const val STEP_MS = 5_000
     private const val TRY_MS = 60_000
     private const val TRIES = 3
+    private const val TRYING_MS = 4_000L
+    /** How many are written down in one tick for the try. */
+    private const val PACKED = 50
     private const val WARM_MS = 40_000L
 
     enum class State { NONE, BOOTING, MOVING, DONE, FAILED }
@@ -64,10 +70,12 @@ object Crossing {
     private class Line(val socket: Socket) {
         val input: BufferedReader = socket.getInputStream().bufferedReader()
         val output = socket.getOutputStream().buffered(1 shl 16)
-        fun say(what: String, vararg with: Pair<String, Any?>) { output.write((JSONObject(mapOf("t" to what, *with)).toJSONString() + "\n").toByteArray()); output.flush() }
+        fun say(what: String, vararg with: Pair<String, Any?>) { output.write(line(JSONObject(mapOf("t" to what, *with)))); output.flush() }
+        /** Through a writer: toJSONString copies the text so far for every key it adds. */
+        private fun line(o: JSONObject): ByteArray = java.io.StringWriter(1 shl 14).also { o.writeJSONString(it); it.write("\n") }.toString().toByteArray()
         /** The [players] follow the line, a line each: hundreds are written and read on every core. */
         fun say(what: String, players: List<JSONObject>, vararg with: Pair<String, Any?>) {
-            val each = players.parallelStream().map { (it.toJSONString() + "\n").toByteArray() }.collect(java.util.stream.Collectors.toList())
+            val each = players.parallelStream().map(::line).collect(java.util.stream.Collectors.toList())
             say(what, "lines" to each.size, *with)
             each.forEach { output.write(it) }; output.flush()
         }
@@ -109,10 +117,14 @@ object Crossing {
                 l.say("boot", "ticks" to GameWorld.ticks, "clock" to platform.clock.GameClock.millis(), "stores" to stores,
                     "slots" to onGame { Repository.players.filter { it != null && !it.isArtificial }.map { it.index } })
                 next = (l.expect("up", BOOT_MS)["port"] as Number).toInt()
-                val all = onGame { val held = Passage.held(); Repository.players.filter { it != null && !it.isArtificial && Passage.busy(it, held) == null }.map { Passage.pack(it) } }
-                l.say("try", all, "npcs" to onGame { Common.standing() })
-                val took = (l.expect("ready", TRY_MS)["ms"] as Number).toLong()
-                atOnce = if (all.isEmpty()) 1 else (all.size * (core.ServerConstants.TICK_MS / 2) / took.coerceAtLeast(1)).toInt().coerceAtLeast(1)
+                val everyone = onGame { Repository.players.filter { it != null && !it.isArtificial } }
+                val npcs = onGame { Common.standing() }; val bots = onGame { platform.bots.Along.written() }
+                var took = 0L // all of it: written down, sent and read, and there
+                fun <T> timed(what: () -> T): T { val began = System.nanoTime(); return what().also { took += (System.nanoTime() - began) / 1_000_000 } }
+                val all = everyone.chunked(PACKED).flatMap { some -> onGame { val held = Passage.held(); timed { some.filter { Passage.busy(it, held) == null }.map { Passage.pack(it) } } } } // a few a tick: people play on
+                timed { l.say("try", all, "npcs" to npcs, *bots) }
+                took += (l.expect("ready", TRY_MS)["ms"] as Number).toLong()
+                atOnce = if (all.isEmpty()) 1 else fits(all.size, took)
                 line = l
                 state = State.MOVING
                 log(Crossing::class.java, Log.INFO, "crossing: the next server is up at $next and takes $atOnce at once")
@@ -124,8 +136,9 @@ object Crossing {
     fun interface IoSessionTarget { fun move(sessions: Collection<IoSession>, port: Int) }
     private var move = IoSessionTarget { l, port -> RelayLine.move(l, port) }
     private var next = 0
-    /** How many the next server takes in half a tick, as it did when it tried: more would hold everybody up. */
+    /** How many go in half a tick, by how long the last ones took: more would hold everybody up. */
     @Volatile private var atOnce = Int.MAX_VALUE
+    private fun fits(went: Int, ms: Long) = (went * (core.ServerConstants.TICK_MS / 2) / ms.coerceAtLeast(1)).toInt().coerceAtLeast(1)
 
     private fun <T> onGame(what: () -> T): T = platform.agent.Agents.onGame(what).get(STEP_MS.toLong(), TimeUnit.MILLISECONDS)
 
@@ -155,12 +168,14 @@ object Crossing {
             if (theirPort) drop()
             if (go.isNotEmpty()) cross(l, go)
             left(l)
+            parties(l)
             if (theirPort) { ais = true; l.say("ais") }
             val pending = asked.mapTo(HashSet()) { it.p }
             val reasons = Repository.players.filter { it != null && !it.isArtificial && it !in pending }.map { it to Passage.busy(it, held) }
             val why = reasons.mapNotNull { it.second }.groupingBy { it }.eachCount()
             if (why != waiting) { waiting = why; if (why.isNotEmpty()) log(Crossing::class.java, Log.INFO, "crossing: waiting for $why") }
             val may = reasons.filter { it.second == null }.map { it.first }.sortedBy { it.location.regionId }.take(atOnce) // neighbours together
+            if (!handed && may.size > atOnce / 3) hand(l, emptyList()) // too many for one stop with the world: it goes alone, and they from the next tick on
             if (may.isNotEmpty()) {
                 may.forEach(Passage::leave)
                 asked += may.map { Asked(it, it.session) }
@@ -191,7 +206,7 @@ object Crossing {
         handed = true
         RelayLine.give()
         val closed = ms()
-        l.say("world", "began" to this.began, "ticks" to GameWorld.ticks, "clock" to platform.clock.GameClock.millis(), "world" to Common.pack(stay), "residents" to platform.bots.world.WorldBots.written(), "theirs" to JSONObject(stay.associate { it.name to it.index }), "more" to go.isNotEmpty())
+        l.say("world", "began" to this.began, "ticks" to GameWorld.ticks, "clock" to platform.clock.GameClock.millis(), "world" to Common.pack(stay), *platform.bots.Along.written(), "theirs" to JSONObject(stay.associate { it.name to it.index }), "more" to go.isNotEmpty())
         val said = ms()
         here = stay.associate { it.name to it.index }
         l.expect("here", STEP_MS)
@@ -217,16 +232,17 @@ object Crossing {
         if (!handed) hand(l, players)
         val world = ms()
         l.say("players", states, "with" to Common.of(players))
-        val said = ms()
+        val said = ms(); val here: Long
         try {
-            l.expect("here", STEP_MS)
+            l.expect("here", STEP_MS); here = ms()
             PlayerSaver.after { }.get(STEP_MS.toLong(), TimeUnit.MILLISECONDS) // no save of theirs from here lands after one from there
             l.say("go")
         } catch (e: Exception) { go.forEach { back(it) }; throw e }
         for (p in players) Passage.gone(p)
         Common.gone(players)
-        here = here - players.map { it.name }.toSet()
-        log(Crossing::class.java, Log.INFO, "crossing: ${players.size} went in ${ms()} ms (written down by $packed, the world there by $world, they sent by $said), ${here.size} still here")
+        this.here -= players.map { it.name }.toSet()
+        if (players.size >= 10) atOnce = fits(players.size, ms() - (world - packed)).coerceAtMost(atOnce * 3 / 2 + 1)
+        log(Crossing::class.java, Log.INFO, "crossing: ${players.size} went in ${ms()} ms (written down by $packed, the world there by $world, they sent by $said, there by $here), ${this.here.size} still here")
     }
 
     /** Those who logged out here, their save written: they may log in there. */
@@ -238,6 +254,14 @@ object Crossing {
         l.say("left", "names" to gone, "with" to Common.named(gone))
         here = here - gone.toSet()
     }
+
+    /** What those still here are told of their group (PartyStatus), when it changed. */
+    private fun parties(l: Line) {
+        if (!handed) return
+        val now = PartyStatus.told()
+        if (now != told) { l.say("parties", "told" to now); told = now }
+    }
+    private var told = emptyMap<String, List<String?>>()
 
     /** One who can't go after all keeps their place: their connection comes back to this server. */
     private fun back(a: Asked) {
@@ -277,6 +301,8 @@ object Crossing {
     private val aisCome = CountDownLatch(1)
     private var from: Line? = null
     private var up = false
+    /** The other server's bots are here ahead of its players (platform.bots.Along): these stand still until the world is this one's. */
+    @Volatile @JvmField var ahead = false
     private var ticking = 0L
 
     /** At the hold: the port is open for the server before this one. */
@@ -327,8 +353,8 @@ object Crossing {
             }
             if (due != 0L) { end = due; due = 0L }
             val left = end - System.currentTimeMillis()
-            if (left <= 0) return
-            Thread.sleep(minOf(left, 2))
+            if (left <= if (ahead) -STEP_MS else 0) return // the world comes any moment, and a tick of nobody's would keep everybody waiting
+            Thread.sleep(left.coerceIn(1, 2))
         }
     }
 
@@ -351,26 +377,35 @@ object Crossing {
                 up = true; l.say("up", "port" to RelayLine.port); return
             }
             while (from != null && (l.input.ready() || holding)) {
+                val parts = StringBuilder(); var at = System.nanoTime()
+                fun done(part: String) { val now = System.nanoTime(); parts.append(" $part ${(now - at) / 1_000_000},"); at = now }
                 val m = l.hear(STEP_MS)
                 holding = false
                 when (m["t"]) {
-                    "try" -> l.say("ready", "ms" to rehearse(m["players"] as List<JSONObject>, m["npcs"] as List<*>))
+                    "try" -> {
+                        ahead = true
+                        l.say("ready", "ms" to rehearse(m["players"] as List<JSONObject>, m))
+                        due = System.currentTimeMillis()
+                    }
                     "world" -> {
+                        done("read")
                         align(m)
-                        due = (m["began"] as Number).toLong() + core.ServerConstants.TICK_MS
+                        due = (m["began"] as Number).toLong() + core.ServerConstants.TICK_MS * 5 / 6 // a little before the other's: this one rests when players come
                         theirs = (m["theirs"] as Map<String, Number>).mapValues { it.value.toInt() }
                         Repository.players.reserved = theirs.values.toSet()
-                        Common.unpack(m["world"] as JSONObject)
+                        Common.unpack(m["world"] as JSONObject, ::done)
                         state = State.MOVING
-                        RelayLine.take()
+                        RelayLine.take(); done("connections")
                         Thread({ platform.agent.Mcp.start() }, "agent-port").start() // no player waits for it
-                        platform.bots.world.WorldBots.carryOn((m["residents"] as? List<JSONObject>).orEmpty())
-                        platform.bots.BotExchange.sweep() // its bots are not here to collect what they offered
+                        platform.bots.Along.carryOn(m); ahead = false; done("bots")
+                        platform.bots.BotExchange.sweep(); done("offers of bots") // its bots are not here to collect what they offered
                         mine.countDown()
                         l.say("here")
+                        log(Crossing::class.java, Log.INFO, "crossing: the world was taken, in ms:$parts")
                         holding = m["more"] == true // the players come at once
                     }
-                    "players" -> players(l, m)
+                    "players" -> { done("read"); players(l, m, ::done); log(Crossing::class.java, Log.INFO, "crossing: ${(m["players"] as List<*>).size} came, in ms:$parts") }
+                    "parties" -> PartyStatus.there = m["told"] as Map<String, List<String?>>
                     "left" -> { Common.add(m["with"] as JSONObject); not(m["names"] as List<String>) }
                     "ais" -> aisCome.countDown()
                     "end" -> {
@@ -383,35 +418,38 @@ object Crossing {
             // before the world came nothing is this server's, and the ship ends it; after, the other is gone and what it had is saved
             log(Crossing::class.java, Log.ERR, "crossing: the other server's line: $e"); e.printStackTrace()
             try { l.say("no", "why" to e.toString()) } catch (_: Exception) {}
-            from = null; holding = false
+            from = null; holding = false; ahead = false
             if (mine.count == 0L) { theirs = emptyMap(); Repository.players.reserved = emptySet(); coming = false; state = State.DONE; aisCome.countDown() }
         }
     }
     private var holding = false
 
-    /** [states] arrive and are gone again, nothing of it kept: what the last of [TRIES] took, in ms. */
-    private fun rehearse(states: List<JSONObject>, npcs: List<*>): Long {
-        var ms = 0L
-        repeat(TRIES) {
+    /** [states] arrive and are gone again, nothing of it kept but the bots, again and again until it goes quickly: what the last took, in ms. */
+    private fun rehearse(states: List<JSONObject>, m: JSONObject): Long {
+        val from = System.nanoTime(); var ms: Long; var tries = 0
+        do {
+            platform.bots.Along.carryOn(m)
             val began = System.nanoTime()
-            Common.place(npcs)
+            Common.place(m["npcs"] as List<*>)
+            val pulses = GameWorld.Pulser.currentPulses.size
             val came = Passage.arrive(states)
             ms = (System.nanoTime() - began) / 1_000_000
-            log(Crossing::class.java, Log.INFO, "crossing: ${came.size} tried in $ms ms")
             came.forEach { Passage.gone(it) }
-        }
+            GameWorld.Pulser.currentPulses.drop(pulses).forEach { it.stop() } // what a login leaves for the next tick: a thousand of them would fill it as the world comes (a zone's shared one starts again with who comes next: it asks whether it runs)
+        } while (++tries < TRIES || states.isNotEmpty() && System.nanoTime() - from < TRYING_MS * 1_000_000)
+        log(Crossing::class.java, Log.INFO, "crossing: ${states.size} tried $tries times, the last in $ms ms")
         return ms
     }
 
     @Suppress("UNCHECKED_CAST")
-    private fun players(l: Line, m: JSONObject) {
+    private fun players(l: Line, m: JSONObject, done: (String) -> Unit) {
         val states = m["players"] as List<JSONObject>
         val came = ArrayList<Player>()
         try {
-            came += Passage.arrive(states)
+            came += Passage.arrive(states); done("made")
             came.forEach { RelayLine.expect(it.session) }
             l.say("here")
-            l.expect("go", STEP_MS)
+            l.expect("go", STEP_MS); done("their saves")
         } catch (e: Exception) { // they are the other server's still
             log(Crossing::class.java, Log.ERR, "crossing: ${states.size} stayed there: $e"); e.printStackTrace()
             for (st in states) Repository.players.firstOrNull { it != null && it.name == st["name"] }?.let { RelayLine.forget(it.session.relayId); Passage.gone(it) }

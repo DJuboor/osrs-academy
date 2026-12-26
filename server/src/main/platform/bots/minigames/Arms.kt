@@ -179,9 +179,9 @@ object Arms {
     }
 
     /** The chance an attack roll beats a defence roll. */
-    private fun lands(attack: Double, defence: Double) = if (attack > defence) 1 - (defence + 2) / (2 * (attack + 1)) else attack.coerceAtLeast(0.0) / (2 * (defence + 1))
+    internal fun lands(attack: Double, defence: Double) = if (attack > defence) 1 - (defence + 2) / (2 * (attack + 1)) else attack.coerceAtLeast(0.0) / (2 * (defence + 1))
 
     private val BONUSES = HashMap<Int, IntArray>()
-    private fun bonuses(id: Int): IntArray = if (id == 0) NONE else BONUSES.getOrPut(id) { Item(id).definition.getConfiguration<IntArray>(ItemConfigParser.BONUS, NONE) ?: NONE }
+    internal fun bonuses(id: Int): IntArray = if (id == 0) NONE else BONUSES.getOrPut(id) { Item(id).definition.getConfiguration<IntArray>(ItemConfigParser.BONUS, NONE) ?: NONE }
     private val NONE = IntArray(0)
 }

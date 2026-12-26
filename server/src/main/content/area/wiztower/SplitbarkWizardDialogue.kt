@@ -87,12 +87,11 @@ class SplitbarkWizardDialogueFile : DialogueLabeller() {
         goto("nowhere")
     }
 
-    // TODO: add fine cloth code back in once Shades of Mort'ton is ready
     internal fun make(player: Player, npc: NPC, splitBark: SplitbarkWizardDialogue.SplitBark, amount: Int) {
         val barkAmt = amountInInventory(player, Items.BARK_3239)
         val clothAmt = amountInInventory(player, Items.FINE_CLOTH_3470)
 
-        // academy: as Longs: a billion bodies' bark and coins wrapped round to 0
+        // academy: as Longs: a billion bodies' bark and coins wrapped round to 0; as many pieces of cloth as of bark
         val bark = amount.toLong() * splitBark.amt
         val cost = amount.toLong() * splitBark.cost
 
@@ -102,6 +101,10 @@ class SplitbarkWizardDialogueFile : DialogueLabeller() {
         }
         if (barkAmt < bark) {
             sendDialogue(player, "You don't have enough bark to make that many.")
+            return
+        }
+        if (clothAmt < bark) {
+            sendDialogue(player, "You don't have enough fine cloth to make that many.")
             return
         }
         if (amountInInventory(player, Items.COINS_995) < cost) {
@@ -114,7 +117,7 @@ class SplitbarkWizardDialogueFile : DialogueLabeller() {
         val clothRemove = Item(Items.FINE_CLOTH_3470, bark.toInt())
 
         // remove materials and add armour
-        if (removeItem(player, money) && removeItem(player, barkRemove) /*&& removeItem(player, clothRemove)*/) {
+        if (removeItem(player, money) && removeItem(player, barkRemove) && removeItem(player, clothRemove)) {
             addItemOrDrop(player, splitBark.itemId, amount)
             sendNormalDialogue(npc, FacialExpression.HAPPY, "There you go, enjoy your new armour!")
         }

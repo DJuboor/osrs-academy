@@ -68,6 +68,7 @@ class TaskStorageRefundLogin : LoginListener {
         GameWorld.Pulser.submit(object : Pulse(1) {
             override fun pulse(): Boolean {
                 TaskStorageRefund.refund(player)
+                content.skill.SkillingTaskVarps.send(player) // after the save is read and a stored task is back
                 return true
             }
         })

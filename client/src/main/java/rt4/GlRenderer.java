@@ -782,7 +782,7 @@ public final class GlRenderer {
 				} catch (@Pc(41) Exception ex) {
 					failure = ex;
 				}
-				if (swapBuffersAttempts++ > 5) {
+				if (DisplayMode.BROWSER || swapBuffersAttempts++ > 5) { // academy: a browser that refused a context refuses the next
 					return -2;
 				}
 				ThreadUtils.sleep(1000L);

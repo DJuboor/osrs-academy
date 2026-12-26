@@ -7,7 +7,11 @@ import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import content.skill.GatherersOutfit
 import content.skill.Kind
+import content.skill.SkillingGem
+import content.skill.SkillingGuide
 import content.skill.SkillingItems
+import content.skill.SkillingMaster
+import content.skill.SkillingTaskVarps
 import content.skill.SkillingTasks
 import content.skill.Target
 import content.skill.slayer.Gear
@@ -94,8 +98,88 @@ class SkillingMasterTest {
         core.net.packet.PacketWriteQueue.flush()
         val text = session.receivedPackets.joinToString("\n") { String(it.payload, Charsets.ISO_8859_1) }
         val paid = SkillingTasks.points(1).let { if (platform.scaling.Scaling.slayerPoints > 1) (it * platform.scaling.Scaling.slayerPoints).toInt() else it }
-        Assertions.assertTrue("Skilling task done: 1 in a row, +$paid points (${String.format("%,d", 40 + paid)} total)." in text, text)
-        Assertions.assertTrue("1 skilling tasks done. Return to the Skilling master." in text, text)
+        Assertions.assertTrue("You've completed 1 skilling tasks in a row and received $paid points, with a total of ${40 + paid}" in text, text)
+        Assertions.assertTrue("You have completed 1 skilling tasks in total. Return to the Skilling master." in text, text)
+        Assertions.assertFalse(Regex("<col=[^>]*>You( have|'ve) completed").containsMatchIn(text), "plain, as SlayerManager's: $text")
+    }
+
+    @Test fun theVarpsTellTheClientTheTaskWhatIsLeftAndThePoints() {
+        state.points = 1234
+        state.streak = 7
+        SkillingTasks.assign(player, Target.IRON_ORE)
+        state.amount = 90
+        SkillingTasks.gathered(player, Kind.MINE, Target.IRON_ORE.ids[0], 3)
+        val task = core.api.getVarp(player, SkillingTaskVarps.TASK)
+        Assertions.assertEquals(Target.IRON_ORE.ordinal + 1, task and 0xFF)
+        Assertions.assertEquals(87, task shr 8 and 0x3FFF)
+        val points = core.api.getVarp(player, SkillingTaskVarps.POINTS)
+        Assertions.assertTrue(points < 0, "the sent mark")
+        Assertions.assertEquals(1234 to 7, (points and 0x1FFFF) to (points shr 17 and 0x3FFF))
+        content.skill.SkillingBoard.cancel(player)
+        Assertions.assertEquals(0, core.api.getVarp(player, SkillingTaskVarps.TASK), "no task")
+        Assertions.assertTrue(Target.values().size < 255, "the target has eight bits")
+    }
+
+    @Test fun checkIsTheEnchantedGemsLine() {
+        Assertions.assertEquals("You need a new skilling task.", SkillingTasks.progress(player))
+        SkillingTasks.assign(player, Target.IRON_ORE)
+        state.amount = 12
+        Assertions.assertEquals("You're assigned to mine iron ore; only 12 more to go.", SkillingTasks.progress(player))
+        Assertions.assertEquals("Excellent, you're doing great. Your new task is to mine 12 iron ore.", SkillingMaster.newTaskLine(player))
+    }
+
+    @Test fun theFirstTaskBringsAGemOnceAndTheSaveRemembers() {
+        Assertions.assertFalse(SkillingMaster.hasStarted(player))
+        Assertions.assertTrue(SkillingGem.give(player))
+        Assertions.assertEquals(1, player.inventory.getAmount(SkillingGem.ID))
+        Assertions.assertFalse(SkillingGem.give(player), "one an account; the master sells more")
+        val save = org.json.simple.JSONObject()
+        content.skill.SkillingSave().savePlayer(player, save)
+        player.removeAttribute("academy:skilling")
+        content.skill.SkillingSave().parsePlayer(player, org.json.simple.parser.JSONParser().parse(save.toJSONString()) as org.json.simple.JSONObject)
+        Assertions.assertTrue(state.gemGiven)
+        SkillingTasks.assign(player, Target.LOGS)
+        Assertions.assertTrue(SkillingMaster.hasStarted(player))
+    }
+
+    @Test fun getNewTaskFromAfarTellsTheTaskItGave() {
+        val session = player.details.session as MockSession
+        session.receivedPackets.clear()
+        content.skill.Satchel.newTask(player)
+        core.net.packet.PacketWriteQueue.flush()
+        val text = session.receivedPackets.joinToString("\n") { String(it.payload, Charsets.ISO_8859_1) }
+        Assertions.assertNotNull(state.active)
+        Assertions.assertTrue("Excellent, you're doing great." in text, text)
+    }
+
+    @Test fun theMasterSellsTheGem() {
+        if (core.game.shops.Shops.shopsById.isEmpty()) core.game.shops.Shops().startup()
+        val shop = core.game.shops.Shops.shopsByNpc[SkillingMaster.ID]!!
+        Assertions.assertTrue(shop.stock.any { it.itemId == SkillingGem.ID })
+        Assertions.assertEquals("Gatherer's gem", core.api.getItemName(SkillingGem.ID))
+    }
+
+    /** Every task has a tip that a chat box holds: splitLines cuts at 54 characters, and a box shows four lines. */
+    @Test fun everyTaskHasATipThatFits() {
+        for (t in Target.values()) {
+            val lines = core.api.splitLines(SkillingGuide.tip(t))
+            Assertions.assertTrue(lines.size <= 4, "$t: ${lines.toList()}")
+        }
+    }
+
+    @Test fun theConversationIsASlayerMasters() {
+        player.skills.setStaticLevel(Skills.MINING, 40)
+        val d = SkillingMaster.Dialogue(assignment = true)
+        d.player = player
+        d.interpreter = player.dialogueInterpreter
+        d.stage = 0
+        d.handle(0, 0) // "I need another assignment."
+        d.handle(0, 0) // the task
+        Assertions.assertNotNull(state.active)
+        Assertions.assertEquals(1, player.inventory.getAmount(SkillingGem.ID), "with the first task")
+        d.handle(0, 0) // the gem's line
+        d.handle(0, 0) // "Got any tips for me?"
+        Assertions.assertEquals(2, player.dialogueInterpreter.activeTopics.size)
     }
 
     @Test fun rewardsWindowCancelsAndBlocksSkillingTasks() {

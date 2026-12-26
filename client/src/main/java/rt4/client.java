@@ -375,6 +375,7 @@ public final class client extends GameShell {
 		}
 		if (state == 40) {
 			LoginManager.clear();
+			LoginManager.held = 0;
 		}
 		@Pc(37) boolean enteringTitleScreen = state == 5 || state == 10 || state == 28;
 		if (enteringTitleScreen) {
@@ -1741,7 +1742,7 @@ public final class client extends GameShell {
 			if (LoginManager.reply != -3) {
 				if (LoginManager.reply == 15) {
 					LoginManager.reconnect();
-				} else if (LoginManager.reply != 2) {
+				} else if (LoginManager.reply != 2 && !(LoginManager.reply == 5 && LoginManager.triesAgain())) { // academy: 5: the lost session is still held there
 					LoginManager.processLogout();
 				}
 			}

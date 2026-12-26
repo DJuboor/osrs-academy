@@ -42,7 +42,7 @@ runs from it.
   `just server cache-edit` (`--dry-run` prints before and after); commit the tool's files: the cache is built from
   them (`server/tools/cache/build.sh`), never committed. `osrs_cache.py`'s
   `export_region` copies an OSRS map square out of RuneLite's cache into `server/tools/cache/osrs`, and an `OsrsRegion`
-  line in `OsrsMap.kt` ports it whole. Check the ported spots with a map test.
+  line in `OsrsMap.kt` ports it whole (`server/tools/cache/README.md` says how such pieces are kept). Check the ported spots with a map test.
 - **NPCs the dump calls nameless** may still exist: read the cache's own definition (index 18, archive id>>7, file
   id&127) before deciding an id does not exist. An interface's components come from index 3 the same way.
 - **Varbit-wrapped objects** dispatch an option on the shown child's id but item-on-object on the wrapper: register

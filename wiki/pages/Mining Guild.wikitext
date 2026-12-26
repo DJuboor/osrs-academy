@@ -1,0 +1,17 @@
+The '''Mining Guild''' is a mine full of [[coal]] under south-east [[Falador]], with a few [[mithril ore|mithril]] rocks. You need 60 [[Mining]] to go in. A temporary boost counts, so a [[dwarven stout]] lets you in at 59.
+
+== Getting there ==
+* A [[skills necklace]] or the [[Mining cape]] teleports you to the ladders {{Tile|3016|3338|0}}. Climb down one.
+* On foot, the building with the ladders is in the south-east of Falador, south of the east bank.
+* From the [[Dwarven Mine]], go through the door at its south end.
+
+== What is there ==
+* '''Coal''' (30 Mining) and '''mithril''' (55 Mining) rocks.
+* The nearest bank is [[Falador]]'s east bank, a short walk north of the ladders.
+* The dwarf who sells the [[Mining cape]] at 99 stands by the ladders above.
+
+== See also ==
+* [[Mining]]
+* [[Mining training]]
+
+[[Category:Academy pages]] [[Category:Mining]]

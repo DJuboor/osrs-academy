@@ -14,6 +14,7 @@ import pytest
 
 import qr
 import serve
+import uisprites
 
 CONFIG = {
     "worlds": [{"id": 5, "number": 1, "name": "Normal", "about": "2009's rates", "url": "http://normal"},
@@ -621,13 +622,6 @@ def test_a_replays_link_without_a_world_finds_the_world_that_kept_it():
     assert site.league_replay({"world": "0", "id": "n2"})[0] == 404
     # And a world that is named is the only one asked
     assert site.league_replay({"world": "6", "id": "n1"})[0] == 404
-
-
-def test_every_prayer_over_a_head_has_its_picture():
-    # Given the cache's 27 frames of headicons_prayer (440), the curses' from 12 on, one of which a recording names by its number
-    ui = serve.HERE.parent / "server/data/academy/sprites/ui"
-    # Then the map's /sprite/ui/440_<n>.png is there for each
-    assert [n for n in range(27) if not (ui / f"440_{n}.png").is_file()] == []
 
 
 def test_a_tournaments_link_without_a_world_finds_the_world_that_kept_it():
@@ -1759,7 +1753,8 @@ def test_the_cache_is_served_archive_by_archive_from_its_sectors_with_every_url_
     cache = tmp_path / "cache"
     cache.mkdir()
     model, square = bytes(range(256)) * 9, b"m" * 1300
-    fake_cache(cache, {(255, 5): b"table", (5, 3): square, (7, 70000): model})
+    sprite = b"\0\1" + b"\xff\0\0" + b"\0\1\0\1\1" + b"\0\0\0\0\0\1\0\1" + b"\0\1"  # one red pixel
+    fake_cache(cache, {(255, 5): b"table", (5, 3): square, (7, 70000): model, (8, 440): b"\0" + len(sprite).to_bytes(4, "big") + sprite})
     serve.Handler.archives = archives = serve.Archives(cache)
     try:
         # When the renderer asks for the list, the boot bundle and a bundle of two archives and a missing one
@@ -1779,6 +1774,10 @@ def test_the_cache_is_served_archive_by_archive_from_its_sectors_with_every_url_
         assert ask(base + f"/caches/{name}/a?k=5.3;7.1")[0] == 400
         assert ask(base + f"/caches/{name}/a?k=" + ",".join(f"7.{i}" for i in range(401)))[0] == 400
         assert ask(base + "/caches/rs2-530_000000000000/boot")[0] == 404
+        # And an interface sprite is a picture of the cache's
+        status, headers, made = ask(base + "/sprite/ui/440.png")
+        assert (status, headers["Content-Type"], made) == (200, "image/png", uisprites.png(1, 1, [b"\xff\0\0\xff"]))
+        assert ask(base + "/sprite/ui/441.png")[0] == 404
     finally:
         serve.Handler.archives = None
 

@@ -113,90 +113,35 @@ public interface GL2 extends GL {
 	void glReadPixels(int x, int y, int w, int h, int f, int type, Buffer b);
 	boolean isExtensionAvailable(String name);
 
+	// pictures of the client's own in place of the frame, and the shader that lays one over it (rt4.AcademyGlUi)
+	void glGenFramebuffers(int n, int[] ids, int o);
+	void glGenRenderbuffers(int n, int[] ids, int o);
+	void glBindFramebuffer(int t, int id);
+	void glBindRenderbuffer(int t, int id);
+	void glFramebufferRenderbuffer(int t, int at, int kind, int id);
+	void glFramebufferTexture2D(int t, int at, int kind, int id, int level);
+	void glRenderbufferStorage(int t, int f, int w, int h);
+	void glRenderbufferStorageMultisample(int t, int samples, int f, int w, int h);
+	void glBlitFramebuffer(int x0, int y0, int x1, int y1, int tx0, int ty0, int tx1, int ty1, int mask, int filter);
+	int glCheckFramebufferStatus(int t);
+	void glDeleteFramebuffers(int n, int[] ids, int o);
+	void glDeleteRenderbuffers(int n, int[] ids, int o);
+	void glBlendFuncSeparate(int a, int b, int c, int d);
+	int glCreateShader(int t);
+	void glShaderSource(int id, int n, String[] code, java.nio.IntBuffer lengths);
+	void glCompileShader(int id);
+	void glDeleteShader(int id);
+	int glCreateProgram();
+	void glAttachShader(int program, int shader);
+	void glLinkProgram(int id);
+	void glGetProgramiv(int id, int k, int[] v, int o);
+	void glDeleteProgram(int id);
+	void glUseProgram(int id);
+	int glGetUniformLocation(int program, String name);
+	void glUniform1f(int at, float x);
+	void glUniform2f(int at, float x, float y);
+
 	// a Mac's HD off the screen (rt4.AcademyOffscreen), which the page never turns on: here so that it compiles
-	default void glGenFramebuffers(int n, int[] ids, int o) {
-	}
-
-	default void glGenRenderbuffers(int n, int[] ids, int o) {
-	}
-
-	default void glBindFramebuffer(int t, int id) {
-	}
-
-	default void glBindRenderbuffer(int t, int id) {
-	}
-
-	default void glFramebufferRenderbuffer(int t, int at, int kind, int id) {
-	}
-
-	default void glRenderbufferStorage(int t, int f, int w, int h) {
-	}
-
-	default void glRenderbufferStorageMultisample(int t, int samples, int f, int w, int h) {
-	}
-
-	default void glBlitFramebuffer(int x0, int y0, int x1, int y1, int tx0, int ty0, int tx1, int ty1, int mask, int filter) {
-	}
-
-	default int glCheckFramebufferStatus(int t) {
-		return 0;
-	}
-
-	// HD's interface drawn at the game's own size in Stretched Mode (rt4.AcademyGlUi): no shader here, so it draws as a card without one
-	default int glCreateShader(int t) {
-		return 0;
-	}
-
-	default void glShaderSource(int id, int n, String[] code, java.nio.IntBuffer lengths) {
-	}
-
-	default void glCompileShader(int id) {
-	}
-
-	default void glDeleteShader(int id) {
-	}
-
-	default int glCreateProgram() {
-		return 0;
-	}
-
-	default void glAttachShader(int program, int shader) {
-	}
-
-	default void glLinkProgram(int id) {
-	}
-
-	default void glGetProgramiv(int id, int k, int[] v, int o) {
-	}
-
-	default void glDeleteProgram(int id) {
-	}
-
-	default void glUseProgram(int id) {
-	}
-
-	default int glGetUniformLocation(int program, String name) {
-		return -1;
-	}
-
-	default void glUniform1f(int at, float x) {
-	}
-
-	default void glUniform2f(int at, float x, float y) {
-	}
-
-	default void glFramebufferTexture2D(int t, int at, int kind, int id, int level) {
-	}
-
-	default void glDeleteFramebuffers(int n, int[] ids, int o) {
-	}
-
-	default void glDeleteRenderbuffers(int n, int[] ids, int o) {
-	}
-
-	default void glBlendFuncSeparate(int a, int b, int c, int d) {
-	}
-
 	default void glPixelTransferf(int k, float v) {
 	}
 

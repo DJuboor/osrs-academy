@@ -116,6 +116,8 @@ object CastleWarsBots : PopulationController("cw") {
         return CastleWarsGame.waitingTeamOf(p) != null && (waitingPeople().isNotEmpty() || bot.side != null)
     }
 
+    override fun inGame(bot: MinigameBot) = CastleWarsGame.teamOf(bot.player) != null
+
     private fun waitingPeople() = CastleWarsGame.waiting.values.flatten().filter { isPerson(it) }
 
     /** Bots per side when a person waits: two fifths of the population each, so a few stay in the lobby as its crowd. */

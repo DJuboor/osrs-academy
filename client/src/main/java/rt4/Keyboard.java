@@ -346,7 +346,7 @@ public final class Keyboard implements KeyListener, FocusListener {
 	@OriginalMember(owner = "client!uf", name = "keyTyped", descriptor = "(Ljava/awt/event/KeyEvent;)V")
 	@Override
 	public final void keyTyped(@OriginalArg(0) KeyEvent event) {
-		if (instance != null && !AcademyPhoneSheet.typing()) { // academy: a line typed into one of the phone's sheets is not the chat's
+		if (instance != null && !AcademyRuneLite.keyEvent(event)) { // academy: a RuneLite plugin took it (the letter of a hotkey), or a line typed into one of the phone's sheets
 			@Pc(9) int c = getKeyChar(event);
 			if (c >= 0) {
 				@Pc(21) int index = typedQueueWriterIndex + 1 & 0x7F;

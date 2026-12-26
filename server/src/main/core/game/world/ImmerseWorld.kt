@@ -14,7 +14,7 @@ import kotlin.random.Random
 class ImmerseWorld : StartupListener {
 
     override fun startup() {
-        if(GameWorld.settings?.max_adv_bots!! > 0) {
+        if(on) {
             spawnBots()
         }
     }
@@ -54,10 +54,24 @@ class ImmerseWorld : StartupListener {
             }
         }
 
-        fun immerseAdventurer(){
-            for (i in 0..(GameWorld.settings?.max_adv_bots ?: 50)){
-                var random = Random.nextInt(20000, 400000).toLong()
-                later(random) { spawn_adventurers() }
+        /** academy: whether this world has the scripted bots. */
+        val on: Boolean get() = GameWorld.settings?.let { it.enable_bots && it.max_adv_bots > 0 } == true
+
+        fun immerseAdventurer() = expect((GameWorld.settings?.max_adv_bots ?: 50) + 1)
+
+        /** academy: adventurers still to log in. */
+        var toCome = 0
+            private set
+        private var expected = Any()
+
+        /** academy: [n] adventurers log in over the next minutes, and none of those expected before (platform.bots.Along: they came along). */
+        fun expect(n: Int) {
+            val these = Any()
+            expected = these
+            toCome = n
+            repeat(n) {
+                val random = Random.nextInt(20000, 400000).toLong()
+                later(random) { if (expected === these) { toCome--; spawn_adventurers() } }
             }
         }
 

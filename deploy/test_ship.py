@@ -45,6 +45,11 @@ case "$*" in *"get host") echo local ;; *"get data_dir") echo {tmp_path} ;; *"ge
     got = ship()
     assert got.returncode == 1 and "other@x" in got.stdout and "--force" in got.stdout, got.stdout + got.stderr
     assert git(here, "rev-parse", "main") == shipped and not (tmp_path / "ran").exists()
+    # And with BEHIND=1 main goes on without it
+    env["BEHIND"] = "1"
+    got = ship()
+    assert "goes with the next ship" in got.stdout and git(here, "rev-parse", "main") == shipped and not (tmp_path / "ran").exists(), got.stdout + got.stderr
+    del env["BEHIND"]
     # And with --force, after it is read, main takes it and its script runs
     ship("--force")
     assert git(here, "rev-parse", "main") != shipped and (tmp_path / "ran").exists()
@@ -77,9 +82,17 @@ def ship(tmp_path):
     stubs.mkdir()
     (stubs / "uv").write_text(f"""#!/bin/sh
 case "$*" in *"get host"|*" host "*) echo local ;; *"get data_dir") echo {tmp_path} ;; *"get dev_worlds") echo dev ;;
-  *"get player_worlds") echo express quest normal ;; *"get worlds") echo dev express quest normal ;; *" env "*) echo AGENT_PORT=1 ;; esac
+  *"get player_worlds") echo express quest normal ;; *"get worlds") echo dev express quest normal ;; *" env "*) for w; do :; done; echo AGENT_PORT=$w ;; esac
 """)
-    (stubs / "curl").write_text(f"#!/bin/sh\ncat > /dev/null\necho countdown >> {tmp_path}/calls\necho '{{}}'\n")
+    # a world's port is its name here; it says how many people it has as <tmp>/people does ("express 7"), and any other request is a countdown
+    (stubs / "curl").write_text(f"""#!/bin/sh
+cat > /dev/null
+for url; do :; done
+case "$url" in */api/worlds) w=${{url#*localhost:}}; echo "{{\\"people\\": $(sed -n "s/^${{w%%/*}} //p" {tmp_path}/people)}}"; exit ;; esac
+echo countdown >> {tmp_path}/calls
+echo '{{}}'
+""")
+    (tmp_path / "people").touch()
     for f in stubs.iterdir():
         f.chmod(0o755)
 
@@ -143,6 +156,15 @@ def test_a_world_that_does_not_hand_over_stays_as_it_is_and_ends_the_ship(ship):
     # Then the others have moved, it is never restarted, and nothing after the worlds is done
     assert code == 1 and "NOT on" in out and "quest. Their old servers run on" in out
     assert "stack.sh handover normal" in calls and "stack.sh up services" not in calls and not {"stack.sh up quest", "stack.sh go quest", "countdown"} & set(calls)
+
+
+def test_the_world_with_the_fewest_people_moves_first(ship, tmp_path):
+    # Given seven people on express, two on the quest world, and a normal world that does not say
+    (tmp_path / "people").write_text("express 7\nquest 2\n")
+    code, out, calls = ship(relayed=ALL)
+    # Then whoever holds the fullest world's move holds no other world's
+    assert code == 0, out
+    assert [c.split()[-1] for c in calls if c.startswith("stack.sh standby ")] == ["dev", "normal", "quest", "express"]
 
 
 def test_a_world_with_no_room_beside_the_others_moves_after_them(ship, tmp_path):
@@ -266,7 +288,9 @@ def test_a_ship_makes_again_what_a_preparation_left_unsigned_or_was_changed_sinc
 def test_a_ship_waits_for_the_one_under_way(ahead):
     lock = ahead.tmp / "here/.git/ship.lock"
     hold = ["/usr/bin/lockf", "-k"] if os.path.exists("/usr/bin/lockf") else ["flock"]
-    other = subprocess.Popen([*hold, str(lock), "sh", "-c", f"echo in; sleep 2; echo other-done >> {ahead.tmp}/order"], stdout=subprocess.PIPE)
+    # it lets go once the ship stands in line behind it (or never does: ten seconds)
+    waits = f"n=0; until pgrep -f '{lock} .*shi[p].sh' >/dev/null || [ $((n += 1)) -gt 100 ]; do sleep .1; done"
+    other = subprocess.Popen([*hold, str(lock), "sh", "-c", f"echo in; {waits}; echo other-done >> {ahead.tmp}/order"], stdout=subprocess.PIPE)
     other.stdout.readline()
     code, out, calls = ahead("--prepare")
     assert code == 0 and "waiting for it" in out and (ahead.tmp / "order").exists(), out

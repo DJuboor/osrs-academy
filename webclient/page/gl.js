@@ -180,11 +180,25 @@ void main() {
     return p;
   }
 
+  // A fragment shader of the client's own (AcademyGlUi), in the GLSL of its OpenGL: the names WebGL's has no more are this page's here,
+  // and what takes the flat vertices to it is written for it. While one is in use, it draws them.
+  const theirs = new Map(), uniforms = [];
+  let their = null;
+  function theirProgram(source) {
+    const p = compile(`#version 300 es
+layout(location=0) in vec4 place; layout(location=3) in vec4 coord; uniform mat4 M, P, T[3]; out vec4 tex0;
+void main() { tex0 = T[0] * coord; gl_Position = P * M * place; }`, `#version 300 es
+precision highp float; in vec4 tex0; out vec4 shown;
+` + source.replaceAll("gl_TexCoord[0]", "tex0").replaceAll("gl_FragColor", "shown").replaceAll("texture2D", "texture"));
+    return { p, targets: [T2D, 0, 0], sent: {}, at: Object.fromEntries(["M", "P", "T"].map((n) => [n, c.getUniformLocation(p, n)])) };
+  }
+
   let used = null, alphaRef = 0, alphaV = ++clock;
   const T = new Float32Array(48), O = new Float32Array(48), E = new Float32Array(48), C = new Float32Array(12);
   /** The program for the state as it is, its uniforms sent. Immediate vertices ([flat]) are already where the view puts them. */
   function ready(flat) {
-    if (keyOld) {
+    if (their) program = their;
+    else if (keyOld) {
       let nl = 0;
       if (on.light && !on.program) for (const l of lights) if (l.on) nl++;
       let n = nl * 16 + (on.alpha ? 8 : 0) + (on.fog ? 4 : 0) + (on.light ? 2 : 0) + (on.program ? 1 : 0);
@@ -441,6 +455,10 @@ void main() { o = texelFetch(s, ivec2(v), 0).bgra; if (o.a <= Q) discard; }`);
     out[o + 3] = p[3] - x * m[12] - y * m[13] - z * m[14];
   }
 
+  // ---- pictures the client draws to in place of the frame (AcademyGlUi), by its numbers; 0 is the frame
+  const frames = new Map(), stores = new Map();
+  function made(all, id, make) { let o = all.get(id); if (!o) all.set(id, o = make()); return o; }
+
   const saved = [], lists = new Map();
   let list = null;
   const gl = {
@@ -493,11 +511,31 @@ void main() { o = texelFetch(s, ivec2(v), 0).bgra; if (o.a <= Q) discard; }`);
     viewport(x, y, w, h) { flush(); vw = w; vh = h; c.viewport(x, y, w, h); },
     scissor(x, y, w, h) { flush(); c.scissor(x, y, w, h); },
     blendFunc(a, b) { flush(); c.blendFunc(a, b); },
+    blendFuncSeparate(a, b, d, e) { flush(); c.blendFuncSeparate(a, b, d, e); },
     depthMask(is) { flush(); c.depthMask(is); },
     depthFunc(f) { flush(); c.depthFunc(f); },
     cullFace(f) { flush(); c.cullFace(f); },
     alphaRef(r) { flush(); alphaRef = r; alphaV = ++clock; },
     lineWidth(w) { flush(); lineWidth = w; },
+    // the client's own pictures and shader
+    bindFramebuffer(t, id) { flush(); c.bindFramebuffer(t, id ? made(frames, id, () => c.createFramebuffer()) : target); },
+    framebufferTexture(t, at, id) { c.framebufferTexture2D(t, at, T2D, textures.get(id), 0); },
+    framebufferRenderbuffer(t, at, id) { c.framebufferRenderbuffer(t, at, c.RENDERBUFFER, stores.get(id)); },
+    framebufferStatus(t) { return c.checkFramebufferStatus(t); },
+    bindRenderbuffer(id) { c.bindRenderbuffer(c.RENDERBUFFER, made(stores, id, () => c.createRenderbuffer())); },
+    renderbufferStorage(n, format, w, h) { c.renderbufferStorageMultisample(c.RENDERBUFFER, n, format, w, h); },
+    blitFramebuffer(...a) { flush(); c.blitFramebuffer(...a); },
+    deleteFramebuffer(id) { flush(); c.deleteFramebuffer(frames.get(id) || null); frames.delete(id); },
+    deleteRenderbuffer(id) { flush(); c.deleteRenderbuffer(stores.get(id) || null); stores.delete(id); },
+    maxSamples() { return c.getParameter(c.MAX_SAMPLES); },
+    linkProgram(id, source) {
+      try { theirs.set(id, theirProgram(source)); return true; } catch (e) { console.error(e.message); return false; }
+    },
+    deleteProgram(id) { const p = theirs.get(id); if (p) { flush(); c.deleteProgram(p.p); theirs.delete(id); } },
+    useProgram(id) { flush(); their = theirs.get(id) || null; if (their) c.useProgram(used = their.p); keyOld = true; },
+    uniformAt(id, name) { return uniforms.push(c.getUniformLocation(theirs.get(id).p, name)) - 1; },
+    uniform1f(at, x) { flush(); c.uniform1f(uniforms[at], x); },
+    uniform2f(at, x, y) { flush(); c.uniform2f(uniforms[at], x, y); },
     // matrices
     matrixMode(m) { mode = m; },
     identity() { changing(current()).set(ONE); },
@@ -641,6 +679,9 @@ void main() { o = texelFetch(s, ivec2(v), 0).bgra; if (o.a <= Q) discard; }`);
       for (const t of textures.values()) c.deleteTexture(t);
       for (const b of buffers.values()) c.deleteBuffer(b);
       for (const p of programs.values()) c.deleteProgram(p.p);
+      for (const p of theirs.values()) c.deleteProgram(p.p);
+      for (const f of frames.values()) c.deleteFramebuffer(f);
+      for (const s of stores.values()) c.deleteRenderbuffer(s);
       if (blit.p) c.deleteProgram(blit.p);
       for (const of of kept.values()) for (const l of of.values()) for (const k of l) if (k.vao) c.deleteVertexArray(k.vao);
       for (const a of [arrayVao, flatVao, blit.vao]) c.deleteVertexArray(a);

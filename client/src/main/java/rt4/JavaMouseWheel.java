@@ -33,6 +33,10 @@ public final class JavaMouseWheel extends MouseWheel implements MouseWheelListen
 	@OriginalMember(owner = "client!o", name = "mouseWheelMoved", descriptor = "(Ljava/awt/event/MouseWheelEvent;)V")
 	@Override
 	public final synchronized void mouseWheelMoved(@OriginalArg(0) MouseWheelEvent event) {
+		AcademyStretch.mouse(event); // academy: Stretched Mode: the game's own coordinates
+		if (AcademyRuneLite.mouseWheel(event)) { // academy: a RuneLite plugin took it
+			return;
+		}
 		this.previousRotation = this.currentRotation;
 		this.currentRotation += event.getWheelRotation();
 	}

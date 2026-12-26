@@ -21,6 +21,8 @@ import org.rs09.consts.Items
 open class WeightBasedTable : ArrayList<WeightedItem>() {
     var totalWeight = 0.0
     val guaranteedItems = ArrayList<WeightedItem>()
+    /** academy: false for a table that only a roll the drop dials have raised already leads to: its shares stay as they are. */
+    var dialled = true
 
     override fun add(element: WeightedItem): Boolean {
         return if (element.guaranteed) {
@@ -64,7 +66,7 @@ open class WeightBasedTable : ArrayList<WeightedItem>() {
             // Weighted roll (one per table roll)
             if (isNotEmpty()) {
                 // academy: the preset's drop dials (platform.scaling.Drops) reweigh rares, charms, clues and coins
-                val weights = platform.scaling.Drops.weights(this, totalWeight)
+                val weights = if (dialled) platform.scaling.Drops.weights(this, totalWeight) else null
                 var rngWeight = RandomFunction.randomDouble(totalWeight)
                 for ((index, item) in this.withIndex()) {
                     rngWeight -= weights?.get(index) ?: item.weight

@@ -38,6 +38,7 @@ web/map/renderer/build-map
 # the kernel's golden files (87 MB): the server's tests read them, its images do not
 server/src/test/kernel-golden
 server/tools/cache/osrs
+server/tools/cache/osrs.zip
 server/tools/cache/models
 server/tools/cache/target
 server/tools/cache/base

@@ -10,6 +10,8 @@ import html
 import json
 from pathlib import Path
 
+from render import url
+
 ZERO_MEANS = {"drop_cap": "none", "clue_floor": "none", "payout_cap": "no cap", "ge_bot_hourly_cap": "no cap", "ge_bot_bid": "bots don't buy",
               "mining_ticks": "2009's", "smithing_ticks": "2009's"}
 
@@ -41,7 +43,7 @@ def template(table: dict):
 
     def render(name: str, args: list[str]) -> str | None:
         if name == "presets":
-            head = "".join(f'<th><a href="/w/{html.escape(p["label"])}_preset">{html.escape(p["label"])}</a></th>' for p in presets.values())
+            head = "".join(f'<th><a href="{url(p["label"] + " preset")}">{html.escape(p["label"])}</a></th>' for p in presets.values())
             rows = "".join("<tr>" + row_head(k) + "".join(f"<td>{html.escape(value(k, p['dials'].get(k), dials[k].get('unit', '')))}</td>"
                                                           for p in presets.values()) + "</tr>" for k in dials)
             return f'<div class="table-wrap"><table class="wikitable"><tr><th>Setting</th>{head}</tr>{rows}</table></div>'

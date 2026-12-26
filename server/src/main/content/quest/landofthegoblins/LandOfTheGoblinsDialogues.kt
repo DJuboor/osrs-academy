@@ -149,6 +149,66 @@ class GrubfootLotgDialogue : DialogueLabeller() {
     }
 }
 
+/** Dorgesh-Kaan's people on the surface goblin at the player's side: a guard's or a citizen's three talks, or a council member's. */
+class GrubfootInCityDialogue(private val talk: String) : DialogueLabeller() {
+    override fun addConversation() {
+        exec { player, _ -> loadLabel(player, talk) }
+
+        label("guard1")
+            npc(ChatAnim.ASKING, "What are you doing in the city, surface goblin?")
+            npc(ChatAnim.NEUTRAL, GRUBFOOT, "I looking for Chosen Commander!")
+            npc(ChatAnim.ASKING, "Commander of the guard?")
+            player("He means Zanik.")
+            npc("Zanik's not any kind of commander. She'd never fit into a command structure, she's too independent.")
+            npc("Anyway, I think I saw her with Oldak earlier. You should check his workshop.")
+        label("guard2")
+            npc("I'm keeping an eye on you, surface goblin.")
+            npc(ChatAnim.WORRIED, GRUBFOOT, "I not make any trouble!")
+        label("guard3")
+            npc(ChatAnim.ANGRY, "A surface goblin in the city? That's against the rules!")
+            player("Mistag said that Grubfoot could come in as long as he stayed with me.")
+            npc("Carry on, then. But I'm keeping an eye on you.")
+
+        label("citizen1")
+            npc(ChatAnim.AMAZED, "Eek! A goblin!")
+            player("But...you're a goblin.")
+            npc(ChatAnim.WORRIED, "Yes, but a goblin from the surface.")
+            npc(ChatAnim.WORRIED, GRUBFOOT, "I not mean any harm. Just here to see Chosen Commander.")
+            npc(ChatAnim.ASKING, "Chosen Commander?")
+            player("He means Zanik.")
+            npc("Zanik? I should hope that fool isn't in command of anything!")
+        label("citizen2")
+            npc("Hello?")
+            npc(ChatAnim.ASKING, GRUBFOOT, "Where is Chosen Commander?")
+            npc(ChatAnim.ASKING, "Who?")
+            player("He means Zanik.")
+            npc(ChatAnim.NEUTRAL, GRUBFOOT, "Yes. Zanik is Chosen Commander.")
+            npc(ChatAnim.ASKING, "Oh? Chosen by whom?")
+            npc(ChatAnim.HAPPY, GRUBFOOT, "Big High War God! He choose Zanik to lead all goblins into new age!")
+            npc(ChatAnim.WORRIED, "The war god? Oh no!")
+            player(ChatAnim.WORRIED, "It's okay! Zanik isn't in league with any war god.")
+            player("Grubfoot, you probably shouldn't mention the Big High War God down here. He's not exactly popular with the Dorgeshuun.")
+        label("citizen3")
+            npc(ChatAnim.ASKING, "What happened to your eyes?")
+            npc(ChatAnim.NEUTRAL, GRUBFOOT, "Nothing wrong with my eyes.")
+            player("Grubfoot is a goblin from the surface. They all have eyes that size.")
+            npc(ChatAnim.HAPPY, "Oh! Welcome to the city, surface goblin! What are you doing down here?")
+            npc(ChatAnim.NEUTRAL, GRUBFOOT, "I looking for Chosen Commander.")
+            player("He means Zanik.")
+            npc("Zanik? She's no commander.")
+            npc("I think she's in Oldak's workshop at the moment.")
+
+        label("council")
+            npc(ChatAnim.ASKING, "A surface goblin? What are you doing in the city?")
+            npc(ChatAnim.NEUTRAL, GRUBFOOT, "Miner person say I can come in.")
+            player("Mistag said that Grubfoot could come into the city as long as he stayed with me.")
+            npc("That is somewhat irregular, but I suppose it is reasonable. Welcome to the city, surface goblin! What brings you to Dorgesh-Kaan?")
+            npc(ChatAnim.NEUTRAL, GRUBFOOT, "I looking for Chosen Commander.")
+            player("He means Zanik.")
+            npc("Ah yes, of course. I think she has been helping Oldak with his experiments recently. You should check Oldak's workshop.")
+    }
+}
+
 /** Zanik in Oldak's workshop (6394/6393): the dream, the promise, and the news from the crypt. */
 class ZanikLabDialogue : DialogueLabeller() {
     override fun addConversation() {

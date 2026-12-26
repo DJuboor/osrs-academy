@@ -1113,7 +1113,7 @@ class HopeDevourer(npc: DungeonMonster) : BossFight(npc) {
  *   only softens, while one is (2012-05, and the wiki's since). Whoever stands under him is crushed, whatever they pray.
  * - Jagex's files have a body for each set of open eyes and an animation for each set that shuts or opens; [look] is which.
  * A fan server's: that prayer leaves 60% of his magic. Ours: his highest hits ([MOST]; "450-989" of the old life points on the wiki of 2012, no
- * level named), and that he says how his hide takes it once to each fighter till an eye changes. 2012's edits that a shut eye makes him hit
+ * level named), that he stands still over whoever is under him till he crushes them, and that he says how his hide takes it once to each fighter till an eye changes. 2012's edits that a shut eye makes him hit
  * harder in its style name no figure, and Jagex's strength bonuses are the same on all eight bodies: left out.
  */
 class WorldGorger(npc: DungeonMonster) : BossFight(npc) {
@@ -1127,7 +1127,6 @@ class WorldGorger(npc: DungeonMonster) : BossFight(npc) {
     /** The eyes shut ([bit]s) as his body last heard of it, and the tick his lids are down and he takes that look. */
     private var heard = 0
     private var lookAt = -1
-    private var stompAt = 0
     val eyes = ArrayList<DungeonMonster>()
 
     override val handler = object : MultiSwingHandler(true,
@@ -1144,6 +1143,7 @@ class WorldGorger(npc: DungeonMonster) : BossFight(npc) {
         override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
         override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
         override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            if (stomp()) { npc.properties.combatPulse.setCombatFlags(victim); return -1 } // in a swing's place
             next = attacks[if (shut() == 0) 0 else 1]
             done.merge(next.style, 1, Int::plus)
             return super.swing(entity, victim, state)
@@ -1228,19 +1228,18 @@ class WorldGorger(npc: DungeonMonster) : BossFight(npc) {
         if (npc.id != id) npc.transformWithHpCarryover(id)
     }
 
-    /** He crushes whoever is under him, once a swing, whatever they pray. */
-    private fun stomp() {
-        val now = getWorldTicks()
-        if (now < stompAt) return
+    /** He crushes whoever is under him, one of his attacks and so in a swing's place, once it is due, whatever they pray; false with nobody there. */
+    private fun stomp(): Boolean {
         val under = OccultBosses.under(this)
-        if (under.isEmpty()) return
-        stompAt = now + npc.properties.attackSpeed
+        if (under.isEmpty()) return false
+        if (npc.properties.combatPulse.getNextAttack() > getWorldTicks()) { npc.walkingQueue.reset(); return false } // he stands over them till then
         npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
         npc.animator.forceAnimation(Bosses.anim(14894))
         for (p in under) {
             sendMessage(p, "The creature crushes you as you move beneath it.")
             p.impactHandler.manualHit(npc, 1 + RandomFunction.random(most), HitsplatType.NORMAL)
         }
+        return true
     }
 
     override fun died() { eyes.filter { it.isActive }.forEach { poofClear(it) }; eyes.clear() }
