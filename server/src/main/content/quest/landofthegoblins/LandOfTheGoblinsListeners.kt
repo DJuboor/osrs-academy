@@ -505,7 +505,7 @@ class LotgCompanion(id: Int, location: Location, val owner: Player) : NPC(id, lo
         }
         if (id == GRUBFOOT && !greetedCity && owner.dialogueInterpreter.dialogue == null && LandOfTheGoblins.DORGESH_KAAN_CITY.insideBorder(location)) {
             greetedCity = true
-            DialogueLabeller.open(owner, GrubfootLotgDialogue("city"), this)
+            openDialogue(owner, GrubfootLotgDialogue("city"), this) // not DialogueLabeller.open, which would stop him following
         }
     }
 }

@@ -100,6 +100,22 @@ class LandOfTheGoblinsTest {
         }
     }
 
+    /** A player who walks on without an answer still has him at their heels. */
+    @Test
+    fun grubfoot_keeps_following_while_his_choice_is_open() {
+        TestUtils.getMockPlayer("lotg-walks-on").use { p ->
+            stage(p, LandOfTheGoblins.STARTED)
+            p.location = Location.create(2719, 5334, 0)
+            LotgCompanion.summon(p, LandOfTheGoblins.GRUBFOOT)
+            val grubfoot = LotgCompanion.of(p, LandOfTheGoblins.GRUBFOOT)!!
+            TestUtils.advanceTicks(2, false)
+            assertTrue(p.dialogueInterpreter.dialogue?.file is content.quest.landofthegoblins.GrubfootLotgDialogue)
+            p.location = Location.create(2719, 5341, 0) // as far as the floor goes, and near enough that he is not brought along
+            TestUtils.advanceTicks(15, false)
+            assertTrue(grubfoot.location.withinDistance(p.location, 2), "at ${grubfoot.location}")
+        }
+    }
+
     /** No random event's zombie or shade walks among Dorgesh-Kaan's people. */
     @Test
     fun no_undead_stand_in_the_city() {
