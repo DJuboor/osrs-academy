@@ -79,7 +79,10 @@ def ship(tmp_path):
 case "$*" in *"get host"|*" host "*) echo local ;; *"get data_dir") echo {tmp_path} ;; *"get dev_worlds") echo dev ;;
   *"get player_worlds") echo express quest normal ;; *"get worlds") echo dev express quest normal ;; *" env "*) echo AGENT_PORT=1 ;; esac
 """)
-    (stubs / "curl").write_text(f"#!/bin/sh\ncat > /dev/null\necho countdown >> {tmp_path}/calls\necho '{{}}'\n")
+    # a world says how many are on it, and takes its countdown
+    (stubs / "curl").write_text(f"""#!/bin/sh
+case "$*" in */api/worlds) echo '{{"people": 0}}' ;; *) cat > /dev/null; echo countdown >> {tmp_path}/calls; echo '{{}}' ;; esac
+""")
     for f in stubs.iterdir():
         f.chmod(0o755)
 

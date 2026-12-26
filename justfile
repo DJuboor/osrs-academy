@@ -91,6 +91,12 @@ prune *args:
 test:
     deploy/ship/slot.sh deploy/gate.sh
 
+# (about two minutes; its scripts run for real with ssh, docker and curl stood in for. The gate runs its config's and issues' alone)
+# deploy/'s own tests: the ship, the stack, the hosts' scripts, AWS, the load test
+[group('operate a host')]
+test-deploy *args:
+    uv run -q --with pyyaml --with pytest pytest -q deploy "$@"
+
 # (main built in .worktrees/aws with config.aws.yaml, RA_CONFIG another: boot the dev world and read its log, then the
 # players' worlds and the services; --client-required: the worlds refuse older clients at login until they update themselves to
 # this one; --relay: fit the relay to the worlds that restart (deploy/README.md); --dev: this tree's commit on the dev world of config.yaml only; --help: the plan, nothing shipped)
