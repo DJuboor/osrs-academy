@@ -268,6 +268,7 @@ public final class GlTexture extends SecondaryNode {
 			if (this.pixels == null || this.pixels.length != size * size) {
 				this.pixels = this.texture.generateArgbPixels(size, this.mirrored, size, 1.0D, archive, provider, false);
 			}
+			Texture.setBrightness(1.0D); // academy: as painting it leaves it: the texture that asks is finished as bright
 			return this.pixels;
 		} else {
 			return null;

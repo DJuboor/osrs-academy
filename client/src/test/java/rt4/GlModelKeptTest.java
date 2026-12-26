@@ -1,6 +1,8 @@
 package rt4;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import java.lang.reflect.Field;
@@ -9,7 +11,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-/** A scenery's model is kept from area to area, and what is on the card for it is shared by all its copies. */
+/** Models and textures are kept from area to area, and what is on the card for a model is shared by all its copies. */
 public class GlModelKeptTest {
 	private final TextureProvider provider = Rasteriser.textureProvider;
 
@@ -68,5 +70,19 @@ public class GlModelKeptTest {
 		assertTrue(copy.canMerge());
 		copy.createModel();
 		assertFalse(copy.canMerge());
+	}
+
+	/** A texture painted from another is finished as bright as the other left the paint, whether that one is painted now or was kept. */
+	@Test
+	public void aKeptTextureLeavesTheBrightnessThatPaintingItDoes() {
+		byte[] fill = new byte[20]; // one operation, a plain fill, for the colour and the alpha
+		fill[0] = 1;
+		fill[3] = (byte) 255;
+		GlTexture inner = new GlTexture(new Buffer(fill));
+		int[] first = inner.getPixels(true, null, null);
+		assertEquals(1.0D, Texture.brightness, 0.0D);
+		Texture.setBrightness(0.7D); // as the next texture that is painted from it begins
+		assertSame(first, inner.getPixels(true, null, null));
+		assertEquals(1.0D, Texture.brightness, 0.0D);
 	}
 }
