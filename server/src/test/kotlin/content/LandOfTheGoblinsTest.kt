@@ -85,6 +85,29 @@ class LandOfTheGoblinsTest {
         }
     }
 
+    /** In the city Grubfoot marvels at it, then asks what to do as he does when talked to. */
+    @Test
+    fun grubfoot_marvels_at_the_city_and_offers_what_he_does_anywhere() {
+        TestUtils.getMockPlayer("lotg-marvels").use { p ->
+            stage(p, LandOfTheGoblins.STARTED)
+            p.location = Location.create(2719, 5334, 0)
+            LotgCompanion.summon(p, LandOfTheGoblins.GRUBFOOT)
+            LotgCompanion.of(p, LandOfTheGoblins.GRUBFOOT)!!.tick()
+            val talk = p.dialogueInterpreter.dialogue?.file as content.quest.landofthegoblins.GrubfootLotgDialogue
+            talk.handle(0, 0) // his line, then
+            assertEquals(228, p.interfaceManager.chatbox?.id, "'Follow me.' or 'I need to do something else.'")
+            assertFalse(LabelRunOn.reaches(p, content.quest.landofthegoblins.GrubfootLotgDialogue("city"), "city", "followme"), "it waits for the choice")
+        }
+    }
+
+    /** No random event's zombie or shade walks among Dorgesh-Kaan's people. */
+    @Test
+    fun no_undead_stand_in_the_city() {
+        val there = core.game.system.config.NPCSpawner.spawns().filter { LandOfTheGoblins.DORGESH_KAAN_CITY.insideBorder(it.location) }
+        assertTrue(there.isNotEmpty())
+        assertEquals(emptyList<Int>(), there.map { it.id }.filter { core.cache.def.impl.NPCDefinition.forId(it).name in listOf("Zombie", "Shade") })
+    }
+
     @Test
     fun the_stage_is_varbit_4105_and_completion_shows_18() {
         TestUtils.getMockPlayer("lotg-varbit").use { p ->
