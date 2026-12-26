@@ -487,6 +487,16 @@ class PassageTest {
         assertNull(Passage.busy(p, Passage.held()))
     }
 
+    @Test fun aMessengerOnHisWayComesToThemThere() {
+        val p = player("pass_letter")
+        core.api.setQuestStage(p, content.data.Quests.DESERT_TREASURE, 100)
+        content.boss.nex.FrozenDoor.scheduleMessenger(p)
+        val login = content.boss.nex.FrozenDoor.Login().also { core.game.world.GameWorld.loginListeners += it } // a test's world has none
+        val (q) = try { move(p) } finally { core.game.world.GameWorld.loginListeners -= login }
+        TestUtils.advanceTicks(60, false)
+        assertEquals(1, q.inventory.getAmount(content.boss.nex.NexIds.LETTER)); assertEquals(0, p.inventory.getAmount(content.boss.nex.NexIds.LETTER))
+    }
+
     @Test fun aHolidaysVisitorKeepsThemWaitingOnlyWhileItIsThere() {
         val p = player("pass_visitor")
         for (way in listOf("its time is up", "sent away", "taken out of the world")) {

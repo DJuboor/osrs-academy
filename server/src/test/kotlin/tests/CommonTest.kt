@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import platform.relay.Common
 
+@Suppress("UNCHECKED_CAST")
 /** What a world's players share goes from one server to another once (platform.relay.Common); here both are this one. */
 class CommonTest {
     companion object { init { TestUtils.preTestSetup() } }
@@ -36,6 +37,19 @@ class CommonTest {
             Common.add(with)
             assertEquals(1, lies(532).size); assertEquals(1, lies(526).size, "sent once")
         } }
+    }
+
+    @Test fun aLanderSailsWhenItWasTo() {
+        core.game.activity.ActivityManager.register(content.minigame.pestcontrol.PestControlActivityPlugin())
+        val a = platform.bots.minigames.pestcontrol.Lander.NOVICE.activity!!
+        a.sailsIn(260)
+        val world = sent(Common.pack(emptyList()))
+        a.sailsIn(480); Common.unpack(world)
+        assertEquals(260, a.ticksToDeparture())
+        Common.unpack(sent(Common.pack(emptyList())).also { (it["landers"] as MutableList<Any?>)[0] = 3L })
+        assertEquals(60, a.ticksToDeparture(), "not before its crew is here")
+        a.sailsIn(480); Common.unpack(world.also { it.remove("landers") })
+        assertEquals(480, a.ticksToDeparture(), "an older server says nothing of it")
     }
 
     @Test fun whatTheStoreGetsAfterItWentGoesWithTheNextWhoLeaveAndUndoesNothingThere() {

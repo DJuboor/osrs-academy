@@ -318,6 +318,13 @@ public final class PestControlActivityPlugin extends ActivityPlugin {
 	}
 
 	/**
+	 * The lander sails when it was to on the server before this one, at an update (academy: platform.relay.Common), but not before those who are yet to come are here: its bots go ashore in the last half minute with nobody aboard.
+	 */
+	public void sailsIn(int ticks) {
+		this.ticks = 500 - Math.max(ticks, 60);
+	}
+
+	/**
 	 * Updates the player count for all players in the lander.
 	 */
 	public void updatePlayerCount() {
