@@ -190,7 +190,7 @@ class PassageTest {
         assertTrue(stays.renderInfo.localPlayers.map { it.index }.containsAll(held))
         PacketProcessor.enqueue(Packet.PlayerAction(stays, 0, near.index)); TestUtils.advanceTicks(1, false)
         assertTrue((stays.session as MockSession).getPacketsWithOpcode(70).any { "busy" in String(it, Charsets.ISO_8859_1) })
-        TestUtils.advanceTicks(core.tools.secondsToTicks(12), false); PlayerRenderer.build(stays)
+        TestUtils.advanceTicks(core.tools.secondsToTicks(20), false); PlayerRenderer.build(stays)
         assertFalse(stays.renderInfo.localPlayers.any { it.index in held }, "but not for ever")
         // the next server: they come after the one who has them in view
         val text = Passage.pack(p.also { q -> q.renderInfo.localPlayers.clear(); listOf(near, far).forEach { q.renderInfo.localPlayers.add(it) } }).toJSONString()

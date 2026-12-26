@@ -422,7 +422,7 @@ object Crossing {
                     "world" -> {
                         done("read")
                         align(m)
-                        due = (m["began"] as Number).toLong() + core.ServerConstants.TICK_MS * 5 / 6 // a little before the other's: this one rests when players come
+                        due = (m["began"] as Number).toLong() + core.ServerConstants.TICK_MS / 2 // half a tick from the other's: they never work at once, and one who comes as this rests is sent the next tick well within one
                         theirs = (m["theirs"] as Map<String, Number>).mapValues { it.value.toInt() }
                         Repository.players.reserved = theirs.values.toSet()
                         pages = (m["pages"] as? Number)?.toInt() ?: 0

@@ -327,8 +327,8 @@ object Passage {
         s.leave()
     }
 
-    /** Ticks one who is on the other server stays in view here, as they last stood: twelve seconds, longer than a crowd takes to go. One who comes sooner takes their place (core.game.world.update.PlayerRenderer.view). */
-    private val STAND: Int get() = core.tools.secondsToTicks(12)
+    /** Ticks one who is on the other server stays in view here, as they last stood: twenty seconds, longer than a crowd takes to go. One who comes sooner takes their place (core.game.world.update.PlayerRenderer.view). */
+    private val STAND: Int get() = core.tools.secondsToTicks(20)
 
     // ---- in ----
 
