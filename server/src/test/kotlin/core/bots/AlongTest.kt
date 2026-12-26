@@ -15,7 +15,6 @@ import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.world.GameWorld
 import core.game.world.map.Location
-import core.game.world.map.Point
 import core.game.world.repository.Repository
 import org.json.simple.JSONObject
 import org.json.simple.parser.JSONParser

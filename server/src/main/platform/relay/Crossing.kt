@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit
  *   and whatever fails leaves this server as it was ([state] says why).
  * - `try`: everyone as they are now, made there and dropped again, until it does so quickly; `ready`. One who can't be made there
  *   ends the update with nobody moved. The bots about them come with it and stay (platform.bots.Along).
- * - `world`, with the first players: the shared state goes whole ([Common]) and is the next server's from there on; each bot is
+ * - `world`, with the first players, or a tick before them where they are many: the shared state goes whole ([Common]) and is the next server's from there on; each bot is
  *   where it stands now.
  * - `players`: those who go this tick. It makes them, answers `here`, and waits: only on `go` do they live there, and only after
  *   `go` are they gone here, so at every moment one server has a player. Both game threads stand still between the two.
