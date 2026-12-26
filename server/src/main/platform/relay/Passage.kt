@@ -6,6 +6,7 @@ import content.system.groupfinder.GroupFinder
 import content.skill.hunter.HunterManager
 import core.api.log
 import core.api.reinitVarps
+import content.area.varrock.StrayDogNPC
 import content.skill.summoning.Familiar
 import core.game.interaction.MovementPulse
 import core.game.component.Component
@@ -166,7 +167,7 @@ object Passage {
                 else -> if (deep && (v.javaClass.isSynthetic || '$' in v.javaClass.name)) look(v, false)
             }
         }
-        for (p in pulses) if (p.isRunning && p !is PacketProcessor.Walk && (p as? MovementPulse)?.mover !is Familiar) { // a walk goes along, and a familiar follows on there
+        for (p in pulses) if (p.isRunning && p !is PacketProcessor.Walk && (p as? MovementPulse)?.mover.let { it !is Familiar && it !is StrayDogNPC }) { // a walk goes along, a familiar follows on there, and a stray dog finds somebody else
             hand.clear(); look(p, true)
             if (hand.isEmpty()) continue
             val from = since[p] ?: GameWorld.ticks

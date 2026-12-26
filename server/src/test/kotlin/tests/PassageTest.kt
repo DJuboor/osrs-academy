@@ -412,6 +412,16 @@ class PassageTest {
         assertNotEquals(19175, RegionManager.getObject(at)?.id)
     }
 
+    @Test fun aStrayDogAtTheirHeelsKeepsNobodyWaiting() {
+        val p = player("pass_dog")
+        val dog = content.area.varrock.StrayDogNPC().construct(5918, p.location.transform(1, 0, 0)) as content.area.varrock.StrayDogNPC
+        dog.init(); npcs += dog
+        dog.pulseManager.run(dog.getFollowPulse(p))
+        TestUtils.advanceTicks(3, false)
+        assertTrue(dog.pulseManager.hasPulseRunning(), "it follows them")
+        assertNull(Passage.busy(p, Passage.held()))
+    }
+
     @Test fun aHolidaysVisitorKeepsThemWaitingOnlyWhileItIsThere() {
         val p = player("pass_visitor")
         for (way in listOf("its time is up", "sent away", "taken out of the world")) {
