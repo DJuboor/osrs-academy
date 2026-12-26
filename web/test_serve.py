@@ -1081,11 +1081,13 @@ def test_every_page_is_served_with_its_links_and_the_security_headers(base):
 
 def test_the_pages_offer_the_browser_client_only_where_there_is_one():
     # Given the pages that say how to get into the game
-    for name in ("home", "download"):
+    for name in ("home", "download", "worlds", "shell"):
         text = (serve.HERE / "pages" / f"{name}.html").read_text()
         # Then with the browser client on they link it, and without it they have no word of it, nor a stray mark
         on, off = serve.ai_form(text, True, "play"), serve.ai_form(text, False, "play")
-        assert '<a class="btn big" href="{{link.play}}">Play in browser</a>' in on
+        assert ('<a class="btn play" href="{{link.play}}">Play</a>' if name == "shell" else '<a class="btn big" href="{{link.play}}">Play in browser</a>') in on
+        # And a button that says Play never leads to a new account
+        assert not re.search(r'href="/signup">[^<]*[Pp]lay', on + off)
         assert "browser" not in off.lower() and "link.play" not in off and "play-->" not in on + off
 
 
@@ -1308,9 +1310,9 @@ def test_signing_in_sets_an_httponly_session_cookie_and_the_header_names_the_acc
     assert any(c.startswith("ra_name=greenthumb;") and "HttpOnly" not in c for c in set)
     # And the header says Sign in when signed out, and the account's menu when signed in
     out = ask(base + "/hiscores")[2].decode()
-    assert 'class="signin" href="/account">Sign in</a>' in out and "data-signout" not in out
+    assert 'class="signin" href="/account">Sign in</a>' in out and 'signup" href="/signup">Sign up</a>' in out and "data-signout" not in out
     signed = ask(base + "/hiscores", headers={"Cookie": f"ra_session={'a' * 64}; ra_name=greenthumb"})[2].decode()
-    assert "Greenthumb ▾" in signed and 'href="/account">Characters</a>' in signed and 'href="/connect">MCP &amp; Bots</a>' in signed and "data-signout" in signed
+    assert "Greenthumb ▾" in signed and 'href="/account">Characters</a>' in signed and 'href="/connect">MCP &amp; Bots</a>' in signed and "data-signout" in signed and "Sign up" not in signed
     # And an action without the password carries the cookie's session to the world, and signing out clears both cookies
     cookies_of(base + "/api/account/characters", b'{"name":"greenthumb"}', {"Cookie": f"ra_session={'a' * 64}"})
     assert world.calls[-1][2]["session"] == "a" * 64 and world.calls[-1][2]["password"] == ""

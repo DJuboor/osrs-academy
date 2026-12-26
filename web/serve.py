@@ -2191,7 +2191,7 @@ class Handler(BaseHTTPRequestHandler):
         fill["account.name"] = html.escape(who)
         fill["account.menu"] = (f'<details class="acct"><summary>{html.escape(who.replace("_", " ").title())} ▾</summary><div class="acct-menu">'
                                 '<a href="/account">Characters</a><a href="/connect">MCP &amp; Bots</a><button type="button" data-signout>Sign out</button></div></details>'
-                                if who else '<a class="signin" href="/account">Sign in</a>')
+                                if who else '<a class="signin" href="/account">Sign in</a><a class="btn quiet signup" href="/signup">Sign up</a>')
         # the way to the staff portal, for a staff account's sign-in only (the header on every page, a line on the Account page)
         staff = bool(who) and s.is_staff(self.cookies().get(SESSION_COOKIE, ""), self.address())
         fill["nav.admin"] = '<a href="/admin" data-nav="admin">Admin</a>' if staff else ""

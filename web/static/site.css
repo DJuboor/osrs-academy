@@ -639,9 +639,10 @@ main > *, .pair > * { min-width: 0; }
     .hero h1 { font-size: 32px; }
     .bar { padding: 8px 10px; gap: 6px 8px; }
     .bar nav { order: 3; flex-basis: 100%; justify-content: center; gap: 0 14px; }
-    .bar .play { margin-left: auto; }
+    /* signing in, signing up and playing share the first line with the name: Discord and the source are in the footer */
+    .bar .gh { display: none; }
+    .bar .btn { padding: 4px 6px; }
     .bar .signin, .bar .acct { margin-left: auto; }
-    .bar .signin + .play, .bar .acct + .play { margin-left: 0; }
     .steps, .tiles, .tiles.three { grid-template-columns: 1fr; }
     .dl, .tools, .pair { grid-template-columns: 1fr; }
     table.who th, table.who td { padding: 6px 4px; }
