@@ -1921,6 +1921,7 @@ export class Replay {
         const out: [number, number, string][] = [];
         for (const t of this.tracks.values()) {
             if (!this.shows(t.e.n, t.e.id != null)) continue;
+            if (t.e.id != null && !this.players.form(t.e.id)) continue; // nobody stands there
             if (!this.floorVisible(this.drawLevel(t.x1, t.z1, t.level))) continue;
             const [x, z] = this.at(t, now);
             if (Math.abs(x - cx) <= reach && Math.abs(z - cz) <= reach)

@@ -252,6 +252,7 @@ export class LiveMap {
         const out: [number, number, string][] = [];
         const near = (x: number, z: number) => Math.abs(x - cx) <= reach && Math.abs(z - cz) <= reach;
         for (const t of this.ents.values()) {
+            if (t.e.id != null && !this.players.form(t.e.id)) continue; // nobody stands there
             const at = this.where(t.e.n)!;
             if (near(at.x, at.z) && t.e.n !== this.followName) out.push([at.x, at.z, t.e.id != null ? "#ffff00" : "#ffffff"]);
         }
