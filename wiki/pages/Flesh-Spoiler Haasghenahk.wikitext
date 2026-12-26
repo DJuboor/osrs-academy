@@ -2,36 +2,51 @@
 
 == Getting there ==
 * He waits behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
-* His combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level: it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. A hard mode floor's is always its highest.
+* His combat level is the highest he has at or below one and a half times the level of the floor's monsters, or his lowest if none is. That level follows your party's best combat level: it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. A hard mode floor's is always its highest.
 
 == Levels ==
-The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside; then the great eye's life points, and each spawn's level, life points and melee hit:
+The combat level follows the floor, as above. Each level a floor can give, his life points, the most his light, his eyeball and his flesh-spoiling can hit, and what a slam does; then each spawn's level, life points and highest hit. The great eye he turns into has the same life points again and hits as hard:
 {| class="wikitable"
-! Level !! Life points !! Melee !! Magic !! Eye's life points !! Spawn level !! Life points !! Melee
+! Level !! Life points !! Magic and melee !! Slam !! Spawn level !! Life points !! Melee
 |-
-| 84 || 252 || 9 || 9 || 237 || 45 || 45 || 5
+| 84 || 125 || 27 || 15 to 20 || 45 || 75 || 6
 |-
-| 151 || 453 || 16 || 16 || 432 || 62 || 62 || 6
+| 151 || 297 || 35 || 19 to 26 || 62 || 108 || 7
 |-
-| 191 || 573 || 20 || 20 || 546 || 72 || 72 || 7
+| 191 || 389 || 40 || 22 to 30 || 72 || 129 || 8
+|-
+| 219 || 455 || 43 || 24 to 32 || 79 || 143 || 9
 |}
 
 == The fight ==
-The fight has two parts: the Flesh-Spoiler himself, then the great eye he bursts into.
-* '''First form''': he fights in magic and melee.
-* '''The pulse''': every 25 ticks, in both forms, everyone in the room takes up to his usual magic hit, through prayer.
-* '''Crushing''': every fourth tick, in both forms, anyone standing under him takes up to his usual melee hit, through prayer.
-* '''The burst''': the first blow that would kill him does nothing. He stops fighting, and for five ticks nothing hurts him. Then he bursts into a '''great eye''' at full life points.
-* '''The eye''' doesn't move and doesn't attack: it only pulses and crushes. It has to be killed.
-* '''Flesh-Spoiler spawn''': five fly out of the burst to tiles within six of the room's middle and rise three ticks later, at his level's step, each going for a player of the party at random. They vanish when the eye dies.
+The fight has two parts: the Flesh-Spoiler himself, then the great eye he bursts into. In both he attacks every 8 ticks.
+
+'''The first form.'''
+* '''His light''' is magic, at one player from afar. Protect from Magic stops it whole. It is all he uses until it meets a Protect from Magic for the first time.
+* '''His eyeball''' is melee: he shoots it out of its socket at a player beside him. Protect from Melee stops it whole.
+* From then on he goes by what you prayed as he last struck: the eyeball for someone who prayed against magic, the light for someone who prayed against melee, either for someone who prayed against neither. He walks up to you to use the eyeball, but after 8 ticks out of reach he uses his light.
+* One attack in five is a light on everyone in the room.
+* In a party he goes from one player to another. But '''if you have Protect from Melee on as the eyeball lands, he stays on you''': he uses only the eyeball on you, with his light on the whole room one time in five, until an eyeball lands without that prayer or you die or leave.
+* '''The slam''': anyone who stands under him is hit at once, through prayer, and every 5 ticks while they stay ("The creature slams down on you from above!").
+
+'''In both forms''', every 25 ticks (15 seconds) his '''flesh-spoiling''' hits everyone in the room for anything from 1 up to his highest hit, whatever they pray.
+
+'''The burst.''' The blow that would kill him makes him swell up instead. Nothing hurts him for 6 ticks, then he bursts.
+* '''The great eye''' is left standing in the middle of where he was, at full life points. It doesn't move and doesn't slam. Its light reaches the whole room, and Protect from Magic stops it.
+* '''Five Flesh-Spoiler spawn''' fly out and land 3 ticks later. They run, and all of them go for one player until that player dies or leaves. Each attacks every 3 ticks and can leap at you from a tile off. Protect from Melee stops them whole. They drop nothing, and they die with the eye.
 
 == Killing it ==
-* He has to be killed twice, and the second time from full life points: keep food for the eye.
-* Neither the pulse nor the crush can be prayed against. The pulse comes every 25 ticks wherever you stand; the crush only if you stand under him.
-* The spawn need not be killed: killing the eye ends the fight and removes them.
+* Ranged lands on him and on the eye most easily. In melee, stab: crush is by far the worst.
+* '''Hold him with prayer.''' Stand beside him with Protect from Magic on and let his light strike you. Then turn to Protect from Melee before his next attack, 8 ticks later. The eyeball does nothing and he is yours: leave Protect from Melee on. If a light lands instead, or he turns to someone else, go back to Protect from Magic and try again.
+* Held like that, all that hurts the holder is one light in five attacks and the flesh-spoiling. In a party the holder does this and everyone else keeps Protect from Magic on.
+* Never stand under him.
+* Nothing stops the flesh-spoiling. Count 25 ticks and keep your life points above his highest hit.
+* You have to take off his whole life points twice. Keep food for the eye.
+* When the spawn land, whoever they run at turns to Protect from Melee, and the others stay on Protect from Magic. Alone it depends on your armour. The spawn mostly miss metal armour and the eye's light seldom does, so there keep Protect from Magic on. In robes or leather the spawn and the light do about as much harm as each other: pray against either, and kill the eye fast.
+* The spawn need not be killed. Together they have more life points than the eye, and killing the eye ends the fight.
 
 == Drops ==
-* One pair of '''platelegs''' when the eye dies, left where it died (or at the feet of whoever killed it, if that tile can't be walked to) for anyone in the party to take. Their tier follows the eye's combat level: Novite below level 26, then one tier for every 13 levels (Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite, Promethium), and Primal from level 143.
+* One pair of '''platelegs''' when the eye dies, left where it died (or at the feet of whoever did it the most damage, if that tile can't be walked to) for anyone in the party to take. Their tier follows the eye's combat level, a little below his own (79, 144, 182 and 209 for the four levels above): Novite below level 26, then one tier for every 13 levels (Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite, Promethium), and Primal from level 143.
 * One kill in ten, the platelegs are of any of the eleven tiers instead, each as likely, so every kill has a chance at the Primal platelegs.
 * A '''ladder''' out of the dungeon appears on the wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
 

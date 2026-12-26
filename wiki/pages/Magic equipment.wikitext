@@ -4,6 +4,7 @@ For a caster, gear does two jobs: '''Magic attack''' makes spells land, and an '
 == More damage ==
 * The arcane necklaces: [[Arcane pulse necklace|pulse]] 5%, [[Arcane blast necklace|blast]] 10%, [[Arcane stream necklace|stream]] 15%.
 * The [[Chaotic staff]] 20%, the [[Gravite staff]] 5%.
+* Inside [[Daemonheim]], its own staves: the empowered elemental staves 10%, the catalytic 15%, the empowered catalytic 20%, the Doomcore 25% and the celestial catalytic 30%.
 * On a [[Slayer]] task, any [[slayer helmet]] or a [[hexcrest]]: 15%.
 The [[Dungeoneering]] rewards trader sells the necklaces and the two staves for tokens. The [[polypore staff]] (80 Magic) and the [[trident of the swamp]] (78 Magic) cast a spell of their own, with no runes, that grows with your Magic level.
 {{Gear table|magic weapon|Trident of the swamp|Polypore staff|Chaotic staff|Staff of light|Gravite staff|Master wand}}

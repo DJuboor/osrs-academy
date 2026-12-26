@@ -1,60 +1,65 @@
-'''Kal'Ger the Warmonger''' is one of the six bosses of [[Daemonheim]]'s Warped floors, and the last to appear. He can guard any floor from 57 to 60 of [[Dungeoneering]]; floor 57 asks Dungeoneering level 113, and the Warped floors are for members. He fights through six forms, taking a new weapon from his room's walls for each, and no hit on him does more than 50.
+'''Kal'Ger the Warmonger''' is one of the six bosses of [[Daemonheim]]'s Warped floors, and the last to appear. He can guard any floor from 57 to 60 of [[Dungeoneering]]; floor 57 asks Dungeoneering level 113, and the Warped floors are for members. He fights unarmed and then with five weapons from his room's walls, on both sides of a stream of lava, and no hit on him does more than 50.
 
 == Getting there ==
 * He waits behind the boss door, in the last room of a floor. Which boss guards a floor is chosen when the floor is made, from those the floor may have.
 * His combat level is one and a half times that of the floor's monsters, which follows your party's best combat level, the floor, its difficulty and its complexity. In hard mode it is the most the floor allows.
 
 == Levels ==
-The combat level follows the floor, as above. Each level a floor can give, his life points, and the most each ordinary attack can hit, leaving specials aside: melee unarmed and with the longsword, 2h sword and maul, magic with the staff, ranged with the shortbow. His level and life points stay the same through all six forms:
+The combat level follows the floor, as above. Each level a floor can give, his life points, and the most each ordinary attack can hit, leaving specials aside: melee unarmed and with the longsword and two-handed sword, magic with the staff, ranged with the shortbow. The maul hits as hard at any level. His level and life points stay the same through all six forms:
 {| class="wikitable"
-! Level !! Life points !! Melee !! Magic (staff) !! Ranged (shortbow)
+! Level !! Life points !! Melee !! Magic (staff) !! Ranged (shortbow) !! Maul
 |-
-| 168 || 504 || 16 || 18 || 18
+| 168 || 519 || 16 || 13 || 15 || 99
 |-
-| 213 || 639 || 19 || 22 || 22
-|-
-| 257 || 771 || 23 || 27 || 27
+| 213 || 657 || 19 || 15 || 18 || 99
 |}
 
 == The fight ==
-"NOW IT'S YOUR TURN!", and he leaps down to the party. No hit harms him until he has landed.
+He waits past the lava. One of his generals stands by the way in and reports to him, and is sent away or struck dead. Then: "Now it's your turn!", and he flies over to the party. Nothing harms him until he has landed ("You can't attack him now.").
 
-'''His weapons.''' He changes weapon each time his life points come down to the next sixth. The hit that would take him past the mark is cut short to leave him on it.
+'''His weapons.''' He changes weapon each time his life points come down to the next mark. The hit that would take him past the mark is cut short to leave him on it.
 {| class="wikitable"
-! Form !! Weapon !! Style !! Until his life points reach
+! Form !! Weapon !! He fights !! Where he takes it !! Weak to !! Until his life points reach
 |-
-| 1 || None || Melee || five sixths
+| 1 || None || One player, melee || Your side of the lava || Magic, crush || four fifths
 |-
-| 2 || Longsword || Melee || two thirds
+| 2 || Longsword || One player, melee || Your side || Magic, crush || three fifths
 |-
-| 3 || Staff || Magic || a half
+| 3 || Staff || Everyone in the room, magic || The far side || Ranged, stab || two fifths
 |-
-| 4 || Two-handed sword || Melee || a third
+| 4 || Two-handed sword || One player, melee || Your side || Magic, crush || a fifth
 |-
-| 5 || Shortbow || Ranged || a sixth
+| 5 || Shortbow || Everyone in the room, ranged || The far side || Slash, then stab and crush || 1
 |-
-| 6 || Maul || Melee || his death
+| 6 || Maul || One player, melee || Your side || Magic, crush || his death
 |}
-* Each change takes 13 ticks, and no hit harms him during it. He heals 15% of his life points, goes to the weapon on its wall and takes it.
-* From the staff on, he flies to each weapon. The '''warped sphere''' moves to a new place each time he has taken one: step onto the tile it is on and it hits you for 10 and sets you down across the lava, where he is.
-* '''The maul''': "Your gods can't help you now!" If anyone in the room has Piety or Turmoil on when he takes it, he steals its effect ("The Warmonger steals your Piety effects!").
+* He attacks every 4 ticks, and every 3 with the maul. The styles a form isn't weak to seldom land.
+* Nothing harms him from when he lets go of one weapon until he has the next. For every weapon but the longsword he flies, for 11 ticks.
+* Before he takes the maul he heals 15% of his life points.
+* '''The warped sphere''' drifts about the room. From the staff on, touching it hits you for 10 and sets you down on the other side of the lava a few ticks later: on the far side while he has the staff or the shortbow, back on your side while he has the two-handed sword or the maul. It waits on the side you need to leave.
+* '''The maul''': if it hurts someone with Piety or Turmoil on, he takes up its effect: "Your god can't help you now!" ("The Warmonger steals your Piety effects!"). His Attack and Defence are a fifth higher for 25 ticks. Your prayer still works.
 
-'''Prayer.'''
-* A protection prayer against his style lets 60% of a hit through. Against the two-handed sword, Protect from Melee lets only 30% through. Once he has stolen Piety or Turmoil, Protect from Melee stops none of his melee.
-* '''Anger''': each hit a protection prayer takes angers him by one. Each hit he lands on someone not praying against it calms him by one. At eight he shouts "GRRRR!". At ten, "ENOUGH!": that hit leaves its target on 1 life point, their prayers go out, all of them, and stay out for 3 ticks ("You have been injured and cannot use protective prayers."), and his anger starts again from nothing.
+'''Prayer and armour.'''
+* A protection prayer against his style lets 60% of a hit through. Against the two-handed sword, Protect from Melee lets only 30% through.
+* Armour softens his hits as well. Your helm, body, legs, gloves and boots each count by the level they need. All five of tier 10 or 11 let 60% through, as a prayer does. The two don't add up: the better one counts.
+* '''Anger''': each attack of his at someone praying against its style angers him by one, even if it misses. Each attack that hurts someone while nobody it is aimed at prays against it calms him by one. He stays as angry when he changes weapon. At eight he growls "GRRRR!". At ten, "ENOUGH!": one of those praying is left on 1 life point, their protection prayers and deflect curses stay off for 8 ticks, and his anger starts again from nothing.
 
 '''His other blows.'''
-* '''The cap''': no hit on him does more than 50.
-* '''The smash''': while anyone stands under him, every fourth tick everyone within 5 tiles of him takes 75% to 100% of the most his melee can hit, through prayer. Not while he holds the staff or the shortbow.
-* '''"You dare hide from me? BURN!"''': if 35 ticks pass without one of his swings connecting, he throws everyone in the room into the lava. You are held there and burn for 3 to 8 a tick for 6 ticks (18 to 48 in all), through prayer, and are then set down beside him.
-* '''"Impossible!"''': his death. 2 ticks later everyone within 8 tiles of him takes 70% to 95% of the life points they have left. It can't kill you by itself.
+* '''The stomp''': if anyone stands under him while he fights in melee, he leaps up and comes down for 30 on everyone within 5 tiles of his middle, through prayer.
+* '''"You dare hide from me? BURN!"''': he throws everyone in the room into the lava and heals 20% of his life points. You burn for 3 to 8 a tick for 6 ticks (18 to 48 in all), through prayer, and are then set down beside him. He does it if anyone is still on the far side 10 ticks after he has taken the two-handed sword or the maul, or if 35 ticks pass without an attack of his.
+* '''"IMPOSSIBLE!"''': his death. 2 ticks later everyone within 8 tiles of his middle takes 90% to 100% of the life points they have left. It always leaves you at least 1. Anyone still over the lava as he falls is brought back to the near side.
 
 == Killing it ==
-* With five heals of 15%, you must deal one and three quarter times his life points in all, at no more than 50 a hit. Fast weapons lose nothing to the cap.
-* Follow him. When he flies off for a weapon, find the warped sphere and step onto its tile at once: 35 ticks out of his reach and everyone burns.
-* Count the hits your prayer takes. After "GRRRR!" the next one is safe and the one after is "ENOUGH!", which leaves you on 1 life point however many you had. Turn the prayer off and let a hit or two land to calm him first.
-* Turn Piety and Turmoil off before he reaches a sixth of his life points, and leave them off until he holds the maul. If he steals neither, Protect from Melee still cuts his maul to 60%.
-* Don't stand under him while he fights in melee.
+* Bring a second style. Magic or a crushing weapon does for his melee forms; against the staff use arrows or a stab; against the shortbow use melee, a slash best.
+* With a bow you can shoot him across the lava while he has the staff. For the shortbow you have to cross to him, as arrows and magic seldom land.
+* If you crossed, go back as soon as he has taken the two-handed sword or the maul: the sphere is on the far side then. You have 10 ticks to touch it before everyone burns, and one player left behind is enough. While it carries you over you don't count as left behind.
+* Full armour of tier 10 or 11 lets you leave protection prayers off without taking more, and then he never gets angry. Pray only against the two-handed sword, where it halves what your armour lets through.
+* Whenever you pray, count his attacks on it. After "GRRRR!" the next is safe and the one after is "ENOUGH!". Turn your prayers off, all of you, and let him land a few hits to calm him. If "ENOUGH!" falls on you, eat at once: his next attack comes 4 ticks after the shout, or 3 with the maul.
+* The maul takes up to 99, or 59 through prayer or the best armour, every 3 ticks. Have one of the two up, keep above 59 life points, and have food left for it. Turn Piety and Turmoil off if he keeps stealing them.
+* Stay in his reach while he fights in melee, but not under him.
+* His hits with the staff and the shortbow are at everyone, so in a party one player praying angers him for all of you: agree on who prays.
+* You deal his life points and 15% more in all, and a fifth again for each time he burns you, at no more than 50 a hit.
+* Eat after his last blast before you do anything else on the floor.
 
 == Drops ==
 * A '''two-handed sword''', lying where he died for the party to take: usually of the tier of his combat level, one tier for every 13 levels (Novite below level 26, then Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite, Promethium, and Primal from level 143).

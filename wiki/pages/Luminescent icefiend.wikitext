@@ -1,48 +1,56 @@
-The '''Luminescent icefiend''' is one of the six bosses of [[Daemonheim]]'s Frozen floors. It can guard any of floors 3 to 11 of [[Dungeoneering]], which are free floors. Three times a fight it shuts itself in ice and brings icicles down on the party.
+The '''Luminescent icefiend''' is one of the six bosses of [[Daemonheim]]'s Frozen floors. It can guard any of floors 3 to 11 of [[Dungeoneering]], which are free floors. Four times a fight it shuts itself in ice and brings icicles down on the party.
 
 == Getting there ==
 * Its room lies behind the '''boss door''', at the end of a floor. Floor 3, its first, asks Dungeoneering level 5.
 * A floor's boss is chosen when the floor is made, from those the floor may have. From floor 3 that is the icefiend, the [[Gluttonous behemoth]], [[Astea Frostweb]] or [[Icy Bones]], with [[Plane-freezer Lakhrahnaz]] from floor 6 and [[To'Kash the Bloodchiller]] from floor 9.
 * Its combat level is the highest it has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. On a hard mode floor it is the floor's most.
+* Once its room is open, ask the Smuggler in the start room about the boss. He ends: "It is best to avoid these icicles at all costs!"
 
 == Levels ==
-The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each attack can hit, leaving the icicles aside:
 {| class="wikitable"
 ! Level !! Life points !! Ranged !! Magic
 |-
-| 3 || 9 || 1 || 1
+| 3 || 9 || 2 || 2
 |-
-| 7 || 21 || 2 || 2
+| 7 || 18 || 2 || 2
 |-
-| 19 || 57 || 3 || 3
+| 19 || 44 || 3 || 3
 |-
-| 40 || 120 || 4 || 4
+| 40 || 93 || 5 || 5
 |-
-| 61 || 183 || 6 || 6
+| 61 || 147 || 7 || 7
 |-
-| 77 || 231 || 8 || 8
+| 77 || 188 || 9 || 9
 |-
-| 91 || 273 || 9 || 9
+| 91 || 224 || 11 || 11
 |-
-| 124 || 372 || 12 || 12
+| 124 || 298 || 19 || 19
 |-
-| 162 || 486 || 15 || 15
+| 162 || 401 || 25 || 25
 |-
-| 197 || 591 || 18 || 18
+| 197 || 495 || 30 || 30
 |}
 
 == The fight ==
-* It swings with '''ranged''' and '''magic'''. The matching protection prayer stops a swing whole.
-* '''Ice block''': when it falls below three quarters, then half, then a quarter of its life points, it stops fighting and is shut in ice for 21 ticks ("The luminescent icefiend is encased in ice and cannot be harmed!"). No hit on it does anything until it breaks out.
-* '''Icicles''': from the block's fifth tick, each tick an icicle falls on the tile where each player stood the tick before. If you are still on that tile it strikes you.
-* Once one icicle has struck you, you take 2 to 10 life points every tick until the block ends, wherever you stand.
-* The icicles cannot kill: they never take you below a tenth of your maximum life points.
+* It '''holds its spot''' and attacks every 4 ticks, anywhere in its room, with '''ranged''' and '''magic''', as often each. It has no melee. The matching protection prayer stops an attack whole.
+* '''Ice''': at three quarters, half and a quarter of its life points, and once more at its last life point, it shuts itself in ice for 18 ticks ("The Luminescent ice fiend is encased in ice and cannot be harmed!"). It stops attacking, and no player can attack it.
+* A player's hit never takes it past one of those four marks: the rest of the hit is lost, and the ice closes. After the fourth ice it has one life point left, and any hit kills it.
+* A familiar's hits and other damage that is not a player's own attack do pass the marks, and do not close the ice. It then closes on the next attack of a player's, even a miss. A familiar can also go on hurting it through the ice.
+* '''Icicles''': from the 6th tick of the ice, an icicle falls each tick on the tile where each player stood a tick before. From the 7th tick to the 17th they hurt whoever is on such a tile, their own or a teammate's.
+* An icicle '''throws you down''' a tile further on for 3 ticks. Each of those ticks you take a twentieth to three twentieths of your maximum life points, through any prayer. Then you are up again, and can walk on or be struck once more.
+* The icicles cannot kill, and they leave you alone while you are below a tenth of your maximum life points.
+* Icicles fall only on players in its room. You can walk out through the door while it is in the ice, but a gatestone does not take you out ("You cannot teleport here.").
 
 == Killing it ==
-* When the message comes, stop attacking and start walking. Step to a new tile every tick from the block's fifth tick to its twenty-first, and no icicle touches you.
-* One missed step costs the rest of that block: up to 16 ticks of 2 to 10 damage. Eat before it breaks out: the icicles stop at a tenth of your life points, its swings do not.
-* Between blocks, pray against whichever of its two styles you see most, or switch with its shots.
-* A big hit that takes it past two thresholds at once still brings each block in turn, one after the other.
+* When the message comes, start walking. Be on a new tile every tick from the 6th tick until it breaks out, and no icicle touches you.
+* Pick a long way round the room before each ice, so that no wall or corner stops you half way.
+* If you are by the door, you can step out of the room instead and come back when the 18 ticks are over.
+* If you are thrown down, click away at once and keep walking. Standing up and staying there brings the next icicle on you.
+* In a party, spread out and walk apart: the tile a teammate has just left is as bad as your own.
+* Eat before it breaks out: the icicles cannot kill you, but its attacks can, and it strikes the moment the ice is gone.
+* Its two styles come as often, so one protection prayer stops about half its attacks. Use it from anywhere: keeping your distance changes nothing.
+* A big hit just before a mark is wasted. Save a special attack for just after the ice.
 
 == Drops ==
 * A '''dagger''' of its tier, every kill, where it died, for anyone in the party to take.

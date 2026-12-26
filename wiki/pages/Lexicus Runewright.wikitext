@@ -5,35 +5,43 @@
 * His combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level: it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. A hard mode floor's is always its highest.
 
 == Levels ==
-The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside. The last two columns are the most one of his tomes hits, and what one book of his barrage does:
 {| class="wikitable"
-! Level !! Life points !! Melee !! Ranged !! Magic
+! Level !! Life points !! Melee !! Ranged !! Magic !! A tome !! A book
 |-
-| 79 || 237 || 8 || 8 || 8
+| 79 || 127 || 18 || 18 || 18 || 5 || 9-18
 |-
-| 108 || 324 || 10 || 10 || 10
+| 108 || 229 || 21 || 21 || 21 || 6 || 11-21
 |-
-| 169 || 507 || 16 || 16 || 16
+| 169 || 434 || 26 || 26 || 26 || 7 || 13-25
 |-
-| 199 || 597 || 18 || 18 || 18
+| 199 || 527 || 29 || 29 || 29 || 8 || 13-25
 |}
 
 == The fight ==
-He swings in melee, ranged and magic. A third of every melee hit you land on him comes back at you.
+He attacks every 4 ticks. Each of his own attacks is stopped whole by its protection prayer:
+* '''Words''' (magic), most of the time, and '''pages''' (ranged), one time in four. The shelves stop both, as they stop your own shots.
+* '''His book''' (melee), about half his attacks on a player beside him.
 
-Every 5 to 8 ticks he fights, he takes the next step of a fixed round: his army first, then the barrage, then a teleport. The army comes at once; the barrage and the teleport each have a one in four chance at every step until they happen.
-* '''"Almanac Army, attack!"''': two tomes rise near the middle of the room and attack the player he fights. Each is a '''Tome of Strength''', '''Tome of Ranging''' or '''Tome of Magic''', of a level up to the floor's monsters', with 1 life point. There are never more than three tomes for each player of the party, counting at most four players.
-* '''"Book barrage!"''': three books fly from the shelves to the tile where each player stands. Four ticks later they burst, and whoever stands on that tile then takes 60% to 90% of their life points, through prayer.
-* '''Teleport''': he vanishes and lands two ticks later at the middle of the room or by one of its four corners. After it the round starts again with the army, or with the barrage if the tomes are already at their most.
-* His death takes the tomes with him.
+He casts from where he stands, but steps up to you if only one tile is between you, and now and then walks up from further off.
+
+'''A third of every melee hit''' you land on him comes back at you, through prayer ("The Librarimancer reflects some of your damage at you!"). Slashing weapons and ranged hit him most easily; crushing weapons do worst.
+* '''"Almanac army, attack!"''': as the fight starts, and each time he has teleported, two tomes appear near each player (one each if he is level 79 or 108). Each is a '''Tome of Strength''', '''Tome of Ranging''' or '''Tome of Magic''' with 1 life point. They attack every 5 ticks, all three from a distance, and the prayer against their style still lets 60% of a hit through. They stay until they are killed.
+* '''"Book barrage!"''': one attack in six, but never one of the first two after the last barrage. Two to four books fly from the shelves to the tile each player stands on. Five ticks later they burst, and everyone within one tile takes the damage of every book, through prayer. A familiar there takes 100.
+* '''Teleport''': when his life points fall to four fifths, three fifths, two fifths and one fifth, he vanishes, and lands three ticks later in the middle of the room or by one of its four corners. You can't attack him until six ticks after he left. He then waits until somebody attacks him or comes near, while his new tomes go for you.
+* If for 50 ticks he attacks nobody and nobody hits him, he teleports too, but no tomes answer his call.
+* His death takes the tomes and any books in the air with him.
 
 == Killing it ==
-* Walk off your tile when he calls the barrage: only that one tile bursts, four ticks on.
-* The tomes have 1 life point: any hit that lands kills one.
-* Magic or ranged costs you nothing; melee hurts you for a third of what it does to him.
+* When he calls the barrage, move at least two tiles from where you stand: you have five ticks. All the books at one tile hurt by themselves, and four of them can kill.
+* Kill the tomes before you go after him: one hit is enough for each, and more join those you leave at the next teleport.
+* Pray Protect from Magic from a distance: it stops his words, three in four of his own shots.
+* Ranged is the best way to hurt him and nothing comes back at you. A slashing weapon works too, but costs you a third of what it does to him.
+* Stand in line of sight of him, not behind the shelves: there neither of you can shoot the other, and after a while he moves off.
+* In a party, keep at least one free tile between you, or the books meant for one hit the other as well, and don't dodge onto a tile where somebody else stood. A bigger party faces more tomes, so let everyone kill their own first.
 
 == Drops ==
-* One '''hood''' every kill, left where he died (or at the feet of whoever killed him, if that tile can't be walked to) for anyone in the party to take. Its tier follows his combat level: Salve below level 26, then one tier for every 13 levels (Wildercress, Blightleaf, Roseblood, Bryll, Duskweed, Soulbell, Ecto, Runic, Spiritbloom), and Celestial from level 143.
+* One '''hood''' every kill, left where he died (or at the feet of whoever did him the most damage, if that tile can't be walked to) for anyone in the party to take. Its tier follows his combat level: Salve below level 26, then one tier for every 13 levels (Wildercress, Blightleaf, Roseblood, Bryll, Duskweed, Soulbell, Ecto, Runic, Spiritbloom), and Celestial from level 143.
 * One kill in ten, the hood is of any of the eleven tiers instead, each as likely, so every kill has a chance at the Celestial hood.
 * A '''ladder''' out of the dungeon appears on the wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
 

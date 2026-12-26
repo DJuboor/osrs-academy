@@ -9,29 +9,41 @@ The combat level follows the floor, as above. Each level a floor can give, its l
 {| class="wikitable"
 ! Level !! Life points !! Melee
 |-
-| 88 || 264 || 9
+| 88 || 95 || 17
 |-
-| 116 || 348 || 11
+| 116 || 170 || 23
 |-
-| 154 || 462 || 14
+| 154 || 281 || 31
 |-
-| 195 || 585 || 18
+| 195 || 404 || 37
 |}
 
 == The fight ==
-He fights in melee only.
-* '''The charge''': every 18 to 30 ticks he fights, he shouts "CHAAAAAARGE!", stops swinging and runs at the player he was fighting. He runs two tiles a tick along one straight line, set as he shouts, and he doesn't turn.
-* '''If he reaches you''' (he comes beside you), he hits for anything from 1 up to 60% of your life points, whatever you pray. You are stunned for 8 ticks ("You've been stunned."), your prayers go out and stay out for 16 ticks ("Your prayers have been disabled."), and you are thrown back up to six tiles along his line, or as far as the wall.
-* '''Defence''': the next time he stands beside that player to fight them, their Defence falls by 1.
-* '''If he runs into a wall''' first, he says "Oooof!!" and stands dazed for 6 ticks. He doesn't fight while dazed, and can be hit.
+He fights in melee only, with one attack every 6 ticks. Magic hits him most easily; crushing weapons do worst.
+* '''Swing''': his maul brought down on you. Protect from Melee stops it whole.
+* '''Prayer-breaking swing''' (about one attack in eleven): it looks much like the other, and Protect from Melee stops its damage too, but it puts your protection prayers out for 8 ticks ("Your prayers have been disabled.").
+* '''Spin''' (about one attack in five): he hits everyone within two tiles of him, up to his usual hit. Protect from Melee stops it whole. If it hurts you, it lowers your Defence by 1.
+
+'''The charge''': he shouts "CHAAAAAARGE!" at the player he fights.
+* How often it comes depends on that player's prayer. Without Protect from Melee it is one attack in ten. With it he charges at once, and again as soon as 8 to 17 ticks have passed since his last shout. Keeping out of his reach doesn't stop it.
+* He sets off three ticks after the shout, two tiles a tick, at the place where you stand as he starts. He looks for you again only every third tick, and can turn only a little each time. Past that place he runs straight on.
+* '''If he reaches you''', you and anyone else in front of him are flung back up to six tiles. You take from half his usual hit up to all of it, through prayer, and are stunned for 8 ticks ("You've been stunned."): you can't walk or fight, but you can eat. All your prayers go out and stay out for 16 ticks.
+* '''His next attack''' on the player he reached is a spin that goes through prayer and lowers their Defence by 1 even if it does no damage.
+* '''If he runs into a wall''' first, he says "Oooof!" and lies there for 8 ticks. He doesn't fight, and can be hit. If he is in a corner when he sets off, he falls at once.
+
+Binding spells ([[Bind (spell)|Bind]], [[Snare]] and [[Entangle]]) don't hold him.
 
 == Killing it ==
-* When he shouts, step out of his line: he runs on past you until a wall stops him, and the 6 ticks he stands dazed are free hits.
-* The charge goes through prayer and can take 60% of your life points, so keep above that while you fight him.
-* Once hit, you can't move for 8 ticks or pray for 16. Eat before he comes back, as he hits hard in melee.
+* When he shouts, use the three ticks to run a few tiles away from him: if you are still beside him as he sets off, he has you at once. When he starts to run, step sideways, at least two tiles clear of his path. Step sideways too early and he runs at your new spot.
+* Have a wall not far behind you when you dodge, so that he falls soon: the 8 ticks he lies there are free hits.
+* Protect from Melee stops his swings and his spin but brings charge after charge. Use it if you are sure of your sidestep. If not, leave it off and eat through his swings: charges are then few.
+* If he catches you, eat while you are stunned. His next attack goes through prayer, and you can't pray for 16 ticks.
+* Magic is the best way to hurt him. He walks up to you all the same, and no spell holds him in place.
+* In a party, only the prayer of the player he fights brings the charges. The others should stand more than two tiles from him, clear of the spin, and out of the line between him and that player.
+* Killing him without being caught by a charge, or after he has run into a wall, is one of the medium [[Dungeoneering/Daemonheim Tasks|Daemonheim tasks]].
 
 == Drops ==
-* One '''maul''' every kill, left where he died (or at the feet of whoever killed him, if that tile can't be walked to) for anyone in the party to take. Its tier follows his combat level: Novite below level 26, then one tier for every 13 levels (Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite, Promethium), and Primal from level 143.
+* One '''maul''' every kill, left where he died (or at the feet of whoever did him the most damage, if that tile can't be walked to) for anyone in the party to take. Its tier follows his combat level: Novite below level 26, then one tier for every 13 levels (Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite, Promethium), and Primal from level 143.
 * One kill in ten, the maul is of any of the eleven tiers instead, each as likely, so every kill has a chance at the Primal maul.
 * A '''ladder''' out of the dungeon appears on the wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
 

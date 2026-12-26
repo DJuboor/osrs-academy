@@ -1,44 +1,55 @@
-'''To'Kash the Bloodchiller''' is one of the six bosses of [[Daemonheim]]'s Frozen floors, and the last of them to appear. He can guard any of floors 9 to 11 of [[Dungeoneering]], which are free floors. He shuts a player in a block of ice that shatters on them.
+'''To'Kash the Bloodchiller''' is one of the six bosses of [[Daemonheim]]'s Frozen floors, and the last of them to appear. He can guard any of floors 9 to 11 of [[Dungeoneering]], which are free floors. Every 50 ticks he shuts everyone in his room in blocks of ice, and breaks them.
 
 == Getting there ==
 * His room lies behind the '''boss door''', at the end of a floor. Floor 9, his first, asks Dungeoneering level 17.
 * A floor's boss is chosen when the floor is made, from those the floor may have. On floors 9 to 11 that is any of Frozen's six.
 * His combat level is the highest he has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. On a hard mode floor it is the floor's most.
+* Once his room is open, ask the Smuggler in the start room about the boss. He ends: "You can break a fellow adventurer out of the ice and free them without harming them. If To'Kash frees them, however, he is far from gentle."
 
 == Levels ==
-The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+The combat level follows the floor, as above. Each level a floor can give, his life points, the most each attack can hit, and what the ice does to you when it shatters:
 {| class="wikitable"
-! Level !! Life points !! Melee !! Magic
+! Level !! Life points !! Melee !! Magic !! Shattering ice
 |-
-| 8 || 24 || 2 || 2
+| 8 || 18 || 2 || 2 || 1-2
 |-
-| 22 || 66 || 3 || 3
+| 22 || 55 || 3 || 3 || 2-3
 |-
-| 49 || 147 || 5 || 5
+| 49 || 126 || 5 || 5 || 3-5
 |-
-| 67 || 201 || 7 || 7
+| 67 || 173 || 7 || 7 || 4-7
 |-
-| 104 || 312 || 10 || 10
+| 104 || 270 || 9 || 9 || 5-9
 |-
-| 127 || 381 || 12 || 12
+| 127 || 330 || 12 || 12 || 6-12
 |-
-| 159 || 477 || 15 || 15
+| 159 || 390 || 20 || 20 || 10-20
 |-
-| 188 || 564 || 17 || 17
+| 188 || 434 || 26 || 26 || 13-26
 |}
 
 == The fight ==
-* He swings in '''melee''' and with '''magic'''. The matching protection prayer stops a swing whole.
-* '''"DEEP FREEZE!"''': every 25 to 40 ticks he fights, he freezes the player he is fighting in a block of ice ("You have been frozen solid!"). They cannot move or act.
-* '''The ice shatters''' 8 ticks later, for 90% to 100% of the larger of his usual melee and magic hits, through any prayer ("The ice encasing you shatters violently.").
-* '''Rescue''': a teammate who stands within one tile of the frozen player breaks the ice at once, and nothing is taken ("... breaks the ice around you.").
-* '''Alone''' in his room, the ice shatters after 2 ticks. There is nobody to break it, so the damage always lands.
-* He freezes one player at a time, and not again until that ice is gone. If he dies first, the frozen player is let out unhurt.
+* He walks after his target and attacks every 4 or 5 ticks. Beside him it is mostly his claws, '''melee''', and one time in six ice he throws, '''magic'''. Out of his claws' reach it is always the ice.
+* The matching protection prayer takes only '''half''' off either attack.
+* In a party he turns to another player every 30 to 60 ticks, though never while anyone is in the ice.
+* '''The deep freeze''' comes every 50 ticks, whether or not anyone is fighting him, the first 15 to 45 ticks after his room is opened:
+** "Sleep now, in the bitter cold..." is the warning.
+** "DEEP FREEZE!" follows 3 ticks later.
+** 2 ticks after that everyone in his room is shut in ice ("You've been frozen solid!"). You can eat, but you cannot move, attack or teleport.
+** "I will shatter your soul!" comes 14 ticks after the freeze, and breaks the ice of everyone still in it.
+* '''His blow''': he goes on attacking his target through the freeze. His next attack on someone in the ice breaks it, and hurts twice: once for the ice and once for the attack itself.
+* '''The ice shatters''' for half to all of his highest hit, through any prayer ("The ice encasing you shatters violently.").
+* '''Free''': a player who is not in the ice can use the ''Free'' option on a teammate's block, once it has formed 2 ticks after the freeze. Nobody is hurt ("... breaks the ice around you.").
+* Whoever is outside his room at the moment of the freeze is not caught, and can come back in at once.
+* If he dies first, everyone is let out unhurt.
 
 == Killing it ==
-* In a party, fight close together. Whoever is not frozen steps beside whoever is: 8 ticks is the whole window.
-* Alone, every deep freeze is a hit near his best. Keep your life points above that before each one, about every 25 to 40 ticks.
-* Protection prayers still stop his plain swings. They do nothing for the shatter.
+* Use magic if you can: it is his weakest defence at every level. Of the melee styles, crush hits him best.
+* Have more life points than the ice and a blow can take together before each freeze. Eat in the ice if you are short.
+* Start counting at "Sleep now, in the bitter cold...". You have 5 ticks. If you are near the door, step out of the room, wait for the freeze and come back: there is no ice on you to break.
+* Alone, if you stay in, his next blow usually breaks the ice within a few ticks. Pray against melee beside him, or against magic at a distance, to halve the blow. Nothing lessens the ice.
+* In a party, the first one out frees the rest. That is whoever stepped outside, or the one his blow has just let out. Click ''Free'' on each block before he shouts "I will shatter your soul!".
+* Stand close together so that whoever is free reaches the others in time.
 
 == Drops ==
 * '''Gloves''' of his tier, every kill, where he died, for anyone in the party to take.

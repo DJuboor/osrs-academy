@@ -1,42 +1,49 @@
-'''Blink''' is one of the six bosses of [[Daemonheim]]'s Warped floors. He can guard any floor from 48 to 60 of [[Dungeoneering]]; floor 48 asks Dungeoneering level 95, and the Warped floors are for members. He runs between the portals in his room's walls and can't be hurt until a pillar stops him.
+'''Blink''' is one of the six bosses of [[Daemonheim]]'s Warped floors. He can guard any floor from 48 to 60 of [[Dungeoneering]]; floor 48 asks Dungeoneering level 95, and the Warped floors are for members. He runs between the portals in his room's walls and can't be hurt until a raised pillar throws him on his back.
 
 == Getting there ==
 * He waits behind the boss door, in the last room of a floor. Which boss guards a floor is chosen when the floor is made, from those the floor may have.
 * His combat level is one and a half times that of the floor's monsters, which follows your party's best combat level, the floor, its difficulty and its complexity. In hard mode it is the most the floor allows.
 
 == Levels ==
-The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+The combat level follows the floor, as above. Each level a floor can give, his life points, and the most each ordinary attack can hit, leaving specials aside:
 {| class="wikitable"
 ! Level !! Life points !! Melee !! Ranged !! Magic
 |-
-| 120 || 360 || 13 || 13 || 13
+| 120 || 292 || 16 || 16 || 16
 |-
-| 145 || 435 || 15 || 15 || 15
+| 145 || 366 || 19 || 18 || 19
 |-
-| 188 || 564 || 20 || 20 || 20
+| 188 || 500 || 22 || 21 || 22
 |-
-| 232 || 696 || 24 || 24 || 24
+| 232 || 644 || 26 || 25 || 26
 |}
 
 == The fight ==
-His room has eight lines across it, four from west to east and four from south to north, each with a portal at either end. Sunken pillars stand where the lines cross.
+His room has sixteen sunken pillars in four rows of four, and a portal at either end of each row and each column: eight lines in all. As you come in, he runs the rows from the left wall to the right, and the columns from your side to the far wall, never the other way.
 
-'''Running.''' He starts the fight running, and runs again each time his life points fall to 85%, 63.75%, 42.5% and 21.25% of the whole.
-* He vanishes ("He saw me!" the first time), appears at the portal of one of the eight lines and runs to the one opposite, two tiles a tick. At the far portal he vanishes and comes out along another line.
-* No hit harms him while he runs.
-* '''Steam''': once each run, a tick after he sets off, his steam hits everyone within 4 tiles of him for 20 to 60. Protect from Magic or Protect from Missiles halves it. It misses anyone standing beside a raised pillar.
-* ''Raise'' a sunken pillar in his path. When he comes up against it he stops ("Oof!") and can be fought.
-* Only one pillar stands at a time ("The mechanism will not respond while the other pillar is raised."), it stands 4 ticks, and it won't rise under him or a player ("The mechanism cannot be activated while someone is standing there.").
+'''Running.''' He starts the fight running, and runs again when his life points come down to 90%, 70% and 40% of the whole.
+* He vanishes ("He saw me!" the first time) and appears at the portal where one of the eight lines starts, picked at random. He stands there for 2 ticks, then runs to the portal opposite, two tiles a tick. If nothing stops him he vanishes there and a line is picked again.
+* Nothing harms him while he runs ("He is too fast for you to hit.").
+* '''Steam''': once each run, as he passes the third pillar of his line, his steam hits everyone within 4 tiles of him for 20 to 60. Protect from Missiles (or Deflect Missiles) halves it, and no other prayer does. It misses anyone a raised pillar hides from him.
+* '''The pillars''': ''Raise'' a sunken pillar on his line, ahead of him. When he runs up against it he falls ("Oof!") and lies there for 4 ticks, and from then on he can be hurt.
+* A pillar stands for 8 ticks, and only one stands at a time ("The mechanism will not respond while the other pillar is raised."). It won't rise under him or a player ("The mechanism cannot be activated while someone is standing there."). The near left one, as you come in, is broken ("This pillar seems to be broken, and will not rise.").
 
-'''Stopped.''' He fights with a melee blow, a ranged shot or a magic spell, one at random each swing, each stopped by its protection prayer.
-* '''The blast''': "H..Here it comes!", and 5 ticks later "Kapow!!": a magic blast on everyone in the room for 60% to 100% of the most his magic can hit, through prayer. Only standing beside a raised pillar saves you.
-* The first blast's warning comes the moment he is stopped. After that there is one every 30 to 50 ticks he fights.
+'''Stopped.''' He attacks every 3 ticks, from wherever he is:
+* '''A stab''' at whoever he fights, if they are beside him: two attacks in three, the Kapow aside. Protect from Melee stops it whole.
+* '''A knife''', stopped whole by Protect from Missiles.
+* '''Knives from the portals''': he throws one into the nearest portal, and three volleys come out of the others, a tick apart. Each volley flies at the tile every player stands on and at one tile beside it, and lands 2 ticks later on whoever is still there. Protect from Missiles only halves these.
+* '''A spell''', stopped whole by Protect from Magic. One in seven comes with "Magicinyaface!": it always hits, for anything up to the most his magic can, through prayer.
+* '''The Kapow''', one attack in ten: "H..here it comes!", and 5 ticks later "Kapow!" hits everyone he can see for 50% to 75% of their full life points, through prayer. It misses you if a raised pillar stands between you and him, if you are in the alcove in the middle of the far wall, or if you are in the doorway you came in by. It comes even if he runs off meanwhile, and then from wherever he has got to. He makes no other attack for 8 ticks from the warning.
 
 == Killing it ==
-* Watch which portal he comes out of and raise a pillar on that line, ahead of him. Raise it too early and it sinks before he arrives: it stands 4 ticks, and he covers two tiles a tick.
-* Stay more than 4 tiles from his line while he runs, or beside your raised pillar, and the steam misses.
-* The blast lands 5 ticks after "H..Here it comes!" and a pillar stands only 4, so one raised at the warning has sunk by then. Raise the nearest pillar a couple of ticks after the warning and stand on a tile touching it.
-* That makes up to five runs to stop: the one he starts with and the four his life points set off.
+* Watch which portal he shows himself at and raise a pillar on that line at once. He takes 6 ticks from there to the far portal after his 2 ticks' wait, so a pillar raised as he shows himself still stands when he reaches it.
+* Raise one of the first three on his line: he is stopped before he lets off his steam. Pray Protect from Missiles while he runs in case you miss.
+* Hit him while he lies there: he does nothing for 4 ticks.
+* Slashing and crushing weapons land on him best, arrows less often, stabs less still, and magic least of all.
+* Beside him, pray Protect from Melee; away from him, Protect from Magic, as two in three of his attacks from afar, the Kapow aside, are spells. Keep moving when he throws a knife into a portal: the volleys land where you stood.
+* At "H..here it comes!" put a pillar between the two of you, or run for the alcove or the doorway. A pillar raised at the warning is still up when the Kapow comes. Keep more than three quarters of your life points in case you can't reach cover.
+* In a party, spread out so that someone is near a pillar on every line. One raised pillar can hide several of you from the Kapow.
+* Expect to stop him four times: once at the start and once after each of the three marks.
 
 == Drops ==
 * A '''longsword''', lying where he died for the party to take: usually of the tier of his combat level, one tier for every 13 levels (Novite below level 26, then Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite, Promethium, and Primal from level 143).

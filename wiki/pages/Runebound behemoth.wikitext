@@ -2,36 +2,41 @@
 
 == Getting there ==
 * It waits behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
-* Its combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level: it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. A hard mode floor's is always its highest.
+* Its combat level is the highest it has at or below one and a half times the level of the floor's monsters, or its lowest if none is. That level follows your party's best combat level: it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. A hard mode floor's is always its highest.
 
 == Levels ==
-The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+The combat level follows the floor, as above. Each level a floor can give, its life points, the most any of its ordinary attacks can hit, and what a trample does:
 {| class="wikitable"
-! Level !! Life points !! Melee !! Ranged !! Magic
+! Level !! Life points !! Melee, ranged and magic !! Trample
 |-
-| 99 || 297 || 10 || 10 || 10
+| 99 || 202 || 17 || 9 to 12
 |-
-| 145 || 435 || 14 || 14 || 14
+| 145 || 293 || 22 || 12 to 16
 |-
-| 198 || 594 || 18 || 18 || 18
+| 198 || 442 || 28 || 15 to 21
 |}
 
 == The fight ==
-It fights in melee, magic and ranged, and it prays against all three: a hit in a style does nothing while its prayer against that style is up. Its look shows which prayers it has.
-* '''The crystals''': three stand in the room, a warrior's, a ranger's and a mage's. ''Deactivate'' one and the behemoth's prayer against that style goes down for 25 ticks ("The Melee artifact has been deactivated!", or Range, or Magic).
-* A deactivated crystal is spent ("The crystal has no power left.") until it recharges, 50 ticks after it was used ("The Melee artifact has been re-charged!"). So each style is open for 25 ticks, then shut for at least 25.
-* '''Trample''': every fifth tick, anyone standing under it takes up to its usual melee hit, through prayer ("The beast tramples you.").
-* '''Acid rain''': every 25 to 40 ticks it fights, it stops and roars "Raaaaaaaaaaaaaaaaaaaaaaaaaawr!" and flashes three times. On the third flash, five ticks after the roar, acid flies at four tiles within two tiles of each player. Three ticks later it lands: anyone standing on one of those tiles takes 60% to 100% of its usual magic hit, through prayer.
-* When the rain lands, every prayer of the behemoth's that was down comes back up at once, and the crystals that took them down recharge 25 ticks later.
+It prays against melee, ranged and magic at once: a hit in a style does nothing while its prayer against that style is up. The icon over its head shows which prayers it has. A familiar's hits and Vengeance hurt it whatever it prays. Poison doesn't.
+* '''The crystals''': three stand in the room, a warrior's, a ranger's and a mage's. ''Deactivate'' one and the behemoth's prayer against that style goes out for 25 ticks. The crystal is spent until 50 ticks after you used it.
+* '''Its attacks''' come every 6 ticks. It uses ranged and magic from afar, and melee too on a player beside it, each as often as the others. It never uses the style its target prays against.
+* A crystal that stands between you stops its shots, and it walks round to get at you.
+* '''Trample''': anyone who steps under it is hit at once, through prayer, and thrown off their feet for 2 ticks ("The beast tramples you."). It tramples again every 5 ticks while someone stays there.
+* '''The roar''' ("Rraaaaawr!"): only while all three of its prayers are up, one attack in five is a roar instead.
+** It crouches while an orb gathers over its back. Four or five ticks after the roar it rises and the orb scatters: four orbs for each player, one at the tile they stand on and three beside it. Any prayer that was out comes back then, and spent crystals stay spent.
+** The orbs burst 3 ticks later. Each one on your tile or next to it takes 19% to 23% of your full life points, four of them at most, whatever you pray. They never take your last life point.
 
 == Killing it ==
-* Deactivate the crystal of the style you fight in, then attack for its 25 ticks. A party with more than one style can open the next style as the first shuts, since each crystal has its own clock.
-* Alone with one style, you can hurt it for 25 ticks in every 50 at best, and less when a roar puts the prayer back early.
-* When it roars, move: the acid picks its tiles on the third flash, round where you stand then, and lands three ticks on.
+* '''Keep one of its prayers out and it never roars.''' Two crystals used in turn, 25 ticks apart, just do it: the first is ready again as the second runs out. Using all three in turn leaves you time to spare. This works alone too, even if you can only make use of one of the styles.
+* Deactivate the crystal of the style you fight in, then attack for its 25 ticks. Alone with one style you can hurt it for 25 ticks in every 50. With two or three styles, switch as you switch crystals and you can hurt it all the time.
+* In a party, have someone stand by each crystal and call the order. Players of different styles take turns to do the damage.
+* Your protection prayer doesn't lessen the number of its attacks: it picks another style. Pray against the style your armour is worst against.
+* When it roars, turn your run on and watch for it to rise, then go at once: you have only two ticks to move in, too few to get clear at a walk. Three tiles from where you stood is clear of your own orbs; mind those of the others. If you can't get clear, eat: a full set of four leaves you alive but with very little, and its next attack can kill.
+* Don't use a crystal while it crouches. The prayer comes back as it rises and the crystal is wasted.
 * Don't stand under it.
 
 == Drops ==
-* One '''robe bottom''' every kill, left where it died (or at the feet of whoever killed it, if that tile can't be walked to) for anyone in the party to take. Its tier follows the behemoth's combat level: Salve below level 26, then one tier for every 13 levels (Wildercress, Blightleaf, Roseblood, Bryll, Duskweed, Soulbell, Ecto, Runic, Spiritbloom), and Celestial from level 143.
+* One '''robe bottom''' every kill, left where it died (or at the feet of whoever did it the most damage, if that tile can't be walked to) for anyone in the party to take. Its tier follows the behemoth's combat level: Salve below level 26, then one tier for every 13 levels (Wildercress, Blightleaf, Roseblood, Bryll, Duskweed, Soulbell, Ecto, Runic, Spiritbloom), and Celestial from level 143.
 * One kill in ten, the robe bottom is of any of the eleven tiers instead, each as likely, so every kill has a chance at the Celestial robe bottom.
 * A '''ladder''' out of the dungeon appears on the wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
 

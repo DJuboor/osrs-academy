@@ -2,36 +2,45 @@
 
 == Getting there ==
 * He waits behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
-* His combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level: it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. A hard mode floor's is always its highest.
+* His combat level is the highest he has at or below one and a half times the level of the floor's monsters, or his lowest if none is. That level follows your party's best combat level: it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. A hard mode floor's is always its highest.
 
 == Levels ==
-The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most his sword, his axe and one burn of his fire can hit:
 {| class="wikitable"
-! Level !! Life points !! Melee !! Ranged
+! Level !! Life points !! Melee !! Ranged !! Fire
 |-
-| 150 || 450 || 14 || 14
+| 150 || 250 || 15 || 15 || 15
 |-
-| 174 || 522 || 16 || 16
+| 174 || 320 || 15 || 15 || 15
 |-
-| 209 || 627 || 19 || 19
+| 209 || 430 || 17 || 17 || 17
 |}
 
 == The fight ==
-He fights in melee and ranged. Every 17 to 30 ticks he fights he uses a special: four times in five the burn, one time in five the burrow.
-* '''"Burrnnn!"''': a tick later the three by three tiles round where he stood catch fire, for 17 ticks. Every second tick, everyone on burning ground takes 10% to 25% of his usual melee hit (at least 1), loses 2 prayer points and has all their prayers turned off.
-* '''The burrow''' ("Burrrrrry" or "Digggggg"): he stops fighting and goes under for 10 ticks. Sixteen plinths stand about the room in a four by four grid, each with a tomb. As he digs, each unlit plinth lights with a chance of 3 in 15 for each player of the party (1 in 5 alone, every plinth for five).
-* '''He comes up''' on one of the sixteen plinths' tiles, chosen at random. Each newly lit plinth's tomb flares, and anyone within two tiles of that tomb takes from 1 up to a tenth of their life points.
-* '''Lit plinths burn''': from then the three by three tiles round a lit plinth burn as his fire does, and don't go out. ''Cleanse'' the plinth's tomb to put it out: it costs 1 prayer point ("Blessing the grave costs prayer points, but evil retreats.").
-* '''"Brrainnns"''': the first blow that would kill him does nothing. He is left on 1 life point and burrows once more. When he comes up he uses no more specials, and the next hit that lands kills him.
+His room is a mausoleum of sixteen plinths in a four by four grid, each with a tomb beside it. He attacks every 4 ticks.
+* '''His sword''', in melee: two attacks in three on a player beside him. Protect from Melee stops it whole.
+* '''His axe''', thrown from anywhere in the room: the rest of his attacks. Protect from Missiles lets 60% of it through.
+* '''"Burrrn"''': one attack in eight, if no fire of his is alight. A tick later the three by three tiles round where he stood catch fire, for 20 ticks. That is too soon to step off them after the shout: whoever is on them as they catch is burnt and has all their prayers turned off, and can turn them on again at once. Every second tick everyone on burning ground takes from 1 up to the hit in the table, through prayer, and loses 2 prayer points.
+* '''The burrow''': three times in a fight, at two thirds and at one third of his life points ("Buuury" or "Diiig") and on his last life point ("Braaains"). Nothing takes that last life point before the third. A hit big enough to carry him past both thirds sets off only one burrow for the two.
+** He walks to the nearest plinth, for 4 ticks at most, and digs in. No one can attack him from the shout until he is out again.
+** As he digs, plinths and their tombs begin to glow: each has a chance of 1 in 5 for each player of the party, up to 3 in 5, and at least one does.
+** Eleven ticks after he digs in he is up again, at one of the glowing plinths, and the tombs that still glow '''burst'''. Anyone within two tiles of one takes from 1 up to a tenth of their full life points, through prayer. The recesses at the room's edge, the doorway among them, are safe.
+** A '''pool''' of fire stays on the three by three tiles round each plinth whose tomb burst, to the end of the fight. It hurts and drains prayer as his own fire does, but doesn't turn prayers off.
+** ''Cleanse'' a glowing tomb before then and it neither bursts nor leaves a pool. It costs 5 prayer points, and a life point for each you are short ("Blessing the grave costs prayer points, but evil retreats."). A blessing while he is under the floor brings him up at once, and the rest burst 6 ticks later.
+* After the third burrow he has 1 life point left and any hit that hurts him kills him.
+* Hits on him give '''double combat experience''', except for the Hitpoints share of a spell.
+* Poison doesn't hurt him.
 
 == Killing it ==
-* Step off the burning ground at once: it takes prayer points and turns prayers off every second tick, as well as hurting.
-* After a burrow, cleanse the lit tombs before the fires spread over the floor: the more players in the party, the more plinths light each time.
-* Keep more than two tiles from the tombs as he comes up, 10 ticks after he digs.
-* He has to be killed twice: once to 1 life point, once more after his last burrow.
+* Magic lands on him far more easily than anything else. In melee, slash is best and stab worst; ranged is the worst of all.
+* Stand beside him with Protect from Melee on, mages too: it stops two attacks in three, where from afar he throws his axe every time and prayer stops only part of it.
+* At "Burrrn", step two tiles from where he stands at once. Beside him you can't escape the first burn or keep your prayers, but you miss the rest. Turn your protection prayer on again as you go: Protect from Missiles while you stay off the fire, as from there he throws his axe. Whoever fights from two tiles off or more isn't touched by it.
+* When he digs in, look for the glowing tombs and cleanse them. Alone it is about three each time. In a party, split the room between you.
+* Do cleanse at the first two burrows: every tomb you leave takes nine tiles of floor from you for good. At the third it hardly matters, as one hit ends him. Just keep more than two tiles from the tombs, or stand in the doorway.
+* Bring something to restore prayer. The fire, the blessings and your own protection prayer all draw on it.
 
 == Drops ==
-* One '''chainbody''' every kill, left where he died (or at the feet of whoever killed him, if that tile can't be walked to) for anyone in the party to take. Its tier follows his combat level: Novite below level 26, then one tier for every 13 levels (Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite, Promethium), and Primal from level 143.
+* One '''chainbody''' every kill, left where he died (or at the feet of whoever did him the most damage, if that tile can't be walked to) for anyone in the party to take. Its tier follows his combat level: Novite below level 26, then one tier for every 13 levels (Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite, Promethium), and Primal from level 143.
 * One kill in ten, the chainbody is of any of the eleven tiers instead, each as likely, so every kill has a chance at the Primal chainbody.
 * A '''ladder''' out of the dungeon appears on the wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
 
