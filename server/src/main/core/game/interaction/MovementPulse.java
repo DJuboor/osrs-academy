@@ -201,6 +201,11 @@ public abstract class MovementPulse extends Pulse {
         mover.currentMovement = this;
     }
 
+    /** academy: where this walk is going (a bot's report: platform.bots.BotLog) */
+    public final Node walkGoal() {
+        return destination;
+    }
+
     protected void clearInferiorScripts() {
         mover.scripts.removeWeakScripts();
         mover.scripts.removeNormalScripts();

@@ -187,6 +187,7 @@ object InteractionListeners {
         }
 
         if(player.locks.isInteractionLocked) return false
+        platform.bots.BotLog.used(player, used, with) // academy: a bot's own log, for a report about it
 
         var flipped = false
 
@@ -248,6 +249,7 @@ object InteractionListeners {
         }
 
         if(player.locks.isInteractionLocked) return false
+        platform.bots.BotLog.did(player, option, node) // academy: a bot's own log, for a report about it
 
         val method = get(id,type.ordinal,option) ?: get(option,type.ordinal)
 

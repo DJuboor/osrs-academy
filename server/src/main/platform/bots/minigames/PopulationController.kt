@@ -89,7 +89,7 @@ abstract class PopulationController(val key: String) {
             if (!b.player.isActive) { bots.remove(b); BotNames.release(b.name); platform.bots.BotTalk.unregister(b); continue }
             if (b.retiring && !committed(b) && readyToLeave(b)) { despawn(b); continue }
             // one bot's exception is that bot's: the rest of the game's bots still think this tick
-            try { Pvp.tick(b); think(b) } catch (e: Exception) { MinigameBots.failed("$key ${b.name}", e) }
+            try { Pvp.tick(b); think(b) } catch (e: Exception) { platform.bots.BotLog.error(b.player, e); MinigameBots.failed("$key ${b.name}", e) }
         }
     }
 
@@ -110,6 +110,7 @@ abstract class PopulationController(val key: String) {
         // a uid of its own: the impact logs, and the games that score from them, tell players apart by it
         player.details.accountInfo.uid = BOT_UID_BASE + nextUid++
         val bot = MinigameBot(player, profile)
+        platform.bots.BotLog.brain(bot, key)
         platform.bots.BotTalk.register(bot, key) // spoken to, it answers (platform.bots.BotTalk)
         bot.applyLevels()
         bots.add(bot)

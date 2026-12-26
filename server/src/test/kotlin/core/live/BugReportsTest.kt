@@ -33,6 +33,7 @@ import platform.agent.Mcp
 import platform.agent.ToolError
 import platform.agent.Tools
 import platform.beta.Recorder
+import platform.bots.BotLog
 import platform.live.Access
 import platform.live.BugReports
 import platform.live.Live
@@ -137,6 +138,142 @@ class BugReportsTest {
             val tiles = (report["bot"] as Map<*, *>)["observedTiles"] as List<*>
             assertEquals(32, tiles.size)
             assertEquals("9,30,0", tiles.first())
+        }
+    }
+
+    /** A bot's script with a state machine, for a report to read: it walks into the sea, then fails. */
+    private class Wanderer(val failAt: Int) : core.game.bots.Script() {
+        enum class State { CHOPPING, BANKING }
+        var state = State.CHOPPING
+        var logs = 3
+        private val home = Location.create(3222, 3218, 0)
+        private var thought = 0
+        override fun tick() {
+            thought++
+            if (thought == 2) state = State.BANKING
+            if (thought == failAt) throw IllegalStateException("no bank here")
+            core.api.sendMessage(bot, "I can't reach that!")
+        }
+        override fun newInstance() = Wanderer(failAt)
+    }
+
+    private fun botWorld(name: String, script: core.game.bots.Script, block: (core.game.bots.AIPlayer) -> Unit) {
+        val kept = core.ServerConstants.PLAYER_REPORTS
+        core.ServerConstants.PLAYER_REPORTS = true
+        val bot = core.game.bots.AIPlayer(Location.create(3222, 3218, 0), name)
+        try {
+            bot.isHighPriority = true // no random rests
+            core.game.bots.GeneralBotCreator(script, bot)
+            block(bot)
+        } finally {
+            script.running = false
+            core.ServerConstants.PLAYER_REPORTS = kept
+            core.game.bots.AIPlayer.deregister(bot.uid)
+        }
+    }
+
+    private fun ticks(n: Int) = repeat(n) { core.game.bots.GeneralBotCreator.botPulsesTriggeredThisTick = 0; TestUtils.advanceTicks(1, false); BotLog.tick() }
+
+    private fun aboutBot(p: core.game.node.entity.player.Player, bot: String): Pair<Map<String, ByteArray>, Map<String, Any?>> {
+        val input = mapOf("player" to p.username, "text" to "it just stands there", "bot" to bot, "trail" to "3222,3218,0",
+            "screen" to Base64.getEncoder().encodeToString(png), "log" to "private", "client" to mapOf("chat" to "private"))
+        val (code, body) = post(JSONValue.toJSONString(input).toByteArray(), Access.KEY_HEADER to Access.issue(p))
+        assertEquals(200, code, "$body")
+        return filed(body["id"])
+    }
+
+    /** A report about a scripted bot says who sent it, what the bot runs, its state and memory, what it did, and why it stopped. */
+    @Test fun aBotsReportHoldsWhatItWasDoingAndWhyItStopped() = enforced {
+        TestUtils.getMockPlayer("botwatcher").use { p ->
+            p.location = Location.create(3224, 3218, 0)
+            botWorld("Stuck Bob", Wanderer(6)) { bot ->
+                ticks(20)
+                val (files, r) = aboutBot(p, "Stuck Bob")
+                assertEquals(setOf("report.json", "bot.json", "bot-history.txt", "bot-map.txt", "bot-state.json", "screen.jpg"), files.keys - "server.log")
+                assertEquals(listOf("botwatcher", "bot", "it just stands there"), listOf(r["player"], r["source"], r["text"]))
+                assertFalse(files.filterKeys { it != "screen.jpg" }.values.any { String(it).contains("private") }, "never the reporter's chat or log")
+                val about = r["bot"] as Map<*, *>
+                assertEquals(listOf("Stuck Bob", "scripted bot", "Wanderer", "3222,3218,0"), listOf(about["name"], about["kind"], about["runs"], about["at"]))
+                assertTrue(about["doing"].toString().contains("state BANKING"), "${about["doing"]}")
+                val clues = about["clues"] as List<*>
+                assertTrue(clues.any { it.toString().contains("no bank here") }, "$clues")
+                assertTrue(clues.any { it.toString().contains("script has stopped") }, "$clues")
+                assertTrue(clues.any { it.toString().contains("I can't reach that!") && it.toString().contains("times") }, "$clues")
+                val history = String(files["bot-history.txt"]!!)
+                for (want in listOf("state CHOPPING", "state BANKING", "I can't reach that!", "no bank here", "Wanderer.tick")) assertTrue(history.contains(want), "$want in\n$history")
+                val detail = JSONValue.parse(String(files["bot.json"]!!)) as Map<*, *>
+                val script = detail["script"] as Map<*, *>
+                assertEquals(listOf("BANKING", "3", "3222,3218,0"), (script["fields"] as Map<*, *>).let { listOf(it["state"], it["logs"], it["home"]) })
+                assertEquals(false, script["pulseRunning"])
+                assertTrue((detail["engine"] as Map<*, *>).containsKey("movementLocked"), "${detail["engine"]}")
+                val map = String(files["bot-map.txt"]!!).lines()
+                assertEquals('B', map[13][12], map.joinToString("\n"))
+                val state = JSONValue.parse(String(files["bot-state.json"]!!)) as Map<*, *>
+                assertTrue((state["nearby"] as Map<*, *>).containsKey("players") && "bank" !in state)
+            }
+        }
+    }
+
+    /** A walk with nowhere to go is named: scripted bots are not among the names a login puts in the Repository, so their
+     *  reports never had it. */
+    @Test fun aBotsReportNamesTheWalkThatFoundNoWay() = enforced {
+        TestUtils.getMockPlayer("pathwatcher").use { p ->
+            p.location = Location.create(3224, 3218, 0)
+            botWorld("Lost Bob", content.bots.Idler()) { bot ->
+                ticks(2)
+                repeat(2) {
+                    BugReports.missedRoute(bot, Location.create(3260, 3260, 0)); ticks(1)
+                }
+                val (_, r) = aboutBot(p, "Lost Bob")
+                val about = r["bot"] as Map<*, *>
+                assertEquals(listOf(3260L, 3260L, 0L), (about["lastFailureTickFromTo"] as List<*>).takeLast(3))
+                assertTrue((about["clues"] as List<*>).any { it.toString().contains("found no way") }, "${about["clues"]}")
+            }
+        }
+    }
+
+    /** A minigame's or the everyday world's bot has a brain in place of a script: its task and memory go in. */
+    @Test fun aBrainsTaskAndMemoryAreInItsReport() = enforced {
+        val kept = core.ServerConstants.PLAYER_REPORTS
+        core.ServerConstants.PLAYER_REPORTS = true
+        val body = core.game.bots.AIPlayer(Location.create(3222, 3218, 0), "Brainy Bob")
+        try {
+            TestUtils.getMockPlayer("brainwatcher").use { p ->
+                p.location = Location.create(3224, 3218, 0)
+                val bot = platform.bots.minigames.MinigameBot(body, platform.bots.minigames.BotProfile("CROWD", emptyMap(), 0, 0.5, platform.bots.minigames.Competence.AVERAGE))
+                BotLog.brain(bot, "world")
+                bot.task = "walking over"; bot.memory["crowd:spot"] = Location.create(3200, 3200, 0); bot.memory["crowd:habit"] = platform.bots.minigames.Crowd.Habit.IDLER
+                ticks(2)
+                bot.task = "standing about"
+                repeat(2) { body.skills.lifepoints = 0; BotLog.tick(); body.skills.lifepoints = 10; BotLog.tick() }
+                ticks(120)
+                val (files, r) = aboutBot(p, "Brainy Bob")
+                assertTrue(((r["bot"] as Map<*, *>)["clues"] as List<*>).any { it.toString().startsWith("It died 2 times") }, "$r")
+                val about = r["bot"] as Map<*, *>
+                assertEquals(listOf("everyday bot", "world"), listOf(about["kind"], about["runs"]))
+                assertTrue((about["clues"] as List<*>).any { it.toString().contains("stands about on purpose") }, "${about["clues"]}")
+                assertTrue((about["clues"] as List<*>).any { it.toString().contains("same tile for") }, "${about["clues"]}")
+                val brain = (JSONValue.parse(String(files["bot.json"]!!)) as Map<*, *>)["brain"] as Map<*, *>
+                assertEquals(listOf("standing about", "3200,3200,0"), listOf(brain["task"], (brain["memory"] as Map<*, *>)["crowd:spot"]))
+                val history = String(files["bot-history.txt"]!!)
+                assertTrue(history.indexOf("walking over") in 0 until history.indexOf("standing about"), history)
+            }
+        } finally { core.ServerConstants.PLAYER_REPORTS = kept; core.game.bots.AIPlayer.deregister(body.uid) }
+    }
+
+    /** A bot that left while its report was written is still told of; a person never has a log. */
+    @Test fun aBotThatLeftIsStillReportedAndAPersonIsNeverLogged() = enforced {
+        TestUtils.getMockPlayer("latewatcher").use { p ->
+            botWorld("Gone Bob", Wanderer(1000)) { ticks(5) }
+            ticks(3)
+            val (files, r) = aboutBot(p, "Gone Bob")
+            assertTrue(((r["bot"] as Map<*, *>)["clues"] as List<*>).first().toString().startsWith("It left the world"), "$r")
+            assertTrue(String(files["bot-history.txt"]!!).contains("state CHOPPING"))
+            assertFalse("bot-state.json" in files)
+            assertEquals(null, BotLog.of(p), "a person's play is not logged")
+            assertFalse(((aboutBot(p, "latewatcher").second["bot"] as Map<*, *>)).containsKey("doing"), "nor reported as a bot")
+            ticks(BotLog.KEEP + 101)
+            assertFalse(((aboutBot(p, "Gone Bob").second["bot"] as Map<*, *>)).containsKey("doing"), "dropped after a while")
         }
     }
 

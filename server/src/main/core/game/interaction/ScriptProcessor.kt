@@ -30,6 +30,9 @@ class ScriptProcessor(val entity: Entity) {
     var persistent = false
     var targetDestination: Location? = null
 
+    /** academy: what the interaction under way is with (a bot's report: platform.bots.BotLog) */
+    fun target(): Node? = interactTarget
+
     fun preMovement() {
         var allSkipped = false
         while (!allSkipped) {
