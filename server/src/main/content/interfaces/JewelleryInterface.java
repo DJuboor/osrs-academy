@@ -2,7 +2,6 @@ package content.interfaces;
 
 import static core.api.ContentAPIKt.*;
 
-import content.skill.slayer.SlayerManager;
 import core.cache.def.impl.ItemDefinition;
 import core.game.component.Component;
 import core.game.component.ComponentDefinition;
@@ -63,7 +62,7 @@ public final class JewelleryInterface extends ComponentPlugin {
 			data = JewelleryItem.ONYX_RING;
 			break;
 		case 35:
-			data = JewelleryCrafting.makesEternal(player) ? JewelleryItem.ETERNAL_SLAYER_RING : JewelleryItem.SLAYER_RING; // academy: the eternal gem's ring
+			data = JewelleryCrafting.gemRing(player); // academy: the ring of the gem carried
 			break;
 		}
 		switch (button - 3) {
@@ -187,8 +186,7 @@ public final class JewelleryInterface extends ComponentPlugin {
 			});
 			return true;
 		}
-		if(!SlayerManager.getInstance(player).flags.isRingUnlocked() && (data.equals(JewelleryItem.SLAYER_RING) || data.equals(JewelleryItem.ETERNAL_SLAYER_RING))){
-			player.sendMessages("You don't know how to make this. Talk to any Slayer master in order to learn the", "ability that creates Slayer rings.");
+		if (JewelleryCrafting.untaught(player, data)) { // academy: the slayer and gatherer's rings
 			return true;
 		}
 		JewelleryCrafting.make(player, data, amount);

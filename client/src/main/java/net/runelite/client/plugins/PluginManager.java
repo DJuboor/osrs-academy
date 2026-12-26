@@ -80,6 +80,7 @@ public class PluginManager
 		net.runelite.client.plugins.woodcutting.WoodcuttingPlugin.class,
 		net.runelite.client.plugins.mining.MiningPlugin.class,
 		net.runelite.client.plugins.slayer.SlayerPlugin.class,
+		net.runelite.client.plugins.skillingtask.SkillingSlayerPlugin.class, // academy: the Skilling master's tasks
 		net.runelite.client.plugins.barrows.BarrowsPlugin.class,
 		net.runelite.client.plugins.cannon.CannonPlugin.class,
 		net.runelite.client.plugins.fairyring.FairyRingPlugin.class,

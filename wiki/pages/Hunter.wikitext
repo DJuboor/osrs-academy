@@ -136,7 +136,7 @@ Implings roam the main map from random spawn points as well as Puro-Puro (throug
 
 == Gear that helps ==
 * [[Hunter cape]] (99): 10% more catches, and a teleport to the Feldip Hills.
-* [[Gatherer's outfit]]: up to 2.5% more Hunter experience.
+* [[Gatherer's outfit]]: up to 2.5% more Hunter experience, and on a [[Skilling master]] task, the full set makes anything count twice 5% of the time.
 
 == See also ==
 * [[Hunter training]]

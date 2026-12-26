@@ -29,7 +29,7 @@ public final class JewelleryCraftPlugin extends UseWithHandler {
 	 * Constructs a new {@code JewelleryCraftPlugin} {@code Object}.
 	 */
 	public JewelleryCraftPlugin() {
-		super(2357);
+		super(2357, content.skill.SkillingGem.ID, content.skill.SkillingRing.GEM); // academy: a gatherer's or harvest gem makes its ring straight away
 	}
 
 	@Override
@@ -43,6 +43,10 @@ public final class JewelleryCraftPlugin extends UseWithHandler {
 	@Override
 	public boolean handle(final NodeUsageEvent event) {
 		if (content.quest.betweenarock.BetweenARockListeners.goldOnFurnace(event.getPlayer())) return true; // academy: Between a Rock...'s gold cannon ball
+		if (event.getUsedItem().getId() != 2357) {
+			JewelleryCrafting.makeFromGem(event.getPlayer(), event.getUsedItem().getId());
+			return true;
+		}
 		JewelleryCrafting.open(event.getPlayer());
 		return true;
 	}

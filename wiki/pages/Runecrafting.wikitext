@@ -108,6 +108,7 @@ Use a talisman and a silver [[tiara]] on the altar to make that altar's tiara: {
 
 == See also ==
 * [[Runecrafting training]]
+* [[Skilling master]]: tasks and points for Runecrafting; the full [[Gatherer's outfit]] makes them a little shorter
 * [[Runecrafting Guild]]
 
 [[Category:Academy pages]] [[Category:Skills]]

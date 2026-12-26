@@ -38,7 +38,10 @@ enum class Points(val label: String) {
         }
         when (this) {
             SLAYER -> SlayerManager.getInstance(player).slayerPoints = have - cost
-            SKILLING -> content.skill.SkillingTasks.of(player).points = have - cost
+            SKILLING -> {
+                content.skill.SkillingTasks.of(player).points = have - cost
+                content.skill.SkillingTaskVarps.send(player)
+            }
         }
         return true
     }

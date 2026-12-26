@@ -80,7 +80,7 @@ object SlayerItems {
             sendMessage(player, "You're assigned to kill ${SlayerUtils.pluralise(slayer.taskName)}$master; only ${slayer.amount} more to go.")
             setVarp(player, 2502, slayer.flags.taskFlags shr 4)
         }
-        content.skill.SkillingTasks.describe(player)?.let { sendMessage(player, "Skilling task: $it to go.") }
+        if (content.skill.SkillingTasks.of(player).active != null) sendMessage(player, content.skill.SkillingTasks.progress(player))
     }
 
     /** Cancel the task for [SlayerRewardsInterface.CANCEL_PRICE] points, as the Tasks tab's Cancel, and [newTask] at once; or keep it. */

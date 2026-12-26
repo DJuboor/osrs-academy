@@ -1,4 +1,4 @@
-The '''Gatherer's outfit''' (hat, top, legs and boots) gives extra experience in [[Mining]], [[Woodcutting]], [[Fishing]] and [[Hunter]] while you wear it: 2.5% for the whole set. Buy it from the [[Skilling master]] with skilling points. It gives no protection in a fight.
+The '''Gatherer's outfit''' (hat, top, legs and boots) gives extra experience in [[Mining]], [[Woodcutting]], [[Fishing]] and [[Hunter]] while you wear it: 2.5% for the whole set. The whole set also makes any skilling task slightly shorter. Buy it from the [[Skilling master]] with skilling points. It gives no protection in a fight.
 
 == Pieces ==
 {| class="wikitable"
@@ -16,9 +16,44 @@ The '''Gatherer's outfit''' (hat, top, legs and boots) gives extra experience in
 |}
 The bonus is added to all experience you earn in [[Mining]], [[Woodcutting]], [[Fishing]] and [[Hunter]] while wearing the pieces. It doesn't apply to experience paid "as listed", such as quest rewards and lamps.
 
+== On a skilling task ==
+With all four pieces on, everything that counts towards your [[Skilling master]] task has a 5% chance to count twice, so a task ends a little sooner. It works for every kind of task. Over time that makes a task about 5% shorter: a task of 100 takes about 95.
+
+{| class="wikitable"
+! Task !! What has a 5% chance to count twice !! Bonus XP too
+|-
+| [[Mining]] || each ore or essence mined || +2.5%
+|-
+| [[Woodcutting]] || each log cut || +2.5%
+|-
+| [[Fishing]] || each fish caught || +2.5%
+|-
+| [[Hunter]] || each creature taken from a trap || +2.5%
+|-
+| [[Farming]] || each crop or herb picked || no
+|-
+| [[Thieving]] || each pocket picked or stall robbed || no
+|-
+| [[Runecrafting]] || each essence bound || no
+|-
+| [[Agility]] (with Broader horizons) || each lap || no
+|-
+| [[Firemaking]] (with Broader horizons) || each log burned || no
+|-
+| [[Cooking]] (with Broader horizons) || each food cooked, not burnt || no
+|-
+| [[Smithing]] (with Broader horizons) || each bar smelted or item smithed || no
+|}
+* It gives no extra items or experience, and doesn't make you succeed more often. You only finish the task sooner, and so earn points a little faster.
+* Three pieces or fewer do nothing here: they add only their own share of the experience.
+* It works together with the [[Skilling master's satchel]] and [[Rich pickings]]. Counting twice doesn't use up a bountiful node any faster.
+
+The chat tells you when it happens, and when you put the last piece on. The Skilling Slayer [[Plugins|plugin]]'s panel shows it too while you wear the outfit.
+
 == Other facts ==
 * No requirements to wear, no combat stats.
 * Can't be traded.
+* Each piece counts in the Skilling page of the [[Collection log]].
 * Always kept on death [[Death#Items always kept|outside player-versus-player]], on top of the usual items kept.
 
 [[Category:Academy pages]]

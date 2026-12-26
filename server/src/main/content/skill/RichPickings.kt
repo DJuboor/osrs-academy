@@ -26,7 +26,8 @@ import core.tools.RandomFunction
  * The Rich pickings unlock ([SkillingUnlock.RICH_PICKINGS]), the Skilling master's Bigger and badder: an on-task gather
  * may bring, 1 in [SPAWN_CHANCE] ([roll]), a bountiful version of what is being gathered, the player's alone for
  * [LIFE_TICKS], then gone. It yields [YIELD] gathers, each one a normal gather (its resources, XP and task count), and
- * when it is spent pays a task's base skilling points ([reward]), as a superior pays Slayer points.
+ * when it is spent pays a task's base skilling points ([reward]), as a superior pays Slayer points, and may bring the
+ * harvest gem ([SkillingRing.rollGem]).
  *  - Mining and Woodcutting: a glittering vein / ancient tree, a copy of the same rock or tree beside the player that
  *    doesn't deplete until its [YIELD] gathers are done, glinting ([GLOW]).
  *  - Fishing: a golden shoal, a copy of the fishing spot beside it and the player, which doesn't move.
@@ -271,7 +272,9 @@ object RichPickings {
         val s = SkillingTasks.of(player)
         val points = points()
         s.points = minOf(SkillingTasks.MAX_POINTS, s.points + points)
+        SkillingTaskVarps.send(player)
         sendMessage(player, "You receive $points skilling points for your rich pickings; you have ${s.points}.")
+        SkillingRing.rollGem(player)
     }
 
     /** Every bountiful node goes with the server. */

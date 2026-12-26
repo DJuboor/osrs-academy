@@ -114,7 +114,8 @@ class ItemOptionsTest {
             Items.QUEST_POINT_CAPE_9813 + content.item.ToolbeltListeners.OPS.flatMap { it.ids.toList() } + content.skill.Satchel.CAPES.toList() + content.skill.Satchel.ID +
             OPERATED.keys + content.minigame.dungeoneering.Dg.obj(content.minigame.dungeoneering.Dungeon.RING_OF_KINSHIP) +
             content.minigame.dungeoneering.KinshipClasses.Kin.values().map { it.ring } +
-            content.item.tier90.Tier90.DEGRADABLE.toList() + content.skill.slayer.SuperiorItems.ETERNAL_RING // worn Check; the eternal ring's places
+            content.item.tier90.Tier90.DEGRADABLE.toList() + content.skill.slayer.SuperiorItems.ETERNAL_RING + // worn Check; the eternal ring's places
+            content.skill.SkillingRing.RINGS.toList() + content.skill.SkillingRing.ETERNAL // the gatherer's ring (SkillingRingTest)
         for ((id, def) in ItemDefinition.getDefinitions()) {
             val keys = def.clientScriptData?.keys ?: continue
             if (id in edited) continue

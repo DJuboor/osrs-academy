@@ -212,6 +212,7 @@ You can have one spirit tree of your own at a time. At 80, 3,000 [[polypore spor
 * '''[[Toolbelt]]''': its second tier holds every farming tool, so you carry only seeds. Its third gives each patch you plant free supercompost and water.
 * '''[[Seed box]]''': holds your seeds, and lets you plant straight from it.
 * '''[[Skilling master's satchel]]''' sends a task's crops to your bank.
+* '''[[Gatherer's outfit]]''': on a [[Skilling master]] task, the full set makes anything count twice 5% of the time.
 * '''[[Rich pickings]]''': on a task, the next harvest is sometimes half as big again.
 * The '''Farming cape''' gives 5% more crops: see [[Skillcape]].
 

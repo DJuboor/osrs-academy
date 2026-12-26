@@ -28,7 +28,7 @@ object KeptOnDeath {
         addAll(SlayerItems.HELMETS.toList())
         add(SlayerHelmetRing.HELM)
         addAll(listOf(SuperiorItems.IMBUED_HEART, SuperiorItems.ETERNAL_GEM, SuperiorItems.ETERNAL_RING))
-        addAll(listOf(SkillingItems.CAPE, SkillingItems.CAPE_TRIMMED, SkillingItems.HAT, SkillingItems.TOP, SkillingItems.LEGS, SkillingItems.BOOTS, content.skill.Satchel.ID))
+        addAll(listOf(SkillingItems.CAPE, SkillingItems.CAPE_TRIMMED, SkillingItems.HAT, SkillingItems.TOP, SkillingItems.LEGS, SkillingItems.BOOTS, content.skill.Satchel.ID, content.skill.SkillingRing.ETERNAL, content.skill.SkillingRing.GEM))
         addAll(Defenders.CHAIN.toList()) // 530's bronze to rune, dragon and avernic
     }
 
