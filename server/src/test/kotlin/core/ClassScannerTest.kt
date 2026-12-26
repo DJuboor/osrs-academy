@@ -7,8 +7,8 @@ import org.junit.jupiter.api.Test
 
 class ClassScannerTest {
     @Test fun theLobbiesLoadThroughTheirDelegatingClassesAndNoContentClassLacksAConstructor() {
-        // Given a scan of the two minigames whose lobbies are Kotlin objects
-        ClassGraph().enableClassInfo().acceptPackages("content.minigame.fistofguthix", "content.minigame.stealingcreation").scan().use { scan ->
+        // Given a scan of the two minigames whose lobbies are Kotlin objects, and Daemonheim, whose bosses make behaviours of their own
+        ClassGraph().enableClassInfo().acceptPackages("content.minigame.fistofguthix", "content.minigame.stealingcreation", "content.minigame.dungeoneering").scan().use { scan ->
             // When the scanner lists the content classes startup will instantiate
             val classes = ClassScanner.contentClasses(scan)
             val names = classes.map { it.simpleName }

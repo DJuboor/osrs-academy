@@ -115,12 +115,13 @@ object ClassScanner {
     /**
      * academy: the content classes startup instantiates. A Kotlin `object` is left out: its constructor is private, so
      * newInstance threw IllegalAccessException at every boot (FogLobby, FogWaitingRoom, StealingCreationLobby), and
-     * the class that delegates to it (FogLobbyPlugin, ...) is the one that registers it.
+     * the class that delegates to it (FogLobbyPlugin, ...) is the one that registers it. An anonymous class (one npc's own
+     * behaviour, made by its boss) is its maker's.
      */
     @JvmStatic
     fun contentClasses(scanResults: ScanResult): List<ClassInfo> =
         scanResults.getClassesImplementing("core.api.ContentInterface").filter { info ->
-            !info.isAbstract && info.loadClass().declaredFields.none { it.name == "INSTANCE" && Modifier.isStatic(it.modifiers) }
+            !info.isAbstract && info.loadClass().let { c -> !c.isAnonymousClass && c.declaredFields.none { it.name == "INSTANCE" && Modifier.isStatic(it.modifiers) } }
         }.sortedBy { it.name }
 
     private fun loadContentInterfacesFrom(scanResults: ScanResult) {
