@@ -592,6 +592,7 @@ public class Container {
 
     public void parse(JSONArray itemArray){
         AtomicInteger total = new AtomicInteger(0);
+        Map<Integer, Item> stacks = new HashMap<>();
         itemArray.forEach(item -> {
             JSONObject i = (JSONObject) item;
             int slot = Integer.parseInt(i.get("slot").toString());
@@ -600,8 +601,16 @@ public class Container {
             int charge = Integer.parseInt(i.get("charge").toString());
             if (id >= ItemDefinition.getDefinitions().size() || id < 0 || slot >= items.length || id == Items.MAGIC_CARPET_5614) {
             } else {
-                Item it = items[slot] = new Item(id,amount,charge);
-                it.setIndex(slot);
+                Item it = new Item(id,amount,charge);
+                // academy: a kind saved one to a slot that stacks comes back as one stack: remove takes from one slot of it alone
+                boolean one = type != ContainerType.NEVER_STACK && (it.getDefinition().isStackable() || type == ContainerType.ALWAYS_STACK || type == ContainerType.SHOP);
+                Item stack = one ? stacks.putIfAbsent(sortType == SortType.HASH ? it.getIdHash() : id, it) : null;
+                if (stack != null) {
+                    stack.setAmount(stack.getAmount() + amount);
+                } else {
+                    items[slot] = it;
+                    it.setIndex(slot);
+                }
                 total.set(total.get() + (int)it.getValue());
             }
         });
