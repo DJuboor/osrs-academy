@@ -101,7 +101,7 @@ class GameClockTest {
             "core/game/world/PulseRunner.kt", "core/game/world/update/UpdateMasks.kt", "core/game/world/update/UpdateSequence.kt",
             "core/game/system/SystemTermination.java",
             "core/game/node/entity/player/info/PlayerMonitor.kt", "core/game/node/entity/player/info/login/LoginParser.kt",
-            "core/game/node/entity/player/info/login/PlayerSaveParser.kt", "core/game/system/monitor/MessageLog.java")
+            "core/game/node/entity/player/info/login/PlayerSaveParser.kt")
         val root = File("src/main")
         val pattern = Regex("""System\.currentTimeMillis|LocalDate(Time)?\.now|LocalTime\.now|Calendar\.getInstance\(\)|new Date\(\)|[^a-zA-Z.]Date\(\)""")
         val found = listOf("content", "core/game").flatMap { dir ->

@@ -3,28 +3,13 @@ package content.quest.recruitmentdrive
 import core.api.*
 import core.game.dialogue.DialogueBuilder
 import core.game.dialogue.DialogueBuilderFile
-import core.game.dialogue.DialoguePlugin
 import core.game.dialogue.FacialExpression
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
-import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
 import org.rs09.consts.Components
 import org.rs09.consts.NPCs
-
-class LadyTableDialogue (player: Player? = null) : DialoguePlugin(player) {
-    override fun handle(interfaceId: Int, buttonId: Int): Boolean {
-        openDialogue(player, LadyTableDialogueFile(), npc)
-        return true
-    }
-    override fun newInstance(player: Player): DialoguePlugin {
-        return LadyTableDialogue(player)
-    }
-    override fun getIds(): IntArray {
-        return intArrayOf(NPCs.LADY_TABLE_2283)
-    }
-}
 
 class LadyTableDialogueFile(private val dialogueNum: Int = 0) : DialogueBuilderFile(), InteractionListener {
     companion object {

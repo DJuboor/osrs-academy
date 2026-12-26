@@ -59,6 +59,7 @@ public final class RangingGuildPlugin extends OptionHandler {
         new BowArrowSalesman().init();
         new WarningInterface().newInstance(arg);
         new CompetitionJudge().init();
+        new TowerAdvisor().init();
         ClassScanner.definePlugin(new TowerArcher());
         return this;
     }
@@ -1016,12 +1017,14 @@ public final class RangingGuildPlugin extends OptionHandler {
             switch (stage) {
                 case 999:
                     end();
+                    break;
                 case 0:
                     npc("Hi. We are in charge of this practice area.");
                     stage++;
                     break;
                 case 1:
                     player("This is a practice area?");
+                    stage++;
                     break;
                 case 2:
                     npc("Surrounding us are four towers. Each tower contains",
@@ -1030,22 +1033,22 @@ public final class RangingGuildPlugin extends OptionHandler {
                     stage++;
                     break;
                 case 3:
-                    int rangeLevel = player.getSkills().getLevel(Skills.RANGE);
-                    if (rangeLevel < 50) { // north
-                        npc("As you're not very skilled, I advise you to practice",
+                    int rangeLevel = player.getSkills().getStaticLevel(Skills.RANGE);
+                    if (rangeLevel < 50) {
+                        npc("As you're not very skilled, I advise you to practise",
                                 "on the north tower. That'll provide the best",
                                 "challenge for you.");
-                    } else if (rangeLevel < 60) { // east
-                        npc("You appear to be somewhat skilled with a bow, so I",
-                                "advise you to practice on the south tower. That'll",
-                                "provide the best challenge for you.");
-                    } else if (rangeLevel < 70) { // south
+                    } else if (rangeLevel < 60) {
+                        npc("You seem to have some skill, so I advise you to",
+                                "practise on the east tower. That'll provide the best",
+                                "challenge for you.");
+                    } else if (rangeLevel < 70) {
                         npc("You appear to be fairly skilled with a bow, so I",
-                                "advise you to practice on the south tower. That'll",
+                                "advise you to practise on the south tower. That'll",
                                 "provide the best challenge for you.");
-                    } else { // west
+                    } else {
                         npc("Looks like you're very skilled, so I advise you to",
-                                "practice on the west tower. That'll provide the best",
+                                "practise on the west tower. That'll provide the best",
                                 "challenge for you.");
                     }
                     stage = 999;

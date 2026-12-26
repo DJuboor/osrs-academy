@@ -1,9 +1,5 @@
 package core.api.utils
 
-object CameraUtils {
-
-}
-
 /*
  * All camera shake types were found by facing the camera North using
  * these values:
