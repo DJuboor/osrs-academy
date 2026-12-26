@@ -4,6 +4,8 @@ import MockPlayer
 import TestUtils
 import content.quest.throneofmiscellania.MiscKingdom
 import content.scenery.BankBoothListener
+import content.skill.construction.StorageInterface
+import content.skill.construction.StorageOptionPlugin
 import content.skill.runecrafting.UltraPouch
 import content.skill.slayer.RewardItemListener
 import content.skill.slayer.RewardItems
@@ -68,6 +70,12 @@ class BankPinTest {
             { p -> assertEquals(50 to 0, p.bank.getAmount(Items.RANARR_SEED_5295) to box(p)) },
             { p -> assertEquals(0 to 50, p.bank.getAmount(Items.RANARR_SEED_5295) to box(p)) })
     }
+
+    @Test fun aCostumeRoomsBox() = asked("pin-costumes",
+        { StorageInterface() },
+        { p -> StorageOptionPlugin().handle(p, Scenery(org.rs09.consts.Scenery.MARBLE_CAPE_RACK_18770, p.location), "search") },
+        { p -> assertNull(p.getAttribute("con:storage:type"), "nothing of it shown") },
+        { p -> assertEquals(467, p.interfaceManager.opened?.id) })
 
     @Test fun aKingdomsCoffers() = asked("pin-coffers",
         { p -> setAttribute(p, MiscKingdom.ATTR_COFFER, 1_000) },
