@@ -31,3 +31,15 @@ export function openYaw(task: string | undefined, frames: { e: (Tile | null)[]; 
     }
     return best;
 }
+
+/** The floor between the walls of the Duel Arena's first ring (DuelArenaActivity.DUEL_AREAS[0], no obstacles), and its middle. */
+const RING = { wide: 24, deep: 15, x: 3345, y: 3251 };
+/** How far a Bench duel's tiles move to be drawn in the Duel Arena's ring: the whole bout by one rigid step, centred. The
+ *  duel is fought on open sand without walls, so one that roams over more than the ring's floor would walk through them:
+ *  undefined, and it is drawn on that sand. */
+export function ringStep(tiles: Tile[]): [number, number] | undefined {
+    const side = (k: "x" | "y") => tiles.reduce(([a, b], t) => [Math.min(a, t[k]), Math.max(b, t[k])], [Infinity, -Infinity]);
+    const [x0, x1] = side("x"), [y0, y1] = side("y");
+    if (!tiles.length || x1 - x0 >= RING.wide || y1 - y0 >= RING.deep) return undefined;
+    return [RING.x - Math.round((x0 + x1) / 2), RING.y - Math.round((y0 + y1) / 2)];
+}
