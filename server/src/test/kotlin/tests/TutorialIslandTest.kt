@@ -379,6 +379,23 @@ class TutorialIslandTest {
         }
     }
 
+    /** Dough mixed at its step ends it; from the chef's second flour and water, later on, it is only dough. */
+    @Test fun mixingDoughAgainGoesNowhere() {
+        content.skill.cooking.DoughMakingListener().defineListeners()
+        onStage("tut-dough", 19).use { p ->
+            for ((step, after) in listOf(19 to 20, 20 to 20, 30 to 30)) {
+                p.inventory.clear()
+                p.inventory.add(Item(Items.BUCKET_OF_WATER_1929), Item(Items.POT_OF_FLOUR_1933))
+                setAttribute(p, "tutorial:stage", step)
+                val water = p.inventory.get(Item(Items.BUCKET_OF_WATER_1929))
+                val flour = p.inventory.get(Item(Items.POT_OF_FLOUR_1933))
+                InteractionListeners.get(water.id, flour.id, IntType.ITEM.ordinal)!!.invoke(p, water, flour)
+                assertEquals(1, p.inventory.getAmount(Items.BREAD_DOUGH_2307), "dough at step $step")
+                assertEquals(after, getAttribute(p, "tutorial:stage", 0), "mixed at step $step")
+            }
+        }
+    }
+
     /** The bank's step is done by a banker's Bank as by the booth beside him. */
     @Test fun theBankersBankPassesTheBankStep() {
         onStage("tut-banker", 56).use { p ->
