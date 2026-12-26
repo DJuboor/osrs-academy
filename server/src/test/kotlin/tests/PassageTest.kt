@@ -311,6 +311,35 @@ class PassageTest {
         } finally { GroupFinder.clear() }
     }
 
+    @Test fun theBotsOfAPartyAreInItThereWhereTheySat() {
+        val bots = platform.bots.minigames.daemonheim.DaemonheimBots
+        platform.bots.minigames.MinigameBots.enabledOverride = true; bots.clear()
+        val (a, b) = listOf("pass_ring", "pass_kin").map { player(it) }
+        try {
+            val g = GroupFinder.create(a, content.system.groupfinder.Activities.get("dg")!!, size = 5, first = -1, kinds = GroupFinder.Kind.PEOPLE.bit or GroupFinder.Kind.BOT.bit)!!
+            val one = bots.spawn(); assertNull(GroupFinder.join(one.player, g)); assertNull(GroupFinder.join(b, g))
+            val two = bots.spawn(); assertNull(GroupFinder.join(two.player, g))
+            val seats = g.members.map { listOf(it.player!!.username, it.role, it.kind) }
+            fun along() = JSONParser().parse(JSONObject(mapOf(*platform.bots.Along.written())).toJSONString()) as JSONObject
+            val crowd = along()
+            fun pack(p: Player) = Passage.pack(p).toJSONString().also { Passage.gone(p); here -= p }
+            val texts = listOf(pack(a), pack(b))
+            GroupFinder.clear(); bots.clear()
+            platform.bots.Along.carryOn(crowd)
+            val there = bots.bots.associateBy { it.name }
+            assertEquals(setOf(one.name, two.name), there.keys)
+            GroupFinder.create(there[two.name]!!.player, g.activity, size = 5, first = -1) // it did not wait
+            fun come(t: String) = Passage.arrive(listOf(JSONParser().parse(t) as JSONObject)) { MockSession() }.single().also { here += it }
+            val mate = come(texts[1])
+            assertEquals(3, GroupFinder.groupOf(mate)!!.members.size)
+            val now = GroupFinder.groupOf(come(texts[0]))!!; GroupFinder.tick()
+            assertEquals(seats, now.members.map { listOf(it.player!!.username, it.role, it.kind) })
+            assertEquals(a.name, now.leader)
+            assertEquals(setOf(now), GroupFinder.groups.values.toSet())
+            assertEquals(4, now.clan.players.size)
+        } finally { GroupFinder.clear(); bots.clear(); platform.bots.minigames.MinigameBots.enabledOverride = null }
+    }
+
     /** While an update has a party on two servers each part of it keeps the other's last known bars, till they are together. */
     @Test fun aPartyOnTwoServersKeepsEachOthersBars() {
         val (a, b) = listOf("pass_gone", "pass_floor").map { player(it) }
