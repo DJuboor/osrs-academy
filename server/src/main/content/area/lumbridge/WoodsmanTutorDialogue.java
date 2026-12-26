@@ -42,7 +42,7 @@ public final class WoodsmanTutorDialogue extends DialoguePlugin {
 	public boolean open(Object... args) {
 		npc = (NPC) args[0];
 		if (player.getSkills().getLevel(Skills.WOODCUTTING) >= 99) {
-			interpreter.sendDialogues(npc, FacialExpression.HALF_GUILTY, "Wow! It's not often I meet somebody as accomplished", "as me in Woodcutting! Seeing as youre so skilled,", "maybe you are interested in buying a Skillcape of", "Woodcutting?");
+			interpreter.sendDialogues(npc, FacialExpression.HALF_GUILTY, "Wow! It's not often I meet somebody as accomplished", "as me in Woodcutting! Seeing as you're so skilled,", "maybe you are interested in buying a Skillcape of", "Woodcutting?");
 			stage = 100;
 		} else {
 			interpreter.sendOptions("Select an Option", "Tell me about different trees and axes.", "What is that cape you're wearing?", "Goodbye.");
@@ -165,7 +165,7 @@ public final class WoodsmanTutorDialogue extends DialoguePlugin {
 		case 511:
 			switch (buttonId) {
 			case 1:
-				interpreter.sendDoubleItemMessage(1511, 1521, "Almost every tree can be chopped down. Normal logs will be produced by chopping 'Trees' and Oak logs will come from chopping 'Oak Trees'. You can find Oak trees in amongst normal trees scatterd about the");
+				interpreter.sendDoubleItemMessage(1511, 1521, "Almost every tree can be chopped down. Normal logs will be produced by chopping 'Trees' and Oak logs will come from chopping 'Oak Trees'. You can find Oak trees in amongst normal trees scattered about the");
 				stage = 5100;
 				break;
 			case 2:

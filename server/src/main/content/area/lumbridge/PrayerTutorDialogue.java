@@ -81,7 +81,7 @@ public class PrayerTutorDialogue extends DialoguePlugin {
 		case 21:
 			switch (buttonId) {
 			case 1:
-				interpreter.sendItemMessage(526, "Basic bones are left by many creatures such as goblins, monkeys and that sort of thing. They won't get you much when you burry them, but if you do it every time you come across them, it all adds up!");
+				interpreter.sendItemMessage(526, "Basic bones are left by many creatures such as goblins, monkeys and that sort of thing. They won't get you much when you bury them, but if you do it every time you come across them, it all adds up!");
 				stage = 20;
 				break;
 			case 2:
