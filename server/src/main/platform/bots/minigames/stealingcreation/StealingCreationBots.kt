@@ -194,6 +194,8 @@ object StealingCreationBots : PopulationController("sc") {
         return inPen(bot) && penPeople.isNotEmpty()
     }
 
+    override fun inGame(bot: MinigameBot) = StealingCreationGame.of(bot.player) != null
+
     /** A bot leaving for good climbs out of its pen first, as a person would. */
     override fun readyToLeave(bot: MinigameBot) = !inPen(bot)
 

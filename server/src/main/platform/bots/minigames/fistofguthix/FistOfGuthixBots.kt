@@ -186,6 +186,8 @@ object FistOfGuthixBots : PopulationController("fog") {
         return FogMatch.of(p) != null || Fog.WAITING_ROOM.insideBorder(p.location) || bot.memory["joining"] == true
     }
 
+    override fun inGame(bot: MinigameBot) = FogMatch.of(bot.player) != null
+
     override fun organise() {
         for (b in bots) {
             val playing = FogMatch.of(b.player) != null

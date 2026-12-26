@@ -82,6 +82,7 @@ object MinigameBots {
         internal set
 
     fun tick() {
+        if (platform.relay.Crossing.ahead) return
         platform.bots.BotTalk.tick()
         val artificial = core.game.world.repository.Repository.players.count { it.isArtificial }
         share = share(core.game.world.repository.Repository.players.size - artificial, artificial - controllers.sumOf { it.bots.size }, controllers.sumOf { it.population() })

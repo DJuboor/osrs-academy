@@ -141,6 +141,8 @@ object PestControlBots : PopulationController("pc") {
         return session(p) != null || (bot.side != null && Lander.values().any { it.activity?.waitingPlayers?.contains(p) == true })
     }
 
+    override fun inGame(bot: MinigameBot) = session(bot.player) != null
+
     /** A person stands at [a]'s plank (on the jetty in front of it). */
     private fun personAt(a: PestControlActivityPlugin) = people().any { it.location.withinDistance(a.leaveLocation, 6) }
 

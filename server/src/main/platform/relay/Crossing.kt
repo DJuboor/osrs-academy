@@ -27,8 +27,9 @@ import java.util.concurrent.TimeUnit
  * - `boot`: it passes its hold (platform.live.Standby) and boots on; `up` once it ticks. Until then nothing here has changed,
  *   and whatever fails leaves this server as it was ([state] says why).
  * - `try`: everyone as they are now, made there and dropped again, until it does so quickly; `ready`. One who can't be made there
- *   ends the update with nobody moved.
- * - `world`, with the first players: the shared state goes whole ([Common]) and is the next server's from there on.
+ *   ends the update with nobody moved. The bots about them come with it and stay (platform.bots.Along).
+ * - `world`, with the first players: the shared state goes whole ([Common]) and is the next server's from there on; each bot is
+ *   where it stands now.
  * - `players`: those who go this tick. It makes them, answers `here`, and waits: only on `go` do they live there, and only after
  *   `go` are they gone here, so at every moment one server has a player. Both game threads stand still between the two.
  * - `left`: those who logged out here meanwhile, so they may log in there; `end`: nobody is left here.
@@ -110,7 +111,7 @@ object Crossing {
                     "slots" to onGame { Repository.players.filter { it != null && !it.isArtificial }.map { it.index } })
                 next = (l.expect("up", BOOT_MS)["port"] as Number).toInt()
                 val all = onGame { val held = Passage.held(); Repository.players.filter { it != null && !it.isArtificial && Passage.busy(it, held) == null }.map { Passage.pack(it) } }
-                l.say("try", all, "npcs" to onGame { Common.standing() })
+                l.say("try", all, "npcs" to onGame { Common.standing() }, *onGame { platform.bots.Along.written() })
                 val took = (l.expect("ready", TRY_MS)["ms"] as Number).toLong()
                 atOnce = if (all.isEmpty()) 1 else (all.size * (core.ServerConstants.TICK_MS / 2) / took.coerceAtLeast(1)).toInt().coerceAtLeast(1)
                 line = l
@@ -190,7 +191,7 @@ object Crossing {
         handed = true
         RelayLine.give()
         val closed = ms()
-        l.say("world", "began" to this.began, "ticks" to GameWorld.ticks, "clock" to platform.clock.GameClock.millis(), "world" to Common.pack(stay), "residents" to platform.bots.world.WorldBots.written(), "theirs" to JSONObject(stay.associate { it.name to it.index }), "more" to go.isNotEmpty())
+        l.say("world", "began" to this.began, "ticks" to GameWorld.ticks, "clock" to platform.clock.GameClock.millis(), "world" to Common.pack(stay), *platform.bots.Along.written(), "theirs" to JSONObject(stay.associate { it.name to it.index }), "more" to go.isNotEmpty())
         val said = ms()
         here = stay.associate { it.name to it.index }
         l.expect("here", STEP_MS)
@@ -276,6 +277,8 @@ object Crossing {
     private val aisCome = CountDownLatch(1)
     private var from: Line? = null
     private var up = false
+    /** The other server's bots are here ahead of its players (platform.bots.Along): these stand still until the world is this one's. */
+    @Volatile @JvmField var ahead = false
     private var ticking = 0L
 
     /** At the hold: the port is open for the server before this one. */
@@ -350,23 +353,30 @@ object Crossing {
                 up = true; l.say("up", "port" to RelayLine.port); return
             }
             while (from != null && (l.input.ready() || holding)) {
+                val parts = StringBuilder(); var at = System.nanoTime()
+                fun done(part: String) { val now = System.nanoTime(); parts.append(" $part ${(now - at) / 1_000_000},"); at = now }
                 val m = l.hear(STEP_MS)
                 holding = false
                 when (m["t"]) {
-                    "try" -> l.say("ready", "ms" to rehearse(m["players"] as List<JSONObject>, m["npcs"] as List<*>))
+                    "try" -> {
+                        platform.bots.Along.carryOn(m); ahead = true
+                        l.say("ready", "ms" to rehearse(m["players"] as List<JSONObject>, m["npcs"] as List<*>))
+                    }
                     "world" -> {
+                        done("read")
                         align(m)
                         due = (m["began"] as Number).toLong() + core.ServerConstants.TICK_MS
                         theirs = (m["theirs"] as Map<String, Number>).mapValues { it.value.toInt() }
                         Repository.players.reserved = theirs.values.toSet()
-                        Common.unpack(m["world"] as JSONObject)
+                        Common.unpack(m["world"] as JSONObject, ::done)
                         state = State.MOVING
-                        RelayLine.take()
+                        RelayLine.take(); done("connections")
                         Thread({ platform.agent.Mcp.start() }, "agent-port").start() // no player waits for it
-                        platform.bots.world.WorldBots.carryOn((m["residents"] as? List<JSONObject>).orEmpty())
-                        platform.bots.BotExchange.sweep() // its bots are not here to collect what they offered
+                        platform.bots.Along.carryOn(m); ahead = false; done("bots")
+                        platform.bots.BotExchange.sweep(); done("offers of bots") // its bots are not here to collect what they offered
                         mine.countDown()
                         l.say("here")
+                        log(Crossing::class.java, Log.INFO, "crossing: the world was taken, in ms:$parts")
                         holding = m["more"] == true // the players come at once
                     }
                     "players" -> players(l, m)
