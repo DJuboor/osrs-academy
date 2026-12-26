@@ -195,7 +195,7 @@ abstract class PuzzleRoom(val dungeon: Dungeon, val room: Int) {
     /**
      * The level a skill action of the room asks (ours: the wiki gives none): on the way to the boss or a key, the party's
      * best level less up to 10, and never over the best of those still on the floor, so the way on is never shut; off it, 30
-     * to 105 (99 in Prayer, which no potion raises). The people's best: a companion works few of the puzzles, and none by a combat level.
+     * to 105 (99 in Prayer, which no potion raises). The people's best, so that no companion's puts a puzzle past them.
      */
     fun level(skill: Int): Int {
         val best = Dungeon.best(Dungeon.people(dungeon.players), skill)

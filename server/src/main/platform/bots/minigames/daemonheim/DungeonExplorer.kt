@@ -15,16 +15,19 @@ import content.minigame.dungeoneering.PuzzleRoom
 import content.minigame.dungeoneering.ReturnTheFlow
 import content.minigame.dungeoneering.Side
 import content.minigame.dungeoneering.SkillDoor
+import content.minigame.dungeoneering.Smuggler
 import content.minigame.dungeoneering.StartRoom
 import content.minigame.dungeoneering.Supplies
+import content.minigame.dungeoneering.ToxinMaze
+import core.cache.def.impl.ItemDefinition
 import core.api.getDynLevel
-import core.api.getStatLevel
 import core.api.inInventory
 import core.game.node.Node
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.GroundItem
 import core.game.node.item.GroundItemManager
+import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
@@ -38,20 +41,23 @@ import platform.bots.minigames.MinigameBot
  * what the party can see counts: rooms already opened, keys lying in them. It never opens the boss's door, and it goes no
  * further from the person than its [leash]. Each job has as many hands as it needs ([Kind.hands]), so companions spread out.
  *
- * Puzzles it works: the fallen rocks, the Fremennik camp, the broken channels, the flip tiles, the monolith with someone
- * beside it, and the levers once a person is there to pull the first. The rest are left to people.
+ * It works every puzzle its level, or its and the other companions' between them, is enough for ([PuzzleHands]); the levers
+ * once a person is there to pull the first, the statues' emotes once one stands on a pad. What bars a room it crosses as a
+ * player does ([DungeonWays]).
  */
 internal object DungeonExplorer {
     enum class Kind(val hands: Int) { KEY(1), ROOM(2), DOOR(1), TOOL(1), PUZZLE(2) }
 
     /** A job in [room]: a door's or a tool's is for the room [beyond]. */
-    class Goal(val kind: Kind, val room: Int, val beyond: Int = -1, val item: GroundItem? = null, val tries: Int = 12) {
+    class Goal(val kind: Kind, val room: Int, val beyond: Int = -1, val item: GroundItem? = null, val tries: Int = 12, val buy: List<Pair<Int, Int>> = emptyList()) {
         val id = "$kind $room $beyond"
     }
 
     private class State(val dungeon: Dungeon, var pause: Int) {
         var goal: Goal? = null
         var tried = 0
+        /** Crossings taken on the way to the goal. */
+        var crossed = 0
         /** Jobs given up, and until when. */
         val skip = HashMap<String, Int>()
     }
@@ -70,7 +76,9 @@ internal object DungeonExplorer {
 
     /** What [bot] is at, for the others and for tests. */
     fun goal(bot: MinigameBot): Goal? = (bot.memory[STATE] as? State)?.goal
-    fun drop(bot: MinigameBot) { (bot.memory[STATE] as? State)?.goal = null }
+    fun drop(bot: MinigameBot) { (bot.memory[STATE] as? State)?.let { it.goal?.let { g -> leave(bot, it.dungeon, g) }; it.goal = null } }
+    /** A puzzle left off: what its room gave stays there for the others. */
+    private fun leave(bot: MinigameBot, d: Dungeon, g: Goal) { if (g.kind == Kind.PUZZLE) d.puzzles[g.room]?.let { PuzzleHands.layDown(bot.player, it) } }
 
     /** Rooms between [a] and [b] along the floor's tree. */
     fun hops(d: Dungeon, a: Int, b: Int): Int {
@@ -87,32 +95,39 @@ internal object DungeonExplorer {
 
     /**
      * [bot]'s next step at its own work from room [mine], the person in [his]: true if it has something to do, or stands a
-     * moment before the next thing. [travel] takes it a room nearer another, or says there is no way.
+     * moment before the next thing. [travel] takes it a room nearer another, or says there is no way. One [hurt] with nothing to
+     * eat keeps to the keys and the puzzle of the room it and the person are in.
      */
-    fun act(bot: MinigameBot, d: Dungeon, mine: Int, his: Int, travel: (Int) -> Boolean): Boolean {
+    fun act(bot: MinigameBot, d: Dungeon, mine: Int, his: Int, hurt: Boolean = false, travel: (Int) -> Boolean): Boolean {
         val p = bot.player
         val s = state(bot, d)
         val leash = leash(d, p)
-        fun open(within: Int) = goals(d, p, his, within).filter { (s.skip[it.id] ?: 0) <= now }
+        fun open(within: Int) = goals(d, p, his, within).filter { (s.skip[it.id] ?: 0) <= now && (!hurt || it.room == mine && (it.kind == Kind.KEY || it.kind == Kind.PUZZLE)) }
         // with nothing left nearer, a key the way on waits for is fetched from any distance
         val all = open(leash).ifEmpty { if (leash == FAR) open(Int.MAX_VALUE).filter { it.kind == Kind.KEY } else emptyList() }
         val had = s.goal
-        var g = had?.let { h -> all.firstOrNull { it.id == h.id } }
+        // an errand to the start room is seen through, though the person walks on meanwhile
+        var g = had?.let { h -> (if (h.kind == Kind.TOOL && leash == FAR && !hurt) open(Int.MAX_VALUE) else all).firstOrNull { it.id == h.id } }
         if (g == null) {
             if (had != null) { s.goal = null; s.pause = now + PAUSE.random() }
-            if (now < s.pause) return hops(d, mine, his) <= leash || all.isNotEmpty()
+            if (now < s.pause) return !hurt && hops(d, mine, his) <= leash || all.isNotEmpty()
             val taken = DaemonheimBots.bots.filter { it !== bot && Dungeon.of(it.player) === d }.mapNotNull { goal(it)?.id }
-            g = all.filter { o -> taken.count { it == o.id } < hands(d, o) }.minByOrNull { hops(d, mine, it.room) * 10 + it.kind.ordinal } ?: return false
-            s.tried = 0
+            g = all.filter { o -> taken.count { it == o.id } < hands(d, p, o) }.minByOrNull { hops(d, mine, it.room) * 10 + it.kind.ordinal } ?: return false
+            s.tried = 0; s.crossed = 0
         }
         s.goal = g
         bot.task = says(g)
         val done = if (mine != g.room) travel(g.room) else work(bot, d, g, s)
-        if (!done || s.tried > g.tries) { s.skip[g.id] = now + AGAIN; s.goal = null; s.pause = now + PAUSE.random() }
+        if (!done || s.tried > g.tries) { leave(bot, d, g); s.skip[g.id] = now + AGAIN; s.goal = null; s.pause = now + PAUSE.random() }
         return true
     }
 
-    private fun hands(d: Dungeon, g: Goal) = if (g.kind == Kind.PUZZLE) when (d.puzzles[g.room]) { is LeverPuzzle -> 4; is FlipTilesPuzzle -> 1; else -> 2 } else g.kind.hands
+    private fun hands(d: Dungeon, p: Player, g: Goal) = if (g.kind == Kind.PUZZLE) when (val z = d.puzzles[g.room]) {
+        is LeverPuzzle -> 4; is FlipTilesPuzzle -> 1; is Monolith, is FremennikCamp, is CollapsingRoom, is ReturnTheFlow, null -> 2; else -> PuzzleHands.hands(p, z)
+    } else g.kind.hands
+
+    /** The companions near enough the person in [his] to work in [room], [p] one of them. */
+    private fun team(d: Dungeon, p: Player, his: Int, room: Int) = d.players.filter { it === p || it.isArtificial && hops(d, room, his) <= leash(d, it) }
 
     private fun says(g: Goal) = when (g.kind) {
         Kind.KEY -> "collecting a party key"; Kind.ROOM -> "looking into a room"; Kind.DOOR -> "opening a door"
@@ -128,10 +143,12 @@ internal object DungeonExplorer {
             if (r !in d.entered || d.guardians(r) > 0 || puzzle is FightRoom && !puzzle.solved && puzzle.monsters.any { puzzle.alive(it) }) out += Goal(Kind.ROOM, r)
             for (key in d.layout.doors.values) if (key is Door.Key && key.keyRoom == r && key.obj !in d.keys)
                 lying(d, r) { it.id == key.obj }.firstOrNull()?.let { out += Goal(Kind.KEY, r, key.obj, it) }
-            if (puzzle?.solved == false) {
-                if (able(p, puzzle)) out += Goal(Kind.PUZZLE, r, tries = 80)
-                continue // its doors on are shut until it is solved
+            if (puzzle != null && (!puzzle.solved || puzzle is ToxinMaze) && able(p, puzzle, team(d, p, his, r))) {
+                val wants = PuzzleHands.wants(p, puzzle)
+                if (wants.isEmpty()) out += Goal(Kind.PUZZLE, r, tries = PuzzleHands.patience(puzzle))
+                else if (sold(d, p, wants)) out += Goal(Kind.TOOL, d.layout.start, r, buy = wants)
             }
+            if (puzzle?.solved == false) continue // its doors on are shut until it is solved
             for (c in d.layout.rooms) {
                 if (d.layout.parent[c] != r || c in d.map.opened || c == d.layout.boss) continue
                 val door = d.layout.doors.getValue(c)
@@ -141,6 +158,8 @@ internal object DungeonExplorer {
                         val kind = SkillDoor.of(door.skill)
                         val able = getDynLevel(p, door.skill) >= door.level && p.skills.lifepoints * 2 > p.skills.maximumLifepoints // failing hurts
                         if (able && kind?.hasTool(p) == false) tool(d, p, kind.tool!!)?.let { out += Goal(Kind.TOOL, d.layout.start, c, it) }
+                            ?: Smuggler.stock(d.settings.complexity).firstOrNull { ItemDefinition.forId(it).name.lowercase().endsWith(kind.tool) }?.let { listOf(it to 1) }?.takeIf { sold(d, p, it) }
+                                ?.let { out += Goal(Kind.TOOL, d.layout.start, c, buy = it) }
                         able && kind?.hasTool(p) != false
                     }
                     else -> d.guardians(r) == 0
@@ -161,21 +180,24 @@ internal object DungeonExplorer {
         return lying(d, d.layout.start) { it.location in tables && it.forceVisible && it.name.lowercase().endsWith(name) }.firstOrNull()
     }
 
+    /** Whether the Smuggler has [things] on this floor, and [p] room for them. */
+    private fun sold(d: Dungeon, p: Player, things: List<Pair<Int, Int>>) = p.inventory.freeSlots() >= things.size && Smuggler.stock(d.settings.complexity).containsAll(things.map { it.first })
+
     /** One step at [g] in its room; false when there is nothing more it can do there. */
     private fun work(bot: MinigameBot, d: Dungeon, g: Goal, s: State): Boolean {
         val p = bot.player
         when (g.kind) {
             Kind.ROOM -> return false // stood in it with nothing left to fight that it can get at
             Kind.KEY, Kind.TOOL -> {
+                if (g.buy.isNotEmpty()) return buy(bot, d, g, s)
                 val item = g.item ?: return false
-                s.tried++
-                if (bot.near(item.location, 1)) bot.pickUp(item) else bot.walkTo(item.location)
+                if (DungeonWays.there(bot, d, g.room, item.location, 1)) { s.tried++; bot.pickUp(item) } else tread(bot, d, g, s, item.location)
             }
             Kind.DOOR -> {
                 val side = Side.values().first { d.layout.neighbour(g.room, it) == g.beyond }
                 val front = d.front(g.room, side)
+                if (!DungeonWays.there(bot, d, g.room, front, 2)) { tread(bot, d, g, s, front); return true }
                 s.tried++
-                if (!bot.near(front, 2)) { bot.walkTo(front); return true }
                 // what bars the way stands before the door: a key's lock, an obstacle
                 val (door, option) = listOfNotNull(RegionManager.getObject(front.x, front.y, front.z, -1, 10), d.door(g.room, side))
                     .firstNotNullOfOrNull { o -> o.definition.options.firstOrNull { it != null && it.lowercase() in DungeonListeners.DOOR_OPTIONS }?.let { o to it.lowercase() } } ?: return false
@@ -185,27 +207,41 @@ internal object DungeonExplorer {
                 val z = d.puzzles[g.room] ?: return false
                 if (z is LeverPuzzle) return levers(bot, d, z, s)
                 s.tried++
+                if (z !is Monolith && z !is FlipTilesPuzzle && z !is FremennikCamp && z !is CollapsingRoom && z !is ReturnTheFlow) return PuzzleHands.work(bot, z)
                 val (node, option) = next(p, z) ?: return false
                 bot.closeInterfaces()
-                bot.acted(LOOK.random())
+                bot.acted(PuzzleHands.LOOK.random())
                 return bot.interact(node, option)
             }
         }
         return true
     }
-    /** Ticks a companion looks at a puzzle between two moves, over its own reaction (ours). */
-    private val LOOK = 1..4
+
+    /** A step toward [to] in [g]'s room: a way over many crossings is given its time. */
+    private fun tread(bot: MinigameBot, d: Dungeon, g: Goal, s: State, to: Location) {
+        if (DungeonWays.go(bot, d, g.room, to) != DungeonWays.Going.CROSSING) s.tried++
+        else if (++s.crossed % 10 == 0) s.tried++
+    }
+
+    /** What a puzzle or a door asks for, from the Smuggler: on the party's account (ours: companions carry no coins). */
+    private fun buy(bot: MinigameBot, d: Dungeon, g: Goal, s: State): Boolean {
+        val counter = d.map.tile(g.room, 8, 8)
+        s.tried++
+        if (!bot.near(counter, 3)) { bot.walkTo(counter); return true }
+        g.buy.forEach { (id, n) -> bot.player.inventory.add(Item(id, n)) }
+        return true
+    }
 
     // ---- the puzzles ----
 
-    private fun level(p: Player, z: PuzzleRoom, skill: Int) = maxOf(getDynLevel(p, skill), getStatLevel(p, skill)) >= z.level(skill)
+    private fun level(p: Player, z: PuzzleRoom, skill: Int) = DungeonWays.level(p, z, skill)
     private fun has(p: Player, name: String) = inInventory(p, Supplies.byName.getValue(name))
 
-    private fun able(p: Player, z: PuzzleRoom): Boolean = when (z) {
+    internal fun able(p: Player, z: PuzzleRoom, team: List<Player>): Boolean = when (z) {
         is LeverPuzzle -> z.party().any { !it.isArtificial }
         is Monolith -> !z.charging && z.party().count { it !== p } > 0
         is FlipTilesPuzzle, is FremennikCamp, is CollapsingRoom, is ReturnTheFlow -> next(p, z) != null
-        else -> false
+        else -> PuzzleHands.able(p, z, team)
     }
 
     /** What [p] clicks next in [z], and how; null when nothing in it is for them. */

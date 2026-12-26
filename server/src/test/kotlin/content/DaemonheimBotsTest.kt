@@ -105,6 +105,7 @@ class DaemonheimBotsTest {
             val rock = rock(d)!!
             val beyond = d.layout.rooms.first { it != d.layout.boss && d.layout.parent[it] == rock }
             d.start(); repeat(3) { settle(p) }
+            bot.player.inventory.toArray().filter { it != null && it.name.contains("pickaxe") }.forEach { bot.player.inventory.remove(it) } // it would dig its way through
             for (r in d.layout.pathTo(beyond)) if (r != d.layout.start) { d.unlocked += r; d.open(r); for (g in d.guards[r].orEmpty().toList()) g.clear() }
             d.puzzles[rock]!!.solve()
             p.location = d.keyTile(beyond)
@@ -142,7 +143,7 @@ class DaemonheimBotsTest {
         } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
     }
 
-    /** The way on waits for a key left far behind, and nothing nearer is left to do. No puzzle room on the way: some hold a gap or a rock no companion crosses. */
+    /** The way on waits for a key left far behind, and nothing nearer is left to do. No puzzle room on the way: solved by the test's hand, its bridge or its doors would stand unmade. */
     @Test fun companions_fetch_the_key_the_way_on_waits_for_from_any_distance() {
         val p = delver("dg-farkey", 50, 65)
         try {
