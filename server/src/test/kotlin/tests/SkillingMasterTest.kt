@@ -167,6 +167,16 @@ class SkillingMasterTest {
         }
     }
 
+    /** Asked how it goes, he says that nothing is handed in and where the points are spent, in the four lines a box shows. */
+    @Test fun theMasterSaysThatGatheringCountsByItself() {
+        for (t in Target.values()) {
+            SkillingTasks.assign(player, t)
+            Assertions.assertTrue(core.api.splitLines(SkillingMaster.progressLine(player)).size <= 4, "$t: ${SkillingMaster.progressLine(player)}")
+        }
+        Assertions.assertTrue(core.api.splitLines(SkillingMaster.WORK).size <= 4)
+        for (line in listOf(SkillingMaster.progressLine(player), SkillingMaster.WORK)) Assertions.assertTrue("counts by itself" in line && "Rewards" in line, line)
+    }
+
     @Test fun theConversationIsASlayerMasters() {
         player.skills.setStaticLevel(Skills.MINING, 40)
         val d = SkillingMaster.Dialogue(assignment = true)

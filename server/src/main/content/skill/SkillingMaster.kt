@@ -30,6 +30,11 @@ object SkillingMaster {
     }
 
     const val STILL_ON_TASK = "You're still working on something. Come back when you've finished your task."
+    /** What a player asks next: nothing is handed in, and where the points go. */
+    const val COUNTS = "What you gather counts by itself, wherever you are. Spend your points under my Rewards."
+    const val WORK = "I can set you to work, and the work will teach you. Do as I ask and I'll pay you in skilling points. $COUNTS"
+    /** "How am I doing so far?", on a task. */
+    fun progressLine(player: Player) = "${SkillingTasks.progress(player).replace("You're assigned", "You're currently assigned")} $COUNTS"
     fun newTaskLine(player: Player) = "Excellent, you're doing great. Your new task is to ${SkillingTasks.errand(player)}."
 
     /** Whether [player] has had a task before: the first conversation ("Who are you?") is for those who haven't. */
@@ -86,7 +91,7 @@ object SkillingMaster {
 
                 WHO -> say("I'm the Skilling master. The Slayer masters teach folk to fight; I teach them to work the rocks, the trees, the waters and the wilds.", WHO + 1)
                 WHO + 1 -> showTopics(Topic("Wow, can you teach me?", WHO + 2), Topic("Sounds useless to me.", WHO + 5))
-                WHO + 2 -> say("I can set you to work, and the work will teach you. Do as I ask and I'll pay you in skilling points, which you can spend with me.", WHO + 3)
+                WHO + 2 -> say(WORK, WHO + 3)
                 WHO + 3 -> { player("Okay then, what's first?"); stage = WHO + 4 }
                 WHO + 4 -> answer { assignmentLine(p).replace("Excellent, you're doing great. Your new task is", "We'll start you off with something simple. Your task is") }
                 WHO + 5 -> say("That's what you think..")
@@ -98,7 +103,7 @@ object SkillingMaster {
                 TIPS + 2 -> { player("Great, thanks!"); stage = END_DIALOGUE }
 
                 PROGRESS -> if (SkillingTasks.of(p).active == null) say("You need something new to do. Ask me for another assignment.")
-                    else say(SkillingTasks.progress(p).replace("You're assigned", "You're currently assigned"), TIPS)
+                    else say(progressLine(p), TIPS)
 
                 TRADE -> say("I have a selection of tools for the trade; take a look!", TRADE + 1)
                 TRADE + 1 -> { options("Skilling equipment, for coins.", "Rewards for skilling points."); stage = TRADE + 2 }
