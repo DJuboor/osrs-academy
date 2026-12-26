@@ -200,6 +200,9 @@ def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name
             "<span>1500 [1470, 1530]</span><span>64 runs</span><span>88% completed, 4,863 ticks a run</span></span>1500<") in html
     assert '<b>Corp</b><span>crashed</span></span>0<' in html and 'src="/static/logos/claude.svg"' in html and '<i class="logo rl"' in html
     assert ' title=' not in html
+    # And our release's cells name their row and task as a model's do, for the page to link their replays; the baseline's do not
+    board["rows"][4]["tasks"] = {"jad": cell(850)}
+    assert 'data-row="r39-v8k-s1-u00150" data-task="jad"' in serve.results_table(board, rows, "none yet") and 'data-row="baseline"' not in html
     # And a model of several sessions says how many on its card
     board["rows"][0]["tasks"]["corp"] |= {"n_sessions": 3}
     assert "<span>3 sessions, 64 runs</span>" in serve.results_table(board, rows, "none yet")
@@ -1895,6 +1898,12 @@ def test_every_page_script_parses():
     for js in sorted((Path(__file__).parent / "static").glob("*.js")):
         r = subprocess.run(["node", "--check", str(js)], capture_output=True, text=True)
         assert r.returncode == 0, f"{js.name}: {r.stderr.strip()}"
+
+
+def test_the_rl_page_links_its_results_to_their_replays_as_the_bench_does():
+    js = (Path(serve.__file__).parent / "static/site.js").read_text()
+    for page in ("bench", "research"):
+        assert any("benchRuns()" in line and f"page === '{page}'" in line for line in js.splitlines()), page
 
 
 @pytest.mark.skipif(not __import__("shutil").which("node"), reason="no node here to run the script with")
