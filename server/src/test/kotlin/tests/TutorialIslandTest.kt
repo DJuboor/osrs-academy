@@ -612,6 +612,17 @@ class TutorialIslandTest {
         }
     }
 
+    /** The bank's hint and Millie name the game's own world, whatever the server is called: the bank's window is headed the same. */
+    @Test fun theWorldKeepsItsName() {
+        content.quest.cooksassistant.MillieMillerDialogue().init()
+        onStage("tut-name", 56).use { p ->
+            assertTrue("RuneScape, where you can store" in said(p) { TutorialStage.load(p, 56) })
+            p.dialogueInterpreter.open(3806, NPC(3806, p.location))
+            p.dialogueInterpreter.dialogue!!.stage = 20
+            assertTrue("Gielinor" in said(p) { p.dialogueInterpreter.dialogue!!.handle(0, 0) })
+        }
+    }
+
     /** The rocks are prospected in either order, and a rock always answers. */
     @Test fun eitherRockIsProspectedFirst() {
         val tin = Scenery(3043, Location(3076, 9504)); val copper = Scenery(3042, Location(3086, 9501))
