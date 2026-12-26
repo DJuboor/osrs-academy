@@ -74,6 +74,7 @@ public class AcademyLoginTest {
 		for (int reply = 3; reply <= 21; reply++) {
 			assertFalse("reply " + reply, AcademyLogin.loginMessage(reply, "refused").startsWith("Login failed, code"));
 		}
+		assertEquals("The world could not read that login. Please try again.", AcademyLogin.loginMessage(0, "x"));
 		assertEquals("refused", AcademyLogin.loginMessage(6, "refused"));
 		assertTrue(AcademyLogin.loginMessage(24, "x").startsWith("Enter the code"));
 		assertTrue(AcademyLogin.loginMessage(25, "x").startsWith("That code is not right."));
