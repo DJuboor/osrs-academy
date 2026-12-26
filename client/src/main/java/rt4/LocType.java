@@ -798,7 +798,6 @@ public final class LocType {
 			cacheKey = this.entityKey(rotation, shape);
 			@Pc(225) LocEntity entity = (LocEntity) LocTypeList.staticEntityCache.get(cacheKey);
 			@Pc(235) GlModel glModel;
-			@Pc(265) SoftwareIndexedSprite shadow;
 			if (entity == null) {
 				glModel = this.getGlModel(rotation, false, shape);
 				if (glModel == null) {
@@ -809,18 +808,16 @@ public final class LocType {
 				if (shape == 10 && rotation > 3) {
 					glModel.rotateY(256);
 				}
-				if (castShadow) {
-					shadow = glModel.projectShadow(shadowSprite);
-				} else {
-					shadow = null;
-				}
 				entity = new LocEntity();
 				entity.model = glModel;
-				entity.sprite = shadow;
 				LocTypeList.staticEntityCache.put(entity, cacheKey);
 			} else {
 				glModel = (GlModel) entity.model;
-				shadow = entity.sprite;
+			}
+			if (castShadow && (entity.sprite == null || entity.lightX != FogManager.lightX || entity.lightZ != FogManager.lightZ)) { // academy: an area has its own sun; not into shadowSprite, which may be another's kept shadow
+				entity.sprite = glModel.projectShadow(null);
+				entity.lightX = FogManager.lightX;
+				entity.lightZ = FogManager.lightZ;
 			}
 			@Pc(298) boolean mergeVertexColors = this.computeVertexColors & shareLight;
 			@Pc(330) GlModel copy = glModel.deepCopy(this.hillskewType != 3, this.hillskewType == 0, true, true, true, !mergeVertexColors, true, true, true);
@@ -830,7 +827,7 @@ public final class LocType {
 			copy.mergeable = mergeVertexColors;
 			copy.uploadBuffers(this.interactable == 0 && !this.dynamic, true, true, this.interactable == 0, true, false);
 			tempLocEntity.model = copy;
-			tempLocEntity.sprite = shadow;
+			tempLocEntity.sprite = entity.sprite;
 			return tempLocEntity;
 		}
 		cacheKey = this.entityKey(rotation, shape);
