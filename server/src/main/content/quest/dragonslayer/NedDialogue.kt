@@ -163,7 +163,9 @@ class NedDialogue(player: Player? = null) : core.game.dialogue.DialoguePlugin(pl
             }
             122 -> {
                 if (Batching.take(player, WOOL)) {
-                    player.inventory.add(ROPE)
+                    if (!player.inventory.add(ROPE)) {
+                        GroundItemManager.create(ROPE, player)
+                    }
                 }
                 end()
             }

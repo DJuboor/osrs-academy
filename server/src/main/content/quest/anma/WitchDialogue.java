@@ -129,7 +129,7 @@ public final class WitchDialogue extends DialoguePlugin {
 				break;
 			case 4:
 				if (platform.scaling.Batching.take(player, IRON_BARS)) {
-					player.getInventory().add(AnimalMagnetism.SELECTED_IRON);
+					core.api.ContentAPIKt.addItemOrDrop(player, AnimalMagnetism.SELECTED_IRON.getId(), 1);
 					quest.setStage(player, 27);
 					end();
 				}
@@ -155,7 +155,7 @@ public final class WitchDialogue extends DialoguePlugin {
 					break;
 				}
 				if (platform.scaling.Batching.take(player, IRON_BARS)) {
-					player.getInventory().add(AnimalMagnetism.SELECTED_IRON);
+					core.api.ContentAPIKt.addItemOrDrop(player, AnimalMagnetism.SELECTED_IRON.getId(), 1);
 					end();
 				}
 				break;
