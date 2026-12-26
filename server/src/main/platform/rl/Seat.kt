@@ -88,7 +88,7 @@ object Seat {
             p.questRepository.setStageNonmonotonic(quest, (stage as Number).toInt())
             if (live) quest.updateVarps(p)
         }
-        (s["attributes"] as? JSONObject)?.forEach { (k, v) -> if (v == null) p.removeAttribute(k.toString()) else p.setAttribute(k.toString(), v) }
+        (s["attributes"] as? JSONObject)?.forEach { (k, v) -> if (v == null) core.api.removeAttribute(p, k.toString()) else p.setAttribute(k.toString(), v) }
         (s["recoil"] as? Number)?.let { p.savedData.globalData.recoilDamage = it.toInt() }
         p.questRepository.syncPoints()
         p.skills.updateCombatLevel()

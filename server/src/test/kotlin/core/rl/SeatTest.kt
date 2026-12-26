@@ -2,10 +2,13 @@ package core.rl
 
 import MockPlayer
 import content.data.Quests
+import content.interfaces.CombatTabInterface
 import content.minigame.duel.ChallengeOptionPlugin
 import content.minigame.duel.DuelArea
 import content.minigame.duel.DuelSession
+import core.game.component.Component
 import core.game.container.Container
+import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.login.PlayerSaveParser
 import core.game.node.entity.player.info.login.PlayerSaver
@@ -181,6 +184,27 @@ class SeatTest {
                 assertEquals("tribrid", rec["kit_name"], "and which kit: Tribrid, NH and Main share their rules")
                 assertTrue(platform.live.Ratings.task(rec).endsWith("/kit:tribrid"), platform.live.Ratings.task(rec))
             }
+            Repository.removePlayer(q)
+        }
+    }
+
+    /** The styles clicked on the kit's weapons go with the kit, whether or not the person had chosen any of their own. */
+    @Test fun theStylesChosenInTheKitAreNotThePersonsAfter() = seat {
+        for (own in listOf(null, "SWORD_DAGGER=1")) {
+            champion()
+            val q = person("rlseatstyle${if (own == null) 0 else 1}")
+            if (own != null) q.setAttribute(WeaponInterface.ATTRIBUTE_CHOSEN_STYLES, own)
+            challenge(q, true)
+            stepUntil(30) { inArena(q) && q.getExtension<DuelSession>(DuelSession::class.java)?.fightState == 1 }
+            assertTrue(Seat.seated(q), "in the kit")
+            val tab = q.getExtension<WeaponInterface>(WeaponInterface::class.java)
+            CombatTabInterface().handle(q, Component(tab.weaponInterface.interfaceId), 155, 3, 0, -1)
+            assertTrue(q.getAttribute(WeaponInterface.ATTRIBUTE_CHOSEN_STYLES, "").contains(tab.weaponInterface.name + "="), "a style chosen in the kit")
+            DuelArea.handleForfeit(q)
+            q.dialogueInterpreter.actions.removeLast().handle(q, 2)
+            stepUntil { !Seat.seated(q) }
+            assertFalse(Seat.seated(q), "out of the kit")
+            assertEquals(own, q.getAttribute<String?>(WeaponInterface.ATTRIBUTE_CHOSEN_STYLES, null), "their own styles")
             Repository.removePlayer(q)
         }
     }
