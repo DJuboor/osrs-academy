@@ -109,20 +109,10 @@ object PestControlBots : PopulationController("pc") {
         val lo = (((band.first - 0.75) / 1.233).toInt() + 1).coerceAtMost(99)
         val hi = ((minOf(band.last, 126) - 0.75) / 1.233).toInt().coerceIn(lo, 99)
         var levels = Levels.combat(Random.nextInt(lo, hi + 1), 6)
-        repeat(50) { if (combatOf(levels) !in band) levels = Levels.combat(Random.nextInt(lo, hi + 1), 6) }
+        repeat(50) { if (Levels.combatOf(levels) !in band) levels = Levels.combat(Random.nextInt(lo, hi + 1), 6) }
         if (Levels.maxed(place)) levels = levels.keys.associateWith { 99 }
         val tier = Levels.tierFor(levels.getValue(Skills.ATTACK), levels.getValue(Skills.DEFENCE))
         return BotProfile("${role.name}:${lander.name}", levels, tier, if (role == PcRole.PORTALS) 0.8 else 0.5, Competence.roll())
-    }
-
-    /** The combat level [levels] give (Skills.calculateCombatLevel's). */
-    fun combatOf(levels: Map<Int, Int>): Int {
-        fun l(s: Int) = levels[s] ?: if (s == Skills.HITPOINTS) 10 else 1
-        val base = 0.25 * (l(Skills.DEFENCE) + l(Skills.HITPOINTS) + l(Skills.PRAYER) / 2)
-        val melee = 0.325 * (l(Skills.ATTACK) + l(Skills.STRENGTH))
-        val range = 0.325 * (l(Skills.RANGE) / 2 * 3)
-        val magic = 0.325 * (l(Skills.MAGIC) / 2 * 3)
-        return (base + maxOf(melee, range, magic)).toInt()
     }
 
     /** Their kit and food; a repairer has its hammer and logs as well. */

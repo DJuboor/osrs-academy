@@ -148,14 +148,7 @@ object FistOfGuthixBots : PopulationController("fog") {
     }
 
     /** The engine's combat level for these levels, plus summoning's eighth (Skills.calculateCombatLevel). */
-    fun combatOf(m: Map<Int, Int>): Int {
-        fun l(s: Int) = m[s] ?: if (s == Skills.HITPOINTS) 10 else 1
-        val base = 0.25 * (l(Skills.DEFENCE) + l(Skills.HITPOINTS) + l(Skills.PRAYER) / 2)
-        val melee = 0.325 * (l(Skills.ATTACK) + l(Skills.STRENGTH))
-        val range = 0.325 * (l(Skills.RANGE) / 2 * 3)
-        val magic = 0.325 * (l(Skills.MAGIC) / 2 * 3)
-        return (base + maxOf(melee, range, magic)).toInt() + l(Skills.SUMMONING) / 8
-    }
+    fun combatOf(m: Map<Int, Int>) = Levels.combatOf(m) + (m[Skills.SUMMONING] ?: 1) / 8
 
     fun role(bot: MinigameBot) = FogRole.valueOf(bot.profile.role)
 
