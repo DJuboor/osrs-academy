@@ -744,6 +744,17 @@ class AgentToolGapsTest {
         }
     }
 
+    /** Food eaten in the middle of something answers after the ticks asked for (0.6 s), not the twenty it waits by itself (12 s). */
+    @Test fun anItemsOptionWaitsNoLongerThanAsked() {
+        agent("gapeat").use { p ->
+            p.inventory.clear(); p.inventory.add(Item(Items.LOBSTER_379))
+            p.locks.lockMovement(100_000) // busy for longer than any wait
+            val from = System.nanoTime()
+            assertEquals("budget", call("inventory_option", "gapeat", "item" to "Lobster", "option" to "Eat", "maxTicks" to 1)["result"])
+            assertTrue(System.nanoTime() - from < 8_000_000_000, "it waited on")
+        }
+    }
+
     /** With an item and banknotes of it in the pack (batched mining gives the extras noted), use_item takes the item: a
      *  chisel does nothing to a note. */
     @Test fun anItemIsUsedOnTheItemNotOnItsBanknotes() {
