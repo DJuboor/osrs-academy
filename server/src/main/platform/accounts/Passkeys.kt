@@ -14,14 +14,15 @@ import java.sql.Connection
 import java.util.Base64
 
 /**
- * Passkeys for the staff portal (WebAuthn): a staff account with two-factor on adds one at /admin's Security tab, and
- * signs in there with it alone, in place of its password and its code. The device checks who holds it (a fingerprint, a
- * face, its PIN), which every answer must say it did.
+ * Passkeys for the staff portal (WebAuthn): a staff account adds one at /admin's Security tab, and signs in there with
+ * it alone, in place of its password and a code. It needs no authenticator app, and with one kept the password alone
+ * opens nothing there (platform.live.Staff). The device checks who holds it (a fingerprint, a face, its PIN), which
+ * every answer must say it did.
  * - [TABLE]: each passkey's public key, by the SHA-256 of its id. The private half never leaves the person's device.
  * - [ASKED]: the challenges given and not answered yet, each good once and for [ASK_MS]: a sign-in's, or an account's
  *   adding one.
  * The website says its own address with each request (its config's, never the visitor's): a passkey answers for that
- * site only. Turning two-factor off or resetting it takes an account's passkeys with it ([TwoFactor.reset]).
+ * site only. The operator's reset takes an account's passkeys with its codes ([TwoFactor.reset]).
  */
 object Passkeys {
     const val TABLE = "academy_passkeys"
@@ -128,7 +129,6 @@ object Passkeys {
         c.prepareStatement("DELETE FROM $TABLE WHERE account = ? AND hash = ?").use { it.setString(1, key(account)); it.setString(2, hash); it.executeUpdate() }
     } == 1
 
-    fun removeAll(account: String) {
-        db { c -> c.prepareStatement("DELETE FROM $TABLE WHERE account = ?").use { it.setString(1, key(account)); it.executeUpdate() } }
-    }
+    /** Whether [account] had any. */
+    fun removeAll(account: String): Boolean = (db { c -> c.prepareStatement("DELETE FROM $TABLE WHERE account = ?").use { it.setString(1, key(account)); it.executeUpdate() } } ?: 0) > 0
 }

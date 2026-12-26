@@ -1290,8 +1290,8 @@ function admin() {
     const everywhere = (action, body = {}) => Promise.all(me.worlds.map(async w => ({ ...await post(action, { ...body, world: w.id }), from: w })));
     const refusal = d => d.why || ({ session: 'Sign-in ended: sign in again on the Account page.', role: 'Role does not allow that.',
         staff: 'Not staff.', limit: 'Too many requests: wait a minute.', closed: 'Portal closed.',
-        passkey: 'Passkey not accepted. Use your password and code.', fresh: 'Enter a two-factor code first.',
-        code: 'Two-factor code needed: reload the page.', twofactor: 'Turn two-factor on first (Security).',
+        passkey: 'Passkey not accepted. Sign in with your password.', passkey_due: 'Your passkey is needed: reload the page.', login: 'That is not your password.',
+        code: 'Two-factor code needed: reload the page.', twofactor: 'Add a passkey or turn codes on first (Security).',
         unavailable: 'World not answering.' })[d.error] || 'Failed.';
     const when = s => s ? String(s).slice(5, 16).replace('T', ' ') : '';
     const may = a => me.may.includes(a);
@@ -1640,14 +1640,16 @@ function admin() {
         commands();
     });
 
-    // security: the signed-in account's two-factor. Its key and its recovery codes are each shown once
+    // security: the signed-in account's passkeys and its codes. The codes' key and the recovery codes are each shown once
     function security() {
-        const t = me.twofactor;
-        $('#tf-state').textContent = t.on ? `Two-factor is on for ${shown(me.name)}: ${t.recovery} recovery codes left.`
-            : `Two-factor is off for ${shown(me.name)}.` + (t.required ? ` As ${me.role === 'owner' ? 'an owner' : 'an administrator'} beside other staff, turn it on to use the portal.` : '');
+        const t = me.twofactor, keys = me.passkeys || [];
+        const need = !t.required ? '' : keys.length ? ' Staff here must have codes on too: turn them on to use the other pages.'
+            : ` As ${me.role === 'owner' ? 'an owner' : 'an administrator'} beside other staff, add a passkey or turn codes on to use the other pages.`;
+        $('#tf-state').textContent = (keys.length && t.on ? 'You sign in here with a passkey, or with your password and a code.' : keys.length ? 'You sign in here with a passkey: your password alone does not open these pages.'
+            : t.on ? 'You sign in here with your password and a code.' : 'Your password alone opens these pages.') + (t.on ? ` ${t.recovery} recovery codes left.` : '') + need;
         $('#tf-start').hidden = t.on || !$('#tf-setup').hidden;
-        $('#pk').hidden = !t.on || !hasPasskeys;
-        const keys = me.passkeys || [];
+        $('#pk-add').hidden = !hasPasskeys; if (!hasPasskeys) say('#pk-msg', 'This browser cannot add a passkey.');
+        $('#pk-add').username.value = me.name;
         $('#pk-list').innerHTML = keys.map(k => `<li><b>${esc(k.label)}</b> <span class="dim">added ${day(k.made)}${k.used ? `, last used ${ago(k.used)}` : ''}</span> <button type="button" class="copy" data-remove="${esc(k.id)}" aria-label="Remove ${esc(k.label)}">Remove</button></li>`).join('') || '<li class="dim">None yet.</li>';
     }
     // passkeys: the browser's bytes go as base64url
@@ -1655,11 +1657,22 @@ function admin() {
     const packed = buffer => btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     const unpacked = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
     const asking = work => work.catch(e => ({ why: e.name === 'InvalidStateError' ? 'This device already has a passkey here.' : 'Passkey cancelled.' })); // or not answered in time
+    /** A sign-in with a passkey this device holds. */
+    async function useKey() {
+        const a = await post('passkey_ask');
+        if (!a.ok) return a;
+        const got = await asking(navigator.credentials.get({ publicKey: { challenge: unpacked(a.challenge), rpId: a.host, userVerification: 'required' } }));
+        if (got.why) return got;
+        const r = got.response;
+        return post('passkey_login', { id: packed(got.rawId), client: packed(r.clientDataJSON), data: packed(r.authenticatorData), signature: packed(r.signature) });
+    }
     $('#pk-add').addEventListener('submit', async e => {
         e.preventDefault();
         const f = e.currentTarget;
         const d = await busy($('button', f), 'Waiting...', async () => {
-            const a = await post('passkey_begin', { code: f.code.value.trim() });
+            const a = await post('passkey_begin', { code: f.code.value.trim(), password: f.password.value });
+            // the one they have says who this is; a browser makes a new one only right after a press
+            if (a.ask === 'passkey') { const again = await useKey(); return again.ok ? { why: 'That was you. Press Add a passkey once more.' } : again; }
             if (!a.ok) return a;
             const made = await asking(navigator.credentials.create({ publicKey: { challenge: unpacked(a.challenge), rp: { id: a.host, name: a.site }, user: { id: unpacked(a.user), name: a.name, displayName: a.name },
                 pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], excludeCredentials: a.have.map(id => ({ type: 'public-key', id: unpacked(id) })),
@@ -1668,9 +1681,9 @@ function admin() {
             const r = made.response, key = r.getPublicKey();
             return key ? post('passkey_add', { id: packed(made.rawId), client: packed(r.clientDataJSON), data: packed(r.getAuthenticatorData()), key: packed(key) }) : { why: 'That kind of passkey does not work here.' };
         });
-        if (d.error === 'fresh') { $('#pk-code').hidden = false; f.code.focus(); }
+        for (const what of ['code', 'password']) if (d.ask === what) { $('#pk-' + what).hidden = false; f[what].focus(); return say('#pk-msg', what === 'code' ? 'Enter a code from your app first.' : 'You signed in a while ago: enter your password first.', 'bad'); }
         if (!d.ok) return say('#pk-msg', refusal(d), 'bad');
-        f.reset(); $('#pk-code').hidden = true;
+        f.reset(); $('#pk-code').hidden = $('#pk-password').hidden = true;
         if (await load()) security();
         say('#pk-msg', 'Passkey added. It signs you in from now on.', 'good');
     });
@@ -1679,34 +1692,28 @@ function admin() {
         if (!b) return;
         const d = await busy(b, 'Removing...', () => post('passkey_remove', { target: b.dataset.remove }));
         if (await load()) security();
-        say('#pk-msg', d.ok ? 'Passkey removed.' : refusal(d), d.ok ? 'good' : 'bad');
+        say('#pk-msg', d.ok ? 'Passkey removed. Take it out of your device\'s passwords too.' : refusal(d), d.ok ? 'good' : 'bad');
     });
     $('#pk-in').hidden = !hasPasskeys;
     $('#pk-enter').addEventListener('click', async e => {
-        const d = await busy(e.currentTarget, 'Waiting...', async () => {
-            const a = await post('passkey_ask');
-            if (!a.ok) return a;
-            const got = await asking(navigator.credentials.get({ publicKey: { challenge: unpacked(a.challenge), rpId: a.host, userVerification: 'required' } }));
-            if (got.why) return got;
-            const r = got.response;
-            return post('passkey_login', { id: packed(got.rawId), client: packed(r.clientDataJSON), data: packed(r.authenticatorData), signature: packed(r.signature) });
-        });
+        const d = await busy(e.currentTarget, 'Waiting...', useKey);
         if (d.ok) location.reload(); else say('#staff-out-msg', refusal(d), 'bad');
     });
     $('#tf-begin').addEventListener('click', async e => {
         const d = await busy(e.currentTarget, 'Starting...', () => post('totp_begin'));
         if (!d.ok) return say('#tf-msg', refusal(d), 'bad');
         $('#tf-secret').textContent = d.secret.replace(/(.{4})/g, '$1 ').trim(); $('#tf-uri').href = d.uri;
+        $('#tf-apple').hidden = !/^(Mac|iP)/.test(navigator.platform); $('#tf-apple a').href = 'apple-' + d.uri; // its own app, whichever other keeps codes
         $('#tf-setup').hidden = false; $('#tf-start').hidden = true; say('#tf-msg', '');
     });
     $('#tf-confirm').addEventListener('submit', async e => {
         e.preventDefault();
         const f = e.currentTarget, d = await busy($('button', f), 'Checking...', () => post('totp_confirm', { code: f.code.value.trim() }));
         if (!d.ok) return say('#tf-msg', refusal(d), 'bad');
-        $('#tf-setup').hidden = true; $('#tf-secret').textContent = ''; $('#tf-uri').removeAttribute('href'); f.reset();
+        $('#tf-setup').hidden = true; $('#tf-secret').textContent = ''; $('#tf-uri').removeAttribute('href'); $('#tf-apple a').removeAttribute('href'); f.reset();
         $('#tf-codes').textContent = d.recovery.join('\n'); $('#tf-recovery').hidden = false;
-        say('#tf-msg', 'Two-factor is on.', 'good');
-        if (await load()) security(); // the tabs a due two-factor held back
+        say('#tf-msg', 'Codes are on.', 'good');
+        if (await load()) security(); // the tabs a due second step held back
     });
 
     const OF_WORLD = new Set(['playerreports', 'attention', 'players', 'botwatch', 'gold', 'economy']); // the pages about one world, picked at the top
@@ -1730,19 +1737,20 @@ function admin() {
         for (const x of document.querySelectorAll('#staff-world button')) x.classList.toggle('on', x === b);
         show(tab);
     });
-    // who is signed in: false when it is nobody's, not staff's, or a sign-in that owes its two-factor code (then asked for)
+    // who is signed in: false when it is nobody's, not staff's, or a sign-in that owes its code or its passkey (then asked for)
     async function load() {
         const d = await post('me');
         $('#staff-code').hidden = d.error !== 'code';
-        $('#staff-out > p').hidden = d.error === 'code'; // signed in already: only the code is asked
+        $('#staff-out > p').hidden = ['code', 'passkey_due'].includes(d.error); // signed in already: only the second step is asked
         if (d.error === 'code') { $('#code').focus(); return false; }
+        if (d.error === 'passkey_due') { say('#staff-out-msg', hasPasskeys ? 'Your password was right. Your passkey opens the staff pages.' : 'This account opens the staff pages with a passkey, which this browser cannot use.'); return false; }
         if (!d.ok) { say('#staff-out-msg', refusal(d), 'bad'); return false; }
         me = d;
         world ??= (d.worlds.find(w => w.home) || d.worlds[0] || {}).id ?? null;
         $('#staff-who').innerHTML = `<b>${esc(shown(d.name))}</b> ${esc(d.role)}`;
         $('#staff-world').innerHTML = d.worlds.map(w => `<button data-world="${w.id}"${w.id === world ? ' class="on"' : ''}>World ${esc(String(w.number))} - ${esc(w.name)}</button>`).join('');
         role.hidden = !may('role');
-        // an owner or administrator who must turn two-factor on gets only that until it is on
+        // an owner or administrator who must add a second step gets only that until it is there
         for (const b of document.querySelectorAll('#staff-tabs button'))
             b.hidden = d.twofactor.required && b.dataset.tab !== 'security' || b.dataset.tab === 'playerreports' && !may('bugreports')
                 || ['attention', 'players', 'botwatch', 'gold', 'economy'].includes(b.dataset.tab) && !may(b.dataset.tab);

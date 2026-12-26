@@ -1586,17 +1586,19 @@ def test_a_passkey_signs_in_to_the_staff_portal_without_a_sign_in_before(base):
     assert status == 200 and world.calls[-1][2]["id"] == "i" * 400
     # And the sign-in is a cookie no script reads, never in the answer
     assert b"d" * 64 not in body and "ra_session=" + "d" * 64 in str(headers) and "HttpOnly" in str(headers)
-    # And every other action still needs the sign-in
+    # And every other action still needs the sign-in; adding a passkey sends the password it was asked for
     assert ask(base + "/api/admin/passkey_begin", b"{}")[0] == 401
+    ask(base + "/api/admin/passkey_begin", json.dumps({"password": "hunter22", "pad": "x"}).encode(), headers={"Cookie": f"ra_session={'b' * 64}"})
+    assert world.calls[-1][2]["password"] == "hunter22" and "pad" not in world.calls[-1][2]
 
 
 def test_the_way_to_the_staff_portal_is_shown_to_a_staff_sign_in_only(base):
-    # Given the account home saying whose sign-in is staff's: an owner's, a moderator's that still owes its two-factor code, a player's
+    # Given the account home saying whose sign-in is staff's: an owner's, a moderator's that still owes its two-factor code, one that owes its passkey, a player's
     asked = []
 
     def home(url, headers=None, body=None):
         asked.append(url)
-        answers = {"a" * 64: (200, {"ok": True, "name": "boss", "role": "owner", "may": ["me"]}), "c" * 64: (401, {"error": "code"})}
+        answers = {"a" * 64: (200, {"ok": True, "name": "boss", "role": "owner", "may": ["me"]}), "c" * 64: (401, {"error": "code"}), "e" * 64: (401, {"error": "passkey_due"})}
         return answers.get(json.loads(body)["session"], (403, {"error": "staff", "role": "player"}))
     serve.Handler.site = serve.Site(CONFIG, token="s3cret", fetch=home)
     link, line = b'<a href="/admin" data-nav="admin">Admin</a>', b'class="staff-link"'
@@ -1605,16 +1607,16 @@ def test_the_way_to_the_staff_portal_is_shown_to_a_staff_sign_in_only(base):
         cookie = {"Cookie": f"ra_session={session}; ra_name={name}"} if session else {}
         return ask(base + "/worlds", headers=cookie)[2], ask(base + "/account", headers=cookie)[2]
     # When each opens a page and the Account page, Then staff get the header's Admin entry and the Account page's link
-    for session, name in (("a" * 64, "boss"), ("c" * 64, "moddy")):
+    for session, name in (("a" * 64, "boss"), ("c" * 64, "moddy"), ("e" * 64, "keyed")):
         home_page, account = pages(session, name)
         assert link in home_page and link in account and line in account and line not in home_page
     # And the world was asked once a sign-in, not once a page
-    assert asked == ["http://express/api/staff/me"] * 2
+    assert asked == ["http://express/api/staff/me"] * 3
     # And a player sees neither, nor does a signed-out visitor, for whom the world is not asked
     for session, name in (("b" * 64, "pleb"), ("", "")):
         home_page, account = pages(session, name)
         assert b'href="/admin"' not in home_page and b'href="/admin"' not in account.replace(b'/account?next=/admin', b'')
-    assert len(asked) == 3
+    assert len(asked) == 4
 
 
 def test_a_staff_reset_link_is_mailed_from_here_and_account_actions_go_to_the_account_home():

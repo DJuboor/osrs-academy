@@ -17,6 +17,7 @@ import platform.accounts.LoginGuard
 import platform.accounts.LoginTokens
 import platform.accounts.TwoFactor
 import platform.accounts.WebSessions
+import platform.live.Account
 import platform.live.Guesses
 import platform.live.Moderation
 import platform.live.Staff
@@ -112,7 +113,7 @@ class TwoFactorTest {
     }
 
     /** A passkey: a key pair, and what a browser and a device say for it. */
-    private class Device(val site: String = "https://example.org", val host: String = "example.org") {
+    internal class Device(val site: String = "https://example.org", val host: String = "example.org") {
         val pair = java.security.KeyPairGenerator.getInstance("EC").apply { initialize(256) }.generateKeyPair()!!
         val id = platform.accounts.Passkeys.text(ByteArray(16) { it.toByte() })
         fun client(type: String, challenge: Any?) = """{"type":"$type","challenge":"$challenge","origin":"$site","crossOrigin":false}""".toByteArray()
@@ -133,7 +134,6 @@ class TwoFactorTest {
      *  whose holder was not checked never does. */
     @Test fun aPasskeySignsInInPlaceOfThePasswordAndTheCode() {
         val mod = account("moddy", 1); val session = signIn(mod); val device = Device()
-        assertEquals(400, act(mod, session, "passkey_begin", "site" to "https://example.org").first, "two-factor comes first")
         enrol(mod, session)
         now += 11 * 60_000L
         assertEquals("fresh", act(mod, session, "passkey_begin", "site" to "https://example.org").second["error"], "an old sign-in gives a code again")
@@ -160,6 +160,46 @@ class TwoFactorTest {
         store.getAccountInfo(mod).let { it.rights = 1; store.update(it) }
         TwoFactor.reset(mod)
         assertEquals(0, platform.accounts.Passkeys.list(mod).size, "a reset takes the passkeys too")
+    }
+
+    /** A passkey needs no authenticator app: it is added right after signing in (later the password is asked again), and from then the password alone opens nothing here. */
+    @Test fun aPasskeyAloneIsASecondStep() {
+        val boss = owner("boss"); val pal = account("pal"); val site = "site" to "https://example.org"; val device = Device()
+        fun said(r: Pair<Int, Map<String, Any?>>) = listOf(r.first, r.second["error"], r.second["ask"])
+        val old = WebSessions.issue(boss, System.currentTimeMillis() - 11 * 60_000L)!!; val session = signIn(boss)
+        assertEquals(listOf(400, "fresh", "password"), said(act(boss, old, "passkey_begin", site)))
+        assertEquals(listOf(401, "login", null), said(act(boss, old, "passkey_begin", site, "password" to "hunter23")))
+        assertEquals(200, act(boss, old, "passkey_begin", site, "password" to "hunter22").first)
+        assertEquals(400, act(boss, session, "role", "account" to pal, "role" to "moderator").first, "a second person is made staff past a second step")
+        val begun = act(boss, session, "passkey_begin", site)
+        assertEquals(200, act(boss, session, "passkey_add", *device.made(begun.second["challenge"])).first, begun.toString())
+        assertEquals(200, act(boss, session, "role", "account" to pal, "role" to "moderator").first, "whoever added it goes on")
+
+        // the password alone: nothing here, and no codes turned on at the Account page to get past the passkey
+        for (action in listOf("me", "log", "verify", "totp_begin", "passkey_begin", "passkey_remove")) assertEquals(listOf(401, "passkey_due", null), said(act(boss, signIn(boss), action, site)), action)
+        assertEquals(409, Account.beginTwoFactor(boss, "hunter22", "203.0.113.9").first)
+        val begunBefore = TwoFactor.begin(boss, "test")!!.first
+        assertEquals(409, Account.confirmTwoFactor(boss, signIn(boss), TwoFactor.code(unbase32(begunBefore), now / 30_000), "", "", "203.0.113.9").first)
+        assertFalse(TwoFactor.on(boss))
+
+        val entered = enter(device.signed(asked())); assertEquals(200, entered.first, entered.toString())
+        val mine = entered.second["session"] as String
+        assertEquals(200, act(boss, mine, "me").first); assertEquals(200, act(boss, mine, "passkey_begin", site).first)
+        now += 11 * 60_000L
+        assertEquals(listOf(400, "fresh", "passkey"), said(act(boss, mine, "passkey_begin", site)))
+
+        // codes beside it: either will do, and turning them off leaves the passkey
+        enrol(boss, mine)
+        assertEquals(listOf(401, "code", null), said(act(boss, signIn(boss), "me"))); assertEquals(200, enter(device.signed(asked())).first)
+        assertEquals(200, Account.dropTwoFactor(boss, "hunter22", code(boss), "", "203.0.113.9").first)
+        val again = enter(device.signed(asked())).second["session"] as String
+        assertEquals("passkey_due", act(boss, signIn(boss), "me").second["error"])
+        assertEquals(200, act(boss, again, "passkey_remove", "target" to platform.accounts.Passkeys.list(boss).single().hash).first)
+        assertEquals(403 to "twofactor", act(boss, signIn(boss), "log").let { it.first to it.second["error"] }, "an owner beside other staff adds one again before anything else")
+
+        val last = signIn(boss); act(boss, last, "passkey_add", *device.made(act(boss, last, "passkey_begin", site).second["challenge"]))
+        assertTrue(TwoFactor.reset(boss), "the operator's reset takes a passkey that stood alone")
+        assertEquals(0, platform.accounts.Passkeys.list(boss).size)
     }
 
     /** The secret is said once, kept encrypted, and from then a sign-in is answered nothing until it gives a code, each code once. */
@@ -266,7 +306,7 @@ class TwoFactorTest {
         enrol(mod, signIn(mod))
         val locked = signIn(mod)
         assertEquals(401, act(mod, locked, "me").first)
-        assertEquals("moddy's two-factor is off: its password signs it in, and it turns two-factor on again at the Account page.", Moderation.operate(mapOf("action" to "twofactor", "target" to "Moddy", "reason" to "lost phone")))
+        assertEquals("moddy's two-factor is off and its passkeys are removed: its password signs it in, and it turns two-factor on again at the Account page.", Moderation.operate(mapOf("action" to "twofactor", "target" to "Moddy", "reason" to "lost phone")))
         val line = Moderation.log(1).single()
         assertEquals(listOf("operator", "twofactor", mod, 0L, "lost phone"), listOf(line["actor"], line["action"], line["target"], line["until"], line["reason"]))
         assertFalse(TwoFactor.on(mod))
