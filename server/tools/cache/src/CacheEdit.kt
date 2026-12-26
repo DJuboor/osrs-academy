@@ -68,6 +68,7 @@ fun main(args: Array<String>) {
     editStillBridges(root, dryRun)
     editWorldMapSquares(root, dryRun)
     editWorldMapLabels(root, dryRun)
+    editMapIcons(root, dryRun)
     editInterfaces(root, dryRun)
     editInterfaceRows(root, dryRun)
     editContactWindow(root, dryRun)

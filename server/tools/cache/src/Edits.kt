@@ -733,6 +733,8 @@ val LOC_ADDITIONS = listOf(
     // on the chest's own tile the server's override found the marker there and left the deposit box in place
     // (each of these shape-22 markers goes on the world map's own icon layer too: WorldMap.kt)
     LocAddition(2738, 0, 3139, 3628, type = 22),
+    // the Skilling master's icon (MapIcon.kt) beside him in Falador Park
+    LocAddition(SKILLING_ICON_LOC, 0, 2995, 3368, type = 22),
     // the Grand Exchange desk before the clerks, as 530 placed GE_DESK there: the corners (shape 1) and the straight runs (shape 0)
     LocAddition(GE_CLERKS_DESK, 1, 3163, 3487, type = 1, rotation = 1),
     LocAddition(GE_CLERKS_DESK, 1, 3164, 3487, type = 0, rotation = 1),

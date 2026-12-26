@@ -34,6 +34,8 @@ public final class AcademyWorldMap {
 	/** What each of the map's icons is (MapList.sprites' order), by OSRS's words, and its heading in the key; null: not one of the key's. */
 	private static final String[] GROUPS = {"Game features", "Tutors", "Training", "Shopping"};
 	private static final String[] NAMES = new String[128];
+	/** The Skilling master's icon, past 530's own (server/tools/cache MapIcon.kt SKILLING_ICON). */
+	private static final int SKILLING_MASTER = 98;
 	private static final int[] GROUP = new int[128];
 
 	private static void names(int group, Object... idsAndNames) {
@@ -48,7 +50,7 @@ public final class AcademyWorldMap {
 			57, "House portal", 70, "Agility shortcut", 72, "Holiday event", 74, "Achievement Diary", 94, "Distraction & Diversion");
 		names(1, 55, "Lumbridge Guide");
 		names(2, 8, "Mining site", 9, "Furnace", 10, "Anvil", 11, "Combat training", 26, "Fishing spot", 34, "Rare trees", 35, "Spinning wheel",
-			39, "Water source", 40, "Cooking range", 42, "Pottery wheel", 43, "Windmill", 49, "Agility training", 51, "Slayer Master", 53, "Farming patch",
+			39, "Water source", 40, "Cooking range", 42, "Pottery wheel", 43, "Windmill", 49, "Agility training", 51, "Slayer Master", SKILLING_MASTER, "Skilling Master", 53, "Farming patch",
 			59, "Loom", 60, "Brewery", 61, "Dairy churn", 63, "Hunter training", 71, "Woodcutting stump", 73, "Sandpit", 76, "Summoning obelisk",
 			93, "Mini obelisk", 95, "Beacon");
 		names(3, 0, "General store", 1, "Sword shop", 2, "Magic shop", 3, "Axe shop", 4, "Helmet shop", 7, "Amulet shop", 13, "Staff shop",
