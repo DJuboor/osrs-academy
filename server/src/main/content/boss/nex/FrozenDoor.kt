@@ -42,10 +42,15 @@ object FrozenDoor {
     @JvmStatic fun scheduleMessenger(player: Player) {
         if (!owesLetter(player) || getAttribute(player, "nex:messenger-coming", false)) return
         setAttribute(player, "nex:messenger-coming", true)
-        runWorldTask(RandomFunction.random(10, 40)) {
-            removeAttribute(player, "nex:messenger-coming")
-            if (player.isActive && owesLetter(player)) messenger(player)
-        }
+        submitWorldPulse(object : Pulse(RandomFunction.random(10, 40)) {
+            override fun pulse(): Boolean {
+                delay = 1
+                if (player.isActive && (player.interfaceManager.isOpened || player.interfaceManager.hasChatbox())) return false // he waits till their talk or window is over
+                removeAttribute(player, "nex:messenger-coming")
+                if (player.isActive && owesLetter(player)) messenger(player)
+                return true
+            }
+        })
     }
 
     fun messenger(player: Player) {
