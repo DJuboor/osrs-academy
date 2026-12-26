@@ -82,6 +82,17 @@ class SkillingUnlocksTest {
         Assertions.assertFalse(plantAndForceDisease(), "planted on a Farming task")
         state.amount = 0
         Assertions.assertFalse(plantAndForceDisease(), "planted with no task on: Green thumb protects every crop once bought")
+        try {
+            core.ServerConstants.GREEN_THUMB_ON_TASK = true
+            Assertions.assertTrue(plantAndForceDisease(), "with no task on, where it is for tasks only")
+            SkillingTasks.assign(player, Target.IRON_ORE)
+            Assertions.assertTrue(plantAndForceDisease(), "on another skill's task")
+            SkillingTasks.assign(player, Target.POTATOES)
+            Assertions.assertFalse(plantAndForceDisease(), "planted on a Farming task")
+            Assertions.assertTrue("Farming task" in SkillingUnlock.GREEN_THUMB.text && "Farming task" in SkillingUnlock.GREEN_THUMB.cell, "the rewards window says so")
+        } finally {
+            core.ServerConstants.GREEN_THUMB_ON_TASK = false
+        }
     }
 
     @Test fun broaderHorizonsAssignsAndCountsAnAgilityLap() {

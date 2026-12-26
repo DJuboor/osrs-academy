@@ -138,7 +138,7 @@ The containers and belts are shared with the Slayer masters: each has one tier, 
 |-
 | Bird's eye || 100, once: a bird's nest from chopping on a Woodcutting task goes into your inventory instead of onto the ground, and a seed nest's seed goes into a carried [[Seed box]] with room for it (the empty nest to the inventory)
 |-
-| Green thumb || 120, once: nothing you plant can become diseased, on a task or not, until the patch is cleared (harvested or dug up). It covers what you plant after buying it
+| Green thumb || 120, once: ⟦when green_thumb_on_task⟧a patch planted while on a Farming task can't become diseased until it is cleared (harvested or dug up). Anything planted without one can⟦else⟧nothing you plant can become diseased, on a task or not, until the patch is cleared (harvested or dug up). It covers what you plant after buying it⟦end⟧
 |-
 | Gold accumulator || 150, once: the coins your kills drop go straight into your inventory when it has room for them. It is the [[Slayer rewards|Slayer masters']] unlock of the same name; buy it from either
 |-

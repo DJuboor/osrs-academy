@@ -856,6 +856,7 @@ object Tools {
                 "tick_ms" to tickMs(), "xp_multiplier" to core.ServerConstants.XP_MULTIPLIER, "xp_curve_divisor" to core.ServerConstants.XP_CURVE_DIVISOR,
                 "skill_success_multiplier" to core.ServerConstants.SKILL_SUCCESS_MULTIPLIER, "random_events" to core.ServerConstants.RANDOM_EVENTS,
                 "hours_to_max" to core.ServerConstants.HOURS_TO_MAX, "quest_xp_multiplier" to 1.0, // quest rewards and lamps: Skills.getExperienceMod
+                "green_thumb_on_task" to core.ServerConstants.GREEN_THUMB_ON_TASK,
                 "tasks_in_person" to core.ServerConstants.TASKS_IN_PERSON, // the wiki's pages on gems, rings and helmets follow it
                 "item_values" to platform.market.Values.version, "alch_payout_cap" to platform.market.BotMarket.PAYOUT_CAP,
                 // the preset (data/academy/presets.json): every dial in force, those the config overrides, those not used yet

@@ -44,7 +44,9 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             "ammo_retention": 0.8, "player_attack_speed": 2.0,
             "kill_coins": True, "starting_coins": 0, "quests_complete": True, "fairy_rings_no_staff": True,
             # a host's own switch, not a preset's dial (ServerConstants.TASKS_IN_PERSON): new tasks only from the masters
-            "tasks_in_person": False}
+            "tasks_in_person": False,
+            # and Green thumb only for what is planted on a Farming task (ServerConstants.GREEN_THUMB_ON_TASK)
+            "green_thumb_on_task": False}
 TICK_MS = {6: 400, 7: 100}  # worldconf.TICK_MS by world id
 # where a world's preset differs from prod's Express on a dial in DEFAULTS: dev runs Research (presets.json)
 WORLD_DIALS = {7: {"skill_success_multiplier": 2.0, "slayer_points": 20.0, "farming_growth": 10.0, "skill_xp": {},

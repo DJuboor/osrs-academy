@@ -6,6 +6,7 @@ import content.skill.agility.ApeAtollCourse
 import content.skill.agility.BarbarianOutpostCourse
 import content.skill.agility.GnomeStrongholdCourse
 import content.skill.agility.WildernessCourse
+import core.ServerConstants
 import core.api.playAudio
 import core.api.sendMessage
 import core.game.node.entity.player.Player
@@ -110,8 +111,12 @@ object BirdsEye {
 
 /** Green thumb ([SkillingUnlock.GREEN_THUMB]): Patch.plant marks a planting it covers, which then can't be diseased until the patch is cleared. */
 object GreenThumb {
-    /** Whether a planting by [player] now is covered: the unlock, always, not only on a Farming task. */
-    @JvmStatic fun covers(player: Player): Boolean = SkillingUnlock.GREEN_THUMB.has(player)
+    /** Whether a planting by [player] now is covered: the unlock, always; on a world with [ServerConstants.GREEN_THUMB_ON_TASK], only on a Farming task. */
+    @JvmStatic fun covers(player: Player): Boolean = SkillingUnlock.GREEN_THUMB.has(player) &&
+        (!ServerConstants.GREEN_THUMB_ON_TASK || SkillingTasks.of(player).active?.kind?.skill == Skills.FARMING)
+
+    /** What the rewards window says it does. */
+    val says: String get() = if (ServerConstants.GREEN_THUMB_ON_TASK) "Patches planted on a Farming task can't become diseased." else "Nothing you plant can become diseased."
 }
 
 /**
