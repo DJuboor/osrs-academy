@@ -51,7 +51,7 @@ object BankFacts {
     /** What the bank's own value takes for [id]: coins 1, else the Grand Exchange's guide price, 0 for what it does not list. */
     fun price(id: Int): Int {
         if (id == Items.COINS_995) return 1
-        val now = System.currentTimeMillis()
+        val now = platform.clock.GameClock.wallMillis()
         if (now - read > 300_000 && GEDB.ready()) { // the exchange opens late in a start
             read = now
             guides = try { PriceIndex.allValues() } catch (e: Exception) { guides }
