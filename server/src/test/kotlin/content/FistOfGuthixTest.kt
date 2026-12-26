@@ -59,6 +59,18 @@ class FistOfGuthixTest {
         } finally { FogLobby.waiting.clear(); bots.forEach { (it as AutoCloseable).close() } }
     }
 
+    /** What the game hands out is the game's: no bank takes it. */
+    @Test fun theGamesThingsStayOutOfTheBank() {
+        TestUtils.getMockPlayer("fog-bank").use { p ->
+            p.bank.clear()
+            for (id in Fog.GAME_ITEMS) {
+                p.inventory.clear(); p.inventory.add(Item(id, 1))
+                assertEquals(0, p.bank.addItem(0, 1), "${Item(id).name} went into the bank")
+                assertTrue(inInventory(p, id))
+            }
+        }
+    }
+
     /** Lets the world turn, landing any teleport the way the client's update would. */
     private fun settle(vararg ps: Player, ticks: Int = 1) {
         repeat(ticks) {
