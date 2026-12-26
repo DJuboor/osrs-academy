@@ -507,6 +507,58 @@ def test_a_row_added_to_the_board_plays_its_own_games_alone_the_rest_kept(tmp_pa
         assert played == (["b"] if task == "jad" else [("b", "c"), ("b", "d")])
 
 
+def test_a_pit_bots_games_and_rating_are_its_own_whoever_else_is_on_the_board(tmp_path, monkeypatch):
+    # Given a round task whose players split each pair of a round by their strengths and the seed
+    from rs_rl import grade as g
+    strength = {"baseline": 6, "p": 4, "q": 3, "r": 2, "x": 8, "y": 9}
+    tables, asked = [], []
+
+    class Bot(g.Player):
+        def __init__(self, name):
+            self.name = name
+
+        def team(self, gold, levels, seats):  # None: the bracket's anchor team
+            asked.append(self.name)
+
+    def rounds(task, groups, seeds, threads, kits=None):
+        out = []
+        for group, js in groups:
+            tables.append("".join(p.name[0] for p in group))
+            for j in js:
+                for p in group:
+                    kits.of(p, j)
+                out += [{"a": a.name, "b": b.name, "seed": j, "side": 0, "ticks": 1, "result": "win" if strength[a.name] > strength[b.name] else "loss",
+                         "share": strength[a.name] / (strength[a.name] + strength[b.name] + j)} for a, b in g.pairs(group)]
+        return out
+    monkeypatch.setattr(g, "PROCS", 1)
+    monkeypatch.setattr(g, "rounds", rounds)
+    seeds = {"master": 1, "brackets": [[1_000_000, 450], [None, 693], [1_000_000, 450]]}
+    panel, path = [Bot(n) for n in ("baseline", "p", "q", "r")], tmp_path / "pit.json"
+    ids = {n: n + "0" for n in strength}
+
+    def board(names, ids=ids):
+        tables.clear(), asked.clear()
+        h2h, measured, by_seed = lb.play("fight-pit", [*panel, *(Bot(n) for n in names)], ids, seeds, 1, path, {p.name for p in panel})
+        r, ci = lb.rate_rounds(by_seed["rounds"], set(measured))
+        return {n: (r[n], ci[n], measured[n], g.tally(h2h, n) if n in names else None) for n in measured}
+
+    # When it is alone on the board, it plays every table of the panel's bots, its own fighter asked once a bracket and
+    # theirs for every round
+    alone = board("x")
+    assert sorted(tables) == ["bpqr", "xbpq", "xbpr", "xbqr", "xpqr"]
+    assert asked.count("x") == 2 and asked.count("baseline") == 4 * 3
+    assert alone["baseline"][0] == 1000 and alone["x"][0] > 1000 and alone["x"][1][0] <= alone["x"][0] <= alone["x"][1][1]
+    # Then a stronger bot beside it plays its own tables and moves nothing of anyone's
+    beside = board("xy")
+    assert sorted(tables) == ["ybpq", "ybpr", "ybqr", "ypqr"]
+    assert {n: v for n, v in beside.items() if n != "y"} == alone and beside["y"][0] > alone["x"][0]
+    # and a changed bot plays its own again, a changed panel everyone's
+    board("xy", ids | {"x": "x1"})
+    assert sorted(tables) == ["xbpq", "xbpr", "xbqr", "xpqr"]
+    board("xy", ids | {"q": "q1"})
+    assert len(tables) == 9
+
+
 def test_a_seasons_best_bench_bot_joins_the_next_panel_and_never_the_climbs(tmp_path, monkeypatch):
     # Given a season's board of jad: two ranked models and a stale one rated above both
     from rs_rl import grade as g

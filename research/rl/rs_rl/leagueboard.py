@@ -2,11 +2,12 @@
 """The Bench's board: every Bench bot rated per task, and each row's headline and cost.
 
 Every session's handed-in bot (Harbor's jobs: a trial's artifacts/app/bot.py) meets every other bot and the task's
-panel on the season's private seeds (a match each seed from either side, a round each seed in every seating, a scored
-task's higher score on a seed the winner), and one Bradley-Terry fit per task rates them all with the task's baseline
-at 1000. A row is a model at an effort level. Every session it finished of a task is its own bot in that task's fit, and
-its task rating is the mean of its sessions' (combined: the interval the fit's widened by the sessions' spread); its
-headline is the mean of its task ratings over every combat task (a task it has no session of counts 0), the interval
+panel on the season's private seeds (a match each seed from either side, a scored task's higher score on a seed the
+winner), and one Bradley-Terry fit per task rates them all with the task's baseline at 1000; in a round (the Fight Pit)
+it plays every table of the panel's bots instead, each seed in every seating, and is rated with the panel alone (rounds),
+so who else is on the board moves nothing. A row is a model at an effort level. Every session it finished of a task is
+its own bot in that task's fit, and its task rating is the mean of its sessions' (combined: the interval the fit's
+widened by the sessions' spread); its headline is the mean of its task ratings over every combat task (a task it has no session of counts 0), the interval
 the mean of the task intervals' ends; the economy branch's trading tasks (rs_rl.trading) have their own, `economy`, the
 mean of its ratings there. Cost is a session's token counts at list prices (models.json beside the tasks), the
 mean over the row's sessions, as are its tokens in and out and its tool calls (the calls in its ATIF trajectory). A row
@@ -35,6 +36,7 @@ import json
 import logging
 import pathlib
 import time
+from itertools import combinations
 from typing import Any
 
 import numpy as np
@@ -340,22 +342,93 @@ def flipped(row: dict) -> dict:
         | ({"for": row["against"], "against": row["for"]} if "for" in row else {})
 
 
+class Redrawn(g.Teams):
+    """A round's fighters: a bot's asked once a bracket, the [panel]'s before every round. The baseline draws one of its
+    builds each time it is asked, and one draw a bracket for a whole refit moved every rating by how good it was."""
+
+    def __init__(self, task: str, seeds: dict, panel: set[str]):
+        super().__init__(task, seeds)
+        self.panel = panel
+
+    def of(self, player: g.Player, j: int) -> list[str]:
+        if player.name in self.panel:
+            self.sealed.pop((player.name, *self.seeds["brackets"][j]), None)
+        return super().of(player, j)
+
+
+def rounds(task: str, players: list[g.Player], ids: dict[str, str], seeds: dict, threads: int, panel: set[str], kept: dict) -> dict[str, list[dict]]:
+    """A round's games by whose they are: under "" the [panel]'s own (every table of its bots), under every other player's
+    name its own, with every table of the panel's bots, as the verifier plays it (grade.play_against); each table on
+    every seed in every seating. Those not in [kept] (under the player's id and the panel's) are played and added to it."""
+    hosts = [p for p in players if p.name in panel]
+    house = sha_of(*(ids[p.name] for p in hosts))[:16]
+    key = {"": house} | {p.name: f"{ids[p.name]} {house}" for p in players if p.name not in panel}
+    todo = [p for p in players if p.name in key and key[p.name] not in kept]
+    seats = g.ARENAS[task].seats
+    tables = [("", [*c]) for c in combinations(hosts, seats) if house not in kept] + \
+        [(p.name, [p, *c]) for p in todo for c in combinations(hosts, seats - 1)]
+    kits = Redrawn(task, seeds, panel) if "brackets" in seeds else None
+    if kits:  # before any round, and before a shard asks for itself
+        kits.ask(todo)
+    js = list(range(g.n_seeds(seeds)))
+    got: dict[str, list[dict]] = {n: list(kept[k]) for n, k in key.items() if k in kept}
+    for part in g.sharded(lambda part, th: [(n, g.rounds(task, [(table, js)], seeds, th, kits)) for n, table in part], tables, lambda t: t[1],
+                          threads, gpu_shards=g.GPU_SHARDS, what=task):
+        for n, rows in part:
+            got.setdefault(n, []).extend(rows)
+    if not any(p.failed or p.errors for p in hosts):
+        failed = {p.name for p in players if p.failed or p.errors}
+        kept |= {k: got[n] for n, k in key.items() if n in got and n not in failed}
+    log.info("%s: %d of %d players played, the rest kept", task, len(todo), len(key) - 1)
+    return got
+
+
+def rate_rounds(got: dict[str, list[dict]], keep: set[str], reps: int = 200) -> tuple[dict[str, float], dict[str, tuple[float, float]]]:
+    """[keep]'s ratings from their [rounds], each with its 95% interval over [reps] resamples of the seeds: a player's from
+    its own games and the panel's together (grade.rate_beside's fit), a panel bot's from the panel's alone."""
+    r: dict[str, float] = {}
+    ci: dict[str, tuple[float, float]] = {}
+    for name in got:
+        mine = [name] if name else sorted({n for x in got[""] for n in (x["a"], x["b"])})
+        by: dict[int, list[dict]] = {}
+        for x in got[name] + (got[""] if name else []):
+            by.setdefault(x["seed"], []).append(x)
+        seeds = {j: g.h2h_games(xs) for j, xs in by.items()}
+
+        def fit(js: Any) -> dict[str, float]:
+            return g.elo(g.merge(*(seeds[j] for j in js)), anchor=g.BASELINE)
+        at, rng = np.array(sorted(seeds)), np.random.default_rng(0)
+        point, again = fit(at), [fit(rng.choice(at, len(at))) for _ in range(reps)]
+        for n in keep.intersection(mine):
+            r[n] = point[n]
+            ci[n] = tuple(round(float(np.percentile([x[n] for x in again], q)), 1) for q in (2.5, 97.5))
+    return r, ci
+
+
 def play(task: str, players: list[g.Player], ids: dict[str, str], seeds: dict, threads: int, path: pathlib.Path | None = None,
          panel: set[str] | None = None) -> tuple[dict, dict[str, dict], dict]:
-    """Every pair of players on the seeds (a round robin of groups in a round): the head-to-head record, each player's
-    measurement (grade.measure: a match's or round's in its games against the [panel]'s players), and the games by seed
-    for the intervals (grade.robin_interval: {"scores"} or {"fights"}). With [path],
-    the games of a pair (a match's) or of a player alone (a score's) are kept there under the players' [ids] (a name
-    and what it plays), and only those not yet kept are played: a row added to the board plays its own games alone. A
-    round's groups are dealt from every player at once, so a round plays whole each time. A player that fails keeps
-    none of its games."""
+    """Every pair of players on the seeds, or in a round every player and the [panel] (rounds): the head-to-head record,
+    each player's measurement (grade.measure: a match's or round's in its games against the [panel]'s players), and the
+    games by seed for the intervals (grade.robin_interval: {"scores"} or {"fights"}; rate_rounds: {"rounds"}). With [path],
+    the games of a pair (a match's) or of a player alone (a score's, a round's) are kept there under the players' [ids] (a
+    name and what it plays), and only those not yet kept are played: a row added to the board plays its own games alone.
+    A player that fails keeps none of its games."""
     kind = g.ARENAS[task].kind
     kept = json.loads(path.read_text()) if path and path.is_file() else {}
 
     def measured(rows: list[dict]) -> dict[str, dict]:
         return {p.name: g.measure(task, g.games_of(rows, p.name, None if panel is None else panel - {p.name})) for p in players}
 
-    if kind == "round" or path is None:
+    if kind == "round":
+        assert panel is not None
+        got = rounds(task, players, ids, seeds, threads, panel, kept)
+        if path:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(kept) + "\n")
+        own = {n: [x for x in rows if n in ("", x["a"], x["b"])] for n, rows in got.items()}  # a player's own games, the panel's among itself
+        rows = [x for xs in own.values() for x in xs]
+        return g.h2h_games(rows), measured(rows), {"rounds": got}
+    if path is None:
         got, raw = g.play(task, players, seeds, threads, kits=g.kits_for(task, seeds))
         if kind == "score":
             return g.h2h_scores(got, g.pairs([p.name for p in players])), {n: g.measure(task, f) for n, f in raw["facts"].items()}, {"scores": got}
@@ -436,16 +509,20 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
     if cache:
         here = pathlib.Path(g.__file__).parent
         path = cache / f"{task}-{sha_of('checked', fingerprint(task, tasks_dir), sha, *(here / f for f in ('grade.py', 'botrun.py', 'unified.py')))[:16]}.json"
+    in_rounds = g.ARENAS[task].kind == "round"
     h2h, measured, by_seed = play(task, ok, {p.name: sha_of(p.name, plays[p.name])[:16] for p in ok}, seeds, threads, path,
-                         {n for n, k in kind.items() if k in ("panel", "reference")})
+                         {n for n, k in kind.items() if k == "panel" or k == "reference" and not in_rounds})
     for p in players:
         p.close()
     g.check_panel(task, [p for p in players if kind[p.name] == "panel"])
     rated = [p for p in ok if not p.failed]  # a bot that failed during play is out of the fit
     keep = {p.name for p in rated}
     h2h = {a: {b: v for b, v in row.items() if b in keep} for a, row in h2h.items() if a in keep}
-    r, ci = g.rate(h2h)
-    ci |= g.robin_interval(by_seed, keep)
+    if in_rounds:
+        r, ci = rate_rounds(by_seed["rounds"], keep)
+    else:
+        r, ci = g.rate(h2h)
+        ci |= g.robin_interval(by_seed, keep)
     cells = {}
     for p in players:
         if p.name in keep:
