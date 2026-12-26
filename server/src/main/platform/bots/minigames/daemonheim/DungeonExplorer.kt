@@ -100,7 +100,7 @@ internal object DungeonExplorer {
         var g = had?.let { h -> all.firstOrNull { it.id == h.id } }
         if (g == null) {
             if (had != null) { s.goal = null; s.pause = now + PAUSE.random() }
-            if (now < s.pause) return hops(d, mine, his) <= leash
+            if (now < s.pause) return hops(d, mine, his) <= leash || all.isNotEmpty()
             val taken = DaemonheimBots.bots.filter { it !== bot && Dungeon.of(it.player) === d }.mapNotNull { goal(it)?.id }
             g = all.filter { o -> taken.count { it == o.id } < hands(d, o) }.minByOrNull { hops(d, mine, it.room) * 10 + it.kind.ordinal } ?: return false
             s.tried = 0
