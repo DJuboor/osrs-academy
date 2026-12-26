@@ -34,6 +34,7 @@ world's code are written here: where a row names none, the id is the one status 
 | P20 | Chat: game messages | tool | status `messages` | - |
 | P21 | Chat: public, private | tool | `chat` and `pm` events | - |
 | P22 | Chat: clan | tool | `chat` event with `clan` (the owner's name); the layer's own Bots channel has none | - |
+| P22b | What NPCs call out over their heads | tool | `shout` events; `wait_event {kinds}` | anNpcsShoutNearbyIsAnEvent |
 | P23 | Trade, duel and other requests | tool | `trade_request`, `duel_request`, `request` events; `wait_event {kinds}` | aTradeIsReadFromBothSidesAndAccepted |
 | P24 | Dialogue text, choices, speaker | tool | status `open.text/options`; `interface` (where `chatbox`) for every line, the speaker's name included | aDialoguesOptionsAreReadAndChosen |
 | P25 | Number and name prompts | tool | status `open.input` | - |
