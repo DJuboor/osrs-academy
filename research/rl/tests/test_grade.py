@@ -176,6 +176,33 @@ def test_the_measurement_of_games_is_the_win_rate_and_a_team_games_margin_from_e
     assert "margin" not in duel and duel["score_share"][0] == pytest.approx(0.5)
 
 
+@pytest.mark.parametrize("task", ["clan-wars", "castle-wars", "stealing-creation"])
+def test_a_panels_teams_are_asked_of_copies_so_its_seats_still_find_their_side(task):
+    # Given the task's panel, whose bots find their side by the count of Bots made, the lagged one a second copy of the baseline's file
+    panel = g.local_bots(BENCH / task / "tests" / "panel", Schema(task), ["baseline", "lagged"])
+    # When their teams are asked, as before any fight
+    g.kits_for(task, {"brackets": byok.BRACKETS[task]}).ask(panel)
+    # Then no Bot of theirs was made
+    assert [p.bot.made for p in panel] == [0, 0]
+
+
+@pytest.mark.parametrize("task", ["fight-pit", "fist-of-guthix"])
+def test_a_baseline_that_draws_its_build_draws_it_from_the_round(task):
+    # Given the baseline in the panel and handed in, on seeds of two brackets
+    folder = BENCH / task / "tests" / "panel"
+
+    def drawn(master):
+        seeds = {"master": master, "brackets": byok.BRACKETS[task][:2]}
+        players = [*g.local_bots(folder, Schema(task), ["baseline"]), g.Sandboxed("bot", folder / "baseline.py", task, user=None)]
+        kits = g.kits_for(task, seeds)
+        got = [kits.of(p, j) for p in players for j in range(2)]
+        players[1].close()
+        return got
+    # When the same seeds are asked again, Then the fighters are the same, and other seeds draw others
+    one = drawn(1)
+    assert drawn(1) == one and any(drawn(m)[:2] != one[:2] for m in range(2, 8))
+
+
 def test_the_panel_grades_with_its_season_bots_and_rl_plays_the_hand_written_alone(tmp_path):
     # Given a panel of a hand-written bot and a season's model-written bot
     idle = "class Bot:\n    def step(self, view):\n        return {}\n"

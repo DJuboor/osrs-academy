@@ -49,6 +49,7 @@ import multiprocessing
 import os
 import pathlib
 import pwd
+import random
 import select
 import shutil
 import struct
@@ -1241,6 +1242,7 @@ class Teams:
         gold, levels = self.seeds["brackets"][j]
         key = (player.name, gold, levels)
         if key not in self.sealed:
+            random.seed(f"{self.seeds.get('master')} {j} {player.name}")  # a panel bot that draws one of its builds: the seed's own draw
             got = player.team(gold, levels, self.seats)
             try:
                 self.sealed[key] = byok.sealed(self.task, got, gold, levels, self.seats)
