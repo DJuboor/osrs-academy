@@ -56,11 +56,14 @@ class SaveTest {
         repeat(3) { p.setAttribute("/save:b", it + 2) }
         p.setAttribute("/save:gone", 5)
         p.removeAttribute("gone")
+        p.setAttribute("/save:gone2", 5)
+        p.removeAttribute("/save:gone2")
+        assertEquals(0, p.getAttribute("gone2", 0), "removed by the name it was saved under")
         p.setAttribute("unsaved", 7)
         assertEquals(4, p.getAttribute("/save:b", 0))
         PlayerSaver(p).save()
         val attrs = (parse(file("saveattrs"))["attributes"] as List<*>).map { (it as Map<*, *>)["key"] to it["value"].toString() }
-        assertEquals(listOf("b" to "4", "a" to "true"), attrs.filter { it.first in setOf("a", "b", "gone", "unsaved") }) // a mock player's own saved keys aside
+        assertEquals(listOf("b" to "4", "a" to "true"), attrs.filter { it.first in setOf("a", "b", "gone", "gone2", "unsaved") }) // a mock player's own saved keys aside
     }
 
     /** A save written under the old names (attributes lab:..., tables such as labPotionStore) loads under the new names,

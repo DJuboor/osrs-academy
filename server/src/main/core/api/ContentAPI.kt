@@ -1234,7 +1234,7 @@ fun <T> setAttribute(entity: Entity, attribute: String, value: T) {
 }
 
 fun removeAttribute(entity: Entity, attribute: String) {
-    entity.removeAttribute(attribute.replace("/save:",""))
+    entity.removeAttribute(attribute)
 }
 
 fun removeAttributes(entity: Entity, vararg attributes: String) {
