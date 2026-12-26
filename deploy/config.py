@@ -505,10 +505,11 @@ def site_name(c: dict) -> str:
 # config.json, asked for anew each time, and each build's files under its own name, which never change), at
 # https://play.<domain>/: an origin apart from the website's, whose scripts can't read the logins the page keeps. The rest
 # of that name stays the first world's (/mcp and its sign-in)
-# What a script on that page could do with those logins is held to our own hosts: it calls the worlds and nothing else.
+# What a script on that page could do with those logins is held to our own hosts: it calls the worlds and the wiki (the
+# drop tables) and nothing else.
 # TeaVM's runtime makes functions from text ('unsafe-eval'); the page's own styles are inline
 PLAY_CSP = ("default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
-            "connect-src 'self' https://*.play.{domain} wss://*.play.{domain}; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'")  # the page runs its game in a frame of its own (webclient/page/page.js academyShell)
+            "connect-src 'self' https://*.play.{domain} wss://*.play.{domain} {wiki}; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'")  # the page runs its game in a frame of its own (webclient/page/page.js academyShell)
 PLAY = ("\t@play {\n\t\thost play.{domain}\n\t\tpath_regexp ^/((index[.]html|config[.]json)?|([0-9a-f]{7,40}|cache)/[a-z0-9.-]+)$\n\t}\n"
         "\thandle @play {\n\t\troot * /srv/play\n\t\t@kept {\n\t\t\tpath /*/*\n\t\t\tfile\n\t\t}\n\t\troute {\n"
         "\t\t\theader Cache-Control no-cache\n\t\t\theader @kept Cache-Control \"public, max-age=31536000, immutable\"\n"
@@ -584,7 +585,7 @@ def caddyfile(c: dict) -> str:
     for k, wid in enumerate(here):
         site = world.format(names=f"w{wid}.play.{d}" + (f", play.{d}" if k == 0 else ""), port=7790 + wid)
         if c["web"].get("play"):
-            site = site.replace("\troute {", (PLAY.replace("{domain}", d) if k == 0 else "") + play_routes(c, wid) + "\troute {", 1)
+            site = site.replace("\troute {", (PLAY.replace("{domain}", d).replace("{wiki}", wiki_public_url(c)) if k == 0 else "") + play_routes(c, wid) + "\troute {", 1)
         out += site
     # Caddy runs on the host's network, so its admin API on a port would let any program on the host rewrite the public
     # sites: it is a socket in the proxy's own container, by which stack.sh (up_proxy) has it read a new Caddyfile

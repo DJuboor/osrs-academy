@@ -3,7 +3,7 @@
 # dependencies = ["playwright"]
 # ///
 """The page in a headless browser, no window: look.py URL OUT_DIR SECONDS [step...], a step being "click X Y", "type TEXT",
-"key NAME", "hold NAME S", "wait S", "size W H", "eval SCRIPT", fingers (tap, press, drag, pinch: below), "profile S" (where the
+"key NAME", "hold NAME S", "wait S", "size W H", "eval SCRIPT" (in the game's frame), fingers (tap, press, drag, pinch: below), "profile S" (where the
 time goes; tools/where.py names a debug build's functions; CALLERS: one of
 them whose callers to print too) or "shot NAME". PROFILE: a folder that keeps the browser's storage between looks; SIZE; GPU: HD on the Mac's own card; PHONE: a touch screen; ENGINE=webkit: Safari's engine. Prints the console and the frames drawn each second."""
 import collections, glob, os, pathlib, sys, time
@@ -23,11 +23,14 @@ with sync_playwright() as p:
     page.on("websocket", lambda w: print("[ws]", w.url, flush=True))
     page.on("requestfinished", lambda r: print("[got]", r.response().status, r.url.split("/", 3)[3], flush=True))
     page.on("requestfailed", lambda r: print("[failed]", r.url, r.failure, flush=True))
+    def game():  # on a computer the page runs its game in a frame of its own (page.js academyShell)
+        return (page.main_frame.child_frames or [page.main_frame])[0]
+    frames = lambda: game().evaluate("typeof frames === 'number' ? frames : 0")  # not a number: its script has yet to load
     page.goto(url)
     end, last = time.time() + seconds, 0
     while time.time() < end:
         page.wait_for_timeout(1000)
-        n = page.evaluate("frames")
+        n = frames()
         if n - last != 0 or int(end - time.time()) % 5 == 0:
             print("frames", n, "+", n - last, flush=True)
         last = n
@@ -45,8 +48,8 @@ with sync_playwright() as p:
         elif what == "hold":
             k, t = rest.split(); page.keyboard.down(k); page.wait_for_timeout(float(t) * 1000); page.keyboard.up(k)
         elif what == "wait":
-            n = page.evaluate("frames"); page.wait_for_timeout(float(rest) * 1000)
-            print("fps", (page.evaluate("frames") - n) / float(rest), flush=True)
+            n = frames(); page.wait_for_timeout(float(rest) * 1000)
+            print("fps", (frames() - n) / float(rest), flush=True)
         elif what == "size":
             page.set_viewport_size(dict(zip(("width", "height"), map(int, rest.split()))))
         elif what == "tap" and webkit:  # the other gestures are Chromium's alone to make
@@ -64,7 +67,7 @@ with sync_playwright() as p:
                     for i in range(1, 13): touch("touchMove", (v[0] + (v[2] - v[0]) * i / 12, v[1] + (v[3] - v[1]) * i / 12)); page.wait_for_timeout(30)
             touch("touchEnd")
         elif what == "eval":
-            print("eval", page.evaluate(rest), flush=True)
+            print("eval", game().evaluate(rest), flush=True)
         elif what == "profile":
             c = b.new_cdp_session(page); c.send("Profiler.enable"); c.send("Profiler.start")
             page.wait_for_timeout(float(rest) * 1000)

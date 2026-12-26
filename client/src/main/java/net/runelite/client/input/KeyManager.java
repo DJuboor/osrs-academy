@@ -104,11 +104,7 @@ public class KeyManager
 
 		for (KeyListener keyListener : keyListeners)
 		{
-			if (!shouldProcess(keyListener))
-			{
-				continue;
-			}
-
+			// academy: on the login screen too, as a hotkey held through a world hop is let go there
 			log.trace("Processing key released {} for key listener {}", keyEvent.paramString(), keyListener);
 
 			keyListener.keyReleased(keyEvent);

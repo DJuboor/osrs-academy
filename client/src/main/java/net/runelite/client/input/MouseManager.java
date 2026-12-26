@@ -119,25 +119,6 @@ public class MouseManager
 		return mouseEvent;
 	}
 
-	public MouseEvent processMouseClicked(MouseEvent mouseEvent)
-	{
-		if (mouseEvent.isConsumed())
-		{
-			return mouseEvent;
-		}
-
-		checkExtraMouseButtons(mouseEvent);
-		for (MouseListener mouseListener : mouseListeners)
-		{
-			mouseEvent = mouseListener.mouseClicked(mouseEvent);
-			if (mouseEvent.isConsumed())
-			{
-				break;
-			}
-		}
-		return mouseEvent;
-	}
-
 	private void checkExtraMouseButtons(MouseEvent mouseEvent)
 	{
 		// Prevent extra mouse buttons from being passed into the client,
@@ -147,42 +128,6 @@ public class MouseManager
 		{
 			mouseEvent.consume();
 		}
-	}
-
-	public MouseEvent processMouseEntered(MouseEvent mouseEvent)
-	{
-		if (mouseEvent.isConsumed())
-		{
-			return mouseEvent;
-		}
-
-		for (MouseListener mouseListener : mouseListeners)
-		{
-			mouseEvent = mouseListener.mouseEntered(mouseEvent);
-			if (mouseEvent.isConsumed())
-			{
-				break;
-			}
-		}
-		return mouseEvent;
-	}
-
-	public MouseEvent processMouseExited(MouseEvent mouseEvent)
-	{
-		if (mouseEvent.isConsumed())
-		{
-			return mouseEvent;
-		}
-
-		for (MouseListener mouseListener : mouseListeners)
-		{
-			mouseEvent = mouseListener.mouseExited(mouseEvent);
-			if (mouseEvent.isConsumed())
-			{
-				break;
-			}
-		}
-		return mouseEvent;
 	}
 
 	public MouseEvent processMouseDragged(MouseEvent mouseEvent)

@@ -289,6 +289,9 @@ public final class AcademyDriver {
 				return "ok";
 			}
 			case "shot": {
+				for (int i = 0; i < 300 && !GlRenderer.enabled && SoftwareRaster.frameBuffer == null; i++) { // between SD and HD there is no picture yet
+					Thread.sleep(10);
+				}
 				if (GlRenderer.enabled) {
 					int w = AcademyGlUi.screenWidth(), h = AcademyGlUi.screenHeight();
 					int[] px = new int[w * h];
@@ -307,6 +310,9 @@ public final class AcademyDriver {
 					return "ok " + w + "x" + h + " gl";
 				}
 				FrameBuffer fb = SoftwareRaster.frameBuffer;
+				if (fb == null) {
+					return "err no frame";
+				}
 				int[] px = new int[fb.width * fb.height];
 				wantedW = fb.width;
 				wanted = px;
