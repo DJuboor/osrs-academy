@@ -1,5 +1,6 @@
 package platform.relay
 
+import content.system.groupfinder.GroupFinder
 import content.skill.hunter.HunterManager
 import core.api.log
 import core.api.reinitVarps
@@ -54,6 +55,7 @@ import java.lang.reflect.Modifier
 import java.nio.ByteBuffer
 import java.util.Base64
 import java.util.IdentityHashMap
+import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -99,6 +101,23 @@ object Passage {
 
     /** What [p] is in the middle of, or null: they can go now. [held]: the players some pulse still has ([held]). */
     fun busy(p: Player, held: Map<Player, String>): String? {
+        half(p, held)?.let { free.remove(p); return it }
+        val (k, _) = p.attributes.entries.firstOrNull { (k, v) -> v != null && !stays(k, v) && text(v) == null } ?: run { free.remove(p); return null }
+        val f = free[p]?.takeIf { it.seen >= GameWorld.ticks - 1 } ?: Free(GameWorld.ticks).also { free[p] = it }
+        f.seen = GameWorld.ticks
+        if (f.seen - f.since < PATIENCE) return "the attribute $k"
+        if (!f.said) { f.said = true; log(Passage::class.java, Log.INFO, "${p.name} goes over without the attribute $k") }
+        return null
+    }
+
+    /** Ticks after which one held by nothing but an attribute goes over, and it stays behind as at a logout: two minutes. */
+    val PATIENCE: Int get() = core.tools.secondsToTicks(120)
+    /** Since when nothing but an attribute has held one, and when they were last asked about. */
+    private class Free(val since: Int) { var seen = since; var said = false }
+    private val free = WeakHashMap<Player, Free>()
+
+    /** What [p] is in the middle of but for an attribute, or null. */
+    private fun half(p: Player, held: Map<Player, String>): String? {
         val im = p.interfaceManager
         val pulse = p.pulseManager.current
         return when {
@@ -119,7 +138,7 @@ object Passage {
             p in held -> "a pulse: ${held[p]}"
             p.getAttribute<AncientCurses.CurseState?>(AncientCurses.ATTR_STATE, null)?.let { c -> c.boost.any { it != 0 } || c.drain.values.any { it != 0 } } == true -> "a curse's boost or drain"
             p.logoutListeners.isNotEmpty() -> "something a logout ends: ${p.logoutListeners.keys.first()}"
-            else -> p.attributes.entries.firstOrNull { (k, v) -> v != null && !stays(k, v) && text(v) == null }?.let { "the attribute ${it.key}" }
+            else -> null
         }
     }
 
@@ -211,7 +230,8 @@ object Passage {
         }
         out["friends"] = JSONObject().also { o -> p.communication.contacts.forEach { (n, c) -> o[n] = listOf(c.rank.ordinal, c.worldId) } }
         out["ignored"] = p.communication.blocked.toList()
-        out["clan"] = p.communication.clan?.owner
+        out["group"] = GroupFinder.carried(p)
+        if (out["group"] == null) out["clan"] = p.communication.clan?.owner
         out["session"] = JSONObject().also { o ->
             o["id"] = s.relayId; o["address"] = s.address; o["secret"] = s.loginSecret; o["opcode"] = s.isaacInputOpcode
             s.clientInfo?.let { o["client"] = fields(it) }
@@ -263,6 +283,7 @@ object Passage {
             p.isPlaying = false
             p.familiarManager.familiar?.clear()
             p.communication.clan?.players?.removeIf { it.player === p }
+            GroupFinder.crossed(p)
             UpdateSequence.renderablePlayers.remove(p)
             for (row in p.playerFlags.lastViewport) row.filterNotNull().map { it.currentBase.region }.distinct().forEach { it.decrementViewAmount(p.name) }
             p.isActive = false
@@ -286,6 +307,7 @@ object Passage {
         val came = states.map { st -> make(st, session(st["session"] as JSONObject)) to st }
         UpdateSequence.renderablePlayers.sync()
         for ((p, st) in came) { icons(p, st["icons"] as List<*>); sees(p, st["sees"] as JSONObject) }
+        for ((p, st) in came) (st["group"] as? JSONObject)?.let { GroupFinder.arrived(p, it) }
         return came.map { it.first }
     }
 

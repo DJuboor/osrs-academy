@@ -93,7 +93,9 @@ internal object DungeonExplorer {
         val p = bot.player
         val s = state(bot, d)
         val leash = leash(d, p)
-        val all = goals(d, p, his, leash).filter { (s.skip[it.id] ?: 0) <= now }
+        fun open(within: Int) = goals(d, p, his, within).filter { (s.skip[it.id] ?: 0) <= now }
+        // with nothing left nearer, a key the way on waits for is fetched from any distance
+        val all = open(leash).ifEmpty { if (leash == FAR) open(Int.MAX_VALUE).filter { it.kind == Kind.KEY } else emptyList() }
         val had = s.goal
         var g = had?.let { h -> all.firstOrNull { it.id == h.id } }
         if (g == null) {

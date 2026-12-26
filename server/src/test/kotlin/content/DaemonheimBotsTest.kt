@@ -109,6 +109,26 @@ class DaemonheimBotsTest {
         } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
     }
 
+    /** The way on waits for a key left far behind, and nothing nearer is left to do. */
+    @Test fun companions_fetch_the_key_the_way_on_waits_for_from_any_distance() {
+        val p = delver("dg-farkey", 50, 65)
+        try {
+            val bots = (0 until 3).map { DaemonheimBots.spawn(p.location.transform(it - 1, 1, 0)) }
+            fun far(l: DungeonLayout) = l.rooms.firstOrNull { c -> (l.doors[c] as? Door.Key)?.let { k -> c !in l.pathTo(k.keyRoom) && l.pathTo(k.keyRoom).size > 5 } == true }
+            val d = (1L..300L).asSequence().map { Dungeon(DungeonSettings(8, 4, DungeonSize.MEDIUM, 4), listOf(p) + bots.map { it.player }, it) }.first { far(it.layout) != null }
+            val door = far(d.layout)!!
+            d.start(); repeat(3) { settle(p) }
+            for (r in d.layout.rooms) {
+                (d.layout.doors[r] as? Door.Key)?.let { if (r != door) d.keys += it.obj }
+                if (door in d.layout.pathTo(r) || r == d.layout.boss) continue
+                d.unlocked += r; d.open(r); d.entered += r; d.puzzles[r]?.solve(); d.guards[r].orEmpty().toList().forEach { it.clear() }
+            }
+            val key = (d.layout.doors.getValue(door) as Door.Key).obj
+            for (t in 0 until 3000) { settle(p); p.skills.lifepoints = p.skills.maximumLifepoints; if (key in d.keys) break }
+            assertTrue(key in d.keys, "the key is still there: ${bots.map { "${it.task} in ${roomOf(d, it.player)}" }}")
+        } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
+    }
+
     /** Off on their own, they drop it for the person: his hitpoints low in a fight, or he stands at the boss's door. */
     @Test fun companions_come_when_the_person_is_in_trouble_and_to_the_boss_door() {
         val p = delver("dg-rally", 50, 65)
