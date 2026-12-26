@@ -72,13 +72,27 @@ A task counts anywhere in the game. Only a success counts: an ore, log or fish l
 Runite ore, magic logs, and raw sharks and monkfish are only assigned once you have unlocked Rich veins, Ancient groves and Deep waters (below). Monkfish, astral rune and death rune tasks are given once [[Swan Song]], [[Lunar Diplomacy]] and [[Mourning's End Part II]] are done.
 
 == Points ==
-A finished task pays {{World|task_points|10}} skilling points. Every 10th task in a row pays {{World|task_points|50}} instead, every 50th {{World|task_points|150}}, every 100th {{World|task_points|250}} and every 1,000th {{World|task_points|500}}. Cancelling or blocking a task doesn't break your run. You can hold at most 64,000 points.
+⟦when skilling_points_by_level⟧A finished task pays skilling points by your level in its skill. Every 10th, 50th, 100th and 1,000th task in a row pays more.
+{| class="wikitable"
+! Your level !! A task !! Every 10th !! Every 50th !! Every 100th !! Every 1,000th
+|-
+| 1 to 19 || {{World|skilling_points|1}} || {{World|skilling_points|1|5}} || {{World|skilling_points|1|15}} || {{World|skilling_points|1|25}} || {{World|skilling_points|1|50}}
+|-
+| 20 to 39 || {{World|skilling_points|20}} || {{World|skilling_points|20|5}} || {{World|skilling_points|20|15}} || {{World|skilling_points|20|25}} || {{World|skilling_points|20|50}}
+|-
+| 40 to 69 || {{World|skilling_points|40}} || {{World|skilling_points|40|5}} || {{World|skilling_points|40|15}} || {{World|skilling_points|40|25}} || {{World|skilling_points|40|50}}
+|-
+| 70 to 84 || {{World|skilling_points|70}} || {{World|skilling_points|70|5}} || {{World|skilling_points|70|15}} || {{World|skilling_points|70|25}} || {{World|skilling_points|70|50}}
+|-
+| 85 and up || {{World|skilling_points|85}} || {{World|skilling_points|85|5}} || {{World|skilling_points|85|15}} || {{World|skilling_points|85|25}} || {{World|skilling_points|85|50}}
+|}
+⟦else⟧A finished task pays {{World|task_points|10}} skilling points. Every 10th task in a row pays {{World|task_points|50}} instead, every 50th {{World|task_points|150}}, every 100th {{World|task_points|250}} and every 1,000th {{World|task_points|500}}. ⟦end⟧Cancelling or blocking a task doesn't break your run. You can hold at most 64,000 points.
 
 When a task is done the chat shows, in a Slayer task's words and colour:
 * "You've completed ''N'' skilling tasks in a row and received ''P'' points, with a total of ''T''"
 * "You have completed ''N'' skilling tasks in total. Return to the Skilling master."
 
-A spent [[Rich pickings]] node or bumper haul also pays {{World|task_points|10}} points.
+A spent [[Rich pickings]] node or bumper haul also pays ⟦when skilling_points_by_level⟧what a task in that skill pays you⟦else⟧{{World|task_points|10}} points⟦end⟧.
 
 == What helps on a task ==
 {| class="wikitable"

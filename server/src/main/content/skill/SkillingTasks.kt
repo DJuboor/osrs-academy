@@ -2,6 +2,7 @@ package content.skill
 
 import content.skill.slayer.Capability
 import content.skill.slayer.Master
+import core.ServerConstants
 import core.api.PersistPlayer
 import core.api.isQuestComplete
 import core.game.node.Node
@@ -123,13 +124,22 @@ object SkillingTasks {
         return "You're assigned to ${t.doing}; only ${s.amount} more to go."
     }
 
-    /** The points for the [streak]th task in a row: 10, and Slayer's bonuses' shape at every 10th, 50th, 100th and 1,000th. */
-    fun points(streak: Int): Int = when {
-        streak % 1000 == 0 -> 500
-        streak % 100 == 0 -> 250
-        streak % 50 == 0 -> 150
-        streak % 10 == 0 -> 50
-        else -> 10
+    /** A task's points at each of [RANGES]' levels: the points of the Slayer master its size comes from; Turael's pay none, these 1. */
+    private val POINTS = RANGES.map { (level, master) -> level to maxOf(1, master.taskPoints[0]) }
+
+    /**
+     * A task's points, before the streak: 10, or on a world with [ServerConstants.SKILLING_POINTS_BY_LEVEL] by the
+     * player's [level] in its skill, as its size is ([POINTS]).
+     */
+    fun base(level: Int): Int = if (!ServerConstants.SKILLING_POINTS_BY_LEVEL) 10 else POINTS.first { level >= it.first }.second
+
+    /** The points for the [streak]th task in a row at [level]: [base], and Slayer's bonuses' shape at every 10th, 50th, 100th and 1,000th. */
+    fun points(streak: Int, level: Int): Int = base(level) * when {
+        streak % 1000 == 0 -> 50
+        streak % 100 == 0 -> 25
+        streak % 50 == 0 -> 15
+        streak % 10 == 0 -> 5
+        else -> 1
     }
 
     private const val COUNTED = "academy:skilling-counted"
@@ -164,7 +174,8 @@ object SkillingTasks {
         s.amount = 0
         s.streak++
         s.completed++
-        var points = (points(s.streak) * SkillingExtend.factor(player, s.task?.kind?.skill)).roundToInt()
+        val level = s.task?.let { level(player, it) } ?: 1
+        var points = (points(s.streak, level) * SkillingExtend.factor(player, s.task?.kind?.skill)).roundToInt()
         // as SlayerManager: the preset's slayer_points above 1 multiplies the points
         if (platform.scaling.Scaling.slayerPoints > 1) points = (points * platform.scaling.Scaling.slayerPoints).toInt()
         val full = s.points >= MAX_POINTS

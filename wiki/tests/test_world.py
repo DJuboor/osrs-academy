@@ -169,6 +169,16 @@ def test_slayer_masters_pay_and_points_buy_by_the_worlds_dials():
     assert [world.fill(prices, d) for d in (authentic, classic, express)] == ["30 100 75 35 400"] * 3
 
 
+def test_a_skilling_task_pays_by_level_where_the_host_says_so():
+    """Given 2009's Slayer points, Then a skilling task pays 10 at every level, and with skilling_points_by_level 1, 2, 4,
+    10 or 12 by level, 5 times that every 10th; Express pays 400 at every level."""
+    row = "⟦skilling_points(19)⟧ ⟦skilling_points(20)⟧ ⟦skilling_points(40)⟧ ⟦skilling_points(70)⟧ ⟦skilling_points(85)⟧ ⟦skilling_points(99,5)⟧"
+    slow = {**world.DEFAULTS, "slayer_points": 1}
+    assert world.fill(row, slow) == "10 10 10 10 10 50"
+    assert world.fill(row, {**slow, "skilling_points_by_level": True}) == "1 2 4 10 12 60"
+    assert world.fill(row, world.DEFAULTS) == "400 400 400 400 400 2,000"
+
+
 def test_a_coin_drop_comes_coin_drops_times_as_many():
     """Given a kill that always drops 30 coins, Then it is worth 300 at prod's x10 and 30 where coins aren't scaled."""
     table = (0, 0, 1, 0, 0, 30, 1, 4, 0)

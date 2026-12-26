@@ -66,7 +66,7 @@ Every quest is done and every kill pays coins, so the first hour is about unlock
 #: The [[Optimal quest guide]] has the full order and what each opens.
 # '''Three [[Jobs]] a day''' from the Lumbridge tutors, [[Hans]], [[Gillie Groats]] or [[Aggie]]: each pays 250 coins for each item or kill it asks for, 5,000 to 7,000 coins a job. <!--worlds-->It is the best money for a new character on Normal, where the bots buy nothing.<!--/worlds--><!--one-world-->It is the best money for a new character.<!--/one-world-->
 # '''The Lumbridge Beginner diary''' ([[Lumbridge Diary (Beginner)/Quick guide|step guide]]): 21 short tasks around Lumbridge, Draynor and Al Kharid for the [[Explorer's ring]] (run energy and 30 free Low Level Alchemy casts a day) and a 500-experience lamp.
-# '''Start the masters' tasks early.''' <!--worlds-->On Normal, <!--/worlds-->Slayer points follow 2009's rules: Turael pays none, and no master pays for your first four tasks ([[Mazchna]] in Canifis takes you from combat 20). A skilling task pays 10 points, so the [[Toolbelt]] is 40 tasks.
+# '''Start the masters' tasks early.''' <!--worlds-->On Normal, <!--/worlds-->Slayer points follow 2009's rules: Turael pays none, and no master pays for your first four tasks ([[Mazchna]] in Canifis takes you from combat 20). ⟦when skilling_points_by_level⟧A skilling task pays by your level in its skill, from 1 point below level 20 to 12 from level 85 (see [[Skilling master]]).⟦else⟧A skilling task pays 10 points, so the [[Toolbelt]] is 40 tasks.⟦end⟧
 
 == Your first gear ==
 Weapons and armour by the level they need. A scimitar is the best melee weapon for its cost until 70 Attack.
