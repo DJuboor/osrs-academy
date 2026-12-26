@@ -77,6 +77,7 @@ public class CombatTabInterface extends ComponentPlugin {
 				return true;
 			}
 			if (inter.setAttackStyle(button)) {
+				inter.rememberStyle(); // academy: this kind of weapon comes back with it
 				if (button == 4 || button == 5) {
 					inter.openAutocastSelect();
 				} else if (p.getProperties().getAutocastSpell() != null) {

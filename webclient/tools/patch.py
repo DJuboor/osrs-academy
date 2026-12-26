@@ -32,6 +32,42 @@ PATCHES = {
     ],
     # Properties.store asks for a charset by an old name TeaVM does not know
     "org/teavm/classlib/java/util/TProperties.java": [('"ISO8859_1"', '"ISO-8859-1"')],
+    # removeIf and replaceAll went through the iterator, which cannot change this list, so each threw once it had something to do
+    "org/teavm/classlib/java/util/concurrent/TCopyOnWriteArrayList.java": [
+        ("""    @Override
+    public boolean retainAll(TCollection<?> c) {
+        Objects.requireNonNull(c);
+""", """    @Override
+    public boolean removeIf(java.util.function.Predicate<? super E> filter) {
+        var from = array;
+        var kept = newElementArray(from.length);
+        int count = 0;
+        for (var e : from) {
+            if (!filter.test(e)) {
+                kept[count++] = e;
+            }
+        }
+        if (count == from.length) {
+            return false;
+        }
+        array = Arrays.copyOf(kept, count);
+        return true;
+    }
+
+    @Override
+    public void replaceAll(org.teavm.classlib.java.util.function.TUnaryOperator<E> operator) {
+        var copy = Arrays.copyOf(array, array.length);
+        for (int i = 0; i < copy.length; i++) {
+            copy[i] = operator.apply(copy[i]);
+        }
+        array = copy;
+    }
+
+    @Override
+    public boolean retainAll(TCollection<?> c) {
+        Objects.requireNonNull(c);
+"""),
+    ],
 }
 
 out = pathlib.Path(sys.argv[-1])

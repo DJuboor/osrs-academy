@@ -22,6 +22,22 @@ public class CopyOnWriteArraySet<E> extends java.util.AbstractSet<E> {
 		list.clear();
 	}
 
+	// the list's own: its iterator removes nothing
+	@Override
+	public boolean removeIf(java.util.function.Predicate<? super E> filter) {
+		return list.removeIf(filter);
+	}
+
+	@Override
+	public boolean removeAll(java.util.Collection<?> c) {
+		return list.removeAll(c);
+	}
+
+	@Override
+	public boolean retainAll(java.util.Collection<?> c) {
+		return list.retainAll(c);
+	}
+
 	@Override
 	public java.util.Iterator<E> iterator() {
 		return list.iterator();
