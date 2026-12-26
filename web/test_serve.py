@@ -661,6 +661,15 @@ def test_a_tournaments_link_without_a_world_finds_the_world_that_kept_it():
     assert site.league_replays({"world": "0"}) == (200, {"items": [], "world": 6})
 
 
+def test_a_world_without_a_ladder_lists_the_home_worlds_matches_and_tournaments():
+    # Given Express's Ladder, and Normal, which runs none
+    at = "/api/league/replays?view=ladder"
+    ladder, none = {"live": [], "tournaments": [{"id": "t1"}], "items": [{"id": "f1"}]}, {"live": [], "tournaments": [], "items": []}
+    site = serve.Site(CONFIG, fetch=World({f"http://express{at}": (200, ladder), f"http://normal{at}": (200, none)}))
+    # When the map shows Normal, Then its Ladder list is Express's, and says so
+    assert site.league_replays({"view": "ladder", "world": "5"}) == (200, {**ladder, "world": 6})
+
+
 def test_the_bench_list_and_its_replays_are_the_sites_own_kept_folder(tmp_path, monkeypatch):
     monkeypatch.setattr(serve, "BASELINE_ROWS", {})
     # Given a folder of the Bench's fights exported from the world that played them, and Express, which keeps none

@@ -683,6 +683,7 @@ class Site:
         """A world's League replays as the map's Replays tab lists them (the world's /api/league/replays): `view` picks
         (on now, and those worth watching with why), ladder (brackets, its older name: a format's rated 1v1s and its
         tournaments with their rounds, `format` one Ladder ladder or every one, `tournament` one of them), bench (graded practice recordings) or bot (`name`'s picked replays, Bench runs and the bots rated near it).
+        A world that runs no Ladder has the home's Ladder list, and `world` says whose it is.
         Kept like a ranking page, and the last answer stands while the world is down."""
         wid = int(q["world"]) if q.get("world", "").isdigit() else 0
         if not wid and q.get("tournament"):  # a link that names no world, as league_replay's
@@ -733,6 +734,8 @@ class Site:
             return 404, {"error": "No such bot" if view == "bot" else "Nothing to show yet"}
         if status != 200:
             return 502, {"error": "Replays unavailable"}
+        if view in ("ladder", "brackets") and not tournament and wid != self.default_world() and not (d.get("tournaments") or d.get("items")):
+            return self.league_replays({**q, "world": str(self.default_world())})
         return 200, {**d, "world": wid}
 
     def bench_fights(self) -> dict[tuple[str, str], tuple[str, float]]:
