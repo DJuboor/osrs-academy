@@ -108,6 +108,24 @@ def test_search_keeps_one_word_titles_out_of_the_way_of_a_better_match(tmp_path)
     assert titles(w, "axe shop Lumbridge")[0] == "Bob's Brilliant Axes"
 
 
+def test_search_finds_a_thing_that_has_no_page_by_its_row(tmp_path):
+    # Given unlocks that are only rows of a page's table, and pages that say the same words
+    w = wiki_of(tmp_path, {"Slayer rewards": "What Slayer points buy.", "Rune pouch": "Floor pickup of runes: pick up gold, pick up coins.", "Red dragon": "A dragon."})
+    with sqlite3.connect(tmp_path / "wiki.db") as c:
+        c.execute("create virtual table rows using fts5(name, text, page unindexed, section unindexed, tokenize='porter unicode61')")
+        c.executemany("insert into rows values (?, ?, 'Slayer rewards', 'Unlock')", [(t.split(":")[0], t) for t in (
+            "Gold accumulator: Points: 150; What it does: Picks up gold automatically: your kills' coins go into your pack",
+            "Seeing red: Points: 50; What it does: Slayer masters may assign red dragons",
+            "Ring bling: Points: 300; What it does: Learn to craft rings of slaying")])
+    row = lambda q: next((r["row"].split(":")[0] for r in w.search(q)[:2] if "row" in r), None)
+    # When it is asked for by its name or in a player's words, Then its page comes with the row that says it
+    for q in ("gold accumulator price", "gold auto-pickup", "pick up coins", "coins into my pack"):
+        assert row(q) == "Gold accumulator", q
+    assert row("learn to craft slaying rings") == "Ring bling"
+    # and a query that names a page is that page's, no row before it
+    assert [row("red dragon"), titles(w, "red dragon")[0]] == [None, "Red dragon"]
+
+
 def test_search_puts_our_page_over_a_2009_article_and_the_games_own_past_last(tmp_path):
     # Given a 2009 article, a page of ours and a 2009 update, in the order plain scoring would give them
     w = wiki_of(tmp_path, {"Update:Presets": "bank presets bank presets", "Banker": "bank presets are kept by a banker", "Bank": "bank presets"},
