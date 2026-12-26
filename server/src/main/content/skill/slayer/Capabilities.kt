@@ -16,7 +16,7 @@ import org.rs09.consts.Items
  */
 enum class Capability(override val label: String, override val icon: Int, override val text: String, override val cost: Int,
     override val gear: Boolean = false, val tasks: List<Tasks> = emptyList()) : OneOff {
-    RING_BLING("Ring bling", Items.RING_OF_SLAYING8_13281, "Learn to craft rings of slaying (75 Crafting).", 300, gear = true),
+    RING_BLING("Ring bling", Items.RING_OF_SLAYING8_13281, "Learn to craft rings of slaying and gatherer's rings (75 Crafting).", 300, gear = true),
     MALEVOLENT_MASQUERADE("Malevolent masquerade", Items.SLAYER_HELMET_13263, "Learn to assemble a Slayer helmet (55 Crafting).", 400, gear = true),
     BROADER_FLETCHING("Broader fletching", Items.BROAD_ARROWS_4172, "Learn to fletch broad arrows (52 Fletching) and broad bolts (55 Fletching).", 300),
     GARGOYLE_SMASHER("Gargoyle smasher", Items.ROCK_HAMMER_4162, "Automatically smash gargoyles when they're on critical health, if you have a rock hammer.", 120),
@@ -70,7 +70,7 @@ enum class Capability(override val label: String, override val icon: Int, overri
         private val POWER by lazy { setOf(GARGOYLE_SMASHER, SLUG_SALTER, REPTILE_FREEZER, SHROOM_SPRAYER, BIGGER_AND_BADDER, GOLD_ACCUMULATOR) }
 
         private val CELLS: Map<Capability, String> by lazy { mapOf(
-            RING_BLING to "Learn to craft rings of slaying (75 Crafting).",
+            RING_BLING to "Learn to craft rings of slaying and gatherer's rings (75 Crafting).",
             MALEVOLENT_MASQUERADE to "Learn to assemble a Slayer helmet (55 Crafting).",
             BROADER_FLETCHING to "Learn to fletch broad arrows and bolts (52, 55 Fletching).",
             GARGOYLE_SMASHER to "Gargoyles are smashed at critical health, with a rock hammer.",

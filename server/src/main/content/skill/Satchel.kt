@@ -71,21 +71,20 @@ object Satchel {
     /** Check: the task, what's left, and the streak. */
     fun check(player: Player) {
         val s = SkillingTasks.of(player)
-        val line = SkillingTasks.describe(player)
-        sendMessage(player, if (line == null) "You have no skilling task. Ask the Skilling master for one." else "Your skilling task: $line to go.")
+        sendMessage(player, SkillingTasks.progress(player))
         sendMessage(player, "You have completed ${s.streak} skilling tasks in a row.")
     }
 
     /** Get new task: a new one from the master, or, still gathering, the offer to cancel it for the Tasks tab's price ([Replace]). */
     fun newTask(player: Player) {
-        when (SkillingTasks.newTask(player)) {
+        when (val asking = SkillingTasks.newTask(player)) {
             SkillingTasks.Assignment.STILL_GATHERING -> {
                 val price = SlayerRewardsInterface.CANCEL_PRICE
                 val have = SkillingBoard.points.balance(player)
                 if (have >= price) openDialogue(player, Replace())
                 else sendNPCDialogue(player, SkillingMaster.ID, "You're still on your task: ${SkillingTasks.describe(player)}. Cancelling it costs $price skilling points; you have $have.", FacialExpression.FRIENDLY)
             }
-            else -> sendNPCDialogue(player, SkillingMaster.ID, SkillingMaster.assignmentLine(player), FacialExpression.FRIENDLY)
+            else -> sendNPCDialogue(player, SkillingMaster.ID, SkillingMaster.assignmentLine(player, asking), FacialExpression.FRIENDLY)
         }
     }
 

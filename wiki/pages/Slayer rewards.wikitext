@@ -9,7 +9,7 @@ One-off unlocks:
 {| class="wikitable"
 ! Unlock !! Points !! What it does
 |-
-| Ring bling || 300 || Learn to craft [[Ring of slaying|rings of slaying]] (Crafting 75).
+| Ring bling || 300 || Learn to craft [[Ring of slaying|rings of slaying]] and [[Gatherer's ring|gatherer's rings]] (Crafting 75).
 |-
 | Malevolent masquerade || 400 || Learn to assemble a [[Slayer helmet]] (Crafting 55).
 |}

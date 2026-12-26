@@ -1,4 +1,4 @@
-G|13281:0|Ring bling|Learn to craft rings of slaying (75 Crafting).|0|0|c||<col=ff0000>300 points</col>
+G|13281:0|Ring bling|Learn to craft rings of slaying and gatherer's rings (75 Crafting).|0|0|c||<col=ff0000>300 points</col>
 G|13263:0|Malevolent masquerade|Learn to assemble a Slayer helmet (55 Crafting).|0|0|c||<col=ff0000>400 points</col>
 G|g0:1|Rune pouch|Holds 16,000 each of three types of rune.|3|0||g0:1^Rune pouch^Holds 16,000 each of three types of rune, which your spells use from it.^600 points~g0:2^Divine rune pouch^Holds four types of rune.^300 points~g0:3^Rune collector^Holds five types of rune, and runes of a type already in the pouch go straight into it, from your kills' drops without being picked up and from the floor when you pick them up.^300 points|<col=ff0000>600 points</col>
 G|g0:1|Rune pouch|Next: Holds four types of rune.|3|1||g0:1^Rune pouch^Holds 16,000 each of three types of rune, which your spells use from it.^600 points~g0:2^Divine rune pouch^Holds four types of rune.^300 points~g0:3^Rune collector^Holds five types of rune, and runes of a type already in the pouch go straight into it, from your kills' drops without being picked up and from the floor when you pick them up.^300 points|<col=ff0000>300 points</col>
@@ -52,6 +52,7 @@ C|6696:0|Reptile freezer|Desert lizards are frozen at critical health, with an i
 C|7421:0|'Shroom sprayer|Zygomites are sprayed at critical health, with fungicide spray.|0|0|c||<col=ff0000>110 points</col>
 C|2360:0|Duly noted|Mithril dragons drop noted bars while you're on task.|0|0|c||<col=ff0000>200 points</col>
 C|995:0|Gold accumulator|Coins your kills drop go straight into your inventory.|0|0|c||<col=ff0000>150 points</col>
+C|14725:0|Ring bling|Learn to craft gatherer's rings and rings of slaying (75 Crafting).|0|0|c||<col=ff0000>300 points</col>
 C|1749:0|Seeing red|Slayer masters may assign red dragons.|0|0|c||<col=ff0000>50 points</col>
 C|4156:0|Basilocked|Slayer masters may assign basilisks.|0|0|c||<col=ff0000>80 points</col>
 C|1549:0|Actual vampyre slayer|Slayer masters may assign vampyres.|0|0|c||<col=ff0000>80 points</col>
@@ -59,7 +60,7 @@ C|11749:0|Warped reality|Slayer masters may assign warped creatures.|0|0|c||<col
 C|4170:0|Bigger and badder|Superior slayer monsters may appear while you're on task.|0|0|c||<col=ff0000>150 points</col>
 C|444:0|Rich pickings|On-task gathers may bring a bountiful node, worth 10 gathers.|0|0|c||<col=ff0000>150 points</col>
 C|5073:0|Bird's eye|On-task nests go to your pack, or seeds to a carried seed box.|0|0|c||<col=ff0000>100 points</col>
-C|6036:0|Green thumb|Patches planted on a Farming task can't become diseased.|0|0|c||<col=ff0000>120 points</col>
+C|6036:0|Green thumb|Nothing you plant can become diseased.|0|0|c||<col=ff0000>120 points</col>
 C|2574:0|Broader horizons|Adds Agility, Firemaking, Cooking and Smithing tasks.|0|0|c||<col=ff0000>250 points</col>
 C|451:0|Rich veins|The Skilling master may assign runite ore.|0|0|c||<col=ff0000>80 points</col>
 C|1513:0|Ancient groves|The Skilling master may assign magic logs.|0|0|c||<col=ff0000>80 points</col>

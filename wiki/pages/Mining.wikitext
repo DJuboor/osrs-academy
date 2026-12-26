@@ -40,7 +40,7 @@ Click a rock with a pickaxe worn, in your backpack or on your [[toolbelt]]. You 
 The game uses the best one you carry. You don't need the Attack level unless you wield it. [[Nurmof's Pickaxe Shop]] in the [[Dwarven Mine]] sells bronze to rune; the dragon pickaxe drops from the [[Kalphite Queen]].
 
 == Gear that helps ==
-* [[Gatherer's outfit]]: 2.5% more experience.
+* [[Gatherer's outfit]]: 2.5% more experience, and on a [[Skilling master]] task, the full set makes anything count twice 5% of the time.
 * [[Mining bag]]: coal, and later gems, go in the bag instead of your backpack.
 * [[Varrock armour]]: a chance of a second ore.
 * [[Skilling master's satchel]]: on a [[Skilling master]] task, the ore goes straight to your bank.

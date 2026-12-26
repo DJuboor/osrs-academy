@@ -13,7 +13,7 @@ The level decides how you can leave:
 |-
 | 1–20 || Every teleport works.
 |-
-| 21–30 || Teleport spells, tablets and most jewellery are refused ("You can't teleport this deep in the wilderness!"). An [[Amulet of glory]] or [[Ring of slaying]] still works up to level 30.
+| 21–30 || Teleport spells, tablets and most jewellery are refused ("You can't teleport this deep in the wilderness!"). An [[Amulet of glory]], [[Ring of slaying]] or [[Gatherer's ring]] still works up to level 30.
 |-
 | 31+ || No teleport works except the obelisks and levers (see below).
 |-

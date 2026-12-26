@@ -121,6 +121,7 @@ The [[Polypore Dungeon]] has two gaps you can jump from 73, to its extra rooms.
 
 == Gear that helps ==
 * [[Agility cape]] (99): teleports to the Gnome and Brimhaven courses.
+* [[Gatherer's outfit]]: on a [[Skilling master]] task, the full set makes anything count twice 5% of the time.
 * [[Boots of lightness]] and [[spotted cape]] or [[spottier cape]]: less weight, so you run longer.
 
 == See also ==

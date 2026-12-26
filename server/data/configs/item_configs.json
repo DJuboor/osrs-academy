@@ -130475,6 +130475,14 @@
     "tradeable": "false"
   },
   {
+    "id": "14710",
+    "name": "Gatherer's gem",
+    "examine": "I can contact the Skilling master with this.",
+    "archery_ticket_price": "0",
+    "durability": null,
+    "shop_price": "1"
+  },
+  {
     "id": "14713",
     "name": "Overload(4)",
     "examine": "4 doses of overload potion.",
@@ -130589,6 +130597,84 @@
     "requirements": "{0,99}-{1,99}-{2,99}-{3,99}-{4,99}-{5,99}-{6,99}-{7,99}-{8,99}-{9,99}-{10,99}-{11,99}-{12,99}-{13,99}-{14,99}-{15,99}-{16,99}-{17,99}-{18,99}-{19,99}-{20,99}-{21,99}-{22,99}-{23,99}-{24,99}",
     "tradeable": "false",
     "weight": "0.4"
+  },
+  {
+    "id": "14725",
+    "name": "Gatherer's ring(8)",
+    "examine": "It takes me to the Skilling master.",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+    "equipment_slot": "12",
+    "tradeable": "false"
+  },
+  {
+    "id": "14726",
+    "name": "Gatherer's ring(7)",
+    "examine": "It takes me to the Skilling master.",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+    "equipment_slot": "12",
+    "tradeable": "false"
+  },
+  {
+    "id": "14727",
+    "name": "Gatherer's ring(6)",
+    "examine": "It takes me to the Skilling master.",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+    "equipment_slot": "12",
+    "tradeable": "false"
+  },
+  {
+    "id": "14728",
+    "name": "Gatherer's ring(5)",
+    "examine": "It takes me to the Skilling master.",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+    "equipment_slot": "12",
+    "tradeable": "false"
+  },
+  {
+    "id": "14729",
+    "name": "Gatherer's ring(4)",
+    "examine": "It takes me to the Skilling master.",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+    "equipment_slot": "12",
+    "tradeable": "false"
+  },
+  {
+    "id": "14730",
+    "name": "Gatherer's ring(3)",
+    "examine": "It takes me to the Skilling master.",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+    "equipment_slot": "12",
+    "tradeable": "false"
+  },
+  {
+    "id": "14731",
+    "name": "Gatherer's ring(2)",
+    "examine": "It takes me to the Skilling master.",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+    "equipment_slot": "12",
+    "tradeable": "false"
+  },
+  {
+    "id": "14732",
+    "name": "Gatherer's ring(1)",
+    "examine": "It takes me to the Skilling master.",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+    "equipment_slot": "12",
+    "tradeable": "false"
+  },
+  {
+    "id": "14733",
+    "name": "Gatherer's ring (eternal)",
+    "examine": "A gatherer's ring whose gem never runs dry.",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+    "equipment_slot": "12",
+    "tradeable": "false"
+  },
+  {
+    "id": "14734",
+    "name": "Harvest gem",
+    "examine": "The pick of the richest pickings. It would make a fine ring.",
+    "tradeable": "false"
   },
   {
     "id": "14740",

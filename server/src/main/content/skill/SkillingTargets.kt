@@ -190,6 +190,9 @@ enum class Target(val kind: Kind, val noun: String, val level: Int, val ids: Int
     ADAMANT(Kind.SMITH, "adamant bars or items", 70, intArrayOf(Items.ADAMANTITE_BAR_2361), scale = 0.5),
     RUNE(Kind.SMITH, "rune bars or items", 85, intArrayOf(Items.RUNITE_BAR_2363), scale = 0.3);
 
+    /** The task without its count, as a Slayer task's "kill goblins": "mine iron ore", "run laps of the Agility Pyramid". */
+    val doing: String get() = kind.verb.replaceFirstChar(Char::lowercase) + (if (kind == Kind.LAP) " laps of " else " ") + noun
+
     /** The task's line: "Mine 200 iron ore", "Steal from fur stalls 60 times", "Run 20 laps of the Agility Pyramid". */
     fun describe(amount: Int): String = when (kind) {
         Kind.STALL -> "${kind.verb} $noun $amount times"

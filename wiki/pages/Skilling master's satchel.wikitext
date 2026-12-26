@@ -5,7 +5,7 @@ The '''Skilling master's satchel''' sends your skilling task's ore, logs, fish o
 == What it does ==
 Carried in your backpack or worn (shield slot), it works on your current skilling task's resource only:
 * Each one you gather goes to your bank instead of your backpack. The first time on each task it says "Your satchel sends your ''task'' to the bank." If the bank is full, it goes to your backpack as normal.
-* Each one has a chance of a '''bonus haul''', one more of it, also banked: 1%, plus 0.5% for every task you have completed in a row, up to 15% (reached at 28 in a row). "Your satchel finds you a bonus haul."
+* Each one has a chance of a '''bonus haul''', one more of it, also banked: 1%, plus 0.5% for every task you have completed in a row, up to 15% (reached at 28 in a row). The extra one doesn't count towards the task. "Your satchel finds you a bonus haul."
 * It works for [[Mining]] (ore and pure essence), [[Woodcutting]] (logs), [[Fishing]] (fish) and [[Farming]] (the crops of a harvest). Hunter, Thieving and Runecrafting tasks are counted but their takings still go to your backpack.
 * Anything that isn't your task, and anything once your task is done, goes to your backpack as normal. With a [[mining bag]] carried as well, the satchel takes the task's ore first; coal or gems off task go into the bag.
 

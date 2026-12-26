@@ -36,7 +36,7 @@ Click a tree with an axe worn, in your backpack or on your [[toolbelt]]. You cho
 The game uses the best one you carry, and each is clearly better than the last. You don't need the Attack level unless you wield it. [[Bob's Brilliant Axes]] in Lumbridge sells bronze to steel, the [[Grand Exchange]] the rest; the [[Dagannoth Kings]] drop the dragon axe. The inferno adze burns one log in four as you cut it, for its [[Firemaking]] experience as well.
 
 == Gear that helps ==
-* [[Gatherer's outfit]]: 2.5% more experience.
+* [[Gatherer's outfit]]: 2.5% more experience, and on a [[Skilling master]] task, the full set makes anything count twice 5% of the time.
 * [[Skilling master's satchel]]: on a [[Skilling master]] task, the logs go straight to your bank.
 * [[Woodcutting cape]]: a 10% better chance with every swing.
 * Seers' Village headband: 10% more experience from maples ([[Seers' Village Diary]], medium).
