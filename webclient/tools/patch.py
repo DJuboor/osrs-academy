@@ -83,6 +83,59 @@ PATCHES = {
                     sb.getProgramEmitter().constant(acc.toString()));""", """appendArgument(sb, ValueType.object("java.lang.String"),
                     sb.getProgramEmitter().constant(acc.toString()));"""),
     ],
+    # What sets up every class was one function of half a megabyte, and what fills their reflection another. Each runs once a load,
+    # but Chrome keeps the compiled module from one load to the next: at about the fourth it found them worth its optimizing
+    # compiler, which took gigabytes for functions of that length until the page crashed
+    "org/teavm/backend/wasm/WasmGCTarget.java": [
+        ("""        emitWasmFile(module, buildTarget, outputName, debugInfoBuilder);
+    }
+""", """        cutLongInitializers(module);
+        emitWasmFile(module, buildTarget, outputName, debugInfoBuilder);
+    }
+
+    /** Cuts the compiler's own long functions, plain statements without a local, into parts they call one after another. */
+    private static void cutLongInitializers(WasmModule module) {
+        var functions = new java.util.ArrayList<WasmFunction>();
+        module.functions.forEach(functions::add);
+        for (var function : functions) {
+            if (function.getJavaMethod() != null || function.getImportName() != null || !function.getLocalVariables().isEmpty()
+                    || !function.getType().getParameterTypes().isEmpty() || !function.getType().getReturnTypes().isEmpty()
+                    || function.getBody().calculateSize() <= 2000) {
+                continue;
+            }
+            var parts = new java.util.ArrayList<WasmFunction>();
+            WasmFunction part = null;
+            int size = 0;
+            for (var insn = function.getBody().getFirst(); insn != null;) {
+                var next = insn.getNext();
+                if (part == null) {
+                    part = new WasmFunction(function.getType());
+                    part.setName(function.getName() + "@" + parts.size());
+                    parts.add(part);
+                    size = 0;
+                }
+                insn.delete();
+                part.getBody().add(insn);
+                // after one of these nothing is left on the stack; were it otherwise, no browser would take the file
+                if (++size >= 1000 && (insn instanceof org.teavm.backend.wasm.model.instruction.WasmStructSet
+                        || insn instanceof org.teavm.backend.wasm.model.instruction.WasmSetGlobal
+                        || insn instanceof org.teavm.backend.wasm.model.instruction.WasmCall
+                        && ((org.teavm.backend.wasm.model.instruction.WasmCall) insn).getFunction().getType().getReturnTypes().isEmpty())) {
+                    part = null;
+                }
+                insn = next;
+            }
+            for (var p : parts) {
+                module.functions.add(p);
+                function.getBody().builder().call(p);
+            }
+        }
+    }
+"""),
+    ],
+    "org/teavm/backend/wasm/generate/strings/WasmGCStringPool.java": [
+        ("while (elementCount < 10000 && stringIterator.hasNext()) {", "while (elementCount < 1000 && stringIterator.hasNext()) {"),  # one such call is one statement
+    ],
 }
 
 out = pathlib.Path(sys.argv[-1])
