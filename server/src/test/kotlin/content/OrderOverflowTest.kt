@@ -51,15 +51,20 @@ class OrderOverflowTest {
     private fun MockPlayer.has(id: Int) = amountInInventory(this, id)
     private fun MockPlayer.coins() = has(COINS).toLong() + amountInBank(this, COINS, false)
 
-    @Test fun splitbarkIsPaidForInFull() = player("of-bark", COINS to 80_000, Items.BARK_3239 to 1, Items.BARK_3239 to 1, Items.BARK_3239 to 1, Items.BARK_3239 to 1) { p ->
+    /** A splitbark body is 4 bark, 4 fine cloth and 37,000 coins; short of any of them, none is taken. */
+    @Test fun splitbarkIsPaidForInFull() = player("of-bark", COINS to 80_000, Items.BARK_3239 to 4, Items.FINE_CLOTH_3470 to 3) { p ->
         val wizard = SplitbarkWizardDialogueFile().also { it.player = p; it.interpreter = p.dialogueInterpreter }
         wizard.make(p, NPC(NPCs.WIZARD_1263), SplitBark.BODY, 1_073_741_824)
         assertEquals(0, p.has(Items.SPLITBARK_BODY_3387))
         assertEquals(80_000, p.has(COINS))
         wizard.make(p, NPC(NPCs.WIZARD_1263), SplitBark.BODY, 1)
+        assertEquals(listOf(0, 80_000, 4, 3), listOf(Items.SPLITBARK_BODY_3387, COINS, Items.BARK_3239, Items.FINE_CLOTH_3470).map { p.has(it) }, "a piece of cloth short")
+        p.inventory.add(Item(Items.FINE_CLOTH_3470))
+        wizard.make(p, NPC(NPCs.WIZARD_1263), SplitBark.BODY, 1)
         assertEquals(1, p.has(Items.SPLITBARK_BODY_3387))
         assertEquals(43_000, p.has(COINS))
         assertEquals(0, p.has(Items.BARK_3239))
+        assertEquals(0, p.has(Items.FINE_CLOTH_3470))
     }
 
     @Test fun ogleRootsArePaidForInFull() = player("of-roots", COINS to 100) { p ->
