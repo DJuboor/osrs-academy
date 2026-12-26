@@ -12947,6 +12947,78 @@
   "slot": 0,
   "two_handed": false
  },
+ "14725": {
+  "budgeted": false,
+  "name": "Gatherer's ring(8)",
+  "price": 1,
+  "reqs": {},
+  "slot": 12,
+  "two_handed": false
+ },
+ "14726": {
+  "budgeted": false,
+  "name": "Gatherer's ring(7)",
+  "price": 1,
+  "reqs": {},
+  "slot": 12,
+  "two_handed": false
+ },
+ "14727": {
+  "budgeted": false,
+  "name": "Gatherer's ring(6)",
+  "price": 1,
+  "reqs": {},
+  "slot": 12,
+  "two_handed": false
+ },
+ "14728": {
+  "budgeted": false,
+  "name": "Gatherer's ring(5)",
+  "price": 1,
+  "reqs": {},
+  "slot": 12,
+  "two_handed": false
+ },
+ "14729": {
+  "budgeted": false,
+  "name": "Gatherer's ring(4)",
+  "price": 1,
+  "reqs": {},
+  "slot": 12,
+  "two_handed": false
+ },
+ "14730": {
+  "budgeted": false,
+  "name": "Gatherer's ring(3)",
+  "price": 1,
+  "reqs": {},
+  "slot": 12,
+  "two_handed": false
+ },
+ "14731": {
+  "budgeted": false,
+  "name": "Gatherer's ring(2)",
+  "price": 1,
+  "reqs": {},
+  "slot": 12,
+  "two_handed": false
+ },
+ "14732": {
+  "budgeted": false,
+  "name": "Gatherer's ring(1)",
+  "price": 1,
+  "reqs": {},
+  "slot": 12,
+  "two_handed": false
+ },
+ "14733": {
+  "budgeted": false,
+  "name": "Gatherer's ring (eternal)",
+  "price": 1,
+  "reqs": {},
+  "slot": 12,
+  "two_handed": false
+ },
  "1478": {
   "budgeted": true,
   "name": "Amulet of accuracy",
@@ -14397,7 +14469,7 @@
   "name": "Chaotic maul",
   "price": 78000,
   "reqs": {
-   "2": 80
+   "0": 80
   },
   "slot": 3,
   "two_handed": true

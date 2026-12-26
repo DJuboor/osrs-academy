@@ -218,7 +218,7 @@ def test_this_trees_guides_and_coverage_table_load():
     assert len(guides) >= 150 and all(g.name and g.slug for g in guides)
     assert read(json.loads('{"name": "X", "quest": "activity/x", "setup": {"x": 1}, "counter": {"varp": 1}, "steps": []}')).counter
     caps = table()
-    assert len(caps) == 105 and {c["status"] for c in caps} == {"tool", "generic", "impossible"}
+    assert len(caps) == 106 and {c["status"] for c in caps} == {"tool", "generic", "impossible"}
 
 
 def test_a_menu_that_comes_round_again_takes_the_next_scripted_entry():
