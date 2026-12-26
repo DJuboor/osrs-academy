@@ -1,0 +1,59 @@
+The '''Abyss''' is the shortcut to the [[Runecrafting]] altars. The [[Mage of Zamorak]] teleports you there from the Wilderness north of [[Edgeville]], and in its middle a rift leads straight to almost every altar, with no talisman needed. Its creatures drop the [[Runecrafting#Essence pouches|essence pouches]]. It is dangerous: going in empties your prayer and gives you a skull.
+
+== Getting in ==
+⟦when skip_errands⟧After [[Rune Mysteries]] the miniquest counts as done on this world, so the mage teleports you the first time you ask.⟦else⟧First do the mage's [[Abyss (miniquest)|miniquest]], after [[Rune Mysteries]]. It starts at the same mage, who then sends you to the Chaos Temple in Varrock {{Tile|3259|3385|0}}.⟦end⟧
+# Bank at [[Edgeville]] and leave behind what you can't afford to lose.
+# Cross the ditch and go north to the mage {{Tile|3105|3554|0}}, in level 5 [[Wilderness]]. Other players can attack you on the way.
+# Right-click him and choose '''Teleport'''.
+
+What it costs you:
+* '''All your prayer points.''' Drink a [[prayer potion]] inside if you want to pray.
+* '''A skull for {{World|duration|2000}}.''' If you die with it you keep none of your 3 most valuable items, or one with [[Protect Item]] on. See [[Death]].
+
+== Getting to the middle ==
+You land at a random spot on the outer ring. Six kinds of way lead inside, and you can walk round the ring to the one you want:
+{| class="wikitable"
+! Way !! Skill !! Bring
+|-
+| Gap || [[Agility]] || nothing
+|-
+| Eyes || [[Thieving]] || nothing; a talisman staff in hand never fails
+|-
+| Rock || [[Mining]] || a pickaxe
+|-
+| Tendrils || [[Woodcutting]] || an axe
+|-
+| Boil || [[Firemaking]] || a [[tinderbox]]
+|-
+| Passage || none || nothing
+|}
+Your chance is about your level in the skill as a percentage, so at 99 you never fail. A failed try costs only time: try again.
+
+== The middle ==
+Click a rift to go through to its altar. You need no talisman or tiara. Every rift needs [[Rune Mysteries]], and some need more:
+{| class="wikitable"
+! Rift !! Also needs
+|-
+| Air, mind, water, earth, fire, body, chaos, nature || nothing
+|-
+| Cosmic || [[Lost City]]
+|-
+| Law || no armour or weapons on you, as on [[Entrana]]
+|-
+| Death || [[Mourning's End Part II]]
+|-
+| Blood || [[Legacy of Seergaze]]
+|}
+There is no rift to the [[astral rune|astral]] altar.
+
+The '''Dark mage''' in the centre {{Tile|3039|4834|0}} repairs worn essence pouches: right-click him for '''Repair-pouches'''.
+
+== Its creatures ==
+Abyssal leeches, guardians and walkers live on the outer ring, and several can attack you at once. ⟦when abyss_aggressive⟧On this world they attack a player of any combat level.⟦else⟧They leave you alone once your combat level is more than twice theirs.⟦end⟧ They drop essence pouches: each kill has a 1.6% chance of the smallest pouch you don't have. They also drop pure essence, talismans, [[binding necklace]]s and [[abyssal charm]]s.
+
+== See also ==
+* [[Runecrafting]]
+* [[Runecrafting training]]
+<!--also: The Abyss; abyss runecrafting; how to get to the abyss-->
+
+[[Category:Academy pages]] [[Category:Runecrafting]]
