@@ -102,7 +102,7 @@ object BankPlan {
         var small: Tab? = null
         for (tab in auto.tabs) {
             val before = small
-            val joined = if (before == null) tab else (if (size(before) > size(tab)) before else tab).let { Tab(it.key, it.icon, (before.groups + tab.groups).toMutableList()) }
+            val joined = (if (before != null && size(before) > size(tab)) before else tab).let { Tab(it.key, it.icon, (before?.groups.orEmpty() + tab.groups).toMutableList()) }
             if (size(joined) < 10) small = joined else { made.add(joined); small = null }
         }
         small?.let { made.lastOrNull()?.groups?.addAll(it.groups) }
@@ -110,6 +110,9 @@ object BankPlan {
         auto.tabs.clear()
         if (made.size >= 2) auto.tabs.addAll(made)
     }
+
+    /** The junk among [pieces], and what was sent there by hand: not the gear of who owns no better. */
+    fun junk(pieces: List<Piece>, moved: Map<Int, String>): Set<Piece> = Planner(pieces, Setup(moved = moved.toMutableMap())).let { plan -> pieces.filterTo(HashSet()) { plan.home(it) == "junk" } }
 
     /** The group [piece] is sorted with; "@" and a tab's key for one that belongs to a tab itself. */
     fun groupOf(piece: Piece, setup: Setup, pieces: List<Piece>): String = Planner(pieces, setup).home(piece)

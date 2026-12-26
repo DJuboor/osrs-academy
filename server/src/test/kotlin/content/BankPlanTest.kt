@@ -184,6 +184,13 @@ class BankPlanTest {
         assertEquals("junk", BankPlan.groupOf(scimitar, setup, all.filter { it.owned }))
     }
 
+    @Test fun aBankWithTooLittleForTabsHasEachGroupOnce() {
+        for (n in 5..40) for (style in 0..3) {
+            val made = BankPlan.style(style, bank(Random(n), n)).autoTabs
+            assertEquals(BankPlan.groups(style).map { it.key }.sorted(), (made.tabs.flatMap { it.groups } + made.free).sorted(), "$n items, style $style")
+        }
+    }
+
     @Test fun aFullBankIsPlannedInAFewMilliseconds() {
         val pieces = bank(Random(1), 496)
         val setups = (0 until 40).map { setup(Random(it), pieces) }

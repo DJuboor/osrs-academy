@@ -527,6 +527,12 @@ class BankSetupsTest {
         assertNull(broken(p))
     }
 
+    @Test fun theOnlyWeaponSomeoneHasIsNoJunk() {
+        val p = sorted("banksetupfirst", listOf(1203, 1925, 995))
+        click(p, BAR, 7); click(p, SORT, 0, 2)
+        assertEquals("C~Junk~1", Regex("C~Junk~\\d+").find(screen(p))?.value, screen(p))
+    }
+
     @Test fun aGoldLineAndASetAreSavedAsPresetsAndASeventhIsRefused() {
         val p = sorted("banksetuppreset", listOf(4151, 1163, 1127, 1079, 1201, 6570, 4716, 4718, 4720, 4722, 1725))
         click(p, BAR, 7)

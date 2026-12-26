@@ -62,6 +62,10 @@ class BankFactsTest {
         assertEquals(setOf("Void knight gloves", "Void melee helm"), missing("Void knight top", "Void knight robe"))
         assertEquals(setOf("Grimy toadflax", "Clean irit"), missing("Clean toadflax", "Grimy irit", "Clean guam", "Grimy guam"))
         assertEquals(emptySet<String>(), missing("Bandos chestplate", "Abyssal whip", "Amulet of glory(4)", "Dragon boots"))
+        assertEquals(emptySet<String>(), missing("Attack hood", "Attack cape(t)", "Max cape"))
+        val capes = missing("Attack cape", "Cooking hood")
+        assertEquals(24 * 2 + 2 + 2 - 2, capes.size, "$capes") // a hood and a cape for each skill, Dungeoneering and quest points, but for the two there are
+        assertTrue(capes.containsAll(listOf("Attack hood", "Cooking cape(t)", "Dungeoneering hood", "Quest point cape", "Hunter cape(t)")) && "Attack cape(t)" !in capes, "$capes")
         assertTrue(BankFacts.missing(listOf(fact("Rune med helm"), fact("Rune plateskirt"))).none { it.owned })
     }
 
@@ -94,11 +98,11 @@ class BankFactsTest {
     @Test fun thingsAreWhereAPlayerLooksForThem() {
         val wrong = listOf("melee offhand|Dragon defender|Avernic defender|Divine spirit shield|Chaotic kiteshield", "melee shared|Dragon boots|Berserker ring|Fighter torso|Obsidian cape", "melee weapons|Drygore rapier|Dragon claws",
             "ranged weapons|Toxic blowpipe|Morrigan's javelin|Dark bow", "ranged shared|Ava's accumulator|Zaryte vambraces|Ranger boots", "magic shared|Holy book|Unholy book|Book of balance|Arcane spirit shield|Zamorak cape",
-            "magic weapons|Master wand|Trident of the swamp|Polypore staff|Air battlestaff", "ranged arrows|Dragon arrow|Rune arrow(p++)", "ranged bolts|Onyx dragon bolts (e)|Broad-tipped bolts", "melee Slayer|Black mask (10)|Ring of slaying(8)",
+            "magic weapons|Master wand|Trident of the swamp|Polypore staff|Air battlestaff", "ranged arrows|Dragon arrow|Rune arrow(p++)|Cannonball|Cannon base", "ranged bolts|Onyx dragon bolts (e)|Broad-tipped bolts", "melee Slayer|Black mask (10)|Ring of slaying(8)",
             "every shared|Fire cape|Infernal cape|Omniring|Amulet of fury", "every Max|Max cape|Fire max cape", "melee Dragon|Dragon chainbody|Corrupt dragon med helm", "ranged Blue d'hide|Blue d'hide vamb",
-            "tools tools|Dragon pickaxe|Magic secateurs|Brawling gloves (mining)|Lockpick", "tele jewellery|Games necklace(8)|Ring of kinship|Explorer's ring 3|Skull sceptre", "quest cosmetic|Santa hat|Zamorak robe top|Team-1 cape|Black cavalier|Sled",
+            "tools tools|Dragon pickaxe|Magic secateurs|Brawling gloves (mining)|Lockpick|Bullseye lantern|Candle|Impling jar|Specimen brush|Waterskin(4)", "tele jewellery|Games necklace(8)|Ring of kinship|Explorer's ring 3|Skull sceptre", "quest cosmetic|Santa hat|Zamorak robe top|Team-1 cape|Black cavalier|Sled",
             "melee Gilded|Gilded platebody", "ranged Saradomin|Saradomin d'hide", "quest quest|Ghostspeak amulet|Falador shield 3|Crystal key", "runes talismans|Air tiara|Air talisman", "pouch pouches|Looting bag|Coal bag",
-            "junk junk|Burnt shark|Bucket|Bronze dagger", "food drinks|Beer|Cider", "wood craft|Bow string|Sapphire ring", "other other|Mithril seeds|Crystal seed").flatMap { line ->
+            "junk junk|Burnt shark|Bucket|Bronze dagger", "food drinks|Beer|Cider", "food cooked|Watermelon", "potions Serum|Serum 207 (4)|Serum 208 (4)", "seeds other|Marigolds", "wood craft|Bow string|Sapphire ring|Sinew", "other other|Mithril seeds|Crystal seed").flatMap { line ->
             val (expected, names) = line.split('|').let { it[0] to it.drop(1) }
             names.filter { group(it) != expected }.map { "$it: expected $expected, was ${group(it)}" }
         }

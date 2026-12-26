@@ -205,6 +205,16 @@ object BankFacts {
     private val PARTS = Regex(" (stock|limbs)$|^(sapphire|emerald|ruby|diamond|onyx|dragon|silver) (necklace|bracelet)$|^granite \\(|^sandstone|^swamp (tar|paste)|^mole (claw|skin)|^bucket of sand|^soda ash|^seaweed|^red mahogany log")
     private val BAGS = ranks("bolt pouch|coal bag|gem bag".names())
 
+    /** What [BankSort] has no kind for, where a player looks for it: lights, jars and the tools of one job; a cannon's parts, last of the ammunition. */
+    private val HAND_TOOLS = ranks(("lockpick|bullseye lantern|sapphire lantern|emerald lantern|oil lantern|candle lantern|oil lamp|lit candle|candle|lit black candle|black candle|lit torch|unlit torch|" +
+        "butterfly jar|impling jar|magic box|fishing explosive|tiny net|panning tray|trowel|specimen brush|specimen jar|flamtaer hammer|watering can|waterskin|cleaning cloth|" +
+        "crunchy tray|batta tin|gnomebowl mould|cocktail shaker").names())
+    private val CANNON = ranks("cannon furnace|cannon barrels|cannon stand|cannon base|cannonball".names())
+    private val OILS = ranks("serum|olive oil|sacred oil".names()) // Serum 208, its number taken for a charge
+    private val SCRAPS = ranks(("crushed gem|sinew|steel studs|bronze wire|rock-shell chunk|rock-shell shard|rock-shell splinter|kebbit spike|long kebbit spike|kebbit claws|" +
+        "blamish myre shell|blamish red shell|blamish ochre shell|blamish blue shell|blamish bark shell").names())
+    private val FLOWERS = ranks("marigolds|nasturtiums|rosemary|woad leaf|willow branch|weeds".names())
+
     /** Armour whose names the clothes' words are in, or that no bonus tells. */
     private val GEAR_LIKE_CLOTHES = setOf("virtus mask", "snakeskin bandana", "skeletal boots", "skeletal gloves", "spiky vambraces")
 
@@ -427,7 +437,12 @@ object BankFacts {
             else -> when {
                 n in ORES -> facts("metal", title(n.substringBefore(' ')), ORES.getValue(n))
                 TOYS.containsMatchIn(n) -> facts("quest", "cosmetic", 380.0)
-                n == "lockpick" -> facts("tools", "tools", 199.0)
+                n in HAND_TOOLS -> facts("tools", "tools", 199 + HAND_TOOLS.getValue(n) / 100)
+                n in CANNON -> facts("ranged", "arrows", CANNON.getValue(n) - 200)
+                n in OILS -> facts("potions", title(n), 400 + OILS.getValue(n))
+                n in SCRAPS -> facts("wood", "craft", 3900 + SCRAPS.getValue(n))
+                n in FLOWERS -> facts("seeds", "other", 3900 + FLOWERS.getValue(n))
+                n == "watermelon" -> facts("food", "cooked", 199.0)
                 n == "weapon poison" -> facts("potions", "Weapon poison", 500.0)
                 n in CRAFT -> facts("wood", "craft", 2000 + CRAFT.getValue(n))
                 VESSELS.matches(n) -> facts("junk", "junk", 0.0)
@@ -464,7 +479,7 @@ object BankFacts {
 
     // ---- what is missing
 
-    /** Each armour set's piece for each slot that a full one is made of: plate over chain, a full helm over a medium one, nothing trimmed or worn down. */
+    /** Each armour set's piece for each slot that a full one is made of: plate over chain, a full helm over a medium one, nothing trimmed or worn down; and each skill's hood and trimmed cape. */
     private val whole: Map<Pair<String, String>, Map<Int, Int>> by lazy {
         val m = HashMap<Pair<String, String>, MutableMap<Int, Int>>()
         for (def in ItemDefinition.getDefinitions().values) {
@@ -472,21 +487,29 @@ object BankFacts {
             val (n, behind) = plain(def.name.orEmpty())
             if (behind > .14 || CORRUPT.containsMatchIn(def.name.lowercase()) || "gauntlets" in n || "destabiliser" in n || "spiky" in n || "heraldic" in n) continue
             val f = facts(def.id)
-            if (f.kind !in STYLES || f.set in SINGLE || f.set == "Void" && f.slot !in ARMOUR) continue // the mace and the seal are no part of what it does
+            val part = when (f.kind) {
+                in STYLES -> f.set !in SINGLE && (f.set != "Void" || f.slot in ARMOUR) // the mace and the seal are no part of what Void does
+                "capes" -> f.set !in OTHER_CAPES
+                else -> false
+            }
+            if (!part) continue
             m.getOrPut(f.kind to f.set) { HashMap() }.merge(f.slot, def.id) { a, c -> if (facts(a).order <= facts(c).order) a else c }
         }
         m
     }
     private val STYLES = setOf("melee", "ranged", "magic")
     private val SINGLE = setOf("shared", "offhand", "weapons", "bolts", "arrows", "Slayer")
+    private val OTHER_CAPES = setOf("Questing", "Skilling")
 
-    /** The outlines for a bank holding [owned]: what is lacking from its sets and herbs. */
+    /** The outlines for a bank holding [owned]: what is lacking from its sets and herbs, and from the skillcapes of who has those of two skills. */
     fun missing(owned: List<Piece>): List<Piece> {
         val out = ArrayList<Piece>()
         for ((set, pieces) in owned.filter { it.owned && it.kind in STYLES && it.set !in SINGLE }.groupBy { it.kind to it.set }) {
             val slots = pieces.map { it.slot }.toSet()
             if (slots.size >= 2) whole[set]?.filterKeys { it !in slots }?.values?.mapTo(out) { piece(it, 0, false) }
         }
+        val capes = owned.filter { it.owned && it.kind == "capes" }.map { it.set to it.slot }.toSet()
+        if (capes.map { it.first }.toSet().size >= 2) for ((set, pieces) in whole) if (set.first == "capes") pieces.filterKeys { (set.second to it) !in capes }.values.mapTo(out) { piece(it, 0, false) }
         val herbs = owned.filter { it.owned && it.kind == "herbs" }.map { it.id }.toSet()
         for (herb in Herbs.values()) {
             val pair = listOf(herb.herb.id, herb.product.id)

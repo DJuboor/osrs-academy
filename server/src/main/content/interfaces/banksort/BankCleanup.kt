@@ -59,11 +59,13 @@ object BankCleanup {
     /** What the bank holds, by heading. A placeholder and a potion kept in the potion storage are no items of the bank's. */
     private fun sections(player: Player, state: BankState): List<List<Entry>> {
         val out = SECTIONS.map { ArrayList<Entry>() }
-        for (item in player.bank.toArray()) if (item != null && item.amount > 0) {
-            val p = BankFacts.of(item.id, item.amount)
-            val e = Entry(item, p)
+        val entries = player.bank.toArray().filter { it != null && it.amount > 0 }.map { Entry(it, BankFacts.of(it.id, it.amount)) }
+        val junk = BankPlan.junk(entries.map { it.piece }, state.setup?.moved.orEmpty())
+        for (e in entries) {
+            val (item, p) = e.item to e.piece
             out[when {
-                p.kind == "junk" || state.setup?.moved?.get(p.id) == "junk" -> 0
+                p in junk -> 0
+                p.kind == "junk" -> REST // the gear of who owns no better
                 outgrown(item, p) -> 1
                 p.price > 0 && e.worth < SMALL_STACK -> 2
                 else -> REST
