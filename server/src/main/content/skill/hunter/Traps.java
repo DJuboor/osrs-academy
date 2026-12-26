@@ -63,7 +63,7 @@ public enum Traps {
 			new BoxTrapNode(new int[] { 5079 }, 53, 198, new Item[] { new Item(10033, 1) }, 1),             // Chinchompa
 			new BoxTrapNode(new int[] { 5080 }, 63, 265, new Item[] { new Item(10034, 1) }, 1),             // Red Chinchompa
 			new BoxTrapNode(new int[] { 7012, 7014 }, 66, 400, new Item[] { new Item(12535) }, 1),                 // Pawya
-			new BoxTrapNode(new int[] { 7010, 7011 }, 77, 726, new Item[] { new Item(Items.GRENWALL_SPIKES_12539, 18) }, 1) {        // Grenwall
+			new BoxTrapNode(new int[] { 7010, 7011 }, 77, 1100, new Item[] { new Item(Items.GRENWALL_SPIKES_12539, 18) }, 1) {        // Grenwall
 				@Override
 				public boolean canCatch(TrapWrapper wrapper, final NPC npc) {
 					return wrapper.getBaitId() == Items.RAW_PAWYA_MEAT_12535 && super.canCatch(wrapper, npc); // academy: 2009's grenwalls take only pawya meat

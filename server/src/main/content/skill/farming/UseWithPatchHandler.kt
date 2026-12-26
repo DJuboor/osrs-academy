@@ -234,7 +234,7 @@ class UseWithPatchHandler : InteractionListener {
                             if (player.inventory.remove(usedItem,false)) {
                                 sendMessage(player, "You treat the $patchName with ${usedItem.name.lowercase()}.")
                                 p.compost = if (usedItem.id == Items.SUPERCOMPOST_6034) CompostType.SUPERCOMPOST else CompostType.COMPOST
-                                if (p.compost == CompostType.SUPERCOMPOST) rewardXP(player, Skills.FARMING, 26.0) else rewardXP(player, Skills.FARMING, 18.5)
+                                if (p.compost == CompostType.SUPERCOMPOST) rewardXP(player, Skills.FARMING, 26.0) else rewardXP(player, Skills.FARMING, 18.0)
                                 if (p.plantable != null && p.plantable?.applicablePatch != PatchType.FLOWER_PATCH) {
                                     p.harvestAmt += if (p.compost == CompostType.COMPOST) 1 else if (p.compost == CompostType.SUPERCOMPOST) 2 else 0
                                 }

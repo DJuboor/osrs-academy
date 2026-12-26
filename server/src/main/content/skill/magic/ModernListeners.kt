@@ -191,7 +191,7 @@ class ModernListeners : SpellListener("modern"){
         visualizeSpell(player,BONE_CONVERT_ANIM, BONE_CONVERT_GFX)
         playAudioNearby(player, Sounds.BONES_TO_BANANAS_ALL_114)
         removeRunes(player)
-        addXP(player,if(bananas) 25.0 else 65.0)
+        addXP(player,if(bananas) 25.0 else 35.5)
         setDelay(player,false)
     }
 

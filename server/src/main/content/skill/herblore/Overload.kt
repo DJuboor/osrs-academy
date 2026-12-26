@@ -43,7 +43,7 @@ import org.rs09.consts.Sounds
  * OSRS's overload (objs 14713-14716, Overload(4) to (1), new in server/tools/cache Edits.kt: the super attack's vials in
  * near-black purple). 530 has no extreme potions, so it's mixed from the supers: a torstol potion (unf) with a super
  * attack, super strength, super defence, ranging potion and magic potion all of one dose, any of them used on the unf,
- * at 96 Herblore for 450 XP, into an overload of that dose (Herblore makes the supers at the preset's potion_doses, so
+ * at 96 Herblore for 1,000 XP, into an overload of that dose (Herblore makes the supers at the preset's potion_doses, so
  * an Express world mixes (4)s). It's a potion made from a herb's unfinished potion, so an action mixes a batch from a batch
  * of sets (Batching.process); its price is the ingredients' summed ([price]). Craftable only.
  *
@@ -57,7 +57,7 @@ object Overload {
     /** Overload(4), (3), (2), (1), as a Potion lists its doses. */
     @JvmField val IDS = intArrayOf(14713, 14714, 14715, 14716)
     const val LEVEL = 96
-    const val XP = 450.0
+    const val XP = 1000.0
     const val TIMER = "overload"
 
     /** The five potions mixed into the torstol potion (unf). */

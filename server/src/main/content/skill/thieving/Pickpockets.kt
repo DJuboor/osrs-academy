@@ -76,7 +76,7 @@ enum class Pickpockets(val ids: IntArray, val requiredLevel: Int, val low: Doubl
     WARRIOR(intArrayOf(15, 18), 25, 84.0, 240.0, 26.0, 2, 2, 5, WeightBasedTable.create(
         WeightedItem(Items.COINS_995,18,18,1.0,true)
     )),
-    ROGUE(intArrayOf(187, 2267, 2268, 2269, 8122), 32, 74.0, 240.0,35.5, 2, 2, 5, WeightBasedTable.create(
+    ROGUE(intArrayOf(187, 2267, 2268, 2269, 8122), 32, 74.0, 240.0, 36.5, 2, 2, 5, WeightBasedTable.create(
         WeightedItem(Items.COINS_995,25,40,5.0,true),
         WeightedItem(Items.JUG_OF_WINE_1993,1,1,6.0),
         WeightedItem(Items.AIR_RUNE_556,8,8,8.0),

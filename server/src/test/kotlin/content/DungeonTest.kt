@@ -106,6 +106,22 @@ class DungeonTest {
         assertEquals(0.0, p.skills.prayerPoints, "spent")
     }
 
+    /** 19 July 2010: bones on an altar give four times burying's XP, one after another; every theme's altars take them. */
+    @Test fun bones_offered_at_an_altar_give_four_times_the_xp() = withFloor("bones") { p, _ ->
+        val altars = content.minigame.dungeoneering.DungeonAltars
+        for ((bones, xp) in altars.BONES.zip(listOf(18.0, 21.2, 60.0, 288.0))) {
+            for (id in Dg.locs(altars.ALTARS)) assertNotNull(core.game.interaction.InteractionListeners.get(bones.itemId, id, core.game.interaction.IntType.SCENERY.ordinal), "$bones on $id")
+            p.inventory.clear(); p.inventory.add(core.game.node.item.Item(bones.itemId, 2))
+            val before = p.skills.getExperience(Skills.PRAYER)
+            altars.offer(p, bones.itemId)
+            TestUtils.advanceTicks(3, false)
+            assertEquals(xp, p.skills.getExperience(Skills.PRAYER) - before, 0.05, "$bones, one")
+            TestUtils.advanceTicks(8, false)
+            assertEquals(2 * xp, p.skills.getExperience(Skills.PRAYER) - before, 0.05, "$bones, both")
+            assertEquals(0, p.inventory.getAmount(bones.itemId))
+        }
+    }
+
     @Test fun home_teleport_goes_to_the_start_room() = withFloor("home") { p, d ->
         val room = d.layout.rooms.first { it != d.layout.start }
         d.open(room)

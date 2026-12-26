@@ -396,7 +396,7 @@ class LunarListeners : SpellListener("lunar"), Commands {
         face(player, npc)
         visualizeSpell(player, Animations.LUNAR_SPELLBOOK_STATSPY_6293, Graphics.LUNAR_SPELLBOOK_STAT_SPY_OVER_PLAYER_1060, soundID = Sounds.LUNAR_STAT_SPY_3620)
         removeRunes(player)
-        addXP(player,66.0)
+        addXP(player,61.0)
 
         setDelay(player, false)
         openSingleTab(player, Components.DREAM_MONSTER_STAT_522)
@@ -728,6 +728,7 @@ class LunarListeners : SpellListener("lunar"), Commands {
         patch.compost = CompostType.SUPERCOMPOST
         sendMessage(player, "You fertilize the soil.")
         addXP(player, 87.0)
+        rewardXP(player, Skills.FARMING, 18.0)
     }
 
     // Level 84

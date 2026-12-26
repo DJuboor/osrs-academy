@@ -42,7 +42,7 @@ class ExtremeInputsTest {
             assertFalse(node.canCatch(trap(null), grenwall), "unbaited")
             assertFalse(node.canCatch(trap(Items.BANANA_1963), grenwall), "another bait")
             assertTrue(node.canCatch(trap(Items.RAW_PAWYA_MEAT_12535), grenwall))
-            assertEquals(726.0, node.experience)
+            assertEquals(1100.0, node.experience)
             val spikes = (1..50).map { node.rewards.single().also { r -> assertEquals(Items.GRENWALL_SPIKES_12539, r.id) }.amount }.toSet()
             assertEquals((18..21).toSet(), spikes)
         } finally {

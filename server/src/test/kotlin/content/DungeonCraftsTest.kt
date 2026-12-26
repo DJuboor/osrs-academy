@@ -145,7 +145,9 @@ class DungeonCraftsTest {
     @Test fun the_altar_binds_essence_into_runes_with_multiples() = withFloor("runes") { p, _ ->
         give(p, Crafts.ESSENCE, 10)
         val air = Crafts.RUNES[0]
+        val before = p.skills.getExperience(Skills.RUNECRAFTING)
         assertTrue(Crafts.imbue(p, air))
+        assertEquals(1.0, p.skills.getExperience(Skills.RUNECRAFTING) - before, 0.01) // 0.1 an essence, a fiftieth of the overworld's
         assertEquals(10 * 10, has(p, 17780)) // 99 Runecrafting: ten air runes an essence
         give(p, Crafts.ESSENCE, 1)
         p.skills.setStaticLevel(Skills.RUNECRAFTING, 64); p.skills.setLevel(Skills.RUNECRAFTING, 64)
