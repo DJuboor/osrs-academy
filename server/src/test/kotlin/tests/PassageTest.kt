@@ -233,6 +233,19 @@ class PassageTest {
         } finally { GroupFinder.clear() }
     }
 
+    @Test fun oneWhoseGroupDidNotComeIsShownNone() {
+        val p = player("pass_alone")
+        try {
+            GroupFinder.create(p, content.system.groupfinder.Activities.get("dg")!!, size = 5, first = -1)!!
+            val st = JSONParser().parse(Passage.pack(p).toJSONString()) as JSONObject
+            (st as MutableMap<String, Any?>)["clan"] = GroupFinder.groupOf(p)!!.clan.owner; st.remove("group")
+            Passage.gone(p); here -= p
+            val q = Passage.arrive(listOf(st)) { MockSession() }.single().also { here += it }
+            assertEquals(0, core.api.getVarp(q, GroupFinder.VARP_STATE))
+            assertFalse(q.communication.clan?.owner?.startsWith("group ") == true)
+        } finally { GroupFinder.clear() }
+    }
+
     @Test fun aFamiliarGoesAlongAndKeepsNobodyWaiting() {
         val p = player("pass_familiar")
         p.skills.setStaticLevel(Skills.SUMMONING, 99); p.skills.setLevel(Skills.SUMMONING, 99);

@@ -569,6 +569,19 @@ object GroupFinder {
         if (here == null) setLoot(g, int("loot"), null) else { lootShare(p, g.loot != LOOT_OFF || m.lootShare); changed(g) }
     }
 
+    /** [p] is here and their group is not: what their client shows of it goes, and they are back in a channel of their own. */
+    fun lost(p: Player) {
+        if (groupOf(p) != null) return
+        if (getVarp(p, VARP_STATE) != 0) state(p, null)
+        val was = p.communication.clan?.takeIf { it.owner.startsWith("group ") } ?: return
+        was.leave(p, true, "Your group has ended.:clan:")
+        if (was.players.isEmpty()) ClanRepository.getClans().remove(was.owner)
+        p.communication.clan = null
+        val own = p.communication.currentClan.takeIf { it.isNotEmpty() && !it.startsWith("group ") }
+        val c = own?.let { ClanRepository.get(it) } ?: ClanRepository.getDefault() ?: return
+        if (c.enter(p)) p.communication.clan = c
+    }
+
     // ---- kills, and the clan tab's share column ----
 
     /** An NPC died (NPC.finalizeDeath): every member's share of it accrues; a boss group's kill count is its boss's kills
