@@ -13,8 +13,9 @@
 #   wiki       the wiki, its database built from the snapshot, the academy's pages and the knowledge store
 #   viewer     the 3D viewer's committed sets, exported from the cache (server/tools/viewer)
 #   mapbuild   the map renderer (web/map/renderer) built for the website's live map, at /map/renderer
-#   web        the public website (web/): its pages and server, with the UI, item and map sprites and the fonts they are
-#              drawn with, and the live map: its renderer, the panels' layout and the game's cache it reads archive by archive
+#   web        the public website (web/): its pages and server, with the item and map sprites and the fonts they are drawn
+#              with, and the live map: its renderer, the panels' layout and the game's cache it reads archive by archive (the
+#              interface sprites are made from it too)
 #   camera     the Discord player's camera (deploy/camera.py): what the game client runs on, the client itself mounted
 # Built for another platform (`--platform linux/amd64` on an arm64 build host, deploy/stack.sh), the build, mapbuild,
 # dump, knowledge, wikidb and viewersite still run on the build machine's own ($BUILDPLATFORM: what they make is the same
@@ -148,7 +149,7 @@ COPY server/data/cache /data/cache
 COPY server/data/configs/xteas.json /data/configs/xteas.json
 COPY web/map/ifaces.js /map/ifaces.js
 COPY --from=mapbuild /map/renderer/build-map /map/renderer/build-map
-COPY web/serve.py web/apidocs.py web/qr.py web/icons.py web/mailstyle.py web/mailcaps.py web/maphide.py ./
+COPY web/serve.py web/apidocs.py web/qr.py web/icons.py web/uisprites.py web/mailstyle.py web/mailcaps.py web/maphide.py ./
 COPY web/pages ./pages
 COPY web/static ./static
 COPY web/credits.json web/league.json web/api-examples.json ./
