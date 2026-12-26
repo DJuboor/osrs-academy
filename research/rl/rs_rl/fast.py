@@ -59,6 +59,7 @@ from torch.nn import functional as F
 from torch.optim.swa_utils import get_ema_multi_avg_fn
 
 from .boss import STAGES, timeout_as_loss
+from .botview import seated
 from .duel import food_on_death, layout, load_actor, timed_out
 from .ego import EgoNet
 from .diagnose import capture
@@ -67,13 +68,13 @@ from .diagnose import record as record_skills
 from .entity import ACTORS, CAP, HOLDS, ITEM_KINDS, MOVES, PENDING, SIZES, STAY_ATTACKS, STAY_KIND, STAYS, WALKS, Entity, Source, staying, tokens_of
 from .env import for_task
 from .kernel import BOSSES as SEAT_ALL
-from .kernel import KITS, PORTED, SEAT_BOSSES, TEAM_TASKS, KernelCavesEnv, KernelJadEnv, KernelSeatEnv, KernelZukEnv
+from .kernel import KITS, PORTED, SEAT_BOSSES, TEAM_TASKS, KernelCavesEnv, KernelJadEnv, KernelSeatEnv, KernelZukEnv, pool_drawn
 from .skills import EAT_AT
 from .latency import Latency, Reaction
 from .league import CAP as PVM_CAP
 from .moe import Dense, Embed, Encoder, EntityNet, Hold, build, split_widths
 from .ppo import RewardNorm
-from .unified import ME, NAMES, SCRIPTED, SPEC, VER, BossGroup, Trainer, draw_shares, grown, hold, lesson_rates, passed, resumed, save_whole, to_flat
+from .unified import ME, NAMES, SCRIPTED, SPEC, VER, OldView, BossGroup, Trainer, draw_shares, grown, hold, lesson_rates, passed, resumed, save_whole, to_flat
 from .unified import parser as unified_parser
 
 log = logging.getLogger("rs_rl.fast")
@@ -236,7 +237,7 @@ class Frozen:
             sd, cfg = grown(ck, ent)
             self.net = build(cfg)
             self.net.load_state_dict(sd, strict=False)
-            self.cap = CAP
+            self.cap, self.view = CAP, ck["config"].get("view", 1)
         else:
             if int(ck.get("history", 1)) != 1:
                 raise ValueError(f"{path}: a specialist that reads past ticks (history {ck['history']}) has no history here")
@@ -284,6 +285,22 @@ def bot_class(spec: str) -> tuple[type, str]:
     return cls, name
 
 
+def side_pool(task: str) -> tuple[list[list[tuple[str, ...]]], list[dict]]:
+    """The teams the Bench's [task] is trained in (--teams), as reset_args' pool (rs_rl.kernel.seat_pool): a bracket each, every
+    team our baseline brings to it (each of the builds it draws one of) twice and the bracket's anchor team once. Beside it
+    each entry's place, counted over the brackets as pool_drawn counts them: its bracket's cash stack and total level, its loadouts."""
+    from . import byok
+    from .botview import asked
+    from .grade import ARENAS
+    bot, seats = bot_class(f"league/bench/{task}/tests/panel/baseline.py")[0], ARENAS[task].team
+    pool, places = [], []
+    for gold, levels in byok.BRACKETS[task]:
+        own = sorted({tuple(byok.sealed(task, team, gold, levels, seats)) for team in (asked(bot, "team", gold, levels, seats) for _ in range(64 if seats == 1 else 1)) if team})
+        pool.append([*own, *own, tuple(byok.anchor(task, gold, levels))])
+        places += [{"gold": gold, "levels": levels, "team": team} for team in pool[-1]]
+    return pool, places
+
+
 class Bots:
     """A bot of the Bench's interface (rs_rl.botview) on rows of a kernel game in the trainer: a panel bot of the task
     (league/bench/<task>/tests/panel/<name>.py) or one of the loop's (rs_rl.cwbots, scbots, clbots, fogbots), all our own
@@ -291,13 +308,14 @@ class Bots:
     (--bot-play, --bot-opp: a Frozen's place) or as a teacher whose choices on the learner's own seats a kick distils
     (--bot-teach, rs_rl.mix's kick `bot`). One Bot a row from its game's first row, a team's twenty made in turn as the
     grader makes them (the panel bots share a team's memory by the order they are made), each stepped every tick of its
-    game on the row's own view; its choices in the task's heads. A boss task's (seats 0: rs_rl.fast.FastPvM) teaches only,
+    game on the row's own view and told its [place] (a row's seat, loadout and bracket, as the grader tells it) where the games bring teams; its choices in the task's heads. A boss task's (seats 0: rs_rl.fast.FastPvM) teaches only,
     its seats each their own."""
 
     entity, cap = False, 0
 
-    def __init__(self, path: str, task: str, seats: int):
+    def __init__(self, path: str, task: str, seats: int, place: Callable[[int], dict] | None = None):
         from .botview import TASKS, Schema
+        self.place = place
         bench = next(b for b, t in TASKS.items() if t == task)  # the bench tasks of one contract task share its space
         if seats and seats not in ((4,) if bench == "fight-pit" else (2, 40)):
             raise ValueError(f"--bot: the Bench's bots play {bench} with its own seats (twenty a side, one, or the pit's four), not {seats}")
@@ -324,7 +342,7 @@ class Bots:
         masks, a row each: the task's heads."""
         new = sorted((int(r) for r in rows if int(r) not in self.bots), key=lambda r: (r // self.seats, r % 2, r))
         for r in new:
-            self.bots[r], self.ticks[r] = self.bot(), 0
+            self.bots[r], self.ticks[r] = self.bot() if self.place is None else seated(self.bot(), self.place(r)), 0
         if new and self.teams is not None and len(self.teams) > 64:
             for k in sorted(self.teams)[:-64]:
                 del self.teams[k]
@@ -509,6 +527,17 @@ class Wire:
         self.npc, self.general = named_cols("npcs"), named_cols("general")  # a boss space's NPC and general columns in the raw row (prayer_waste)
         self.kit, self.fight = named_cols("kit"), named_cols("fight")  # a duel's kit and fight columns in the raw row (under_terms, R24's ice waste)
         self.columns = {e["name"]: named_cols(e["name"]) for e in src.space["observation"] if "columns" in e}  # every named entry's (Fast.behaviour)
+        # view 1 of a row (unified.OldView): the flat columns it reads 0 at, and those it reads its own way
+        view = OldView(src.space)
+        self.old_zero, self.old_fight = None, None
+        if view.on:
+            flat = {}
+            for c, raw in copy.items():
+                flat.setdefault(raw, []).append(c)
+            starts = {e: a for e, (a, _) in view.at.items()}
+            self.old_zero = torch.tensor(sorted(c for e, cols in view.zero.items() for k in cols for c in flat[starts[e] + k]), dtype=torch.long, device=dev)
+            if view.mini:
+                self.old_fight = {k: flat[starts["fight"] + c][0] for k, c in view.fight.items()}
         self.stay_kind = STAY_KIND.get(src.kind, 0)  # whose acts a walk would undo (entity.STAYS); 0: none
         self.stays, self.stay_attacks = (torch.from_numpy(t).to(dev) for t in (STAYS, STAY_ATTACKS))
         self.holds = src.kind in HOLDS  # a goto walk held while it goes on (moe.Hold): the raw columns it reads, the walk mask it shuts
@@ -525,6 +554,18 @@ class Wire:
     def stayed(self, union: torch.Tensor) -> torch.Tensor:
         """Whether each row's act stays (entity.STAYS): its walk heads then chose nothing."""
         return staying(self.stays, self.stay_attacks, self.stay_kind, union)
+
+    def old(self, x: torch.Tensor) -> torch.Tensor:
+        """Flat rows [x] in view 1 (unified.OldView), as a teacher or a rival trained on it reads them."""
+        if self.old_zero is None:
+            return x
+        x = x.clone()
+        if c := self.old_fight:
+            x[:, c["prayed_right"]] = ((x[:, c["opp_hit_confidence"]] > 0) & (x[:, c["opp_hit_off_prayer"]] < 1)).to(x.dtype)
+            x[:, c["opp_prayed_right"]] = (x[:, c["opp_pray_correct"]] > 0).to(x.dtype)
+            x[:, c["damage_ratio"]] = 0.5 * (x[:, c["damage_ratio"]] > 0)
+        x[:, self.old_zero] = 0.0
+        return x
 
     def settle(self, union: torch.Tensor) -> torch.Tensor:
         """Union actions as they are sent (Source.settle): the walk heads none where the act stays."""
@@ -937,9 +978,11 @@ class Fast(Trainer):
             if args.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation", "clanwars"):
                 raise ValueError("--tank and --stack open duel_macro's options: fog, bounty and wild have their own spaces")
             env.reset_args |= {"tank": args.tank, "stack": args.stack}
-        if args.duel_task.startswith("duel_macro"):
-            from .grade import DUEL_ARGS
-            env.reset_args["rune_saving"] = DUEL_ARGS["rune_saving"]  # the Bench's and Express's: a mage runs dry ten times as late
+        from .grade import GAME_ARGS
+        env.reset_args |= {k: GAME_ARGS[k] for k in ("rune_saving", "staves")}  # the Bench's and Express's in every game: without the first a mage has 30 casts
+        self.places: list[dict] = []
+        if args.teams:
+            env.reset_args["pool"], self.places = side_pool(args.teams)
         if args.venge:  # R31: the venge head open (Vengeance on the Lunar kits)
             env.reset_args["venge"] = True
         # R34: --free-share of the fights without forced engagement, as at the Duel Arena: the kernel's engagement is the
@@ -990,12 +1033,12 @@ class Fast(Trainer):
         self.surv_log: list[np.ndarray] = []  # each update's counts in the lesson (a survival lesson's pass: skilled)
         args.survival_stats = args.survival_stats or args.survival_lessons
         self.frozen = [Frozen(spec, for_task(self.full, args.duel_task), self.ent, dev) for spec in pool]
-        self.bots = Bots(args.bot, args.duel_task, getattr(env, "seats", 2)) if args.bot else None
+        self.bots = Bots(args.bot, args.duel_task, getattr(env, "seats", 2), self.placed) if args.bot else None
         if (args.bot_play or args.bot_teach) and not self.bots:
             raise ValueError("--bot-play and --bot-teach play the panel bot --bot names")
         if args.bot_play:  # a fixed opponent side, as a Frozen
             self.frozen.append(self.bots)
-        self.opps = [Bots(spec, args.duel_task, getattr(env, "seats", 2)) for spec in args.bot_opp]  # the loop's opponent bots
+        self.opps = [Bots(spec, args.duel_task, getattr(env, "seats", 2), self.placed) for spec in args.bot_opp]  # the loop's opponent bots
         if len({o.name for o in self.opps} | ({self.bots.name} if args.bot_play else set())) < len(self.opps) + bool(args.bot_play):
             raise ValueError("--bot-opp: each opponent bot once (and not --bot's)")
         self.frozen += self.opps
@@ -1062,6 +1105,17 @@ class Fast(Trainer):
             self.roll |= {"teach": z(len(SIZES)), "taught": z(dtype=torch.bool)}
         self.rew, self.term, self.trunc, self.own = np.zeros((T, n), np.float32), np.zeros((T, n), bool), np.zeros((T, n), bool), np.zeros((T, n), bool)
 
+    def placed(self, row: int) -> dict:
+        """What [row]'s bot is told of its place (rs_rl.botview.seated): its seat of its side and, with --teams, the loadout
+        and bracket its game drew."""
+        return self.place(row, 0 if self.args.duel_task == "pit" else row % getattr(self.g.env, "seats", 2) // 2)
+
+    def place(self, row: int, seat: int) -> dict:
+        if not self.places:
+            return {"seat": seat}
+        drew = self.places[pool_drawn(self.g.env)[row]]
+        return {"seat": seat, "loadout": drew["team"][seat], "gold": drew["gold"], "levels": drew["levels"]}
+
     def begin(self) -> None:
         """Every pair's first fight after a reset: the seats as the group drew them, a delay each, nothing on its way."""
         self.seat = np.zeros(self.n, np.int64)
@@ -1077,7 +1131,7 @@ class Fast(Trainer):
         """--stagger: the team games' first games brought to ages spread evenly over their clock, the task's bot playing
         every seat meanwhile: games that all start together end together, so each update would learn from one moment of
         the game, and the first 125 updates of 16 steps would never meet its end."""
-        env, clock, bot = self.g.env, self.args.stagger, Bots(self.args.bot or self.args.bot_opp[0], self.args.duel_task, self.g.env.seats)
+        env, clock, bot = self.g.env, self.args.stagger, Bots(self.args.stagger_bot or self.args.bot or self.args.bot_opp[0], self.args.duel_task, self.g.env.seats, self.placed)
         games = self.n // env.seats
         wait = self.draws.permutation(games) * clock // games  # the ticks each game starts over before it plays on
         for t in range(int(wait.max())):
@@ -1418,7 +1472,8 @@ class Fast(Trainer):
                 for rows in self.up(at).split(a.act_rows) if len(at) else []:
                     if f.entity:
                         with torch.autocast(dev.type, enabled=False):  # in float32, as the specialists (a mixture of experts' layers take no bfloat16)
-                            union[rows] = policy(f.net, self.wire, *self.inputs(rows, raw, mask, d, held))[0]
+                            x, m = self.inputs(rows, raw, mask, d, held)
+                            union[rows] = policy(f.net, self.wire, self.wire.old(x) if f.view < 2 else x, m)[0]
                     else:
                         direct.append((rows, f.act(raw[rows], mask[rows], d[rows], held[rows], self.react.src[rows])))
             if self.frozen:
@@ -1858,6 +1913,8 @@ class FastPvM(Fast):
              "trip": args.trip and args.pvm_room < 2, "bosses": self.bosses, "keep": (), "timeout_loss": args.boss_timeout_loss, "bar": None, "leave": True,
              "room": args.pvm_room if args.pvm_room > 1 else 0}]
         self.stage = min(self.stage, len(self.lessons) - 1) if args.lessons else 0
+        self.pool, self.places = side_pool(args.teams) if args.teams else ([], [])
+        self.unit = max(1, args.pvm_room, args.boss_room if isinstance(self, FastKernelTeam) else 1)  # a room's or a team's rows
         self.faced: list[dict] = []  # the lessons passed (lessons.json)
         self.shares, self.trend, self.began = None, [], 0  # Fast.save's (the duels' draw shares and plateau); the draw shares are the group's
         st = torch.load(self.out / "latest.pt", map_location="cpu", weights_only=False) if args.resume and (self.out / "latest.pt").exists() else None
@@ -1894,6 +1951,7 @@ class FastPvM(Fast):
         ones passed, or with --lesson-weights the draw shares), the run's account, attack speed and drill; with
         --pvm-price-fights a fight's death priced as a trip's, and in a lesson whose leave is open --pvm-short's
         short-kit drill."""
+        from .grade import SEAT_ARGS
         a, les = self.args, self.lessons[self.stage]
         if self.g is not None and self.g.shares:
             w = dict(self.g.shares)
@@ -1910,7 +1968,8 @@ class FastPvM(Fast):
             | ({"drill": {k: float(v) for k, v in drill.items()}} if drill else {}) | ({"price_fights": True} if a.pvm_price_fights else {}) \
             | ({"short": dict(zip(("share", "scale"), map(float, a.pvm_short.split(","))))} if a.pvm_short and les.get("leave", True) else {}) \
             | ({"boss_kit": a.boss_kit} if a.boss_kit else {}) | ({"tiles": True} if a.tiles else {}) | ({"switch": True} if a.switch else {}) \
-            | ({"room": les["room"], "one_trip": True} if les.get("room") else {}) | ({"one_trip": True} if a.pvm_one_trip else {}) | pvm_extras(a)
+            | ({"room": les["room"], "one_trip": True} if les.get("room") else {}) | ({"one_trip": True} if a.pvm_one_trip else {}) | pvm_extras(a) \
+            | ({k: SEAT_ARGS[k] for k in ("attack_speed", "rune_saving", "bolt_effects", "respawn")} | {"pool": self.pool} if a.teams else {})
 
     def arrange(self, seed: int) -> None:
         """The lesson's env (a new one: its task's rows are their own width), the wire to the net, the rollout's buffers,
@@ -1941,10 +2000,9 @@ class FastPvM(Fast):
                      "act": z(len(SIZES)), "logp": z(dtype=torch.float32), "val": z(dtype=torch.float32)}
         if a.bot_play:
             raise ValueError("--bot-play is the team games' (Castle Wars, Stealing Creation): a boss task's bot teaches only")
-        self.bots = Bots(a.bot, env.contract["task"]["name"], 0) if a.bot_teach else None
+        self.bots = Bots(a.bot, env.contract["task"]["name"], 0, self.placed) if a.bot_teach else None
         if a.bot_teach:  # the first rows, in whole rooms and teams, the panel bot labels each tick (rs_rl.mix's kick TASK=bot)
-            unit = max(1, a.pvm_room, a.boss_room if isinstance(self, FastKernelTeam) else 1)
-            self.taught = np.arange(n) < round(n // unit * a.bot_teach) * unit
+            self.taught = np.arange(n) < round(n // self.unit * a.bot_teach) * self.unit
             self.roll |= {"teach": z(len(SIZES)), "taught": z(dtype=torch.bool)}
         self.rew, self.term, self.trunc, self.own = np.zeros((T, n), np.float32), np.zeros((T, n), bool), np.zeros((T, n), bool), np.zeros((T, n), bool)
         g.env.reset(seed=seed)
@@ -1953,6 +2011,9 @@ class FastPvM(Fast):
         self.d = np.array([self.delay(r) for r in range(self.n)], np.int64)
         self.react = Reactions(self.n, len(g.heads), dev)
         self.prev_done = np.zeros(self.n, bool)
+
+    def placed(self, row: int) -> dict:
+        return self.place(row, row % self.unit)
 
     def make_env(self, les: dict) -> KernelSeatEnv:
         """The lesson's kernel env."""
@@ -2265,7 +2326,7 @@ class FastKernelTeam(FastPvM):
     def reset_args(self) -> dict:
         from .grade import TEAM_ARGS
         a = self.args
-        return dict(TEAM_ARGS) | {"room": a.boss_room} | ({"attack_speed": a.boss_attack_speed} if a.boss_attack_speed else {})
+        return dict(TEAM_ARGS) | {"room": a.boss_room} | ({"attack_speed": a.boss_attack_speed} if a.boss_attack_speed else {}) | ({"pool": self.pool} if a.teams else {})
 
 
 def caves_lessons(order: str = "late") -> list[dict]:
@@ -2691,8 +2752,11 @@ def parser():
                     "rs_rl.fast.bot_class), the loop's exploiters (rs_rl.cwbots, scbots, clbots, fogbots), each a Frozen side")
     ap.add_argument("--bot-opp-play", type=float, default=0.0, help="the share of games whose other side --bot-opp plays, split evenly among them")
     ap.add_argument("--bot-teach", type=float, default=0.0, help="the share of games (the first ones) whose learner seats --bot labels each tick, for rs_rl.mix's kick TASK=bot")
+    ap.add_argument("--teams", default="", help="each game's sides in the teams the Bench's task of this name brings to its brackets (side_pool), a bracket drawn a game; "
+                    "a boss's fights at its dials too (grade.SEAT_ARGS)")
     ap.add_argument("--stagger", type=int, default=0, help="Castle Wars, Stealing Creation: the first games begun at ages spread over this many ticks (their clock: 2,000), "
                     "played there by --bot (else the first --bot-opp), so an update's rows span the whole game (0: every game starts at once)")
+    ap.add_argument("--stagger-bot", default="", help="--stagger: the bot that plays them there (a spec as --bot-opp's) in place of --bot: a quick one, where the teacher takes long over a tick")
     ap.add_argument("--sc-scripted", type=float, default=0.0, help="the share of Stealing Creation games whose red team the kernel plays itself as the live world's bots "
                     "(ScBrains: roles, styles and levels drawn each game; the learner's team blue); 0 none")
     ap.add_argument("--scripted-role", default="", choices=["", "main", "pure", "tank", "ranger", "mage"], help="R24: the kernel's scripted sides in this role (competence drawn)")

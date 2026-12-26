@@ -230,8 +230,8 @@ def asked(bot: type, question: str, *args: Any) -> Any:
     """A Bot's answer to [question] (its team, ...) before any fight, None where it has no such method: asked of a copy of
     its file made for the question, so that what a file keeps across its Bots (the count its seats find their side by)
     is as the fights expect it, and called on the class, as a Bot may keep a `team` of its own on self."""
-    mod = sys.modules.get(bot.__module__)
-    if mod is not None and getattr(mod, "Bot", None) is bot and getattr(mod, "__file__", None):
+    mod = sys.modules.get(bot.__module__)  # its file's, or another load's of the same file (a panel's baseline and its lagged copy)
+    if hasattr(mod, "Bot") and getattr(mod, "__file__", None):
         try:
             bot = load_bot(mod.__file__)
         finally:

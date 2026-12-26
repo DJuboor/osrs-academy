@@ -1111,13 +1111,12 @@ pub(crate) fn bar_hp(f: &Fight, t: usize) -> i32 {
 }
 
 /// A hit landing on a barricade: its hitpoints down; at none its death begins (DeathTask), and it is cleared its death's
-/// ticks later.
+/// ticks later. One of the game before (cw_restart) is gone, with its place in the list.
 pub(crate) fn bar_hit(f: &mut Fight, t: usize, hit: i32) {
     let tick = f.tick;
-    let b = &mut rm(f).bars[t - BAR];
-    if b.gone {
+    let Some(b) = rm(f).bars.get_mut(t - BAR).filter(|b| !b.gone) else {
         return;
-    }
+    };
     b.hp -= hit.min(b.hp);
     if b.hp <= 0 && b.dying < 0 {
         b.dying = tick;
@@ -1128,10 +1127,9 @@ pub(crate) fn bar_hit(f: &mut Fight, t: usize, hit: i32) {
 /// DeathTask on a barricade: cleared once its death's ticks have passed (finalizeDeath: destroyBarricade).
 pub(crate) fn bar_pulse(f: &mut Fight, k: usize) -> bool {
     let tick = f.tick;
-    let b = r(f).bars[k];
-    if b.gone {
+    let Some(b) = r(f).bars.get(k).copied().filter(|b| !b.gone) else {
         return false;
-    }
+    };
     if b.dying > tick - arena().barricade.3 {
         return true;
     }
@@ -3045,5 +3043,24 @@ impl Kernel {
                 fight.cw_step(a, row, mask, out);
             }
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{Cfg, Fight, Out};
+    use super::*;
+
+    /// A burst thrown at a barricade as a game ends lands in the next one, whose start cleared them all: on nothing.
+    #[test]
+    fn a_new_games_start_ends_what_was_on_its_way_to_a_barricade() {
+        let mut f = Fight::new(1, 0, [0, 0], Cfg { attack_speed: 1.0, ..Cfg::default() });
+        let (mut rows, mut masks, mut outs) = (vec![0f32; 2 * ROW], vec![0i8; 2 * MASKS], vec![Out::default(); 2]);
+        f.cw_reset(50, &mut rows, &mut masks, &mut outs);
+        rm(&mut f).bars.push(Bar { team: 0, at: (0, 0), hp: 5, dying: -1, gone: false, fire: false, id: 0, lit_by: 0 });
+        bar_hit(&mut f, BAR, 5); // its death waits its ticks
+        f.cw_restart(&mut rows, &mut masks, &mut outs);
+        bar_hit(&mut f, BAR, 5); // a second caster's, still in the air
+        assert!(r(&f).bars.is_empty());
     }
 }

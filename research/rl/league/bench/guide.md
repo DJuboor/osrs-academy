@@ -140,10 +140,11 @@ beside each task's rating.
 
 ## Ratings
 
-The verifier grades each submission against the same hidden panel on the task's private seeds. The board refits
-the submitted bots together. Fight Pit uses four-player groups, sampling groups on larger boards. Bradley-Terry
-ratings anchor each task's hand-written baseline at 1000. A missing, crashing or tampering bot is rated 0.
-The headline averages the combat task ratings. The four trading tasks have a separate mean.
+The verifier grades each submission against the same hidden panel on the task's private seeds. The board refits the
+submitted bots together, except in the Fight Pit: there each bot plays every table of three of the panel's bots, every
+seed in every seating, and is rated with the panel alone, so its rating does not depend on who else is on the board.
+Bradley-Terry ratings anchor each task's hand-written baseline at 1000. A missing, crashing or tampering bot is rated
+0. The headline averages the combat task ratings. The four trading tasks have a separate mean.
 
 A graded bot runs in its own folder (bot.py's, with what it imports beside it) as another user with no network. It
 may read Python's install and its own folder and write only in its folder: a read of anything else (the grader's
@@ -154,8 +155,9 @@ botview, market and trading are a bot's to import.
 A task's hidden panel holds the practice opponents, the baseline, a copy of the baseline a tick late, a bot that does
 nothing, and each earlier season's best Bench bot of the task; it is stronger than the practice opponents. A session's
 score when it ends is its bot's rating against that panel on the private seeds. The board's rating is fitted with the RL
-league's released checkpoints in the panel as well (they play no trading task), after the session; `academy yardstick`
-plays that same panel, checkpoints and all, on the public seeds. A game counts by its margin as well as its result, and
+league's released checkpoints in the panel as well, after the session (they play no trading task, and in the Fight Pit
+they are rated but are nobody's opponents); `academy yardstick` plays the panel and those checkpoints, in the Fight Pit
+too, on the public seeds. A game counts by its margin as well as its result, and
 a scored task's seed by the two scores' shares, so a rating keeps rising past a panel the bot beats every time.
 On scored tasks the grader also rates the baseline against the same fixed panel, including a draw against itself
 on each seed. It shifts every submission and its interval by the same amount to put that reference at 1000.
@@ -206,7 +208,7 @@ academy describe jad
 answer as JSON on stdout, so a JSON reader takes stdout alone (not `2>&1`).
 
 `academy yardstick` hands the bot to the session's practice service, outside the session, which plays it against the
-task's hidden panel (the board's, its checkpoints included) on the task's public practice seeds
+task's hidden panel (the RL league's released checkpoints included) on the task's public practice seeds
 (`/app/practice/seeds.json`) as the verifier runs a bot: in its own process, with no network and the step times above.
 It answers with numbers alone: the `rating` grading computes, with its 95% `interval`, the panel's ratings held and the
 baseline at 1000 (in `fight-pit`, where who shares a pit moves everyone's record, the panel's fitted with the bot's); each panel member's record against the bot (`against`); and the task's `measurement`. When the bot

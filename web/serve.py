@@ -219,7 +219,7 @@ TASK_GROUPS = (
                   ("duel-byok", "Duel Arena · BYOK", "Choose a kit within the budget and win",
                    "win rate", (False, "a draw counts half"), PVP),
                   ("fight-pit", "Fight Pit", "Outlast three other players", "head-to-head survival rate",
-                   (True, "placement among four"), "three at a time from " + PVP),
+                   (True, "placement among four"), "three at a time from a hidden panel"),
                   ("bounty-hunter", "Bounty Hunter", "Hunt down your target", "win rate", (False, "no kill: more damage wins"), PVP),
                   ("wilderness", "Wilderness", "Win a Wilderness fight", "win rate", (False, "no kill: more damage wins"), PVP),
                   ("fist-of-guthix", "Fist of Guthix", "Collect more charges than your opponent", "win rate, charge margin", (False, "more charges win"), PVP))),
