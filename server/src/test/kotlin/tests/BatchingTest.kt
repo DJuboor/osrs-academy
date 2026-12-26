@@ -254,6 +254,19 @@ class BatchingTest {
         assertEquals(1, cook(Items.NETTLE_WATER_4237, Item(Items.NETTLE_WATER_4237, 5), Items.NETTLE_TEA_4239, "teamaker").first)
     }
 
+    /** What a meal is cooked on or in comes back with it, one a meal. */
+    @Test fun aSpitAndATinComeBackWithTheirMeal() = at("express") {
+        val range = core.game.node.scenery.Scenery(2728, core.game.world.map.Location.create(3211, 3215, 0))
+        TestUtils.getMockPlayer("spits").use { p ->
+            fun cook(raw: Int, cooked: Int) = content.skill.cooking.StandardCookingPulse(p, range, raw, cooked, 1).cook(p, range, false, raw, cooked)
+            repeat(20) { cook(Items.SKEWERED_CHOMPY_7230, Items.COOKED_CHOMPY_2878); cook(Items.UNCOOKED_CAKE_1889, Items.CAKE_1891) }
+            assertEquals(0, p.inventory.itemCount(), "nothing cooked, nothing back")
+            p.inventory.add(Item(Items.UNCOOKED_CAKE_1889))
+            assertTrue(cook(Items.UNCOOKED_CAKE_1889, Items.CAKE_1891))
+            assertEquals(1 to 1, held(p, Items.CAKE_1891) to held(p, Items.CAKE_TIN_1887))
+        }
+    }
+
     /** Raw beef on a range: dried for 3 experience, cooked for 30 (https://oldschool.runescape.wiki/w/Sinew). */
     @Test fun sinewPaysItsOwnExperience() = at("authentic") {
         val range = core.game.node.scenery.Scenery(2728, core.game.world.map.Location.create(3211, 3215, 0))

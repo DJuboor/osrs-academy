@@ -357,6 +357,16 @@ class ItemCopyTest {
         }
     }
 
+    @Test fun aStaffChangesColourOnlyWhereItStillIs() {
+        val p = player("cp-raven", Item(14654))
+        val clicked = p.inventory.get(0)
+        p.inventory.replace(Item(Items.ABYSSAL_WHIP_4151), 0); p.inventory.replace(Item(14654), 1)
+        content.item.StaffOfTheRaven().switchStaff(p, 14655, false, clicked)
+        assertEquals(1, p.has(Items.ABYSSAL_WHIP_4151)); assertEquals(1, p.has(14654))
+        content.item.StaffOfTheRaven().switchStaff(p, 14655, false, p.inventory.get(1))
+        assertEquals(1, p.has(Items.ABYSSAL_WHIP_4151)); assertEquals(1, p.has(14655)); assertEquals(0, p.has(14654))
+    }
+
     // ---- a spell and a chest ------------------------------------------------------------------------------------------
 
     @Test fun onlyPiesStillHeldAreBaked() {

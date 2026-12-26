@@ -33,7 +33,7 @@ object Dungeoneering {
         // 2010: a floor is a party's, even one of one, formed from the ring of kinship first
         val g = Parties.group(p) ?: run { sendMessage(p, "You must be in a party to enter a dungeon. Form one from your ring of kinship."); return }
         if (g.leader != p.name) { sendMessage(p, "Only the party leader can start a floor."); return }
-        val others = Parties.members(g).filter { it !== p && Parties.PENINSULA.insideBorder(it.location) && Dungeon.of(it) == null }
+        val others = Parties.members(g).filter { it !== p && waits(it) }
         val party = listOf(p) + others
         val (floor, complexity) = Parties.floorAndComplexity(p)
         Parties.lowered(p)?.let { why ->
@@ -43,12 +43,21 @@ object Dungeoneering {
         down(p, party, floor, complexity)
     }
 
+    /** Whether [p] stands on the peninsula, to go down with the party. */
+    private fun waits(p: Player) = p.isActive && Parties.PENINSULA.insideBorder(p.location) && Dungeon.of(p) == null
+
+    /** [party] goes down as its leader [p] chose, unless somebody went elsewhere while they did: nobody is taken from there. */
+    private fun go(p: Player, party: List<Player>, settings: DungeonSettings) {
+        if (party.drop(1).all(::waits)) start(party, settings)
+        else sendMessage(p, "Your party isn't all here any more. Climb down again.")
+    }
+
     private fun down(p: Player, party: List<Player>, floor: Int, complexity: Int) {
         // hard mode, for a leader with the Elite tasks' aura and 95 Dungeoneering at complexity 6: its size by the party's, set for all of it
         if (complexity == 6 && DaemonheimTasks.hardMode(p)) {
             choose(p, "Activate Hard Mode?", listOf("Yes.", "No.")) { no ->
                 if (no == 1) normal(p, party, floor, complexity)
-                else start(party, DungeonSettings(floor, complexity, HardMode.size(party.size), party.size, hard = true, guide = Parties.guide(p)))
+                else go(p, party, DungeonSettings(floor, complexity, HardMode.size(party.size), party.size, hard = true, guide = Parties.guide(p)))
             }
             return
         }
@@ -58,7 +67,7 @@ object Dungeoneering {
     /** The size and difficulty choices of a normal floor. */
     private fun normal(p: Player, party: List<Player>, floor: Int, complexity: Int) {
         val sizes = Floors.sizes(party.size)
-        fun go(size: DungeonSize, difficulty: Int) { start(party, DungeonSettings(floor, complexity, size, difficulty, guide = Parties.guide(p))) }
+        fun go(size: DungeonSize, difficulty: Int) = go(p, party, DungeonSettings(floor, complexity, size, difficulty, guide = Parties.guide(p)))
         fun difficulty(size: DungeonSize) {
             if (party.size == 1) go(size, 1)
             else choose(p, "Made for how many players?", (1..party.size).map { "$it" }) { go(size, it + 1) }
