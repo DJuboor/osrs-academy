@@ -21,6 +21,7 @@ import java.util.ArrayDeque
  * - `HELLO <port>`: its players' connections are taken at 127.0.0.1:port. The first server to say so is the active one.
  * - `TAKE`: it is the active one from now on: new connections go to it.
  * - `MOVE <port> <id> <id> ...`: those connections go over to the server at that port.
+ * - `NAME <id> <character>`: who plays on that connection: its end is a line in the log. The others, scanners' too, end unsaid.
  * A connection to a server begins with a preamble ([preamble]): its id, whether it is new or moved, and the client's address.
  *
  * A move loses and repeats no byte, by the two halves of a TCP connection. The relay keeps what the client sends from then on
@@ -117,6 +118,7 @@ class Relay(gamePort: Int, webPort: Int?, controlPort: Int, private val origins:
         var back: End? = null
         var movingTo = 0 // the port it goes to once its server has ended
         val kept = ArrayDeque<ByteBuffer>(); var keptBytes = 0L
+        var name: String? = null // who plays on it
 
         /** The client's bytes, on to the server or kept while it changes. */
         fun toServer(b: ByteBuffer) {
@@ -134,8 +136,10 @@ class Relay(gamePort: Int, webPort: Int?, controlPort: Int, private val origins:
             if (b != null) { b.reading = !b.closing && front.waiting < HIGH; b.interest() }
         }
 
-        fun close() {
+        /** [why]: who ended it and what for. */
+        fun close(why: String) {
             if (links.remove(id) == null) return
+            if (name != null) println("relay: $name's ${if (web != null) "browser" else "client"} connection $id ended after ${(System.currentTimeMillis() - opened) / 1000} s: $why")
             back?.closeAfter()
             front.closeAfter()
         }
@@ -153,8 +157,8 @@ class Relay(gamePort: Int, webPort: Int?, controlPort: Int, private val origins:
 
     private fun open(link: Link) {
         val to = active
-        if (to == null || links.values.count { it !== link && it.address == link.address } >= maxPerAddress) return link.close()
-        try { connect(link, to.port, false) } catch (e: IOException) { link.close() }
+        if (to == null || links.values.count { it !== link && it.address == link.address } >= maxPerAddress) return link.close("the relay refused it")
+        try { connect(link, to.port, false) } catch (e: IOException) { link.close("the world did not take it") }
     }
 
     override fun run() {
@@ -169,16 +173,16 @@ class Relay(gamePort: Int, webPort: Int?, controlPort: Int, private val origins:
                     if (on is Kind) accept(key.channel() as ServerSocketChannel, on)
                     else if (on is End) ready(key, on)
                 } catch (e: IOException) {
-                    if (on is End) lost(on)
+                    if (on is End) lost(on, e.message ?: "$e")
                 } catch (e: RuntimeException) { // one connection's fault is that connection's end, never the relay's
                     System.err.println("relay: $e at ${e.stackTrace.firstOrNull()}")
-                    if (on is End) lost(on)
+                    if (on is End) lost(on, "$e")
                 }
             }
             val now = System.currentTimeMillis()
             if (now - swept > 5_000) {
                 swept = now
-                links.values.filter { it.back == null && now - it.opened > HANDSHAKE_MS }.forEach { it.close() }
+                links.values.filter { it.back == null && now - it.opened > HANDSHAKE_MS }.forEach { it.close("no handshake") }
                 leaving.entries.removeIf { (end, since) -> (!end.ch.isOpen || now - since > LEAVING_MS).also { if (it) shut(end.ch) } }
             }
         }
@@ -196,7 +200,7 @@ class Relay(gamePort: Int, webPort: Int?, controlPort: Int, private val origins:
         val link = Link(ch, if (kind == Kind.WEB) WebSocketFrames(origins) else null)
         links[link.id] = link
         if (kind == Kind.GAME) open(link) // a browser's once its handshake is done
-        else if (links.values.count { it.back == null } > MAX_HANDSHAKES) link.close()
+        else if (links.values.count { it.back == null } > MAX_HANDSHAKES) link.close("too many handshakes")
     }
 
     private fun ready(key: SelectionKey, end: End) {
@@ -208,7 +212,7 @@ class Relay(gamePort: Int, webPort: Int?, controlPort: Int, private val origins:
             readBuffer.flip()
             val b = ByteBuffer.allocate(readBuffer.remaining()).put(readBuffer).flip() as ByteBuffer
             when (val owner = end.owner) {
-                is Server -> if (n < 0) lost(end) else lines(owner, b)
+                is Server -> if (n < 0) lost(end, "closed") else lines(owner, b)
                 is Link -> if (n < 0) ended(owner, end) else if (end === owner.front) fromClient(owner, b) else if (end === owner.back) owner.toClient(b)
             }
         }
@@ -220,14 +224,14 @@ class Relay(gamePort: Int, webPort: Int?, controlPort: Int, private val origins:
         val opened = web.opened
         val read = web.read(b)
         read.reply.forEach(link.front::send)
-        if (read.close) return link.close()
+        if (read.close) return link.close(web.ended)
         if (!opened && web.opened) { web.forwardedFor(link.address)?.let { link.address = it }; open(link) }
         read.data.forEach(link::toServer)
     }
 
     /** The other side has closed its half: a server that was told of a move has written its last; anything else is the end. */
     private fun ended(link: Link, end: End) {
-        if (end !== link.back || link.movingTo == 0) return if (end === link.front || end === link.back) link.close() else shut(end.ch)
+        if (end !== link.back || link.movingTo == 0) return if (end === link.front) link.close("the client closed it") else if (end === link.back) link.close("the world closed it") else shut(end.ch)
         shut(end.ch)
         val port = link.movingTo
         link.movingTo = 0
@@ -236,10 +240,10 @@ class Relay(gamePort: Int, webPort: Int?, controlPort: Int, private val origins:
         link.keptBytes = 0
     }
 
-    private fun lost(end: End) {
+    private fun lost(end: End, why: String) {
         shut(end.ch)
         when (val owner = end.owner) {
-            is Link -> if (end === owner.front || end === owner.back) owner.close()
+            is Link -> if (end === owner.front || end === owner.back) owner.close("the ${if (end === owner.front) "client" else "world"}'s end failed: $why")
             is Server -> { servers -= owner; if (active === owner) active = null }
         }
     }
@@ -253,6 +257,7 @@ class Relay(gamePort: Int, webPort: Int?, controlPort: Int, private val origins:
             when (words[0]) {
                 "HELLO" -> { server.port = words[1].toInt(); if (active == null) active = server }
                 "TAKE" -> active = server
+                "NAME" -> links[words[1].toLong()]?.name = words.drop(2).joinToString(" ")
                 "MOVE" -> {
                     val port = words[1].toInt()
                     for (id in words.drop(2)) {

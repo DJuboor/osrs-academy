@@ -153,18 +153,15 @@ public class IoEventHandler {
 			if (channel.read(read) == -1) {
 				if (session != null && session.inputEnded()) return; // academy: going to another server
 				if (session != null) {
-					session.disconnect();
+					session.disconnect("the client closed it");
 				}
 				key.cancel();
 				return;
 			}
 		} catch (IOException e) {
-			if (e.getMessage().contains("reset by peer") && session != null) {
-				session.disconnect();
-			} else {
-				key.cancel();
-				return;
-			}
+			if (session != null) session.disconnect("the client's end failed: " + e.getMessage());
+			key.cancel();
+			return;
 		}
 		read.flip();
 		ByteBuffer buffer = ByteBuffer.allocate(read.remaining());
@@ -175,7 +172,7 @@ public class IoEventHandler {
 		try {
 			service.execute(session.getProducer().produceReader(session, buffer));
 		} catch (RejectedExecutionException e) {
-			session.disconnect(); // academy: the pool's queue is full (NioReactor.QUEUE): this connection goes, not the heap
+			session.disconnect("the world closed it: its queue of reads and writes was full"); // academy: (NioReactor.QUEUE): this connection goes, not the heap
 		}
 	}
 
@@ -206,7 +203,7 @@ public class IoEventHandler {
 				t.printStackTrace();
 			}
 			if (session != null) {
-				session.disconnect();
+				session.disconnect(t == null ? "its connection had ended" : "its connection failed: " + t);
 			}
 		} catch (Throwable e) {
 			e.printStackTrace();

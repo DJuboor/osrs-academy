@@ -35,6 +35,10 @@ case "$2" in
     echo yes; case "$2" in *"{{.State.Running}}"*) [ ! -f "$STUB/dead" ] && echo true || echo false ;; esac ;;
   *"{{.State.Running}}"*academy-express-server-1*) [ ! -f "$STUB/dead" ] && echo true || echo false ;;   # the running server is gone (STUB/dead)
   *"{{.State.Running}}"*) echo true ;;
+  "cat ~/rs/services."*) f=${2#*/services.}; cat "$STUB/services.${f%% *}" 2>/dev/null ;;   # what the services last went up from, as the last run noted it
+  "echo "*" > "*/services.*) set -- $2; echo "$2" > "$STUB/${4##*/}" ;;
+  "rm -f "*/services.envsum) rm -f "$STUB/services.envsum" ;;
+  "docker ps --format '{{.Names}}'") cat "$STUB/names" 2>/dev/null ;;   # the containers that run
   "cat "*/relay" "*) cat "$STUB/relay" 2>/dev/null || true ;;   # the world's relay, and a handover under way
   "cat "*/moving" "*) cat "$STUB/moving" 2>/dev/null || true ;;
   *PASSAGE_PORT*) case "$2" in *server-1*) echo 17001 ;; *) echo 17002 ;; esac ;;
@@ -424,6 +428,29 @@ def test_a_proxy_that_must_be_made_anew_waits_until_nobody_plays_in_a_browser(st
     assert any("dport = :53600 or dport = :53599" in c for c in told["box"])
     assert (PROXY_UP in " | ".join(told["box"])) == (players == "0") == any("> ~/rs/services.envsum" in c for c in told["box"])
     assert ("runs on as it was" in told["out"]) == (players != "0")
+
+
+def test_a_proxy_left_running_is_made_anew_by_the_next_up_services_though_nothing_else_moved(stack, tmp_path):
+    # Given services that went up whole, and a second time with nothing moved
+    stub = tmp_path / "stub"
+    stub.mkdir(exist_ok=True)
+    (stub / "proxy").touch()
+    stack(PLAYED, "up", "services")
+    names = subprocess.run([sys.executable, str(ROOT / "deploy/config.py"), "services-containers"], capture_output=True, text=True, check=True,
+                           env={**os.environ, "RA_CONFIG": str(tmp_path / "config.yaml")}).stdout
+    (stub / "names").write_text(names)
+    assert "services as they are" in stack(PLAYED, "up", "services")["out"]
+    # When the proxy's settings alone change while somebody plays in a browser
+    (stub / "proxy").unlink()
+    (stub / "diff").write_text("deploy/docker/services.yml\n")
+    (stub / "players").write_text("2")
+    told = stack(PLAYED, "up", "services")
+    assert "runs on as it was" in told["out"] and PROXY_UP not in " | ".join(told["box"])
+    # Then the next one, with nobody there and nothing else moved, makes it anew, and the one after has nothing to do
+    (stub / "diff").write_text("")
+    (stub / "players").write_text("0")
+    assert PROXY_UP in " | ".join(stack(PLAYED, "up", "services")["box"])
+    assert "services as they are" in stack(PLAYED, "up", "services")["out"]
 
 
 def test_the_discord_feeds_cron_line_is_for_a_host_with_the_bots_token_and_a_site(stack, tmp_path):

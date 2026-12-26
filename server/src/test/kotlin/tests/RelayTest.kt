@@ -177,6 +177,31 @@ class RelayTest {
         assertEquals(1003, closed.poll(5, TimeUnit.SECONDS))
     }
 
+    /** The end of a connection somebody plays on is one line that says who ended it; strangers' connections end unsaid. */
+    @Test fun theEndOfAPlayersConnectionSaysWhoEndedIt() {
+        val said = java.io.ByteArrayOutputStream(); val was = System.out
+        System.setOut(java.io.PrintStream(said, true))
+        try {
+            val server = Server().apply { say("HELLO $port") }
+            fun page() = object : WebSocketClient(URI("ws://127.0.0.1:${relay.webPort}")) {
+                override fun onOpen(h: ServerHandshake) {}
+                override fun onMessage(m: String) {}
+                override fun onClose(code: Int, reason: String?, remote: Boolean) {}
+                override fun onError(e: Exception) {}
+            }.apply { assertTrue(connectBlocking()) }
+            val left = page(); val one = server.next(); server.say("NAME ${one.hello.id} left the_tab")
+            val desktop = client(); val two = server.next(); server.say("NAME ${two.hello.id} dropped")
+            client().close(); server.next()
+            left.closeConnection(1001, "") ; left.close(); one.input.read()
+            two.socket.close(); assertEquals(-1, desktop.getInputStream().read())
+            Thread.sleep(100)
+        } finally { System.setOut(was) }
+        val lines = said.toString().lines().filter { it.startsWith("relay: ") }
+        assertEquals(2, lines.size, "$lines")
+        assertTrue(Regex("relay: left the_tab's browser connection \\d+ ended after 0 s: .*").matches(lines[0]), lines[0])
+        assertTrue(Regex("relay: dropped's client connection \\d+ ended after 0 s: the world closed it").matches(lines[1]), lines[1])
+    }
+
     /** Two of the server's own reactors: a session with its cipher, a packet half read and a line half sent goes from one to the other. */
     @Test fun aServersSessionGoesToAnotherServerWithWhatWasHalfReadAndQueued() {
         val old = core.net.NioReactor.behindRelay().apply { start() }; val next = core.net.NioReactor.behindRelay().apply { start() }

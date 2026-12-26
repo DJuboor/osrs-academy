@@ -86,7 +86,7 @@ class GameWebSocketServer(port: Int, poolSize: Int, private val origins: Set<Str
     override fun onClose(conn: WebSocket, code: Int, reason: String, remote: Boolean) {
         val session = sessions.remove(conn)
         if (session != null && session.isActive) {
-            session.disconnect()
+            session.disconnect("${if (remote) "the browser" else "the world"} closed it (code $code${if (reason.isEmpty()) "" else ", $reason"})")
         }
     }
 
@@ -120,7 +120,7 @@ class GameWebSocketServer(port: Int, poolSize: Int, private val origins: Set<Str
             log(javaClass, Log.ERR, "WebSocket server error: ${ex.message}")
         }
         if (conn != null) {
-            sessions.remove(conn)?.disconnect()
+            sessions.remove(conn)?.disconnect("its connection failed: ${ex?.message}")
         }
     }
 
