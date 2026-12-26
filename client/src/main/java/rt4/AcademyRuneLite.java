@@ -358,6 +358,8 @@ public final class AcademyRuneLite {
 				RuneLite.keyManager().processKeyPressed(e);
 			} else if (e.getID() == java.awt.event.KeyEvent.KEY_RELEASED) {
 				RuneLite.keyManager().processKeyReleased(e);
+			} else {
+				RuneLite.keyManager().processKeyTyped(e);
 			}
 		}
 		return e.isConsumed();
@@ -366,6 +368,11 @@ public final class AcademyRuneLite {
 	/** A mouse press, before the game has it: true when a plugin consumed it. */
 	public static boolean mousePressed(java.awt.event.MouseEvent e) {
 		return RuneLite.isRunning() && RuneLite.mouseManager().processMousePressed(e).isConsumed();
+	}
+
+	/** A turn of the mouse wheel, before the game has it: true when a plugin (or the phone's sheet) consumed it. */
+	static boolean mouseWheel(java.awt.event.MouseWheelEvent e) {
+		return RuneLite.isRunning() && RuneLite.mouseManager().processMouseWheelMoved(e).isConsumed();
 	}
 
 	/** A mouse move, drag or release: RuneLite's mouse listeners see it (the game sees it too). */
