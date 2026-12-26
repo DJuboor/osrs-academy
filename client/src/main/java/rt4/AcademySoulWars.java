@@ -77,8 +77,12 @@ public final class AcademySoulWars {
 	}
 
 	private static int number(int i, int otherwise) {
+		String s = line(i).trim();
+		if (s.isEmpty()) {
+			return otherwise; // as it is outside the minigame, every frame: an exception for each is slow, most of all in a browser
+		}
 		try {
-			return Integer.parseInt(line(i).trim());
+			return Integer.parseInt(s);
 		} catch (NumberFormatException e) {
 			return otherwise;
 		}
