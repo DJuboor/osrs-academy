@@ -78,8 +78,8 @@ GAMES = {"stealingcreation": "sc"}  # a minigame's space: its entry in fight.jso
 
 
 def seat_of(m: dict) -> tuple[int, int]:
-    """A row's (or an end's) seat as the server keys it: its world's id and the seat's. Seat ids count from 1 in each
-    world, so two worlds on one server share none of their queues or episodes; a row without a world is world 0's."""
+    """A row's (or an end's) seat as the server keys it: its world's id and the seat's. Each world counts
+    its own seats, so two worlds on one server share none of their queues or episodes; a row without a world is world 0's."""
     return int(m.get("world") or 0), int(m["seat"])
 
 
