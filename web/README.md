@@ -123,7 +123,7 @@ web:
 just web serve    # here, on config.yaml's worlds: http://localhost:7850
 just web test
 just web map      # the map renderer's build (map/renderer/build-map), which serve and the image serve at /map/renderer/
-just web export   # the sprite export: open http://localhost:7850/map/export (?what=items,ui,map); it writes server/data/academy/sprites
+just web export   # the sprite export: open http://localhost:7850/map/export (?what=items,map); it writes server/data/academy/sprites
 ```
 
 After Bench runs, `just bench export` writes the Traces (`traces/<job>.json`, every session on `league.json`) and the trading
@@ -145,8 +145,10 @@ would read (map files, then its locs' and objects' models and animations) and fe
 models the same way before it is drawn. A view made with `roofs: false` draws no plane above its character's own, indoors
 or out.
 
-The sprites the site, the wiki and the map draw with (`server/data/academy/sprites/{item,ui,map}`) are the export's:
-`just web export` serves this tree's cache with `--export-to` the sprites folder, and `/map/export` draws every item icon
-the way the client does, the sprite archive and the map's squares, posting each file back. Upstream's credits: Jagex,
+The interface sprites (`/sprite/ui/<id>.png`) are made from the cache when asked for (`uisprites.py`), so they are always the
+game's; `server/data/academy/sprites/ui` holds the three a world's own sign-in pages draw and the panels' layout
+(`interfaces.json`). The item icons and the map's squares (`sprites/{item,map}`) are the export's: `just web export` serves
+this tree's cache with `--export-to` the sprites folder, and `/map/export` draws every item icon the way the client does and
+the map's squares, posting each file back. Upstream's credits: Jagex,
 RuneLite, the OpenRS2 Archive, the RuneScape Archive, the OSRS Wiki, 2004scape, 2009scape, RuneStar (fonts), Blurite
 (pathfinding), RuneApps Model Viewer (procedural textures).

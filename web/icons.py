@@ -1,6 +1,6 @@
 """The game's own icons, large enough for a Discord embed (/icon/...).
 
-The site already serves every exported sprite as it is in the game (/sprite/item/<id>.png, 32 pixels; /sprite/ui/<id>.png,
+The site already serves every sprite as it is in the game (/sprite/item/<id>.png, 32 pixels; /sprite/ui/<id>.png,
 25 to 36). A Discord embed shows a picture that small as a speck. Here the same sprites are served enlarged, each pixel
 a square block (no smoothing), on a square clear canvas:
 
@@ -23,9 +23,11 @@ import zlib
 from collections import OrderedDict
 from pathlib import Path
 
+import uisprites
+
 SCALE = 4  # 32 -> 128 pixels: Discord shows a thumbnail at 80 and a picture this size stays sharp
 KEEP = 512
-# the Skills tab's icons (sprites/ui, as the site's hiscores use them) and the side tabs' own
+# the Skills tab's icons (/sprite/ui/, as the site's hiscores use them) and the side tabs' own
 SKILLS = {"attack": 197, "strength": 198, "defence": 199, "ranged": 200, "prayer": 201, "magic": 202, "hitpoints": 203,
           "agility": 204, "herblore": 205, "thieving": 206, "crafting": 207, "fletching": 208, "mining": 209, "smithing": 210,
           "fishing": 211, "cooking": 212, "firemaking": 213, "woodcutting": 214, "runecraft": 215, "slayer": 216,
@@ -37,18 +39,15 @@ PATH = re.compile(r"/icon/(?:(item|ui)/(\d{1,6})|([a-z]{3,20}))\.png")
 _made: OrderedDict[str, bytes] = OrderedDict()
 
 
-def source(sprites: Path, path: str) -> Path | None:
-    """The sprite file a /icon/ path names, or None."""
+def source(sprites: Path, archives, path: str) -> bytes | None:
+    """The sprite a /icon/ path names: an item's file, or an interface sprite from the game's cache ([archives]); or None."""
     m = PATH.fullmatch(path)
-    if not m:
+    if not m or m.group(3) and m.group(3) not in NAMES:
         return None
-    if m.group(3):
-        return sprites / "ui" / f"{NAMES[m.group(3)]}.png" if m.group(3) in NAMES else None
-    return sprites / m.group(1) / f"{int(m.group(2))}.png"
-
-
-def _chunk(kind: bytes, data: bytes) -> bytes:
-    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    if m.group(1) == "item":
+        f = sprites / "item" / f"{int(m.group(2))}.png"
+        return f.read_bytes() if f.is_file() else None
+    return uisprites.sprite(archives, f"{NAMES[m.group(3)] if m.group(3) else int(m.group(2))}.png")
 
 
 def enlarge(png: bytes, scale: int = SCALE) -> bytes:
@@ -85,24 +84,23 @@ def enlarge(png: bytes, scale: int = SCALE) -> bytes:
         prev = row
     side = max(w, h) * scale
     left, top = (side - w * scale) // 2, (side - h * scale) // 2
-    clear = b"\x00" + bytes(side * 4)
+    clear = bytes(side * 4)
     out = [clear] * top
     for row in rows:
         wide = b"".join(bytes(row[x * 4:x * 4 + 4]) * scale for x in range(w))
-        out += [b"\x00" + bytes(left * 4) + wide + bytes((side - left - w * scale) * 4)] * scale
+        out += [bytes(left * 4) + wide + bytes((side - left - w * scale) * 4)] * scale
     out += [clear] * (side - top - h * scale)
-    return (b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", struct.pack(">IIBBBBB", side, side, 8, 6, 0, 0, 0))
-            + _chunk(b"IDAT", zlib.compress(b"".join(out), 9)) + _chunk(b"IEND", b""))
+    return uisprites.png(side, side, out)
 
 
-def icon(sprites: Path, path: str) -> bytes | None:
+def icon(sprites: Path, archives, path: str) -> bytes | None:
     """The enlarged picture for a /icon/ path, or None when there is no such sprite."""
     if path in _made:
         _made.move_to_end(path)
         return _made[path]
-    f = source(sprites, path)
     try:
-        png = enlarge(f.read_bytes()) if f else None
+        sprite = source(sprites, archives, path)
+        png = enlarge(sprite) if sprite else None
     except (OSError, ValueError, zlib.error, struct.error, IndexError):
         return None
     if png:
@@ -116,7 +114,7 @@ def answer(handler, path: str) -> bool:
     """Answers a /icon/ request on [handler] (serve.py's); False when the path is not one."""
     if not path.startswith("/icon/"):
         return False
-    png = icon(handler.sprites, path)
+    png = icon(handler.sprites, handler.archives, path)
     if png is None:
         handler.page("missing", 404)
     else:
