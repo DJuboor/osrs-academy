@@ -1,10 +1,6 @@
 package academy.cache
 
-import io.netty.buffer.ByteBuf
-import io.netty.buffer.ByteBufUtil
 import io.netty.buffer.Unpooled
-import org.openrs2.cache.Cache
-import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.charset.Charset
 import java.nio.file.Path
@@ -122,7 +118,7 @@ fun editTexts(root: Path, dryRun: Boolean) {
 /** Applies [IF_COPIES] and [IF_SCROLLS]; a component already as edited is left alone. */
 fun editInterfaceRows(root: Path, dryRun: Boolean) {
     openCache(root).use { cache ->
-        fun read(iface: Int, file: Int): ByteArray? = if (cache.exists(IFACES, iface, file)) cache.read(IFACES, iface, file).bytes() else null
+        fun read(iface: Int, file: Int): ByteArray? = cache.readOrNull(IFACES, iface, file)
         val writes = sortedMapOf<Pair<Int, Int>, ByteArray>(compareBy({ it.first }, { it.second }))
         for (c in IF_COPIES) {
             val bytes = If1(checkNotNull(read(c.iface, c.from)) { "interface ${c.iface}:${c.from} doesn't exist" }).copy(c.dy, c.text, c.model)
@@ -179,4 +175,3 @@ fun editShopTabs(root: Path, dryRun: Boolean) {
     }
 }
 
-private fun ByteBuf.bytes(): ByteArray = try { ByteBufUtil.getBytes(this) } finally { release() }

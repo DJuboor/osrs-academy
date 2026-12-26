@@ -162,16 +162,9 @@ val COURT_634_SPRITES = 9800..9899
 val COURT_634_SEQS: Map<Int, Int> = ((14701..14711) + 12287).withIndex().associate { (i, s) -> s to 13729 + i }
 
 fun portCourt634Interfaces(cache: Cache, dir: Path, dryRun: Boolean) {
-    fun ours(a: Int, g: Int, f: Int): ByteArray? =
-        if (!cache.exists(a, g, f)) null else cache.read(a, g, f).let { try { io.netty.buffer.ByteBufUtil.getBytes(it) } finally { it.release() } }
-    fun alike(a: ByteArray, b: ByteArray?): Boolean {
-        if (b == null) return false
-        val x = Sprites.decode(a); val y = Sprites.decode(b)
-        return x.size == y.size && x.indices.all { (Sprites.difference(x[it], y[it]) ?: 99.0) <= 4.0 }
-    }
     var changed = 0
     fun write(a: Int, g: Int, f: Int, bytes: ByteArray) {
-        if (ours(a, g, f)?.contentEquals(bytes) == true) return
+        if (cache.readOrNull(a, g, f)?.contentEquals(bytes) == true) return
         changed++
         if (!dryRun) cache.write(a, g, f, io.netty.buffer.Unpooled.wrappedBuffer(bytes))
     }
@@ -186,7 +179,7 @@ fun portCourt634Interfaces(cache: Cache, dir: Path, dryRun: Boolean) {
         if (g == -1 || g in moved) continue
         val file = listOf(court.resolve("sprite/$g.dat"), dir.resolve("sprite/$g.dat")).first { Files.exists(it) }
         val mine = Files.readAllBytes(file)
-        if (alike(mine, ours(8, g, 0))) continue
+        if (alike(mine, cache.readOrNull(8, g, 0))) continue
         val to = free.next().also { moved[g] = it }
         write(8, to, 0, mine)
     }

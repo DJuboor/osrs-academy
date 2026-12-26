@@ -1,9 +1,7 @@
 package academy.cache
 
-import io.netty.buffer.ByteBufUtil
 import io.netty.buffer.Unpooled
 import org.openrs2.cache.Cache
-import java.io.File
 import java.nio.file.Path
 
 /** Sound effects are archive 4, a group (of one file) each. */
@@ -22,7 +20,7 @@ fun editSynths(root: Path, dryRun: Boolean) {
         for (f in files) {
             val id = f.nameWithoutExtension.toInt()
             val bytes = f.readBytes()
-            val have = if (cache.exists(SYNTHS, id, 0)) cache.read(SYNTHS, id, 0).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } } else null
+            val have = if (cache.exists(SYNTHS, id, 0)) cache.read(SYNTHS, id, 0).bytes() else null
             if (have != null) { check(have.contentEquals(bytes)) { "sound $id is taken" }; continue }
             if (!dryRun) cache.write(SYNTHS, id, 0, Unpooled.wrappedBuffer(bytes))
             n++

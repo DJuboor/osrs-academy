@@ -1,8 +1,6 @@
 package academy.cache
 
-import io.netty.buffer.ByteBufUtil
 import io.netty.buffer.Unpooled
-import org.openrs2.cache.Cache
 import java.io.ByteArrayOutputStream
 import java.nio.file.Path
 
@@ -47,7 +45,7 @@ fun editSpots(root: Path, dryRun: Boolean) {
             val group = spot.id ushr 8
             val file = spot.id and 0xff
             if (cache.exists(SPOTS, group, file)) {
-                val have = cache.read(SPOTS, group, file).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
+                val have = cache.read(SPOTS, group, file).bytes()
                 if (have.contentEquals(bytes)) { println("spot ${spot.id} (unchanged)"); continue }
                 check(spot.id in NEW_SPOTS.map { it.id }) { "spot ${spot.id} is already another" }
             }
@@ -57,7 +55,7 @@ fun editSpots(root: Path, dryRun: Boolean) {
         for (bas in NEW_BAS) {
             val bytes = bas.encode()
             if (cache.exists(2, 32, bas.id)) {
-                val have = cache.read(2, 32, bas.id).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
+                val have = cache.read(2, 32, bas.id).bytes()
                 if (have.contentEquals(bytes)) { println("render anim ${bas.id} (unchanged)"); continue }
             }
             println("render anim ${bas.id}: stand ${bas.stand}, walk ${bas.walk}")

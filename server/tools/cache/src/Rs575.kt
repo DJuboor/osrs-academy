@@ -381,8 +381,7 @@ internal class Rs575Porter(
     var fallback: Rs575Porter? = null
     fun file(rel: String): ByteArray = Files.readAllBytes(dir.resolve(rel).also { check(Files.exists(it)) { "${dir.fileName}/$rel: not exported" } })
         .let { translate?.invoke(rel, it) ?: it }
-    fun ours(archive: Int, group: Int, f: Int): ByteArray? =
-        if (!cache.exists(archive, group, f)) null else cache.read(archive, group, f).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
+    fun ours(archive: Int, group: Int, f: Int): ByteArray? = cache.readOrNull(archive, group, f)
 
     // [build]'s id -> ours, per kind, across every list
     val models = sortedMapOf<Int, Int>(); val framesets = sortedMapOf<Int, Int>(); val bases = sortedMapOf<Int, Int>()
@@ -845,9 +844,9 @@ internal class Rs575Porter(
             .mapIndexed { i, t -> if (i in decorated && !hasFloor(t)) byteArrayOf(2, hidden.toByte()) + t else t }
         val tail = terrain.copyOfRange(Landscape.encode(Landscape.decode(terrain, trailing = true)).size, terrain.size)
         val env = if (tail.isNotEmpty()) tail530(tail) else r.environment?.let { e ->
-            OsrsMap.environment(cache.read(MAPS, "m${e shr 8}_${e and 0xff}", 0, SymmetricKey.ZERO).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } })
+            OsrsMap.environment(cache.read(MAPS, "m${e shr 8}_${e and 0xff}", 0, SymmetricKey.ZERO).bytes())
         } ?: ByteArray(0)
-        fun ourMap(group: String, k: SymmetricKey) = cache.read(MAPS, group, 0, k).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
+        fun ourMap(group: String, k: SymmetricKey) = cache.read(MAPS, group, 0, k).bytes()
         if (r.rects != null) {
             // a merge into our own square: its tiles and locs outside the rectangles stay
             val old = ourMap("m${rx}_$ry", SymmetricKey.ZERO)
@@ -879,12 +878,7 @@ internal class Rs575Porter(
         if (l !in prefer && Files.exists(dir.resolve("loc/$l.dat"))) loc(placed(l), ids)
         else checkNotNull(fallback) { "loc $l: not exported" }.portLoc(l, ids)
 
-    val xteas by lazy { Files.readString(root.toAbsolutePath().parent.resolve("configs/xteas.json")) }
-    fun key(region: Int): SymmetricKey {
-        val m = Regex("\"regionId\":\\s*\"$region\",\\s*\"keys\":\\s*\"([^\"]+)\"").find(xteas) ?: return SymmetricKey.ZERO
-        val k = m.groupValues[1].split(',').map { it.trim().toInt() }
-        return SymmetricKey(k[0], k[1], k[2], k[3])
-    }
+    val key by lazy { MapKeys(root) }
 
     /**
      * A square's records after its tiles as 530's HD client reads them (SceneGraph.readTerrain: occlusion 129, then
@@ -1014,7 +1008,7 @@ internal class Rs575Porter(
         }
         for ((group, v) in mapWrites) {
             val (bytes, k) = v
-            val have = if (!cache.exists(MAPS, group)) null else cache.read(MAPS, group, 0, k).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
+            val have = if (!cache.exists(MAPS, group)) null else cache.read(MAPS, group, 0, k).bytes()
             if (have?.contentEquals(bytes) == true) { same++; continue }
             changed++
             groups += "5/$group"

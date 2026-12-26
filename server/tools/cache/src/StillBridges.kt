@@ -22,8 +22,7 @@ fun editStillBridges(root: Path, dryRun: Boolean) {
     val ours = root.toAbsolutePath().parent.resolve("dungeoneering/locs.txt").toFile().readLines()
         .filter { it.isNotBlank() && !it.startsWith("#") }.associate { l -> l.split(' ').let { it[0].toInt() to it[1].toInt() } }
     openCache(root).use { cache ->
-        fun read(id: Int): ByteArray? = runCatching { cache.read(LOCS, id ushr 8, id and 0xff) }.getOrNull()
-            ?.let { try { io.netty.buffer.ByteBufUtil.getBytes(it) } finally { it.release() } }
+        fun read(id: Int): ByteArray? = runCatching { cache.read(LOCS, id ushr 8, id and 0xff) }.getOrNull()?.bytes()
         for ((l634, twin) in StillBridges.TWINS) {
             val from = ours[l634] ?: error("loc $l634 (statue bridge) is not in dungeoneering/locs.txt")
             val loc = Loc.decode(from, read(from) ?: error("loc $from (634's $l634) is not in the cache"))
