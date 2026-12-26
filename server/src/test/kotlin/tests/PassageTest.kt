@@ -171,6 +171,43 @@ class PassageTest {
         assertTrue(q.renderInfo.localPlayers.isEmpty())
     }
 
+    /** The numbers [p]'s client lets go of and takes in by its next update. */
+    private fun next(p: Player): Pair<List<Int>, List<Int>> = PlayerRenderer.view(p).let { v -> p.renderInfo.localPlayers.filter { v.isGone(it) }.map { it.index } to v.adds.map { it.index } }
+
+    @Test fun oneOnTheOtherServerStandsInViewUntilTheyAreHere() {
+        val (p, near, far) = listOf("pass_seer", "pass_near", "pass_far").map { player(it) }
+        val stays = player("pass_stays")
+        val at = p.location
+        listOf(near, far, stays).forEachIndexed { i, o -> o.location = at.transform(i + 1, 0, 0) }
+        repeat(2) { PlayerRenderer.build(p); PlayerRenderer.build(stays) }
+        val held = listOf(near, far).map { it.index }
+        assertTrue(p.renderInfo.localPlayers.map { it.index }.containsAll(held))
+        val (nearThere, farThere) = listOf(near, far).map { Passage.pack(it).toJSONString() }
+        // the old server: whoever stays still sees those who went, standing, and is told so when they click them
+        listOf(near, far).forEach { Passage.gone(it); here -= it }
+        assertEquals(emptyList<Int>() to emptyList<Int>(), next(stays))
+        TestUtils.advanceTicks(2, false); PlayerRenderer.build(stays)
+        assertTrue(stays.renderInfo.localPlayers.map { it.index }.containsAll(held))
+        PacketProcessor.enqueue(Packet.PlayerAction(stays, 0, near.index)); TestUtils.advanceTicks(1, false)
+        assertTrue((stays.session as MockSession).getPacketsWithOpcode(70).any { "busy" in String(it, Charsets.ISO_8859_1) })
+        TestUtils.advanceTicks(core.tools.secondsToTicks(12), false); PlayerRenderer.build(stays)
+        assertFalse(stays.renderInfo.localPlayers.any { it.index in held }, "but not for ever")
+        // the next server: they come after the one who has them in view
+        val text = Passage.pack(p.also { q -> q.renderInfo.localPlayers.clear(); listOf(near, far).forEach { q.renderInfo.localPlayers.add(it) } }).toJSONString()
+        Passage.gone(p); here -= p
+        fun come(t: String) = Passage.arrive(listOf(JSONParser().parse(t) as JSONObject)) { MockSession() }.single().also { here += it }
+        Repository.players.reserved = held.toSet()
+        val q = try { come(text) } finally { Repository.players.reserved = emptySet() }
+        assertEquals(emptyList<Int>(), next(q).first)
+        val n = come(nearThere); val f = come(farThere)
+        f.location = f.location.transform(3, 0, 0)
+        assertEquals(listOf(far.index) to listOf(far.index), next(q).let { (gone, new) -> gone to new.filter { it in held } }, "one who stands where they stood is them, one who has moved steps there")
+        assertTrue(q.renderInfo.localPlayers.contains(n))
+        PlayerRenderer.build(q)
+        assertTrue(q.renderInfo.localPlayers.containsAll(listOf(n, f)))
+        assertTrue(q.renderInfo.localPlayers.all { it.isActive })
+    }
+
     /** The same number, but not who the client drew there, or not where: its client is told, not left with one out of place. */
     @Test fun anotherUnderTheSameNumberIsNotTakenForThem() {
         val at = Location.create(3222, 3218, 0)

@@ -322,8 +322,13 @@ object Passage {
             Repository.playerNames.remove(p.name)
             Access.revoke(p)
         }
+        p.walkingQueue.stand(); p.updateMasks.reset()
+        p.standsTill = GameWorld.ticks + STAND
         s.leave()
     }
+
+    /** Ticks one who is on the other server stays in view here, as they last stood: twelve seconds, longer than a crowd takes to go. One who comes sooner takes their place (core.game.world.update.PlayerRenderer.view). */
+    private val STAND: Int get() = core.tools.secondsToTicks(12)
 
     // ---- in ----
 
@@ -331,7 +336,8 @@ object Passage {
     fun arrive(states: List<JSONObject>, session: (JSONObject) -> IoSession = ::awaited): List<Player> {
         val came = states.map { st -> make(st, session(st["session"] as JSONObject)) to st }
         UpdateSequence.renderablePlayers.sync()
-        for ((p, st) in came) { icons(p, st["icons"] as List<*>); sees(p, st["sees"] as JSONObject) }
+        val stood = HashMap<Any, Player>()
+        for ((p, st) in came) { icons(p, st["icons"] as List<*>); sees(p, st["sees"] as JSONObject, stood) }
         for ((p, st) in came) { (st["group"] as? JSONObject)?.let { GroupFinder.arrived(p, it) }; GroupFinder.lost(p) }
         return came.map { it.first }
     }
@@ -465,14 +471,27 @@ object Passage {
         }
     }
 
-    /** [p]'s client holds what [v] says: [p]'s own view is that, and what is otherwise here is sent as any change is. */
+    /**
+     * [p]'s client holds what [v] says: [p]'s own view is that, and what is otherwise here is sent as any change is. A player
+     * it holds who is still on the other server, or has moved here since, stands where the client has them until they are here
+     * for it (core.game.world.update.PlayerRenderer.view); [stood]: those made so far, shared by all who come at once.
+     */
     @Suppress("UNCHECKED_CAST")
-    private fun sees(p: Player, v: JSONObject) {
+    private fun sees(p: Player, v: JSONObject, stood: HashMap<Any, Player>) {
         val r = RenderInfo(p)
         (v["looks"] as Map<String, Number>).forEach { (i, s) -> r.setAppearanceStamp(i.toInt(), s.toLong()) }
         p.updateMasks.appearanceStamp = (v["look"] as Number).toLong()
         val stand = v["stand"] as? List<List<*>>
-        ints(v["players"]).forEachIndexed { n, i -> r.localPlayers.add(Repository.players[i]?.takeIf { p -> stand == null || stand[n].let { p.username == it[0] && p.location == Location.create(int(it[1]), int(it[2]), int(it[3])) } } ?: nobody(i)) }
+        ints(v["players"]).forEachIndexed { n, i ->
+            val here = Repository.players[i]; val was = stand?.get(n)
+            val at = was?.let { Location.create(int(it[1]), int(it[2]), int(it[3])) }
+            r.localPlayers.add(when {
+                here != null && (was == null || here.username == was[0] && here.location == at) -> here
+                was != null && (here?.username == was[0] || here == null && i in Repository.players.reserved) ->
+                    stood.getOrPut(listOf(i, at)) { Player(PlayerDetails(was[0] as String)).also { it.index = i; it.location = at; it.isActive = false; it.standsTill = GameWorld.ticks + STAND } }
+                else -> nobody(i)
+            })
+        }
         for (n in v["npcs"] as List<List<*>>) {
             val (index, id, x, y, z) = ints(n)
             val here = Repository.npcs[index]

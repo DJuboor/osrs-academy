@@ -2,9 +2,11 @@ package core.game.world.update
 
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.RenderInfo
+import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.MapDistance
 import core.game.world.map.RegionManager
+import core.game.world.repository.Repository
 import core.net.packet.IoBuffer
 import core.net.packet.PacketHeader
 import java.nio.ByteBuffer
@@ -124,7 +126,8 @@ object PlayerRenderer {
      * newcomers come in nearest first, and a held player gives way to one at least [EDGE] tiles nearer, so a crowd's
      * view is the players about the observer rather than whoever came first (the margin keeps two at a like distance
      * from trading places each tick). Players are told apart by index: one that took the index of a held player who
-     * left comes in the render after that one is let go.
+     * left comes in the render after that one is let go. One held as a stand-in ([stands]) is the player once they are here:
+     * let go and added in one update, which the client takes as a step to where they are now.
      */
     @JvmStatic
     @JvmOverloads
@@ -133,8 +136,21 @@ object PlayerRenderer {
         val m = MARKS.get()
         val stamp = m.next()
         var gone = 0
-        for (other in held) {
+        val come = ArrayList<Player>(0)
+        val each = held.listIterator()
+        while (each.hasNext()) {
+            var other = each.next()
             m.mark(false, other.index, stamp)
+            val real = if (stands(other)) Repository.players[other.index]?.takeIf { it.isActive && it.username == other.username } else null
+            if (real != null && (real.location != other.location || real.walkingQueue.walkDir != -1)) {
+                if (!drops(observer, real) && real.location.withinDistance(observer.location)) {
+                    if (come.size == MAX_ADD_COUNT) continue // the stand-in stays a tick more
+                    come += real
+                }
+                m.mark(true, other.index, stamp); gone++
+                continue
+            }
+            if (real != null) { each.set(real); other = real }
             if (drops(observer, other)) { m.mark(true, other.index, stamp); gone++ }
         }
         val here = observer.location
@@ -146,12 +162,12 @@ object PlayerRenderer {
             m.mark(false, other.index, stamp) // academy: once: a player the search finds twice (listed in two chunks a moment) is added once
             newcomers += other
         }
-        var room = 255 - (held.size - gone)
-        if (newcomers.size <= room) return View(m, stamp, if (newcomers.size > MAX_ADD_COUNT) newcomers.subList(0, MAX_ADD_COUNT) else newcomers)
+        var room = 255 - (held.size - gone) - come.size
+        if (newcomers.size <= room) return View(m, stamp, (if (come.isEmpty()) newcomers else come + newcomers).let { if (it.size > MAX_ADD_COUNT) it.subList(0, MAX_ADD_COUNT) else it })
         // academy: the few of each that can change places, picked in the order a sort by distance leaves them: sorting all who
         // want in and all it holds, every observer every tick, was most of a crowd's render (1,000 about the Grand
         // Exchange: 750 wanting in to each of 1,000 views)
-        val adds = minOf(MAX_ADD_COUNT, newcomers.size)
+        val adds = minOf(MAX_ADD_COUNT - come.size, newcomers.size)
         val nearest = firstByDistance(newcomers, here, adds, false, null, 0)
         if (adds > room) {
             for (far in firstByDistance(held, here, adds - room, true, m, stamp)) {
@@ -160,7 +176,7 @@ object PlayerRenderer {
                 room++
             }
         }
-        return View(m, stamp, nearest.subList(0, minOf(adds, room)))
+        return View(m, stamp, nearest.subList(0, minOf(adds, room)).let { if (come.isEmpty()) it else come + it })
     }
 
     /** academy: the first [k] of [players] as a stable sort by their distance from [here] orders them (nearest first, or
@@ -187,8 +203,11 @@ object PlayerRenderer {
      *  Creation fog bank hides who stands in it); BandwidthBudgetTest's accounting reads it too. */
     @JvmStatic
     fun drops(observer: Player, other: Player): Boolean =
-        !other.isActive || !other.location.withinDistance(observer.location, MapDistance.RENDERING.distance + EDGE) || other.properties.isTeleporting || other.isInvisible ||
+        !other.isActive && !stands(other) || !other.location.withinDistance(observer.location, MapDistance.RENDERING.distance + EDGE) || other.properties.isTeleporting || other.isInvisible ||
             content.minigame.stealingcreation.StealingCreationGame.hiddenFrom(observer, other)
+
+    /** academy: whether [other] is on the other server of an update, and stands here for those who have them in view (platform.relay.Passage). */
+    private fun stands(other: Player) = !other.isActive && other.standsTill > GameWorld.ticks
 
     /** academy: each render thread's packet and mask buffers, reused: two fresh 64 KB buffers a player a tick were most of
      *  a crowded render's allocation. */

@@ -478,7 +478,7 @@ object PacketProcessor {
             player = pkt.player
             child = pkt.child
             iface = pkt.iface
-            target = Repository.players[pkt.otherIndex] ?: return sendClearMinimap(player)
+            target = Repository.players[pkt.otherIndex] ?: return away(player, pkt.otherIndex)
             targetId = target.id
             type = SpellListener.PLAYER
         }
@@ -698,7 +698,7 @@ object PacketProcessor {
             if (pkt.otherIndex !in 1..ServerConstants.MAX_PLAYERS) return sendClearMinimap(pkt.player) // academy: as processPlayerAction
             item = used(pkt.player, getLikelyContainerForIface(pkt.player, pkt.iface)?.get(pkt.slot), pkt.itemId) ?: return sendClearMinimap(pkt.player) // academy: or a tool used from the toolbelt
             itemId = pkt.itemId
-            node = Repository.players[pkt.otherIndex] ?: return sendClearMinimap(pkt.player)
+            node = Repository.players[pkt.otherIndex] ?: return away(pkt.player, pkt.otherIndex)
             type = IntType.PLAYER
             nodeId = node.id
             player = pkt.player
@@ -773,6 +773,12 @@ object PacketProcessor {
         item.interaction.handle(player, option)
     }
 
+    /** academy: [player] clicked the one with number [index], who is not here: told so of one they have in view (platform.relay.Passage). */
+    private fun away(player: Player, index: Int) {
+        if (player.renderInfo.localPlayers.any { it.index == index && !it.isActive }) sendMessage(player, "They're busy at the moment. Try again in a few seconds.")
+        sendClearMinimap(player)
+    }
+
     private fun processPlayerAction(pkt: Packet.PlayerAction) {
         val player = pkt.player
         if (pkt.otherIndex !in 1..ServerConstants.MAX_PLAYERS) {
@@ -781,7 +787,7 @@ object PacketProcessor {
         player.scripts.reset()
         val other = Repository.players[pkt.otherIndex]
         if (other == null || !other.isActive)
-            return sendClearMinimap(player)
+            return away(player, pkt.otherIndex)
         val option = other.interaction[pkt.optIndex] ?: return sendClearMinimap(player)
         if (!InteractionListeners.run(-1, IntType.PLAYER, option.name.lowercase(), player, other)) {
             other.interaction.handle(player, option)
