@@ -270,7 +270,7 @@ if [ "$prepare" = true ]; then
     if [ -n "$(cfg get web_play)" ]; then webclient/scripts/place.sh --local target/ahead; fi
   }
   server/tools/cache/build.sh   # every part reads it
-  [ -z "$last" ] || [ -z "$(parity_moved "$last" "$SHA")" ] || part parity deploy/ship/parity.sh --remembered
+  [ "${PARITY:-}" = 0 ] || [ -z "$last" ] || [ -z "$(parity_moved "$last" "$SHA")" ] || part parity deploy/ship/parity.sh --remembered
   part images images
   part clients clients
   for p in $parts; do if wait "${p#*:}"; then echo "ship: ${p%%:*} ready"; else bad="$bad ${p%%:*}"; tail -n 5 "$logs/prepare-${p%%:*}-$SHA.log"; fi; done
