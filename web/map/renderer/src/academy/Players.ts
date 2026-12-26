@@ -429,7 +429,8 @@ export class Players {
         if (!idle) {
             const m = this.npcs.getModel(type, -1, -1);
             if (!m) throw new Error(`no model for npc ${id}`);
-            idle = { frames: [buf.addModelAnimFrame(m, false)], framesAlpha: undefined, tops: [Players.top(m)] };
+            const a = buf.addModelAnimFrame(m, true); // its see-through faces (a pile of broken glass has no others)
+            idle = { frames: [buf.addModelAnimFrame(m, false)], framesAlpha: a[1] > 0 ? [a] : undefined, tops: [Players.top(m)] };
         }
         return { ...this.upload(buf), idle, walk, idleSeq, walkSeq, runSeqId, size: type.size || 1, used: 0 };
     }
