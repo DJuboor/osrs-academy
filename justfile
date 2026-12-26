@@ -91,11 +91,10 @@ prune *args:
 test:
     deploy/ship/slot.sh deploy/gate.sh
 
-# (about two minutes; its scripts run for real with ssh, docker and curl stood in for. The gate runs its config's and issues' alone)
-# deploy/'s own tests: the ship, the stack, the hosts' scripts, AWS, the load test
+# after a change under deploy/: the ship's and the hosts' scripts against stand-ins (the gate leaves them out)
 [group('operate a host')]
 test-deploy *args:
-    uv run -q --with pyyaml --with pytest pytest -q deploy "$@"
+    uv run -q --with pyyaml --with pytest pytest -q -p no:cacheprovider deploy "$@"
 
 # (main built in .worktrees/aws with config.aws.yaml, RA_CONFIG another: boot the dev world and read its log, then the
 # players' worlds and the services; --client-required: the worlds refuse older clients at login until they update themselves to

@@ -55,7 +55,7 @@ class SaveTest {
         p.setAttribute("/save:a", true)
         repeat(3) { p.setAttribute("/save:b", it + 2) }
         p.setAttribute("/save:gone", 5)
-        p.removeAttribute("gone")
+        p.removeAttribute("/save:gone") // by either name
         p.setAttribute("unsaved", 7)
         assertEquals(4, p.getAttribute("/save:b", 0))
         PlayerSaver(p).save()

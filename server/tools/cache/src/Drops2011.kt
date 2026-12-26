@@ -1,7 +1,6 @@
 package academy.cache
 
 import org.openrs2.cache.Cache
-import java.nio.file.Files
 import java.nio.file.Path
 
 /*
@@ -151,12 +150,15 @@ val COURT_LOC_ADDITIONS = listOf(
  * The court's two 634 interfaces, each into one of ours whole: the fingerprint match (986 -> 1190) and the jury (987 ->
  * 1191), exported by `rs601_cache.py 634 iface` and kept apart in rs601/634court (Dungeoneering's 634 interfaces move
  * every sprite of rs601/634 they find into their own ids, in group order). The models they show (the prints, the jurors'
- * figures, the frames) are 634's at fixed ids, [COURT_634_MODELS]; a sprite 530 has not alike goes to 9800-9899. The
+ * figures, the frames) are 634's at fixed ids, [COURT_634_MODELS]; a sprite 530 has not alike goes to 9800-9899, [COURT_634_SPRITES]. The
  * jurors' figures idle on 634's own seqs, [COURT_634_SEQS].
  */
 val COURT_634_IFACES = mapOf(986 to 1190, 987 to 1191)
 val COURT_634_MODELS: Map<Int, Int> = (listOf(25798) + (57722..57748)).withIndex().associate { (i, m) -> m to 161850 + i }
-val COURT_634_SPRITES = 9800..9899
+
+/** Every sprite they show to ours: the same id where 530's is alike. */
+val COURT_634_SPRITES = mapOf(537 to 537, 2283 to 9800, 3163 to 9801, 2284 to 9802, 1123 to 1123, 2043 to 2043, 831 to 831, 822 to 822,
+    1124 to 1124, 2285 to 9803, 2286 to 9804, 821 to 821, 827 to 827, 823 to 823, 2042 to 2042, 2038 to 2038, 1125 to 1125, 3164 to 9805, 826 to 826)
 
 /** The jurors' idle animations: 634's seqs (`RS634=1 rs575_cache.py seq`, rs634/) at fixed ids, the rest of the court's seq range. */
 val COURT_634_SEQS: Map<Int, Int> = ((14701..14711) + 12287).withIndex().associate { (i, s) -> s to 13729 + i }
@@ -169,25 +171,23 @@ fun portCourt634Interfaces(cache: Cache, dir: Path, dryRun: Boolean) {
         if (!dryRun) cache.write(a, g, f, io.netty.buffer.Unpooled.wrappedBuffer(bytes))
     }
     val court = dir.resolveSibling("634court")
-    val moved = HashMap<Int, Int>()
-    val free = COURT_634_SPRITES.iterator()
-    for ((from, _) in COURT_634_IFACES) for (f in court.resolve("iface/$from").toFile().list()!!) {
-        val d = Files.readAllBytes(court.resolve("iface/$from/$f"))
+    for ((g, to) in COURT_634_SPRITES) {
+        val mine = Pieces.read(listOf(court.resolve("sprite/$g.dat"), dir.resolve("sprite/$g.dat")).first { Pieces.exists(it) })
+        check(alike(mine, cache.readOrNull(8, g, 0)) == (g == to)) { "634 sprite $g -> $to: ours stays only where it is alike" }
+        if (g != to) write(8, to, 0, mine)
+    }
+    for ((from, _) in COURT_634_IFACES) for (f in Pieces.ids(court.resolve("iface/$from"))) {
+        val d = Pieces.read(court.resolve("iface/$from/$f.dat"))
         if (d[1].toInt() and 0x7f != 5) continue
         val at = 2 + (if (d[1].toInt() and 0x80 != 0) (2 until d.size).first { d[it] == 0.toByte() } - 1 else 0) + 17
         val g = java.nio.ByteBuffer.wrap(d, at, 4).int
-        if (g == -1 || g in moved) continue
-        val file = listOf(court.resolve("sprite/$g.dat"), dir.resolve("sprite/$g.dat")).first { Files.exists(it) }
-        val mine = Files.readAllBytes(file)
-        if (alike(mine, cache.readOrNull(8, g, 0))) continue
-        val to = free.next().also { moved[g] = it }
-        write(8, to, 0, mine)
+        check(g == -1 || g in COURT_634_SPRITES) { "634 sprite $g: not in COURT_634_SPRITES" }
     }
     for ((from, to) in COURT_634_IFACES) {
-        val files = court.resolve("iface/$from").toFile().list()!!.filter { it.endsWith(".dat") }.map { it.removeSuffix(".dat").toInt() }.sorted()
+        val files = Pieces.ids(court.resolve("iface/$from"))
         check(files == files.indices.toList()) { "634 interface $from: components not 0 until ${files.size}" }
-        for (f in files) write(INTERFACES, to, f, if601To530(Files.readAllBytes(court.resolve("iface/$from/$f.dat")), moved = moved, models = COURT_634_MODELS, seqs = COURT_634_SEQS))
-        println("634 interface $from -> $to: ${files.size} components, sprites moved $moved")
+        for (f in files) write(INTERFACES, to, f, if601To530(Pieces.read(court.resolve("iface/$from/$f.dat")), moved = COURT_634_SPRITES, models = COURT_634_MODELS, seqs = COURT_634_SEQS))
+        println("634 interface $from -> $to: ${files.size} components, sprites moved ${COURT_634_SPRITES.filter { it.key != it.value }}")
     }
     println("Court Cases' 634 interfaces: ${if (changed == 0) "nothing to change" else if (dryRun) "$changed would change" else "$changed changed"}")
 }

@@ -112,6 +112,8 @@ object GroupFinder {
         val shares = LinkedHashMap<String, Double>()
         /** People of a group on its way from one server to the next, there or not yet ([crossed], [arrived]): their places are kept meanwhile. */
         var coming = emptyList<String>()
+        /** The bars the Party Panel last had of each of them ([PartyStatus.bars]). */
+        val bars = HashMap<String, Map<String, Any?>>()
         /** Who led it when the first of them went. */
         var led: String? = null
 
@@ -531,7 +533,7 @@ object GroupFinder {
         val g = groupOf(p) ?: return null
         val m = g.member(p)!!
         return JSONObject(mapOf("id" to g.id, "activity" to g.activity.key, "leader" to (g.led ?: g.leader), "size" to g.size, "tanks" to g.tanks, "combat" to g.combat, "needs" to g.needs,
-            "loot" to g.loot, "kinds" to g.kinds, "first" to g.first, "people" to (g.coming + g.members.filter { human(it) }.map { it.name }).distinct(), "role" to m.role, "home" to m.home, "own" to m.lootShare,
+            "loot" to g.loot, "kinds" to g.kinds, "first" to g.first, "people" to (g.coming + g.members.filter { human(it) }.map { it.name }).distinct(), "role" to m.role, "home" to m.home, "own" to m.lootShare, "bars" to PartyStatus.bars(g),
             "dungeon" to Parties.carried(g)))
     }
 
@@ -540,6 +542,7 @@ object GroupFinder {
         val g = groupOf(p) ?: return
         g.led = g.led ?: g.leader
         g.coming += p.name
+        g.bars[p.name] = PartyStatus.bars(p)
         g.members.remove(g.member(p))
         g.clan.rank(p.name, ClanRank.NONE)
         val next = g.members.firstOrNull { human(it) } ?: return end(g, "")
@@ -562,6 +565,7 @@ object GroupFinder {
                 Parties.arrived(it, o["dungeon"] as? List<*>)
             }
         }
+        @Suppress("UNCHECKED_CAST") (o["bars"] as? Map<String, Map<String, Any?>>)?.let { g.bars += it }
         if (g.members.size >= g.size) return p.sendMessage("${g.name} is full.")
         val m = Member(p.name, p, kindOf(p), (o["role"] as String).takeIf { it in g.places() } ?: g.freePlace(), o["home"] as String?, o["own"] as Boolean)
         g.members.add(m)

@@ -3,23 +3,19 @@ package platform.bots.world
 import content.skill.fishing.FishingSpot
 import content.skill.mining.MiningNode
 import content.skill.woodcutting.WoodcuttingNode
-import core.game.container.Container
 import core.game.node.Node
 import core.game.node.entity.npc.NPC
-import core.game.node.entity.player.info.login.PlayerSaver
 import core.game.node.entity.player.link.request.trade.TradeModule
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.system.config.ServerConfigParser
-import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.zone.ZoneBorders
 import org.json.simple.JSONObject
 import platform.bots.BotExchange
 import platform.bots.BotTrade
-import platform.bots.minigames.BotNames
 import platform.bots.minigames.BotProfile
 import platform.bots.minigames.Competence
 import platform.bots.minigames.Crowd
@@ -233,51 +229,22 @@ object WorldBots : PopulationController("world") {
         (bot.memory.remove("ge:placed") as? BotExchange.Placed)?.let { BotExchange.collect(bot, it) }
     }
 
-    /**
-     * The residents as they stand, for the server after this one (platform.relay.Crossing): someone who plays on through an
-     * update has the same people about them. Who each is, wears, carries and wants, its town and its trip; what it was in the
-     * middle of it decides anew.
-     */
-    fun written(): List<JSONObject> = bots.filter { it.player.isActive && !it.retiring }.map { bot ->
-        val p = bot.player; val f = bot.profile; val l = p.location
-        fun items(c: Container) = c.toArray().withIndex().filter { it.value != null }.map { (slot, i) -> listOf(slot, i.id, i.amount) }
-        JSONObject().also { o ->
-            o["name"] = bot.name; o["at"] = listOf(l.x, l.y, l.z); o["faces"] = p.direction.ordinal
-            o["role"] = f.role; o["levels"] = f.levels.map { listOf(it.key, it.value) }; o["tier"] = f.gearTier; o["aggression"] = f.aggression; o["competence"] = f.competence.name
-            PlayerSaver(p).saveAppearance(o)
-            o["worn"] = items(p.equipment); o["carried"] = items(p.inventory)
-            val home = home(bot)
-            o["home"] = home.name; o["to"] = (bot.memory["w:to"] as? Home)?.name; o["leg"] = bot.memory["w:leg"]
-            o["trip"] = home.trips.indexOf(bot.memory["w:trip"])
-            o["keeps"] = BotTrade.keeps(bot).toList(); o["wants"] = BotTrade.wants(bot).map { it.id }
-        }
+    /** Nobody here is in a game: whatever it was at, it goes along to the next server and takes that up again. */
+    override fun inGame(bot: MinigameBot) = false
+
+    override fun remember(bot: MinigameBot, o: JSONObject) {
+        val home = home(bot)
+        o["home"] = home.name; o["to"] = (bot.memory["w:to"] as? Home)?.name; o["leg"] = bot.memory["w:leg"]
+        o["trip"] = home.trips.indexOf(bot.memory["w:trip"])
+        o["keeps"] = BotTrade.keeps(bot).toList(); o["wants"] = BotTrade.wants(bot).map { it.id }
     }
 
-    /** The residents of the server before this one ([written]), in place of those this one began with. */
-    @Suppress("UNCHECKED_CAST")
-    fun carryOn(residents: List<JSONObject>) {
-        if (residents.isEmpty() || !MinigameBots.enabled) return
-        clear()
-        fun ints(v: Any?) = (v as List<Number>).map { it.toInt() }
-        for (o in residents) try {
-            val (x, y, z) = ints(o["at"])
-            val home = HOMES.firstOrNull { it.name == o["home"] } ?: continue
-            val name = o["name"] as String
-            BotNames.take(name)
-            val bot = login(Location(x, y, z), name, BotProfile(o["role"] as String, (o["levels"] as List<*>).associate { ints(it).let { (s, n) -> s to n } },
-                (o["tier"] as Number).toInt(), (o["aggression"] as Number).toDouble(), Competence.valueOf(o["competence"] as String)))
-            val p = bot.player
-            for ((to, from) in listOf(p.equipment to "worn", p.inventory to "carried")) for (i in o[from] as List<*>) ints(i).let { (slot, id, n) -> to.replace(Item(id, n), slot) }
-            p.appearance.parse(o["appearance"] as JSONObject)
-            p.appearance.sync()
-            p.direction = Direction.values()[(o["faces"] as Number).toInt()]
-            bot.memory["w:home"] = home
-            HOMES.firstOrNull { it.name == o["to"] }?.let { bot.memory["w:to"] = it; bot.memory["w:legAt"] = bot.now }
-            home.trips.getOrNull((o["trip"] as Number).toInt())?.let { bot.memory["w:trip"] = it }
-            (o["leg"] as? String)?.let { leg(bot, it) }
-            BotTrade.carryOn(bot, ints(o["keeps"]), ints(o["wants"]))
-            bot.acted(Random.nextInt(0, 5))
-        } catch (e: Exception) { MinigameBots.failed("$key ${o["name"]}", e) }
+    override fun recall(bot: MinigameBot, o: JSONObject) {
+        val home = HOMES.first { it.name == o["home"] }
+        bot.memory["w:home"] = home
+        HOMES.firstOrNull { it.name == o["to"] }?.let { bot.memory["w:to"] = it; bot.memory["w:legAt"] = bot.now }
+        home.trips.getOrNull((o["trip"] as Number).toInt())?.let { bot.memory["w:trip"] = it }
+        (o["leg"] as? String)?.let { leg(bot, it) }
     }
 
     override fun think(bot: MinigameBot) {

@@ -177,7 +177,7 @@ object Rs699Def {
     fun translator(dir: java.nio.file.Path): (String, ByteArray) -> ByteArray = { rel, b ->
         when (val kind = rel.substringBefore('/')) {
             "loc", "npc", "obj", "spot", "bas" -> to634(kind, b)
-            "frames" -> { val base = { id: Int -> java.nio.file.Files.readAllBytes(dir.resolve("base/$id.dat")) }
+            "frames" -> { val base = { id: Int -> Pieces.read(dir.resolve("base/$id.dat")) }
                 if ((((b[0].toInt() and 0xff) shl 8) or (b[1].toInt() and 0xff)) <= RS530_LAST.BASE) frame634(b, base) else frame(b, base) }
             else -> b
         }

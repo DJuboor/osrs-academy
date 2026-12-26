@@ -43,7 +43,7 @@ if [ "${CLEAN:-0}" != 1 ] && ! ssh $S "test -d $D/server/target/classes"; then
 fi
 # server/ with its game cache and the cache tool's sources (a few tests read tools/cache/src/Edits.kt)
 rsync -a --delete --exclude /target --exclude /src --exclude /tools/cache/target --exclude /tools/cache/base \
-  --exclude /tools/cache/osrs --exclude /tools/cache/models --exclude 'data/cache.build' --exclude 'data/players' \
+  --exclude /tools/cache/osrs --exclude /tools/cache/osrs.zip --exclude /tools/cache/models --exclude 'data/cache.build' --exclude 'data/players' \
   --exclude 'data/logs' --exclude 'data/academy/quest-helper/drafts' --filter 'P data/academy/quest-helper/' server/ $S:$d/server/ || exit 2
 # the sources by content, not by time: an unchanged file keeps the time it was built at and a changed one takes now, so
 # Maven compiles exactly what changed (no touching files before a rerun). A Java file or test resource gone takes its

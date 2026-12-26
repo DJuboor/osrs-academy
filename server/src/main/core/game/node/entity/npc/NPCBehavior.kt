@@ -48,6 +48,13 @@ open class NPCBehavior(vararg val ids: Int = intArrayOf()) : ContentInterface {
     open fun beforeDamageReceived(self: NPC, attacker: Entity, state: BattleState) {}
 
     /**
+     * academy: how much of a [hit] this NPC takes, asked of each as it lands: a swing's, an enchanted bolt's own, a recoil's, a poison's.
+     * @param self the NPC instance this behavior belongs to
+     * @param state the swing's state, null for damage that is no swing.
+     */
+    open fun takes(self: NPC, hit: Int, state: BattleState?): Int = hit
+
+    /**
      * Called after this NPC receives damage, and allows you to adjust the battlestate if needed.
      * @param self the NPC instance this behavior belongs to
      * @param attacker the entity attacking this NPC

@@ -3,7 +3,6 @@ package academy.cache
 import io.netty.buffer.Unpooled
 import org.openrs2.crypto.SymmetricKey
 import java.io.ByteArrayOutputStream
-import java.nio.file.Files
 import java.nio.file.Path
 
 /**
@@ -334,7 +333,7 @@ object OsrsMap {
             .minByOrNull { it.second }!!.first + 1
 
     fun floors(osrsDir: Path, kind: String, ours: Map<Int, ByteArray>, max: Int): (Int) -> Int = { raw ->
-        val want = colour(Files.readAllBytes(osrsDir.resolve("floor/$kind/${raw - 1}.dat")), kind)
+        val want = colour(Pieces.read(osrsDir.resolve("floor/$kind/${raw - 1}.dat")), kind)
         val same = colour(ours[raw - 1], kind)
         when {
             want == null -> raw.also { check(raw - 1 in ours) { "$kind ${raw - 1}: no colour and none here" } }
@@ -353,7 +352,7 @@ fun editOsrsRegions(root: Path, dryRun: Boolean) {
         val underlays530 = floors530(1)
         val overlays530 = floors530(4)
         val keys = MapKeys(root)
-        fun file(name: String) = Files.readAllBytes(osrsDir.resolve(name))
+        fun file(name: String) = Pieces.read(osrsDir.resolve(name))
         // each OSRS loc placed, a multiloc as its first child (or the one its port [OsrsRegion.shows])
         val shows = OSRS_REGIONS.flatMap { it.shows.entries }.associate { it.key to it.value }
         fun shown(id: Int): Int { shows[id]?.let { return it }; val c = OsrsMap.children(file("loc/$id.dat")); return if (c.isEmpty()) id else shown(c.first()) }

@@ -52,7 +52,7 @@ container, `academy-<world>-relay-1` (`platform.relay.Relay`, `world.relay.yml`)
 and every player's connection. It runs the image `academy-relay:<sha>` named in `<world>/relay`; no ship restarts it, and
 `stack.sh relay <world>` moves it to a newer build with one more plain restart. A ship starts the standby as above, and
 `stack.sh handover <world>` then has the running server hand its players over as they play (`POST /api/update/handover`,
-to the standby's `PASSAGE_PORT`; its own bots are in the world 40 s before the first of them), polls `GET /api/update` until it says `done`, stops it and gives the standby its name.
+to the standby's `PASSAGE_PORT`; the bots about them go along, `platform.bots.Along`), polls `GET /api/update` until it says `done`, stops it and gives the standby its name.
 There is no countdown and no restart to fall back on: when the standby does not hold, or the running server does not answer
 or says `failed`, the standby is removed, the running server goes on with everyone on it, and the ship exits non-zero
 before the services, the push and the notes. While players are on both servers `<world>/moving` is there and no other
@@ -98,9 +98,9 @@ are published from `research/` by `just research publish <name>`, pinned by comm
 runs the pinned image and restarts a service whose image changed. Without the pinned image or a registry (a clone of the
 public repository) both are built on the host from this tree.
 
-Each script's header says what it does and who runs it; its `test_*.py` sits beside it (`just test-deploy`, about two
-minutes; the gate runs config.py's and `deploy/issues/`' alone). `deploy/issues/` (`just bugs`, `just tests`) is the only side that talks to GitHub, with the
-developer's own `gh` login.
+Each script's header says what it does and who runs it; its `test_*.py` sits beside it (`just test-deploy`, which the gate
+does not run). `deploy/issues/` (`just bugs`, `just tests`) is the only side that talks to GitHub, with the developer's own
+`gh` login.
 
 ---
 

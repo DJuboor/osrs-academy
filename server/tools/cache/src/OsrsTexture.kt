@@ -3,7 +3,6 @@ package academy.cache
 import io.netty.buffer.Unpooled
 import org.openrs2.cache.Cache
 import java.io.ByteArrayOutputStream
-import java.nio.file.Files
 import java.nio.file.Path
 
 /**
@@ -65,7 +64,7 @@ fun editOsrsTextures(root: Path, dryRun: Boolean) {
         val writes = linkedMapOf<Triple<Int, Int, Int>, Pair<String, ByteArray>>()
         val table = TextureTable(cache.readOrNull(26, 0, 0)!!)
         for (t in NEW_TEXTURES) {
-            writes[Triple(8, t.sprite, 0)] = "sprite ${t.sprite} (OSRS ${t.osrsSprite})" to Files.readAllBytes(osrsDir.resolve("sprite/${t.osrsSprite}.dat"))
+            writes[Triple(8, t.sprite, 0)] = "sprite ${t.sprite} (OSRS ${t.osrsSprite})" to Pieces.read(osrsDir.resolve("sprite/${t.osrsSprite}.dat"))
             // the op graph names its sprite once, as a u16
             val like = cache.readOrNull(9, t.like, 0)!!
             val at = (0 until like.size - 1).filter { ((like[it].toInt() and 0xff) shl 8 or (like[it + 1].toInt() and 0xff)) == t.likeSprite }

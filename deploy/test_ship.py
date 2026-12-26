@@ -77,12 +77,17 @@ def ship(tmp_path):
     stubs.mkdir()
     (stubs / "uv").write_text(f"""#!/bin/sh
 case "$*" in *"get host"|*" host "*) echo local ;; *"get data_dir") echo {tmp_path} ;; *"get dev_worlds") echo dev ;;
-  *"get player_worlds") echo express quest normal ;; *"get worlds") echo dev express quest normal ;; *" env "*) echo AGENT_PORT=1 ;; esac
+  *"get player_worlds") echo express quest normal ;; *"get worlds") echo dev express quest normal ;; *" env "*) for w; do :; done; echo AGENT_PORT=$w ;; esac
 """)
-    # a world says how many are on it, and takes its countdown
+    # a world's port is its name here; it says how many people it has as <tmp>/people does ("express 7"), and any other request is a countdown
     (stubs / "curl").write_text(f"""#!/bin/sh
-case "$*" in */api/worlds) echo '{{"people": 0}}' ;; *) cat > /dev/null; echo countdown >> {tmp_path}/calls; echo '{{}}' ;; esac
+cat > /dev/null
+for url; do :; done
+case "$url" in */api/worlds) w=${{url#*localhost:}}; echo "{{\\"people\\": $(sed -n "s/^${{w%%/*}} //p" {tmp_path}/people)}}"; exit ;; esac
+echo countdown >> {tmp_path}/calls
+echo '{{}}'
 """)
+    (tmp_path / "people").touch()
     for f in stubs.iterdir():
         f.chmod(0o755)
 
@@ -146,6 +151,15 @@ def test_a_world_that_does_not_hand_over_stays_as_it_is_and_ends_the_ship(ship):
     # Then the others have moved, it is never restarted, and nothing after the worlds is done
     assert code == 1 and "NOT on" in out and "quest. Their old servers run on" in out
     assert "stack.sh handover normal" in calls and "stack.sh up services" not in calls and not {"stack.sh up quest", "stack.sh go quest", "countdown"} & set(calls)
+
+
+def test_the_world_with_the_fewest_people_moves_first(ship, tmp_path):
+    # Given seven people on express, two on the quest world, and a normal world that does not say
+    (tmp_path / "people").write_text("express 7\nquest 2\n")
+    code, out, calls = ship(relayed=ALL)
+    # Then whoever holds the fullest world's move holds no other world's
+    assert code == 0, out
+    assert [c.split()[-1] for c in calls if c.startswith("stack.sh standby ")] == ["dev", "normal", "quest", "express"]
 
 
 def test_a_world_with_no_room_beside_the_others_moves_after_them(ship, tmp_path):

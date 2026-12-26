@@ -97,6 +97,8 @@ object SoulWarsBots : PopulationController("sw") {
         return SoulWarsGame.waitingTeamOf(p) != null && bot.side != null
     }
 
+    override fun inGame(bot: MinigameBot) = SoulWarsGame.teamOf(bot.player) != null
+
     private fun waitingPeople() = SoulWarsGame.waiting.values.flatten().filter { isPerson(it) }
 
     /** Bots per side in the rooms: two fifths of the population each, so a few stay in the camp. */
