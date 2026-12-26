@@ -1,9 +1,13 @@
-"""deploy/client_files.py: the client's files as a ship lays them out for the TLS proxy, and the proxy's route to them."""
+"""deploy/client_files.py: the client's files as a ship lays them out for the TLS proxy, and the proxy's route to them;
+webclient/scripts/place.sh: the browser client's."""
 
 import hashlib
 import importlib.util
 import json
+import os
 import re
+import shutil
+import subprocess
 import zipfile
 from pathlib import Path
 
@@ -58,3 +62,38 @@ def test_a_build_the_proxy_would_not_name_is_refused(tmp_path):
     with pytest.raises(SystemExit):
         client_files.place(j, tmp_path / "s", tmp_path / "s", "line", tmp_path / "out", [])
     assert not (tmp_path / "out").exists()
+
+
+def test_every_file_a_browser_page_names_stays_on_the_host(tmp_path):
+    # Given a host that is this machine, and the tools place.sh asks (the settings, the build) answering for it
+    web, bin_, play = tmp_path / "tree/webclient", tmp_path / "bin", tmp_path / "data/web/play"
+    shutil.copytree(ROOT / "webclient/scripts", web / "scripts")
+    shutil.copytree(ROOT / "webclient/page", web / "page")
+    bin_.mkdir()
+    (bin_ / "git").write_text("#!/bin/sh\necho $BUILD\n")
+    (bin_ / "uv").write_text(f"""#!/bin/sh
+case "$*" in *"get login_modulus") echo 7 ;; *"get brand") echo Academy ;; *"get host") echo local ;; *"get data_dir") echo {tmp_path}/data ;;
+*"get web_play") echo True ;; *"get domain") echo example.org ;; *web-client) echo '{{}}' ;; esac
+""")
+    for f in bin_.iterdir():
+        f.chmod(0o755)
+
+    def placed(build: str, *pieces: str) -> None:
+        site = web / "target/site"
+        shutil.rmtree(site, ignore_errors=True)
+        (site / "cache").mkdir(parents=True)
+        for f in ("client.wasm", "client.wasm-runtime.js", "files.pack"):
+            (site / f).write_text(f)
+        for piece in pieces:
+            (site / "cache" / piece).write_text(piece)
+        (site / "cache.json").write_text(json.dumps(pieces))
+        (site / "build.txt").write_text(f"{build} 7\n")
+        subprocess.run([web / "scripts/place.sh"], check=True, env={**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "BUILD": build})
+
+    # When builds are placed one after another, each with its own index and a last piece they share
+    for n, build in enumerate(("1aaaaaa", "2bbbbbb", "3cccccc", "4dddddd")):
+        placed(build, f"{n:020x}.idx", f"{n + 16:020x}.bin", f"{255:020x}.bin")
+    # Then the three newest are there with every file they name, and what only the oldest named is gone
+    kept = {p.parent.name: json.loads(p.read_text()) for p in play.glob("*/cache.json")}
+    assert sorted(kept) == ["2bbbbbb", "3cccccc", "4dddddd"]
+    assert sorted(p.name for p in (play / "cache").iterdir()) == sorted({name for names in kept.values() for name in names})

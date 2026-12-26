@@ -36,5 +36,7 @@ else to="$host:${data#\~/}/web/play"; on() { ssh "$host" "$1"; }; on "mkdir -p $
 rsync -a --ignore-existing "$out/cache" "$to/"
 rsync -a "$out/$build" "$to/"
 rsync -a "$out/config.json" "$out/index.html" "$to/"
-on "cd $data/web/play && touch $build && ls -1dt */ | grep -v '^cache/' | tail -n +4 | xargs rm -rf; cd cache && ls | grep -v -F -f <(cat ../*/cache.json | tr -d '[]\" ' | tr , '\n') | xargs rm -f"
+on "cd $data/web/play && touch $build && ls -1dt */ | grep -v '^cache/' | tail -n +4 | xargs rm -rf; cd cache && ls | grep -v -F -f <(grep -ohE '[0-9a-f]+[.](idx|bin)' ../*/cache.json) | xargs rm -f"
+# a page short of a file still plays, slowly: it asks the game's own connection for everything, so that is a failure here
+on "cd $data/web/play/cache && grep -ohE '[0-9a-f]+[.](idx|bin)' ../$build/cache.json | xargs ls >/dev/null"
 echo "the browser client $build is at https://play.$(cfg get domain)/"
