@@ -151,6 +151,13 @@ class BankSetupsTest {
         return null
     }
 
+    /** Right after a sort each tab holds its items in the pattern's reading order (two stacks of one item, of different charges, side by side), and no others. */
+    private fun unlike(p: Player): String? {
+        val shown = pattern(p).split('|').filter { it.isNotEmpty() }.associate { r -> r.split('~').let { it[1].toInt() to it[2].split(' ').filter { c -> c.isNotEmpty() && c[0] != '_' && 'c' !in c && 'o' !in c }.map { c -> c.takeWhile(Char::isDigit).toInt() }.filter { id -> p.bank.getSlot(Item(id)) >= 0 } } }
+        for (t in 0..8) { val held = ids(p, t).fold(ArrayList<Int>()) { l, id -> if (l.lastOrNull() != id) l.add(id); l }; if (held != shown[t].orEmpty()) return "tab $t holds $held and shows ${shown[t]}" }
+        return null
+    }
+
     // ---- nothing is lost
 
     private val pool = intArrayOf(995, 1163, 1127, 1079, 1201, 4131, 1247, 1237, 5730, 2503, 2497, 2491, 857, 841, 861, 892, 890, 1381, 565, 560, 563, 561, 562, 558, 556, 385, 9791, 9790, 9789,
@@ -186,14 +193,24 @@ class BankSetupsTest {
     @Test fun nothingClickedOrDraggedMakesLosesSplitsOrJoinsAnItem() {
         val p = player("banksetupsafe")
         val found = LinkedHashMap<String, String>()
-        for (seed in 1..1500) {
+        var sorts = 0; var pinned = 0
+        for (seed in 1..2500) {
             val rnd = Random(seed)
             randomBank(p, rnd)
             var expected = contents(p)
             var untidy = broken(p) != null
             val log = ArrayList<String>()
+            if (rnd.nextInt(4) > 0) { // most are sorted by a setup already, and half of those have its screen open again
+                click(p, SORT, 0, 1); click(p, BAR, rnd.nextInt(4)); if (rnd.nextBoolean()) click(p, BAR, 4); if (rnd.nextInt(3) == 0) click(p, BAR, 5)
+                click(p, BAR, 7)
+                val now = contents(p)
+                (broken(p) ?: unlike(p) ?: if (now != expected) "the items: gone ${expected - now.toSet()} come ${now - expected.toSet()}" else null)?.let { found.putIfAbsent("first sort", "seed $seed: $it") }
+                untidy = false; sorts++
+                if (rnd.nextBoolean()) { click(p, SORT, 0, 1); if (rnd.nextBoolean()) click(p, BAR, 6) }
+            }
             for (step in 0 until 30) {
                 val what: String
+                val closed = state(p).screen.mode
                 val n = p.bank.itemCount().coerceAtLeast(1)
                 try {
                     when (rnd.nextInt(17)) {
@@ -230,14 +247,16 @@ class BankSetupsTest {
                 // only which placeholder of one item, of whichever charge, stands is the withdrawal's own matter
                 val same = if (what == "a withdrawal and a deposit") (now + p.inventory.toArray().filterNotNull().map { it.toUnnotedItem() }.map { Triple(it.id, it.charge, it.amount) }).filter { it.third > 0 }.groupBy { it.first to it.second }.mapValues { (_, v) -> v.sumOf { it.third } } ==
                     expected.filter { it.third > 0 }.associate { (it.first to it.second) to it.third } else now == expected
-                val why = (if (!same) "the items: gone ${expected - now.toSet()} come ${now - expected.toSet()}" else null) ?: { if (untidy) { p.bank.tidy(); untidy = false }; broken(p) }()
+                val why = (if (!same) "the items: gone ${expected - now.toSet()} come ${now - expected.toSet()}" else null) ?: { if (untidy) { p.bank.tidy(); untidy = false }; broken(p) ?: if (what == "bar 7" && closed != state(p).screen.mode) unlike(p).also { sorts++ } else null }()
                 if (why != null) { found.putIfAbsent(what.replace(Regex("-?\\d+"), "#") + why.take(12), "seed $seed step $step: $why after ${log.takeLast(6)}"); break }
                 expected = now
+                if (state(p).setup?.pins?.values?.any { it.isNotEmpty() } == true) pinned++
                 p.inventory.clear() // what cannot be banked, or finds no room
             }
             if (found.size > 6) break
         }
         assertTrue(found.isEmpty(), "\n" + found.values.joinToString("\n"))
+        assertTrue(sorts > 1500 && pinned > 10000, "$sorts sorts and $pinned steps with items moved by hand: too few to tell")
     }
 
     @Test fun undoPutsBackExactlyWhatWasThereAndASecondSortMovesNothing() {
@@ -255,7 +274,7 @@ class BankSetupsTest {
             fun now() = p.bank.toArray().filterNotNull().map { "${it.id} ${it.charge} ${it.amount}" } to p.bank.tabStartSlot.toList()
             val before = now()
             click(p, BAR, 7)
-            assertNull(broken(p), "seed $seed")
+            assertNull(broken(p) ?: unlike(p), "seed $seed")
             val sorted = now()
             val pattern = pattern(p)
             assertEquals(5 or 2, getVarp(p, 3511) and 7)

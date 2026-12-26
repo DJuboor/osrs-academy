@@ -45,7 +45,7 @@ Right-click Sort (hold it on a phone) for '''Set up sort'''. Your bank is shown 
 * '''Missing''' outlines the pieces you lack of armour sets you own two or more pieces of. Outlines take no bank space.
 * '''Customise''' lists every group with its tab. View a tab and click the groups that go in it, or drag a group to a tab or before another group, with Auto tabs on or off. Under Layouts each group has its own: armour sets across, down or by slot, potions with their doses together, herbs in pairs. The star turns a gold line on or off and the arrow turns the order round. Undo takes back your last changes, and Reset gives the style's own layout.
 * '''Moving an item by hand''' in a sorted bank keeps it there when you sort, with a small gold mark. Drag it to another place, or to a tab to have it always go to that tab; on the setup screen, drag it to a group or tab. Right-click it for '''Let Sort place it'''.
-* '''Deposits''' go to the place kept for the item, else to the end of its group's tab. A tab you chose with New items here comes first.
+* '''Deposits''' go back to the place kept for the item. Something new goes to the tab you chose with New items here, if you chose one, else to the end of its group's tab.
 
 === Clean up bank ===
 Right-click Sort for '''Clean up bank''': your items under Junk, Outgrown gear and ammo, Stacks worth under 10k, and Everything else. Click the ones you don't want, or Mark all under a heading, then '''Destroy''': one question shows all of them before they go. Items worth 100,000 or more each, untradeable items and quest items are locked until you right-click them for Unlock, and an item the game doesn't let you drop or destroy can't be marked. '''Take back''' returns what you destroyed, until you log out.
