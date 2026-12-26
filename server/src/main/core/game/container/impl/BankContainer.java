@@ -457,6 +457,9 @@ public final class BankContainer extends Container {
 	/** academy: the bank's item in [slot] to the end of [tab] (10, View all: out of the tabs, to the end); a tab left empty closes. */
 	public void moveToTab(int slot, int tab) {
 		tab = dropTab(tab);
+		if (tab > LAST_TAB && tab != 10) {
+			return; // all eight tabs hold something: there is no ninth
+		}
 		int secondSlot = tab != 10 ? tabStartSlot[tab] + getItemsInTab(tab) : freeSlot() < 0 ? capacity() : freeSlot();
 		int from = getTabByItemSlot(slot);
 		if (secondSlot > slot) {

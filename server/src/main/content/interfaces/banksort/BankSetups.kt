@@ -123,9 +123,11 @@ object BankSetups {
 
     // ---- what the client is told
 
-    @JvmStatic fun send(player: Player) {
-        if (!player.interfaceManager.hasMainComponent(BANK)) return
-        val state = sorted(player)?.takeIf { open(player) }
+    @JvmStatic fun send(player: Player) { if (player.interfaceManager.hasMainComponent(BANK)) show(player) }
+
+    /** As [send], for a bank that is just being opened. */
+    fun show(player: Player) {
+        val state = sorted(player)?.takeIf { !GroupStorage.shown(player) }
         sendString(player, state?.let(::text).orEmpty(), BANK, PATTERN)
         setVarp(player, VARP, 1 or (if (known(player)?.saved == true) 2 else 0) or (if (undoable(player)) 4 else 0))
     }
@@ -169,19 +171,24 @@ object BankSetups {
             val has = out.map { it.id }.toSet()
             out += BankFacts.missing(out + carried.filter { it !in has }.map { BankFacts.of(it, 0) }).filter { it.id !in has }
         }
-        return out
+        return out.sortedWith(ALIKE) // what stands where never hangs on the order the bank had
     }
+
+    private val ALIKE = compareBy<Piece>({ Piece.KINDS.indexOf(it.kind) }, { it.order }, { it.id })
+
+    /** [style] as it comes, for the player's bank; each group once. */
+    fun styled(player: Player, state: BankState, style: Int, was: Setup? = null): Setup = copy(BankPlan.style(style, pieces(player, state), was))
 
     /** The player's setup, made or brought up to date with the bank: Auto tabs' own tabs for what it holds, or the bank's own tabs. */
     fun prepare(player: Player, state: BankState): Setup {
         val bank = player.bank
         bank.tidy()
-        val setup = state.setup ?: BankPlan.style(BankPlan.COMBAT, pieces(player, state)).also {
+        val setup = state.setup ?: styled(player, state, BankPlan.COMBAT).also {
             // the "new items" tab the bank makes by itself is no tab of the player's
             it.auto = used(bank) == 0 || used(bank) == 1 && bank.markedTab == 1 && !bank.isMarkChosen
             state.setup = it
         }
-        if (!state.laid) BankPlan.style(setup.style, pieces(player, state), setup).autoTabs.let { made ->
+        if (!state.laid) styled(player, state, setup.style, setup).autoTabs.let { made ->
             setup.autoTabs.tabs.clear(); setup.autoTabs.tabs.addAll(made.tabs)
             setup.autoTabs.free.clear(); setup.autoTabs.free.addAll(made.free)
         }

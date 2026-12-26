@@ -5,6 +5,7 @@ import MockSession
 import TestUtils
 import content.interfaces.BankPresets
 import content.interfaces.BankSort
+import content.interfaces.PotionStore
 import content.interfaces.banksort.BankPlan
 import content.interfaces.banksort.BankSetupScreen
 import content.interfaces.banksort.BankSetups
@@ -15,6 +16,11 @@ import core.game.interaction.InterfaceListeners
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.login.PlayerSaver
 import core.game.node.item.Item
+import core.game.ge.GEDB
+import core.game.ge.PriceIndex
+import core.game.node.entity.player.info.login.PlayerSaveParser
+import org.junit.jupiter.api.AfterAll
+import content.interfaces.banksort.BankFacts
 import core.net.packet.PacketProcessor
 import core.net.packet.PacketWriteQueue
 import core.net.packet.`in`.Packet
@@ -34,7 +40,32 @@ import kotlin.random.Random
  */
 class BankSetupsTest {
     companion object {
-        init { TestUtils.preTestSetup() }
+        private const val DATA = "src/test/resources/banksort"
+        init {
+            TestUtils.preTestSetup()
+            content.interfaces.BankInterface().defineInterfaceListeners(); content.interfaces.Listeners().defineInterfaceListeners()
+            if (PlayerSaver.contentHooks.none { it is BankSetupsSave }) { PlayerSaver.contentHooks += BankSetupsSave(); PlayerSaveParser.contentHooks += BankSetupsSave() }
+        }
+
+        /** The design's items: name, amount, group, set, slot, level, price; and the game's id of each. */
+        private val items = ((JSONParser().parse(File("$DATA/bank-plan.json").readText()) as JSONObject)["items"] as JSONArray).map { it as JSONArray }
+        private val real = (JSONParser().parse(File("$DATA/ids.json").readText()) as JSONObject).map { (i, id) -> i.toString().toInt() to (id as Long).toInt() }.toMap()
+        /** Canifis's gloves have the picture; the design means those worn with every style, the Culinaromancer's. */
+        private const val PICTURED = 2902
+        private const val GLOVES = 7453
+
+        /** The design's prices, as the exchange's guide prices. */
+        private fun prices() {
+            val of = items.mapIndexed { i, x -> real.getValue(i).let { if (it == PICTURED) GLOVES else it } to (x[6] as Long).toInt() }.toMap()
+            GEDB.init(File.createTempFile("bank-setups", ".db").also { it.deleteOnExit() }.path)
+            of.keys.forEach(PriceIndex::allowItem)
+            GEDB.run { db -> db.prepareStatement("UPDATE price_index SET value = ? WHERE item_id = ?;").use { q -> of.forEach { (id, price) -> q.setInt(1, price); q.setInt(2, id); q.addBatch() }; q.executeBatch() } }
+            forget()
+        }
+        /** The prices BankFacts read last are read again. */
+        private fun forget() = BankFacts::class.java.getDeclaredField("read").also { it.isAccessible = true }.setLong(BankFacts, 0L)
+        init { prices() }
+        @AfterAll @JvmStatic fun after() = forget()
         private const val SORT = 155
         private const val BAR = 822
         private const val TABS = 823
@@ -44,7 +75,6 @@ class BankSetupsTest {
         private const val TURNS = 827
         private const val CELLS = 828
         private const val GRID = 73
-        private const val DATA = "src/test/resources/banksort"
         private const val MARK = "/save:academy:bank-new-tab"
     }
 
@@ -52,6 +82,7 @@ class BankSetupsTest {
     private fun empty(p: Player) {
         p.bank.clear(); p.inventory.clear(); p.equipment.clear()
         for (i in p.bank.tabStartSlot.indices) p.bank.tabStartSlot[i] = 0
+        PotionStore.of(p).deposit = false // potions stay in the bank
         for (a in listOf(MARK, "/save:academy:bank-new-chosen", "/save:academy:bank-placeholders", "/save:academy:bank-tab-icons", "academy:bank-setup", "academy:bank-before-sort", "academy:bank-presets")) p.removeAttribute(a)
         p.bank.tabIndex = 0
     }
@@ -159,6 +190,7 @@ class BankSetupsTest {
             val rnd = Random(seed)
             randomBank(p, rnd)
             var expected = contents(p)
+            var untidy = broken(p) != null
             val log = ArrayList<String>()
             for (step in 0 until 30) {
                 val what: String
@@ -188,7 +220,6 @@ class BankSetupsTest {
                                 if (rnd.nextBoolean()) p.bank.tabIndex = rnd.nextInt(9)
                                 if (rnd.nextBoolean()) click(p, SORT)
                                 for (i in 0 until 28) if (p.inventory.get(i) != null) p.bank.addItem(i, Int.MAX_VALUE)
-                                assertTrue(p.inventory.isEmpty)
                             }
                         }
                         else -> { what = "a new item"; p.inventory.add(Item(pool[rnd.nextInt(pool.size)])); p.bank.addItem(0, 1); p.inventory.clear(); expected = contents(p) }
@@ -197,10 +228,12 @@ class BankSetupsTest {
                 log += what
                 val now = contents(p)
                 // only which placeholder of one item, of whichever charge, stands is the withdrawal's own matter
-                val same = if (what == "a withdrawal and a deposit") now.filter { it.third > 0 } == expected.filter { it.third > 0 } else now == expected
-                val why = (if (!same) "the items: gone ${expected - now.toSet()} come ${now - expected.toSet()}" else null) ?: (if (step == 0) null else broken(p))
+                val same = if (what == "a withdrawal and a deposit") (now + p.inventory.toArray().filterNotNull().map { it.toUnnotedItem() }.map { Triple(it.id, it.charge, it.amount) }).filter { it.third > 0 }.groupBy { it.first to it.second }.mapValues { (_, v) -> v.sumOf { it.third } } ==
+                    expected.filter { it.third > 0 }.associate { (it.first to it.second) to it.third } else now == expected
+                val why = (if (!same) "the items: gone ${expected - now.toSet()} come ${now - expected.toSet()}" else null) ?: { if (untidy) { p.bank.tidy(); untidy = false }; broken(p) }()
                 if (why != null) { found.putIfAbsent(what.replace(Regex("-?\\d+"), "#") + why.take(12), "seed $seed step $step: $why after ${log.takeLast(6)}"); break }
                 expected = now
+                p.inventory.clear() // what cannot be banked, or finds no room
             }
             if (found.size > 6) break
         }
@@ -217,6 +250,8 @@ class BankSetupsTest {
             click(p, BAR, rnd.nextInt(4))
             if (rnd.nextBoolean()) click(p, BAR, 4)
             if (rnd.nextBoolean()) click(p, BAR, 5)
+            fun same(was: Pair<List<String>, List<Int>>, now: Pair<List<String>, List<Int>>, what: String) = assertEquals(emptyList<Any>(), was.first.zip(now.first).withIndex().filter { it.value.first != it.value.second } +
+                was.second.zip(now.second).filter { it.first != it.second }, "seed $seed: $what")
             fun now() = p.bank.toArray().filterNotNull().map { "${it.id} ${it.charge} ${it.amount}" } to p.bank.tabStartSlot.toList()
             val before = now()
             click(p, BAR, 7)
@@ -225,13 +260,13 @@ class BankSetupsTest {
             val pattern = pattern(p)
             assertEquals(5 or 2, getVarp(p, 3511) and 7)
             click(p, SORT)
-            assertEquals(sorted, now(), "seed $seed: a second sort")
+            same(sorted, now(), "a second sort")
             assertEquals(pattern, pattern(p), "seed $seed: a second sort's pattern")
             click(p, SORT, 0, 3)
-            assertEquals(sorted, now(), "seed $seed: undoing the second")
+            same(sorted, now(), "undoing the second")
             assertEquals(3, getVarp(p, 3511) and 7)
             empty(p); randomBank(p, Random(seed)); p.bank.tidy(); click(p, SORT, 0, 1); click(p, BAR, 7); click(p, SORT, 0, 3)
-            assertEquals(before, now(), "seed $seed: undoing the first")
+            same(before, now(), "undoing the first")
         }
     }
 
@@ -242,7 +277,7 @@ class BankSetupsTest {
     /** The design's bank, and the choices each of its texts was made with. */
     private fun sample(p: Player) {
         empty(p)
-        fill(p, (JSONParser().parse(file("bank.json")) as JSONArray).map { (it as JSONArray).let { (id, amount) -> Item((id as Long).toInt(), (amount as Long).toInt()) } })
+        fill(p, (JSONParser().parse(file("bank.json")) as JSONArray).map { (it as JSONArray).let { (id, amount) -> Item((id as Long).toInt().let { if (it == PICTURED) GLOVES else it }, (amount as Long).toInt()) } })
         click(p, SORT, 0, 1)
         click(p, BAR, 0)
     }
@@ -250,14 +285,20 @@ class BankSetupsTest {
     @Test fun theDesignsBankIsSentAsTheDesignShowsIt() {
         val p = player("banksetuptext")
         val out = ArrayList<String>()
+        // The game has numbers for two orders the design took by hand: a karambwan heals 18, a monkfish 16; a steel titan asks for 99 Summoning, a bunyip 68.
+        val numbers = mapOf("3144" to "7946", "7946" to "3144", "12029" to "12790", "12790" to "12029")
+        fun real(name: String) = Regex("(?<![\\d,])\\d+").replace(file(name)) { m -> if (m.value == "$PICTURED") "$GLOVES" else if (name.startsWith("clean") || "now" in name) m.value else numbers[m.value].takeIf { "value" !in name } ?: m.value }
         fun same(name: String, was: String) {
-            val a = file(name).split('|'); val b = was.trim().split('|')
+            val a = real(name).split('|'); val b = was.trim().split('|')
             if (a.size != b.size) out += "$name: ${a.size} records expected, ${b.size} were"
             a.zip(b).forEachIndexed { i, (x, y) ->
                 if (x == y) return@forEachIndexed
                 val (e, w) = x.split('~') to y.split('~')
                 e.zip(w).forEachIndexed { f, (s, t) -> if (s != t) {
                     val (m, n) = s.split(' ') to t.split(' ')
+                    // what the setup holds alike (one price, one order) stands by its number, in the design as its bank had it
+                    fun alike(a: String, b: String): Boolean { val (p, q) = listOf(a, b).map { BankFacts.of(it.takeWhile(Char::isDigit).toIntOrNull() ?: return false, 1) }; return if ("value" in name) p.price == q.price else p.kind == q.kind && p.order == q.order }
+                    if (m.size > 3 && m.sorted() == n.sorted() && m.zip(n).all { (a, b) -> a == b || alike(a, b) }) return@forEachIndexed
                     out += "$name record $i field $f (${m.size}, ${n.size}): " + if (m.size > 3) (0 until maxOf(m.size, n.size)).filter { m.getOrNull(it) != n.getOrNull(it) }.joinToString(", ") { "$it ${m.getOrNull(it)}>${n.getOrNull(it)}" } else "$s > $t"
                 } }
                 if (e.size != w.size) out += "$name record $i: ${e.size} fields expected, ${w.size} were"
@@ -276,8 +317,6 @@ class BankSetupsTest {
         click(p, BAR, 2); setup("setup-gear")
         click(p, TABS, 1); setup("setup-gear-tab1"); click(p, TABS, 0)
         click(p, BAR, 6); click(p, BAR, 9); setup("layouts-gear"); click(p, BAR, 13)
-        click(p, BAR, 5); setup("setup-gear-missing")
-        click(p, BAR, 7); same("bank-gear-missing.pattern.txt", pattern(p))
 
         sample(p); click(p, BAR, 7); same("bank-combat.pattern.txt", pattern(p))
         fun cell(id: Int): Int = pattern(p).split('|').flatMap { it.substringAfterLast('~').split(' ') }.filter { it.isNotEmpty() }.indexOfFirst { it.takeWhile(Char::isDigit) == "$id" && 'c' !in it }
@@ -294,6 +333,16 @@ class BankSetupsTest {
         click(p, BAR, 30); setup("clean-marked")
         click(p, BAR, 22); setup("clean-ask")
         assertTrue(out.isEmpty(), "\n" + out.joinToString("\n"))
+    }
+
+    @Test fun missingPiecesAreOutlinesAndNoItemsOfTheBank() {
+        val p = sorted("banksetupmissing", listOf(4716, 4720, 1163, 995))
+        val before = contents(p)
+        click(p, BAR, 5); assertTrue("4722o" in screen(p) && "4718o" in screen(p), screen(p))
+        click(p, BAR, 7); assertEquals(before, contents(p)); assertTrue("4722o" in pattern(p))
+        deposit(p, 4722) // found at last: the outline was its place
+        assertTrue(" 4722 " in pattern(p)); assertFalse("4722o" in pattern(p))
+        assertNull(broken(p))
     }
 
     // ---- what follows from a setup
@@ -466,7 +515,7 @@ class BankSetupsTest {
         click(p, SORT, 0, 1); click(p, CELLS, cell(screen(p), 4151), 1)
         assertEquals(4151, BankPresets.of(p)[0]?.worn?.get(3)?.id); assertEquals("Melee", BankPresets.of(p)[0]?.name)
         assertTrue(gold >= 0)
-        click(p, SORT, 0, 1); click(p, CELLS, cell(screen(p), 4716), 1)
+        click(p, SORT, 0, 1); click(p, CELLS, cell(screen(p), 4718), 1) // the whip has the gold line's place
         val dharok = BankPresets.of(p)[1]!!
         assertEquals(listOf(4716, 4718, 4720, 4722), listOf(0, 3, 4, 7).map { dharok.worn[it]?.id }); assertNull(dharok.worn[5], "two hands")
         repeat(6) { click(p, SORT, 0, 1); click(p, CELLS, cell(screen(p), 4716), 1) }

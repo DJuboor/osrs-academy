@@ -62,7 +62,8 @@ object BankSetupScreen {
     /** The bank opened, or shows the player's own side again: no screen over it. */
     @JvmStatic fun opened(player: Player) {
         close(player)
-        BankSetups.send(player)
+        sendString(player, "", BankSetups.BANK, SCREEN)
+        BankSetups.show(player)
     }
 
     /** The window goes, or shows the group's storage. */
@@ -229,7 +230,7 @@ object BankSetupScreen {
             BankSetups.keep(state)
             view.now = false; view.tab = 0
             state.laid = false
-            state.setup = BankPlan.style(style, BankSetups.pieces(player, state), setup)
+            state.setup = BankSetups.styled(player, state, style, setup)
             draw(player)
         }
         when (control) {
