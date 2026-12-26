@@ -148,6 +148,7 @@ class PestControlSoundsTest {
         TestUtils.getMockPlayer("pcsnd-spin").use { p ->
             val s = game(p)
             val spinner = s.addNPC(NPC.create(3747, p.location.transform(1, 0, 0))) as content.minigame.pestcontrol.PCSpinnerNPC
+            spinner.isWalks = false // it would step out of reach now and then
             TestUtils.advanceTicks(1, false)
             sounds(p)
             val lp = p.skills.lifepoints
