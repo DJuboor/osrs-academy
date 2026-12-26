@@ -34,6 +34,9 @@ class DungeonBossBotsTest {
 
         /** Every fight tried took under 1,400 ticks, half of them under 200. */
         private const val LONGEST = 3000
+
+        /** Ticks for all to climb after the person: one who died in the fight comes from the start room, round any gap by the portal. */
+        private const val CLIMB = 150
     }
 
     private fun settle(p: Player) {
@@ -79,6 +82,13 @@ class DungeonBossBotsTest {
                 val held = b.player.equipment[EquipmentSlot.WEAPON.ordinal]?.name.orEmpty()
                 assertFalse(held.contains("pickaxe"), "${b.name} still has the $held out")
             }
+            // and up its ladder after the person, from wherever the fight left them
+            val ladder = (0 until 256).map { d.map.roomBase(room).transform(it / 16, it % 16, 0) }.first { RegionManager.getObject(it.x, it.y, it.z, Dg.loc(Dungeon.LADDER, d.theme)) != null }
+            d.ladder(p, ladder)
+            var climb = 0
+            while (!FloorEnd.ended(d) && climb++ < CLIMB) { p.skills.lifepoints = 5000; settle(p) }
+            println("$boss: climbed in $climb")
+            assertTrue(climb < CLIMB, "$boss: not up the ladder $ladder: ${bots.filterNot { FloorEnd.ready(d, it.player.name) }.map { "${it.task} at ${it.player.location}" }}")
         } finally {
             Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close()
             MinigameBots.enabledOverride = false; MinigameBots.countOverride.clear(); DaemonheimBots.clear()

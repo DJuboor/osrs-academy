@@ -228,6 +228,7 @@ class DaemonheimBotsTest {
             val boss = d.layout.boss
             for (r in d.layout.pathTo(boss)) if (r != d.layout.start) { d.unlocked += r; d.open(r); d.entered += r; d.puzzles[r]?.solve(); d.guards[r].orEmpty().toList().forEach { it.clear() } }
             p.location = d.map.tile(boss, 7, 7); bots.forEach { it.player.location = d.map.tile(boss, 8, 8) }
+            d.bossMonster?.clear() // alive, he stands in the way to the ladder now and then
             d.bossKilled()
             repeat(100) { tick(); for (b in bots) assertEquals(boss, roomOf(d, b.player), "${b.name} ${b.task}") }
             bots.forEach { it.player.location = d.home }
