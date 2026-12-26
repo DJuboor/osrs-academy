@@ -189,6 +189,7 @@ class ItemCopyTest {
     // ---- payouts ------------------------------------------------------------------------------------------------------
 
     @Test fun anItemIsNotUsedOnItself() {
+        content.npc.DecantListener().defineListeners()
         val p = player("self-use", Item(Items.PRAYER_POTION2_141), Item(Items.PRAYER_POTION2_141))
         send(Packet.UseWithItem(p, Items.PRAYER_POTION2_141, Items.PRAYER_POTION2_141, 0, 0, 149, 149, 0, 0))
         assertEquals(listOf(Items.PRAYER_POTION2_141, Items.PRAYER_POTION2_141), p.pack().take(2))
@@ -261,6 +262,7 @@ class ItemCopyTest {
 
     @Test fun aBankStaysWhereItWasOpened() {
         val p = player("ic-bank")
+        TestUtils.advanceTicks(1, false) // it moves from the tick after it came in
         p.bank.open()
         assertTrue(p.bank.isOpen)
         p.properties.teleportLocation = Location.create(3200, 3200, 0)
@@ -344,7 +346,8 @@ class ItemCopyTest {
     // ---- a spell and a chest ------------------------------------------------------------------------------------------
 
     @Test fun onlyPiesStillHeldAreBaked() {
-        val p = player("ic-pies", *Array(5) { Item(Items.RAW_ADMIRAL_PIE_7196) })
+        val runes = arrayOf(Item(Items.ASTRAL_RUNE_9075, 5), Item(Items.FIRE_RUNE_554, 25), Item(Items.WATER_RUNE_555, 20))
+        val p = player("ic-pies", *runes, *Array(5) { Item(Items.RAW_ADMIRAL_PIE_7196) })
         p.skills.setStaticLevel(Skills.COOKING, 99); p.skills.setLevel(Skills.COOKING, 99)
         bake(p)
         TestUtils.advanceTicks(1, false)
@@ -353,7 +356,7 @@ class ItemCopyTest {
         TestUtils.advanceTicks(60, false)
         assertEquals(baked, p.has(Items.ADMIRAL_PIE_7198))
 
-        val q = player("ic-pies2", *Array(5) { Item(Items.RAW_ADMIRAL_PIE_7196) })
+        val q = player("ic-pies2", *runes, *Array(5) { Item(Items.RAW_ADMIRAL_PIE_7196) })
         q.skills.setStaticLevel(Skills.COOKING, 99); q.skills.setLevel(Skills.COOKING, 99)
         bake(q)
         TestUtils.advanceTicks(60, false)

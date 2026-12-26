@@ -17,7 +17,12 @@ import org.rs09.consts.Items
 
 /** What is paid for once is had once: a spell's runes, a tablet, a light the water puts out. */
 class RewardCostTest {
-    companion object { init { TestUtils.preTestSetup() } }
+    companion object {
+        init {
+            TestUtils.preTestSetup()
+            content.skill.magic.LunarListeners().defineListeners(); content.skill.magic.ModernListeners().defineListeners(); content.skill.magic.SpellTablets().defineListeners()
+        }
+    }
 
     @Test
     fun runes_for_one_pie_bake_one_pie() {
