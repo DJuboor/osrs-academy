@@ -55,6 +55,14 @@ class DesertHeatTest {
     }
 
     @Test
+    fun armour_takes_nothing_off_where_the_world_says_so() {
+        core.ServerConstants.DESERT_ARMOUR_HEAT = false
+        try {
+            assertEquals(150, delay(1163, 1127, 1079, 1201, 4131, 1059)); assertEquals(170, delay(1127, 1835), "cool clothes still help")
+        } finally { core.ServerConstants.DESERT_ARMOUR_HEAT = true }
+    }
+
+    @Test
     fun a_thirsty_player_drinks_then_eats_a_choc_ice_then_is_hurt() {
         TestUtils.getMockPlayer("heat-drink").use { p ->
             p.location = Location.create(3300, 3080, 0)

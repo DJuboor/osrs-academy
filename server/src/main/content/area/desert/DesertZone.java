@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import content.data.consumables.Consumables;
+import core.ServerConstants;
 import core.cache.def.impl.ItemDefinition;
 import core.game.container.impl.EquipmentContainer;
 import core.game.node.entity.Entity;
@@ -185,7 +186,7 @@ public final class DesertZone extends MapZone implements Plugin<Object> {
             final Integer cooling = COOL_CLOTHES.get(worn.getId());
             if (cooling != null) {
                 delay += cooling;
-            } else if (trapsHeat(worn, slot[0])) {
+            } else if (ServerConstants.DESERT_ARMOUR_HEAT && trapsHeat(worn, slot[0])) {
                 delay -= slot[1];
             }
         }

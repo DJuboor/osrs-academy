@@ -392,6 +392,10 @@ class ServerConstants {
          *  (world.green_thumb_on_task; content.skill.GreenThumb); off, everything planted once it is bought */
         @JvmField
         var GREEN_THUMB_ON_TASK = false
+        /** academy: whether armour traps the desert's heat, as in OSRS (world.desert_armour_heat;
+         *  content.area.desert.DesertZone): off, a player in armour drinks as seldom as one in ordinary clothes */
+        @JvmField
+        var DESERT_ARMOUR_HEAT = true
         /** academy: the staff portal's Player reports tab (world.player_reports): an administrator reads the world's bug
          *  reports and feature requests from its outbox and marks them handled (platform.live.PlayerReports), for a host
          *  whose reports stay on it (no reports_s3) */
