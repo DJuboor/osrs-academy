@@ -267,6 +267,7 @@ public final class BankContainer extends Container {
 				Item it = get(i);
 				if (it != null && it.getAmount() < 1 && content.item.ItemFamily.same(it.getId(), add.getId())) {
 					setPlaceholder(new Item(add.getId(), 0, add.getCharge()), i);
+					content.interfaces.banksort.BankSetups.became(player, it.getId(), add.getId()); // and its cell in the sorted bank
 					break;
 				}
 			}

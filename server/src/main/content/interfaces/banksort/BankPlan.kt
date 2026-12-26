@@ -30,12 +30,13 @@ class Tabs(val tabs: MutableList<Tab> = ArrayList(), val free: MutableList<Strin
  * the bank's own, with the groups they were given. [layout]: a group's chosen layout, absent for its first. [turned]: groups in the other
  * order. [gold]: whether melee, ranged and magic lead with a gold line. [moved]: items sent to a group other than their own, or to a tab
  * itself ("@" and its key). [pins]: items moved by hand: the first group of the run of groups they lie in, to the item, to its cell there.
+ * [laid]: whether the player made or moved Auto tabs' tabs themselves: else they are made anew for what the bank holds at each sort.
  */
 class Setup(
     var style: Int = 0, var auto: Boolean = true, var missing: Boolean = false, var edited: Boolean = false,
     val autoTabs: Tabs = Tabs(), val ownTabs: Tabs = Tabs(), val layout: MutableMap<String, Int> = HashMap(), val turned: MutableSet<String> = HashSet(),
     val gold: MutableMap<String, Boolean> = hashMapOf("melee" to true, "ranged" to true, "magic" to true),
-    val moved: MutableMap<Int, String> = HashMap(), val pins: MutableMap<String, MutableMap<Int, Int>> = HashMap()
+    val moved: MutableMap<Int, String> = HashMap(), val pins: MutableMap<String, MutableMap<Int, Int>> = HashMap(), var laid: Boolean = false
 ) {
     val tabs get() = if (auto) autoTabs else ownTabs
 }

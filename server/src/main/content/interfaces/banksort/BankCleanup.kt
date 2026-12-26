@@ -59,7 +59,8 @@ object BankCleanup {
     /** What the bank holds, by heading. A placeholder and a potion kept in the potion storage are no items of the bank's. */
     private fun sections(player: Player, state: BankState): List<List<Entry>> {
         val out = SECTIONS.map { ArrayList<Entry>() }
-        val homes = BankPlan.homes(BankSetups.pieces(player, state).filter { it.owned }, BankSetupScreen.lines(state)).entries.associate { (piece, home) -> piece.id to home }
+        val setup = state.saved ?: state.setup
+        val homes = BankPlan.homes(BankSetups.pieces(player, state, setup).filter { it.owned }, BankSetupScreen.lines(setup)).entries.associate { (piece, home) -> piece.id to home }
         for (item in player.bank.toArray()) if (item != null && item.amount > 0) {
             val p = BankFacts.of(item.id, item.amount)
             val e = Entry(item, p)
@@ -86,7 +87,6 @@ object BankCleanup {
         val out = StringBuilder("clean~${marked.size}~${gp(marked.sumOf { it.worth })}~${state.destroyed.size}|")
         val cells = ArrayList<Int>()
         sections(player, state).forEachIndexed { n, section ->
-            if (section.isEmpty()) return@forEachIndexed
             val all = if (n == REST) "-" else if (section.filterNot { locked(view, it) }.all { it.item.idHash in view.marked }) "1" else "0"
             out.append("C~${SECTIONS[n]}~${section.size}~${gp(section.sumOf { it.worth })}~$all~")
             out.append(section.joinToString(" ") { e -> "${e.item.id}${if (e.item.idHash in view.marked) "k" else ""}${if (locked(view, e)) "l" else ""}" }).append("|")
