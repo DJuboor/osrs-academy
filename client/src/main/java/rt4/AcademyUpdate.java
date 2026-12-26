@@ -705,10 +705,10 @@ public final class AcademyUpdate {
 	/**
 	 * The public half as base64 X.509: config's client_update_key, which the build writes to academy-update-key-config.txt
 	 * (another server's own key), else the committed academy-update-key.txt (`just client signing-key`); null when both are
-	 * empty or missing.
+	 * empty or missing, and in the browser, whose page is the update and which has no RSA to read a key with.
 	 */
 	static PublicKey loadKey() {
-		return key(resource("/academy-update-key-config.txt"), resource("/academy-update-key.txt"));
+		return "web".equals(System.getProperty("os.name")) ? null : key(resource("/academy-update-key-config.txt"), resource("/academy-update-key.txt"));
 	}
 
 	/** The configured key where there is one, else the committed one. */

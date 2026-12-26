@@ -259,6 +259,18 @@ public class AcademyUpdateTest {
 		assertNotNull("academy-update-key.txt: `just client signing-key`", realKey);
 	}
 
+	/** The page has nothing to update, and its console no line about a key it could not read. */
+	@Test
+	public void theBrowserAsksForNoKey() {
+		String os = System.getProperty("os.name");
+		System.setProperty("os.name", "web");
+		try {
+			assertNull(AcademyUpdate.loadKey());
+		} finally {
+			System.setProperty("os.name", os);
+		}
+	}
+
 	/** Another server's build trusts the key its config names (client_update_key); without one, the committed key. */
 	@Test
 	public void aConfiguredKeyIsTrustedInPlaceOfTheCommittedOne() {
