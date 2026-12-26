@@ -36,6 +36,18 @@ public class AcademyBankPatternTest {
 		assertNull("another tab", AcademyBankPattern.parse("Q~12~4151|"));
 	}
 
+	/** With one tab viewed the grid keeps the others' items hidden: a copy of one is still a copy, not a taken out item. */
+	@Test
+	public void aCopyFindsItsItemInAnotherTab() {
+		Component fury = new Component();
+		fury.objId = 6585;
+		fury.hidden = true;
+		Component grid = new Component();
+		grid.createdComponents = new Component[] {null, new Component(), fury};
+		assertEquals(fury, AcademyBankPattern.real(grid, 6585));
+		assertNull(AcademyBankPattern.real(grid, 4151));
+	}
+
 	/** An item takes the cell that names it, never a copy's; one no cell names follows the last cell; a cell left over is empty. */
 	@Test
 	public void anItemStandsInTheCellThatNamesIt() {
