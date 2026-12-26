@@ -575,11 +575,14 @@ object Ladder {
                 if (a != null) { if (takeable(e)) start(e, null, a); continue }
                 if (coming(e) && waited < WAIT_TICKS) continue
             }
-            val o = queue.values.firstOrNull { o -> o !== e && o.ladder == e.ladder && o.entrant.substringBeforeLast('@') != e.entrant.substringBeforeLast('@') && free(Repository.getPlayerByName(o.character)) && !Tournaments.holds(o.character) }
+            val o = queue.values.firstOrNull { o -> o !== e && o.ladder == e.ladder && meet(o.entrant, e.entrant) && free(Repository.getPlayerByName(o.character)) && !Tournaments.holds(o.character) }
             if (o != null) { if (takeable(e) && takeable(o)) start(e, o, null); continue }
             if (waited >= WAIT_TICKS) anchorFor(e)?.let { if (takeable(e)) start(e, null, it) }
         }
     }
+
+    /** Whether [a] and [b] (account/name@version each) may meet: no entrant itself, nor two of one person's; the Bench's models do. */
+    private fun meet(a: String, b: String) = a.substringBeforeLast('@') != b.substringBeforeLast('@') && (bench(a) || a.substringBefore('/') != b.substringBefore('/'))
 
     /** Whether a match may take [p] to the arena from where it stands: only as a teleport spell could (not from deep
      *  Wilderness, a teleblock, a minigame or a dungeon, whose zones refuse and say why). Their kit is dressed where they

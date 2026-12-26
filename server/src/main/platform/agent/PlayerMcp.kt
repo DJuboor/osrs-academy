@@ -256,6 +256,7 @@ object PlayerMcp {
             val invites = (args["invite"] as? List<*>)?.map { it.toString() } ?: listOfNotNull(args["invite"]?.toString()?.takeIf { it.isNotBlank() })
             val grouped = mode == core.game.node.entity.player.link.IronmanMode.GROUP
             if (!grouped && (group != null || invites.isNotEmpty())) throw ToolError("group and invite are for mode group", "bad_arguments")
+            if (invites.size >= content.system.groupironman.GroupIronman.MAX) throw ToolError("a group is up to ${content.system.groupironman.GroupIronman.MAX} characters: invite at most ${content.system.groupironman.GroupIronman.MAX - 1}", "bad_arguments")
             if (grouped && group == null) throw ToolError("mode group needs group: the name of the group to start, or of one that invited this name", "bad_arguments")
             val ironman = mode != core.game.node.entity.player.link.IronmanMode.NONE
             // a mode is its world's (its groups, its Iron Man rule): made there, by that world's own create_character

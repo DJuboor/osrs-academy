@@ -6,6 +6,7 @@ import content.system.groupironman.GroupIronman
 import content.system.groupironman.GroupStorage
 import core.api.getAttribute
 import core.cache.def.impl.ItemDefinition
+import core.game.container.impl.BankContainer
 import core.game.ge.GrandExchange
 import core.game.ge.GrandExchangeOffer
 import core.game.ge.GrandExchangeRecords
@@ -71,7 +72,7 @@ object Economy {
         throw ToolError("the bank is not open and no bank booth or banker is within $range tiles; find \"Bank booth\" and travel_to it")
     }
 
-    fun bankView(p: Player): Map<String, Any?> = mapOf(
+    fun bankView(p: Player): Map<String, Any?> = if (BankContainer.hidden(p)) mapOf("open" to false, "waitsFor" to "the bank PIN: open the bank and enter it") else mapOf(
         "open" to p.bank.isOpen,
         // slot is the bank's own order; tab 1-8 when the item is in one; a placeholder is an emptied slot kept for its item
         "items" to (0 until p.bank.capacity()).mapNotNull { slot -> p.bank[slot]?.let { mapOf("name" to it.name, "id" to it.id, "count" to it.amount, "slot" to slot) +
@@ -331,6 +332,7 @@ object Economy {
         val close = RegionManager.getLocalNPCs(p.location, 6).any { it.name.contains("Grand Exchange", true) } ||
             (p.location.x - 6..p.location.x + 6).any { x -> (p.location.y - 6..p.location.y + 6).any { y -> RegionManager.getObject(x, y, p.location.z)?.name?.contains("Grand Exchange", true) == true } }
         if (!close) throw ToolError("not at the Grand Exchange: stand by a Grand Exchange clerk or booth (find \"Grand Exchange clerk\")")
+        if (BankContainer.hidden(p)) throw ToolError("the bank PIN comes first: open the bank or the exchange and enter it")
     }
 
     fun offer(p: Player, side: String, item: String, quantity: Int, price: Int): Map<String, Any?> {

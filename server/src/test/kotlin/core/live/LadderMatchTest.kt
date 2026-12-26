@@ -178,6 +178,18 @@ class LadderMatchTest {
         assertNull(Ladder.state(c.username)["match"], "nor pairs its queue")
     }
 
+    @Test fun nobodysTwoEntrantsMeet() = world {
+        val a = person("ldtwoa"); val b = person("ldtwob")
+        fun mine(name: String) = Ladder.enter("ldtwo_acct", name, "bot", "", "", "", "", none)
+        Ladder.join(a.username, mine("main"), Ladder.KITS)
+        Ladder.join(b.username, mine("second"), Ladder.KITS)
+        step(5)
+        assertNull(Ladder.state(a.username)["match"]); assertNull(Ladder.state(b.username)["match"])
+        Ladder.join(b.username, entrant("ldtwo_other"), Ladder.KITS)
+        stepUntil(40) { fighting(a) }
+        assertTrue(fighting(a) && fighting(b), "another person's does")
+    }
+
     @Test fun aMatchWithNoResultEndsUnratedWithBothTheirOwnBack() = world {
         val a = person("ldidla"); val b = person("ldidlb")
         val before = own(a) to own(b)

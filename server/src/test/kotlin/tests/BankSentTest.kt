@@ -13,6 +13,7 @@ import core.api.setAttribute
 import core.api.toggleBankAccount
 import core.game.component.Component
 import core.game.interaction.InterfaceListeners
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.info.login.LoginConfiguration
 import core.game.node.entity.player.link.BankPinManager
 import core.game.node.entity.player.link.IronmanMode
@@ -22,10 +23,14 @@ import core.net.packet.PacketWriteQueue
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rs09.consts.Components
 import org.rs09.consts.Items
+import org.rs09.consts.NPCs
+import platform.agent.Economy
+import platform.agent.ToolError
 import java.nio.ByteBuffer
 import java.nio.file.Files
 
@@ -132,6 +137,10 @@ class BankSentTest {
             PotionStore.refresh(p)
             PacketWriteQueue.flush()
             assertFalse((p.details.session as MockSession).receivedPackets.any { ofBank(it) }, "nothing of the bank, whole or in part")
+            // nor is it told to the player's AI, nor the exchange open to it
+            val clerk = NPC.create(NPCs.GRAND_EXCHANGE_CLERK_6528, p.location.transform(1, 0, 0)).also { it.init() }
+            assertNull(Economy.bankView(p)["items"])
+            assertTrue("PIN" in assertThrows(ToolError::class.java) { Economy.collect(p, null) }.message!!)
             p.bankPinManager.openType(0) // asked for by something other than the bank, which stays closed
             fun enter(pin: String) {
                 val digits = BankPinManager::class.java.getDeclaredField("digits").apply { isAccessible = true }
@@ -144,6 +153,9 @@ class BankSentTest {
             p.bankPinManager.openType(0)
             enter("4826")
             assertTrue(p.bankPinManager.isUnlocked)
+            assertEquals(2, (Economy.bankView(p)["items"] as List<*>).size)
+            assertEquals(emptyList<String>(), Economy.collect(p, null))
+            clerk.clear()
             assertFalse(p.bank.isOpen)
             assertEquals(bank(p), held(p))
             p.bank.add(Item(Items.LOBSTER_379, 3))
