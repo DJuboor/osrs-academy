@@ -366,6 +366,11 @@ class ServerConstants {
         @JvmField
         var UPDATE_CHAT_LINE = true
 
+        /** academy: whether a Zulrah kill leaves OSRS's scroll back to Zul-Andra on the island (world.zulrah_exit_scroll;
+         *  content.boss.zulrah.Zulrah): off, players leave the shrine by their own teleport */
+        @JvmField
+        var ZULRAH_EXIT_SCROLL = true
+
         /** academy: coin shops price from the item's value (world.shop_prices_from_value), not its 2009 store price */
         @JvmField
         var SHOP_PRICES_FROM_VALUE = false

@@ -316,7 +316,7 @@ object Zulrah {
             }
         }
 
-        /** The scroll a kill leaves, as OSRS's: it can't be picked up, and takes the player back to Zul-Andra ([ZulAndra]). */
+        /** The scroll a kill leaves, as OSRS's: it can't be picked up, and takes the player back to Zul-Andra ([ZulAndra]). None where world.zulrah_exit_scroll is off. */
         private var scroll: core.game.node.scenery.Scenery? = null
 
         /** Zulrah's death: its snakelings and clouds go with it, and the kill is counted. */
@@ -328,8 +328,10 @@ object Zulrah {
             for ((s, _) in clouds) removeScenery(s)
             clouds.clear()
             core.api.setVarp(player, VARP_PHASE, 0)
-            val beside = core.game.world.map.Direction.values().map { player.location.transform(it) }.firstOrNull { core.game.world.map.RegionManager.isTeleportPermitted(it) }
-            scroll = addScenery(EXIT_SCROLL, beside ?: player.location, 0, 10)
+            if (core.ServerConstants.ZULRAH_EXIT_SCROLL) {
+                val beside = core.game.world.map.Direction.values().map { player.location.transform(it) }.firstOrNull { core.game.world.map.RegionManager.isTeleportPermitted(it) }
+                scroll = addScenery(EXIT_SCROLL, beside ?: player.location, 0, 10)
+            }
             val kc = killCount(player) + 1
             setAttribute(player, KC, kc)
             platform.agent.Copilot.killed(player, "Zulrah")

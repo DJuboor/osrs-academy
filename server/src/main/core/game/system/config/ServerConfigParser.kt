@@ -181,6 +181,7 @@ object ServerConfigParser {
         ServerConstants.INAUTHENTIC_CANDLELIGHT_RANDOM = data.getBoolean("world.inauthentic_candlelight_random", false)
         ServerConstants.STRANGE_BOX = data.getBoolean("world.strange_box", true)
         ServerConstants.UPDATE_CHAT_LINE = data.getBoolean("world.update_chat_line", true)
+        ServerConstants.ZULRAH_EXIT_SCROLL = data.getBoolean("world.zulrah_exit_scroll", true)
         ServerConstants.SHOP_PRICES_FROM_VALUE = data.getBoolean("world.shop_prices_from_value", false)
         ServerConstants.CLOSED_ECONOMY_VALUES = data.getBoolean("world.closed_economy_values", false)
         ServerConstants.DG_START_ONE_SET = data.getBoolean("world.dg_start_one_set", false)

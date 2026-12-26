@@ -48,6 +48,7 @@ defaults:
   game_feed: true                    # each world writes levels, quests, deaths and drops for the Discord game feed
   strange_box: false                 # no strange box random event; a box held opens straight to a prize
   update_chat_line: false            # an update's countdown is the client's timer alone, no chat line
+  zulrah_exit_scroll: false          # a Zulrah kill leaves no scroll back to Zul-Andra: players leave by their own teleport
   shop_prices_from_value: true       # coin shops price from the item's value, not its 2009 store price
   holiday_seasons: true              # Halloween, Christmas and Easter by the calendar; the holiday rares from training in them, from nothing else
   holiday_zone: America/New_York     # the time zone their days start in (unset: the container's, UTC)
