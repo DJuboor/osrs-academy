@@ -249,6 +249,16 @@ object BankPresets {
         (notes(player, copy) + PresetShares.alternatives(player, copy)).take(4).forEach { sendMessage(player, it) }
     }
 
+    /** What is [worn] (by equipment slot) alone, as a new preset in the first empty one: which, or -1 when all are in use. */
+    fun add(player: Player, name: String, worn: Map<Int, Item>): Int {
+        val presets = of(player)
+        val i = presets.indexOfFirst { it == null }
+        if (i < 0) return -1
+        presets[i] = BankPreset(name, ((worn[3] ?: worn.values.firstOrNull())?.id ?: -1) + 1).also { p -> worn.forEach { (slot, item) -> p.worn[slot] = item } }
+        send(player)
+        return i
+    }
+
     private val BOOKS = mapOf(SpellBook.MODERN.interfaceId to "standard spellbook", SpellBook.ANCIENT.interfaceId to "Ancient Magicks", SpellBook.LUNAR.interfaceId to "Lunar spellbook")
 
     /** The books [preset] was saved with that [player] doesn't have open. */

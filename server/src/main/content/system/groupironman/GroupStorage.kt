@@ -2,6 +2,8 @@ package content.system.groupironman
 
 import content.interfaces.BankPresets
 import content.interfaces.PotionStore
+import content.interfaces.banksort.BankSetupScreen
+import content.interfaces.banksort.BankSetups
 import core.api.*
 import core.game.container.Container
 import core.game.container.impl.EquipmentContainer
@@ -57,7 +59,9 @@ object GroupStorage {
     fun showGroup(p: Player) {
         val g = GroupIronman.of(p) ?: return sendMessage(p, "You are not in an Iron Man group.")
         if (!p.bank.isOpen) return
+        BankSetupScreen.close(p)
         p.setAttribute(SHOWN, true)
+        BankSetups.send(p) // the sorted bank is the own one
         setVarp(p, VARP, 3)
         for (t in 0 until 8) setVarbit(p, TAB_SIZES + t, 0) // one tab: the storage has none of the bank's
         setVarp(p, BankPresets.VARP_FLAGS, 0) // the preset tabs are the own bank's
@@ -73,6 +77,7 @@ object GroupStorage {
         p.bank.setTabConfigurations()
         BankPresets.send(p)
         PotionStore.opened(p)
+        BankSetupScreen.opened(p)
         p.bank.refresh()
         p.bank.sendBankSpace()
     }

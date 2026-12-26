@@ -422,6 +422,7 @@ object PacketProcessor {
                     pkt.player.bank.moveTab(BankContainer.getArrayIndex(pkt.sourceChild), BankContainer.getArrayIndex(pkt.destChild))
                     return
                 }
+                if (pkt.sourceIface == 762 && content.interfaces.banksort.BankSetupScreen.drag(pkt.player, pkt.sourceChild, pkt.sourceSlot, pkt.destChild, pkt.destSlot)) return // academy: a group or an item on the Sort setup screen
                 // academy: a backpack item dropped on a tab is deposited into that tab, as OSRS (its own slot number, not the bank's)
                 if (pkt.sourceIface == 763) {
                     val tabIndex = BankContainer.getArrayIndex(pkt.destChild)
@@ -433,6 +434,7 @@ object PacketProcessor {
                 // client's slots are of the bank before it)
                 val bank = pkt.player.bank
                 if (pkt.sourceIface != 762 || pkt.sourceChild != 73 || pkt.sourceSlot !in 0 until bank.capacity() || bank.get(pkt.sourceSlot) == null || bank.tidy()) return
+                if (content.interfaces.banksort.BankSetups.drag(pkt.player, pkt.sourceSlot, pkt.destChild, pkt.destSlot)) return // academy: in a bank sorted by a setup, a move that Sort leaves
                 if (pkt.destChild == 73) {
                     val container = pkt.player.bank
                     if (pkt.destSlot !in 0 until bank.capacity() || bank.get(pkt.destSlot) == null) return // academy: dropped past the items: a swap there left a hole
@@ -452,6 +454,7 @@ object PacketProcessor {
         else if (pkt is Packet.SlotSwitchSingleComponent) {
             if (pkt.iface == 762 && !pkt.player.interfaceManager.hasMainComponent(762)) return // academy: as above
             if (pkt.iface == 762 && content.system.groupironman.GroupStorage.shown(pkt.player)) return // academy: as above
+            if (pkt.iface == 762 && pkt.player.bank.get(pkt.sourceSlot) != null && content.interfaces.banksort.BankSetups.drag(pkt.player, pkt.sourceSlot, pkt.child, pkt.destSlot)) return // academy: as above
             val container = if (pkt.iface == 762) pkt.player.bank else pkt.player.inventory
             switchItem(pkt.sourceSlot, pkt.destSlot, container, pkt.isInsert, pkt.player)
         }

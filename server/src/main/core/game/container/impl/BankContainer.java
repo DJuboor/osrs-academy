@@ -194,6 +194,7 @@ public final class BankContainer extends Container {
 	 */
 	public void close() {
 		open = false;
+		content.interfaces.banksort.BankSetupScreen.close(player); // academy: and the setup screen over it
 		content.system.groupironman.GroupStorage.closed(player); // academy: the window's group side goes with it
 		player.getInventory().getListeners().remove(listener);
 		player.getInterfaceManager().closeSingleTab();
@@ -271,7 +272,8 @@ public final class BankContainer extends Container {
 			}
 		}
 		// a placeholder (amount 0) is the item's slot already; contains(id, 1) missed it and opened a second slot
-		int target = getSlot(add) >= 0 ? -1 : tabIndex != 0 && tabIndex != 10 ? tabIndex : newItemsTab();
+		int sorted = content.interfaces.banksort.BankSetups.tabFor(player, add.getId()); // where the player's bank sort puts it, 0 without one
+		int target = getSlot(add) >= 0 ? -1 : newItemTab(sorted);
 		if (target > 0) {
 			preferredSlot = tabStartSlot[target] + getItemsInTab(target);
 			insert(freeSlot(), preferredSlot, false);
@@ -281,6 +283,7 @@ public final class BankContainer extends Container {
 		if (target > 0) {
 			setTabConfigurations();
 			sendNewItemsTab();
+			content.interfaces.banksort.BankSetups.settle(player); // academy: a tab the sorted bank makes again, to its place
 		}
 		return added;
 	}
@@ -385,6 +388,30 @@ public final class BankContainer extends Container {
 	private static final int LAST_TAB = 8; // the interface's tab buttons: 39 down to 25
 	public static final int VARP_NEW_ITEMS_TAB = 3403; // the mark the academy client draws on it; 0 none
 
+	/** academy: whether the player chose the tab for new items ("New items here"), or the bank made it by itself. */
+	private static final String NEW_ITEMS_CHOSEN = "/save:academy:bank-new-chosen";
+
+	public int getMarkedTab() {
+		return getAttribute(player, NEW_ITEMS_TAB, 0);
+	}
+
+	public boolean isMarkChosen() {
+		return getAttribute(player, NEW_ITEMS_CHOSEN, false);
+	}
+
+	public void setMarkChosen(boolean chosen) {
+		if (chosen) {
+			setAttribute(player, NEW_ITEMS_CHOSEN, true);
+		} else {
+			removeAttribute(player, NEW_ITEMS_CHOSEN);
+		}
+	}
+
+	/** academy: the tab a new item goes to: the one the bank's sort has for it ([sorted], 0 none), else the one being viewed, else the "new" tab; -1 for no tab. */
+	private int newItemTab(int sorted) {
+		return sorted != 0 ? sorted : tabIndex != 0 && tabIndex != 10 ? tabIndex : newItemsTab();
+	}
+
 	/** academy: the tab a new item goes to while viewing all, making it if it isn't there; -1 for no tab. */
 	int newItemsTab() {
 		int marked = getAttribute(player, NEW_ITEMS_TAB, 0);
@@ -408,6 +435,7 @@ public final class BankContainer extends Container {
 	 * "+" after the last one) it is "not chosen": the next new item makes that tab, and the mark waits for it.
 	 */
 	public void setNewItemsTab(int tab) {
+		setMarkChosen(tab >= 1 && tab <= LAST_TAB);
 		setAttribute(player, NEW_ITEMS_TAB, tab < 1 ? -1 : tab <= LAST_TAB && getItemsInTab(tab) > 0 ? tab : 0);
 		sendNewItemsTab();
 	}
@@ -429,12 +457,7 @@ public final class BankContainer extends Container {
 	/** academy: the bank's item in [slot] to the end of [tab] (10, View all: out of the tabs, to the end); a tab left empty closes. */
 	public void moveToTab(int slot, int tab) {
 		tab = dropTab(tab);
-		int secondSlot = tab == 10 ? freeSlot() : tabStartSlot[tab] + getItemsInTab(tab);
-		Item inSlot = get(slot);
-		if (secondSlot == -1 && remove(inSlot)) {
-			add(inSlot);
-			return;
-		}
+		int secondSlot = tab != 10 ? tabStartSlot[tab] + getItemsInTab(tab) : freeSlot() < 0 ? capacity() : freeSlot();
 		int from = getTabByItemSlot(slot);
 		if (secondSlot > slot) {
 			insert(slot, secondSlot - 1);
@@ -515,10 +538,12 @@ public final class BankContainer extends Container {
 		int marked = getAttribute(player, NEW_ITEMS_TAB, 0);
 		if (marked >= 1 && marked < main && renumbered[marked] != marked) {
 			setAttribute(player, NEW_ITEMS_TAB, renumbered[marked]);
+			setMarkChosen(renumbered[marked] > 0 && isMarkChosen());
 		}
 		if (tabIndex >= 1 && tabIndex < main && renumbered[tabIndex] != tabIndex) {
 			setTabIndex(renumbered[tabIndex]);
 		}
+		content.interfaces.banksort.BankSetups.renumbered(player, renumbered, false); // academy: the sorted bank's tabs follow theirs
 		if (moved && open) {
 			refresh();
 			sendNewItemsTab();
@@ -592,9 +617,59 @@ public final class BankContainer extends Container {
 		if (tabIndex >= 1 && tabIndex <= LAST_TAB) {
 			setTabIndex(order.indexOf(tabIndex) + 1);
 		}
+		int[] now = new int[TAB_SIZE];
+		for (int tab = 1; tab <= LAST_TAB; tab++) {
+			now[tab] = order.indexOf(tab) + 1;
+		}
+		content.interfaces.banksort.BankSetups.renumbered(player, now, false);
 		refresh();
 		setTabConfigurations();
 		sendNewItemsTab();
+	}
+
+	/**
+	 * academy: the bank in another order. [slots] names every filled slot once, as they are to follow each other; the first of [sizes] of them are
+	 * tab 1, and so on, the rest outside the tabs. [marked]: the tab for new items, as it is kept; [view]: the one looked at, 0 all. Anything else
+	 * moves nothing and is false: whatever asks for an order, no item is made, lost, split or joined by it.
+	 */
+	public boolean rearrange(int[] slots, int[] sizes, int marked, int view) {
+		int count = itemCount(), tabbed = 0;
+		for (int size : sizes) {
+			if (size < 1) {
+				return false;
+			}
+			tabbed += size;
+		}
+		if (slots.length != count || sizes.length > LAST_TAB || tabbed > count) {
+			return false;
+		}
+		Item[] order = new Item[count];
+		boolean[] named = new boolean[count];
+		for (int i = 0; i < count; i++) {
+			int slot = slots[i];
+			if (slot < 0 || slot >= count || named[slot] || get(slot) == null) {
+				return false;
+			}
+			named[slot] = true;
+			order[i] = get(slot);
+		}
+		for (int i = 0; i < count; i++) {
+			replace(order[i], i, false);
+		}
+		for (int tab = 1, start = 0; tab < TAB_SIZE; tab++) {
+			tabStartSlot[tab] = start;
+			start += tab <= sizes.length ? sizes[tab - 1] : 0;
+		}
+		tabStartSlot[0] = 0;
+		setAttribute(player, NEW_ITEMS_TAB, marked);
+		if (marked < 1) {
+			setMarkChosen(false);
+		}
+		setTabIndex(view);
+		refresh();
+		setTabConfigurations();
+		sendNewItemsTab();
+		return true;
 	}
 
 	/**
@@ -636,7 +711,7 @@ public final class BankContainer extends Container {
 	 */
 	public boolean addPlaceholder(int id) {
 		tidy();
-		int target = tabIndex != 0 && tabIndex != 10 ? tabIndex : newItemsTab();
+		int target = newItemTab(content.interfaces.banksort.BankSetups.tabFor(player, id));
 		int free = freeSlot(), slot = free;
 		if (free < 0) {
 			return false;
@@ -649,6 +724,7 @@ public final class BankContainer extends Container {
 		setPlaceholder(new Item(id, 0), slot);
 		setTabConfigurations();
 		sendNewItemsTab();
+		content.interfaces.banksort.BankSetups.settle(player);
 		return true;
 	}
 
@@ -783,6 +859,7 @@ public final class BankContainer extends Container {
 		int marked = getAttribute(player, NEW_ITEMS_TAB, 0);
 		if (marked == tabId) {
 			setAttribute(player, NEW_ITEMS_TAB, 0);
+			setMarkChosen(false);
 		} else if (marked > tabId) {
 			setAttribute(player, NEW_ITEMS_TAB, marked - 1);
 		}
@@ -793,6 +870,12 @@ public final class BankContainer extends Container {
 			setTabIndex(tabIndex - 1);
 		}
 		int size = getItemsInTab(tabId);
+		int[] now = new int[TAB_SIZE];
+		for (int tab = 1; tab <= LAST_TAB; tab++) {
+			now[tab] = tab < tabId ? tab : tab - 1;
+		}
+		now[tabId] = 0;
+		content.interfaces.banksort.BankSetups.renumbered(player, now, size > 0); // academy: the sorted bank's tabs follow theirs
 		Item[] tempTabItems = new Item[size];
 		for (int i = 0; i < size; i++) {
 			tempTabItems[i] = get(tabStartSlot[tabId] + i);

@@ -89,7 +89,7 @@ object Passage {
     /** Attributes whose value is an object: those the save holds, or a login or [over] makes again. */
     private val MADE_AGAIN = setOf("watch:seen", "ge-records", "tt-manager", "academy:skilling", "slayer-manager", "academy:slayer-rewards", "academy:scroll-store",
         "academy:headgear-scrolls", "barcrawl-inst", "job-manager", "academy:collectors", "academy:collection-log", "questing:paused", "bg-manager", "academy:holiday",
-        "academy:presents", "academy:bank-presets", "academy:potion-store", "deepwild-value-listener", "autocast_component", "route:drawn", AncientCurses.ATTR_STATE)
+        "academy:presents", "academy:bank-presets", "academy:bank-setup", "academy:potion-store", "deepwild-value-listener", "autocast_component", "route:drawn", AncientCurses.ATTR_STATE)
     /** Those a finished window, talk or fight leaves behind and the next one writes anew. */
     private val LEFT_OVER = setOf("ge-temp", "shop", "shop-cont", "shop-listener", "smith-bar", "lastRequest", "guide-price", "combat-attacker", "aggressor", "lamp", "caller",
         "itemselect-callback", "itemselect-keepalive", "gf:window", "academy:questing-window", "myths:safe")
