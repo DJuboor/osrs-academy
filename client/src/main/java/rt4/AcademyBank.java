@@ -726,12 +726,12 @@ public final class AcademyBank {
 	/**
 	 * The grid's own script (1451) debounces: an update to the bank within 10 client loops of the one it laid out is
 	 * dropped, so after Deposit inventory or a preset (several updates in a burst) the cells keep the first update's
-	 * items and counts until a tab changes. Once the debounce is over, a grid showing other than container 95 has its
+	 * items and counts until a tab changes. Once the debounce is over, a grid showing other or less than container 95 has its
 	 * script run again, once for each state of the inventories.
 	 */
 	static void refreshIfStale(Component grid) {
 		if (grid == null || grid.onInvTransmit == null || client.loop <= VarcDomain.varcs[VARC_GRID_DUE]
-				|| staleRunAt == Inv.updatedInventoriesWriterIndex || !stale(grid)) {
+				|| staleRunAt == Inv.updatedInventoriesWriterIndex || !stale(grid) && !cutShort(grid)) {
 			return;
 		}
 		staleRunAt = Inv.updatedInventoriesWriterIndex;
@@ -784,6 +784,16 @@ public final class AcademyBank {
 			int type = Inv.getItemType(BANK_INV, c.createdComponentId);
 			if (c.objId != type || type >= 0 && c.objCount != scriptCount(BANK_INV, c.createdComponentId)) {
 				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether an item is left out under View all: the script (1456) stops at a slot that was empty between two updates. */
+	private static boolean cutShort(Component grid) {
+		for (Component c : grid.createdComponents == null ? new Component[0] : grid.createdComponents) {
+			if (c != null && c.hidden && c.createdComponentId >= 0 && Inv.getItemType(BANK_INV, c.createdComponentId) >= 0) {
+				return VarcDomain.varcs[VARC_SEARCHING] != 1 && VarpDomain.getVarbit(VARBIT_TAB) == 1;
 			}
 		}
 		return false;
