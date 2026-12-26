@@ -251,7 +251,7 @@ public class TrapSetting {
 	 * @param npc the npc.
 	 */
 	public void catchNpc(final TrapWrapper wrapper, final TrapNode node, final NPC npc) {
-		final boolean success = isSuccess(wrapper.getPlayer(), node);
+		final boolean success = isSuccess(wrapper, node);
 		int ticks = success ? 3 : 2;
 		npc.lock(ticks);
 		wrapper.setBusyTicks(ticks);
@@ -301,6 +301,12 @@ public class TrapSetting {
 						break;
 					}
 					npc.moveStep();
+					if (getFailId(wrapper, node) == -1) { // academy: nothing is left of it (a deadfall)
+						HunterManager.getInstance(player).deregister(wrapper);
+						TrapSetting.this.clear(wrapper, 0);
+						player.sendMessage(getTimeUpMessage());
+						return true;
+					}
 					wrapper.setObject(getFailId(wrapper, node));
 					break;
 				case 3:
@@ -338,21 +344,12 @@ public class TrapSetting {
 
 	/**
 	 * Checks if the catch was successfull.
-	 * @param player the player.
+	 * @param wrapper the trap.
 	 * @param node the node.
 	 * @return {@code True} if so.
 	 */
-	public boolean isSuccess(Player player, final TrapNode node) {
-		double level = player.skills.getStaticLevel(Skills.HUNTER);
-		double req = node.getLevel();
-		double successChance = Math.ceil((level * 50 - req * 17) / req / 3 * 4);
-		if (content.skill.skillcapes.SkillcapeFunctions.wears(player, Skills.HUNTER)) successChance *= 1.1; // academy: the Hunter cape, 10% more catches
-		successChance *= core.ServerConstants.SKILL_SUCCESS_MULTIPLIER; // academy: the success dial, as Mining's and Woodcutting's
-		int roll = RandomFunction.random(99);
-		if (successChance >= roll) {
-			return true;
-		}
-		return false;
+	public boolean isSuccess(TrapWrapper wrapper, final TrapNode node) {
+		return node.getRate().roll(wrapper.getPlayer(), wrapper.getBonus(node)); // academy: Jagex's rates
 	}
 
 	/**

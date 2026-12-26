@@ -12,7 +12,6 @@ import core.game.system.task.Pulse;
 import core.game.world.GameWorld;
 import core.game.world.map.Location;
 import core.game.world.repository.Repository;
-import core.tools.RandomFunction;
 import org.rs09.consts.Sounds;
 
 import static core.api.ContentAPIKt.playAudio;
@@ -39,11 +38,6 @@ public final class FalconryCatchPulse extends SkillPulse<NPC> {
 	private static final Item GLOVE = new Item(10023);
 
 	/**
-	 * Represents the original location.
-	 */
-	private final Location originalLocation;
-
-	/**
 	 * If the falcon has been checked.
 	 */
 	private boolean checked;
@@ -61,7 +55,6 @@ public final class FalconryCatchPulse extends SkillPulse<NPC> {
 	public FalconryCatchPulse(final Player player, final NPC node, final FalconCatch falconCatch) {
 		super(player, node);
 		this.falconCatch = falconCatch;
-		this.originalLocation = node.getLocation();
 	}
 
 	@Override
@@ -175,10 +168,7 @@ public final class FalconryCatchPulse extends SkillPulse<NPC> {
 	 * @return {@code True} if so.
 	 */
 	public boolean success() {
-		if (originalLocation != node.getLocation()) {
-			return RandomFunction.random(1, 3) == 2;
-		}
-		return ((RandomFunction.getRandom(3) * player.getSkills().getLevel(Skills.HUNTER)) / 3) > (falconCatch.getLevel() / 2);
+		return falconCatch.getRate().roll(player, 0); // academy: Jagex's rates; only the Hunter level counts
 	}
 
 }

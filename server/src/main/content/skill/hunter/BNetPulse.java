@@ -40,6 +40,11 @@ public final class BNetPulse extends SkillPulse<NPC> {
 	private boolean success;
 
 	/**
+	 * If the player catches it with their bare hands (academy).
+	 */
+	private boolean bareHand;
+
+	/**
 	 * The ticks passed.
 	 */
 	private int ticks;
@@ -69,7 +74,12 @@ public final class BNetPulse extends SkillPulse<NPC> {
                 if (type.hasWeapon(player)) {
                         player.getPacketDispatch().sendMessage("Your hands need to be free.");
                         return false;
-                } else if (!type.hasNet(player)) {
+                }
+                bareHand = type.isBareHand(player); // academy: butterflies, at the levels it takes; needs neither net nor jar
+                if (bareHand) {
+                        return !node.isInvisible() && !DeathTask.isDead(node);
+                }
+                if (!type.hasNet(player)) {
                         player.sendMessage("You need to be wielding a butterfly net to catch " + (type instanceof ImplingNode ? "implings" : "butterflies") + ".");
                         return false;
                 } else if (!type.hasJar(player)) {
@@ -105,7 +115,7 @@ public final class BNetPulse extends SkillPulse<NPC> {
 		}
 		if ((success = isSuccessful())) {
 			node.finalizeDeath(player);
-			type.reward(player, node);
+			type.reward(player, node, bareHand);
 			node.setAttribute("dead", GameWorld.getTicks() + 10);
 		} else {
 			node.moveStep();
@@ -119,7 +129,7 @@ public final class BNetPulse extends SkillPulse<NPC> {
 			node.setAttribute("looting", GameWorld.getTicks() + (ANIMATION.getDuration() + 1));
 			player.lock(ANIMATION.getDuration());
 		}
-		this.type.message(player, type, success);
+		this.type.message(player, type, success, bareHand);
 	}
 
 	/**
@@ -127,19 +137,9 @@ public final class BNetPulse extends SkillPulse<NPC> {
 	 * @return {@code True} if succesful, {@code false} if not.
 	 */
 	private boolean isSuccessful() {
-		int huntingLevel = player.getSkills().getLevel(Skills.HUNTER);
-		int level = type.getLevel();
-		if (type.hasNet(player)) {
-			Item net = player.getEquipment().get(EquipmentContainer.SLOT_WEAPON);
-			if (net != null && net.getId() == 11259) {
-				huntingLevel += 5;
-			}
-		} else {
-			huntingLevel *= 0.5;
-		}
-		int currentLevel = RandomFunction.random(huntingLevel) + 1;
-		double ratio = (double) currentLevel / (core.tools.RandomFunction.RANDOM.nextInt(level + 5) + 1); // academy: the seeded generator
-		return Math.round(ratio * huntingLevel) >= level;
+		Item net = player.getEquipment().get(EquipmentContainer.SLOT_WEAPON);
+		boolean magic = bareHand || net != null && net.getId() == 11259;
+		return type.getRate().roll(player, magic ? CatchRate.MAGIC_NET : 0); // academy: Jagex's rates
 	}
 
 }

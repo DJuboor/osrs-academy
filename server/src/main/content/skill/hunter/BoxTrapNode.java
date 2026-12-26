@@ -22,8 +22,8 @@ public class BoxTrapNode extends TrapNode {
 	 * @param experience the experience.
 	 * @param rewards the rewards.
 	 */
-	public BoxTrapNode(int[] npcIds, int level, double experience, Item[] rewards, final int summoningLevel) {
-		super(npcIds, level, experience, new int[] { 19188, 19189 }, rewards);
+	public BoxTrapNode(int[] npcIds, int level, double experience, Item[] rewards, final int summoningLevel, CatchRate rate, int... baits) {
+		super(npcIds, level, experience, new int[] { 19188, 19189 }, rewards, rate, baits);
 		this.summoningLevel = summoningLevel;
 	}
 

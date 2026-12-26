@@ -37,18 +37,47 @@ public class TrapNode {
 	private final Item[] rewards;
 
 	/**
+	 * How often it is caught, and the baits it likes (academy).
+	 */
+	private final CatchRate rate;
+	private final int[] baits;
+
+	/**
 	 * Constructs a new {@code TrapNode} {@code Object}.
 	 * @param npcIds the npc ids.
 	 * @param level the level.
 	 * @param experience the experience.
 	 * @param rewards the rewards.
+	 * @param rate how often it is caught.
+	 * @param baits the baits it likes.
 	 */
-	public TrapNode(int[] npcIds, int level, double experience, int[] objectIds, Item[] rewards) {
+	public TrapNode(int[] npcIds, int level, double experience, int[] objectIds, Item[] rewards, CatchRate rate, int... baits) {
 		this.npcIds = npcIds;
 		this.level = level;
 		this.experience = experience;
 		this.objectIds = objectIds;
 		this.rewards = rewards;
+		this.rate = rate;
+		this.baits = baits;
+	}
+
+	/**
+	 * How often it is caught (academy).
+	 */
+	public CatchRate getRate() {
+		return rate;
+	}
+
+	/**
+	 * If a trap's bait is the one this creature likes (academy).
+	 */
+	public boolean likes(int bait) {
+		for (int id : baits) {
+			if (id == bait) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

@@ -27,7 +27,7 @@ public final class DeadfallSetting extends TrapSetting {
 		super(new int[] { 28935, 19205 },
 				new Item[] { new Item(946) },
 				new int[] { 28937, 19206 },
-				new int[] { 10138, 6006, 12574, 341, 2132 },
+				new int[] { 10138, 6006, 12574, 341, 2132, 2134, 2136, 2138 },
 				"set-trap", 23, -1, new Animation(5208), new Animation(9726), true);
 	}
 
@@ -97,11 +97,6 @@ public final class DeadfallSetting extends TrapSetting {
 		}
 		npc.faceLocation(wrapper.getObject().getLocation());
 		wrapper.getObject().getAttributes().setAttribute("kebbit-dir", dir);
-		return true;
-	}
-
-	@Override
-	public boolean isSuccess(Player player, final TrapNode node) {
 		return true;
 	}
 

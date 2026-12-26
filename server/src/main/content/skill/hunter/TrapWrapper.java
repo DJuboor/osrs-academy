@@ -174,19 +174,18 @@ public final class TrapWrapper {
 	}
 
 	/**
-	 * Gets the chance ratio of luring.
-	 * @return the chance rate.
+	 * What bait and smoke add to a creature's chance of being caught, in percent (academy). Camouflage adds nothing: Mod Ash
+	 * says that it never did, from Hunter's first day.
 	 */
-	public double getChanceRate() {
-		double chance = 0.0;
-		if (baited) {
-			chance += 1.0;
+	public double getBonus(TrapNode node) {
+		double bonus = 0;
+		if (baited && node.likes(baitId)) {
+			bonus += CatchRate.BAIT;
 		}
-		if (smoked || content.quest.asafirstresort.AsAFirstResort.mudScent(player)) { // academy: the Oo'glog mud bath hides your scent
-			chance += 1.0;
+		if (smoked || content.quest.asafirstresort.AsAFirstResort.mudScent(player)) { // the Oo'glog mud bath hides your scent
+			bonus += CatchRate.SMOKE;
 		}
-		chance += HunterGear.getChanceRate(player);
-		return chance;
+		return bonus;
 	}
 
 	/**

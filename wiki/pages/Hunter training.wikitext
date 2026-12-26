@@ -12,7 +12,7 @@ Buy [[bird snare]]s from Aleck's Hunter Emporium in Yanille, along with the nets
 Net traps go on young trees. [[Swamp lizard]]s are south-east of Canifis, [[orange salamander]]s by the River Elid in the desert, and [[red salamander]]s north of the [[Observatory]].
 
 === Level 66 to 99 ===
-[[Pawya]]s in [[Isafdar]] pay the most: {{Actions to level|66|99|400|Hunter}} catches. If you can't get to Isafdar, box-trap [[red chinchompa]]s in the Feldip Hills from 63: {{Actions to level|66|99|265|Hunter}} catches. Keep them to throw: they train [[Ranged training|Ranged]] fast.
+[[Pawya]]s in [[Isafdar]] pay the most, and need a [[papaya fruit]] in each trap: {{Actions to level|66|99|400|Hunter}} catches. If you can't get to Isafdar, box-trap [[red chinchompa]]s in the Feldip Hills from 63: {{Actions to level|66|99|265|Hunter}} catches. Keep them to throw: they train [[Ranged training|Ranged]] fast.
 
 == Tasks ==
 The [[Skilling master]] in Falador Park gives Hunter tasks for trapped creatures, which pay skilling points as well.
