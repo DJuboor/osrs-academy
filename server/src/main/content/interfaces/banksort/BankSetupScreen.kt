@@ -124,9 +124,13 @@ object BankSetupScreen {
         }
         val cells = ArrayList<Shown>()
         if (view.now) {
-            val items = player.bank.toArray().filterNotNull()
-            out.append("S~0~~${items.joinToString(" ") { it.id.toString() }}|")
-            items.mapTo(cells) { Shown(Cell(BankSetups.piece(player, it.id), ""), 0) }
+            // as under View all: what is in no tab, then tab by tab
+            val slots = (0 until player.bank.itemCount()).groupBy { slot -> player.bank.getTabByItemSlot(slot).takeIf { it in 1..BankSetups.TABS } ?: 0 }.toSortedMap()
+            slots.values.forEachIndexed { i, tab ->
+                val items = tab.mapNotNull(player.bank::get)
+                out.append("S~${if (i > 0) 1 else 0}~~${items.joinToString(" ") { it.id.toString() }}|")
+                items.mapTo(cells) { Shown(Cell(BankSetups.piece(player, it.id), ""), 0) }
+            }
         } else if (view.customise != 't') {
             var first = true
             for (section in sections) {

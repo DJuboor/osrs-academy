@@ -366,6 +366,12 @@ class BankSetupsTest {
         assertNull(broken(p))
     }
 
+    @Test fun nowShowsTheBankTabByTab() {
+        val p = sorted("banksetupnow", listOf(1277, 1171), listOf(995))
+        click(p, BAR, 14)
+        assertEquals(listOf("S~0~~995", "S~1~~1277 1171"), screen(p).split('|').filter { it.startsWith("S~") })
+    }
+
     @Test fun anItemStaysInTheRoomAfterItsRow() {
         val p = sorted("banksetuproom", listOf(995, 1277, 1171, 1351, 590, 1511))
         click(p, BAR, 7)
