@@ -45,6 +45,11 @@ case "$*" in *"get host") echo local ;; *"get data_dir") echo {tmp_path} ;; *"ge
     got = ship()
     assert got.returncode == 1 and "other@x" in got.stdout and "--force" in got.stdout, got.stdout + got.stderr
     assert git(here, "rev-parse", "main") == shipped and not (tmp_path / "ran").exists()
+    # And with BEHIND=1 main goes on without it
+    env["BEHIND"] = "1"
+    got = ship()
+    assert "goes with the next ship" in got.stdout and git(here, "rev-parse", "main") == shipped and not (tmp_path / "ran").exists(), got.stdout + got.stderr
+    del env["BEHIND"]
     # And with --force, after it is read, main takes it and its script runs
     ship("--force")
     assert git(here, "rev-parse", "main") != shipped and (tmp_path / "ran").exists()
