@@ -11,6 +11,8 @@ for byte. A seq with opcode 18 names recorded voices (archive 14) instead, which
 import importlib.util, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import pieces
 spec = importlib.util.spec_from_file_location('rs634_music', os.path.join(HERE, 'rs634_music.py'))
 music = importlib.util.module_from_spec(spec); spec.loader.exec_module(music)
 
@@ -48,11 +50,10 @@ def sounds(b):
 def main():
     rs634 = music.Cache(sys.argv[1]); base = music.Cache(os.path.join(HERE, 'base'))
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'rs634', 'synth')
-    ids = set()
+    ids = set(); here = pieces.packed() | pieces.loose()
     for d in SEQS:
-        for f in os.listdir(os.path.join(HERE, d)):
-            if f.endswith('.dat') and int(f[:-4]) not in SILENCED.get(d, ()): ids |= sounds(open(os.path.join(HERE, d, f), 'rb').read())
-    os.makedirs(out, exist_ok=True)
+        for p in pieces.under([d], here):
+            if int(os.path.basename(p)[:-4]) not in SILENCED.get(d, ()): ids |= sounds(pieces.read(p))
     new = 0
     for i in sorted(ids):
         theirs, ours = rs634.group(SYNTHS, i), base.group(SYNTHS, i)
@@ -60,7 +61,7 @@ def main():
         assert ours is None or ours == theirs, 'sound %d is not the same sound in 530' % i  # check
         if ours is None:
             new += 1
-            with open(os.path.join(out, '%d.dat' % i), 'wb') as f: f.write(theirs)
+            pieces.save(os.path.join(out, '%d.dat' % i), theirs)
     print('%d sounds, %d of them new' % (len(ids), new))
 
 

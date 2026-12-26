@@ -1,7 +1,6 @@
 package academy.cache
 
 import io.netty.buffer.Unpooled
-import java.io.File
 import java.nio.file.Path
 
 /**
@@ -146,8 +145,7 @@ object DgMusic634 {
 
 /** Applies [DgMusic634]; what is already so is left alone. */
 fun editDgMusic(root: Path, dryRun: Boolean) {
-    val music = root.toAbsolutePath().parent.parent.resolve("tools/cache/rs634/music").toFile() // server/data/cache -> server/tools/...
-    check(music.isDirectory) { "$music: rs634_music.py's export is missing" }
+    val music = root.toAbsolutePath().parent.parent.resolve("tools/cache/rs634/music") // server/data/cache -> server/tools/...
     openCache(root).use { cache ->
         fun read(a: Int, g: Int, f: Int): ByteArray? = runCatching { cache.read(a, g, f) }.getOrNull()?.bytes()
         fun write(what: String, a: Int, g: Int, f: Int, have: ByteArray?, bytes: ByteArray): Boolean {
@@ -157,15 +155,14 @@ fun editDgMusic(root: Path, dryRun: Boolean) {
             return true
         }
         for ((dir, archive, what) in listOf(Triple("song", DgMusic634.SONGS, "tracks"), Triple("patch", DgMusic634.PATCHES, "instruments"), Triple("sample", DgMusic634.SAMPLES, "samples"))) {
-            val files = File(music, dir).listFiles()!!.filter { it.name.endsWith(".dat") }.sortedBy { it.nameWithoutExtension.toInt() }
-            check(files.isNotEmpty()) { "$music/$dir: empty" }
+            val files = Pieces.ids(music.resolve(dir))
             var n = 0
-            for (f in files) if (write("", archive, f.nameWithoutExtension.toInt(), 0, read(archive, f.nameWithoutExtension.toInt(), 0), f.readBytes())) n++
+            for (f in files) if (write("", archive, f, 0, read(archive, f, 0), Pieces.read(music.resolve("$dir/$f.dat")))) n++
             println("archive $archive: Daemonheim's $what, ${files.size} (${if (n == 0) "unchanged" else "$n written"})")
         }
         val tracks = DgMusic634.TRACKS
         check(tracks.map { it.song }.toSet().size == tracks.size) { "a track listed twice" }
-        for (t in tracks) check(File(music, "song/${t.song}.dat").isFile) { "track ${t.name}: song ${t.song} is not exported" }
+        for (t in tracks) check(Pieces.exists(music.resolve("song/${t.song}.dat"))) { "track ${t.name}: song ${t.song} is not exported" }
         for ((id, value) in listOf<Pair<Int, (DgMusic634.Track) -> Any>>(DgMusic634.NAMES to { it.name }, DgMusic634.SORTS to { it.sort },
                 DgMusic634.HINTS to { DgMusic634.HINT }, DgMusic634.SONG_IDS to { it.song })) {
             val have = read(DgMusic634.ENUMS, id ushr 8, id and 0xff)!!

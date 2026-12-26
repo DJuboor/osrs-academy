@@ -2,7 +2,6 @@ package academy.cache
 
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
-import java.nio.file.Files
 import java.nio.file.Path
 
 // ---- Dungeoneering: the end-of-floor screen, 634's (cache 283's interface 933), run by Jagex's own clientscripts ----
@@ -145,8 +144,8 @@ fun endScript(id: Int, d: ByteArray): ByteArray {
 
 /** Ports the end screen from [dir]: every component with its handlers, the scripts, the titles' names, colours and rules, the sprites and sounds. */
 fun portDgEndScreen(dir: Path, write: (Int, Int, Int, ByteArray) -> Unit, ours: (Int, Int, Int) -> ByteArray?) {
-    fun ids(sub: String): List<Int> = dir.resolve(sub).toFile().list()!!.filter { it.endsWith(".dat") }.map { it.removeSuffix(".dat").toInt() }.sorted()
-    fun read(sub: String, id: Int) = Files.readAllBytes(dir.resolve("$sub/$id.dat"))
+    fun ids(sub: String): List<Int> = Pieces.ids(dir.resolve(sub))
+    fun read(sub: String, id: Int) = Pieces.read(dir.resolve("$sub/$id.dat"))
     /** Writes [bytes] at an id 530 leaves free (or that an earlier run wrote alike). */
     fun fresh(archive: Int, id: Int, bytes: ByteArray) {
         val have = ours(archive, id, 0)
