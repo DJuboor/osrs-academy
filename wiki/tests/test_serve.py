@@ -214,6 +214,8 @@ def test_a_page_carries_the_numbers_of_the_world_that_asks(tmp_path):
         assert f"<p>{n7} ores." in page7 and "Numbers for world 7 (dev, preset slow)" in page7
         assert json.loads(get("/api/page/Mining?world=7"))["text"] == f"{n7} ores"
         assert json.loads(get("/api/page/Mining"))["text"] == f"{n6} ores"
+        # And a page of another address may read the API's (the browser client's drop tables)
+        assert urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}/api/page/Mining").headers["Access-Control-Allow-Origin"] == "*"
         # And a link in dev's page stays on dev, the search form too
         assert 'href="/w/Smithing?world=7"' in page7 and 'name="world" value="7"' in page7
         # And a world the wiki doesn't know is an error, not prod's numbers

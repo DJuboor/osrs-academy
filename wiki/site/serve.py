@@ -368,7 +368,8 @@ class Handler(BaseHTTPRequestHandler):
         if isinstance(obj, dict):
             obj = {**obj, "numbersForWorld": self.wid}
         body = world.fill(json.dumps(obj, ensure_ascii=False), self.worlds.dials(self.wid))
-        self.send(code, body.encode(), "application/json; charset=utf-8")
+        # any page may read it, as anyone may: the browser client asks for a monster's drops from its own address
+        self.send(code, body.encode(), "application/json; charset=utf-8", {"Access-Control-Allow-Origin": "*"})
 
     def do_GET(self) -> None:  # noqa: N802 (http.server's name)
         if has_formula(self.path):
