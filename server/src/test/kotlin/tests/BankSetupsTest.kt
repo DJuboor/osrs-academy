@@ -1,0 +1,483 @@
+package tests
+
+import MockPlayer
+import MockSession
+import TestUtils
+import content.interfaces.BankPresets
+import content.interfaces.BankSort
+import content.interfaces.banksort.BankPlan
+import content.interfaces.banksort.BankSetupScreen
+import content.interfaces.banksort.BankSetups
+import content.interfaces.banksort.BankSetupsSave
+import core.api.getVarp
+import core.game.component.Component
+import core.game.interaction.InterfaceListeners
+import core.game.node.entity.player.Player
+import core.game.node.entity.player.info.login.PlayerSaver
+import core.game.node.item.Item
+import core.net.packet.PacketProcessor
+import core.net.packet.PacketWriteQueue
+import core.net.packet.`in`.Packet
+import org.json.simple.JSONArray
+import org.json.simple.JSONObject
+import org.json.simple.parser.JSONParser
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Test
+import platform.relay.Passage
+import java.io.File
+import kotlin.random.Random
+
+/**
+ * The bank sorted by a player's own setup (content.interfaces.banksort): nothing is made, lost, split or joined by it whatever is clicked or dragged;
+ * what the client is sent for the design's bank is what the design shows (src/test/resources/banksort/messages); and tabs, deposits, moves by hand,
+ * undo, clean-up, presets and the save do as the setup says.
+ */
+class BankSetupsTest {
+    companion object {
+        init { TestUtils.preTestSetup() }
+        private const val SORT = 155
+        private const val BAR = 822
+        private const val TABS = 823
+        private const val GROUPS = 824
+        private const val LAYOUTS = 825
+        private const val STARS = 826
+        private const val TURNS = 827
+        private const val CELLS = 828
+        private const val GRID = 73
+        private const val DATA = "src/test/resources/banksort"
+        private const val MARK = "/save:academy:bank-new-tab"
+    }
+
+    private fun player(name: String): Player = TestUtils.getMockPlayer(name).also(::empty)
+    private fun empty(p: Player) {
+        p.bank.clear(); p.inventory.clear(); p.equipment.clear()
+        for (i in p.bank.tabStartSlot.indices) p.bank.tabStartSlot[i] = 0
+        for (a in listOf(MARK, "/save:academy:bank-new-chosen", "/save:academy:bank-placeholders", "/save:academy:bank-tab-icons", "academy:bank-setup", "academy:bank-before-sort", "academy:bank-presets")) p.removeAttribute(a)
+        p.bank.tabIndex = 0
+    }
+    private fun open(p: Player) { p.interfaceManager.open(Component(762)) }
+
+    /** The bank's tabs, and last what is outside them. */
+    private fun fill(p: Player, vararg tabs: List<Item>) {
+        var at = 0
+        for (t in 1..10) {
+            p.bank.tabStartSlot[t] = at
+            if (t < tabs.size) for (item in tabs[t - 1]) p.bank.toArray()[at++] = item
+        }
+        for (item in tabs.last()) p.bank.toArray()[at++] = item
+        open(p)
+    }
+
+    private fun click(p: Player, button: Int, slot: Int = 0, option: Int = 0) = InterfaceListeners.run(p, Component(762), listOf(155, 196, 124, 199)[option], button, slot, -1)
+    private fun drag(p: Player, from: Int, slot: Int, to: Int, toSlot: Int) {
+        PacketProcessor.enqueue(Packet.SlotSwitchMultiComponent(p, 762, from, slot, 762, to, toSlot))
+        PacketProcessor.processQueue()
+    }
+    /** What the client was last sent for a text of the bank's: [SCREEN] or [PATTERN]. */
+    private fun sent(p: Player, child: Int): String {
+        PacketWriteQueue.flush()
+        val texts = p.getAttribute("test:bank-texts", HashMap<Int, String>())
+        p.setAttribute("test:bank-texts", texts)
+        val packets = (p.session as MockSession).receivedPackets
+        for (k in packets) if (k.opcode == 171) {
+            val hash = intArrayOf(1, 0, 3, 2).fold(0) { v, i -> v shl 8 or (k.payload[i].toInt() and 0xff) }
+            if (hash ushr 16 == 762) texts[hash and 0xffff] = String(k.payload, 4, k.payload.drop(4).indexOf(0.toByte()), Charsets.ISO_8859_1)
+        }
+        packets.clear()
+        return texts[child].orEmpty()
+    }
+    private fun screen(p: Player) = sent(p, BankSetupScreen.SCREEN)
+    private fun pattern(p: Player) = sent(p, BankSetups.PATTERN)
+    private fun state(p: Player) = BankSetups.of(p)
+    private fun tab(p: Player, id: Int) = p.bank.getTabByItemSlot(p.bank.getSlot(Item(id))).let { if (it == 10) 0 else it }
+    private fun ids(p: Player, tab: Int): List<Int> { val s = p.bank.tabStartSlot; return (if (tab == 0) s[10] until p.bank.itemCount() else s[tab] until s[tab + 1]).map { p.bank.get(it).id } }
+
+    /** All the bank holds, item by item, whatever the order. */
+    private fun contents(p: Player) = p.bank.toArray().filterNotNull().map { Triple(it.id, it.charge, it.amount) }.sortedWith(compareBy({ it.first }, { it.second }, { it.third }))
+
+    /** What is wrong with the bank's tabs, its links to the setup or the pattern; null for nothing. */
+    private fun broken(p: Player): String? {
+        val bank = p.bank
+        val n = bank.itemCount()
+        val starts = bank.tabStartSlot
+        for (i in 0 until n) if (bank.get(i) == null) return "a hole at $i of $n"
+        for (t in 1..9) if (starts[t + 1] < starts[t]) return "tabs overlap: ${starts.toList()}"
+        if (starts[1] != 0 || starts[10] > n) return "tabs hold ${starts[1]}..${starts[10]} of $n"
+        val used = (1..9).takeWhile { bank.getItemsInTab(it) > 0 }.size
+        if (starts[10] != starts[used + 1] || used > 8) return "an empty tab between: ${starts.toList()}"
+        if (p.getAttribute(MARK, 0) > used) return "the mark is on tab ${p.getAttribute(MARK, 0)} of $used"
+        val state = state(p)
+        val setup = state.setup ?: return null
+        val links = state.links.toList()
+        if (links.drop(used + 1).any { it != 0 }) return "a link to a tab that is not there: $links of $used"
+        if (links.filter { it != 0 }.let { it.size != it.toSet().size }) return "two tabs are one: $links"
+        val groups = BankPlan.groups(setup.style).map { it.key }.sorted()
+        for (tabs in listOf(setup.autoTabs, setup.ownTabs)) {
+            if ((tabs.tabs.flatMap { it.groups } + tabs.free).sorted() != groups) return "groups ${tabs.tabs.map { it.groups }} ${tabs.free}"
+            if (tabs.tabs.map { it.key }.let { it.size != it.toSet().size }) return "tab keys ${tabs.tabs.map { it.key }}"
+        }
+        state.pattern?.flatMap { it.spots }?.filter { it.real }?.groupBy { it.id }?.values?.find { it.size > 1 }?.let { return "two cells for ${it[0].id}" }
+        return null
+    }
+
+    // ---- nothing is lost
+
+    private val pool = intArrayOf(995, 1163, 1127, 1079, 1201, 4131, 1247, 1237, 5730, 2503, 2497, 2491, 857, 841, 861, 892, 890, 1381, 565, 560, 563, 561, 562, 558, 556, 385, 9791, 9790, 9789,
+        882, 3497, 14660, 1351, 449, 447, 444, 453, 1511, 1617, 1265, 8794, 1755, 2347, 1733, 7936, 303, 5509, 1734, 590, 4716, 4718, 4720, 4722, 4880, 4881, 4151, 11665, 11664, 11663, 8839, 8840, 2434,
+        139, 141, 143, 199, 249, 221, 5295, 536, 1038, 1925, 1965, 592, 11283, 6570, 6737, 11694, 4708, 4712, 4714, 4710, 10828, 6585, 6731, 2550, 2552, 2554, 1712, 1710, 1704, 3853, 9185, 9243)
+
+    private fun randomBank(p: Player, rnd: Random) {
+        empty(p)
+        val full = rnd.nextInt(12) == 0
+        val count = if (full) 496 else rnd.nextInt(1, 90)
+        val taken = HashSet<Int>()
+        val items = ArrayList<Item>()
+        while (items.size < count) {
+            val id = if (full || rnd.nextInt(3) == 0) rnd.nextInt(1, 14000) else pool[rnd.nextInt(pool.size)]
+            val item = Item(id, if (rnd.nextInt(6) == 0) 0 else rnd.nextInt(1, 5000), if (rnd.nextInt(8) == 0) rnd.nextInt(1, 900) else 1000)
+            if (item.definition.name.let { it == null || it == "null" } || item.definition.isUnnoted.not() || !taken.add(if (item.amount == 0) id else item.idHash) || item.amount == 0 && items.any { it.id == id } || items.any { it.id == id && it.amount == 0 }) continue
+            items += item
+        }
+        val cuts = List(rnd.nextInt(9)) { rnd.nextInt(items.size + 1) }.sorted()
+        var from = 0
+        val tabs = (cuts + items.size).map { items.subList(from, it).toList().also { l -> from += l.size } }
+        val (last, first) = tabs.last() to tabs.dropLast(1).filter { it.isNotEmpty() }
+        fill(p, *(first + listOf(last)).toTypedArray())
+        if (rnd.nextInt(4) == 0) p.bank.setNewItemsTab(rnd.nextInt(9))
+        if (rnd.nextInt(5) == 0 && !full) { // untidy: a hole, and a tab that counts it
+            p.bank.toArray()[rnd.nextInt(items.size)] = null
+        }
+        if (rnd.nextBoolean()) p.setAttribute("/save:academy:bank-placeholders", true)
+    }
+
+    private fun slot(rnd: Random) = when (rnd.nextInt(10)) { 0 -> -1; 1 -> 65535; 2 -> rnd.nextInt(-5, 5000); else -> rnd.nextInt(0, 120) }
+
+    @Test fun nothingClickedOrDraggedMakesLosesSplitsOrJoinsAnItem() {
+        val p = player("banksetupsafe")
+        val found = LinkedHashMap<String, String>()
+        for (seed in 1..1500) {
+            val rnd = Random(seed)
+            randomBank(p, rnd)
+            var expected = contents(p)
+            val log = ArrayList<String>()
+            for (step in 0 until 30) {
+                val what: String
+                val n = p.bank.itemCount().coerceAtLeast(1)
+                try {
+                    when (rnd.nextInt(17)) {
+                        0, 1 -> { what = "sort option"; click(p, SORT, 0, rnd.nextInt(4)) }
+                        2, 3 -> { val c = rnd.nextInt(20); what = "bar $c"; click(p, BAR, c) }
+                        4 -> { val s = rnd.nextInt(-2, 12); what = "tab $s"; click(p, TABS, s) }
+                        5 -> { val b = rnd.nextInt(GROUPS, CELLS); val s = if (b == LAYOUTS) rnd.nextInt(-3, 250) else slot(rnd); what = "group list $b $s"; click(p, b, s) }
+                        6 -> { val s = slot(rnd); val o = rnd.nextInt(4); what = "cell $s option $o"; click(p, CELLS, s, o) }
+                        7 -> { val a = rnd.nextInt(-1, 26); val b = rnd.nextInt(-1, 11); what = "group $a to tab $b"; drag(p, GROUPS, a, TABS, b) }
+                        8 -> { val a = rnd.nextInt(-1, 26); val b = rnd.nextInt(-1, 52); what = "group $a to group $b"; drag(p, GROUPS, a, GROUPS, b) }
+                        9 -> { val a = slot(rnd); val b = slot(rnd); val c = listOf(CELLS, GROUPS, TABS)[rnd.nextInt(3)]; what = "cell $a to $c $b"; drag(p, CELLS, a, c, if (c == TABS) b % 11 else b) }
+                        10 -> { val a = rnd.nextInt(n); val b = slot(rnd); what = "slot $a to cell $b"; drag(p, GRID, a, CELLS, b) }
+                        11 -> { val a = rnd.nextInt(n); val b = slot(rnd); what = "slot $a to slot $b"; p.bank.isInsertItems = rnd.nextBoolean(); drag(p, GRID, a, GRID, b) }
+                        12 -> { val a = rnd.nextInt(n); val t = rnd.nextInt(10); what = "slot $a to tab button $t"; drag(p, GRID, a, 41 - 2 * t, 0) }
+                        13 -> { val a = rnd.nextInt(1, 9); val b = rnd.nextInt(1, 9); what = "tab $a moved to $b"; p.bank.moveTab(a, b) }
+                        14 -> { val t = rnd.nextInt(1, 9); what = "tab $t closed"; if (p.bank.getItemsInTab(t) > 0) p.bank.collapseTab(t) }
+                        15 -> { // taken out, and back in
+                            what = "a withdrawal and a deposit"
+                            p.bank.tidy()
+                            val slot = rnd.nextInt(n)
+                            val held = p.bank.get(slot)
+                            if (held != null && held.amount > 0) {
+                                p.bank.takeItem(slot, held.amount)
+                                if (rnd.nextBoolean()) p.bank.tabIndex = rnd.nextInt(9)
+                                if (rnd.nextBoolean()) click(p, SORT)
+                                for (i in 0 until 28) if (p.inventory.get(i) != null) p.bank.addItem(i, Int.MAX_VALUE)
+                                assertTrue(p.inventory.isEmpty)
+                            }
+                        }
+                        else -> { what = "a new item"; p.inventory.add(Item(pool[rnd.nextInt(pool.size)])); p.bank.addItem(0, 1); p.inventory.clear(); expected = contents(p) }
+                    }
+                } catch (e: Exception) { throw AssertionError("seed $seed step $step after ${log.takeLast(6)}", e) }
+                log += what
+                val now = contents(p)
+                // only which placeholder of one item, of whichever charge, stands is the withdrawal's own matter
+                val same = if (what == "a withdrawal and a deposit") now.filter { it.third > 0 } == expected.filter { it.third > 0 } else now == expected
+                val why = (if (!same) "the items: gone ${expected - now.toSet()} come ${now - expected.toSet()}" else null) ?: (if (step == 0) null else broken(p))
+                if (why != null) { found.putIfAbsent(what.replace(Regex("-?\\d+"), "#") + why.take(12), "seed $seed step $step: $why after ${log.takeLast(6)}"); break }
+                expected = now
+            }
+            if (found.size > 6) break
+        }
+        assertTrue(found.isEmpty(), "\n" + found.values.joinToString("\n"))
+    }
+
+    @Test fun undoPutsBackExactlyWhatWasThereAndASecondSortMovesNothing() {
+        val p = player("banksetupundo")
+        for (seed in 1..400) {
+            val rnd = Random(seed)
+            randomBank(p, rnd)
+            p.bank.tidy()
+            click(p, SORT, 0, 1)
+            click(p, BAR, rnd.nextInt(4))
+            if (rnd.nextBoolean()) click(p, BAR, 4)
+            if (rnd.nextBoolean()) click(p, BAR, 5)
+            fun now() = p.bank.toArray().filterNotNull().map { "${it.id} ${it.charge} ${it.amount}" } to p.bank.tabStartSlot.toList()
+            val before = now()
+            click(p, BAR, 7)
+            assertNull(broken(p), "seed $seed")
+            val sorted = now()
+            val pattern = pattern(p)
+            assertEquals(5 or 2, getVarp(p, 3511) and 7)
+            click(p, SORT)
+            assertEquals(sorted, now(), "seed $seed: a second sort")
+            assertEquals(pattern, pattern(p), "seed $seed: a second sort's pattern")
+            click(p, SORT, 0, 3)
+            assertEquals(sorted, now(), "seed $seed: undoing the second")
+            assertEquals(3, getVarp(p, 3511) and 7)
+            empty(p); randomBank(p, Random(seed)); p.bank.tidy(); click(p, SORT, 0, 1); click(p, BAR, 7); click(p, SORT, 0, 3)
+            assertEquals(before, now(), "seed $seed: undoing the first")
+        }
+    }
+
+    // ---- the design's messages
+
+    private fun file(name: String) = File("$DATA/messages/$name").readText().trim()
+
+    /** The design's bank, and the choices each of its texts was made with. */
+    private fun sample(p: Player) {
+        empty(p)
+        fill(p, (JSONParser().parse(file("bank.json")) as JSONArray).map { (it as JSONArray).let { (id, amount) -> Item((id as Long).toInt(), (amount as Long).toInt()) } })
+        click(p, SORT, 0, 1)
+        click(p, BAR, 0)
+    }
+
+    @Test fun theDesignsBankIsSentAsTheDesignShowsIt() {
+        val p = player("banksetuptext")
+        val out = ArrayList<String>()
+        fun same(name: String, was: String) {
+            val a = file(name).split('|'); val b = was.trim().split('|')
+            if (a.size != b.size) out += "$name: ${a.size} records expected, ${b.size} were"
+            a.zip(b).forEachIndexed { i, (x, y) ->
+                if (x == y) return@forEachIndexed
+                val (e, w) = x.split('~') to y.split('~')
+                e.zip(w).forEachIndexed { f, (s, t) -> if (s != t) {
+                    val (m, n) = s.split(' ') to t.split(' ')
+                    out += "$name record $i field $f (${m.size}, ${n.size}): " + if (m.size > 3) (0 until maxOf(m.size, n.size)).filter { m.getOrNull(it) != n.getOrNull(it) }.joinToString(", ") { "$it ${m.getOrNull(it)}>${n.getOrNull(it)}" } else "$s > $t"
+                } }
+                if (e.size != w.size) out += "$name record $i: ${e.size} fields expected, ${w.size} were"
+            }
+        }
+        fun shown() = screen(p)
+        fun setup(name: String) = same("$name.screen.txt", shown())
+
+        sample(p); setup("setup-combat")
+        click(p, BAR, 14); setup("setup-now"); click(p, BAR, 14)
+        click(p, BAR, 6); setup("tabs-list")
+        click(p, TABS, 2); setup("tabs-list-tab2"); click(p, TABS, 0)
+        click(p, BAR, 9); setup("layouts"); click(p, BAR, 13)
+        click(p, BAR, 1); setup("setup-skills")
+        click(p, BAR, 3); setup("setup-value")
+        click(p, BAR, 2); setup("setup-gear")
+        click(p, TABS, 1); setup("setup-gear-tab1"); click(p, TABS, 0)
+        click(p, BAR, 6); click(p, BAR, 9); setup("layouts-gear"); click(p, BAR, 13)
+        click(p, BAR, 5); setup("setup-gear-missing")
+        click(p, BAR, 7); same("bank-gear-missing.pattern.txt", pattern(p))
+
+        sample(p); click(p, BAR, 7); same("bank-combat.pattern.txt", pattern(p))
+        fun cell(id: Int): Int = pattern(p).split('|').flatMap { it.substringAfterLast('~').split(' ') }.filter { it.isNotEmpty() }.indexOfFirst { it.takeWhile(Char::isDigit) == "$id" && 'c' !in it }
+        drag(p, GRID, p.bank.getSlot(Item(4151)), CELLS, cell(4749))
+        drag(p, GRID, p.bank.getSlot(Item(557)), CELLS, cell(4697))
+        same("bank-moved.pattern.txt", pattern(p))
+
+        sample(p); click(p, BAR, 4); click(p, BAR, 10); click(p, GROUPS, 9); click(p, GROUPS, 5); click(p, BAR, 10); click(p, GROUPS, 10); click(p, GROUPS, 11)
+        setup("own-tabs-list")
+        click(p, BAR, 13); setup("own-setup")
+        click(p, BAR, 7); same("bank-own.pattern.txt", pattern(p))
+
+        sample(p); click(p, SORT, 0, 2); setup("clean")
+        click(p, BAR, 30); setup("clean-marked")
+        click(p, BAR, 22); setup("clean-ask")
+        assertTrue(out.isEmpty(), "\n" + out.joinToString("\n"))
+    }
+
+    // ---- what follows from a setup
+
+    /** Sorted by a setup with Auto tabs off and no tabs: [tabs] become tabs of the player's own. */
+    private fun sorted(name: String, vararg tabs: List<Int>, auto: Boolean = false): Player {
+        val p = player(name)
+        fill(p, *tabs.map { it.map { id -> Item(id, 5) } }.toTypedArray())
+        click(p, SORT, 0, 1)
+        if (state(p).setup!!.auto != auto) click(p, BAR, 4)
+        return p
+    }
+    private fun number(p: Player, key: String) = BankPlan.groups(state(p).setup!!.style).indexOfFirst { it.key == key }
+    private fun deposit(p: Player, id: Int, n: Int = 1) { p.inventory.clear(); p.inventory.add(Item(id, n)); p.bank.addItem(0, n); p.inventory.clear() }
+    private fun take(p: Player, id: Int) { p.inventory.clear(); p.bank.takeItem(p.bank.getSlot(Item(id)), Int.MAX_VALUE) }
+    private fun cell(text: String, id: Int): Int = text.split('|').filter { it.startsWith("Q") || it.startsWith("S") }.flatMap { it.substringAfterLast('~').split(' ') }.filter { it.isNotEmpty() && it[0] != ':' }
+        .indexOfFirst { it.takeWhile(Char::isDigit) == "$id" && 'c' !in it }
+
+    @Test fun untilASetupIsSavedTheButtonSortsAsWithoutOne() {
+        val (a, b) = player("banksetupnone") to player("banksetupplain")
+        for (p in listOf(a, b)) fill(p, listOf(385, 1163, 995, 4151).map { Item(it, 3) }, listOf(1965, 556, 1127).map { Item(it) })
+        assertEquals("" to "", screen(a) to pattern(a))
+        assertEquals(1, getVarp(a, 3511))
+        click(a, SORT, 0, 1); assertTrue(screen(a).startsWith("setup~0~"))
+        click(a, BAR, 15); assertEquals("", screen(a))
+        click(a, SORT); BankSort.click(b)
+        assertEquals(listOf(ids(b, 1), ids(b, 0)), listOf(ids(a, 1), ids(a, 0)))
+        assertEquals("", pattern(a))
+    }
+
+    @Test fun aGroupGivenATabGoesThereWholeAndTheRestStaysInItsOwn() {
+        val p = sorted("banksetupown", listOf(385, 556, 1965), listOf(560, 4151), listOf(379, 995))
+        assertFalse(state(p).setup!!.auto)
+        click(p, BAR, 6); drag(p, GROUPS, number(p, "food"), TABS, 2); drag(p, GROUPS, number(p, "runes"), TABS, BankSetups.TABS + 1); click(p, BAR, 7)
+        assertEquals(setOf(1965), ids(p, 1).toSet())
+        assertEquals(setOf(4151, 385, 379), ids(p, 2).toSet())
+        assertEquals(setOf(556, 560), ids(p, 3).toSet())
+        assertEquals(listOf(995), ids(p, 0))
+        // its tab moved, the group follows; closed, it stays outside the tabs
+        p.bank.moveTab(3, 1)
+        deposit(p, 565); assertEquals(1, tab(p, 565))
+        click(p, SORT); assertEquals(setOf(556, 560, 565), ids(p, 1).toSet())
+        p.bank.collapseTab(1); click(p, SORT)
+        assertEquals(setOf(556, 560, 565, 995), ids(p, 0).toSet())
+        assertNull(broken(p))
+    }
+
+    @Test fun aDepositGoesToItsCellElseItsGroupsTabUnlessTheNewItemsTabWasChosen() {
+        val p = sorted("banksetupdeposit", listOf(385, 379), listOf(4151, 1163, 1127), listOf(995))
+        click(p, BAR, 6); drag(p, GROUPS, number(p, "food"), TABS, 1); drag(p, GROUPS, number(p, "melee"), TABS, 2); click(p, BAR, 7)
+        deposit(p, 373); assertEquals(1, tab(p, 373), "a new food")
+        deposit(p, 1079); assertEquals(2, tab(p, 1079), "new armour")
+        take(p, 4151); assertTrue("4151" in pattern(p), "its cell is kept while it is out")
+        deposit(p, 4151); assertEquals(2, tab(p, 4151))
+        p.bank.setNewItemsTab(1); deposit(p, 1333); assertEquals(1, tab(p, 1333), "New items here")
+        take(p, 1333); deposit(p, 1127); assertEquals(2, tab(p, 1127), "what is there goes to its stack")
+        // a tab emptied by withdrawals is made again where it stood
+        p.bank.setNewItemsTab(0)
+        take(p, 385); take(p, 379); take(p, 373); assertEquals(setOf(4151, 1163, 1127, 1079), ids(p, 1).toSet())
+        deposit(p, 379); assertEquals(listOf(379), ids(p, 1)); assertEquals(2, tab(p, 4151))
+        assertNull(broken(p))
+    }
+
+    @Test fun anItemMovedByHandStaysThereWhenSortedUntilLetGo() {
+        val p = sorted("banksetuphand", listOf(995, 556, 555, 557, 554, 560, 565))
+        click(p, BAR, 7)
+        val before = ids(p, 0)
+        drag(p, GRID, p.bank.getSlot(Item(556)), GRID, p.bank.getSlot(Item(565)))
+        val moved = ids(p, 0); assertNotEquals(before, moved)
+        assertTrue("556p" in pattern(p))
+        click(p, SORT); assertEquals(moved, ids(p, 0))
+        click(p, CELLS, cell(pattern(p), 556), 2)
+        assertEquals(before, ids(p, 0)); assertFalse("p" in pattern(p))
+        // onto a tab's button: it belongs there
+        drag(p, GRID, p.bank.getSlot(Item(995)), 39, 0); click(p, SORT)
+        assertEquals(listOf(995), ids(p, 1))
+        drag(p, GRID, p.bank.getSlot(Item(995)), 41, 0); click(p, SORT)
+        assertEquals(before.toSet(), ids(p, 0).toSet())
+        assertNull(broken(p))
+    }
+
+    @Test fun theScreensUndoTakesBackEditsAndResetTheStylesOwn() {
+        val p = sorted("banksetupedit", listOf(995, 556, 385, 4151, 1163, 1127), auto = true)
+        val first = screen(p)
+        click(p, BAR, 6); click(p, BAR, 9)
+        click(p, LAYOUTS, number(p, "melee") * 10 + 1); click(p, STARS, number(p, "melee")); click(p, TURNS, number(p, "food"))
+        assertTrue("(yours)" in screen(p))
+        repeat(3) { click(p, BAR, 11) }
+        click(p, BAR, 13); assertEquals(first, screen(p))
+        click(p, STARS, number(p, "melee")); click(p, BAR, 12); assertEquals(first, screen(p))
+        for (i in 1..12) click(p, BAR, 10)
+        assertEquals(8, state(p).setup!!.tabs.tabs.size)
+        click(p, BAR, 13); assertEquals(0, state(p).setup!!.tabs.tabs.size, "tabs without a group are not made")
+    }
+
+    // ---- kept
+
+    @Test fun aSetupIsReadBackFromItsSaveAndOneThatCannotBeReadIsNone() {
+        val p = sorted("banksetupsave", listOf(385, 379), listOf(4151, 1163, 1127), listOf(995, 556, 560))
+        click(p, BAR, 6); drag(p, GROUPS, number(p, "food"), TABS, 1); click(p, BAR, 7)
+        drag(p, GRID, p.bank.getSlot(Item(556)), GRID, p.bank.getSlot(Item(560)))
+        val saved = JSONObject().also { BankSetupsSave().savePlayer(p, it) }
+        val text = saved.toJSONString()
+        val before = pattern(p)
+        fun read(json: JSONObject) { p.removeAttribute("academy:bank-setup"); BankSetupsSave().parsePlayer(p, json); BankSetups.send(p) }
+        read(JSONParser().parse(text) as JSONObject)
+        assertEquals(before, pattern(p))
+        assertEquals(text, JSONObject().also { BankSetupsSave().savePlayer(p, it) }.toJSONString())
+        val items = contents(p)
+        val rnd = Random(4)
+        repeat(300) { // cut, or a piece of it gone or of another kind: at worst there is no setup
+            val json = JSONParser().parse(text) as JSONObject
+            var at = json["academyBankSetup"] as JSONObject
+            while (true) { val k = at.keys.toList()[rnd.nextInt(at.size)]; val v = at[k]; if (v is JSONObject && v.isNotEmpty() && rnd.nextInt(3) > 0) { at = v; continue }
+                if (rnd.nextBoolean()) at.remove(k) else (at as MutableMap<Any?, Any?>)[k] = listOf("x", -7L, JSONArray(), JSONObject(), null)[rnd.nextInt(5)]; break }
+            read(json)
+            click(p, SORT, 0, 1); click(p, BAR, 7); click(p, SORT)
+            assertEquals(items, contents(p)); assertNull(broken(p), "$json")
+        }
+    }
+
+    @Test fun aChangeOfServersKeepsTheSetupTheUndoAndWhatCanBeTakenBackALoginOnlyTheSetup() {
+        val p = sorted("banksetuppass", listOf(1965, 385, 556, 4151, 1127))
+        p.details.saveParsed = true
+        click(p, BAR, 7)
+        click(p, SORT, 0, 2); click(p, CELLS, 0); click(p, BAR, 22); click(p, BAR, 24)
+        assertEquals(1, state(p).destroyed.size)
+        val before = BankSetups.text(state(p))
+        p.interfaceManager.close()
+        val save = JSONParser().parse(PlayerSaver(p).populate().toJSONString()) as JSONObject
+        TestUtils.advanceTicks(4, false)
+        val text = Passage.pack(p).toJSONString()
+        Passage.gone(p)
+        val q = Passage.arrive(listOf(JSONParser().parse(text) as JSONObject)) { MockSession() }.single()
+        try {
+            assertEquals(before, BankSetups.text(state(q)))
+            assertTrue(BankSetups.undoable(q))
+            assertEquals(1965, state(q).destroyed.single().id)
+        } finally { q.details.saveParsed = false; Passage.gone(q) }
+        val r = player("banksetuplogin")
+        BankSetupsSave().parsePlayer(r, save)
+        assertEquals(before, BankSetups.text(state(r))); assertTrue(state(r).destroyed.isEmpty())
+    }
+
+    // ---- clean up, and presets
+
+    @Test fun cleanUpDestroysOnlyWhatWasMarkedAndGivesItBack() {
+        val p = sorted("banksetupclean", listOf(1965, 1925, 385, 11694, 4151, 995, 9813, 4716, 1127))
+        click(p, BAR, 7)
+        val before = contents(p)
+        click(p, SORT, 0, 2)
+        click(p, BAR, 24); assertEquals(before, contents(p), "nothing was asked")
+        click(p, BAR, 30)
+        val cells = state(p).screen.clean.cells
+        for (i in cells.indices) click(p, CELLS, i)
+        val marked = state(p).screen.clean.marked.map { it shr 16 and 0xffff }.toSet()
+        assertTrue(marked.containsAll(listOf(1965, 1925, 1127, 385)), "$marked")
+        assertTrue(marked.none { it in listOf(11694, 995, 9813) }, "locked: $marked")
+        click(p, BAR, 22); assertTrue("|A~" in screen(p)); click(p, BAR, 24)
+        assertEquals(before.filter { it.first !in marked }, contents(p))
+        assertNull(broken(p))
+        click(p, BAR, 20); assertEquals(before, contents(p)); assertTrue(state(p).destroyed.isEmpty())
+        assertNull(broken(p))
+    }
+
+    @Test fun aGoldLineAndASetAreSavedAsPresetsAndASeventhIsRefused() {
+        val p = sorted("banksetuppreset", listOf(4151, 1163, 1127, 1079, 1201, 6570, 4716, 4718, 4720, 4722, 1725))
+        click(p, BAR, 7)
+        val gold = sent(p, BankSetups.PATTERN).let { cell(it, 4151) }
+        click(p, SORT, 0, 1); click(p, CELLS, cell(screen(p), 4151), 1)
+        assertEquals(4151, BankPresets.of(p)[0]?.worn?.get(3)?.id); assertEquals("Melee", BankPresets.of(p)[0]?.name)
+        assertTrue(gold >= 0)
+        click(p, SORT, 0, 1); click(p, CELLS, cell(screen(p), 4716), 1)
+        val dharok = BankPresets.of(p)[1]!!
+        assertEquals(listOf(4716, 4718, 4720, 4722), listOf(0, 3, 4, 7).map { dharok.worn[it]?.id }); assertNull(dharok.worn[5], "two hands")
+        repeat(6) { click(p, SORT, 0, 1); click(p, CELLS, cell(screen(p), 4716), 1) }
+        assertEquals(6, BankPresets.of(p).count { it != null })
+    }
+
+    @Test fun nothingAnswersWithTheBankShut() {
+        val p = sorted("banksetupshut", listOf(4151, 1163, 556))
+        p.interfaceManager.close()
+        val before = ids(p, 0)
+        click(p, BAR, 7); drag(p, GRID, 0, GRID, 2); drag(p, CELLS, 0, CELLS, 1)
+        assertEquals(before, ids(p, 0)); assertFalse(state(p).saved)
+    }
+}
