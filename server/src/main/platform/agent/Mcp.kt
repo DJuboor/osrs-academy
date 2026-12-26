@@ -68,12 +68,12 @@ object Mcp {
         if (refused == 0) handler.handle(ex) else { ex.sendResponseHeaders(refused, -1); ex.close() }
     }
 
-    /** [handler], but what a client asks of a player who is still on the server before this one (?player=) is answered by that
+    /** [handler], but what a client asks of a player who is still on the server before this one (?player=, or /api/player/'s ?name=) is answered by that
      *  one, at its [aside] port: only it knows them, and whether the asker is who they say. What is written goes nowhere else:
      *  the stores are this server's. */
     private fun shared(handler: com.sun.net.httpserver.HttpHandler) = com.sun.net.httpserver.HttpHandler { ex ->
         val port = platform.relay.Crossing.pages
-        if (port == 0 || ex.requestMethod != "GET" || platform.live.Http.query(ex)["player"]?.let { platform.relay.Crossing.elsewhere(platform.live.Live.key(it)) } != true) return@HttpHandler handler.handle(ex)
+        if (port == 0 || ex.requestMethod != "GET" || whose(ex)?.let { platform.relay.Crossing.elsewhere(platform.live.Live.key(it)) } != true) return@HttpHandler handler.handle(ex)
         val c = java.net.URL("http://127.0.0.1:$port${ex.requestURI.rawPath}?${ex.requestURI.rawQuery}").openConnection() as java.net.HttpURLConnection
         try {
             c.connectTimeout = ASIDE_MS; c.readTimeout = ASIDE_MS
@@ -85,6 +85,7 @@ object Mcp {
             ex.responseBody.use { it.write(body) }
         } catch (e: java.io.IOException) { ex.close() } finally { c.disconnect() } // it ended, or the asker is gone: they ask again
     }
+    private fun whose(ex: HttpExchange) = platform.live.Http.query(ex).let { q -> q["player"] ?: q["name"]?.takeIf { ex.requestURI.path.startsWith("/api/player/") } }
     private const val ASIDE_MS = 10_000
     /** Headers of one connection, not of the answer. */
     private val ITS_OWN = setOf("content-length", "transfer-encoding", "connection", "keep-alive", "date")

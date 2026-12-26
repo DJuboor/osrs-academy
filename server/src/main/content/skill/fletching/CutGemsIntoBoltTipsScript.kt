@@ -68,8 +68,10 @@ class CutGemsIntoBoltTipsScript(
 
     fun invoke() {
         queueScript(player, initialDelay, maker = this) {
-            invokeAnimationLoop()
-            invokeCraftLoop()
+            if (!craftingFinished) { // academy: the last may be made already when it goes on on the next server (platform.relay.Doing)
+                invokeAnimationLoop()
+                invokeCraftLoop()
+            }
             return@queueScript stopExecuting(player)
         }
     }

@@ -1,5 +1,6 @@
 package platform.relay
 
+import content.system.groupfinder.PartyStatus
 import core.api.log
 import core.game.ge.GrandExchange
 import core.game.node.entity.player.Player
@@ -35,6 +36,7 @@ import java.util.concurrent.TimeUnit
  *   where it stands now. The agents' port goes with it; what a client asks of one still here is asked at `pages` (platform.agent.Mcp).
  * - `players`: those who go this tick. It makes them, answers `here`, and waits: only on `go` do they live there, and only after
  *   `go` are they gone here, so at every moment one server has a player. Both game threads stand still between the two.
+ * - `parties`: to or from a server that knows no `pages`: what those still here are told of their group, for their Party Panel.
  * - `left`: those who logged out here meanwhile, so they may log in there; `end`: nobody is left here.
  * The one before is an older build: what it does not know to send is missing, and the next one does without.
  */
@@ -202,6 +204,7 @@ object Crossing {
             if (now > 0) cross(l, go.take(now))
             asked += go.drop(now)
             left(l)
+            parties(l)
             if (theirPort) { ais = true; l.say("ais") }
             val pending = asked.mapTo(HashSet()) { it.p }
             val reasons = Repository.players.filter { it != null && !it.isArtificial && it !in pending }.map { it to Passage.busy(it, held) }
@@ -287,6 +290,14 @@ object Crossing {
         l.say("left", "names" to gone, "with" to Common.named(gone))
         here = here - gone.toSet()
     }
+
+    /** What those still here are told of their group (PartyStatus), when it changed, to a server that never says it rests: such a one does not ask for it at `pages`. */
+    private fun parties(l: Line) {
+        if (!handed || l.rests != 0L) return
+        val now = PartyStatus.told()
+        if (now != told) { l.say("parties", "told" to now); told = now }
+    }
+    private var told = emptyMap<String, List<String?>>()
 
     /** One who can't go after all keeps their place: their connection comes back to this server. */
     private fun back(a: Asked) {
@@ -439,6 +450,7 @@ object Crossing {
                         holding = m["more"] == true // the players come at once
                     }
                     "players" -> { done("read"); players(l, m, ::done); log(Crossing::class.java, Log.INFO, "crossing: ${(m["players"] as List<*>).size} came, in ms:$parts") }
+                    "parties" -> PartyStatus.there = m["told"] as Map<String, List<String?>>
                     "left" -> { Common.add(m["with"] as JSONObject); not(m["names"] as List<String>) }
                     "ais" -> aisCome.countDown()
                     "end" -> {
