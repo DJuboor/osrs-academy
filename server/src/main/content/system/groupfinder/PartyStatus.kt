@@ -7,6 +7,7 @@ import core.game.node.entity.skill.Skills
 import core.game.world.map.MapDistance
 import org.json.simple.JSONValue
 import platform.live.Live
+import platform.relay.Crossing
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.ceil
 
@@ -24,17 +25,22 @@ object PartyStatus {
 
     /** Each member's answer by their key, read off the game thread, and that answer without the tiles, to see it change. */
     private val answers = ConcurrentHashMap<String, String>()
-    private val told = HashMap<String, List<Map<String, Any>>>()
+    private val told = HashMap<String, List<Map<String, Any?>>>()
 
     fun answer(player: String): String = answers[Live.key(player)] ?: EMPTY
 
+    /** The bars of [g]'s people as they are now, those another server has as they last were, by name: for the server one of them goes to. */
+    fun bars(g: GroupFinder.Group): Map<String, Map<String, Any?>> = g.bars + g.members.mapNotNull { m -> m.player?.takeIf { !m.bot }?.let { m.name to bars(it) } }
+
     fun tick(g: GroupFinder.Group) {
         val players = g.members.mapNotNull { it.player }
+        // those still, or already, on the other server of an update: their last known bars till all are on one again
+        val others = g.bars.filterKeys { n -> (Crossing.leaving || Crossing.elsewhere(n)) && g.members.none { it.name == n } }.values
         for (m in g.members) {
             val p = m.player ?: continue
             if (m.bot) continue
-            val status = players.map { status(it, p) }
-            answers[Live.key(p)] = JSONValue.toJSONString(mapOf("members" to status.zip(players) { s, o -> s + mapOf("x" to o.location.x, "y" to o.location.y, "z" to o.location.z) }))
+            val status = players.map { status(it, p) } + others
+            answers[Live.key(p)] = JSONValue.toJSONString(mapOf("members" to status.zip(players) { s, o -> s + mapOf("x" to o.location.x, "y" to o.location.y, "z" to o.location.z) } + others))
             if (told.put(Live.key(p), status) != status) setVarp(p, VARP_CHANGED, getVarp(p, VARP_CHANGED) % 1_000_000 + 1)
         }
     }
@@ -46,10 +52,14 @@ object PartyStatus {
         setVarp(p, VARP_CHANGED, 0)
     }
 
-    private fun status(p: Player, seenBy: Player) = mapOf(
+    /** [p]'s bars for someone who does not see them. */
+    fun bars(p: Player): Map<String, Any?> = mapOf(
         "name" to core.tools.StringUtils.formatDisplayName(p.username),
         "hp" to p.skills.lifepoints, "maxHp" to p.skills.maximumLifepoints,
         "prayer" to ceil(p.skills.prayerPoints).toInt(), "maxPrayer" to p.skills.getStaticLevel(Skills.PRAYER),
+        "where" to "away")
+
+    private fun status(p: Player, seenBy: Player) = bars(p) + mapOf(
         "where" to when {
             maxOf(Math.abs(p.location.x - seenBy.location.x), Math.abs(p.location.y - seenBy.location.y)) > MapDistance.RENDERING.distance -> "away"
             p.location.z != seenBy.location.z -> "floor"

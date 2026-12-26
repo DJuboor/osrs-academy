@@ -33,6 +33,7 @@ import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import platform.live.Handover
 import platform.live.Watch
+import platform.relay.Crossing
 import platform.relay.Passage
 
 /** A player goes from one server to another while they play (platform.relay.Passage); here both are this one. */
@@ -231,6 +232,33 @@ class PassageTest {
             assertSame(now.clan, lead.communication.clan)
             assertEquals(2, now.clan.players.size)
         } finally { GroupFinder.clear() }
+    }
+
+    /** While an update has a party on two servers each part of it keeps the other's last known bars, till they are together. */
+    @Test fun aPartyOnTwoServersKeepsEachOthersBars() {
+        val (a, b) = listOf("pass_gone", "pass_floor").map { player(it) }
+        val theirs = Crossing::class.java.getDeclaredField("theirs").also { it.isAccessible = true }
+        fun bars(p: Player) = ((JSONParser().parse(content.system.groupfinder.PartyStatus.answer(p.name)) as JSONObject)["members"] as List<*>)
+            .associate { m -> (m as Map<*, *>).let { (it["name"] as String) to Triple((it["hp"] as Number).toInt(), it["where"], it["x"] != null) } }
+        try {
+            val g = GroupFinder.create(a, content.system.groupfinder.Activities.get("dg")!!, size = 5, first = -1)!!
+            assertNull(GroupFinder.join(b, g))
+            a.skills.lifepoints = 6; b.skills.lifepoints = 4
+            // the server left: one goes, the other has a floor to finish
+            Crossing.state = Crossing.State.MOVING
+            val text = Passage.pack(a).toJSONString(); Passage.gone(a); here -= a
+            GroupFinder.tick()
+            assertEquals(mapOf("Pass Floor" to Triple(4, "here", true), "Pass Gone" to Triple(6, "away", false)), bars(b))
+            val later = Passage.pack(b).toJSONString(); Passage.gone(b); here -= b
+            // the server they go to
+            Crossing.state = Crossing.State.NONE; Crossing.coming = true; theirs.set(Crossing, mapOf("pass_floor" to b.index))
+            fun come(t: String) = Passage.arrive(listOf(JSONParser().parse(t) as JSONObject)) { MockSession() }.single().also { here += it }
+            val first = come(text); GroupFinder.tick()
+            assertEquals(mapOf("Pass Gone" to Triple(6, "here", true), "Pass Floor" to Triple(4, "away", false)), bars(first))
+            theirs.set(Crossing, emptyMap<String, Int>())
+            val last = come(later); last.skills.lifepoints = 5; GroupFinder.tick()
+            assertEquals(mapOf("Pass Gone" to 6, "Pass Floor" to 5), bars(first).mapValues { it.value.first }, "once each, as they are now")
+        } finally { Crossing.state = Crossing.State.NONE; Crossing.coming = false; theirs.set(Crossing, emptyMap<String, Int>()); GroupFinder.clear() }
     }
 
     @Test fun oneWhoseGroupDidNotComeIsShownNone() {
