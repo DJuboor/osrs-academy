@@ -30,6 +30,9 @@ public final class NodeUsageEvent {
 	 */
 	private final Node with;
 
+	/** academy: whether each node was an item in the player's pack as the event was made. */
+	private final boolean usedCarried, withCarried;
+
 	/**
 	 * Constructs a new {@code NodeUsageEvent} {@code Object}.
 	 * @param player The player.
@@ -42,6 +45,25 @@ public final class NodeUsageEvent {
 		this.componentId = componentId;
 		this.used = used;
 		this.with = with;
+		this.usedCarried = carried(player, used);
+		this.withCarried = carried(player, with);
+	}
+
+	private static boolean carried(Player player, Node node) {
+		return player != null && node instanceof Item && player.getInventory().get(((Item) node).getSlot()) == node;
+	}
+
+	/**
+	 * academy: the event when it is acted on, a tick later or after the walk to its target: a carried item as it is in its slot
+	 * then, null once it isn't there.
+	 */
+	public NodeUsageEvent still() {
+		final Node u = usedCarried ? player.getInventory().still((Item) used) : used;
+		final Node w = withCarried ? player.getInventory().still((Item) with) : with;
+		if (u == null || w == null) {
+			return null;
+		}
+		return u == used && w == with ? this : new NodeUsageEvent(player, componentId, u, w);
 	}
 
 	/**

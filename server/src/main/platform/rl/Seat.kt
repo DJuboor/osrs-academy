@@ -1,12 +1,17 @@
 package platform.rl
 
+import content.boss.zulrah.ZulrahItems
 import content.data.Quests
+import content.skill.slayer.SlayerRewards
+import content.skill.slayer.SlayerRewardsSave
 import core.api.LoginListener
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.login.PlayerSaver
 import core.game.node.entity.player.link.SpellBookManager
+import core.game.node.item.GroundItem
+import core.game.node.item.GroundItemManager
 import org.json.simple.JSONArray
 import org.json.simple.JSONObject
 import org.json.simple.JSONValue
@@ -25,6 +30,7 @@ import org.json.simple.JSONValue
 object Seat {
     private const val KEY = "/save:rl:seat"
     private const val BARE = "rl:seat"
+    private const val FLOOR = "rl:seat-floor"
 
     @JvmStatic fun seated(p: Player): Boolean = p.getAttribute<String?>(KEY, null) != null
 
@@ -49,7 +55,8 @@ object Seat {
         s["attackStyle"] = p.settings.attackStyleIndex
         s["quests"] = JSONObject(b.quests.associateWith { q -> Quests.values().firstOrNull { it.questName == q }?.let { p.questRepository.getStage(it) } ?: 0 })
         s["build"] = b.name
-        s["attributes"] = JSONObject((b.attributes.keys + WeaponInterface.ATTRIBUTE_CHOSEN_STYLES).associateWith { p.getAttribute<Any?>(it, null) }) // the main's Knight Waves, the styles chosen for the kit's weapons: theirs back after
+        s["attributes"] = JSONObject((b.attributes.keys + WeaponInterface.ATTRIBUTE_CHOSEN_STYLES + ZulrahItems.DARTS_ATTR).associateWith { p.getAttribute<Any?>(it, null) }) // the main's Knight Waves, the styles chosen for the kit's weapons, a blowpipe's darts: theirs back after
+        s["stores"] = JSONObject().also { SlayerRewardsSave().savePlayer(p, it) } // the belts and the pouches: what the kit puts in them goes with it
         s["recoil"] = p.savedData.globalData.recoilDamage // a ring of recoil's charges are the character's, not the ring's: their own ring's back after
         p.setAttribute(KEY, s.toJSONString())
         Duel.clear(p) // as a champion starts a fight: nothing worn, no prayers, no clocks, full energies
@@ -90,6 +97,12 @@ object Seat {
         }
         (s["attributes"] as? JSONObject)?.forEach { (k, v) -> if (v == null) core.api.removeAttribute(p, k.toString()) else p.setAttribute(k.toString(), v) }
         (s["recoil"] as? Number)?.let { p.savedData.globalData.recoilDamage = it.toInt() }
+        (s["stores"] as? JSONObject)?.let { stores ->
+            SlayerRewards.of(p).run { tools.clear(); listOf(pouch, belt, seeds, herbs).forEach { it.load(null) } }
+            SlayerRewardsSave().parsePlayer(p, stores)
+        }
+        p.getAttribute<List<GroundItem>?>(FLOOR, null)?.forEach { if (it in GroundItemManager.getItems()) GroundItemManager.destroy(it) }
+        p.removeAttribute(FLOOR)
         p.questRepository.syncPoints()
         p.skills.updateCombatLevel()
         if (live) {
@@ -107,6 +120,13 @@ object Seat {
             p.appearance.sync()
         }
         return true
+    }
+
+    /** [item] put on the floor by someone in a kit: seen by them alone, and gone when the kit goes back. */
+    @JvmStatic fun dropped(item: GroundItem) {
+        val p = item.dropper?.takeIf { seated(it) } ?: return
+        item.isRemainPrivate = true
+        (p.getAttribute<ArrayList<GroundItem>?>(FLOOR, null) ?: ArrayList<GroundItem>().also { p.setAttribute(FLOOR, it) }).add(item)
     }
 
     /** A person's own levels, XP, worn and carried items while seated (the hiscores read them, not the kit's); null if not seated. */

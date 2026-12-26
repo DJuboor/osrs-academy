@@ -179,6 +179,45 @@ class SessionClearingTests {
         }
     }
 
+    /** Logging in again, and an idle client, are no way out of a fight with another player: the old session goes once ten
+     *  seconds have passed without a hit. */
+    @Test
+    fun aFightWithAnotherPlayerOutlastsALogin() {
+        val p = TestUtils.getMockPlayer("relog_fight", rights = Rights.REGULAR_PLAYER)
+        try {
+            p.setAttribute("combat-attacker", TestUtils.getMockPlayer("relog_foe"))
+            p.setAttribute("combat-time", platform.clock.GameClock.millis() + 600_000)
+            PacketProcessor.enqueue(Packet.TrackingAfkTimeout(p))
+            PacketProcessor.processQueue()
+            assertFalse(Repository.disconnectionQueue.contains(p.name), "an idle client in a fight")
+            Repository.disconnectionQueue.add(p) // the client drops
+            Repository.disconnectionQueue.hurry(p.name)
+            TestUtils.advanceTicks(6, false)
+            assertTrue(Repository.getPlayerByName(p.name) === p, "still there to be fought")
+            p.removeAttribute("combat-time")
+            TestUtils.advanceTicks(4, false)
+            assertNull(Repository.getPlayerByName(p.name), "gone once the fight is over")
+        } finally {
+            Repository.disconnectionQueue.remove(p.name)
+            if (Repository.players.contains(p)) p.close()
+        }
+    }
+
+    /** A session that ends after its character has logged in again leaves the new one listed, by name and by id. */
+    @Test
+    fun aLateEndLeavesTheNextLoginListed() {
+        val old = TestUtils.getMockPlayer("late_end")
+        Repository.removePlayer(old)
+        TestUtils.getMockPlayer("late_end").use { p ->
+            Repository.removePlayer(p)
+            p.details.accountInfo.uid = old.details.accountInfo.uid
+            Repository.addPlayer(p)
+            Repository.removePlayer(old)
+            assertTrue(Repository.getPlayerByName(p.name) === p)
+            assertTrue(Repository.getPlayerByUid(p.details.accountInfo.uid) === p)
+        }
+    }
+
     /** A character saved at 0 hitpoints (a world's stop or a forced logout mid-death) dies as it logs in. */
     @Test
     fun aCharacterSavedMidDeathDiesAsItLogsIn() {

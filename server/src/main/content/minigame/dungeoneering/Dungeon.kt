@@ -80,6 +80,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
     fun join(p: Player) { if (p !in players) { players += p; enter(p) } }
 
     private fun enter(p: Player) {
+        closeInterface(p) // a member taken along may have a bank open
         setAttribute(p, ATTR, this)
         setAttribute(p, INSIDE, true)
         registerLogoutListener(p, LOGOUT) { leave(it, true) }

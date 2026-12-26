@@ -277,6 +277,27 @@ import java.io.File
     private val SWORD = Items.DRAGON_LONGSWORD_1305
     private val BID = 1_000_000 // over the bots' bid, so a sale meets this offer before the bots
 
+    /** A prompt (an amount, a price) changes the offer being set up: one answered after the confirm changes nothing. */
+    @Test fun anAnswerAfterTheConfirmLeavesThePlacedOfferAsItWas() {
+        TestUtils.getMockPlayer("lateAnswerExcTest").use { p ->
+            StockMarket().defineInterfaceListeners()
+            PriceIndex.allowItem(Items.LOBSTER_379)
+            p.setAttribute("ge-records", GrandExchangeRecords())
+            p.inventory.add(Item(995, 1000))
+            p.interfaceManager.openComponent(105)
+            for ((prompt, confirm) in listOf(OsrsExchange.QTY_X to OsrsExchange.CONFIRM, OsrsExchange.PRICE_X to OsrsExchange.CONFIRM, 170 to 190, 185 to 190)) {
+                OsrsExchange.setUp(StockMarket(), p, Items.LOBSTER_379, false, 1, 100)
+                click(p, prompt)
+                click(p, confirm)
+                PacketProcessor.enqueue(Packet.InputPromptResponse(p, 500))
+                PacketProcessor.processQueue()
+                val placed = GrandExchange.pendingOffers.peekLast()
+                Assertions.assertEquals(listOf(Items.LOBSTER_379, 1, 100), listOf(placed.itemID, placed.amount, placed.offeredValue), "prompt $prompt")
+            }
+            Assertions.assertEquals(600, p.inventory.getAmount(995))
+        }
+    }
+
     /** [p]'s buy offer for [amount] of [item] in slot 0, placed, and the exchange window open on it. */
     private fun bid(p: core.game.node.entity.player.Player, item: Int, amount: Int) {
         p.setAttribute("ge-records", GrandExchangeRecords(p))

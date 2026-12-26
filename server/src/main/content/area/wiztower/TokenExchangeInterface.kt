@@ -33,28 +33,13 @@ class TokenExchangeInterface : InterfaceListener {
         on(RC_EXCHANGE) {player, _, opcode, buttonID, _, _ ->
 
             // mark the price on the buy button. 155 is buying 1, 196 is buying X
-            if (opcode == 155 && buttonID != 163) {
-                val item = getItem(buttonID)
-                setAttribute(player, SELECTED_ITEM, item.id)
-
-                setInterfaceText(player, "Tokens: ${amountInInventory(player, Items.RUNECRAFTING_GUILD_TOKEN_13650)}", RC_EXCHANGE, TOKENS_INV)
-                setInterfaceText(player, "${item.name} (1)", RC_EXCHANGE, ITEM_BUY)
-                setAttribute(player, SELECTED_QTY, 1)
-                setAttribute(player, PURCH_PRICE, item.price.toLong())
-
-            } else if (opcode == 196 && buttonID != 163) {
-                val item = getItem(buttonID)
-                setAttribute(player, SELECTED_ITEM, item.id)
-
+            val item = getItem(buttonID)
+            if (opcode == 155 && item.id != 0) {
+                select(player, item, 1)
+            } else if (opcode == 196 && item.id != 0) {
                 sendInputDialogue(player, InputType.AMOUNT, "Enter the amount to buy:") { value ->
                     val amt = value as Int
-                    val price = item.price.toLong() * amt
-                    if (amt > 0) {
-                        setAttribute(player, SELECTED_QTY, amt)
-                        setAttribute(player, PURCH_PRICE, price)
-                        setInterfaceText(player, "Tokens: ${amountInInventory(player, Items.RUNECRAFTING_GUILD_TOKEN_13650)}", RC_EXCHANGE, TOKENS_INV)
-                        setInterfaceText(player, "${item.name} ($amt)", RC_EXCHANGE, ITEM_BUY)
-                    }
+                    if (amt > 0) select(player, item, amt)
                 }
             }
 
@@ -78,6 +63,15 @@ class TokenExchangeInterface : InterfaceListener {
             return@on true
         }
 
+    }
+
+    /** academy: [amount] of [item] on the buy button, with its price: the three are always set together. */
+    private fun select(player: Player, item: ShopItem, amount: Int) {
+        setAttribute(player, SELECTED_ITEM, item.id)
+        setAttribute(player, SELECTED_QTY, amount)
+        setAttribute(player, PURCH_PRICE, item.price.toLong() * amount)
+        setInterfaceText(player, "Tokens: ${amountInInventory(player, Items.RUNECRAFTING_GUILD_TOKEN_13650)}", RC_EXCHANGE, TOKENS_INV)
+        setInterfaceText(player, "${item.name} ($amount)", RC_EXCHANGE, ITEM_BUY)
     }
 
     internal fun getItem(buttonID: Int): ShopItem {

@@ -164,13 +164,15 @@ public abstract class UseWithHandler implements Plugin<Object> {
                 event.getPlayer().getPulseManager().run(new Pulse(1, event.getPlayer(), event.getUsed(), event.getUsedWith()) {
                     @Override
                     public boolean pulse() {
+                        final NodeUsageEvent now = event.still(); // academy: null when an item has left its slot since the click
+                        if (now == null) return true;
                         event.getPlayer().dispatch(new UseWithEvent(event.getUsed().getId(), event.getUsedWith().getId()));
                         boolean handled = false;
                         if (event.getPlayer() != null) {
                             event.getPlayer().getInterfaceManager().close();
                         }
                         for (UseWithHandler h : handlers) {
-                            if (!h.nodeAllowed(((Item) event.getUsedWith()).getId()) && !h.nodeAllowed(event.getUsedItem().getId()) || !h.handle(event)) {// fixed,
+                            if (!h.nodeAllowed(((Item) event.getUsedWith()).getId()) && !h.nodeAllowed(event.getUsedItem().getId()) || !h.handle(now)) {// fixed,
                                 continue;
                             }
                             event.getPlayer().debug("Handler=" + h.getClass().getSimpleName() + ", used item=" + event.getUsedItem() + ", used with=" + event.getUsedWith());
@@ -190,12 +192,14 @@ public abstract class UseWithHandler implements Plugin<Object> {
             event.getPlayer().getPulseManager().run(new MovementPulse(event.getPlayer(), event.getUsedWith(), handler.get(0)) {
                 @Override
                 public boolean pulse() {
+                    final NodeUsageEvent now = event.still(); // academy: null when the item has left its slot on the way
+                    if (now == null) return true;
                     event.getPlayer().dispatch(new UseWithEvent(event.getUsed().getId(), event.getUsedWith().getId()));
                     event.getPlayer().faceLocation(event.getUsedWith().getFaceLocation(event.getPlayer().getLocation()));
                     boolean handled = false;
                     Item used = (Item) event.getUsed();
                     for (UseWithHandler h : handlers) {
-                        if ((used != null && !h.nodeAllowed(used.getId())) || !h.handle(event)) {
+                        if ((used != null && !h.nodeAllowed(used.getId())) || !h.handle(now)) {
                             continue;
                         }
                         event.getPlayer().debug("Handler=" + h.getClass().getSimpleName() + ", used item=" + event.getUsedItem() + ", used with=" + event.getUsedWith());

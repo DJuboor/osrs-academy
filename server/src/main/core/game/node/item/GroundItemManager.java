@@ -74,6 +74,7 @@ public final class GroundItemManager {
 		if (!item.getDefinition().isTradeable() && item.getDropperUid() != -1) { // academy: nobody's is everyone's
 			item.setRemainPrivate(true);
 		}
+		platform.rl.Seat.dropped(item); // academy: a kit the world lent for a duel leaves nothing on the floor for anyone
 		if (item.getDropper() != null && item.hasItemPlugin()) {
 			item.getPlugin().remove(item.getDropper(), item, ItemPlugin.DROP);
 		}

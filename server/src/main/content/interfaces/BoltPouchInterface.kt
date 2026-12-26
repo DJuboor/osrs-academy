@@ -158,7 +158,7 @@ class BoltPouchInterface: InterfaceListener {
         }
 
         // check requirements
-        if (!bolt.definition.hasRequirement(player, true, true)) {
+        if (!bolt.definition.hasRequirement(player, true, true) || content.minigame.duel.DuelArea.refusesWearing(player, bolt)) {
             return
         }
 

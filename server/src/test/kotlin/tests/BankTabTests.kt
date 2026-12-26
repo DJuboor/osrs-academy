@@ -48,6 +48,15 @@ class BankTabTests {
         Assertions.assertEquals(Items.LOBSTER_379, bank.get(5)?.id, "what follows the tabs stays")
     }
 
+    @Test fun aStackDraggedOntoViewAllOfAFullBankKeepsItsNumber() {
+        bank.add(Item(Items.COINS_995, 499))
+        (1..20_000).asSequence().map { core.cache.def.impl.ItemDefinition.forId(it) }.filter { it.isUnnoted && it.id !in ids }.takeWhile { bank.freeSlots() > 0 }.forEach { bank.add(Item(it.id)) }
+        Assertions.assertEquals(0, bank.freeSlots())
+        bank.moveToTab(0, 10)
+        Assertions.assertEquals(500, bank.toArray().filterNotNull().filter { it.id == Items.COINS_995 }.sumOf { it.amount })
+        Assertions.assertEquals(0, bank.freeSlots())
+    }
+
     @Test fun aTabDraggedOntoALaterOneTakesItsPlace() {
         bank.moveTab(1, 2)
         Assertions.assertEquals(listOf(Items.RUBY_1603), tab(1))

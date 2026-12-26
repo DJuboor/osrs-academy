@@ -1,9 +1,12 @@
 package core.live
 
 import MockPlayer
+import content.boss.zulrah.ZulrahItems
 import content.data.Quests
 import content.minigame.duel.DuelArea
+import content.minigame.duel.DuelRule
 import content.minigame.duel.DuelSession
+import content.skill.slayer.SlayerRewards
 import core.api.setAttribute
 import core.game.container.Container
 import core.game.global.action.DropListener
@@ -224,6 +227,39 @@ class LadderMatchTest {
         assertEquals(0 to WeaponInterface.STYLE_ACCURATE, styles(), "in the kit")
         Seat.leave(q)
         assertEquals(2 to WeaponInterface.STYLE_DEFENSIVE, styles(), "their own whip in hand again")
+    }
+
+    /** What a kit's items are loaded into or stored in off the pack is as it was before the kit, and nothing of it is left on the floor. */
+    @Test fun nothingOfAKitStaysInTheirOwnStores() = world {
+        val q = person("ldstores")
+        val darts = ZulrahItems.DARTS_ATTR
+        val own = SlayerRewards.of(q)
+        q.setAttribute(darts, "810:7"); own.pouch.add(Items.DEATH_RUNE_560, 40); own.tools.add(Items.KNIFE_946)
+        Seat.take(q, Duel.PURE)
+        q.setAttribute(darts, "11230:16383"); own.pouch.add(Items.DEATH_RUNE_560, 1000); own.tools.add(Items.RUNE_PICKAXE_1275)
+        val dropped = GroundItemManager.create(Item(Items.SHARK_385), q)
+        assertTrue(dropped.isRemainPrivate, "theirs alone to see")
+        Seat.leave(q)
+        assertEquals("810:7", q.getAttribute(darts, "")); assertEquals(40, own.pouch.amount(Items.DEATH_RUNE_560)); assertEquals(setOf(Items.KNIFE_946), own.tools)
+        assertFalse(dropped in GroundItemManager.getItems(), "off the floor")
+        val none = person("ldstores2") // one who keeps nothing there of their own
+        Seat.take(none, Duel.PURE)
+        none.setAttribute(darts, "11230:16383"); SlayerRewards.of(none).tools.add(Items.RUNE_PICKAXE_1275)
+        Seat.leave(none)
+        assertNull(none.getAttribute<Any?>(darts, null)); assertEquals(emptySet<Int>(), SlayerRewards.of(none).tools)
+    }
+
+    /** A duel's rules hold for a prayer, a special and a worn item however they are asked for, and for what was on before it. */
+    @Test fun aDuelsRulesHoldHoweverAThingIsAskedFor() = world {
+        val a = person("ldrulea"); val b = person("ldruleb")
+        a.settings.toggleSpecialBar(); a.inventory.add(Item(Items.BRONZE_FULL_HELM_1155))
+        DuelSession.academyStart(a, b, DuelRule.NO_PRAYER, DuelRule.NO_SPECIAL_ATTACKS, DuelRule.NO_HATS)
+        assertFalse(a.settings.isSpecialToggled, "armed before the duel")
+        a.settings.toggleSpecialBar()
+        assertFalse(a.settings.isSpecialToggled, "armed in it")
+        assertFalse(PrayerType.THICK_SKIN.permitted(a)); assertTrue(PrayerType.THICK_SKIN.permitted(person("ldrulec")))
+        core.game.global.action.EquipHandler().handleEquip(a, a.inventory[a.inventory.getSlot(Item(Items.BRONZE_FULL_HELM_1155))])
+        assertNull(a.equipment[0], "a hat")
     }
 
     /** An anchor's bodies are in the world only for their matches: none stands about while nobody queues, five versions

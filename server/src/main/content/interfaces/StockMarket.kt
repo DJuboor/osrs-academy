@@ -157,8 +157,7 @@ class StockMarket : InterfaceListener {
                     s = s.replace("K", "000")
                     s = s.replace("m", "000000")
                     s = s.replace("M", "000000")
-                    updateOfferAmount(player, tempOffer, s.toInt())
-                    setAttribute(player, "ge-temp", tempOffer)
+                    updateOfferAmount(player, settingUp(player) ?: return@sendInputDialogue, s.toInt())
                 }
                 // academy: the market price for the offer's side (platform.market.BotMarket.marketPrice): it fills at once
                 180 -> updateOfferValue(player, tempOffer, platform.market.BotMarket.marketPrice(tempOffer.itemID, tempOffer.sell))
@@ -171,8 +170,7 @@ class StockMarket : InterfaceListener {
                         player.interfaceManager.openChatbox(Components.OBJDIALOG_389)
                     }
                     var s = value.toString()
-                    updateOfferValue(player, tempOffer, s.toInt())
-                    setAttribute(player, "ge-temp", tempOffer)
+                    updateOfferValue(player, settingUp(player) ?: return@sendInputDialogue, s.toInt())
                 }
                 195 -> closeInterface(player)
                 127 -> {
@@ -186,6 +184,9 @@ class StockMarket : InterfaceListener {
             return@on true
         }
     }
+
+    /** academy: the offer on the set-up screen now: what a prompt answered late may change. A placed one is not on it. */
+    fun settingUp(player: Player): GrandExchangeOffer? = getAttribute<GrandExchangeOffer?>(player, "ge-temp", null)
 
     fun updateOfferValue(player: Player, offer: GrandExchangeOffer, newAmt: Int)
     {

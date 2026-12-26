@@ -9,6 +9,7 @@ import core.game.node.scenery.Scenery
 import core.game.world.map.zone.ZoneBorders
 import core.tools.Log
 import core.tools.RandomFunction
+import org.rs09.consts.Components
 import java.util.*
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
@@ -35,6 +36,7 @@ object RegionManager {
     }
 
     private val LOCK = ReentrantLock()
+    private val BANKS = setOf(Components.BANK_V2_MAIN_762, Components.BANK_DEPOSIT_BOX_11)
 
     /**
      * Gets the region for the given region id.
@@ -443,6 +445,8 @@ object RegionManager {
      */
     @JvmStatic
     fun move(entity: Entity, src: Location?, dst: Location) {
+        // academy: a bank is used where it was opened: a teleport (more than a run's two tiles) does not take the window along
+        if (entity is Player && src != null && !src.withinDistance(dst, 2) && entity.interfaceManager.opened?.id in BANKS) entity.interfaceManager.close()
         if (src?.chunk != dst.chunk) {
             when (entity) {
                 // academy: a player logged out keeps ticking until the tick's end (the renderable list drops it at its sync); a

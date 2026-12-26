@@ -198,7 +198,7 @@ public final class Skills {
 		if (entity instanceof Player && platform.rl.Seat.seated((Player) entity)) return; // academy: a person fighting in a duel task's kit gains nothing in it (rule E1)
 		if (entity instanceof Player && platform.rl.Duel.holdsLevels((Player) entity)) return; // academy: a side in a loadout written out fights at the levels it names
 		if (entity instanceof Player && content.minigame.questing.QuestingRules.noXp((Player) entity)) return; // academy: no experience off a run on Questing
-		if (entity instanceof Player) experience = platform.scaling.Batching.xp((Player) entity, slot, experience, playerMod); // academy: a batch's every item earns the action's XP
+		if (entity instanceof Player && !listed()) experience = platform.scaling.Batching.xp((Player) entity, slot, experience, playerMod); // academy: a batch's every item earns the action's XP
 		if (lastUpdateXp == null)
 			lastUpdateXp = this.experience.clone();
 		double mod = getExperienceMod(slot, experience, playerMod, true);
@@ -288,6 +288,14 @@ public final class Skills {
 		lastXpGain = getWorldTicks();
 	}
 
+	/** academy: whether the XP given now is given as listed: by its caller, or while a quest's scroll (277) or a lamp's skills (134) are open. */
+	private boolean listed() {
+		if (asListed) return true;
+		if (!(entity instanceof Player) || ((Player) entity).getInterfaceManager().getOpened() == null) return false;
+		int open = ((Player) entity).getInterfaceManager().getOpened().getId();
+		return open == 277 || open == 134;
+	}
+
 	/**
 	 * Gets the current experience mod.
 	 * @param slot The skill slot.
@@ -300,11 +308,7 @@ public final class Skills {
 		//xprate xp rate xp multiplier skilling rate
 		// academy: a quest's reward (given while its scroll, 277, is open) and a lamp's (the skill choice, 134) are awarded as
 		// listed (quest XP at x1); everything else at the world-wide rate on top of the player's
-		if (asListed) return 1.0;
-		if (entity instanceof Player && ((Player) entity).getInterfaceManager().getOpened() != null) {
-			int open = ((Player) entity).getInterfaceManager().getOpened().getId();
-			if (open == 277 || open == 134) return 1.0;
-		}
+		if (listed()) return 1.0;
 		return experienceMultiplier * core.ServerConstants.XP_MULTIPLIER * (entity instanceof Player ? platform.scaling.Scaling.skillXp(slot) : 1.0); // academy: skill_xp, a skill's own rate (Express)
 	}
 

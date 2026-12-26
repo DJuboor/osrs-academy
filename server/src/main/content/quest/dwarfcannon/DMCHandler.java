@@ -58,6 +58,10 @@ public final class DMCHandler implements LogoutListener {
 		this.player = null;
 	}
 
+	/** academy: how many of the four pieces the set-up has laid, and what stands of them until it is a cannon. */
+	private int placed;
+	private Scenery unfinished;
+
 	/**
 	 * Constructs a new {@code DMCHandler} {@code Object}
 	 * @param player The player owning the cannon.
@@ -193,17 +197,13 @@ public final class DMCHandler implements LogoutListener {
 			public boolean pulse() {
 				player.animate(Animation.create(827));
 				if (!player.getInventory().remove(new Item(6 + (count * 2)))) {
-					for (int i = count - 1; i >= 0; i--) {
-						player.getInventory().add(new Item(6 + (i * 2)));
-					}
-					if (object != null) {
-						SceneryBuilder.remove(object);
-					}
+					handler.takeBack();
 					return true;
 				}
+				handler.placed = count + 1;
 				switch (count) {
 				case 0:
-					object = SceneryBuilder.add(new Scenery(7, spawn));
+					object = handler.unfinished = SceneryBuilder.add(new Scenery(7, spawn));
 					player.getPacketDispatch().sendMessage("You place the cannon base on the ground.");
 					break;
 				case 1:
@@ -223,7 +223,7 @@ public final class DMCHandler implements LogoutListener {
 				playGlobalAudio(player.getLocation(), Sounds.MCANNON_SETUP_2876);
 				if(count != 0) {
 					SceneryBuilder.remove(object);
-					SceneryBuilder.add(object = object.transform(object.getId() + 1));
+					SceneryBuilder.add(object = handler.unfinished = object.transform(object.getId() + 1));
 				}
 				return ++count == 4;
 			}
@@ -243,8 +243,23 @@ public final class DMCHandler implements LogoutListener {
 		if(player.getAttribute("dmc") != null)
 		{
 			DMCHandler handler = player.getAttribute("dmc");
+			if (handler.cannon == null) {
+				handler.takeBack();
+				return;
+			}
 			handler.clear(false);
 		}
+	}
+
+	/** academy: a set-up that ends before the furnace is on: the pieces laid so far are the player's again, and no cannon was lost. */
+	private void takeBack() {
+		if (unfinished != null) {
+			SceneryBuilder.remove(unfinished);
+		}
+		for (int i = placed - 1; i >= 0; i--) {
+			player.getInventory().add(new Item(6 + (i * 2)), player);
+		}
+		player.removeAttribute("dmc");
 	}
 
 	/**

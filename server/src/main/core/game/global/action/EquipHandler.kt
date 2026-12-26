@@ -40,6 +40,8 @@ class EquipHandler : InteractionListener {
         val item = node.asItem()
         val itemEquipmentSlot = item.definition.getConfiguration<Int>(ItemConfigParser.EQUIP_SLOT, -1)
 
+        if (content.minigame.duel.DuelArea.refusesWearing(player, item)) return // academy: from the pack or the Equipment Stats screen
+
         val currentEquippedItem = player.equipment[itemEquipmentSlot]
         if (item == null || currentEquippedItem == item || item.name.toLowerCase().contains("goblin mail")) {
             return

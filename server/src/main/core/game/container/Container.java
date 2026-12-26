@@ -467,6 +467,15 @@ public class Container {
         event.flag(slot, item);
     }
 
+    /**
+     * academy: [clicked] as it is now: the item in its slot, null once that is another or none. A click is acted on after the
+     * tick's other packets, and a use after the walk to its target.
+     */
+    public Item still(Item clicked) {
+        Item now = get(clicked.getSlot());
+        return now != null && now.getId() == clicked.getId() && now.getCharge() == clicked.getCharge() ? now : null;
+    }
+
     public Item replace(Item item, int slot, boolean fireListener) {
         if (item != null) {
             if (item.getAmount() < 1 && type != ContainerType.SHOP) {

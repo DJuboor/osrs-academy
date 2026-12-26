@@ -137,16 +137,9 @@ object Repository {
 
     @JvmStatic
     fun addPlayer(player: Player){
-        if (players.isNotEmpty()) {
-            for (i in 1 until players.size) {
-                players[i] ?: continue
-                if (players[i].details.uid == player.details.uid) {
-                    val oldPl = players[i]
-                    players.remove(oldPl)
-                    oldPl.clear()
-                    break
-                }
-            }
+        players.filterNotNull().filter { it.details.uid == player.details.uid }.forEach { // academy: wherever it stands in the list
+            players.remove(it)
+            it.clear()
         }
         players.add(player)
         uid_map[player.details.uid] = player
@@ -156,8 +149,9 @@ object Repository {
     @JvmStatic
     fun removePlayer(player: Player){
         players.remove(player)
-        uid_map.remove(player.details.uid)
-        playerNames.remove(player.name)
+        // academy: a login let go of late leaves the character's next one registered
+        if (uid_map[player.details.uid] === player) uid_map.remove(player.details.uid)
+        if (playerNames[player.name] === player) playerNames.remove(player.name)
         UpdateSequence.renderablePlayers.remove(player)
         player.session.disconnect()
     }

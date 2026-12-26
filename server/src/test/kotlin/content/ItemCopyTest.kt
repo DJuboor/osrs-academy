@@ -5,7 +5,9 @@ import TestUtils
 import content.area.falador.ChestViewer
 import content.area.seers.RangingGuildPlugin
 import content.area.varrock.RomilyWeaklaxDialogue
+import content.boss.zulrah.ZulrahItems
 import content.data.EnchantedJewellery
+import content.quest.dwarfcannon.DMCHandler
 import content.quest.ratcatchers.RatPits
 import content.skill.summoning.BurdenBeast
 import content.skill.summoning.BurdenInterfacePlugin
@@ -21,7 +23,9 @@ import core.game.world.map.Location
 import core.net.packet.PacketProcessor
 import core.net.packet.`in`.Packet
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rs09.consts.Items
 import org.rs09.consts.NPCs
@@ -183,6 +187,107 @@ class ItemCopyTest {
     }
 
     // ---- payouts ------------------------------------------------------------------------------------------------------
+
+    @Test fun anItemIsNotUsedOnItself() {
+        val p = player("self-use", Item(Items.PRAYER_POTION2_141), Item(Items.PRAYER_POTION2_141))
+        send(Packet.UseWithItem(p, Items.PRAYER_POTION2_141, Items.PRAYER_POTION2_141, 0, 0, 149, 149, 0, 0))
+        assertEquals(listOf(Items.PRAYER_POTION2_141, Items.PRAYER_POTION2_141), p.pack().take(2))
+        send(Packet.UseWithItem(p, Items.PRAYER_POTION2_141, Items.PRAYER_POTION2_141, 0, 1, 149, 149, 0, 0))
+        assertEquals(listOf(Items.VIAL_229, Items.PRAYER_POTION4_2434), p.pack().take(2))
+    }
+
+    // ---- a click is acted on a tick later, or once its player has walked there ----------------------------------------
+
+    private fun choose(p: Player, slot: Int, option: String) = p.inventory[slot].let { item ->
+        PacketProcessor.enqueue(Packet.ItemAction(p, item.interaction.options.indexOfFirst { it?.name.equals(option, true) }, item.id, slot, 149, 0))
+    }
+    private fun drag(p: Player, from: Int, to: Int) = PacketProcessor.enqueue(Packet.SlotSwitchSingleComponent(p, 149, 0, from, to, false))
+
+    @Test fun aSecondClickOnAnOptionFindsItsItemChanged() {
+        ZulrahItems.Listener().defineListeners()
+        val p = player("ic-twice", Item(ZulrahItems.TRIDENT, 1, 100))
+        repeat(2) { choose(p, 0, "uncharge") }
+        TestUtils.advanceTicks(3, false)
+        assertEquals(100, p.has(Items.DEATH_RUNE_560))
+        assertEquals(ZulrahItems.TRIDENT_UNCHARGED, p.inventory[0].id)
+    }
+
+    @Test fun anItemBankedInTheTickOfItsClickStaysAsItWas() {
+        ZulrahItems.Listener().defineListeners()
+        val p = player("ic-banked", Item(ZulrahItems.TRIDENT, 1, 100))
+        choose(p, 0, "uncharge")
+        PacketProcessor.processQueue()
+        p.bank.addItem(0, 1)
+        TestUtils.advanceTicks(3, false)
+        assertEquals(listOf(100), p.bank.toArray().filterNotNull().filter { it.id == ZulrahItems.TRIDENT }.map { it.charge })
+        assertEquals(0, p.has(Items.DEATH_RUNE_560))
+    }
+
+    @Test fun aNestDraggedAwayFromItsClickIsOneNestStill() {
+        content.item.BirdNestScript().defineListeners()
+        val p = player("ic-nest")
+        p.inventory.replace(Item(Items.BIRDS_NEST_5073), 3)
+        choose(p, 3, "search"); drag(p, 3, 10); drag(p, 10, 15)
+        TestUtils.advanceTicks(3, false)
+        assertEquals(1, p.pack().count { it in Items.BIRDS_NEST_5070..Items.BIRDS_NEST_5075 }, "${p.pack()}")
+    }
+
+    @Test fun jewelleryDraggedAsideOnTheWayToTheFountainIsOnePieceStill() {
+        content.area.burthorpe.HeroGuildPlugin().newInstance(null)
+        val p = player("ic-fountain", Item(Items.AMULET_OF_GLORY_1704))
+        for (q in listOf(content.data.Quests.HEROES_QUEST, content.data.Quests.LEGENDS_QUEST)) p.questRepository.getQuest(q).let { p.questRepository.setStage(it, 100) }
+        val near = Location.create(2918, 9893, 0)
+        fun around(l: Location, r: Int) = (-r..r).flatMap { x -> (-r..r).map { y -> l.transform(x, y, 0) } }
+        val fountain = around(near, 15).firstNotNullOf { core.game.world.map.RegionManager.getObject(it)?.takeIf { s -> s.id == 36695 } }
+        p.location = around(fountain.location, 7).first { it.getDistance(fountain.location) > 5 && core.game.world.map.path.Pathfinder.find(it, fountain).isSuccessful }
+        PacketProcessor.enqueue(Packet.UseWithScenery(p, Items.AMULET_OF_GLORY_1704, 0, fountain.id, fountain.location.x, fountain.location.y))
+        drag(p, 0, 5); drag(p, 5, 6)
+        TestUtils.advanceTicks(20, false)
+        assertEquals(1, p.pack().count { it > 0 }, "${p.pack()}")
+    }
+
+    @Test fun theTokenShopsPriceIsOfTheItemOnTheButton() {
+        content.area.wiztower.TokenExchangeInterface().defineInterfaceListeners()
+        val shop = org.rs09.consts.Components.RCGUILD_REWARDS_779
+        val p = player("ic-tokens", Item(Items.RUNECRAFTING_GUILD_TOKEN_13650, 1000))
+        p.interfaceManager.open(core.game.component.Component(shop))
+        fun button(id: Int, opcode: Int) = send(Packet.IfAction(p, opcode, 0, shop, id, -1))
+        button(9, 196) // a cosmic talisman, 125 each: how many?
+        button(36, 155) // a blue hat, 1,000
+        send(Packet.InputPromptResponse(p, "1"))
+        button(163, 155)
+        assertEquals(1000 - 125 * p.has(Items.COSMIC_TALISMAN_1454) - 1000 * p.has(Items.RUNECRAFTER_HAT_13625), p.has(Items.RUNECRAFTING_GUILD_TOKEN_13650), "${p.pack()}")
+    }
+
+    @Test fun aBankStaysWhereItWasOpened() {
+        val p = player("ic-bank")
+        p.bank.open()
+        assertTrue(p.bank.isOpen)
+        p.properties.teleportLocation = Location.create(3200, 3200, 0)
+        TestUtils.advanceTicks(1, false)
+        assertFalse(p.bank.isOpen, "a teleport")
+        p.bank.open()
+        val man = NPC.create(NPCs.MAN_1, p.location.transform(1, 0, 0)).also { it.init() }
+        TestUtils.advanceTicks(1, false)
+        assertTrue(p.bank.isOpen)
+        send(Packet.NpcAction(p, man.interaction.options.indexOfFirst { it?.name == "Talk-to" }, man.index))
+        assertFalse(p.bank.isOpen, "a click on somebody")
+        man.clear()
+    }
+
+    @Test fun aCannonHalfSetUpIsNotALostOne() {
+        for (laid in 0..3) {
+            val p = player("ic-cannon$laid", Item(6), Item(8), Item(10), Item(12))
+            p.location = Location.create(3258, 3270, 0)
+            DMCHandler.construct(p)
+            TestUtils.advanceTicks(2 * laid, false)
+            DMCHandler(p).logout(p)
+            assertEquals(listOf(6, 8, 10, 12), p.pack().filter { it > 0 }.sorted(), "$laid laid")
+            assertFalse(p.savedData.activityData.isLostCannon, "$laid laid")
+            TestUtils.advanceTicks(10, false)
+            p.close()
+        }
+    }
 
     @Test fun theTicketExchangeBuysNothing() {
         if (Shops.shopsById.isEmpty()) Shops().startup()

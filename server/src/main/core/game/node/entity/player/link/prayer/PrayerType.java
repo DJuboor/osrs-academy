@@ -296,6 +296,7 @@ public enum PrayerType {
 		}
 
 		if (content.quest.kingsransom.KnightWaves.blocksPrayer(player)) return false; // academy: no prayer in the Knight Waves
+		if (content.minigame.duel.DuelArea.refuses(player, content.minigame.duel.DuelRule.NO_PRAYER, "Use of prayer has been turned off for this duel.")) return false; // academy: from the book, the orb or a client's own packet
 		if (content.skill.prayer.AncientCurses.isCursing(player) != curse) return false; // academy: only the open book's prayers
 		if (curse) return true;
 		if (this == RIGOR || this == AUGURY) return content.skill.prayer.ScrollPrayers.permitted(player, this); // academy: a scroll unlocks these, not King's Ransom

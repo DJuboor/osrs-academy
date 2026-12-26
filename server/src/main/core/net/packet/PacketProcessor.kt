@@ -343,6 +343,7 @@ object PacketProcessor {
                     val action = player.dialogueInterpreter.actions.removeFirstOrNull() // taken before the close, which drops what is left
                     player.interfaceManager.closeChatbox()
                     action?.handle(player, pkt.child)
+                    if (player.locks.isComponentLocked || player.zoneMonitor.clickButton(pkt.iface, pkt.child, pkt.slot, -1, pkt.opcode)) return // academy: as any other button
                     val component = player.interfaceManager.getComponent(pkt.iface) ?: return
                     if (!InterfaceListeners.run(player, component, pkt.opcode, pkt.child, pkt.slot, -1))
                         component.plugin?.handle(player, component, pkt.opcode, pkt.child, pkt.slot, -1)
@@ -394,7 +395,7 @@ object PacketProcessor {
             is Packet.TrackingAfkTimeout -> {
                 // academy: a player whose AI is at the controls is not idle, though their own mouse has been still for five
                 // minutes: the client in the background would log them out mid-task
-                if (pkt.player.details.rights != Rights.ADMINISTRATOR && !platform.agent.Driver.isAi(pkt.player) && !platform.agent.Driver.recentlyPlayed(pkt.player))
+                if (pkt.player.details.rights != Rights.ADMINISTRATOR && !pkt.player.inCombat() && !platform.agent.Driver.isAi(pkt.player) && !platform.agent.Driver.recentlyPlayed(pkt.player))
                 {
                     pkt.player.isAfkLogout = true
                     pkt.player.packetDispatch.sendLogout()
@@ -542,6 +543,13 @@ object PacketProcessor {
         }
     }
 
+    /** The window that is open closes, as [player] goes elsewhere. False: it stays, and they stay with it. */
+    private fun leavesWindow(player: Player): Boolean =
+        !player.interfaceManager.isOpened || player.interfaceManager.opened.definition.isWalkable || player.interfaceManager.close()
+
+    /** academy: whether a click on the world is held back by a window that will not close. A client sends a walk with the click, which closes it; the click alone does the same. */
+    private fun heldByWindow(player: Player): Boolean = !player.locks.isMovementLocked && !leavesWindow(player)
+
     private fun processWalkPacket(pkt: Packet) {
         val player: Player
         val x: Int
@@ -578,8 +586,7 @@ object PacketProcessor {
             loc = player.location.transform(newVec)
         }
 
-        if (canWalk && player.interfaceManager.isOpened && !player.interfaceManager.opened.definition.isWalkable)
-            canWalk = canWalk && player.interfaceManager.close()
+        if (canWalk) canWalk = leavesWindow(player)
         if (canWalk && player.interfaceManager.hasChatbox() && !player.interfaceManager.chatbox.definition.isWalkable)
             player.interfaceManager.closeChatbox()
 
@@ -685,6 +692,7 @@ object PacketProcessor {
             val containerWith = getLikelyContainerForIface(pkt.player, pkt.usedWithIface) ?: return
             item = used(pkt.player, getLikelyContainerForIface(pkt.player, pkt.usedIface)?.get(pkt.usedSlot), pkt.usedId) ?: return // academy: or a tool used from the toolbelt
             node = containerWith[pkt.usedWithSlot] ?: return
+            if (item === node) return // academy: a client offers no use of an item on itself
             itemId = pkt.usedId
             nodeId = pkt.usedWithId
             type = IntType.ITEM
@@ -716,6 +724,7 @@ object PacketProcessor {
         if (player.locks.isInteractionLocked() || player.locks.isMovementLocked())
             return sendClearMinimap(player)
 
+        if (type != IntType.ITEM && heldByWindow(player)) return sendClearMinimap(player)
         player.scripts.reset()
         // academy: a noted input of a batched making action, used where only the item itself does anything (a range, an
         // anvil, a knife), is used as that item (platform.scaling.Batching.forUse)
@@ -758,6 +767,7 @@ object PacketProcessor {
         if (!near(pkt.player, pkt.x, pkt.y)) return sendClearMinimap(pkt.player)
         val item = GroundItemManager.get(pkt.id, Location.create(pkt.x, pkt.y, pkt.player.location.z), pkt.player)
         val player = pkt.player
+        if (heldByWindow(player)) return sendClearMinimap(player)
         player.scripts.reset()
 
         if (item == null) {
@@ -782,6 +792,7 @@ object PacketProcessor {
         if (pkt.otherIndex !in 1..ServerConstants.MAX_PLAYERS) {
             return sendClearMinimap(player)
         }
+        if (heldByWindow(player)) return sendClearMinimap(player)
         player.scripts.reset()
         val other = Repository.players[pkt.otherIndex]
         if (other == null || !other.isActive)
@@ -838,6 +849,7 @@ object PacketProcessor {
         }
         player.debug("------------------------------------------------")
 
+        if (heldByWindow(player)) return sendClearMinimap(player)
         player.scripts.reset()
         if (InteractionListeners.run(wrapperChild.id, IntType.SCENERY, option.name, player, wrapperChild))
             return
@@ -874,6 +886,7 @@ object PacketProcessor {
         }
         pkt.player.debug("---------------------------------")
 
+        if (heldByWindow(pkt.player)) return sendClearMinimap(pkt.player)
         pkt.player.scripts.reset()
         if (InteractionListeners.run(wrapperChild.id, IntType.NPC,option.name,pkt.player,npc))
             return
