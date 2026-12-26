@@ -89,8 +89,7 @@ class AbandonedMineL5Zone : MapArea {
             for (slot in 0 until container.capacity()) {
                 val item = container[slot] ?: continue
                 val source = LightSource.forProductId(item.id) ?: continue
-                removeItem(player, Item(source.product.id, item.amount))
-                addItem(player, source.raw.id, item.amount)
+                container.replace(Item(source.raw.id, item.amount), slot)
                 sendMessage(player, "The water puts out your " + source.product.name.lowercase() + "!")
             }
         }

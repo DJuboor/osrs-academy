@@ -53,7 +53,7 @@ class LunarListeners : SpellListener("lunar"), Commands {
 
         // Level 65
         onCast(Lunar.BAKE_PIE, NONE) { player, _ ->
-            requires(player,65, arrayOf(Item(Items.ASTRAL_RUNE_9075), Item(Items.FIRE_RUNE_554,5), Item(Items.WATER_RUNE_555,4)))
+            requires(player,65, pieRunes)
             bakePie(player)
         }
 
@@ -308,6 +308,8 @@ class LunarListeners : SpellListener("lunar"), Commands {
 
     // Spell handlers
     // Level 65
+    private val pieRunes get() = arrayOf(Item(Items.ASTRAL_RUNE_9075), Item(Items.FIRE_RUNE_554,5), Item(Items.WATER_RUNE_555,4))
+
     private fun bakePie(player: Player){
         val playerPies = ArrayList<Item>()
 
@@ -330,6 +332,10 @@ class LunarListeners : SpellListener("lunar"), Commands {
                 // academy: a pie dropped or banked since the cast is not baked
                 playerPies.removeAll { player.inventory.getAmount(it) == 0 }
                 if(playerPies.isEmpty()) return true
+                SpellUtils.hasRunes(player, pieRunes)?.let { // academy: every pie is a cast of its own
+                    sendMessage(player, "You don't have enough ${it.name.lowercase()}s to cast this spell.")
+                    return true
+                }
 
                 if(counter == 0) delay = animationDuration(Animation(Animations.LUNAR_SPELLBOOK_BAKE_PIE_4413)) + 1
                 val item = playerPies[0]
@@ -341,7 +347,7 @@ class LunarListeners : SpellListener("lunar"), Commands {
                 player.inventory.remove(item)
                 player.inventory.add(Item(pie.cooked))
                 playerPies.remove(item)
-                if(playerPies.isNotEmpty()) removeRunes(player,false) else removeRunes(player,true)
+                removeRunes(player)
                 return false
             }
         })
