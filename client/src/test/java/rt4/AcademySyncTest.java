@@ -47,6 +47,27 @@ public class AcademySyncTest {
 	}
 
 	@Test
+	public void aCopyTheWorldDidNotTakeIsSentAgainAndOneItCallsWrongIsNot() { // a move to the next server refuses it for a moment
+		long now = System.currentTimeMillis() + 10_000;
+		AcademySync.answered(200, now);
+		AcademySync.changed();
+		assertTrue(AcademySync.due(now));
+		assertFalse(AcademySync.due(now)); // taken: it is on its way
+		AcademySync.answered(401, now);
+		assertFalse(AcademySync.due(now + 500));
+		assertTrue(AcademySync.due(now + 1000));
+		AcademySync.answered(0, now + 1000); // no answer at all: longer apart each time
+		assertFalse(AcademySync.due(now + 2500));
+		assertTrue(AcademySync.due(now + 3000));
+		AcademySync.answered(400, now + 3000);
+		assertFalse(AcademySync.due(now + 100_000));
+		AcademySync.changed();
+		assertTrue(AcademySync.due(now + 100_000)); // the next change goes at once
+		AcademySync.answered(200, now + 100_000);
+		assertFalse(AcademySync.due(now + 200_000));
+	}
+
+	@Test
 	public void aPhoneNeverSeedsAnEmptyCopy() { // a fresh phone's defaults would wipe the desktop's settings
 		boolean phone = AcademyPhone.on;
 		try {
