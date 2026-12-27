@@ -19,7 +19,7 @@ public final class AcademyStaff {
 			return;
 		}
 		for (int i = MiniMenu.size - 1; i > 0; i--) {
-			String name = named(MiniMenu.intArgs2[i] >> 16, String.valueOf(MiniMenu.ops[i]));
+			String name = named(MiniMenu.intArgs2[i] >> 16, String.valueOf(MiniMenu.getOp(i)));
 			if (name != null) {
 				AcademyMenu.addTop(OP, JagString.of("<col=ffffff>" + name), ACTION);
 				AcademyMenu.promote(MiniMenu.size - 2); // the row's first option keeps the left click
@@ -33,7 +33,7 @@ public final class AcademyStaff {
 		return LoginManager.staffModLevel > 0 || self != null && (self.nameKind == AcademyNameIcons.MOD || self.nameKind == AcademyNameIcons.ADMIN);
 	}
 
-	/** The player whom option [op] of a component of [iface] names, null for any other row. */
+	/** The player whom the row [op] (its option and its base, as the menu shows them) of a component of [iface] names, null for any other row. */
 	static String named(int iface, String op) {
 		if (iface != 137 && iface != 752 && iface != 550 && iface != 551 && iface != 589) { // chat box and its frame, friends, ignores, clan
 			return null;

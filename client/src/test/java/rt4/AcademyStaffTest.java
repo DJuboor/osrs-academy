@@ -20,7 +20,7 @@ public class AcademyStaffTest {
 			LoginManager.staffModLevel = 1;
 			AcademyStaff.menu();
 			assertEquals(3, MiniMenu.size);
-			assertEquals("the left click stays", "Message Ni There", MiniMenu.ops[2].toString());
+			assertEquals("the left click stays", "Message", MiniMenu.ops[2].toString());
 			assertEquals("Teleport to", MiniMenu.ops[1].toString());
 			AcademyChat.send = s -> sent[0] = s;
 			assertTrue(AcademyStaff.doAction(1));
@@ -38,7 +38,7 @@ public class AcademyStaffTest {
 	private static void row() {
 		MiniMenu.size = 0;
 		AcademyMenu.addTop("Cancel", JagString.EMPTY, (short) 1005);
-		AcademyMenu.addTop("Message Ni There", JagString.EMPTY, (short) MiniMenu.UNKNOWN_9);
+		AcademyMenu.addTop("Message", JagString.of("<col=ffffff>Ni There"), (short) MiniMenu.UNKNOWN_9);
 		MiniMenu.intArgs2[1] = 137 << 16 | 60;
 	}
 }
