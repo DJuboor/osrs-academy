@@ -14,7 +14,7 @@ import org.junit.Test;
 
 public class AcademyNameIconsTest {
 	/** A player's appearance block, as the world writes it, ending with the name icon's kind and attributes. */
-	private static Player decoded(String name, int kind, int attributes) {
+	static Buffer appearance(String name, int kind, int attributes) {
 		Buffer buf = new Buffer(64);
 		buf.p1(0); // settings
 		buf.p1(-1); // no skull
@@ -34,8 +34,12 @@ public class AcademyNameIconsTest {
 		buf.p1(kind);
 		buf.p1(attributes);
 		PlayerAppearance.destinationBodyColors = new short[5][1]; // the cache's body colours, not loaded in a test
+		return buf;
+	}
+
+	private static Player decoded(String name, int kind, int attributes) {
 		Player player = new Player();
-		player.decodeAppearance(buf);
+		player.decodeAppearance(appearance(name, kind, attributes));
 		return player;
 	}
 

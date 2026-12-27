@@ -394,11 +394,14 @@ public final class Player extends PathingEntity {
 			this.nameKind = buf.g1();
 			AcademyNameIcons.seen(this.username, buf.g1());
 		}
+		boolean choosing = this == PlayerList.self && this.appearance != null && AcademyUi.designOpen(); // academy: its choices are tried on this appearance; the world sends it again once they are confirmed
 		if (this.appearance == null) {
 			this.appearance = new PlayerAppearance();
 		}
 		teamId = this.appearance.npcId;
-		this.appearance.set(colors, npcId, gender == 1, identikit, this.basTypeId);
+		if (!choosing) {
+			this.appearance.set(colors, npcId, gender == 1, identikit, this.basTypeId);
+		}
 		if (teamId != npcId) {
 			this.xFine = this.movementQueueX[0] * 128 + this.getSize() * 64;
 			this.yFine = this.movementQueueY[0] * 128 + this.getSize() * 64;

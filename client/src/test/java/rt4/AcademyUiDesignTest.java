@@ -28,6 +28,35 @@ public class AcademyUiDesignTest {
 		}
 	}
 
+	/** The design window tries its choices on the player's own appearance: one the world sends meanwhile doesn't undo them. */
+	@Test
+	public void anAppearanceFromTheWorldLeavesTheChoicesOnTheCharacterDesignWindow() {
+		Player saved = PlayerList.self;
+		HashTable open = InterfaceList.openInterfaces;
+		InterfaceList.openInterfaces = new HashTable(8);
+		try {
+			ComponentPointer design = new ComponentPointer();
+			design.interfaceId = 771;
+			InterfaceList.openInterfaces.put(design, 1);
+			Player self = PlayerList.self = new Player();
+			self.decodeAppearance(AcademyNameIconsTest.appearance("ardenvale", 0, 0)); // the first one is taken: a new character has none
+			self.appearance.setGender(true);
+			self.decodeAppearance(AcademyNameIconsTest.appearance("ardenvale", 0, 0));
+			assertTrue(self.appearance.gender);
+			Player other = new Player();
+			other.decodeAppearance(AcademyNameIconsTest.appearance("silver", 0, 0));
+			other.appearance.setGender(true);
+			other.decodeAppearance(AcademyNameIconsTest.appearance("silver", 0, 0));
+			assertFalse(other.appearance.gender);
+			design.unlink();
+			self.decodeAppearance(AcademyNameIconsTest.appearance("ardenvale", 0, 0));
+			assertFalse(self.appearance.gender);
+		} finally {
+			PlayerList.self = saved;
+			InterfaceList.openInterfaces = open;
+		}
+	}
+
 	/** The parchment takes fixed mode's text: public, clan and private, as the chat line's own script pairs them (cs2 84). */
 	@Test
 	public void theSolidChatBoxHasFixedModesColours() {

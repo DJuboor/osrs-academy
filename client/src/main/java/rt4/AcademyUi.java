@@ -55,13 +55,20 @@ public final class AcademyUi {
 			|| client.loop - nextPressedAt < 25) {
 			return;
 		}
+		if (designOpen()) {
+			nextPressedAt = client.loop;
+			ClientProt.sendButtonClick(JagString.EMPTY, -1, 1, DESIGN << 16 | MOUSE_NEXT);
+		}
+	}
+
+	/** Whether the character design window is up. */
+	static boolean designOpen() {
 		for (ComponentPointer p = (ComponentPointer) InterfaceList.openInterfaces.head(); p != null; p = (ComponentPointer) InterfaceList.openInterfaces.next()) {
 			if (p.interfaceId == DESIGN) {
-				nextPressedAt = client.loop;
-				ClientProt.sendButtonClick(JagString.EMPTY, -1, 1, DESIGN << 16 | MOUSE_NEXT);
-				return;
+				return true;
 			}
 		}
+		return false;
 	}
 
 	/** Every frame, before the interfaces are drawn. */
