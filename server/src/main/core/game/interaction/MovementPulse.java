@@ -218,7 +218,9 @@ public abstract class MovementPulse extends Pulse {
             return true;
         }
 
-        clearInferiorScripts();
+        // academy: a player's click ends what was under way; what they start on the way (logs cut) goes on till they act there
+        if (!started || !(mover instanceof Player)) clearInferiorScripts();
+        started = true;
 
         mover.face(null);
 	if (canInteractWithoutMoving()) {
@@ -256,6 +258,7 @@ public abstract class MovementPulse extends Pulse {
     }
 
     // academy: see update()
+    private boolean started = false;
     private static final int STALL_TICKS = 15;
     private Location stallAt = null;
     private int stallTicks = 0;
@@ -285,6 +288,7 @@ public abstract class MovementPulse extends Pulse {
 	}
 	if (atInteractLocation || canInteractFromCurrentPosition) {
             try {
+                if (!near) clearInferiorScripts();
                 if (near || pulse()) {
                     if (mover instanceof Player) {
                         if (near) {
@@ -351,6 +355,7 @@ public abstract class MovementPulse extends Pulse {
 	    mover.face((Entity) destination);
 	}
 	try {
+	    clearInferiorScripts();
 	    if (pulse()) {
 		if (mover instanceof Player) {
 		    PacketRepository.send(ClearMinimapFlag.class, new PlayerContext((Player) mover));

@@ -31,7 +31,7 @@ public class ThievingOptionPlugin extends OptionHandler {
 		case "steal from":
 		case "steal":
 			player.getPulseManager().run(new StallThiefPulse(player, (Scenery) node, Stall.forObject((Scenery) node)));
-			player.getLocks().lockInteractions(6);
+			player.getLocks().lockInteractions(4); // academy: till the loot is in the pack
 			break;
 		}
 		return true;

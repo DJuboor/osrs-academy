@@ -262,6 +262,9 @@ object InteractionListeners {
                 override fun pulse(): Boolean {
                     return true
                 }
+
+                // academy: what was started on the way in its place goes on past the walk's end
+                override fun clearInferiorScripts() { if (player.scripts.hasInteraction()) super.clearInferiorScripts() }
             })
             return true
         }

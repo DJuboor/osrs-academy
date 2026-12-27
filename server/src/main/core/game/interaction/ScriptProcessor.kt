@@ -318,6 +318,9 @@ class ScriptProcessor(val entity: Entity) {
     /** academy: whether any script of theirs is set or queued, soft ones too, but for one set for [LATER_TICKS] on (platform.relay.Passage). */
     fun busy(): Boolean = opScript != null || apScript != null || queue.any(::soon)
 
+    /** academy: whether they are still to act on what they clicked: not once another click (a knife on logs) took its place. */
+    fun hasInteraction(): Boolean = opScript != null || apScript != null
+
     /** academy: what they gather from and its script, where that is all they do: it is run every tick till it ends, and all of it is in its count and its next tick. */
     fun gathering(): Pair<Node, Interaction>? {
         val script = (opScript ?: apScript) as? Interaction ?: return null
