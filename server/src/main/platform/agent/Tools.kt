@@ -318,7 +318,8 @@ object Tools {
         },
         Tool("press_button", "Press an interface button: its interface id and component (child) id, as a client's first option would. For an item in a grid (a shop's stock, the bank, a trade offer) give its slot and item id too; the interface tool lists every button and grid with its options.",
             player + mapOf("interface" to int("interface id"), "component" to int("component id"), "option" to int("option index, default 0"), "slot" to int("slot, default -1"), "item" to int("item id in that slot, default -1"),
-                "opcode" to int("rarely needed: the client's raw click code instead of option (81: Remove on the worn-items tab 387:28, 206: its Operate)")), listOf("player", "interface", "component")) { args ->
+                "opcode" to int("rarely needed: the client's raw click code instead of option (81: Remove on the worn-items tab 387:28, 206: its Operate)"),
+                "maxTicks" to int("the longest wait for the character to be still again, 1-300 (default 20): 1 in a fight, more for what takes long")), listOf("player", "interface", "component")) { args ->
             val a = need(args)
             val since = a.log.last
             val op = n(args, "option") ?: 0
@@ -334,7 +335,7 @@ object Tools {
                 }
                 a.send(Packet.IfAction(p, n(args, "opcode") ?: opcodes[op.coerceIn(0, 9)], op, n(args, "interface")!!, n(args, "component")!!, slot, n(args, "item") ?: -1))
             }
-            settleLater(a, 20, since)
+            settleLater(a, (n(args, "maxTicks") ?: 20).coerceIn(1, 300), since)
         },
         Tool("solve_puzzle", "Solve the open puzzle whose answer the server knows (Monkey Madness's sliding puzzle on Glough's red panel): clicks its pieces in order, one a tick, as a player would, until it is solved or maxTicks. Open the puzzle first (interact with the panel); observe or quest_helper shows open puzzles under puzzle.",
             player + mapOf("maxTicks" to int("default 400")), listOf("player")) { args ->
