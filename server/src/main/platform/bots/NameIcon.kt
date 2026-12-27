@@ -58,6 +58,9 @@ object NameIcon {
      *  controls, so a reader knows whether a person is talking, else the helm's. */
     @JvmStatic fun line(p: Player): Int = Rights.getChatIcon(p) or ((machine(p).takeIf { it != 0 } ?: if (copilot(p)) COPILOT else helm(p)) shl 8)
 
+    /** Who is at [p]'s controls, before any crown or helm: the machine's kind, the co-pilot's, else [kind]. The clan list shows it. */
+    @JvmStatic fun controls(p: Player): Int = machine(p).takeIf { it != 0 } ?: if (copilot(p)) COPILOT else kind(p)
+
     /** The game cache's own name icons (sprite group name_icons); the client puts HUMAN's and the rest after them. */
     const val CACHE_ICONS = 7
 

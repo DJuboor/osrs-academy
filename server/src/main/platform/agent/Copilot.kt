@@ -33,6 +33,7 @@ import java.util.IdentityHashMap
 object Copilot {
     class Session(val id: String, val player: String, @Volatile var goal: String, val saved: Int, @Volatile var note: String?) {
         @Volatile var state = "requested"
+            set(v) { field = v; core.game.world.repository.Repository.getPlayerByName(player)?.let(platform.live.GlobalChannel::changed) }
         val createdAt = System.currentTimeMillis()
         @Volatile var startedAt: Long? = null
         @Volatile var pausedAt: Long? = null

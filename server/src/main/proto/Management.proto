@@ -101,6 +101,7 @@ message ClanJoinNotification {
   required string username = 1;
   required string clanName = 2;
   required int32 world = 3;
+  optional int32 kind = 4;
 }
 
 message ClanLeaveNotification {

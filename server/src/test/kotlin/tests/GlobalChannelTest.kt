@@ -1,5 +1,6 @@
 package tests
 
+import MockSession
 import TestUtils
 import com.google.protobuf.Message
 import content.boss.sameTeam
@@ -137,6 +138,22 @@ class GlobalChannelTest {
         global.players.add(ClanEntry("gcfay", there + 1))
         event(RequestClanInfo.newBuilder().setClanOwner("test_academy").setWorld(there).build())
         assertEquals(listOf("gcfay"), global.players.map { it.name }, "a world that starts has nobody in it")
+    }
+
+    @Test fun theListSaysWhoPlaysEachMember() {
+        fun rows(p: core.game.node.entity.player.Player): String {
+            core.net.packet.PacketWriteQueue.flush()
+            return String((p.session as MockSession).receivedPackets.last { it.opcode == 55 }.payload, Charsets.ISO_8859_1)
+        }
+        person("gchuman").use { p -> TestUtils.getMockPlayer("gcscript", isBot = true).use { bot ->
+            listOf(p, bot).forEach { global.enter(it); it.communication.clan = global }
+            ManagementEvents.handleEvent(ClanJoinNotification.newBuilder().setUsername("gcaway").setWorld(me + 1).setClanName("test_academy").setKind(platform.bots.NameIcon.HUMAN).build())
+            assertTrue(rows(p).contains("@k3@ World") && rows(p).contains("@k9@ World"), rows(p))
+            assertFalse(rows(p).contains("@k5@"), "nobody's AI plays")
+            ManagementEvents.handleEvent(ClanJoinNotification.newBuilder().setUsername("gcaway").setWorld(me + 1).setClanName("test_academy").setKind(platform.bots.NameIcon.COPILOT).build())
+            assertTrue(rows(p).contains("@k5@ World"), "their AI took the controls on the other world: " + rows(p))
+            assertEquals(3, global.players.size)
+        } }
     }
 
     /** Joins and leaves are handled on the clan events' thread while the game's goes through the members. */

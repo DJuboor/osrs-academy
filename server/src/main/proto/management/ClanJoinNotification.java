@@ -68,6 +68,11 @@ private static final long serialVersionUID = 0L;
             world_ = input.readInt32();
             break;
           }
+          case 32: {
+            bitField0_ |= 0x00000008;
+            kind_ = input.readInt32();
+            break;
+          }
           default: {
             if (!parseUnknownField(
                 input, unknownFields, extensionRegistry, tag)) {
@@ -216,6 +221,25 @@ private static final long serialVersionUID = 0L;
     return world_;
   }
 
+  public static final int KIND_FIELD_NUMBER = 4;
+  private int kind_;
+  /**
+   * <code>optional int32 kind = 4;</code>
+   * @return Whether the kind field is set.
+   */
+  @java.lang.Override
+  public boolean hasKind() {
+    return ((bitField0_ & 0x00000008) != 0);
+  }
+  /**
+   * <code>optional int32 kind = 4;</code>
+   * @return The kind.
+   */
+  @java.lang.Override
+  public int getKind() {
+    return kind_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -251,6 +275,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000004) != 0)) {
       output.writeInt32(3, world_);
     }
+    if (((bitField0_ & 0x00000008) != 0)) {
+      output.writeInt32(4, kind_);
+    }
     unknownFields.writeTo(output);
   }
 
@@ -269,6 +296,10 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000004) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeInt32Size(3, world_);
+    }
+    if (((bitField0_ & 0x00000008) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeInt32Size(4, kind_);
     }
     size += unknownFields.getSerializedSize();
     memoizedSize = size;
@@ -300,6 +331,11 @@ private static final long serialVersionUID = 0L;
       if (getWorld()
           != other.getWorld()) return false;
     }
+    if (hasKind() != other.hasKind()) return false;
+    if (hasKind()) {
+      if (getKind()
+          != other.getKind()) return false;
+    }
     if (!unknownFields.equals(other.unknownFields)) return false;
     return true;
   }
@@ -322,6 +358,10 @@ private static final long serialVersionUID = 0L;
     if (hasWorld()) {
       hash = (37 * hash) + WORLD_FIELD_NUMBER;
       hash = (53 * hash) + getWorld();
+    }
+    if (hasKind()) {
+      hash = (37 * hash) + KIND_FIELD_NUMBER;
+      hash = (53 * hash) + getKind();
     }
     hash = (29 * hash) + unknownFields.hashCode();
     memoizedHashCode = hash;
@@ -462,6 +502,8 @@ private static final long serialVersionUID = 0L;
       bitField0_ = (bitField0_ & ~0x00000002);
       world_ = 0;
       bitField0_ = (bitField0_ & ~0x00000004);
+      kind_ = 0;
+      bitField0_ = (bitField0_ & ~0x00000008);
       return this;
     }
 
@@ -501,6 +543,10 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000004) != 0)) {
         result.world_ = world_;
         to_bitField0_ |= 0x00000004;
+      }
+      if (((from_bitField0_ & 0x00000008) != 0)) {
+        result.kind_ = kind_;
+        to_bitField0_ |= 0x00000008;
       }
       result.bitField0_ = to_bitField0_;
       onBuilt();
@@ -563,6 +609,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasWorld()) {
         setWorld(other.getWorld());
+      }
+      if (other.hasKind()) {
+        setKind(other.getKind());
       }
       this.mergeUnknownFields(other.unknownFields);
       onChanged();
@@ -806,6 +855,45 @@ private static final long serialVersionUID = 0L;
     public Builder clearWorld() {
       bitField0_ = (bitField0_ & ~0x00000004);
       world_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private int kind_ ;
+    /**
+     * <code>optional int32 kind = 4;</code>
+     * @return Whether the kind field is set.
+     */
+    @java.lang.Override
+    public boolean hasKind() {
+      return ((bitField0_ & 0x00000008) != 0);
+    }
+    /**
+     * <code>optional int32 kind = 4;</code>
+     * @return The kind.
+     */
+    @java.lang.Override
+    public int getKind() {
+      return kind_;
+    }
+    /**
+     * <code>optional int32 kind = 4;</code>
+     * @param value The kind to set.
+     * @return This builder for chaining.
+     */
+    public Builder setKind(int value) {
+      bitField0_ |= 0x00000008;
+      kind_ = value;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>optional int32 kind = 4;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearKind() {
+      bitField0_ = (bitField0_ & ~0x00000008);
+      kind_ = 0;
       onChanged();
       return this;
     }
