@@ -144,6 +144,39 @@ class BankPlaceholderTests {
 
     @Test fun aFireMaxCapeFillsItsPlaceholder() = roundTrip(Item(MaxCape.FIRE_CAPE), 1000)
 
+    /** One item at another charge is a stack of its own: beside the one that is there, in its tab, and each comes out as it went in. */
+    @Test fun aStackAtAnotherChargeGoesBesideTheOneInItsTab() {
+        for (placeholders in listOf(true, false)) for (tabbed in listOf(true, false)) {
+            val case = "placeholders $placeholders, tabbed $tabbed"
+            val bank = player.bank
+            bank.clear()
+            player.inventory.clear()
+            player.setAttribute("/save:academy:bank-placeholders", placeholders)
+            for (id in listOf(Items.COINS_995, Items.DIAMOND_1601)) bank.add(Item(id, 1))
+            bank.add(Item(SlayerHelmetRing.HELM, 1, 8))
+            for (id in listOf(Items.RUBY_1603, Items.EMERALD_1605, Items.LOBSTER_379)) bank.add(Item(id, 1))
+            val starts = bank.tabStartSlot // tabbed: the coins in tab 1, the diamond to the ruby in tab 2, the rest in none
+            starts.fill(0)
+            if (tabbed) { starts[2] = 1; for (t in 3..10) starts[t] = 4 }
+            bank.tabIndex = 0
+            fun tab(id: Int) = bank.getTabByItemSlot(bank.getSlot(Item(id)))
+            val tabs = listOf(Items.COINS_995, Items.DIAMOND_1601, Items.RUBY_1603, Items.EMERALD_1605, Items.LOBSTER_379).associateWith(::tab)
+            player.inventory.add(Item(SlayerHelmetRing.HELM, 1, 3))
+            Assertions.assertEquals(1, bank.addItem(player.inventory.getSlot(Item(SlayerHelmetRing.HELM)), 1), case)
+            Assertions.assertEquals(listOf(8, 3), listOf(2, 3).map { bank.get(it).takeIf { it.id == SlayerHelmetRing.HELM }?.charge }, "$case: side by side")
+            Assertions.assertEquals(bank.getTabByItemSlot(2), bank.getTabByItemSlot(3), "$case: in one tab")
+            for ((id, was) in tabs) Assertions.assertEquals(was, tab(id), "$case: $id stays in its tab")
+            Assertions.assertEquals(7, bank.itemCount(), case)
+            bank.takeItem(3, 1)
+            bank.takeItem(2, 1)
+            Assertions.assertEquals(listOf(3, 8), player.inventory.toArray().filterNotNull().map { it.charge }, "$case: each with its own charge")
+            for ((id, was) in tabs) Assertions.assertEquals(was, tab(id), "$case: $id stays in its tab when they are out")
+            for (slot in 0..1) bank.addItem(slot, 1)
+            Assertions.assertEquals(listOf(3, 8), bank.toArray().filterNotNull().filter { it.id == SlayerHelmetRing.HELM && it.amount == 1 }.map { it.charge }.sorted(), "$case: and back")
+            Assertions.assertEquals(7, bank.itemCount(), "$case: no place more")
+        }
+    }
+
     @Test fun withPlaceholdersOffTheSlotCloses() {
         player.setAttribute("/save:academy:bank-placeholders", false)
         player.bank.takeItem(1, 1)
