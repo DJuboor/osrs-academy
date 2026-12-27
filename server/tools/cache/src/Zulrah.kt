@@ -5,7 +5,7 @@ package academy.cache
  * priestesses, the sacrificial boat and the toxic cloud, its projectiles, the drops and what they make. Models and
  * animations come from OSRS's cache (server/tools/cache/osrs/<id>.dat and seq<id>/, read out of a RuneLite jagexcache);
  * the boat (5280), the cloud (4086) and the mutagens' vial (2705) are the same models in 530's cache and are used as they are.
- * Ids: npcs 8720-8727, objs 15700-15726, models 51200-51264, seqs 11300-11320, framesets 2830-2845, framebases 2530-2538,
+ * Ids: npcs 8720-8727, objs 15700-15726, models 51200-51270, seqs 11300-11320, framesets 2830-2845, framebases 2530-2538,
  * spotanims 2040-2046, locs 44700-44702 and 44704.
  */
 
@@ -27,6 +27,7 @@ private val OSRS_MODELS = mapOf(
     51236 to 29213, 51237 to 54273, 51238 to 54254, // tanzanite helm
     51239 to 29217, 51240 to 54271, 51241 to 54244, // magma helm (uncharged)
     51242 to 29205, 51243 to 54274, 51244 to 54253, // magma helm
+    51265 to 19215, 51266 to 19216, 51267 to 29195, 51268 to 29199, 51269 to 29196, 51270 to 29200, // the charged helms' heads in dialogue: serpentine, tanzanite, magma, male and female
     51250 to 20390, 51251 to 11221, 51252 to 26593, // Zulrah's projectile orb, cloud orb, magic blast
     51253 to 20823, 51254 to 20824, 51255 to 20825, // the swamp trident's cast, impact and projectile
 )
@@ -108,7 +109,7 @@ val ZULRAH_OBJS = listOf(
     NewObj(15708, from = 1163, name = "Serpentine helm (uncharged)", options = HELM_UNCHARGED, wearable = true, stockMarket = true, value = 110000,
         osrs = look(51225, 51226, 51227, zoom = 700, xan = 0, yan = 1724, xoff = -1, yoff = -1)),
     NewObj(15709, from = 1163, name = "Serpentine helm", options = HELM_CHARGED, wearable = true, value = 110000,
-        osrs = look(51228, 51229, 51230, zoom = 700, xan = 215, yan = 1724, yoff = -17)),
+        osrs = look(51228, 51229, 51230, zoom = 700, xan = 215, yan = 1724, yoff = -17).copy(maleHead = 51265, femaleHead = 51266)),
     // anti-venom and anti-venom+: each dose from the antidote++ of that dose, in OSRS's colours
     NewObj(15710, from = 5952, name = "Anti-venom(4)", options = listOf("Drink", null, null, "Empty", "Drop"), stockMarket = true, value = 440, recolour = mapOf(61 to 26772)),
     NewObj(15711, from = 5954, name = "Anti-venom(3)", options = listOf("Drink", null, null, "Empty", "Drop"), stockMarket = true, value = 330, recolour = mapOf(61 to 26772)),
@@ -131,11 +132,11 @@ val ZULRAH_OBJS = listOf(
     NewObj(15723, from = 1163, name = "Tanzanite helm (uncharged)", options = listOf(null, null, null, "Restore", "Drop"), wearable = true, value = 110400,
         osrs = look(51233, 51234, 51235, zoom = 700, xan = 0, yan = 1724, xoff = -1, yoff = -1)),
     NewObj(15724, from = 1163, name = "Tanzanite helm", options = listOf(null, "Wear", "Check", "Restore", "Uncharge"), wearable = true, value = 110400,
-        osrs = look(51236, 51237, 51238, zoom = 700, xan = 215, yan = 1724, yoff = -17)),
+        osrs = look(51236, 51237, 51238, zoom = 700, xan = 215, yan = 1724, yoff = -17).copy(maleHead = 51267, femaleHead = 51268)),
     NewObj(15725, from = 1163, name = "Magma helm (uncharged)", options = listOf(null, null, null, "Restore", "Drop"), wearable = true, value = 110400,
         osrs = look(51239, 51240, 51241, zoom = 700, xan = 0, yan = 1724, xoff = -1, yoff = -1)),
     NewObj(15726, from = 1163, name = "Magma helm", options = listOf(null, "Wear", "Check", "Restore", "Uncharge"), wearable = true, value = 110400,
-        osrs = look(51242, 51243, 51244, zoom = 700, xan = 215, yan = 1724, yoff = -17)),
+        osrs = look(51242, 51243, 51244, zoom = 700, xan = 215, yan = 1724, yoff = -17).copy(maleHead = 51269, femaleHead = 51270)),
 )
 
 val ZULRAH_LOCS = listOf(
