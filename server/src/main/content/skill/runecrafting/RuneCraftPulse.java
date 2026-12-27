@@ -324,6 +324,7 @@ public final class RuneCraftPulse extends SkillPulse<Item> {
         if (bound > 0) {
             addItemOrDrop(player, combo.getRune().getId(), bound);
             rewardXP(player, Skills.RUNECRAFTING, combo.getExperience(altar) * bound);
+            content.skill.SkillingTasks.gathered(player, content.skill.Kind.CRAFT, combo.getRune().getId(), bound, null, combo.getExperience(altar)); // academy: the Skilling master's task, a combination rune
         }
         sendMessage(player, "You bind the temple's power into " + combo.getRune().getName().toLowerCase() + "s.");
         if (necklace) {

@@ -404,6 +404,11 @@ class ServerConstants {
          *  or task twice in a row (world.skilling_top_tiers; content.skill.TopTiers); off, any task, weighted towards their level */
         @JvmField
         var SKILLING_TOP_TIERS = false
+        /** academy: whether the Skilling master's tasks are as rewarding and as mixed as a Slayer master's (world.skilling_like_slayer;
+         *  content.skill.LikeSlayer): many more of them, in every skill's eight highest, about as long as each other, up to 15 points
+         *  by the level and a tenth of their XP again on finishing. It takes the place of SKILLING_TOP_TIERS and SKILLING_POINTS_BY_LEVEL */
+        @JvmField
+        var SKILLING_LIKE_SLAYER = false
         /** academy: the staff portal's Player reports tab (world.player_reports): an administrator reads the world's bug
          *  reports and feature requests from its outbox and marks them handled (platform.live.PlayerReports), for a host
          *  whose reports stay on it (no reports_s3) */

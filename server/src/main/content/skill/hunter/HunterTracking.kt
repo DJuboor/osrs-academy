@@ -174,11 +174,13 @@ abstract class HunterTracking : OptionHandler(){
         GameWorld.Pulser.submit(object : Pulse(KEBBIT_ANIM.duration){
             override fun pulse(): Boolean {
                 if(hasTrail(player) && success){
-                    for(item in rewardsFor(player)){ // academy: per-player catch
+                    val rewards = rewardsFor(player)
+                    for(item in rewards){ // academy: per-player catch
                         if(!player.inventory.add(item))
                             GroundItemManager.create(item,player)
                     }
                     player.skills.addExperience(Skills.HUNTER,experienceFor(player)) // academy: per-player catch XP
+                    content.skill.LikeSlayer.tracked(player, rewards, experienceFor(player)) // academy: the Skilling master's task
                     clearTrail(player)
                 }
                 player.unlock()

@@ -100,7 +100,8 @@ public final class TrapDismantlePulse extends SkillPulse<Scenery> {
 					platform.scaling.Batching.gathered(player, item.getId(), item.getAmount()); // academy: a batch of the catch, the extras noted
 				}
 				player.getSkills().addExperience(Skills.HUNTER, wrapper.getReward().getExperience() * (1 + extra), true); // academy: and their XP
-				content.skill.SkillingTasks.gathered(player, content.skill.Kind.HUNT, wrapper.getReward().getNpcIds()[0], 1); // academy: the Skilling master's task, one catch
+				int[] caught = wrapper.getReward().getNpcIds(); // academy: a rabbit snare's names no NPC
+				content.skill.SkillingTasks.gathered(player, content.skill.Kind.HUNT, caught.length == 0 ? org.rs09.consts.NPCs.RABBIT_1192 : caught[0], 1); // academy: the Skilling master's task, one catch
 			}			
 			player.getPacketDispatch().sendMessage("You dismantle the trap.");
 		}

@@ -153,6 +153,7 @@ class TurgallDialogue(player: Player? = null) : DialoguePlugin(player) {
             if (ranged > 0) rewardXP(player, Skills.RANGE, ranged)
             setAttribute(player, if (heavy) ATTR_HEAVY else ATTR_DELICATE, RandomFunction.random(3))
             removeAttribute(player, ATTR_OUT)
+            content.skill.Laps.lap(player, content.skill.Laps.DORGESH_KAAN) // academy: the Skilling master's task, a lap
         }
     }
 }

@@ -32,8 +32,9 @@ class GlassCraftingPulse(
 
         if (removeItem(player, Items.MOLTEN_GLASS_1775)) {
             addItem(player, product.producedItemId, product.amount)
-            platform.scaling.Batching.process(player, listOf(Item(Items.MOLTEN_GLASS_1775)), product.producedItemId, product.amount) // academy: a batch an action from a batch of glass
+            val sets = 1 + platform.scaling.Batching.process(player, listOf(Item(Items.MOLTEN_GLASS_1775)), product.producedItemId, product.amount) // academy: a batch an action from a batch of glass
             rewardXP(player, Skills.CRAFTING, product.experience)
+            content.skill.SkillingTasks.gathered(player, content.skill.Kind.MAKE, product.producedItemId, sets, null, product.experience) // academy: the Skilling master's task
             player.dispatch(ResourceProducedEvent(product.producedItemId, product.amount, player))
 
         } else return true

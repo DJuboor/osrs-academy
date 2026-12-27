@@ -190,7 +190,13 @@ class SkillingMasterTest {
         Assertions.assertEquals(1234 to 7, (points and 0x1FFFF) to (points shr 17 and 0x3FFF))
         content.skill.SkillingBoard.cancel(player)
         Assertions.assertEquals(0, core.api.getVarp(player, SkillingTaskVarps.TASK), "no task")
-        Assertions.assertTrue(Target.values().size < 255, "the target has eight bits")
+        Assertions.assertTrue(Target.values().size < 1 shl 11, "the target has eleven bits: eight, and three above the belt")
+        for (t in listOf(Target.COPPER_ORE, Target.values()[254], Target.values()[255], Target.values().last())) {
+            SkillingTasks.assign(player, t)
+            val varp = SkillingTaskVarps.task(player)
+            Assertions.assertTrue(varp > 0)
+            Assertions.assertEquals(t.ordinal + 1, varp and 0xFF or (varp shr 26 and 7 shl 8), "$t")
+        }
     }
 
     @Test fun checkIsTheEnchantedGemsLine() {

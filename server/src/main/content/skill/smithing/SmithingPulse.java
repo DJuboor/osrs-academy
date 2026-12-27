@@ -117,7 +117,10 @@ public class SmithingPulse extends SkillPulse<Item> {
         int made = 1 + platform.scaling.Batching.smith(player, input, item);
         player.dispatch(new ResourceProducedEvent(item.getId(), item.getAmount() * made, player, bar.getBarType().getBarType()));
         player.getSkills().addExperience(Skills.SMITHING, bar.getBarType().getExperience() * bar.getSmithingType().getRequired(), true);
-        content.skill.SkillingTasks.gathered(player, content.skill.Kind.SMITH, bar.getBarType().getBarType(), made); // academy: the Skilling master's task, an item smithed
+        // academy: the Skilling master's task, an item smithed: that item's own, or one of its metal
+        content.skill.Target task = content.skill.SkillingTasks.of(player).getActive();
+        int counts = task != null && task.counts(content.skill.Kind.SMITH, bar.getProduct(), null) ? bar.getProduct() : bar.getBarType().getBarType();
+        content.skill.SkillingTasks.gathered(player, content.skill.Kind.SMITH, counts, made, null, bar.getBarType().getExperience() * bar.getSmithingType().getRequired());
         String message = StringUtils.isPlusN(ItemDefinition.forId(bar.getProduct()).getName().toLowerCase()) ? "an" : "a";
         player.getPacketDispatch().sendMessage("You hammer the " + bar.getBarType().getBarName().toLowerCase().replace("smithing", "") + "and make " + message + " " + ItemDefinition.forId(bar.getProduct()).getName().toLowerCase() + ".");
 

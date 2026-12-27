@@ -33,6 +33,7 @@ class BattlestaffListener : InteractionListener {
                 if (removeItem(player, product.requiredOrbItemId) && removeItem(player, Items.BATTLESTAFF_1391)) {
                     addItem(player, product.producedItemId, product.amountProduced)
                     rewardXP(player, Skills.CRAFTING, product.experience)
+                    content.skill.SkillingTasks.gathered(player, content.skill.Kind.MAKE, product.producedItemId, 1, null, product.experience) // academy: the Skilling master's task
                 }
 
                 if (product.producedItemId == Items.AIR_BATTLESTAFF_1397) {
@@ -53,8 +54,9 @@ class BattlestaffListener : InteractionListener {
                         platform.scaling.Batching.ready(player, inputs) // academy: a set from noted ones
                         if (removeItem(player, product.requiredOrbItemId) && removeItem(player, Items.BATTLESTAFF_1391)) {
                             addItem(player, product.producedItemId, product.amountProduced)
-                            platform.scaling.Batching.process(player, inputs, product.producedItemId, product.amountProduced) // academy: a batch an action from a batch of sets
+                            val sets = 1 + platform.scaling.Batching.process(player, inputs, product.producedItemId, product.amountProduced) // academy: a batch an action from a batch of sets
                             rewardXP(player, Skills.CRAFTING, product.experience)
+                            content.skill.SkillingTasks.gathered(player, content.skill.Kind.MAKE, product.producedItemId, sets, null, product.experience) // academy: the Skilling master's task
                         }
 
                         if (product.producedItemId == Items.AIR_BATTLESTAFF_1397) {

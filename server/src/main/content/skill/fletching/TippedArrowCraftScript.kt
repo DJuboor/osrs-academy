@@ -66,6 +66,7 @@ class TippedArrowCraftScript(
                 rewardXP(player, Skills.FLETCHING, arrowCraftInfo.experience * amountToCraft)
                 addItem(player, arrowCraftInfo.arrowItemId, amountToCraft)
                 val sets = 1 + platform.scaling.Batching.process(player, listOf(Item(headlessArrow, amountToCraft), Item(arrowCraftInfo.tipItemId, amountToCraft)), arrowCraftInfo.arrowItemId, amountToCraft) // academy: a batch of sets an action
+                content.skill.SkillingTasks.gathered(player, content.skill.Kind.FLETCH, arrowCraftInfo.arrowItemId, amountToCraft * sets, null, arrowCraftInfo.experience) // academy: the Skilling master's task
                 content.diary.DiaryPerks.seersArrows(player, arrowCraftInfo.arrowItemId, amountToCraft * sets) // academy: the Seers' headband's extra arrows (2009)
                 content.skill.skillcapes.SkillcapeFunctions.keep(player, Skills.FLETCHING, arrowCraftInfo.tipItemId, amountToCraft * sets) // academy: the Fletching cape, worn or carried, keeps each 10% of the time
             } else {

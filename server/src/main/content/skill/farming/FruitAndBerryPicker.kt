@@ -87,6 +87,7 @@ class FruitAndBerryPicker : OptionHandler() {
                     rewardXP(player, Skills.FARMING, plantable.harvestXP)
                 }
                 patch.setCurrentState(patch.getCurrentState() - 1)
+                content.skill.LikeSlayer.picked(player, plantable, if (familiar is WolpertingerNPC && patch.patch.type == PatchType.BUSH_PATCH) 2 else 1) // academy: the Skilling master's task
 
                 if (patch.patch.type == PatchType.CACTUS_PATCH) {
                     sendMessage(player, "You carefully pick a spine from the cactus.")

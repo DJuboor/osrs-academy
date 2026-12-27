@@ -77,6 +77,7 @@ public final class GemCutPulse extends SkillPulse<Item> {
 		    player.getInventory().add(item);
 			int sets = 1 + platform.scaling.Batching.process(player, java.util.Collections.singletonList(gem.getUncut()), item.getId(), item.getAmount()); // academy: a batch an action from a batch of gems
 			player.getSkills().addExperience(Skills.CRAFTING, gem.getExp(), true);
+			content.skill.SkillingTasks.gathered(player, content.skill.Kind.MAKE, item.getId(), sets, null, gem.getExp()); // academy: the Skilling master's task
 			for (int i = 0; i < sets; i++) if (content.skill.skillcapes.SkillcapeFunctions.chance(player, Skills.CRAFTING, 10)) { // academy: the Crafting cape keeps the uncut gem 10% of the time, each gem
 				core.api.ContentAPIKt.addItemOrDrop(player, gem.getUncut().getId(), 1); // academy: at his feet when the backpack is full
 				player.sendMessage("Your cape lets you keep the uncut gem.");

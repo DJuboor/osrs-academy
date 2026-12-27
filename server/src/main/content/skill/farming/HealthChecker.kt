@@ -40,6 +40,7 @@ class HealthChecker : OptionHandler() {
             PatchType.TREE_PATCH -> {
                 patch.setCurrentState(patch.getCurrentState() + 1)
                 sendMessage(player, "You examine the tree for signs of disease and find that it is in perfect health.")
+                patch.plantable?.let { content.skill.SkillingTasks.gathered(player, content.skill.Kind.GROW, it.harvestItem, 1) } // academy: the Skilling master's task, a tree grown
             }
             PatchType.FRUIT_TREE_PATCH -> {
                 patch.setCurrentState(patch.getCurrentState() - 14)

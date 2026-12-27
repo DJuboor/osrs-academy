@@ -158,6 +158,7 @@ public final class HerblorePulse extends SkillPulse<Item> {
 			content.skill.skillcapes.SkillcapeFunctions.keep(player, Skills.HERBLORE, potion.getIngredient().getId(), sets); // academy: the Herblore cape, worn or carried, saves the secondary 10% of the time, each set
 			for (int i = 0; i < sets; i++) content.minigame.dungeoneering.RewardScrolls.keepSecondary(player, potion.getIngredient().getId()); // academy: the scroll of cleansing, each set
 			player.getSkills().addExperience(Skills.HERBLORE, potion.getExperience(), true);
+			content.skill.SkillingTasks.gathered(player, content.skill.Kind.MIX, potion.getProduct().getId(), sets, null, potion.getExperience()); // academy: the Skilling master's task, each potion of the set
 			player.getPacketDispatch().sendMessage("You mix the " + potion.getIngredient().getName().toLowerCase() + " into your potion.");
             playAudioNearby(player, Sounds.GRIND_2608);
 			player.animate(ANIMATION);

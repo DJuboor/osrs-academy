@@ -174,7 +174,7 @@ object SlayerRewardsInterface {
      */
     fun shown(player: Player): List<Entry> = when {
         tab(player) != EXTEND_TAB -> entries(skilling(player))
-        skilling(player) -> content.skill.SkillingExtend.values().map { Entry(capability = it, extend = true) }
+        skilling(player) -> content.skill.SkillingExtend.shown().map { Entry(capability = it, extend = true) }
         else -> emptyList()
     }
 

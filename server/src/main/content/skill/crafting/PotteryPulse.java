@@ -92,8 +92,9 @@ public final class PotteryPulse extends SkillPulse<Item> {
 			}
 			final Item item = pottery.getUnfinished();
 		    player.getInventory().add(item);
-			platform.scaling.Batching.process(player, java.util.List.of(SOFT_CLAY), item.getId(), 1); // academy: a batch an action from a batch of clay
+			int sets = 1 + platform.scaling.Batching.process(player, java.util.List.of(SOFT_CLAY), item.getId(), 1); // academy: a batch an action from a batch of clay
 			player.getSkills().addExperience(Skills.CRAFTING, pottery.getExp(), true);
+			content.skill.SkillingTasks.gathered(player, content.skill.Kind.MAKE, item.getId(), sets, null, pottery.getExp()); // academy: the Skilling master's task, the unfired pot
 			player.getPacketDispatch().sendMessage("You make the soft clay into " + (StringUtils.isPlusN(pottery.getUnfinished().getName()) ? "an" : "a") + " " + pottery.getUnfinished().getName().toLowerCase() + ".");
 		}
 		amount--;

@@ -253,7 +253,7 @@ public class SkillingSlayerPlugin extends Plugin
 			streak = pointsVarp >> 17 & 0x3FFF;
 			int task = client.getVarpValue(TASK_VARP);
 			belt = task >> 22 & 0xF;
-			update(SkillingTarget.of(task & 0xFF), task >> 8 & 0x3FFF);
+			update(SkillingTarget.of(task & 0xFF | (task >> 26 & 7) << 8), task >> 8 & 0x3FFF);
 		}
 
 		if (infoTimer != null && config.statTimeout() != 0

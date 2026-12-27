@@ -143,7 +143,7 @@ object RewardWindows {
 
     /** What the masters' window sells on [tab]: its unlocks (the Extend tab's own there), the Buy tab's goods and what a task's end costs. */
     private fun master(p: Player, skilling: Boolean, tab: Int): List<Row> {
-        val entries = if (tab == SI.EXTEND_TAB) (if (skilling) SkillingExtend.values().map { SlayerRewardsInterface.Entry(capability = it, extend = true) } else emptyList()) else SI.entries(skilling)
+        val entries = if (tab == SI.EXTEND_TAB) (if (skilling) SkillingExtend.shown().map { SlayerRewardsInterface.Entry(capability = it, extend = true) } else emptyList()) else SI.entries(skilling)
         val buys = if (skilling) content.skill.SkillingRewards.BUY_LIST else SI.BUY_LIST
         return entries.mapIndexed { i, e -> row(p, e, SI.ENTRY + i) } +
             buys.mapIndexed { i, b -> Row(b.name, "${b.cost} points (option 1 buys)", SI.BUY + i, what = b.description) } +
@@ -159,7 +159,7 @@ object RewardWindows {
     fun unlocked(p: Player): List<String> = (oneOffs().filter { it.has(p) }.map { it.label } +
         Gear.values().filter { GearTiers.tier(p, it) > 0 }.map { it.tiers[GearTiers.tier(p, it) - 1].name }).distinct()
 
-    private fun oneOffs(): List<OneOff> = Capability.values().toList<OneOff>() + SkillingUnlock.values() + SkillingExtend.values()
+    private fun oneOffs(): List<OneOff> = Capability.values().toList<OneOff>() + SkillingUnlock.values() + SkillingExtend.shown()
 
     /** A fixture: [name] unlocked as its master sells it, the points for it given first. */
     fun give(p: Player, name: String): String {

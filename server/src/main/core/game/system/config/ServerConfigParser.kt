@@ -190,6 +190,7 @@ object ServerConfigParser {
         ServerConstants.DESERT_ARMOUR_HEAT = data.getBoolean("world.desert_armour_heat", true)
         ServerConstants.SKILLING_POINTS_BY_LEVEL = data.getBoolean("world.skilling_points_by_level", false)
         ServerConstants.SKILLING_TOP_TIERS = data.getBoolean("world.skilling_top_tiers", false)
+        ServerConstants.SKILLING_LIKE_SLAYER = data.getBoolean("world.skilling_like_slayer", false)
         ServerConstants.PLAYER_REPORTS = data.getBoolean("world.player_reports", false)
         ServerConstants.STAFF_TOOLS = data.getBoolean("world.staff_tools", false)
         ServerConstants.BOT_WATCH = data.getBoolean("world.bot_watch", true)
