@@ -201,6 +201,17 @@ def facts_box(page: dict, title_of: dict[str, str], price: money.Item | None = N
     return (tail and f'<!--journal-->{tail}<!--/journal-->') + box, agent
 
 
+def by_floor(page: dict, others: list[dict]) -> dict:
+    """A monster of Daemonheim as its box and the agents' text give it: one there is at several levels has the level of its
+    floor, and its lowest is not what a player meets."""
+    f = dict(page["facts"])
+    for k in ("level", "hitpoints"):
+        had = [n for p in others if p["name"] == page["name"] and (n := p["facts"].get(k))]
+        if had and max(had) > min(had):
+            f[k] = f"{min(had)} and up, with the floor"
+    return {**page, "facts": f}
+
+
 def _tbl(head: list[str], rows: list[list[str]]) -> str:
     th = "".join(f"<th>{h}</th>" for h in head)
     body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
@@ -533,7 +544,7 @@ def main_page(guide_of: dict, academy: dict, articles: int, things: int, have) -
         card("Playing here", "<p>Experience comes " + ("as fast" if edition.ONE_WORLD else formula("xp_multiplier") + " times as fast") + " as in 2009 RuneScape, "
              "and quest rewards and lamps pay " + formula("quest_xp_paid") + ".</p>"
              + links(["Worlds", "Accounts and characters", "Game client", "Plugins", "Commands", "Ironman", "Group Ironman", "Jobs", "Random events",
-                      "Later content", "Beta", "Rules"])),
+                      "Later content", "Rules"])),
         card("Save time", "<p>What spares you clicks, trips and backpack space.</p>"
              + links(["Bank", "Teleportation", "Transportation", "Route Planner", "Toolbelt", "Rune pouch", "Herb sack", "Seed box", "Mining bag",
                       "Looting bag", "Bonecrusher", "Charm collector", "Make-X", "Player-owned house"])),
@@ -838,15 +849,16 @@ def main() -> None:
             if quest_pages.get(q) == t:
                 r.html = (f'<div class="messagebox"><b>This world has a step guide for this quest: <a href="{url(gt)}">{html.escape(gt)}</a>.</b>'
                           f'<small>{"Agents: quest_helper gives your exact next step from this guide. " if ai_play else ""}Where the text below disagrees with it, the guide is right: it was walked here.</small></div>') + r.html
-        boxes, agent_facts = [], []
+        agent_facts = []
         # a page about a skill, or one marked so, is about no one thing: what shares its name (a Mining rock, a house) has no box
         things = [] if no_thing(text[t]) else page_things(t, by_title.get(t, []))
         # variants of one thing (goblins of nine levels) share one box and one section: the most placed one speaks for them
         lead_things = [things[0]] + [p for p in things[1:] if p["kind"] != things[0]["kind"]] if things else []
+        floors = [p for p in things if p["kind"] == "npc" and p["ids"] and str(p["ids"][0]) in dungeon_title]
+        shown = [by_floor(p, floors) if p in floors else p for p in lead_things]
+        boxes = [facts_box(p, title_of, exchange.get(p["slug"]))[0] for p in shown]
         for p in things:
-            box, af = facts_box(p, title_of, exchange.get(p["slug"]))
-            if p in lead_things:
-                boxes.append(box)
+            af = facts_box(p, title_of, exchange.get(p["slug"]))[1]
             if p["kind"] == "npc" and p.get("sharedRolls"):  # the client's drop viewer takes them from the NPC clicked
                 af["sharedDrops"] = shared_drops(p, facts["sharedTables"], kby)
             agent_facts.append(af)
@@ -880,7 +892,7 @@ def main() -> None:
         if source.get(t, {}).get("academy") and (paths := code_paths(html.unescape(re.sub(r"<[^>]+>", " ", page_html)))):
             raise ValueError(f"{t}: code paths on a wiki page ({', '.join(paths[:3])}); nothing dev-facing goes into the wiki")
         secs = sections(page_html)
-        facts_lines = [x for x in (facts_line(p, exchange.get(p["slug"])) for p in lead_things) if x]
+        facts_lines = [x for x in (facts_line(p, exchange.get(p["slug"])) for p in shown) if x]
         if facts_lines and secs:  # the game's numbers first: agents read text, not the infobox
             secs[0]["text"] = "\n".join(facts_lines + ([secs[0]["text"]] if secs[0]["text"] else []))
         # the tables after the text is taken: a hundred items a level would bury the page for a search and for the agents, who

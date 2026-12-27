@@ -119,7 +119,8 @@ object MiscKingdom {
     /** Runs the kingdom days since the last time it was looked at, up to 30 days past the regent's last visit. */
     fun catchUp(player: Player, today: Long = platform.scaling.TimeGates.day()) {
         if (!active(player)) return
-        val last = getAttribute(player, ATTR_DAY, today)
+        // a regent with no day kept (crowned before the days were): the count starts now
+        val last = getAttribute<Long?>(player, ATTR_DAY, null) ?: return setAttribute(player, ATTR_DAY, today)
         if (today <= last) { if (today < last) setAttribute(player, ATTR_DAY, today); return }
         val visit = getAttribute(player, ATTR_VISIT, today)
         val end = minOf(today, visit + 30)

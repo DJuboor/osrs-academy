@@ -62,6 +62,8 @@ public class AcademyNameIconsTest {
 		assertEquals("<img=1><img=16>Gold Group", AcademyNameIcons.name(decoded("gold_group", AcademyNameIcons.ADMIN, AcademyNameIcons.ATTR_GROUP), JagString.of("Gold Group")).toString());
 		assertEquals("<img=10>Iron Alone", AcademyNameIcons.name(decoded("iron_alone", AcademyNameIcons.IRONMAN, 1), JagString.of("Iron Alone")).toString()); // one helm, not two
 		assertEquals("<img=0><img=11>Far Away", AcademyNameIcons.line(AcademyNameIcons.MOD, AcademyNameIcons.HARDCORE, JagString.of("Far Away")).toString());
+		assertEquals("<img=9>Far Away", AcademyNameIcons.line(0, AcademyNameIcons.COPILOT, JagString.of("Far Away")).toString()); // an AI at the controls
+		assertEquals("Player · co-pilot on", AcademyNameIcons.label(AcademyNameIcons.COPILOT, 0));
 		assertEquals("Far Away", AcademyNameIcons.line(0, 0, JagString.of("Far Away")).toString());
 
 		Mouse.lastMouseX = 115;

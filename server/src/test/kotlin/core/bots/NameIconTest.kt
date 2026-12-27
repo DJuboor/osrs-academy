@@ -19,6 +19,8 @@ import core.net.packet.PacketWriteQueue
 import core.net.packet.context.MessageContext
 import core.net.packet.`in`.Login
 import core.net.packet.out.CommunicationMessage
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -133,6 +135,22 @@ class NameIconTest {
                 assertEquals(content.system.groupfinder.GroupFinder.Kind.RESIDENT, content.system.groupfinder.GroupFinder.kindOf(p), "an AI at the controls is still one to a group")
             }
             player("ni_friend").use { p -> login(p, "ni_pal", 0); assertEquals(NameIcon.HUMAN, NameIcon.kind(p), "a player's login") }
+            // a person on any character of a staff login goes to a player by name; an AI at its controls and a player do not
+            player("ni_goer").use { p -> player("ni_there").use { t -> player("ni_other").use { other ->
+                login(p, "ni_boss", 2); login(other, "ni_pal", 0)
+                t.location = core.game.world.map.Location.create(3222, 3218, 0)
+                assertFalse(platform.live.Staff.mayTeleport(other), "a player")
+                assertTrue(platform.live.Staff.mayTeleport(p))
+                assertNull(platform.live.Staff.teleportTo(p, "Ni there"))
+                assertEquals(t.location, p.properties.teleportLocation)
+                assertNotNull(platform.live.Staff.teleportTo(p, "ni_nobody"))
+                p.properties.teleportLocation = null
+                t.setAttribute("fc_wave", 3)
+                assertNotNull(platform.live.Staff.teleportTo(p, "ni_there"), "a game nobody may join")
+                assertNull(p.properties.teleportLocation)
+                agent(p)
+                assertFalse(platform.live.Staff.mayTeleport(p), "an AI at the controls")
+            } } }
             TestUtils.getMockPlayer("ni_owner", rights = Rights.ADMINISTRATOR).use { p -> login(p, "ni_owner", 2); assertEquals(NameIcon.ADMIN, NameIcon.kind(p), "a rank of its own is the one shown") }
         } finally { was?.let { core.auth.Auth.storageProvider = it } }
     }
@@ -168,7 +186,10 @@ class NameIconTest {
                     assertEquals(listOf(1, NameIcon.IRONMAN), listOf(pmHelm[13].toInt(), pmHelm.last().toInt()))
                     assertEquals(pm.size + 1, pmHelm.size, "after the words, where an older client has stopped reading")
                     global(iron).let { assertTrue("<img=0><img=10>Ni C Iron: " in it, it) }
+                    agent(iron)
+                    assertEquals(NameIcon.RESIDENT, line(iron, MessageContext.CLAN_MESSAGE)[8].toInt(), "an AI at the controls before the helm")
                 }
+                player("ni_c_bot", bot = true).use { assertEquals(listOf(NameIcon.BOT, 0), line(it, MessageContext.CLAN_MESSAGE).let { b -> listOf(b[8].toInt(), b[22].toInt()) }) }
                 global(p).let { assertTrue("Ni C Plain: " in it && "<img" !in it, it) }
             }
         }

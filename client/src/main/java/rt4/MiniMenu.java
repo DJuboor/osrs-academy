@@ -404,6 +404,9 @@ public class MiniMenu {
 		if (AcademyWorldMap.doAction(actionIndex)) { // academy: the floating world map's rows, and the globe's
 			return;
 		}
+		if (AcademyStaff.doAction(actionIndex)) { // academy: staff's Teleport to on a name
+			return;
+		}
 		if (AcademyWiki.doAction(actionIndex)) { // academy: the wiki banner and its Lookup entries
 			return;
 		}

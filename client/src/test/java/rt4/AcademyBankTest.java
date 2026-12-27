@@ -161,6 +161,41 @@ public class AcademyBankTest {
 		}
 	}
 
+	/** 530's script skips a change within 10 loops of the last: a tab chosen then was never shown, as if not clicked. */
+	@Test
+	public void theGridsScriptRunsAgainWhenAnotherTabWasChosenThanItLaidOut() {
+		int due = VarcDomain.varcs[193];
+		try {
+			VarbitType viewed = new VarbitType(); // 4893, 1 for View all
+			viewed.baseVar = 1;
+			viewed.endBit = 3;
+			VarbitTypeList.types.put(viewed, 4893);
+			VarpDomain.activeVarps[1] = 1;
+			Component grid = new Component();
+			grid.onInvTransmit = new Object[] {1451};
+			InterfaceList.lowPriorityRequests.clear();
+			assertEquals(1, AcademyBank.layoutTab()); // its script ran for View all
+			VarpDomain.activeVarps[1] = 3; // tab 2 chosen
+			VarcDomain.varcs[193] = client.loop + 5;
+			AcademyBank.refreshIfStale(grid);
+			assertEquals("the script would skip it yet", null, InterfaceList.lowPriorityRequests.head());
+			VarcDomain.varcs[193] = client.loop - 1;
+			AcademyBank.refreshIfStale(grid);
+			HookRequest request = (HookRequest) InterfaceList.lowPriorityRequests.removeHead();
+			assertEquals(grid, request.source);
+			assertEquals(grid.onInvTransmit, request.arguments);
+			assertEquals(3, AcademyBank.layoutTab()); // it ran again
+			AcademyBank.refreshIfStale(grid);
+			assertEquals(null, InterfaceList.lowPriorityRequests.head());
+		} finally {
+			AcademyBank.laidTab = -1;
+			VarcDomain.varcs[193] = due;
+			InterfaceList.lowPriorityRequests.clear();
+			VarpDomain.activeVarps[1] = 0;
+			VarbitTypeList.clear();
+		}
+	}
+
 	@Test
 	public void theGridsScriptRunsAgainWhenItShowsAnOlderBankThanContainer95() {
 		int due = VarcDomain.varcs[193], writer = Inv.updatedInventoriesWriterIndex;

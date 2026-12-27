@@ -5,8 +5,8 @@ public final class Constants
 {
 	public static final int SCENE_SIZE = 104;
 	public static final int REGION_SIZE = 64;
-	/** A game tick in ms: this world's (config.json tick_ms; prod 400, dev 100), not OSRS's 600. */
-	public static final int GAME_TICK_LENGTH = rt4.GlobalJsonConfig.tickMs();
+	/** A game tick in ms: that of the world played (rt4.GlobalJsonConfig.tickMs, which sets it), not always OSRS's 600. */
+	public static int GAME_TICK_LENGTH = rt4.GlobalJsonConfig.tickMs();
 
 	private Constants()
 	{

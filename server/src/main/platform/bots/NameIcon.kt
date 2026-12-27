@@ -12,7 +12,7 @@ import platform.agent.Copilot
  * the ironman mode (Group Iron Man's helm too), the co-pilot holding the controls, the mobile client, else a person. The appearance block ends
  * with the [kind] and the [attributes] (every one of them, for the client's hover label, so one icon loses nothing, and
  * for the ironman's helm after a crown); public chat's icon byte is the kind. Clan, private and global lines carry the
- * crown and the helm ([line]).
+ * crown, and who is at the controls when it is no person, else the helm ([line]).
  */
 object NameIcon {
     // the kind; 530's chat icon byte keeps its 0 none, 1 mod crown, 2 admin crown
@@ -54,8 +54,9 @@ object NameIcon {
     }
 
     /** What stands before [p]'s name in a clan, private or global line: the crown in the low byte, as 530's lines have it
-     *  (a world of before the helm sends that byte alone), the helm's kind above it. */
-    @JvmStatic fun line(p: Player): Int = Rights.getChatIcon(p) or (helm(p) shl 8)
+     *  (a world of before the helm sends that byte alone), above it the machine's kind or the co-pilot's when one is at the
+     *  controls, so a reader knows whether a person is talking, else the helm's. */
+    @JvmStatic fun line(p: Player): Int = Rights.getChatIcon(p) or ((machine(p).takeIf { it != 0 } ?: if (copilot(p)) COPILOT else helm(p)) shl 8)
 
     /** The game cache's own name icons (sprite group name_icons); the client puts HUMAN's and the rest after them. */
     const val CACHE_ICONS = 7

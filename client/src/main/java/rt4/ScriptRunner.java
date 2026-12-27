@@ -2060,8 +2060,7 @@ public final class ScriptRunner {
 					}
 					if (opcode == 25) {
 						id = intOperands[pc];
-						intStack[isp++] = id == AcademyBank.VARBIT_TAB && script.key == AcademyBank.LAYOUT_SCRIPT && AcademyBank.searched() != null
-							? 0 : VarpDomain.getVarbit(id); // academy: a bank search stands through a change of the bank
+						intStack[isp++] = id == AcademyBank.VARBIT_TAB && script.key == AcademyBank.LAYOUT_SCRIPT ? AcademyBank.layoutTab() : VarpDomain.getVarbit(id); // academy
 						continue;
 					}
 					if (opcode == 27) {

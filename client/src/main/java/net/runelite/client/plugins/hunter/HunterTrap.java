@@ -41,12 +41,18 @@ class HunterTrap
 	/**
 	 * A hunter trap stays up 100 ticks (1 minute) before collapsing.
 	 */
-	static final Duration TRAP_TIME = Duration.ofMillis(100L * Constants.GAME_TICK_LENGTH);
+	static Duration trapTime()
+	{
+		return Duration.ofMillis(100L * Constants.GAME_TICK_LENGTH);
+	}
 
 	/**
 	 * academy: what the world adds to a trap's time when a creature walks into it.
 	 */
-	static final Duration ATTEMPT_TIME = Duration.ofMillis(4L * Constants.GAME_TICK_LENGTH);
+	static Duration attemptTime()
+	{
+		return Duration.ofMillis(4L * Constants.GAME_TICK_LENGTH);
+	}
 
 	/**
 	 * When the trap was placed.
@@ -110,7 +116,7 @@ class HunterTrap
 		}
 		else if (state == State.OPEN)
 		{
-			placedOn = placedOn.plus(ATTEMPT_TIME);
+			placedOn = placedOn.plus(attemptTime());
 		}
 		state = next;
 	}
@@ -128,7 +134,7 @@ class HunterTrap
 
 	double getTrapTimeRelative(Instant now)
 	{
-		double relative = (double) Duration.between(placedOn, now).toMillis() / TRAP_TIME.toMillis();
+		double relative = (double) Duration.between(placedOn, now).toMillis() / trapTime().toMillis();
 		return Math.max(0, Math.min(1, relative));
 	}
 }

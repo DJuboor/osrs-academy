@@ -20,6 +20,8 @@ public final class AcademySync {
 	private static long retryAt;
 	private static volatile long changedAt; // the first change not sent yet (0: none); a plugin saves on its own threads
 	private static String sent; // the copy as last sent
+	private static int unsent; // sends in a row the world did not take
+	private static long sendAt; // when the next one may go
 
 	private AcademySync() {
 	}
@@ -41,14 +43,39 @@ public final class AcademySync {
 				read(name, k);
 			}
 		}
-		if (shared && changedAt != 0 && now - changedAt >= SEND_AFTER_MS) {
-			changedAt = 0;
+		if (shared && (unsent == 0 || client.gameState == 30) && due(now)) {
 			String body = GSON.toJson(snapshot());
 			if (!body.equals(sent)) {
 				sent = body;
 				String u = url, kk = key;
 				new Thread(() -> send(u, kk, body), "academy-sync").start();
 			}
+		}
+	}
+
+	/** Whether a change is to be sent now; it counts as sent then, until the world's answer says otherwise ({@link #answered}). */
+	static boolean due(long now) {
+		if (changedAt == 0 || now - changedAt < SEND_AFTER_MS || now < sendAt) {
+			return false;
+		}
+		changedAt = 0;
+		return true;
+	}
+
+	/**
+	 * The world's answer to a copy sent (0: none came). One it did not take, as while the player is moved to the next server,
+	 * goes again as it is by then, later each time; one it calls wrong (400) would be as wrong again.
+	 */
+	static void answered(int code, long now) {
+		if (code == 200 || code == 400) {
+			unsent = 0;
+			sendAt = 0;
+			return;
+		}
+		sent = null;
+		sendAt = now + AcademySession.retryAfterMs(unsent++);
+		if (changedAt == 0) {
+			changedAt = 1;
 		}
 	}
 
@@ -116,6 +143,7 @@ public final class AcademySync {
 	}
 
 	private static void send(String u, String k, String body) {
+		int code = 0;
 		try {
 			java.net.HttpURLConnection c = open(u, k);
 			c.setRequestMethod("PUT");
@@ -124,12 +152,15 @@ public final class AcademySync {
 			try (java.io.OutputStream out = c.getOutputStream()) {
 				out.write(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 			}
-			if (c.getResponseCode() != 200) {
-				System.err.println("academy sync: settings not kept: " + c.getResponseCode());
+			code = c.getResponseCode();
+			if (code != 200) {
+				System.err.println("academy sync: settings not kept: " + code);
 			}
 		} catch (Exception e) {
 			System.err.println("academy sync: settings not sent: " + e);
 		}
+		int answer = code;
+		AcademyRuneLite.clientThreadLater(() -> answered(answer, System.currentTimeMillis()));
 	}
 
 	/** This client's settings as the copy holds them. */

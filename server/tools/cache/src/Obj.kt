@@ -49,7 +49,7 @@ class Obj(val id: Int, val ops: List<Pair<Int, ByteArray>>) {
     /** The definition with OSRS's [look] in place of its own (models, zoom, rotation, offsets, recolours) and its worn models. */
     fun withOsrsLook(look: OsrsLook): ByteArray {
         val out = ByteArrayOutputStream()
-        for ((op, value) in listOf(1 to look.model, 4 to look.zoom, 5 to look.xan, 6 to look.yan, 95 to look.zan, 7 to look.xoff, 8 to look.yoff, 23 to look.male, 25 to look.female)) {
+        for ((op, value) in listOf(1 to look.model, 4 to look.zoom, 5 to look.xan, 6 to look.yan, 95 to look.zan, 7 to look.xoff, 8 to look.yoff, 23 to look.male, 25 to look.female, 90 to look.maleHead, 91 to look.femaleHead)) {
             if (op in WORN_MODELS && value < 0) continue
             val to = if (op == 1 || op in WORN_MODELS) modelOp(op, listOf(value)) else op
             out.write(to)

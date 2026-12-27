@@ -7,7 +7,7 @@ A '''world preset''' is the set of rates and conveniences a world runs on: exper
 == The presets ==
 * [[2009 rates preset|2009 rates]]: 2009's rates and tick, with the conveniences every world has. The Normal world runs it.
 * [[Classic preset|Classic]]: about ten times faster. No world runs it.
-* [[Express preset|Express]]: the fastest; the endgame is most of the game. The Express, Quest (with no quest done for you) and Beta worlds run it.
+* [[Express preset|Express]]: the fastest; the endgame is most of the game. The Express and Quest (with no quest done for you) worlds run it.
 * [[Research preset|Research]]: Express's rates on a faster clock, without its conveniences. No world you can play runs it.
 
 See [[Worlds]] for what each world is for.

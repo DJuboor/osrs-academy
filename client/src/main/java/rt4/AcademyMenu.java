@@ -116,6 +116,7 @@ public final class AcademyMenu {
 		AcademyCopilot.menu();
 		AcademySettings.menu();
 		AcademyXpSetup.menu();
+		AcademyStaff.menu();
 		AcademyChat.menu();
 		AcademyTests.menu();
 		AcademyQuestingOrb.menu();

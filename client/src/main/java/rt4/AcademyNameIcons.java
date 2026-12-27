@@ -88,7 +88,7 @@ public final class AcademyNameIcons {
 		return line(kind, attributes == null ? 0 : helm(attributes), name);
 	}
 
-	/** [name] behind the icon of [kind] and an ironman's [helm] (its kind, 0 for none), as clan and private lines come with. */
+	/** [name] behind the icon of [kind] and that of [helm] (an ironman's kind, or the bot's or AI's at the controls; 0 for none), as clan and private lines come with. */
 	static JagString line(int kind, int helm, JagString name) {
 		return JagString.concatenate(new JagString[]{tag(kind), tag(helm), name});
 	}
@@ -126,7 +126,7 @@ public final class AcademyNameIcons {
 		if ((attributes & ATTR_MOBILE) != 0) {
 			s.append(SEP).append("on mobile");
 		}
-		if ((attributes & ATTR_COPILOT) != 0) {
+		if ((attributes & ATTR_COPILOT) != 0 || kind == COPILOT) { // a clan line's speaker may be far off, their attributes unseen
 			s.append(SEP).append("co-pilot on");
 		}
 		return s.toString();

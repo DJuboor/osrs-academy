@@ -42,7 +42,9 @@ data class NewObj(val id: Int, val from: Int, val name: String, val options: Lis
  */
 data class OsrsLook(val model: Int, val male: Int, val female: Int, val zoom: Int, val xan: Int, val yan: Int, val zan: Int, val xoff: Int, val yoff: Int, val wornDrop: Int = 0,
     /** The female worn models' shift (opcode 126: x, y, z), as 530's weapons and shields have it: one model worn by both. */
-    val femaleShift: Triple<Int, Int, Int>? = null)
+    val femaleShift: Triple<Int, Int, Int>? = null,
+    /** The head's models in dialogue (opcodes 90 and 91), -1 for none: headgear without them leaves a player who wears it faceless there. */
+    val maleHead: Int = -1, val femaleHead: Int = maleHead)
 
 /**
  * A model from OSRS's cache (server/tools/cache/osrs/<[osrs]>.dat, archive 7 of an OSRS cache) put in the 530 cache at
@@ -103,6 +105,26 @@ val NEW_MODELS = listOf(
     NewModel(45477, 35377, mapOf(28 to 161)),   // avernic defender, worn (female)
     NewModel(45478, 28315),                     // dragon pickaxe, inventory (content.item.DragonPickaxe)
     NewModel(45479, 28288),                     // dragon pickaxe, worn, both (label 50 as 530's rune pickaxe's)
+    // the heads of these in dialogue (OsrsLook's maleHead and femaleHead)
+    NewModel(45480, 29626),                     // max hood, dialogue head (male)
+    NewModel(45481, 29628),                     // max hood, dialogue head (female)
+    NewModel(45482, 32812),                     // fire max hood, dialogue head (male)
+    NewModel(45483, 32813),                     // fire max hood, dialogue head (female)
+    NewModel(45484, 49461),                     // Torva full helm, dialogue head, both
+    NewModel(45485, 47651),                     // Virtus mask, dialogue head (male)
+    NewModel(45486, 47652),                     // Virtus mask, dialogue head (female)
+    NewModel(45487, 28847),                     // Saradomin halo, dialogue head (male)
+    NewModel(45488, 28835),                     // Saradomin halo, dialogue head (female)
+    NewModel(45489, 28845),                     // Zamorak halo, dialogue head (male)
+    NewModel(45490, 28834),                     // Zamorak halo, dialogue head (female)
+    NewModel(45491, 28846),                     // Guthix halo, dialogue head (male)
+    NewModel(45492, 28836),                     // Guthix halo, dialogue head (female)
+    NewModel(45493, 46564),                     // Adventurer's hood (t1), dialogue head (male)
+    NewModel(45494, 46566),                     // Adventurer's hood (t1), dialogue head (female)
+    NewModel(45495, 46562),                     // Adventurer's hood (t2), dialogue head (male)
+    NewModel(45496, 46565),                     // Adventurer's hood (t2), dialogue head (female)
+    NewModel(45497, 46563),                     // Adventurer's hood (t3), dialogue head (male)
+    NewModel(45498, 46567),                     // Adventurer's hood (t3), dialogue head (female)
     // OSRS's Max cape and hood and its Fire max cape and hood (content.skill.skillcapes.MaxCape)
     NewModel(45690, 29630),                     // max cape, inventory
     NewModel(45691, 29616),                     // max cape, worn (male)
@@ -512,9 +534,9 @@ private val NO_OPTIONS get() = listOf<String?>(null, null, null, null, null)
 private fun nexusIcon(model: Int) = OsrsLook(model, -1, -1, zoom = 9033, xan = 93, yan = 1859, zan = 0, xoff = 0, yoff = -60)
 
 private val MAX_CAPE_LOOK = OsrsLook(45690, 45691, 45692, zoom = 2232, xan = 687, yan = 27, zan = 0, xoff = 0, yoff = -5)
-private val MAX_HOOD_LOOK = OsrsLook(45693, 45694, 45695, zoom = 720, xan = 21, yan = 18, zan = 0, xoff = 0, yoff = 0)
+private val MAX_HOOD_LOOK = OsrsLook(45693, 45694, 45695, zoom = 720, xan = 21, yan = 18, zan = 0, xoff = 0, yoff = 0, maleHead = 45480, femaleHead = 45481)
 private val FIRE_MAX_CAPE_LOOK = OsrsLook(45710, 45711, 45712, zoom = 2232, xan = 687, yan = 27, zan = 0, xoff = 0, yoff = -5)
-private val FIRE_MAX_HOOD_LOOK = OsrsLook(45696, 45697, 45698, zoom = 720, xan = 21, yan = 18, zan = 0, xoff = 0, yoff = 0)
+private val FIRE_MAX_HOOD_LOOK = OsrsLook(45696, 45697, 45698, zoom = 720, xan = 21, yan = 18, zan = 0, xoff = 0, yoff = 0, maleHead = 45482, femaleHead = 45483)
 
 /** The OSRS Max cape's and hood's reds (hue 0, the gold and white trim kept). */
 private val MAX_REDS = listOf(522, 668, 673, 675, 685, 784, 815, 902, 914, 945, 972)
@@ -1017,10 +1039,10 @@ val NEW_OBJS = listOf(
     NewObj(16003, from = 1590, name = "Frozen key piece (Zamorak)", options = listOf("Assemble", null, null, null, "Destroy"), osrs = OsrsLook(51031, -1, -1, zoom = 465, xan = 480, yan = 156, zan = 0, xoff = 0, yoff = 1), value = 5000),
     NewObj(16004, from = 1590, name = "Frozen key piece (Saradomin)", options = listOf("Assemble", null, null, null, "Destroy"), osrs = OsrsLook(51032, -1, -1, zoom = 493, xan = 501, yan = 183, zan = 0, xoff = 0, yoff = 1), value = 5000),
     NewObj(16005, from = 4204, name = "Important letter", options = listOf("Read", null, null, null, "Destroy")),
-    NewObj(16006, from = 1163, name = "Torva full helm", options = listOf("Wear", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51000, 51001, 51002, zoom = 740, xan = 34, yan = 2047, zan = 0, xoff = 0, yoff = -2), value = 200000, stockMarket = true),
+    NewObj(16006, from = 1163, name = "Torva full helm", options = listOf("Wear", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51000, 51001, 51002, zoom = 740, xan = 34, yan = 2047, zan = 0, xoff = 0, yoff = -2, maleHead = 45484), value = 200000, stockMarket = true),
     NewObj(16007, from = 11724, name = "Torva platebody", options = listOf("Wear", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51003, 51004, 51005, zoom = 1480, xan = 518, yan = 0, zan = 0, xoff = -1, yoff = -1), value = 600000, stockMarket = true),
     NewObj(16008, from = 11726, name = "Torva platelegs", options = listOf("Wear", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51006, 51007, 51008, zoom = 1720, xan = 435, yan = 0, zan = 0, xoff = -1, yoff = 8), value = 400000, stockMarket = true),
-    NewObj(16009, from = 4708, name = "Virtus mask", options = listOf("Wear", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51009, 51010, 51011, zoom = 987, xan = 2047, yan = 2020, zan = 0, xoff = 0, yoff = 0), value = 200000, stockMarket = true),
+    NewObj(16009, from = 4708, name = "Virtus mask", options = listOf("Wear", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51009, 51010, 51011, zoom = 987, xan = 2047, yan = 2020, zan = 0, xoff = 0, yoff = 0, maleHead = 45485, femaleHead = 45486), value = 200000, stockMarket = true),
     NewObj(16010, from = 4712, name = "Virtus robe top", options = listOf("Wear", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51012, 51013, 51014, zoom = 1414, xan = 518, yan = 0, zan = 0, xoff = 0, yoff = -6), value = 600000, stockMarket = true),
     NewObj(16011, from = 4714, name = "Virtus robe bottom", options = listOf("Wear", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51015, 51016, 51017, zoom = 1842, xan = 435, yan = 0, zan = 0, xoff = 2, yoff = -11), value = 400000, stockMarket = true),
     NewObj(16012, from = 9185, name = "Zaryte crossbow", options = listOf("Wield", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51018, 51019, 51020, zoom = 1184, xan = 240, yan = 110, zan = 0, xoff = -5, yoff = -53), recolour = mapOf(5409 to 115, 5404 to 107, 6449 to 10167, 7390 to 10171), value = 990000, stockMarket = true),
@@ -1029,9 +1051,9 @@ val NEW_OBJS = listOf(
     NewObj(16015, from = 11694, name = "Ancient godsword", options = listOf("Wield", "Dismantle", null, null, "Drop"), wearable = true, osrs = OsrsLook(51025, 51026, 51027, zoom = 1957, xan = 498, yan = 484, zan = 0, xoff = -1, yoff = -1), value = 1250000, stockMarket = true),
     NewObj(16016, from = 7771, name = "Nexling", options = listOf(null, null, null, null, "Drop"), osrs = OsrsLook(51033, -1, -1, zoom = 2697, xan = 0, yan = 0, zan = 0, xoff = -3, yoff = -33), value = 1),
     // OSRS's Castle Wars halos, 75 tickets each at Lanthus (data/configs/shops.json); worn on the head, untradeable as OSRS's
-    NewObj(16017, from = 1038, name = "Saradomin halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52700, 52701, 52702, zoom = 550, xan = 228, yan = 141, zan = 0, xoff = 3, yoff = 0), recolour = mapOf(32704 to 41936), value = 150000),
-    NewObj(16018, from = 1038, name = "Zamorak halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52703, 52704, 52705, zoom = 528, xan = 327, yan = 213, zan = 0, xoff = 3, yoff = 12), value = 150000),
-    NewObj(16019, from = 1038, name = "Guthix halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52706, 52707, 52708, zoom = 528, xan = 294, yan = 123, zan = 0, xoff = 0, yoff = 20), value = 150000),
+    NewObj(16017, from = 1038, name = "Saradomin halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52700, 52701, 52702, zoom = 550, xan = 228, yan = 141, zan = 0, xoff = 3, yoff = 0, maleHead = 45487, femaleHead = 45488), recolour = mapOf(32704 to 41936), value = 150000),
+    NewObj(16018, from = 1038, name = "Zamorak halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52703, 52704, 52705, zoom = 528, xan = 327, yan = 213, zan = 0, xoff = 3, yoff = 12, maleHead = 45489, femaleHead = 45490), value = 150000),
+    NewObj(16019, from = 1038, name = "Guthix halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52706, 52707, 52708, zoom = 528, xan = 294, yan = 123, zan = 0, xoff = 0, yoff = 20, maleHead = 45491, femaleHead = 45492), value = 150000),
 ) + ZULRAH_OBJS + DRAGON_BOLT_OBJS + QUESTING_OBJS + TIER90_OBJS + KORASI_OBJS + INFERNO_OBJS // Zulrah (Zulrah.kt), dragon bolts and the Questing Reward Shop's (below), the tier-90 rewards (Tier90.kt), Korasi's sword (Korasi634.kt), the Inferno's (Inferno.kt)
 
 /**
@@ -1083,7 +1105,7 @@ val QUESTING_OBJS: List<NewObj> get() {
         val top = m + 3
         val trousers = top + 3
         listOf(
-            NewObj(16200 + 4 * t, from = 9814, name = "Adventurer's hood (t${t + 1})", options = wear, wearable = true, osrs = questingLook(m, 822, 150, 108, 2, -8)),
+            NewObj(16200 + 4 * t, from = 9814, name = "Adventurer's hood (t${t + 1})", options = wear, wearable = true, osrs = questingLook(m, 822, 150, 108, 2, -8).copy(maleHead = 45493 + 2 * t, femaleHead = 45494 + 2 * t)),
             NewObj(16201 + 4 * t, from = 544, name = "Adventurer's top (t${t + 1})", options = wear, wearable = true, osrs = questingLook(top, 1254, 500, 0, 3, -6)),
             NewObj(16202 + 4 * t, from = 1095, name = "Adventurer's trousers (t${t + 1})", options = wear, wearable = true, osrs = questingLook(trousers, 1556, 572, 0, 0, -3)),
             NewObj(16203 + 4 * t, from = 3105, name = "Adventurer's boots (t${t + 1})", options = wear, wearable = true, osrs = questingLook(52809, 757, 152, 160, 1, -5), recolour = boots[t]),

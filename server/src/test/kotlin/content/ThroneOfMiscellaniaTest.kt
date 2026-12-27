@@ -157,6 +157,19 @@ class ThroneOfMiscellaniaTest {
     }
 
     @Test
+    fun a_regent_with_no_day_kept_is_counted_from_the_next_look() {
+        TestUtils.getMockPlayer("throne-noday").use { p ->
+            stage(p, ThroneOfMiscellania.COMPLETE)
+            setAttribute(p, MiscKingdom.ATTR_COFFER, 1_000_000)
+            MiscKingdom.catchUp(p, 20_000L)
+            assertEquals(1_000_000, MiscKingdom.coffer(p), "no day is owed yet")
+            setAttribute(p, MiscKingdom.ATTR_VISIT, 20_000L)
+            MiscKingdom.catchUp(p, 20_001L)
+            assertTrue(MiscKingdom.coffer(p) < 1_000_000 && MiscKingdom.points(p) > 0, "the subjects gather from then on")
+        }
+    }
+
+    @Test
     fun collected_points_buy_what_the_workers_are_set_to() {
         TestUtils.getMockPlayer("throne-collect").use { p ->
             stage(p, ThroneOfMiscellania.COMPLETE)

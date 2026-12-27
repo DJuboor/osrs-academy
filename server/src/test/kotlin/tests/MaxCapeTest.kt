@@ -70,6 +70,13 @@ class MaxCapeTest {
         Assertions.assertTrue("Recolour>Rainbow" in ItemOps.options(MaxCape.CAPE, ItemOps.WORN))
     }
 
+    /** Headgear that hides the head brings its own for dialogue: without it a player who talks there has no face. */
+    @Test fun headgearThatHidesTheHeadHasOneForDialogue() {
+        val faceless = ItemDefinition.getDefinitions().filter { (id, d) -> id >= 14650 && id != Tier90.HELM /* 2013's own head model is not ported */ && d.getConfiguration("equipment_slot", -1) == EquipmentContainer.SLOT_HAT &&
+            d.getConfiguration("remove_head", false) && "Wear" in d.options.orEmpty() && (d.maleWornModelId3 in -1..0 || d.femaleWornModelId3 in -1..0) }
+        Assertions.assertEquals(emptyList<String>(), faceless.map { (id, d) -> "$id ${d.name}" })
+    }
+
     @Test fun aHelmetFittedInTheHoodMakesItASlayerHelmetAndComesBackOut() {
         val player = TestUtils.getMockPlayer("maxhood-helmet")
         player.setAttribute("slayer-manager", SlayerManager(player))
