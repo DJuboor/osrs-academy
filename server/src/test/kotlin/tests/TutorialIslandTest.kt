@@ -310,6 +310,55 @@ class TutorialIslandTest {
         }
     }
 
+    /** The designer as the client runs it: its scripts step through its own lists by themselves (1583 to 1605) from the places
+     *  the server last sent (1710), which they take up when varp 1262 changes. What it shows is what the character gets. */
+    @Test fun theDesignerGivesTheLooksItShows() {
+        val lists = listOf(listOf(701, 703, 1128, 1130, 1132, 1134, 1136), listOf(689, -1, 1129, 1131, 1133, 1135, 1137))
+        val arrows = listOf(92 to 93, 97 to 98, 341 to 342, 345 to 346, 349 to 350, 353 to 354, 357 to 358)
+        onStage("tut-looks", 0).use { p ->
+            var seen = 0
+            val at = IntArray(7)
+            var female = 0
+            fun client() {
+                val now = getVarp(p, 1262)
+                if (now == seen) return
+                seen = now
+                if (getVarbit(p, 5008) != 0) female = 0
+                if (getVarbit(p, 5009) != 0) female = 1
+                for (i in at.indices) at[i] = getVarbit(p, 4208 + i)
+            }
+            fun list(i: Int) = core.cache.def.impl.DataMap.get(lists[female][i])
+            fun click(i: Int, next: Boolean) {
+                CharacterDesign.handleButtons(p, if (next) arrows[i].second else arrows[i].first)
+                if (lists[female][i] == -1) return
+                val (first, last) = (if (i < 2) 1 else 0) to list(i).dataStore.size
+                at[i] = if (next) { if (at[i] == last) first else at[i] + 1 }
+                    else if (at[i] == first) { if (i == 4) last - 1 else last } else at[i] - 1
+            }
+            fun same(what: String) {
+                CharacterDesign.handleButtons(p, 362)
+                val shown = at.indices.map { i -> if (lists[female][i] == -1) 1000 else list(i).dataStore[at[i]] ?: list(i).defaultInt }
+                assertEquals(shown, p.appearance.appearanceCache.map { it.look }, what)
+            }
+            CharacterDesign.open(p); client(); same("opened and confirmed")
+            CharacterDesign.open(p); client(); repeat(12) { click(0, true) }; same("the twelfth hair on")
+            CharacterDesign.open(p); client(); click(0, false); click(1, false); same("the first click is back")
+            CharacterDesign.reopen(p); client(); click(0, true); same("on from the hair they have")
+            val dice = java.util.Random(7)
+            CharacterDesign.open(p); client()
+            repeat(600) { n ->
+                when (dice.nextInt(12)) {
+                    0 -> { CharacterDesign.handleButtons(p, 169); client() }
+                    1 -> { CharacterDesign.handleButtons(p, 321); client() }
+                    2 -> { CharacterDesign.handleButtons(p, if (dice.nextBoolean()) 49 else 52); client() }
+                    3 -> { same("click $n"); CharacterDesign.reopen(p); client() }
+                    else -> click(dice.nextInt(7), dice.nextBoolean())
+                }
+            }
+            same("in the end")
+        }
+    }
+
     /** The first screen's box speaks of the designer alone, for as long as it is open. */
     @Test fun theDesignersStepSaysNothingOfAnArrow() {
         onStage("tut-design", 0).use { p ->

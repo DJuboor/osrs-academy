@@ -1,8 +1,10 @@
 package content.area.tutisland;
 
+import core.cache.def.impl.DataMap;
 import core.game.component.CloseEvent;
 import core.game.component.Component;
 import core.game.node.entity.player.Player;
+import core.game.node.entity.player.link.appearance.BodyPart;
 import core.game.node.entity.player.link.appearance.Gender;
 import core.tools.RandomFunction;
 
@@ -17,84 +19,10 @@ import static core.api.ContentAPIKt.*;
 public final class CharacterDesign {
 
 	/**
-	 * The male head ids.
+	 * The client's own lists of each body part's looks (its scripts' enums: head, jaw, torso, arms, wrists, legs, feet), male
+	 * then female. Its place in a head's or a jaw's list is from 1; in the others 0 is the list's default look.
 	 */
-	private static final int[] MALE_HEAD_IDS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 1, 2, 3, 4, 5}; // academy: 2004 looks only, cycled; the later kits (91, 92, 93, 94, 95, 96, 97, 261, 262, 263, 264, 265, 266, 267, 268) draw nothing in this client and left the player invisible
-
-	/**
-	 * The female head ids.
-	 */
-	private static final int[] FEMALE_HEAD_IDS = {45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 45, 46, 47, 48}; // academy: 2004 looks only, cycled; the later kits (135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280) draw nothing in this client and left the player invisible
-
-	/**
-	 * The male jaw ids.
-	 */
-	private static final int[] MALE_JAW_IDS = {10, 11, 12, 13, 14, 15, 16, 17, 10, 11, 12, 13, 14, 15, 16, 17, 10, 11, 12}; // academy: 2004 looks only, cycled; the later kits (98, 99, 100, 101, 102, 103, 104, 305, 306, 307, 308) draw nothing in this client and left the player invisible
-
-	/**
-	 * The female jaw ids.
-	 */
-	private static final int[] FEMALE_JAW_IDS = { 1000 };
-
-	/**
-	 * The male torso ids.
-	 */
-	private static final int[] MALE_TORSO_IDS = {18, 19, 20, 21, 22, 23, 24, 25, 18, 19, 20, 21, 22, 23}; // academy: 2004 looks only, cycled; the later kits (111, 112, 113, 114, 115, 116) draw nothing in this client and left the player invisible
-
-	/**
-	 * The female torso ids.
-	 */
-	private static final int[] FEMALE_TORSO_IDS = {56, 57, 58, 59, 60, 56, 57, 58, 59, 60, 56}; // academy: 2004 looks only, cycled; the later kits (153, 154, 155, 156, 157, 158) draw nothing in this client and left the player invisible
-
-	/**
-	 * The male arms ids.
-	 */
-	private static final int[] MALE_ARMS_IDS = {26, 27, 28, 29, 30, 31, 26, 27, 28, 29, 30, 31}; // academy: 2004 looks only, cycled; the later kits (105, 106, 107, 108, 109, 110) draw nothing in this client and left the player invisible
-
-	/**
-	 * The female arms ids.
-	 */
-	private static final int[] FEMALE_ARMS_IDS = {61, 62, 63, 64, 65, 61, 62, 63, 64, 65, 61}; // academy: 2004 looks only, cycled; the later kits (147, 148, 149, 150, 151, 152) draw nothing in this client and left the player invisible
-
-	/**
-	 * The male hands ids.
-	 */
-	private static final int[] MALE_HANDS_IDS = {33, 34, 33, 34, 33, 34, 33, 34, 33, 34, 33, 34, 33}; // academy: 2004 looks only, cycled; the later kits (84, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126) draw nothing in this client and left the player invisible
-
-	/**
-	 * The female hands ids.
-	 */
-	private static final int[] FEMALE_HANDS_IDS = {67, 68, 67, 68, 67, 68, 67, 68, 67, 68, 67, 68, 67}; // academy: 2004 looks only, cycled; the later kits (127, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168) draw nothing in this client and left the player invisible
-
-	/**
-	 * The male legs ids.
-	 */
-	private static final int[] MALE_LEGS_IDS = {36, 37, 38, 39, 40, 36, 37, 38, 39, 40, 36}; // academy: 2004 looks only, cycled; the later kits (85, 86, 87, 88, 89, 90) draw nothing in this client and left the player invisible
-
-	/**
-	 * The female legs ids.
-	 */
-	private static final int[] FEMALE_LEGS_IDS = {70, 71, 72, 73, 74, 75, 76, 77, 70, 71, 72, 73, 74, 75, 76}; // academy: 2004 looks only, cycled; the later kits (128, 129, 130, 131, 132, 133, 134) draw nothing in this client and left the player invisible
-
-	/**
-	 * The male feet ids.
-	 */
-	private static final int[] MALE_FEET_IDS = { 42, 43 };
-
-	/**
-	 * The female feet ids.
-	 */
-	private static final int[] FEMALE_FEET_IDS = { 79, 80 };
-
-	/**
-	 * The male look ids.
-	 */
-	private static final int[][] MALE_LOOK_IDS = { MALE_HEAD_IDS, MALE_JAW_IDS, MALE_TORSO_IDS, MALE_ARMS_IDS, MALE_HANDS_IDS, MALE_LEGS_IDS, MALE_FEET_IDS };
-
-	/**
-	 * The female look ids.
-	 */
-	private static final int[][] FEMALE_LOOK_IDS = { FEMALE_HEAD_IDS, FEMALE_JAW_IDS, FEMALE_TORSO_IDS, FEMALE_ARMS_IDS, FEMALE_HANDS_IDS, FEMALE_LEGS_IDS, FEMALE_FEET_IDS };
+	private static final int[][] LOOKS = { { 701, 703, 1128, 1130, 1132, 1134, 1136 }, { 689, -1, 1129, 1131, 1133, 1135, 1137 } };
 
 	/**
 	 * The hair colors.
@@ -140,11 +68,10 @@ public final class CharacterDesign {
 				}
 			});
 		}
-		reset(player);
 		player.getPacketDispatch().sendInterfaceConfig(771, 22, false);
 		player.getPacketDispatch().sendInterfaceConfig(771, 92, false);
 		player.getPacketDispatch().sendInterfaceConfig(771, 97, false);
-                setVarp(player, 1262, player.getAppearance().isMale() ? 1 : 0);
+		start(player, player.getAppearance().getGender(), player.getAppearance().getAppearanceCache());
 	}
 
 	public static void reopen(final Player player) {
@@ -160,9 +87,8 @@ public final class CharacterDesign {
 		player.getPacketDispatch().sendInterfaceConfig(771, 22, false);
 		player.getPacketDispatch().sendInterfaceConfig(771, 92, false);
 		player.getPacketDispatch().sendInterfaceConfig(771, 97, false);
-                setVarp(player, 1262, player.getAppearance().isMale() ? 1 : 0);
+		start(player, player.getAppearance().getGender(), player.getAppearance().getAppearanceCache());
 	}
-
 
 	/**
 	 * Handles the buttons.
@@ -236,22 +162,65 @@ public final class CharacterDesign {
 	}
 
 	/**
-	 * Changes the gender of a player.
+	 * Changes the gender of a player: its default looks, until others are chosen.
 	 * @param player The player.
 	 * @param male If we're changing to male.
 	 */
 	private static void changeGender(Player player, boolean male) {
-		player.setAttribute("male", male);
-                setVarp(player, 1262, male ? 1 : 0);
-				if (male) {
-					setVarbit(player, 5008, 1);
-					setVarbit(player, 5009, 0);
-				}
-				else {
-					setVarbit(player, 5008, 0);
-					setVarbit(player, 5009, 1);
-				}
-		reset(player);
+		Gender gender = male ? Gender.MALE : Gender.FEMALE;
+		start(player, gender, gender.generateCache());
+	}
+
+	/**
+	 * Starts the choices from the given parts, here and in the client.
+	 */
+	private static void start(Player player, Gender gender, BodyPart[] parts) {
+		player.setAttribute("male", gender == Gender.MALE);
+		for (int i = 0; i < parts.length; i++) {
+			int[] looks = looks(player, i);
+			int at = 0;
+			while (at < looks.length && looks[at] != parts[i].getLook()) at++;
+			choose(player, i, at == looks.length ? 0 : at);
+			player.setAttribute("color-val:" + i, parts[i].getColor());
+		}
+		show(player);
+	}
+
+	/**
+	 * Sends the client the choices. It steps through its lists by itself from the places it was last sent, and says only which
+	 * arrow was clicked, so both must start from one place; it takes them up when varp 1262 changes.
+	 */
+	private static void show(Player player) {
+		if (player.isArtificial()) return;
+		boolean male = player.getAttribute("male", true);
+		for (int i = 0; i < LOOKS[0].length; i++) {
+			setVarbit(player, 4208 + i, player.getAttribute("look:" + i, 0) + (i < 2 ? 1 : 0));
+		}
+		int[] coloured = { 0, 2, 5, 6, 4 }; // hair, torso, legs, feet, skin
+		for (int i = 0; i < coloured.length; i++) {
+			setVarbit(player, 4215 + i, player.getAttribute("color-val:" + coloured[i], 0));
+		}
+		int time = getVarbit(player, 5010) % 7 + 1; // never the same twice running, so the varp changes
+		setVarp(player, 1262, (male ? 1 : 1 << 3) | time << 6 | time << 9);
+	}
+
+	/** The looks of a body part, in the client's order. */
+	private static int[] looks(Player player, int index) {
+		int list = LOOKS[player.getAttribute("male", player.getAppearance().isMale()) ? 0 : 1][index];
+		if (list == -1) return new int[] { 1000 }; // no beard
+		DataMap looks = DataMap.get(list);
+		int from = index < 2 ? 1 : 0;
+		int[] ids = new int[looks.dataStore.size() + 1 - from];
+		for (int i = 0; i < ids.length; i++) {
+			ids[i] = i + from == 0 ? looks.defaultInt : looks.getInt(i + from);
+		}
+		return ids;
+	}
+
+	/** Chooses the look at a place of a body part's list. */
+	private static void choose(Player player, int index, int at) {
+		player.setAttribute("look:" + index, at);
+		player.setAttribute("look-val:" + index, looks(player, index)[at]);
 	}
 
 	/**
@@ -261,11 +230,10 @@ public final class CharacterDesign {
 	 * @param increment If we're incrementing.
 	 */
 	private static void changeLook(Player player, int index, boolean increment) {
-		if (index < 2 && player.getAttribute("first-click:" + index, false) == false) {
-			player.setAttribute("first-click:" + index, true);
-			return;
-		}
-		player.setAttribute("look-val:" + index, getValue(player, "look", index, (int) player.getAttribute("look:" + index, 0), increment));
+		int count = looks(player, index).length;
+		int at = player.getAttribute("look:" + index, 0) + (increment ? 1 : -1);
+		// the client's own wrap: back from the first wrists it goes to the last but one
+		choose(player, index, at < 0 ? count - (index == 4 ? 2 : 1) : at % count);
 	}
 
 	/**
@@ -275,22 +243,7 @@ public final class CharacterDesign {
 	 * @param array The color array.
 	 */
 	private static void changeColor(Player player, int index, int[] array, int startId, int buttonId) {
-		int col = array[Math.abs(buttonId - startId)];
 		player.setAttribute("color-val:" + index, array[Math.abs(buttonId - startId)]);
-	}
-
-	/**
-	 * Resets the players design.
-	 * @param player the player.
-	 */
-	private static void reset(Player player) {
-		for (int i = 0; i < player.getAppearance().getAppearanceCache().length; i++) {
-			player.removeAttribute("look:" + i);
-			player.removeAttribute("look-val:" + i);
-			player.removeAttribute("color-val:" + i);
-		}
-		player.removeAttribute("first-click:0");
-		player.removeAttribute("first-click:1");
 	}
 
 	/**
@@ -298,20 +251,24 @@ public final class CharacterDesign {
 	 * @param player the player.
 	 */
 	public static void randomize(Player player, boolean head) {
+		// the body's button leaves the head as it is; a bot's whole look is chosen by it
+		for (int i = head || player.isArtificial() ? 0 : 2; i < (head ? 2 : LOOKS[0].length); i++) {
+			choose(player, i, RandomFunction.random(looks(player, i).length));
+		}
 		if (head) {
-			changeLook(player, 0, RandomFunction.random(2) == 1);
-			changeLook(player, 1, RandomFunction.random(2) == 1);
-			changeColor(player, 0, HAIR_COLORS, 100, RandomFunction.random(100, 124));
-			changeColor(player, 4, SKIN_COLORS, 158, RandomFunction.random(158, 151));
+			randomColor(player, 0, HAIR_COLORS);
+			randomColor(player, 4, SKIN_COLORS);
 		} else {
-			for (int i = 0; i < player.getAppearance().getAppearanceCache().length; i++) {
-				changeLook(player, i, RandomFunction.random(2) == 1);
-			}
-			changeColor(player, 2, TORSO_COLORS, 189, RandomFunction.random(189, 217));
-			changeColor(player, 5, LEG_COLORS, 248, RandomFunction.random(248, 276));
-			changeColor(player, 6, FEET_COLORS, 307, RandomFunction.random(307, 312));
+			randomColor(player, 2, TORSO_COLORS);
+			randomColor(player, 5, LEG_COLORS);
+			randomColor(player, 6, FEET_COLORS);
 		}
 		confirm(player, false);
+		show(player);
+	}
+
+	private static void randomColor(Player player, int index, int[] array) {
+		player.setAttribute("color-val:" + index, array[RandomFunction.random(array.length)]);
 	}
 
 	/**
@@ -331,40 +288,6 @@ public final class CharacterDesign {
 		}
 		player.getAppearance().sync();
 
-	}
-
-	/**
-	 * Gets the look value for the index.
-	 * @param player The player.
-	 * @param key The key.
-	 * @param index The index.
-	 * @param currentIndex The current index.
-	 * @param increment The increment.
-	 * @return The look value.
-	 */
-	private static int getValue(Player player, String key, int index, int currentIndex, boolean increment) {
-		int[] array = player.getAttribute("male", player.getAppearance().isMale()) ? MALE_LOOK_IDS[index] : FEMALE_LOOK_IDS[index];
-		int val = 0;
-		if (player.isArtificial() && index <= 1) {
-			currentIndex = RandomFunction.random(array.length -1);
-			val = array[currentIndex];
-		} else {
-			if (increment && currentIndex + 1 > array.length -1) {
-				val = (int) array[0];
-				currentIndex = 0;
-			} else if (!increment && currentIndex -1 < 0) {
-				val = (int) array[array.length -1];
-				currentIndex = array.length -1;
-			} else if (increment) {
-				val = (int) array[currentIndex + 1];
-				currentIndex++;
-			} else {
-				val = (int) array[currentIndex - 1];
-				currentIndex--;
-			}
-		}
-		player.setAttribute(key + ":" + index, currentIndex);
-		return val;
 	}
 
 	//Male head ids : Script - 701 [0: 1 1: 2 2: 3 3: 4 4: 5 5: 6 6: 7 7: 8 8: 9 91: 10 92: 11 93: 12 94: 13 95: 14 96: 15 97: 16 261: 17 262: 18 263: 19 264: 20 265: 21 266: 22 267: 23 268: 24 ]
