@@ -53,6 +53,11 @@ public final class AcademyPhone {
 		return sideLeft >= 0 ? sideLeft : canvasWidth - corner - 2 * AcademySidePanel.STONE_W;
 	}
 
+	/** Where a window [width] wide laid out at x goes: moved left until the side tabs and their open panel cover none of it, as far as the housing. */
+	static int clearOfSide(int x, int width) {
+		return Math.min(x, Math.max(insetLeft, overlayBottomRight(GameShell.canvasWidth) - width));
+	}
+
 	/** Whether the chat lies over this part of a window (an item's place on the canvas) this frame. */
 	public static boolean chatCovers(java.awt.Rectangle r) {
 		return on && coverW > 0 && r.x < coverX + coverW && r.x + r.width > coverX && r.y < coverY + coverH && r.y + r.height > coverY;
@@ -128,6 +133,14 @@ public final class AcademyPhone {
 		return linesW > 0 && x >= linesX && x < linesX + linesW && y >= linesY && y < linesY + linesH;
 	}
 
+	/**
+	 * Where a tap at x, y clicks: one just under the chat's filter buttons is on the button above it. They are 17 points
+	 * tall at the glass's edge, less than a fingertip. A hold there is still the top line's own.
+	 */
+	public static int tapY(int x, int y) {
+		return filtersW > 0 && !Cs1ScriptRunner.isMenuOpen && x >= insetLeft && x < insetLeft + filtersW && y >= FILTER_H && y < FILTER_H + FILTER_REACH ? FILTER_H / 2 : y;
+	}
+
 	/** The chat's lines move by dy pixels (a finger's drag), on the next frame. */
 	public static void chatScroll(int dy) {
 		chatDrag.addAndGet(dy);
@@ -136,6 +149,8 @@ public final class AcademyPhone {
 	private static final int ORBS_W = 224, SIDE_PANEL = 73; // the minimap with its orbs; 746's side panel layer
 	private static final int RESIZABLE = 746, CHAT = 752, FILTERS = 751;
 	private static final int PARCHMENT = 1, PROMPT = 3, CS_CHAT = 6, CHATBOX = 8; // 752's
+	private static final int FILTER_REACH = 13; // how far under the filter buttons a tap is still theirs: half the top line
+	private static volatile int filtersW; // the filter buttons' width while they show, else 0
 	private static final int FILTER_H = 23, WINDOW = 6, LOG_OUT = 12; // 746:6, where windows open; its top-right X
 
 	/** A sheet of the phone's own is up over the game (the plugin list): touches are its taps and drags, not the camera's. */
@@ -246,6 +261,7 @@ public final class AcademyPhone {
 		chatBottom = 0;
 		sideLeft = -1;
 		coverW = 0;
+		filtersW = 0;
 		if (!on || InterfaceList.topLevelInterface != RESIZABLE) {
 			return;
 		}
@@ -338,6 +354,9 @@ public final class AcademyPhone {
 				slot.xMode = slot.yMode = 0;
 				slot.hidden = !chatShown || window && (plain || p.interfaceId == FILTERS);
 				InterfaceList.update(slot);
+				if (!slot.hidden && p.interfaceId == FILTERS) {
+					filtersW = slot.width;
+				}
 				if (!slot.hidden && !below && p.interfaceId == CHAT) {
 					chatRight = slot.x + slot.width;
 					chatBottom = slot.y + slot.height;

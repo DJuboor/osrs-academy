@@ -487,6 +487,7 @@ public final class AcademyBank {
 	// Alt-drag on the bottom band makes the bank taller (OSRS's resizable bank): expanded is the height the player added
 	// (kept in academy-settings.json), grow what this frame has room for (none in fixed mode or over a short window)
 	public static int expanded;
+	private static final int FRAME_RIGHT = 7; // the window's frame ends this far left of its area's right edge
 	private static final int PHONE_TOP = 20, PHONE_BOTTOM = -6; // the window's frame starts 25 px into its area: on the phone 5 from the top
 	private static int grow;
 	private static boolean resizing;
@@ -543,6 +544,9 @@ public final class AcademyBank {
 			if (q != null && area.x + area.width > minimap) {
 				area.x = setX = Math.max(0, minimap - area.width);
 			}
+			if (AcademyPhone.on && q == null) {
+				area.x = setX = AcademyPhone.clearOfSide(area.x, area.width);
+			}
 			if (finder && !AcademyPhone.on) { // the Group Finder's title band drags it, as the seed vault's
 				AcademyGroupFinder.drag(area.x + Math.max(0, (area.width - q[0]) / 2), area.y + Math.max(0, (area.height - q[1]) / 2));
 				area.x = setX = area.x + AcademyGroupFinder.offsetX;
@@ -593,8 +597,8 @@ public final class AcademyBank {
 		Component chat = top.length > 70 ? top[70] : null;
 		if (AcademyPhone.on) {
 			// the phone: no drag moves or sizes it; the window is the screen's whole height (the chat is put away while
-			// a window is open: AcademyPhone), its frame's top at the screen's
-			area.x = setX = area.x - offsetX;
+			// a window is open: AcademyPhone), its frame's top at the screen's, its right edge left of the backpack
+			area.x = setX = AcademyPhone.clearOfSide(area.x - offsetX, area.width - FRAME_RIGHT);
 			area.y = setY = layoutY - PHONE_TOP;
 			grow = Math.max(0, bottom + PHONE_BOTTOM - area.y - layoutH);
 			area.height = setH = layoutH + grow;
