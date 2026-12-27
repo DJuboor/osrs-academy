@@ -31,8 +31,8 @@ public class GlobalJsonConfig {
 	int js5_port;
 	boolean mouseWheelZoom = GlobalConfig.MOUSEWHEEL_ZOOM;
 	public String pluginsFolder = "plugins"; // academy: the old plugins' folder, read for their on/off (LegacyPluginSettings)
-	double xp_curve_divisor = 7.0; // academy: the world's level curve; see PlayerSkillXpTable
-	int tick_ms = 600; // academy: the world's game tick; movement is paced to it (NpcList.processMovement)
+	double xp_curve_divisor = 7.0; // academy: the config's world's level curve, until the world played says its own (xpCurveDivisor); see PlayerSkillXpTable
+	int tick_ms = 600; // academy: the config's world's game tick, until the world played says its own (tickMs); movement is paced to it (NpcList.processMovement)
 
 	int draw_distance = 40; // academy: tiles drawn around the camera in SD (the client's own was 25; the loaded map allows ~50)
 
@@ -149,11 +149,30 @@ public class GlobalJsonConfig {
 		return Math.max(25, Math.min(50, d));
 	}
 
+	private static final int VARP_TICK = 3991, VARP_CURVE = 3992; // the server's Access: its tick in ms, its level curve's divisor in hundredths
+
+	/**
+	 * The world played says its own tick and level curve as the player logs in: the config is one world's, and players go
+	 * from it to every other. Paced to Express's tick, a run on Normal crossed its two tiles early and stood until the next.
+	 */
+	static void varpReceived(int id) {
+		if (id == VARP_TICK || id == VARP_CURVE) {
+			worldSaid();
+		}
+	}
+
+	static void worldSaid() {
+		net.runelite.api.Constants.GAME_TICK_LENGTH = tickMs();
+		PlayerSkillXpTable.follow();
+	}
+
 	public static int tickMs() {
-		return instance != null && instance.tick_ms > 0 ? instance.tick_ms : 600;
+		int said = VarpDomain.varp[VARP_TICK];
+		return said > 0 ? said : instance != null && instance.tick_ms > 0 ? instance.tick_ms : 600;
 	}
 
 	public static double xpCurveDivisor() {
-		return instance != null && instance.xp_curve_divisor > 0 ? instance.xp_curve_divisor : 7.0;
+		int said = VarpDomain.varp[VARP_CURVE];
+		return said > 0 ? said / 100.0 : instance != null && instance.xp_curve_divisor > 0 ? instance.xp_curve_divisor : 7.0;
 	}
 }

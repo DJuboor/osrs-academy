@@ -40,6 +40,13 @@ public enum RSTimeUnit implements TemporalUnit
 	private final String name;
 	private final Duration duration;
 
+	/** academy: a game tick is that of the world played. */
+	@Override
+	public Duration getDuration()
+	{
+		return this == GAME_TICKS ? Duration.ofMillis(Constants.GAME_TICK_LENGTH) : duration;
+	}
+
 	RSTimeUnit(String name, Duration estimatedDuration)
 	{
 		this.name = name;
@@ -73,18 +80,18 @@ public enum RSTimeUnit implements TemporalUnit
 	@Override
 	public <R extends Temporal> R addTo(R temporal, long amount)
 	{
-		return (R) temporal.plus(duration.multipliedBy(amount));
+		return (R) temporal.plus(getDuration().multipliedBy(amount));
 	}
 
 	@Override
 	public long between(Temporal temporal1Inclusive, Temporal temporal2Exclusive)
 	{
-		return java.time.temporal.ChronoUnit.MILLIS.between(temporal1Inclusive, temporal2Exclusive) / duration.toMillis();
+		return java.time.temporal.ChronoUnit.MILLIS.between(temporal1Inclusive, temporal2Exclusive) / getDuration().toMillis();
 	}
 
 	@Override
 	public String toString()
 	{
-		return name + " (" + duration.toMillis() + "ms)";
+		return name + " (" + getDuration().toMillis() + "ms)";
 	}
 }

@@ -244,6 +244,9 @@ class PresetTest {
             val plebKey = platform.live.Access.issue(pleb)
             assertEquals(1, core.api.getVarp(boss, platform.live.Access.VARP_OWNER))
             assertEquals(0, core.api.getVarp(pleb, platform.live.Access.VARP_OWNER))
+            // a client's config is one world's: the world played says its own tick and level curve
+            assertEquals(core.ServerConstants.TICK_MS.toInt(), core.api.getVarp(pleb, platform.live.Access.VARP_TICK))
+            assertEquals((core.ServerConstants.XP_CURVE_DIVISOR * 100).toInt(), core.api.getVarp(pleb, platform.live.Access.VARP_CURVE))
             fun post(name: String, key: String?, secret: String?): Int {
                 val c = java.net.URL("http://127.0.0.1:${platform.agent.Mcp.port}/api/world/staff").openConnection() as java.net.HttpURLConnection
                 c.requestMethod = "POST"; c.doOutput = true

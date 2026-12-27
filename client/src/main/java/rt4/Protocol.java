@@ -1487,13 +1487,7 @@ public class Protocol {
 			int skill = inboundBuffer.g1();
 			PlayerSkillXpTable.experience[skill] = xp;
 			PlayerSkillXpTable.boostedLevels[skill] = level;
-			PlayerSkillXpTable.baseLevels[skill] = 1;
-			int top = skill == 24 ? 119 : 98; // academy: Dungeoneering goes to 120, every other skill to 99
-			for (int i = 0; i < top; i++) {
-				if (PlayerSkillXpTable.xpLevelLookup[i] <= xp) {
-					PlayerSkillXpTable.baseLevels[skill] = i + 2;
-				}
-			}
+			PlayerSkillXpTable.baseLevels[skill] = PlayerSkillXpTable.level(skill, xp); // academy
 			AcademyRuneLite.statChanged(skill); // academy: RuneLite's StatChanged
 			PlayerSkillXpTable.updatedStats[PlayerSkillXpTable.updatedStatsWriterIndex++ & 0x1F] = skill;
 			opcode = -1;

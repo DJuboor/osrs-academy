@@ -26,12 +26,41 @@ public class PlayerSkillXpTable {
 	@OriginalMember(owner = "client!ha", name = "m", descriptor = "I")
 	public static int updatedStatsWriterIndex = 0;
 
+	private static double curve; // academy: the curve the table is for
+
 	static {
 		rebuild();
 	}
 
+	/** academy: the table on the curve of the world played, and the levels the player's XP is worth on it. */
+	static void follow() {
+		if (curve == GlobalJsonConfig.xpCurveDivisor()) {
+			return;
+		}
+		rebuild();
+		net.runelite.api.Experience.rebuild();
+		for (int skill = 0; skill < baseLevels.length; skill++) {
+			if (baseLevels[skill] > 0) { // 0: the world has not sent it yet
+				baseLevels[skill] = level(skill, experience[skill]);
+				updatedStats[updatedStatsWriterIndex++ & 0x1F] = skill;
+			}
+		}
+	}
+
+	/** academy: the level [xp] is worth in [skill]: Dungeoneering goes to 120, every other skill to 99. */
+	static int level(int skill, int xp) {
+		int level = 1, top = skill == 24 ? 119 : 98;
+		for (int i = 0; i < top; i++) {
+			if (xpLevelLookup[i] <= xp) {
+				level = i + 2;
+			}
+		}
+		return level;
+	}
+
 	/** academy: (re)build the table; called again once config.json is read, in case the class loaded first. */
 	public static void rebuild() {
+		curve = GlobalJsonConfig.xpCurveDivisor();
 		@Pc(4) int totalXp = 0;
 		for (@Pc(6) int level = 0; level < 120; level++) {
 			@Pc(13) int nextLevel = level + 1;

@@ -51,7 +51,7 @@ import net.runelite.client.ui.overlay.components.ProgressPieComponent;
 
 /**
  * academy: RuneLite's FishingSpotOverlay. The minnow pie is the move timer of any spot seen moving (this world's
- * spots stay at least SPOT_MOVE_MIN and try to move by SPOT_MOVE_MAX); the flying fish, aerial and harpoonfish
+ * spots stay at least spotMoveMin and try to move by spotMoveMax); the flying fish, aerial and harpoonfish
  * colours are cut (OSRS only). The icons are kept per spot, as this client's ItemManager does not cache them.
  */
 class FishingSpotOverlay extends Overlay
@@ -114,8 +114,8 @@ class FishingSpotOverlay extends Overlay
 				if (movedSpot != null && movedSpot.getLoc().equals(npc.getWorldLocation()))
 				{
 					long millisSince = Duration.between(movedSpot.getTime(), Instant.now()).toMillis();
-					long millisLeft = FishingPlugin.SPOT_MOVE_MAX.toMillis() - millisSince;
-					if (millisSince >= FishingPlugin.SPOT_MOVE_MIN.toMillis())
+					long millisLeft = FishingPlugin.spotMoveMax().toMillis() - millisSince;
+					if (millisSince >= FishingPlugin.spotMoveMin().toMillis())
 					{
 						color = Color.ORANGE;
 					}
@@ -130,7 +130,7 @@ class FishingSpotOverlay extends Overlay
 						pie.setFill(color);
 						pie.setBorderColor(color);
 						pie.setPosition(location);
-						pie.setProgress((float) millisLeft / FishingPlugin.SPOT_MOVE_MAX.toMillis());
+						pie.setProgress((float) millisLeft / FishingPlugin.spotMoveMax().toMillis());
 						pie.render(graphics);
 					}
 				}
