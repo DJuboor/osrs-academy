@@ -25,7 +25,8 @@ class BoneBuryListener : InteractionListener {
             if (!inInventory(player, node.id)) return@on true
 
             stopWalk(player)
-            lock(player, 2)
+            // academy: it holds the player's feet, not their clicks: a monster clicked while they dig is run to once they are done
+            player.locks.lockMovement(2)
             delayClock(player, Clocks.SKILLING, 2)
             sendMessage(player, "You dig a hole in the ground.")
             animate(player, Animations.HUMAN_BURYING_BONES_827)
@@ -71,6 +72,7 @@ class BoneBuryListener : InteractionListener {
     }
 
     private fun removeBones(player: Player, item: Item): Boolean {
+        if (player.inventory.get(item.slot) != item) return false // academy: dropped or moved while they dug: what lies there now stays
         val removedBones = replaceSlot(player, item.slot, Item())
         return removedBones == item && removedBones.slot == item.slot
     }
