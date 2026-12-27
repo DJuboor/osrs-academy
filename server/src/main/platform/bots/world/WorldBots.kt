@@ -57,6 +57,14 @@ object WorldBots : PopulationController("world") {
     /** What a trip's haul is made into on the way back: smelted (Smithing) at the furnace or cooked (Cooking) on the range near [at]. */
     class Make(val skill: Int, val at: Location) {
         var station: Scenery? = null
+        /** the tiles [station] is worked from: beside it with no wall between, the nearest to [at] first */
+        val fronts: List<Location> by lazy {
+            val s = station!!
+            (-1..s.sizeX).flatMap { x -> (-1..s.sizeY).map { y -> s.location.transform(x, y, 0) } }.filter { t ->
+                val way = core.game.world.map.path.Pathfinder.find(t, s, false, core.game.world.map.path.Pathfinder.SMART)
+                RegionManager.isTeleportPermitted(t) && way.isSuccessful && !way.isMoveNear && way.points.peekLast().let { it == null || it.x == t.x && it.y == t.y }
+            }.sortedBy { it.getDistance(at) }
+        }
     }
 
     /**
@@ -422,8 +430,9 @@ object WorldBots : PopulationController("world") {
         val p = bot.player
         if (!bot.near(m.at, 10)) { bot.task = "heading to the ${if (m.skill == Skills.SMITHING) "furnace" else "range"}"; travel(bot, m.at, 6); return }
         val station = m.station ?: station(m)?.also { m.station = it } ?: return leg(bot, "back")
-        // up to it, as near as there is a way (a furnace is three tiles a side and stands in a wall)
-        if (!bot.near(station.location, 2)) { bot.walkTo(station.location); if (p.walkingQueue.isMoving || !bot.near(station.location, 6)) return }
+        // up to it, in at the door: from behind its wall it is as near and no person could use it
+        val front = m.fronts.firstOrNull() ?: return leg(bot, "back")
+        if (p.location !in m.fronts) { travel(bot, front, 0); return }
         p.faceLocation(station.location)
         val inv = p.inventory
         if (m.skill == Skills.SMITHING) {
