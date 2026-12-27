@@ -36,7 +36,8 @@ public final class UpdateClanChat implements OutgoingPacket<ClanContext> {
 				buffer.putLong(StringUtils.stringToLong(name)).putShort(entry.getWorldId());
 				buffer.put(clan.getRank(entry).getValue());
 				String column = content.system.groupfinder.GroupFinder.column(clan, name); // academy: a group's members: kind icon and share of the fight
-				buffer.putString(column != null ? column : "World " + platform.accounts.WorldGroups.numberOf(entry.getWorldId())); // academy: the number players see
+				String icon = entry.getKind() == 0 ? "" : "@k" + entry.getKind() + "@ "; // academy: a person, a bot or an AI (the client's AcademyGroupFinder.column)
+				buffer.putString(column != null ? column : icon + "World " + platform.accounts.WorldGroups.numberOf(entry.getWorldId())); // academy: the number players see
 			}
 		} else {
 			buffer.putLong(0);

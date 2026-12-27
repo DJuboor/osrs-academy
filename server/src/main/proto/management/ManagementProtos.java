@@ -128,11 +128,12 @@ public final class ManagementProtos {
       "rank\030\003 \002(\005\"5\n\017JoinClanRequest\022\020\n\010usernam" +
       "e\030\001 \002(\t\022\020\n\010clanName\030\002 \002(\t\"6\n\020LeaveClanRe" +
       "quest\022\020\n\010username\030\001 \002(\t\022\020\n\010clanName\030\002 \002(" +
-      "\t\"I\n\024ClanJoinNotification\022\020\n\010username\030\001 " +
-      "\002(\t\022\020\n\010clanName\030\002 \002(\t\022\r\n\005world\030\003 \002(\005\"J\n\025" +
-      "ClanLeaveNotification\022\020\n\010username\030\001 \002(\t\022" +
-      "\020\n\010clanName\030\002 \002(\t\022\r\n\005world\030\003 \002(\005B&\n\020prot" +
-      "o.managementB\020ManagementProtosP\001"
+      "\t\"W\n\024ClanJoinNotification\022\020\n\010username\030\001 " +
+      "\002(\t\022\020\n\010clanName\030\002 \002(\t\022\r\n\005world\030\003 \002(\005\022\014\n\004" +
+      "kind\030\004 \001(\005\"J\n\025ClanLeaveNotification\022\020\n\010u" +
+      "sername\030\001 \002(\t\022\020\n\010clanName\030\002 \002(\t\022\r\n\005world" +
+      "\030\003 \002(\005B&\n\020proto.managementB\020ManagementPr" +
+      "otosP\001"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -221,7 +222,7 @@ public final class ManagementProtos {
     internal_static_management_ClanJoinNotification_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_management_ClanJoinNotification_descriptor,
-        new java.lang.String[] { "Username", "ClanName", "World", });
+        new java.lang.String[] { "Username", "ClanName", "World", "Kind", });
     internal_static_management_ClanLeaveNotification_descriptor =
       getDescriptor().getMessageTypes().get(12);
     internal_static_management_ClanLeaveNotification_fieldAccessorTable = new

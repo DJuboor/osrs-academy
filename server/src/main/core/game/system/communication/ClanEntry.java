@@ -24,6 +24,9 @@ public class ClanEntry {
 	 */
 	private int worldId;
 
+	/** academy: who plays them (platform.bots.NameIcon), of one on another world as that world said; 0 unknown. */
+	private int kind;
+
 	/**
 	 * Constructs a new {@code ClanEntry} {@code Object}
 	 * @param player The player.
@@ -76,6 +79,15 @@ public class ClanEntry {
 	 */
 	public Player getPlayer() {
 		return player;
+	}
+
+	/** academy: see [kind]. */
+	public int getKind() {
+		return player != null ? platform.bots.NameIcon.controls(player) : kind;
+	}
+
+	public void setKind(int kind) {
+		this.kind = kind;
 	}
 
 	/**

@@ -214,9 +214,11 @@ object ManagementEvents {
                 }
 
                 val clan = ClanRepository.get(event.clanName) ?: return // gone with its owner
-                if (clan.players.any { it.name == event.username && it.worldId == event.world }) return // academy: told again as a world starts
-                val entry = ClanEntry(event.username, event.world)
-                clan.players.add(entry)
+                // academy: told again as a world starts, or as an AI takes the controls or gives them back
+                val known = clan.players.firstOrNull { it.name == event.username && it.worldId == event.world }
+                if (known?.kind == event.kind) return
+                val entry = known ?: ClanEntry(event.username, event.world).also { clan.players.add(it) }
+                entry.kind = event.kind
                 clan.update()
             }
 

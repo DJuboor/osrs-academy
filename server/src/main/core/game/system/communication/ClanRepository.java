@@ -138,6 +138,7 @@ public final class ClanRepository {
 		event.setUsername(player.getName());
 		event.setWorld(GameWorld.getSettings().getWorldId());
 		event.setClanName(owner);
+		event.setKind(entry.getKind());
 		ManagementEvents.publish(event.build());
 
 		setVarbit(player, content.system.CoinShare.VARBIT_CHANNEL, coinShare ? 1 : 0); // academy: the LootShare icon shows CoinShare

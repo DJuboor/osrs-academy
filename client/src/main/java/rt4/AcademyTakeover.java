@@ -99,15 +99,9 @@ final class AcademyTakeover {
 			List<String> options = AcademyRelaunch.options();
 			if (MAC) {
 				options.add(BEHIND);
-				for (String dock : new String[]{"name", "icon"}) { // the app's launcher gave them to java, which keeps them in the environment only
-					String value = System.getenv("APP_" + dock.toUpperCase(java.util.Locale.ROOT) + "_" + ProcessHandle.current().pid());
-					if (value != null) {
-						options.add("-Xdock:" + dock + "=" + value);
-					}
-				}
 			}
-			List<String> command = command(AcademyRelaunch.java(System.getProperty("java.home"), System.getProperty("os.name", "").startsWith("Windows")),
-				options, client, copy(client.getParentFile(), jar, sha), args);
+			List<String> command = AcademyRelaunch.dock(command(AcademyRelaunch.java(System.getProperty("java.home"), System.getProperty("os.name", "").startsWith("Windows")),
+				options, client, copy(client.getParentFile(), jar, sha), args));
 			Process p = process = new ProcessBuilder(command).directory(new File(System.getProperty("user.dir")))
 				.redirectOutput(ProcessBuilder.Redirect.INHERIT).redirectError(ProcessBuilder.Redirect.INHERIT).start();
 			try (java.io.OutputStream in = p.getOutputStream()) {

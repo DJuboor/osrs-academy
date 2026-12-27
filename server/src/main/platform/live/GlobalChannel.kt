@@ -2,6 +2,7 @@ package platform.live
 
 import core.ServerConstants
 import core.game.node.entity.player.Player
+import core.game.system.communication.ClanEntry
 import core.game.system.communication.ClanRepository
 import core.game.world.GameWorld
 import core.worker.ManagementEvents
@@ -51,9 +52,24 @@ object GlobalChannel {
         val clan = ClanRepository.getClans()[owner] ?: return
         clan.players.removeIf { it.worldId == world }
         val me = GameWorld.settings!!.worldId
-        for (e in clan.players.filter { it.worldId == me })
-            ManagementEvents.publish(ClanJoinNotification.newBuilder().setUsername(e.name).setWorld(me).setClanName(owner).build())
+        for (e in clan.players.filter { it.worldId == me }) say(e)
         clan.update()
+    }
+
+    /** [p] came from the server before this one: the other worlds took this world's members off as it started ([tell]). */
+    fun here(p: Player) {
+        if (isIt(p.communication.clan?.owner)) say(ClanEntry(p))
+    }
+
+    /** Tells the group's other worlds that [e], of this one, is in the channel, and who plays them. */
+    private fun say(e: ClanEntry) =
+        ManagementEvents.publish(ClanJoinNotification.newBuilder().setUsername(e.name).setWorld(GameWorld.settings!!.worldId).setClanName(owner).setKind(e.kind).build())
+
+    /** An AI took the controls of [p] or gave them back: their channel's lists show it. */
+    fun changed(p: Player) {
+        val clan = p.communication.clan ?: return
+        clan.update()
+        if (isIt(clan.owner)) say(ClanEntry(p))
     }
 
     /** Whether the group's other worlds are told of [event]: Global's lines and members, no other channel's. */

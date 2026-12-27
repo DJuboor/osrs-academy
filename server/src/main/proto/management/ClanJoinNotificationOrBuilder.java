@@ -51,4 +51,15 @@ public interface ClanJoinNotificationOrBuilder extends
    * @return The world.
    */
   int getWorld();
+
+  /**
+   * <code>optional int32 kind = 4;</code>
+   * @return Whether the kind field is set.
+   */
+  boolean hasKind();
+  /**
+   * <code>optional int32 kind = 4;</code>
+   * @return The kind.
+   */
+  int getKind();
 }
