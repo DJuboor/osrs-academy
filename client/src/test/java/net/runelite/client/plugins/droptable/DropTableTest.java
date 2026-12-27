@@ -7,6 +7,10 @@ import static org.junit.Assert.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import java.lang.reflect.Field;
+import java.util.ArrayDeque;
+import java.util.function.BooleanSupplier;
+import net.runelite.client.callback.ClientThread;
 import org.junit.Test;
 
 public class DropTableTest {
@@ -141,5 +145,31 @@ public class DropTableTest {
 		assertEquals(1540, DropTable.itemOf("Anti dragon shield wear bind", bySlug));
 		assertEquals(12158, DropTable.itemOf("Gold charm (drop)", bySlug));
 		assertEquals(-1, DropTable.itemOf("Nothing like it", bySlug));
+	}
+
+	/** An item whose model still loads (here nothing is loaded) is asked for again the next frame, not left blank. */
+	@Test
+	public void aDropsPictureWaitsForItsModel() throws Exception {
+		ArrayDeque<Runnable> frame = new ArrayDeque<>();
+		DropTablePlugin plugin = new DropTablePlugin();
+		Field thread = DropTablePlugin.class.getDeclaredField("clientThread");
+		thread.setAccessible(true);
+		thread.set(plugin, new ClientThread() {
+			@Override public void invokeLater(Runnable r) {
+				frame.add(r);
+			}
+			@Override public void invoke(BooleanSupplier r) {
+				frame.add(() -> {
+					if (!r.getAsBoolean()) {
+						invoke(r);
+					}
+				});
+			}
+		});
+		boolean[] loaded = {false};
+		plugin.image(new DropTable.Drop("Zamorakian spear", "1", "1/90", "1", 11716)).onLoaded(() -> loaded[0] = true);
+		frame.poll().run();
+		assertFalse(loaded[0]);
+		assertEquals(1, frame.size());
 	}
 }

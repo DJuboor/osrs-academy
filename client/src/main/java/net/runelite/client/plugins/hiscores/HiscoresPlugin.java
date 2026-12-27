@@ -198,8 +198,12 @@ public class HiscoresPlugin extends Plugin
 		AsyncBufferedImage image = new AsyncBufferedImage(clientThread, 36, 32, BufferedImage.TYPE_INT_ARGB);
 		clientThread.invokeLater(() ->
 		{
-			rt4.AcademyRuneLiteClient.drawItem(image, item.id, item.count, item.count > 1);
+			if (!rt4.AcademyRuneLiteClient.drawItem(image, item.id, item.count, item.count > 1))
+			{
+				return false; // again next frame, until the item's model loads
+			}
 			image.loaded();
+			return true;
 		});
 		return image;
 	}

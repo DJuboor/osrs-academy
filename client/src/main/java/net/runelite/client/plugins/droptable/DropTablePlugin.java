@@ -221,11 +221,12 @@ public class DropTablePlugin extends Plugin
 		clientThread.invokeLater(() ->
 		{
 			int id = drop.getItem() >= 0 ? drop.getItem() : itemId(drop.getName());
-			if (id >= 0)
+			if (id >= 0 && !rt4.AcademyRuneLiteClient.drawItem(image, id, shown, shown > 1))
 			{
-				rt4.AcademyRuneLiteClient.drawItem(image, id, shown, shown > 1);
+				return false; // again next frame, until the item's model loads
 			}
 			image.loaded();
+			return true;
 		});
 		return image;
 	}
