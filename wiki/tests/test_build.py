@@ -36,10 +36,12 @@ def fiend(slug: str, name: str, ids: list[str], level: int, **more) -> dict:
 FIENDS = [fiend("icefiend", "Icefiend", ["6217"], 13, title="Icefiend", links=[{"rel": "drops", "to": "item/ashes", "count": "1", "rate": "3/128"}],
                 dropRolls=[[[592, 3.0, None], [1, 1.0, None], [31, 1.0, None], [0, 123.0, None]]], sharedRolls=[[1, 1, 1, "1/128"], [31, 1, 1, "1/128"]], where=[{"x": 2884, "y": 5307, "z": 2}]),
           fiend("icefiend-level-12", "Icefiend", ["10501"], 12), fiend("icefiend-level-128", "Icefiend", ["10506"], 128),
-          fiend("edimmu", "Edimmu", ["10993"], 121)]
+          fiend("edimmu", "Edimmu", ["10993"], 121),
+          fiend("astea-level-3", "Astea", ["10254"], 3, facts={"level": 3, "hitpoints": 10}), fiend("astea-level-189", "Astea", ["10287"], 189, facts={"level": 189, "hitpoints": 411})]
 DUNGEON = [{"name": "Icefiend", "levels": "12", "ids": [10501], "drops": [[592, "item/ashes", "1", "always"]]},
            {"name": "Icefiend", "levels": "128", "ids": [10506], "drops": [[592, "item/ashes", "2-5", "1/24"]]},
            {"name": "Edimmu", "levels": "121", "ids": [10993], "drops": [[592, "item/ashes", "1", "always"]]},
+           {"name": "Astea", "levels": "3-189", "ids": [10254, 10287], "drops": []},
            {"name": "Famished mage-eye", "levels": "88-135", "ids": [13800], "drops": []}]
 
 
@@ -366,3 +368,13 @@ def test_a_server_without_ai_play_says_no_word_of_it_on_any_page_or_quick_guide(
 def test_a_skills_page_is_about_no_one_thing_of_its_name():
     assert build.no_thing("[[Category:Academy pages]] [[Category:Skills]]") and build.no_thing("A house.<!--no facts-->")
     assert not build.no_thing("[[Category:Academy pages]] [[Category:Slayer]]") and not build.no_thing("[[Category:Skills]]")
+
+
+def test_a_daemonheim_monster_of_many_levels_is_not_given_as_its_lowest(site):
+    # Then the box and the agents' text say that the level goes with the floor, and the data keeps each level's own numbers
+    agent = json.loads(site.execute("select json from pages where title='Astea'").fetchone()[0])
+    assert "<tr><th>Level</th><td>3 and up, with the floor</td></tr><tr><th>Hitpoints</th><td>10 and up, with the floor</td></tr>" in page(site, "Astea")
+    assert "combat level 3 and up, with the floor; hitpoints 10 and up, with the floor." in agent["text"]
+    assert [w["facts"] for w in agent["world"]] == [{"level": 3, "hitpoints": 10}, {"level": 189, "hitpoints": 411}]
+    # a monster of the world outside keeps its number, and so does one of a single level
+    assert "<td>13</td>" in page(site, "Icefiend") and "<td>121</td>" in page(site, "Edimmu")

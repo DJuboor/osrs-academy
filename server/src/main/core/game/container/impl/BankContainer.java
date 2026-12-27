@@ -300,9 +300,10 @@ public final class BankContainer extends Container {
 		}
 		// a placeholder (amount 0) is the item's slot already; contains(id, 1) missed it and opened a second slot
 		int sorted = content.interfaces.banksort.BankSetups.tabFor(player, add.getId()); // where the player's bank sort puts it, 0 without one
-		int target = getSlot(add) >= 0 ? -1 : newItemTab(sorted);
+		int twin = getSlot(add);
+		int target = twin < 0 ? newItemTab(sorted) : getSlotHash(add) < 0 && freeSlot() >= 0 ? getTabByItemSlot(twin) : -1; // at another charge it is a stack of its own, beside the one there is
 		if (target > 0) {
-			preferredSlot = tabStartSlot[target] + getItemsInTab(target);
+			preferredSlot = twin < 0 ? tabStartSlot[target] + getItemsInTab(target) : twin + 1;
 			insert(freeSlot(), preferredSlot, false);
 			increaseTabStartSlots(target);
 		}

@@ -721,17 +721,22 @@ public final class AcademyBank {
 	}
 
 	private static final int VARC_GRID_DUE = 193; // 530's grid script (1451) skips an update within 10 loops of the one before
+	static int laidTab = -1; // the tab (VARBIT_TAB) the grid's script last laid out; -1 before it ran
 	private static int staleRunAt = -1; // Inv.updatedInventoriesWriterIndex when the grid's script last ran again for stale cells
 
 	/**
 	 * The grid's own script (1451) debounces: an update to the bank within 10 client loops of the one it laid out is
 	 * dropped, so after Deposit inventory or a preset (several updates in a burst) the cells keep the first update's
-	 * items and counts until a tab changes. Once the debounce is over, a grid showing other or less than container 95 has its
-	 * script run again, once for each state of the inventories.
+	 * items and counts until a tab changes; a tab chosen within them is dropped as well, and the click seems lost. Once the
+	 * debounce is over, a grid showing another tab than the one chosen, or other or less than container 95, has its script
+	 * run again, for the items once for each state of the inventories.
 	 */
 	static void refreshIfStale(Component grid) {
-		if (grid == null || grid.onInvTransmit == null || client.loop <= VarcDomain.varcs[VARC_GRID_DUE]
-				|| staleRunAt == Inv.updatedInventoriesWriterIndex || !stale(grid) && !cutShort(grid)) {
+		if (grid == null || grid.onInvTransmit == null || client.loop <= VarcDomain.varcs[VARC_GRID_DUE]) {
+			return;
+		}
+		boolean otherTab = laidTab >= 0 && laidTab != VarpDomain.getVarbit(VARBIT_TAB);
+		if (!otherTab && (staleRunAt == Inv.updatedInventoriesWriterIndex || !stale(grid) && !cutShort(grid))) {
 			return;
 		}
 		staleRunAt = Inv.updatedInventoriesWriterIndex;
@@ -739,6 +744,12 @@ public final class AcademyBank {
 		request.source = grid;
 		request.arguments = grid.onInvTransmit;
 		InterfaceList.lowPriorityRequests.addTail(request);
+	}
+
+	/** The tab the grid's script (1452) is to lay out: the one chosen, or while a search's results show 0, for a search stands through a change of the bank. */
+	static int layoutTab() {
+		laidTab = VarpDomain.getVarbit(VARBIT_TAB);
+		return searched() != null ? 0 : laidTab;
 	}
 
 	private static int relaidAt = -1; // the scrollbar's height the grid's script was last run again for
