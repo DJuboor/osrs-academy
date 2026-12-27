@@ -533,7 +533,7 @@ def main_page(guide_of: dict, academy: dict, articles: int, things: int, have) -
         card("Playing here", "<p>Experience comes " + ("as fast" if edition.ONE_WORLD else formula("xp_multiplier") + " times as fast") + " as in 2009 RuneScape, "
              "and quest rewards and lamps pay " + formula("quest_xp_paid") + ".</p>"
              + links(["Worlds", "Accounts and characters", "Game client", "Plugins", "Commands", "Ironman", "Group Ironman", "Jobs", "Random events",
-                      "Later content", "Beta", "Rules"])),
+                      "Later content", "Rules"])),
         card("Save time", "<p>What spares you clicks, trips and backpack space.</p>"
              + links(["Bank", "Teleportation", "Transportation", "Route Planner", "Toolbelt", "Rune pouch", "Herb sack", "Seed box", "Mining bag",
                       "Looting bag", "Bonecrusher", "Charm collector", "Make-X", "Player-owned house"])),

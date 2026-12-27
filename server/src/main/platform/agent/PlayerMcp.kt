@@ -80,7 +80,7 @@ object PlayerMcp {
     internal fun kind(): String = when {
         content.minigame.questing.Questing.on -> "This is the Quest world: timed quest speedruns. questing lists the quests and starts a run of one as the Questing window's Set up and Start do (the quest's kit, the clock running in ticks until the quest completes), or abandons or resets it; questing_status reads the clock, the guide step and your record."
         platform.beta.Beta.on -> "This is Beta, the manual-test world: beta_tests lists the open tests; beta_start sets your character up for one as a person's Set up does and gives its steps; beta_result posts what you found (labelled AI check: information, it never closes a test; only a person's pass does) and puts the character back; beta_end puts it back with no result."
-        else -> "This is ${Characters.worldName(Characters.here())}: quest speedruns (questing) are the Quest world's and manual tests (beta_*) Beta's, called there only."
+        else -> "This is ${Characters.worldName(Characters.here())}: quest speedruns (questing) are the Quest world's, called there only."
     }
     /** What only looks, talks or waits: it never makes a character one of the account's AI-driven ones. */
     private val QUIET = LOOKS + setOf("advise", "say", "copilot_status", "copilot_wait", "copilot_finish", "logout", "fight_tasks", "fight_stats", "ask")

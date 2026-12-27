@@ -57,7 +57,7 @@ The [[Group Finder]] finds a team for the team bosses, and fills empty places wi
 * [[Korasi's sword]] is in the game, but there is no way to get it.
 
 == The world itself ==
-* [[Worlds]]: <!--worlds-->Normal, Express, Quest and Beta, and what each changes.<!--/worlds--><!--one-world-->this world's rates and settings.<!--/one-world-->
+* [[Worlds]]: <!--worlds-->Normal, Express and Quest, and what each changes.<!--/worlds--><!--one-world-->this world's rates and settings.<!--/one-world-->
 * The [[Grand Exchange]] and its bots; the [[Collection log]]; [[Ironman]] and [[Group Ironman]]; the [[Game client]] and its plugins.
 * The [[Toolbelt]], [[Bank#Bank presets|Bank presets]], and the masters' other rewards ([[Slayer rewards]], [[Skilling master]]).
 * <!--ai-->[[Connect your AI]]: playing with an AI of your own. <!--/ai-->[[Rules]]: what is and isn't allowed.

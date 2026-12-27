@@ -1,4 +1,4 @@
-There are four '''worlds'''. '''Play Express''' for fast levels and the endgame, or '''Normal''' for the 2009 game at its own pace. '''Quest''' is for timed quest runs and '''Beta''' for trying new work. One account logs in to all of them, and each keeps its own characters, so nothing you do on one touches another (the Quest world's rewards are the exception: see [[Questing]]).
+There are three '''worlds'''. '''Play Express''' for fast levels and the endgame, or '''Normal''' for the 2009 game at its own pace. '''Quest''' is for timed quest runs. One account logs in to all of them, and each keeps its own characters, so nothing you do on one touches another (the Quest world's rewards are the exception: see [[Questing]]).
 <!--also: World; World list; Server list; Servers; Which world; Which world should I play; Express; Express world; Normal; Normal world; World 1; World 2; World 3; World 4; Switch world; Change world; World switcher; Move character to another world; Transfer character-->
 
 {| class="wikitable"
@@ -9,8 +9,6 @@ There are four '''worlds'''. '''Play Express''' for fast levels and the endgame,
 | 2 || Express || Express || [[Express preset|Express]]: about 30 hours to max || your main || The main world: fast rates, every quest done, and the conveniences below
 |-
 | 3 || Quest || Quest Speedruns || Express's, with no quest done || its own || Timed quest speedruns, leaderboards and the reward shop: see [[Questing]]
-|-
-| 4 || Beta || Beta (recorded) || Express's, on the newest build || its own || Testing new work and helping reproduce bug reports: see [[Beta]]
 |}
 
 == Express ==
