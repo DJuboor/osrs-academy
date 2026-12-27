@@ -171,6 +171,7 @@ public final class AcademySettings {
 		graphics("Ground decorations", () -> Preferences.showGroundDecorations, v -> Preferences.showGroundDecorations = v, true).about("Grass, flowers and other small things on the ground."),
 		graphics("Ground textures", () -> Preferences.manyGroundTextures, v -> Preferences.manyGroundTextures = v, false).about("Textures on the ground, rather than flat colour."),
 		graphics("Idle animations", () -> Preferences.manyIdleAnimations, v -> Preferences.manyIdleAnimations = v, false).about("Scenery and creatures move while nothing is happening to them."),
+		toggle("Display", "Smooth animations", () -> SeqType.applyTweening, v -> SeqType.applyTweening = v).in("Graphics").about("Players, creatures and scenery move smoothly from one animation frame to the next. Off, most of them step from frame to frame, as in 2009."),
 		graphics("Flickering effects", () -> Preferences.flickeringEffectsOn, v -> Preferences.flickeringEffectsOn = v, false).about("Fires and other lights flicker."),
 		graphics("Character shadows", () -> Preferences.characterShadowsOn, v -> Preferences.characterShadowsOn = v, false).about("Players and creatures cast a shadow on the ground."),
 		slider("Display", "Camera zoom", 0, AcademyCamera.SLIDER, () -> AcademyCamera.toSlider(Camera.ZOOM), v -> Camera.ZOOM = AcademyCamera.fromSlider(v)) /* academy: over the Camera plugin's limits of the moment */.in("Camera").about("How far the camera sits from you."),
@@ -302,6 +303,7 @@ public final class AcademySettings {
 			AcademyBank.shiftOne = bool(m, "shiftOne", AcademyBank.shiftOne);
 			AcademyMenu.tradeFirst = bool(m, "tradeFirst", AcademyMenu.tradeFirst);
 			AcademyMenu.shiftSwaps = bool(m, "shiftSwaps", AcademyMenu.shiftSwaps);
+			SeqType.applyTweening = bool(m, "smoothAnimations", SeqType.applyTweening);
 			AcademyUi.opaque = bool(m, "opaque", AcademyUi.opaque);
 			AcademyChat.enterChat = bool(m, "enterChat", AcademyChat.enterChat);
 			AcademyCopilot.shown = bool(m, "copilotTab", AcademyCopilot.shown);
@@ -359,6 +361,7 @@ public final class AcademySettings {
 		m.put("shiftOne", AcademyBank.shiftOne);
 		m.put("tradeFirst", AcademyMenu.tradeFirst);
 		m.put("shiftSwaps", AcademyMenu.shiftSwaps);
+		m.put("smoothAnimations", SeqType.applyTweening);
 		m.put("opaque", AcademyUi.opaque);
 		m.put("enterChat", AcademyChat.enterChat);
 		m.put("copilotColour", AcademyChat.copilotColour);
