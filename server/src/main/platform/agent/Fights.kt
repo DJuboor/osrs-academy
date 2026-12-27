@@ -192,7 +192,7 @@ object Fights {
     /** Whether [account]'s character is in a fight session now: the fight service walks it in at a boss door. */
     fun running(account: String): Boolean = sessions[account]?.let { it.ended == null } == true
 
-    // one session a character: two fight calls at once (PlayerMcp allows two a character) start one, not an orphan
+    // one session a character: two fight calls at once (PlayerMcp allows several a character) start one, not an orphan
     @Synchronized fun start(account: String, target: String, until: Until, loot: List<String> = emptyList()): Session {
         val boss = boss(target)
         val game = if (boss == null) game(target) else null

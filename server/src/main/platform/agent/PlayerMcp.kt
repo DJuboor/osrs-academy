@@ -31,7 +31,8 @@ import java.util.concurrent.atomic.AtomicInteger
  *   takes the controls as a co-pilot session (Copilot.take), as the person's /copilot <goal> hands them over. Their
  *   click pauses it, /copilot resume gives them back, /copilot <message> reaches it, /copilot stop ends it.
  *
- * What bounds it: a person's tokens, [PER_SECOND] requests a second after a burst of [BURST]; a character,
+ * What bounds it: a person's tokens, [PER_SECOND] requests a second for each character that acted
+ * in the last minute, up to [MOST], after a burst of [BURST]; a character,
  * [CONCURRENT] tool calls at once; all players together, [IN_FLIGHT] calls doing their own game work at once (a tick or
  * two each, an HTTP thread held) and Waits.MAX waiting parked (until the player settles, an event, a trip's end, the
  * person: no thread held), and on the game thread their closures and waits' checks run with a budget a tick
@@ -91,8 +92,9 @@ object PlayerMcp {
     fun looking(): Boolean = looks.get() == true
 
     const val PER_SECOND = 5
+    const val MOST = 50
     const val BURST = 20
-    const val CONCURRENT = 2
+    const val CONCURRENT = 4
     /** Players' tool calls doing their own game work at once, all accounts together (AGENT_PLAYER_CALLS): half the HTTP
      *  threads by default, so the operator's callers and the clients' own routes always have the other half. A call's
      *  wait for the game is parked (Waits) and counts toward Waits.MAX instead. */
@@ -126,7 +128,7 @@ object PlayerMcp {
         private fun rate(t: Long): Int {
             if (active.isEmpty()) return PER_SECOND
             active.values.removeIf { t - it >= CONNECTED_MS }
-            return active.size.coerceIn(PER_SECOND, 50)
+            return (active.size * PER_SECOND).coerceIn(PER_SECOND, MOST)
         }
         @Synchronized fun rate(): Int = rate(now())
 
@@ -812,7 +814,7 @@ object PlayerMcp {
         if (wrong.blocked(address)) return no(429, "too many wrong tokens from this address; wait a minute")
         val bearer = ex.requestHeaders.getFirst("Authorization")?.removePrefix("Bearer ")?.trim() ?: ""
         val account = McpTokens.account(bearer) ?: run { wrong.wrong(address); return no(401, "a token that plays the character is needed") }
-        if (!uses.computeIfAbsent(account) { Use() }.take()) return no(429, "too many requests: $PER_SECOND a second")
+        if (!uses.computeIfAbsent(account) { Use() }.take()) return no(429, "too many requests: $PER_SECOND a second for each character playing")
         val (character, world) = try { who(account, mapOf("character" to given)) } catch (e: ToolError) { return no(403, e.message ?: "") }
         if (world != Characters.here()) return no(409, "that character is on ${Characters.worldName(world)}: ask that world")
         outOfScope(McpTokens.grant(bearer), character, world, null, account)?.let { return no(403, it) }
