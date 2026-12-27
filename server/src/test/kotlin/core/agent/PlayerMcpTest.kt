@@ -750,6 +750,13 @@ class PlayerMcpTest {
         }
     }
 
+    @Test fun eachActiveCharacterAddsItsOwnRequestsPerSecond() {
+        val use = PlayerMcp.Use { 0L }
+        assertEquals(5, use.rate())
+        for (i in 1..3) use.played("nex$i")
+        assertEquals(15, use.rate())
+    }
+
     @Test fun aFleetCanSustainFiftyRequestsPerSecondWithoutIncreasingTheBurst() {
         var clock = 0L
         val use = PlayerMcp.Use { clock }
@@ -763,7 +770,7 @@ class PlayerMcpTest {
         assertEquals(PlayerMcp.PER_SECOND, use.rate())
     }
 
-    /** Requests past the allowance are refused with 429, and so is a third tool call while two are in flight. */
+    /** Requests past the allowance are refused with 429, and so is a tool call past [PlayerMcp.CONCURRENT] in flight. */
     @Test fun aTokenIsRateLimited() {
         val token = McpTokens.issue("pmfast", "")!!
         var now = 0L
@@ -780,7 +787,7 @@ class PlayerMcpTest {
         assertEquals(1L, refused["id"], refused.toString())
         assertEquals("rate_limited", ((refused["error"] as Map<*, *>)["data"] as Map<*, *>)["code"], refused.toString())
         Thread.sleep(1500) // the allowance refills
-        val waits = (1..2).map { CompletableFuture.supplyAsync { call(token, "copilot_wait", mapOf("maxSeconds" to 3)) } }
+        val waits = (1..PlayerMcp.CONCURRENT).map { CompletableFuture.supplyAsync { call(token, "copilot_wait", mapOf("maxSeconds" to 3)) } }
         Thread.sleep(500)
         assertTrue(call(token, "copilot_wait", mapOf("maxSeconds" to 1)).startsWith("too many calls at once"))
         waits.forEach { assertTrue(it.get().contains("\"state\":\"none\""), it.get()) }
