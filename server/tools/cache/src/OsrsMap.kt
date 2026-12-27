@@ -42,7 +42,7 @@ val OSRS_REGIONS = listOf(
     // (ZulAndra.BOAT, CHEST) on OSRS's tiles.
     OsrsRegion(8751, firstLoc = 46400, firstModel = 52400, locs = mapOf(10068 to 44700, 10661 to 44702), environment = 8752), // the swamp's to the north
     OsrsRegion(8495, firstLoc = 46500, firstModel = 52500, environment = 8752), // 8496, the coast to its north, has none
-) + INFERNO_REGIONS // the Inferno and Mor Ul Rek (Inferno.kt)
+) + INFERNO_REGIONS + TOB_REGIONS // the Inferno and Mor Ul Rek (Inferno.kt), the Theatre of Blood (TheatreOfBlood.kt)
 
 
 /** Zul-Andra's squares, which the world map lacks too ([editWorldMapSquares]). */

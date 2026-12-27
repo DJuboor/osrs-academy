@@ -320,7 +320,7 @@ val NEW_MODELS = listOf(
     NewModel(52700, 28844), NewModel(52701, 27630), NewModel(52702, 28833), // Saradomin halo
     NewModel(52703, 28838), NewModel(52704, 27643), NewModel(52705, 28832), // Zamorak halo
     NewModel(52706, 28837), NewModel(52707, 27642), NewModel(52708, 28831), // Guthix halo
-) + ZULRAH_MODELS + QUESTING_MODELS + NewModel(52850, 46615) + TIER90_MODELS + KING_MODELS + SIX_MODELS + FX_MODELS + KORASI_MODELS + INFERNO_MODELS // Zulrah (Zulrah.kt), the Questing Reward Shop's and the speedy home teleport's (below), the tier-90 rewards' (Tier90.kt), the Kalphite King's (KalphiteKing.kt) , Rise of the Six's (RiseOfTheSix.kt) and their 2013 attack effects' (Effects2013.kt), Korasi's sword's (Korasi634.kt), the Inferno's (Inferno.kt)
+) + ZULRAH_MODELS + QUESTING_MODELS + NewModel(52850, 46615) + TIER90_MODELS + KING_MODELS + SIX_MODELS + FX_MODELS + KORASI_MODELS + INFERNO_MODELS + TOB_MODELS // Zulrah (Zulrah.kt), the Questing Reward Shop's and the speedy home teleport's (below), the tier-90 rewards' (Tier90.kt), the Kalphite King's (KalphiteKing.kt) , Rise of the Six's (RiseOfTheSix.kt) and their 2013 attack effects' (Effects2013.kt), Korasi's sword's (Korasi634.kt), the Inferno's (Inferno.kt)
 
 /**
  * A new seq (animation) at [id], past the cache's last: seq [from] with the obj it puts in the player's hands (its
@@ -396,7 +396,7 @@ val NEW_ANIMS = listOf(
     OsrsAnim(11225, osrs = 8991, frameset = 2825, base = 2525), // blood siphon spot
     OsrsAnim(11226, osrs = 7615, frameset = 2826, base = 2526), // shadow shot
     OsrsAnim(11227, osrs = 9176, frameset = 2827, base = 2527), // nexling run
-) + ZULRAH_ANIMS + OSRS_LOC_ANIMS + SPEEDY_ANIMS + TIER90_ANIMS + KING_ANIMS + FX_ANIMS + INFERNO_ANIMS // Zulrah (Zulrah.kt), the OSRS map ports' locs (OsrsMap.kt), the tier-90 rewards' (Tier90.kt), the Kalphite King's (KalphiteKing.kt), the two bosses' 2013 attack effects (Effects2013.kt)
+) + ZULRAH_ANIMS + OSRS_LOC_ANIMS + SPEEDY_ANIMS + TIER90_ANIMS + KING_ANIMS + FX_ANIMS + INFERNO_ANIMS + TOB_ANIMS // Zulrah (Zulrah.kt), the OSRS map ports' locs (OsrsMap.kt), the tier-90 rewards' (Tier90.kt), the Kalphite King's (KalphiteKing.kt), the two bosses' 2013 attack effects (Effects2013.kt)
 
 /**
  * A new loc (scenery) at [id], past the cache's last: loc [from]'s definition (its sound, flags and the like) with
@@ -844,7 +844,7 @@ val NEW_NPCS = listOf(
     NewNpc(8728, from = 2743, name = "Ket-Zek", level = 360, scale = 100, recolour = mapOf(0 to 22, 906 to 928, 911 to 933, 916 to 938, 921 to 943, 926 to 948, 931 to 953, 936 to 958, 956 to 978, 5064 to 5086, 6088 to 6110, 6098 to 6120, 58767 to 58789, 58772 to 58794)),
     // Eliza, who runs the Questing Reward Shop in Varrock Square on the main world and Questing (content.minigame.questing.QuestingShop), as OSRS's
     NewNpc(8729, from = 4, name = "Eliza", level = 0, scale = 100, recolour = emptyMap(), options = listOf("Talk-to", "Trade", null, null, null)),
-) + ZULRAH_NPCS + KING_NPCS + SIX_NPCS + INFERNO_NPCS // Zulrah (Zulrah.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt)
+) + ZULRAH_NPCS + KING_NPCS + SIX_NPCS + INFERNO_NPCS + TOB_NPCS // Zulrah (Zulrah.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt)
 
 /**
  * The Skilling master's cape: its own models (45713-45715) in earth brown with leaf-green trim, the crossed tools' heads
@@ -1667,7 +1667,7 @@ val NEW_BAS = listOf(
     NewBas(1500, stand = 11200, walk = 11201),
     NewBas(1501, stand = 11217, walk = 11215),
     NewBas(1502, stand = 11200, walk = 11227),
-) + ZULRAH_BAS + KING_BAS + SIX_BAS + INFERNO_BAS // Zulrah (Zulrah.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt)
+) + ZULRAH_BAS + KING_BAS + SIX_BAS + INFERNO_BAS + TOB_BAS // Zulrah (Zulrah.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt)
 
 val NEW_SPOTS = listOf(
     // Nex's spot animations that 530 has no form of (content.boss.nex.NexIds); her smoke, blood and ice spells use 530's Ancient Magicks graphics
@@ -1682,7 +1682,7 @@ val NEW_SPOTS = listOf(
     NewSpot(2108, model = 51076, anim = 11224, ambient = 60, contrast = 60), // OSRS spot 2017, summon
     NewSpot(2109, model = 52850, anim = 11349), // OSRS spot 2268, the speedy home teleport's (SPEEDY_ANIMS)
     NewSpot(2110, model = 52850, anim = 11351), // OSRS spot 2271, its arrival
-) + ZULRAH_SPOTS + TIER90_SPOTS + KING_SPOTS + SIX_SPOTS + FX_SPOTS + INFERNO_SPOTS + BLINK_SPOTS + KALGER_SPOTS // Zulrah (Zulrah.kt), the staff of light's (Tier90.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt), their 2013 attack effects (Effects2013.kt), Blink's and Kal'Ger's (Rs601.kt)
+) + ZULRAH_SPOTS + TIER90_SPOTS + KING_SPOTS + SIX_SPOTS + FX_SPOTS + INFERNO_SPOTS + TOB_SPOTS + BLINK_SPOTS + KALGER_SPOTS // Zulrah (Zulrah.kt), the staff of light's (Tier90.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt), their 2013 attack effects (Effects2013.kt), Blink's and Kal'Ger's (Rs601.kt)
 
 /**
  * Varbits past 530's last (5825), applied by CacheEdit's editVarbits: archive 22, 1024 to a group, each bits

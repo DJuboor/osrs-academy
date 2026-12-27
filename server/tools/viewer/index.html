@@ -141,21 +141,23 @@ function texture(id) {
 // face draws its texture (white under it) at its (u, v) corners; back faces culled, as the client does
 async function buildMesh(d, opacity) {
   const f = await unpack(d.f, d.f32 ? Uint32Array : Uint16Array), c = await unpack(d.c, Uint8Array), v = await unpack(d.v, Int16Array);
-  const tx = d.tx ? await unpack(d.tx, Uint16Array) : null, pr = d.pr ? await unpack(d.pr, Uint8Array) : null;
+  const tx = d.tx ? await unpack(d.tx, Uint16Array) : null, pr = d.pr ? await unpack(d.pr, Uint8Array) : null, al = d.al ? await unpack(d.al, Uint8Array) : null;
   let underMesh = null;
-  const nf = f.length / 3, pos = new Float32Array(nf * 9), col = new Float32Array(nf * 9);
-  for (let i = 0; i < nf; i++) for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++)
-    col[i * 9 + k * 3 + j] = tx && tx[i] !== 65535 ? 1 : c[i * 3 + j] / 255;
+  const nf = f.length / 3, pos = new Float32Array(nf * 9), cn = al ? 4 : 3, col = new Float32Array(nf * 3 * cn);
+  for (let i = 0; i < nf; i++) for (let k = 0; k < 3; k++) for (let j = 0; j < cn; j++)
+    col[(i * 3 + k) * cn + j] = j === 3 ? 1 - al[i] / 255 : tx && tx[i] !== 65535 ? 1 : c[i * 3 + j] / 255;
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, cn));
   if (tx) g.setAttribute('uv', new THREE.BufferAttribute(await unpack(d.uv, Float32Array), 2));
   const opts = { vertexColors: true, side: THREE.FrontSide, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 };
   let mat = new THREE.MeshLambertMaterial(opts);
-  if (d.gl || tx || pr) {  // glowing faces draw unlit, at their full colour; textured ones their texture: one group per run
+  if (d.gl || tx || pr || al) {  // glowing faces draw unlit, at their full colour; textured ones their texture: one group per run
     const gl = d.gl ? new Set(await unpack(d.gl, d.f32 ? Uint32Array : Uint16Array)) : new Set();
     const mats = [mat, new THREE.MeshBasicMaterial(opts)], slot = {};
+    const clear = al ? mats.push(new THREE.MeshLambertMaterial({ ...opts, transparent: true, depthWrite: false })) - 1 : -1;  // see-through faces
     const kind = i => {
+      if (al && al[i] && !(tx && tx[i] !== 65535)) return clear;
       if (tx && tx[i] !== 65535) {
         const t = tx[i];
         if (!(t in slot)) { slot[t] = mats.length; mats.push(new THREE.MeshLambertMaterial({ ...opts, map: texture(t) })); }
@@ -167,7 +169,7 @@ async function buildMesh(d, opacity) {
     // screen, however near: here they draw first (a child mesh drawn ahead), without the depth test, writing no depth
     const under = pr && pr.some(p => p > 0) ? mats.length : -1;
     if (under >= 0) mats.push(new THREE.MeshLambertMaterial({ ...opts, depthTest: false, depthWrite: false }));
-    const key = i => under >= 0 && pr[i] === 0 && !(tx && tx[i] !== 65535) && !gl.has(i) ? under : kind(i);
+    const key = i => under >= 0 && pr[i] === 0 && !(al && al[i]) && !(tx && tx[i] !== 65535) && !gl.has(i) ? under : kind(i);
     for (let i = 0; i < nf;) { let j = i; const k = key(i); while (j < nf && key(j) === k) j++; g.addGroup(i * 3, (j - i) * 3, k); i = j; }
     mat = mats;
     if (under >= 0) {

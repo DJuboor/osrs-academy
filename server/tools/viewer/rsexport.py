@@ -9,6 +9,9 @@ spec.json:
                "kits": [0,10,18,26,33,36,42],      # identikits (default male); items hide kits as the server does
                "items": [16309,16310,16311,16300,16303],   # objs worn (male models, recolours, opcode 125 offset)
                "models": [],                       # raw model ids added as they are (NPCs: the npc's model list)
+               "region": 12613, "planes": [0, 1],  # a map square's floors and scenery (scene.py) standing on
+               "centre": [29, 31], "room": true,   # that corner of its tiles, "models" there too, on the first
+               "pose": 12020,                      # frame of this seq; "room": no grid
                "recol": {"src": dst},              # extra recolour over everything (NPC recolours)
                "scaleXZ": 128, "scaleY": 128,      # optional: an NPC's resize (opcodes 97, 98; 128 = 1), applied after animating
                "bas": 1,                           # stand/walk/run from this BAS (render anim) ...
@@ -28,7 +31,7 @@ Writes <out>/data/<outfit>.<anim>.js and <out>/data/item.<id>.js (each calls VIE
 <out>/data/index.js (VIEWER.index = the outfits, anims and items), the pictures into <out>/src and the page as
 <out>/index.html; pack.py makes the three publishable files of it. Payload arrays are gzip + base64:
  mesh: v (Int16 x,y,z per vertex, the client's axes: y down), f (Uint16 a,b,c per face), c (Uint8 r,g,b per face),
-       gl (Uint16 faces that glow, when any), f32 (f and gl are Uint32: past 65535), pr (Uint8 priority per face, when
+       gl (Uint16 faces that glow, when any), al (Uint8 alpha per face, 0 solid, when any is not), f32 (f and gl are Uint32: past 65535), pr (Uint8 priority per face, when
        they differ), tx (Uint16 texture per face, 65535 none) and uv (Float32 u,v per corner), when any face is textured
  anim: frames (Int16, unique frames x vertices x 3), seq (frame index per step), lens (client ticks of 20 ms per step)
 Frames are applied as the RT4 client applies them (AnimFrame decode, SoftwareModel.transformBone over the merged
@@ -36,7 +39,7 @@ model's labels), so a mis-rigged part shows exactly as in game."""
 import sys, os, json, base64, gzip, struct, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import rsmodel as rm, osrs_cache as oc, bases, anim, obj530, bas as basmod
+import rsmodel as rm, osrs_cache as oc, bases, anim, obj530, bas as basmod, scene
 
 CFG = os.path.join(HERE, '..', '..', 'data', 'configs', 'item_configs.json')
 _ITEMCFG = None
@@ -99,6 +102,8 @@ def compose(o):
         parts.append(worn(oid))
     body = [rm.load('530', m) for k in kits for m in anim.idk(k)]
     raw = [rm.load('530', mid) for mid in o.get('models', [])]
+    if 'pose' in o: raw = [posed(rm.merge(*raw), o['pose'])]
+    if 'region' in o: raw.append(scene.region(o['region'], o.get('planes', [0]), o.get('centre', (32, 32))))
     m = rm.merge(*(body + parts + raw))
     rec = {int(k): v for k, v in o.get('recol', {}).items()}
     if rec: m = rm.recolour(m, lambda i, c: rec.get(c, c))
@@ -132,6 +137,7 @@ def mesh(m, keep):
     wide = len(m.v) > 0xFFFF or len(keep) > 0xFFFF  # a room: 32-bit indices
     out = {'nv': len(m.v), 'v': b64(v, 'h'), 'f': b64(f, 'I' if wide else 'H'), 'c': b64(c, 'B'), **({'f32': 1} if wide else {})}
     if len({m.pri[k] for k in keep}) > 1: out['pr'] = b64([m.pri[k] for k in keep], 'B')  # the client paints by priority
+    if any(m.alpha[k] for k in keep): out['al'] = b64([m.alpha[k] for k in keep], 'B')  # see-through faces
     gl = [i for i, k in enumerate(keep) if m.col[k] in GLOW]
     if gl: out['gl'] = b64(gl, 'I' if wide else 'H')
     # textured faces: their texture (65535 none) and its (u, v) at each corner, white under the image
@@ -142,6 +148,14 @@ def mesh(m, keep):
         out['uv'] = b64([x for k, t in zip(keep, tx) for x in (muv[k] if t != 65535 else (0.0,) * 6)], 'f')
         USED.update(t for t in tx if t != 65535)
     return out
+
+
+def posed(m, seq):
+    """m on seq's first frame, still"""
+    d, bid, b = bases.base_of_seq(rm.R530_ROOT, seq)
+    types, groups = bases.parse_base(b, True)
+    f = d['frames'][0]
+    return anim.apply(m, anim.frame(oc.files(0, f >> 16)[f & 0xffff], types), types, groups)
 
 
 def bake(m, seq):
@@ -163,7 +177,7 @@ def spot(sp):
     rec = {int(k): v for k, v in sp.get('recol', {}).items()}
     if rec: m = rm.recolour(m, lambda i, c: rec.get(c, c))
     keep = [i for i in range(len(m.f)) if m.alpha[i] < 250]
-    out = mesh(m, keep)
+    out = mesh(m, keep); out.pop('al', None)  # a spot is drawn at one alpha, its faces' middle
     out['alpha'] = sum(m.alpha[i] for i in keep) / max(1, len(keep))  # 0 opaque .. 255 clear
     # the client animates the spot's model, then scales it (128 = 1) and lifts it by the graphic's height
     out['scale'] = sp.get('scaleX', sp.get('scale', 128)) / 128; out['scaleY'] = sp.get('scaleY', sp.get('scale', 128)) / 128
@@ -248,7 +262,7 @@ def main(spec_path, out):
                                               'seq': [0], 'lens': [50], 'seqid': -1})
             names.append('still')
         index['outfits'].append({'name': o['name'], 'label': o.get('label', o['name']), 'anims': names,
-                                 'items': o.get('items', []), **({'view': o['view']} if 'view' in o else {})})
+                                 'items': o.get('items', []), **{k: o[k] for k in ('view', 'room') if k in o}})
         print(o['name'], len(m.v), 'verts', names, flush=True)
     for oid in spec.get('items', []):
         d = icon_png(oid, os.path.join(out, 'data', f'icon.{oid}.png'))

@@ -1,0 +1,309 @@
+{
+ "outfits": [
+  {
+   "name": "maiden",
+   "label": "The Maiden of Sugadinti",
+   "kind": "npc",
+   "models": [
+    74000
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12020
+    },
+    {
+     "name": "blood attack",
+     "seq": 12021
+    },
+    {
+     "name": "tornado",
+     "seq": 12022
+    }
+   ],
+   "view": {
+    "dist": 2100,
+    "pitch": 8,
+    "y": 480
+   }
+  },
+  {
+   "name": "maiden-70",
+   "label": "The Maiden of Sugadinti: 70% health",
+   "kind": "npc",
+   "models": [
+    74001
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12020
+    },
+    {
+     "name": "blood attack",
+     "seq": 12021
+    },
+    {
+     "name": "tornado",
+     "seq": 12022
+    }
+   ],
+   "view": {
+    "dist": 2100,
+    "pitch": 8,
+    "y": 480
+   }
+  },
+  {
+   "name": "maiden-50",
+   "label": "The Maiden of Sugadinti: 50% health",
+   "kind": "npc",
+   "models": [
+    74002
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12020
+    },
+    {
+     "name": "blood attack",
+     "seq": 12021
+    },
+    {
+     "name": "tornado",
+     "seq": 12022
+    }
+   ],
+   "view": {
+    "dist": 2100,
+    "pitch": 8,
+    "y": 480
+   }
+  },
+  {
+   "name": "maiden-30",
+   "label": "The Maiden of Sugadinti: 30% health",
+   "kind": "npc",
+   "models": [
+    74003
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12020
+    },
+    {
+     "name": "blood attack",
+     "seq": 12021
+    },
+    {
+     "name": "tornado",
+     "seq": 12022
+    }
+   ],
+   "view": {
+    "dist": 2100,
+    "pitch": 8,
+    "y": 480
+   }
+  },
+  {
+   "name": "maiden-dying",
+   "label": "The Maiden of Sugadinti: dying",
+   "kind": "npc",
+   "models": [
+    74004
+   ],
+   "anims": [
+    {
+     "name": "death",
+     "seq": 12023
+    }
+   ],
+   "view": {
+    "dist": 2100,
+    "pitch": 8,
+    "y": 480
+   }
+  },
+  {
+   "name": "maiden-dead",
+   "label": "The Maiden of Sugadinti: her last form",
+   "kind": "npc",
+   "models": [
+    74005
+   ],
+   "anims": [
+    {
+     "name": "death",
+     "seq": 12024
+    }
+   ],
+   "view": {
+    "dist": 2100,
+    "pitch": 8,
+    "y": 480
+   }
+  },
+  {
+   "name": "matomenos",
+   "label": "Nylocas Matomenos",
+   "kind": "npc",
+   "models": [
+    74006
+   ],
+   "recol": {
+    "960": 8088,
+    "33728": 9098,
+    "22443": 8076,
+    "11200": 10159,
+    "56256": 7700,
+    "50099": 7106
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12026
+    },
+    {
+     "name": "walk",
+     "seq": 12025
+    },
+    {
+     "name": "heals her",
+     "seq": 12028
+    },
+    {
+     "name": "death",
+     "seq": 12027
+    }
+   ]
+  },
+  {
+   "name": "blood-spawn",
+   "label": "Blood spawn",
+   "kind": "npc",
+   "models": [
+    74007
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12030
+    },
+    {
+     "name": "walk",
+     "seq": 12029
+    },
+    {
+     "name": "death",
+     "seq": 12031
+    }
+   ]
+  },
+  {
+   "name": "fx-tornado",
+   "label": "Her tornado (on its way)",
+   "kind": "effect",
+   "models": [
+    74008
+   ],
+   "anims": [
+    {
+     "name": "flight",
+     "seq": 12032
+    }
+   ]
+  },
+  {
+   "name": "fx-blood",
+   "label": "Blood thrown",
+   "kind": "effect",
+   "models": [
+    74009
+   ],
+   "anims": [
+    {
+     "name": "flight",
+     "seq": 12034
+    }
+   ]
+  },
+  {
+   "name": "fx-pool",
+   "label": "Blood on the floor",
+   "kind": "effect",
+   "models": [
+    74010
+   ],
+   "anims": [
+    {
+     "name": "pool",
+     "seq": 12033
+    }
+   ]
+  },
+  {
+   "name": "room",
+   "label": "The Maiden in her room",
+   "kind": "room",
+   "region": 12613,
+   "planes": [
+    0,
+    1
+   ],
+   "room": true,
+   "view": {
+    "dist": 3900,
+    "pitch": 38,
+    "y": 200,
+    "yaw": 35
+   },
+   "models": [
+    74000
+   ],
+   "centre": [
+    29,
+    31
+   ],
+   "anims": [],
+   "pose": 12020
+  }
+ ],
+ "extra": {
+  "title": "The Theatre of Blood: the Maiden",
+  "outfitSources": {
+   "maiden": [
+    "src/maiden.png"
+   ],
+   "maiden-70": [
+    "src/maiden_70.png"
+   ],
+   "maiden-50": [
+    "src/maiden_50.png"
+   ],
+   "maiden-30": [
+    "src/maiden_30.png"
+   ],
+   "maiden-dying": [
+    "src/maiden_30.png"
+   ],
+   "matomenos": [
+    "src/matomenos.png"
+   ],
+   "blood-spawn": [
+    "src/blood_spawn.png"
+   ],
+   "room": [
+    "src/maiden_fight.png"
+   ],
+   "fx-tornado": [
+    "src/maiden_fight.png"
+   ],
+   "fx-pool": [
+    "src/maiden_fight.png"
+   ]
+  }
+ }
+}
