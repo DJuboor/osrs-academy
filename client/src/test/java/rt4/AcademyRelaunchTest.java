@@ -61,6 +61,19 @@ public class AcademyRelaunchTest {
 	}
 
 	@Test
+	public void aMacAppKeepsItsNameAndIconInTheDock() throws Exception {
+		File home = file("My Game.app/Contents/runtime/Contents/Home/bin"), icon = file("My Game.app/Contents/Resources/AppIcon.icns");
+		assertTrue(home.mkdirs() && icon.getParentFile().mkdirs());
+		write(icon, "icon");
+		List<String> again = Arrays.asList(new File(home, "java").getPath(), "-jar", "client.jar");
+		List<String> docked = AcademyRelaunch.dock(again);
+		assertEquals(Arrays.asList(again.get(0), "-Xdock:name=My Game", "-Xdock:icon=" + icon.getPath(), "-jar", "client.jar"), docked);
+		assertEquals("not twice", docked, AcademyRelaunch.dock(docked));
+		List<String> elsewhere = Arrays.asList("/usr/lib/jvm/bin/java", "-jar", "client.jar");
+		assertEquals(elsewhere, AcademyRelaunch.dock(elsewhere));
+	}
+
+	@Test
 	public void aJarWithoutASignatureLeavesNoneBehind() throws Exception {
 		assertTrue(file("client.jar.sig").delete()); // the app's own jar, which the Mac launcher takes as it is
 		write(file("client.jar.old.sig"), "an earlier update's");
