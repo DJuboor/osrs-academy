@@ -466,6 +466,7 @@ export class Replay {
     /** The render distance and camera height kept outside an arena, put back when the replay closes. */
     private reachWas?: [number, number];
     error = "";
+    private stopped = false;
     /** Bumped on any change the panels show. */
     version = 0;
     /** The tick shown, and how it plays: [speed] the milliseconds a tick takes, the game's own 600 first. */
@@ -632,6 +633,7 @@ export class Replay {
             const r = await (early.get(u) ?? fetchReplay(u));
             early.delete(u);
             const d = await r.json();
+            if (this.stopped) return; // another was picked meanwhile: the scene is its own
             if (!r.ok || !d?.frames?.length)
                 throw new Error(d?.error || "Unreadable.");
             d.labels ??= duelLabels(d);
@@ -727,6 +729,7 @@ export class Replay {
     }
 
     stop(): void {
+        this.stopped = true;
         this.stopTap?.();
         this.renderer.canvas.removeEventListener("pointermove", this.point);
         this.renderer.canvas.removeEventListener("pointerleave", this.leave);
