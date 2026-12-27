@@ -57,6 +57,7 @@ defaults:
   tasks_in_person: true              # new Slayer and skilling tasks only from the masters (or by NPC Contact), as in OSRS: no "Get new task" on gems, rings, helmets
   green_thumb_on_task: true          # the Skilling master's Green thumb protects only what is planted on a Farming task
   skilling_points_by_level: true     # a skilling task pays 1 to 12 points by the level in its skill, as the Slayer masters pay, not 10 at every level
+  skilling_top_tiers: true           # skilling tasks from the three highest a skill offers the player, seldom the same skill or task in a row
   player_reports: true               # the staff portal's Player reports tab: the world's bug reports and ideas, kept on this host
   staff_tools: true                  # its Overview, Players, Bot watch and Gold tabs: who needs a look, account controls, likely bots flagged, whose wealth came from where
   new_account_posts: false           # true: each new account and character to a staff-only Discord channel, coloured by how many share its address

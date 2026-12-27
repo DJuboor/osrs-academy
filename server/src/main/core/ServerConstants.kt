@@ -400,6 +400,10 @@ class ServerConstants {
          *  (world.skilling_points_by_level; content.skill.SkillingTasks.base); off, 10 points at every level */
         @JvmField
         var SKILLING_POINTS_BY_LEVEL = false
+        /** academy: whether the Skilling master gives a skill's three highest tasks the player can do, seldom the same skill
+         *  or task twice in a row (world.skilling_top_tiers; content.skill.TopTiers); off, any task, weighted towards their level */
+        @JvmField
+        var SKILLING_TOP_TIERS = false
         /** academy: the staff portal's Player reports tab (world.player_reports): an administrator reads the world's bug
          *  reports and feature requests from its outbox and marks them handled (platform.live.PlayerReports), for a host
          *  whose reports stay on it (no reports_s3) */

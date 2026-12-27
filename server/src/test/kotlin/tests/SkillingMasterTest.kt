@@ -56,6 +56,50 @@ class SkillingMasterTest {
         Assertions.assertTrue(SkillingTasks.weight(player, Target.GOLD_ORE) > SkillingTasks.weight(player, Target.COPPER_ORE), "near its level weighs more")
     }
 
+    private fun topTiers(test: () -> Unit) {
+        core.ServerConstants.SKILLING_TOP_TIERS = true
+        try { test() } finally { core.ServerConstants.SKILLING_TOP_TIERS = false }
+    }
+
+    /** With the host's switch he gives each skill as often, from its three highest tiers, and seldom repeats himself. */
+    @Test fun givesTheTopTiersWithoutRunsOfASkillOrATaskWithTheHostsSwitch() = topTiers {
+        for (skill in Kind.values().map { it.skill }.distinct()) player.skills.setStaticLevel(skill, 99)
+        val tiers = Target.values().filter { SkillingTasks.canAssign(player, it) }.groupBy { it.kind.skill }
+            .mapValues { (_, t) -> t.map { it.level }.distinct().sortedDescending() }
+        val given = List(20_000) { state.amount = 0; SkillingTasks.newTask(player); state.task!! }
+        val share = given.groupingBy { tiers[it.kind.skill]!!.indexOf(it.level) }.eachCount().toSortedMap().mapValues { it.value / 20_000.0 }
+        Assertions.assertEquals(setOf(0, 1, 2), share.keys, "a skill's three highest tiers only")
+        for ((tier, about) in listOf(0.5, 0.3, 0.2).withIndex()) Assertions.assertEquals(about, share[tier]!!, 0.04, "tier $tier of $share")
+        for ((skill, n) in given.groupingBy { it.kind.skill }.eachCount()) Assertions.assertEquals(1.0 / tiers.size, n / 20_000.0, 0.02, Skills.SKILL_NAME[skill])
+        val skills = given.map { it.kind.skill }
+        Assertions.assertTrue(skills.zipWithNext().count { (a, b) -> a == b } < 20_000 * 0.05, "a skill twice in a row is rare")
+        Assertions.assertTrue(skills.windowed(3).none { it.distinct().size == 1 }, "and never three times")
+        Assertions.assertTrue(given.zipWithNext().none { (a, b) -> a == b }, "never the same task again at once")
+        for ((_, own) in given.groupBy { it.kind.skill }) Assertions.assertTrue(own.windowed(3).none { it.distinct().size == 1 }, "nor three times running in its skill")
+    }
+
+    /** The skill a player pays for comes however often it is chosen, and leaves the master's own choice of skills alone. */
+    @Test fun aSkillPaidForIsNotHeldBackWithTheHostsSwitch() = topTiers {
+        for (skill in Kind.values().map { it.skill }.distinct()) player.skills.setStaticLevel(skill, 99)
+        state.points = 1000
+        state.recentSkills.addAll(listOf(Skills.FISHING, Skills.FISHING))
+        val chosen = List(20) { state.amount = 0; content.skill.SkillingPerks.pickSkill(player, Skills.FISHING); state.active!! }
+        Assertions.assertTrue(chosen.all { it.kind == Kind.FISH })
+        Assertions.assertTrue(chosen.zipWithNext().none { (a, b) -> a == b }, "though not the same fish again at once")
+        Assertions.assertEquals(listOf(Skills.FISHING, Skills.FISHING), state.recentSkills)
+    }
+
+    @Test fun onlyWhatIsHeldBackIsStillGivenAndTheSaveRemembersTheLastTasks() = topTiers {
+        state.blockedSkills.addAll(Kind.values().map { it.skill }.distinct() - Skills.WOODCUTTING)
+        repeat(4) { state.amount = 0; SkillingTasks.newTask(player); Assertions.assertEquals(Target.LOGS, state.active) }
+        val save = org.json.simple.JSONObject()
+        content.skill.SkillingSave().savePlayer(player, save)
+        player.removeAttribute("academy:skilling")
+        content.skill.SkillingSave().parsePlayer(player, org.json.simple.parser.JSONParser().parse(save.toJSONString()) as org.json.simple.JSONObject)
+        Assertions.assertEquals(listOf(Skills.WOODCUTTING, Skills.WOODCUTTING), state.recentSkills)
+        Assertions.assertEquals(mapOf(Skills.WOODCUTTING to listOf(Target.LOGS, Target.LOGS)), state.recentTasks)
+    }
+
     @Test fun progressCountsOnlyItsOwnGathers() {
         SkillingTasks.assign(player, Target.IRON_ORE)
         state.amount = 10
