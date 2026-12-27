@@ -119,6 +119,12 @@ val NEW_MODELS = listOf(
     NewModel(45490, 28834),                     // Zamorak halo, dialogue head (female)
     NewModel(45491, 28846),                     // Guthix halo, dialogue head (male)
     NewModel(45492, 28836),                     // Guthix halo, dialogue head (female)
+    NewModel(45493, 46564),                     // Adventurer's hood (t1), dialogue head (male)
+    NewModel(45494, 46566),                     // Adventurer's hood (t1), dialogue head (female)
+    NewModel(45495, 46562),                     // Adventurer's hood (t2), dialogue head (male)
+    NewModel(45496, 46565),                     // Adventurer's hood (t2), dialogue head (female)
+    NewModel(45497, 46563),                     // Adventurer's hood (t3), dialogue head (male)
+    NewModel(45498, 46567),                     // Adventurer's hood (t3), dialogue head (female)
     // OSRS's Max cape and hood and its Fire max cape and hood (content.skill.skillcapes.MaxCape)
     NewModel(45690, 29630),                     // max cape, inventory
     NewModel(45691, 29616),                     // max cape, worn (male)
@@ -1099,7 +1105,7 @@ val QUESTING_OBJS: List<NewObj> get() {
         val top = m + 3
         val trousers = top + 3
         listOf(
-            NewObj(16200 + 4 * t, from = 9814, name = "Adventurer's hood (t${t + 1})", options = wear, wearable = true, osrs = questingLook(m, 822, 150, 108, 2, -8)),
+            NewObj(16200 + 4 * t, from = 9814, name = "Adventurer's hood (t${t + 1})", options = wear, wearable = true, osrs = questingLook(m, 822, 150, 108, 2, -8).copy(maleHead = 45493 + 2 * t, femaleHead = 45494 + 2 * t)),
             NewObj(16201 + 4 * t, from = 544, name = "Adventurer's top (t${t + 1})", options = wear, wearable = true, osrs = questingLook(top, 1254, 500, 0, 3, -6)),
             NewObj(16202 + 4 * t, from = 1095, name = "Adventurer's trousers (t${t + 1})", options = wear, wearable = true, osrs = questingLook(trousers, 1556, 572, 0, 0, -3)),
             NewObj(16203 + 4 * t, from = 3105, name = "Adventurer's boots (t${t + 1})", options = wear, wearable = true, osrs = questingLook(52809, 757, 152, 160, 1, -5), recolour = boots[t]),
