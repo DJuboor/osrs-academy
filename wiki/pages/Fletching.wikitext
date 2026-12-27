@@ -10,7 +10,7 @@ Cut the bow from a log, then add a [[bow string]]. Each half pays the same.
 {{Products|Fletching|shortbow (u),longbow (u),unstrung comp}}
 
 == Arrows ==
-Cut a log into 15 [[arrow shaft]]s, add [[feather]]s, then arrowtips. Experience is for each arrow, and an action makes 15.
+Cut a log into [[arrow shaft]]s, add [[feather]]s, then arrowtips. Better logs make more shafts: 15 from logs (level 1), 30 from oak (15), 45 from willow (30), 60 from maple (45), 75 from yew (60) and 90 from magic (75). Experience is for each arrow, and an action makes 15.
 {{Products|Fletching|arrow,-ogre arrow}}
 Broad arrows need the Broader fletching unlock from [[Slayer rewards]]. [[Big Chompy Bird Hunting]] teaches ogre arrows and the ogre bow.
 

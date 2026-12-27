@@ -79,7 +79,7 @@ object Recipes {
             addAt(out, name, inputs, outputs, { ticks.toDouble() }, level, batch, runes, skill, xp)
         // Fletching: the scripts make a set per action, a batch of sets an action (Batching.process)
         for (l in LogCraftInfo.values()) {
-            val n = when (l) { LogCraftInfo.ARROW_SHAFT -> 15; LogCraftInfo.OGRE_ARROW_SHAFT -> 4; else -> 1 }
+            val n = if (l == LogCraftInfo.OGRE_ARROW_SHAFT) 4 else l.amount
             add("fletch ${l.name}", listOf(Item(l.logItemId)) + (if (l == LogCraftInfo.OGRE_COMP_BOW) listOf(Item(Items.WOLF_BONES_2859)) else emptyList()),
                 listOf(Item(l.finishedItemId, n)), 3, l.level, Batch.PROCESS, xp = l.experience)
         }

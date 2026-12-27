@@ -105,14 +105,14 @@ public final class SlashWebPlugin extends OptionHandler {
 	private Item getWeapon(final Player player, final Container container) {
 		Item item = container instanceof EquipmentContainer ? container.get(EquipmentContainer.SLOT_WEAPON) : null;
 		if (container instanceof EquipmentContainer) {
-			return checkEquipmentWeapon(player, item);
+			return checkEquipmentWeapon(item);
 		}
 		for (Item i : container.toArray()) {
 			if (i == null) {
 				continue;
 			}
 			if (i.getDefinition().hasAction("wield") || i.getDefinition().hasAction("equip")) {
-				item = checkEquipmentWeapon(player, i);
+				item = checkEquipmentWeapon(i);
 				if (item != null) {
 					return item;
 				}
@@ -125,11 +125,10 @@ public final class SlashWebPlugin extends OptionHandler {
 
 	/**
 	 * Checks an equipment weapon.
-	 * @param player the player.
 	 * @param item the item.
-	 * @return {@code Item} the item.
+	 * @return {@code Item} the item, or null when it has no slash style.
 	 */
-	private Item checkEquipmentWeapon(final Player player, final Item item) {
+	public static Item checkEquipmentWeapon(final Item item) {
 		if (item != null) {
 			WeaponInterfaces inter = WeaponInterface.getWeaponInterface(item);
 			if (inter == null) {

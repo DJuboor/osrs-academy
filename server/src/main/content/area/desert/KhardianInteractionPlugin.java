@@ -1,6 +1,9 @@
 package content.area.desert;
 
+import content.scenery.SlashWebPlugin;
 import core.cache.def.impl.SceneryDefinition;
+import core.game.container.impl.EquipmentContainer;
+import core.game.node.entity.combat.equipment.WeaponInterface;
 import core.plugin.Initializable;
 import core.game.node.entity.skill.Skills;
 import core.game.interaction.OptionHandler;
@@ -58,8 +61,8 @@ public final class KhardianInteractionPlugin extends OptionHandler {
 	public boolean handle(Player player, Node node, String option) {
 		switch (option) {
 		case "cut":
-			if (!player.getInventory().containsItem(KNIFE)) {
-				player.getPacketDispatch().sendMessage("You need a knife to cut this Cactus...");
+			if (!canCut(player)) {
+				player.getPacketDispatch().sendMessage("You need a knife or a slash weapon to cut this Cactus...");
 				return true;
 			}
 			boolean failed = false;
@@ -85,6 +88,27 @@ public final class KhardianInteractionPlugin extends OptionHandler {
 			break;
 		}
 		return true;
+	}
+
+	/**
+	 * Whether the player has a knife or a slash weapon, worn or carried, as a web asks; a whip doesn't cut a cactus.
+	 * @param player the player.
+	 * @return {@code True} if so.
+	 */
+	private static boolean canCut(final Player player) {
+		if (player.getInventory().containsItem(KNIFE) || slashes(player.getEquipment().get(EquipmentContainer.SLOT_WEAPON))) {
+			return true;
+		}
+		for (Item item : player.getInventory().toArray()) {
+			if (item != null && (item.getDefinition().hasAction("wield") || item.getDefinition().hasAction("equip")) && slashes(item)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean slashes(final Item item) {
+		return SlashWebPlugin.checkEquipmentWeapon(item) != null && WeaponInterface.getWeaponInterface(item) != WeaponInterface.WeaponInterfaces.WHIP;
 	}
 
 	/**
