@@ -22,7 +22,7 @@ package academy.cache
  * stab OSRS's ghrazi rapier's (8145), both on OSRS's player framebase 0. The staff of light (RS's of 2010, an ice
  * strykewyrm's drop) has 2013's models and OSRS's special; Power of Light's ring is 2013's see-through sphere
  * (54045, from spot 2320) stretched tall, pale gold, which the server keeps up for the minute.
- * Ids: objs 16300-16329, models 54000-54034 and 54036-54045, seqs 11360-11364, spots 2200-2201, framesets 2900-2903, framebases
+ * Ids: objs 16300-16329, models 54000-54045, seqs 11360-11364, spots 2200-2201, framesets 2900-2903, framebases
  * 2600-2601 (framesets 2900-2999 and framebases 2600-2699 are this work's block).
  */
 
@@ -61,6 +61,7 @@ val TIER90_MODELS = listOf(
     NewModel(54031, file = "small_plate.dat"),
     NewModel(54032, file = "staff_of_light_inv.dat"), NewModel(54033, file = "staff_of_light_worn.dat"), // the staff of light (2013's item 15486)
     NewModel(54034, file = "staff_of_light_worn.dat"), // its female worn: the same model, as 2013's
+    NewModel(54035, file = "malevolent_helm_head.dat"), // the helm in dialogue, both (2013's 91328, whose labels are 530's heads')
     NewModel(54036, file = "drygore_rapier_broken_inv.dat"), // the broken drygores' own inventory models (2013's)
     NewModel(54037, file = "drygore_longsword_broken_inv.dat"),
     NewModel(54038, file = "drygore_mace_broken_inv.dat"),
@@ -109,7 +110,7 @@ val TIER90_OBJS = listOf(
     NewObj(16306, from = 1201, name = "Malevolent kiteshield", options = listOf("Wear", null, "Check", null, "Drop"), wearable = true, params = worn("Check"), osrs = OsrsLook(54012, 54013, 54013, zoom = 2136, xan = 515, yan = 6, zan = 0, xoff = 3, yoff = 3, femaleShift = Triple(-3, -11, 6)), value = 1200000, stockMarket = true),
     NewObj(16307, from = 1201, name = "Merciless kiteshield", options = listOf("Wear", null, "Check", null, "Drop"), wearable = true, params = worn("Check"), osrs = OsrsLook(54014, 54015, 54015, zoom = 1880, xan = 515, yan = 6, zan = 0, xoff = 5, yoff = 0, femaleShift = Triple(-3, -11, 6)), value = 1200000, stockMarket = true),
     NewObj(16308, from = 1201, name = "Vengeful kiteshield", options = listOf("Wear", null, "Check", null, "Drop"), wearable = true, params = worn("Check"), osrs = OsrsLook(54016, 54017, 54017, zoom = 1752, xan = 515, yan = 6, zan = 0, xoff = 1, yoff = -1, femaleShift = Triple(-3, -11, 6)), value = 1200000, stockMarket = true),
-    NewObj(16309, from = 1163, name = "Malevolent helm", options = listOf("Wear", null, "Check", null, "Drop"), wearable = true, params = worn("Check"), osrs = OsrsLook(54018, 54019, 54020, zoom = 868, xan = 127, yan = 172, zan = 1, xoff = 0, yoff = -9), value = 400000, stockMarket = true),
+    NewObj(16309, from = 1163, name = "Malevolent helm", options = listOf("Wear", null, "Check", null, "Drop"), wearable = true, params = worn("Check"), osrs = OsrsLook(54018, 54019, 54020, zoom = 868, xan = 127, yan = 172, zan = 1, xoff = 0, yoff = -9, maleHead = 54035), value = 400000, stockMarket = true),
     NewObj(16310, from = 1127, name = "Malevolent cuirass", options = listOf("Wear", null, "Check", null, "Drop"), wearable = true, params = worn("Check"), osrs = OsrsLook(54021, 54022, 54023, zoom = 1782, xan = 523, yan = 7, zan = 1, xoff = 3, yoff = 1), value = 1100000, stockMarket = true),
     NewObj(16311, from = 1079, name = "Malevolent greaves", options = listOf("Wear", null, "Check", null, "Drop"), wearable = true, params = worn("Check"), osrs = OsrsLook(54024, 54025, 54026, zoom = 1782, xan = 463, yan = 0, zan = 1, xoff = 0, yoff = 1), value = 800000, stockMarket = true),
     NewObj(16312, from = 1590, name = "Malevolent energy", options = listOf(null, null, null, null, "Drop"), wearable = false, osrs = OsrsLook(54027, -1, -1, zoom = 855, xan = 422, yan = 1778, zan = 0, xoff = 1, yoff = 3), value = 150000, stockMarket = true, stackable = true),
