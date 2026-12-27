@@ -125,6 +125,21 @@ public final class AcademyRelaunch {
 		return c;
 	}
 
+	/** [command] with the Mac app's own name and icon in the Dock, when its java is inside one: a running java does not say it was given them, and without them it stands there as Java. */
+	static List<String> dock(List<String> command) {
+		File app = new File(command.get(0));
+		while (app != null && !app.getName().endsWith(".app")) {
+			app = app.getParentFile();
+		}
+		File icon = new File(app, "Contents/Resources/AppIcon.icns");
+		if (app == null || !icon.isFile() || command.stream().anyMatch(s -> s.startsWith("-Xdock:"))) {
+			return command;
+		}
+		List<String> c = new ArrayList<>(command);
+		c.addAll(1, Arrays.asList("-Xdock:name=" + app.getName().replace(".app", ""), "-Xdock:icon=" + icon.getPath()));
+		return c;
+	}
+
 	/** The command for the JVM between the two clients: [main], from the staged jar, told this client's pid and how to start it again. */
 	static List<String> helper(String java, long pid, File jar, File staged, List<String> again) {
 		List<String> c = new ArrayList<>(Arrays.asList(java, "-Djava.awt.headless=true", "-cp", staged.getPath(), AcademyRelaunch.class.getName(),
@@ -163,7 +178,7 @@ public final class AcademyRelaunch {
 	public static void main(String[] a) {
 		boolean ok = false;
 		try {
-			ok = apply(Long.parseLong(a[0]), new File(a[1]), new File(a[2]), Arrays.asList(a).subList(3, a.length), WATCH_MS);
+			ok = apply(Long.parseLong(a[0]), new File(a[1]), new File(a[2]), dock(Arrays.asList(a).subList(3, a.length)), WATCH_MS);
 		} catch (Throwable t) {
 			System.err.println("update: not applied: " + t);
 		}
