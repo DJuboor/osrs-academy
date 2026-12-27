@@ -37,6 +37,10 @@ class SkillingState {
     /** A save from before Task storage was removed: its stored task and amount, read once by TaskStorageRefund, not saved. */
     var legacyStored: Target? = null
     var legacyStoredAmount = 0
+    /** The skills of the last tasks the master chose, newest last; not one the player paid to choose ([TopTiers]). */
+    val recentSkills = ArrayList<Int>()
+    /** The last tasks given in each skill, newest last, chosen or not ([TopTiers]). */
+    val recentTasks = HashMap<Int, List<Target>>()
     /** [SkillingUnlock] names. */
     val unlocks = LinkedHashSet<String>()
 
@@ -67,9 +71,10 @@ object SkillingTasks {
     /** A target's weight: 1 far below the player's level, up to [NEAR] + 1 at it. */
     fun weight(player: Player, target: Target) = 1 + max(0, NEAR - (level(player, target) - target.level))
 
-    /** A target for [player], weighted towards their level, in [skill] when one is given (Pick a skill); null when nothing can be assigned. */
+    /** A target for [player], weighted towards their level or as [TopTiers] says, in [skill] when one is given (Pick a skill); null when nothing can be assigned. */
     fun pick(player: Player, skill: Int? = null): Target? {
         val pool = Target.values().filter { canAssign(player, it) && (skill == null || it.kind.skill == skill) }
+        if (ServerConstants.SKILLING_TOP_TIERS) return TopTiers.pick(of(player), pool)
         var roll = RandomFunction.random(pool.sumOf { weight(player, it) })
         for (t in pool) {
             roll -= weight(player, t)
@@ -87,9 +92,10 @@ object SkillingTasks {
         return (r[0] * 2 * target.scale).roundToInt()..(r[1] * 2 * target.scale).roundToInt()
     }
 
-    /** Gives [target] as the task, its count from [range] and the preset's task size, as Slayer's (SlayerUtils.assign); longer with its skill's extend. */
-    fun assign(player: Player, target: Target) {
+    /** Gives [target] as the task, its count from [range] and the preset's task size, as Slayer's (SlayerUtils.assign); longer with its skill's extend. [paid]: the player chose its skill (Pick a skill). */
+    fun assign(player: Player, target: Target, paid: Boolean = false) {
         val s = of(player)
+        if (ServerConstants.SKILLING_TOP_TIERS) TopTiers.given(s, target, paid)
         val r = range(target, level(player, target))
         s.task = target
         s.amount = (platform.scaling.Scaling.count(RandomFunction.random(r.first, r.last)) * SkillingExtend.factor(player, target.kind.skill)).roundToInt()
@@ -302,6 +308,8 @@ class SkillingSave : PersistPlayer {
             if (s.blockedSkills.isNotEmpty()) it["blockedSkills"] = JSONArray().also { a -> s.blockedSkills.forEach { k -> a.add(k.toString()) } }
             if (s.storageRefunded) it["storageRefunded"] = true
             if (s.gemGiven) it["gemGiven"] = true
+            if (s.recentSkills.isNotEmpty()) it["recentSkills"] = JSONArray().also { a -> s.recentSkills.forEach { k -> a.add(k.toString()) } }
+            if (s.recentTasks.isNotEmpty()) it["recentTasks"] = JSONArray().also { a -> s.recentTasks.values.flatten().forEach { t -> a.add(t.name) } }
             it["unlocks"] = JSONArray().also { a -> a.addAll(s.unlocks) }
         }
     }
@@ -319,6 +327,8 @@ class SkillingSave : PersistPlayer {
         s.completed = int("completed")
         (json["blocked"] as? JSONArray)?.forEach { n -> runCatching { Target.valueOf(n.toString()) }.getOrNull()?.let { s.blocked.add(it) } }
         (json["blockedSkills"] as? JSONArray)?.forEach { n -> n.toString().toIntOrNull()?.let { s.blockedSkills.add(it) } }
+        (json["recentSkills"] as? JSONArray)?.forEach { n -> n.toString().toIntOrNull()?.let { s.recentSkills.add(it) } }
+        (json["recentTasks"] as? JSONArray)?.mapNotNull { n -> runCatching { Target.valueOf(n.toString()) }.getOrNull() }?.groupBy { it.kind.skill }?.let { s.recentTasks.putAll(it) }
         s.storageRefunded = json["storageRefunded"] == true
         s.gemGiven = json["gemGiven"] == true
         s.legacyStored = target("stored")

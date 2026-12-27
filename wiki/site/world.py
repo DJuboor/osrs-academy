@@ -48,7 +48,9 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             # and Green thumb only for what is planted on a Farming task (ServerConstants.GREEN_THUMB_ON_TASK)
             "green_thumb_on_task": False,
             # and skilling tasks that pay by the level in their skill (ServerConstants.SKILLING_POINTS_BY_LEVEL)
-            "skilling_points_by_level": False}
+            "skilling_points_by_level": False,
+            # and skilling tasks from a skill's three highest tiers (ServerConstants.SKILLING_TOP_TIERS)
+            "skilling_top_tiers": False}
 TICK_MS = {6: 400, 7: 100}  # worldconf.TICK_MS by world id
 # where a world's preset differs from prod's Express on a dial in DEFAULTS: dev runs Research (presets.json)
 WORLD_DIALS = {7: {"skill_success_multiplier": 2.0, "slayer_points": 20.0, "farming_growth": 10.0, "skill_xp": {},
