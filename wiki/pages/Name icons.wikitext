@@ -30,4 +30,6 @@ Moderators and administrators keep the game's own crowns.
 
 A player shows the first that applies of: a crown, the chip of the program playing them, their ironman helm, <!--ai-->the co-pilot, <!--/ai-->mobile, a person.<!--ai--> So an ironman whose co-pilot is on shows the helm, and the label adds "co-pilot on".<!--/ai-->
 
+In clan chat, the Global channel and private messages, a person's name has no icon unless they are staff or an ironman. A character played by a program has its chip there<!--ai-->, and one whose co-pilot is playing has the gold ship's wheel, in place of an ironman's helm<!--/ai-->: that is how to tell whether a person is talking.
+
 [[Category:Academy pages]] [[Category:Playing here]]
