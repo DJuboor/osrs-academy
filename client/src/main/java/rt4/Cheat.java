@@ -224,6 +224,7 @@ public class Cheat {
 					SeqType.applyTweening = true;
 					Chat.add(null, 0, MSG_TWEENING_ENABLED);
 				}
+				AcademySettings.save(); // academy: Smooth animations in Settings, Display
 			}
 			if (command.equalsIgnoreCase(SHIFTCLICK)) {
 				if (shiftClick) {

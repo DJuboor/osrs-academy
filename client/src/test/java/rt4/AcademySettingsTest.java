@@ -95,6 +95,31 @@ public class AcademySettingsTest {
 	}
 
 	@Test
+	public void smoothAnimationsIsInDisplayAndKept() throws Exception {
+		boolean saved = SeqType.applyTweening;
+		java.io.File file = java.io.File.createTempFile("settings", ".json");
+		try {
+			AcademySettings.Setting row = null;
+			for (AcademySettings.Setting s : AcademySettings.SETTINGS) {
+				if (s.name.equals("Smooth animations")) {
+					row = s;
+				}
+			}
+			assertEquals("Display", row.category);
+			row.set.accept(0);
+			assertFalse(SeqType.applyTweening);
+			AcademySettings.save(file);
+			row.set.accept(1);
+			assertTrue(SeqType.applyTweening);
+			AcademySettings.load(file);
+			assertFalse("off, as it was saved", SeqType.applyTweening);
+		} finally {
+			SeqType.applyTweening = saved;
+			file.delete();
+		}
+	}
+
+	@Test
 	public void theVialSmashingRowSendsTheWorldsOwnOptionsButton() { // the tab has no component 101: ClientProt sent nothing
 		int saved = VarpDomain.varp[AcademySettings.VARP_VIAL_SMASH];
 		try {
