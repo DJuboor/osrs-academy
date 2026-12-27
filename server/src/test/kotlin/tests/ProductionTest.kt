@@ -128,6 +128,27 @@ class ProductionTest {
         assertEquals(listOf(0 to 3), made)
     }
 
+    /** Making something on the way somewhere does both, as in OSRS; a new walk click ends the making. */
+    @Test fun aWalkGoesOnWhileLogsAreCarvedAndANewClickStopsTheCarving() = TestUtils.getMockPlayer("carver").use { p ->
+        val from = core.game.world.map.Location.create(3222, 3218, 0)
+        fun walk(x: Int) = core.net.packet.PacketProcessor.enqueue(core.net.packet.`in`.Packet.WorldspaceWalk(p, x, 3218, false))
+        fun until(what: String, done: () -> Boolean) { repeat(12) { if (!done()) TestUtils.advanceTicks(1, false) }; assertTrue(done(), "$what: at ${p.location}") }
+        p.interfaceManager.openDefaultTabs()
+        p.location = from
+        repeat(20) { p.inventory.add(Item(Items.LOGS_1511)) }
+        walk(3232)
+        until("on the way") { p.location != from }
+        content.skill.fletching.CraftItemWithLogScript(p, content.skill.fletching.LogCraftInfo.ARROW_SHAFT, 20).invoke()
+        TestUtils.advanceTicks(4, false)
+        assertTrue(p.inventory.contains(Items.ARROW_SHAFT_52, 15), "carved on the way")
+        assertTrue(p.walkingQueue.hasPath(), "and still walking")
+        walk(3222)
+        TestUtils.advanceTicks(1, false)
+        val left = p.inventory.getAmount(Items.LOGS_1511)
+        TestUtils.advanceTicks(8, false)
+        assertEquals(left, p.inventory.getAmount(Items.LOGS_1511), "a walk click ends it")
+    }
+
     @Test fun aKnifeOnLogsShowsFifteenArrowShafts() {
         player.inventory.add(Item(Items.KNIFE_946), Item(Items.LOGS_1511))
         assertTrue(InteractionListeners.run(player.inventory[0], player.inventory[1], IntType.ITEM, player))

@@ -616,6 +616,9 @@ object PacketProcessor {
                 player.walkingQueue.isRunning = false
             return true
         }
+
+        /** The click ended what was under way (PulseManager.run); what is started on the way (logs carved, glass blown) goes on beside the walk. */
+        override fun clearInferiorScripts() {}
     }
 
     private fun processCloseIface(pkt: Packet.CloseIface) {

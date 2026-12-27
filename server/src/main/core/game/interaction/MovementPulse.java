@@ -201,7 +201,7 @@ public abstract class MovementPulse extends Pulse {
         mover.currentMovement = this;
     }
 
-    private void clearInferiorScripts() {
+    protected void clearInferiorScripts() {
         mover.scripts.removeWeakScripts();
         mover.scripts.removeNormalScripts();
     }
