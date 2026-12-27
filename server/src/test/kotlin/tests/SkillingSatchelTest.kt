@@ -133,7 +133,7 @@ class SkillingSatchelTest {
         Assertions.assertFalse(RichPickings.holds(vein), "spent")
         Assertions.assertFalse(vein.isActive, "gone")
         Assertions.assertEquals(50 - RichPickings.YIELD, state.amount, "each gather counted")
-        Assertions.assertEquals(RichPickings.points(), state.points - points, "a task's worth of points")
+        Assertions.assertEquals(RichPickings.points(player, Kind.MINE), state.points - points, "a task's worth of points")
     }
 
     @Test fun aBumperGivesThreeMoreCatchesOrThefts() {
@@ -142,7 +142,7 @@ class SkillingSatchelTest {
         Assertions.assertEquals(0, RichPickings.extra(player, Kind.STALL), "a hunting bumper isn't a theft's")
         val points = state.points
         Assertions.assertEquals(RichPickings.BUMPER_EXTRA, RichPickings.extra(player, Kind.HUNT))
-        Assertions.assertEquals(RichPickings.points(), state.points - points, "a task's base points")
+        Assertions.assertEquals(RichPickings.points(player, Kind.HUNT), state.points - points, "a task's base points")
         Assertions.assertEquals(0, RichPickings.extra(player, Kind.HUNT), "once")
     }
 

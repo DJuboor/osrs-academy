@@ -69,7 +69,7 @@ object PlayerReports {
         val r = try { report(files(zip)) } catch (e: Moderation.Refused) { mapOf("text" to e.message) }
         val text = r["text"]?.toString().orEmpty()
         return linkedMapOf("id" to id, "kind" to (r["kind"]?.toString() ?: "bug"), "player" to (r["player"]?.toString() ?: ""),
-            "source" to r["source"]?.toString(), "time" to (r["time"]?.toString() ?: ""),
+            "source" to r["source"]?.toString(), "bot" to (r["bot"] as? Map<*, *>)?.get("name")?.toString(), "time" to (r["time"]?.toString() ?: ""),
             "text" to if (text.length > PREVIEW) text.take(PREVIEW) + "..." else text, "bytes" to zip.length(), "handled" to done)
     }
 
@@ -113,7 +113,7 @@ object PlayerReports {
         val to = if (reopen) open() else handled()
         to.mkdirs()
         Files.move(zip.toPath(), File(to, zip.name).toPath(), StandardCopyOption.ATOMIC_MOVE)
-        val player = (report(files(File(to, zip.name)))["player"]?.toString() ?: "").ifEmpty { "login screen" }
+        val player = report(files(File(to, zip.name))).let { r -> (r["player"]?.toString() ?: "").ifEmpty { if (r["source"] == "bot") "not recorded" else "login screen" } }
         Moderation.record(by, "bugreport", player, 0, (if (reopen) "opened again " else "handled ") + id)
         return mapOf("ok" to true, "message" to if (reopen) "Report $id is open again." else "Report $id is marked handled.")
     }

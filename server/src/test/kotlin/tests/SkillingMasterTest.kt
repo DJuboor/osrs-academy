@@ -68,8 +68,11 @@ class SkillingMasterTest {
     }
 
     @Test fun completionPaysPointsWithSlayersStreakShape() {
-        Assertions.assertEquals(listOf(10, 50, 150, 250, 500, 10), listOf(1, 10, 50, 100, 1000, 11).map { SkillingTasks.points(it) })
         val dial = platform.scaling.Scaling.slayerPoints
+        for (level in listOf(1, 45, 99)) {
+            val base = SkillingTasks.base(level)
+            Assertions.assertEquals(listOf(1, 5, 15, 25, 50, 1).map { it * base }, listOf(1, 10, 50, 100, 1000, 11).map { SkillingTasks.points(it, level) })
+        }
         fun paid(n: Int) = if (dial > 1) (n * dial).toInt() else n
         state.streak = 9
         SkillingTasks.assign(player, Target.LOGS)
@@ -77,7 +80,33 @@ class SkillingMasterTest {
         SkillingTasks.gathered(player, Kind.CUT, Target.LOGS.ids[0], 2)
         Assertions.assertNull(SkillingTasks.describe(player), "done")
         Assertions.assertEquals(10 to 1, state.streak to state.completed)
-        Assertions.assertEquals(paid(50), state.points, "the 10th in a row")
+        Assertions.assertEquals(paid(5 * SkillingTasks.base(1)), state.points, "the 10th in a row")
+    }
+
+    /** With the host's switch, points follow the level in the task's skill as its size does: the Slayer master's of that range, 1 for Turael's. */
+    @Test fun aTaskPaysByTheLevelInItsSkillWithTheHostsSwitch() {
+        val levels = listOf(1, 19, 20, 39, 40, 69, 70, 84, 85, 99)
+        Assertions.assertTrue(levels.all { SkillingTasks.base(it) == 10 }, "off: the same at every level")
+        val dial = maxOf(1.0, platform.scaling.Scaling.slayerPoints)
+        fun finish(target: Target) {
+            SkillingTasks.assign(player, target)
+            state.amount = 1
+            SkillingTasks.gathered(player, target.kind, target.ids[0], 1)
+        }
+        try {
+            core.ServerConstants.SKILLING_POINTS_BY_LEVEL = true
+            Assertions.assertEquals(listOf(1, 1, 2, 2, 4, 4, 10, 10, 12, 12), levels.map { SkillingTasks.base(it) })
+            Assertions.assertEquals(listOf(4, 20, 60, 100, 200), listOf(1, 10, 50, 100, 1000).map { SkillingTasks.points(it, 45) }, "the streaks' shape")
+            player.skills.setStaticLevel(Skills.WOODCUTTING, 75)
+            Assertions.assertEquals((10 * dial).toInt(), content.skill.RichPickings.points(player, Kind.CUT), "a Rich pickings tree pays a task's")
+            Assertions.assertEquals((1 * dial).toInt(), content.skill.RichPickings.points(player, Kind.MINE), "each by its own skill")
+            finish(Target.LOGS)
+            Assertions.assertEquals((10 * dial).toInt(), state.points)
+            finish(Target.COPPER_ORE)
+            Assertions.assertEquals((10 * dial).toInt() + (1 * dial).toInt(), state.points)
+        } finally {
+            core.ServerConstants.SKILLING_POINTS_BY_LEVEL = false
+        }
     }
 
     @Test fun cancellingKeepsTheStreak() {
@@ -97,7 +126,7 @@ class SkillingMasterTest {
         SkillingTasks.gathered(player, Kind.CUT, Target.LOGS.ids[0], 1)
         core.net.packet.PacketWriteQueue.flush()
         val text = session.receivedPackets.joinToString("\n") { String(it.payload, Charsets.ISO_8859_1) }
-        val paid = SkillingTasks.points(1).let { if (platform.scaling.Scaling.slayerPoints > 1) (it * platform.scaling.Scaling.slayerPoints).toInt() else it }
+        val paid = SkillingTasks.points(1, 1).let { if (platform.scaling.Scaling.slayerPoints > 1) (it * platform.scaling.Scaling.slayerPoints).toInt() else it }
         Assertions.assertTrue("You've completed 1 skilling tasks in a row and received $paid points, with a total of ${40 + paid}" in text, text)
         Assertions.assertTrue("You have completed 1 skilling tasks in total. Return to the Skilling master." in text, text)
         Assertions.assertFalse(Regex("<col=[^>]*>You( have|'ve) completed").containsMatchIn(text), "plain, as SlayerManager's: $text")
