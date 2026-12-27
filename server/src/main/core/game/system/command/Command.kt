@@ -14,10 +14,12 @@ import kotlin.collections.ArrayList
 class Command(val name: String, val privilege: Privilege, val usage: String = "UNDOCUMENTED", val description: String = "UNDOCUMENTED", val handle: (Player, Array<String>) -> Unit) {
     /** academy: a staff command (moderation) answers to its rank even where the world's player_commands is off: a moderator could not mute on such a world. */
     var staff = false
+    /** academy: who else may use it, whatever their own rights ("teleto": platform.live.Staff.mayTeleport). */
+    var also: (Player) -> Boolean = { false }
 
     fun attemptHandling(player: Player, args: Array<String>?){
         args ?: return
-        val hasRights = player.rights == Rights.ADMINISTRATOR || ((ServerConstants.PLAYER_COMMANDS || staff) && player.rights.ordinal >= privilege.ordinal)
+        val hasRights = player.rights == Rights.ADMINISTRATOR || ((ServerConstants.PLAYER_COMMANDS || staff) && player.rights.ordinal >= privilege.ordinal) || also(player)
         val isDev = GameWorld.settings?.isDevMode == true
         val isCheater = ServerConstants.I_AM_A_CHEATER
         if (hasRights || isDev || isCheater) {

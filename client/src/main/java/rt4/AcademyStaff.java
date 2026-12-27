@@ -1,0 +1,53 @@
+package rt4;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Staff's own menu row: "Teleport to" a player named in the chat box, the friends and ignore lists or the clan's members,
+ * under the row's first option, so the left click stays. Every character that wears a staff crown has it; the world
+ * decides who goes (platform.live.Staff.teleportTo).
+ */
+public final class AcademyStaff {
+	static final short ACTION = 1506;
+	private static final String OP = "Teleport to";
+	private static final Pattern NAMED = Pattern.compile("(?:Add friend|Remove friend|Delete friend|Message|Add ignore|Remove ignore) (.+)");
+
+	/** AcademyMenu.apply, each frame while the menu is shut. */
+	static void menu() {
+		if (!crowned()) {
+			return;
+		}
+		for (int i = MiniMenu.size - 1; i > 0; i--) {
+			String name = named(MiniMenu.intArgs2[i] >> 16, String.valueOf(MiniMenu.ops[i]));
+			if (name != null) {
+				AcademyMenu.addTop(OP, JagString.of("<col=ffffff>" + name), ACTION);
+				AcademyMenu.promote(MiniMenu.size - 2); // the row's first option keeps the left click
+				return;
+			}
+		}
+	}
+
+	private static boolean crowned() {
+		Player self = PlayerList.self;
+		return LoginManager.staffModLevel > 0 || self != null && (self.nameKind == AcademyNameIcons.MOD || self.nameKind == AcademyNameIcons.ADMIN);
+	}
+
+	/** The player whom option [op] of a component of [iface] names, null for any other row. */
+	static String named(int iface, String op) {
+		if (iface != 137 && iface != 752 && iface != 550 && iface != 551 && iface != 589) { // chat box and its frame, friends, ignores, clan
+			return null;
+		}
+		Matcher m = NAMED.matcher(op.replaceAll("<[^>]*>", "").trim());
+		return m.matches() ? m.group(1).trim() : null;
+	}
+
+	static boolean doAction(int i) {
+		if (MiniMenu.actions[i] != ACTION) {
+			return false;
+		}
+		String name = String.valueOf(MiniMenu.opBases[i]).replaceAll("<[^>]*>", "").trim();
+		AcademyChat.send.accept("::teleto " + name.replaceAll("[\\s\u00a0]+", "_"));
+		return true;
+	}
+}

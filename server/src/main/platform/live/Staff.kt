@@ -1,5 +1,10 @@
 package platform.live
 
+import content.minigame.castlewars.CastleWarsGame
+import content.minigame.dungeoneering.Dungeon
+import content.minigame.fistofguthix.FogMatch
+import content.minigame.soulwars.SoulWarsGame
+import content.minigame.stealingcreation.StealingCreationGame
 import core.ServerConstants
 import core.auth.Auth
 import core.game.node.entity.player.Player
@@ -10,6 +15,7 @@ import core.game.world.repository.Repository
 import platform.accounts.AccountEmail
 import platform.accounts.Characters
 import platform.accounts.LoginGuard
+import platform.accounts.LoginLock
 import platform.accounts.Passkeys
 import platform.accounts.TwoFactor
 import platform.accounts.WebSessions
@@ -160,6 +166,29 @@ object Staff {
      *  moderator's crown (Rights.getChatIcon) and has none of the powers. */
     fun crown(p: Player) {
         if (p.details.rank == Rights.REGULAR_PLAYER && role(Characters.accountOf(p)) > 0) p.setAttribute(CROWN, Rights.PLAYER_MODERATOR.ordinal)
+    }
+
+    /** Whether [p] may go to a player by name: its account or its login is staff's, and a person is at the controls. */
+    fun mayTeleport(p: Player): Boolean = !p.isArtificial && !platform.agent.Copilot.driven(p.details) &&
+        (p.details.rank != Rights.REGULAR_PLAYER || p.getAttribute(CROWN, 0) > 0 && role(Characters.accountOf(p)) > 0)
+
+    /** The games whose way out takes what a player carries, or that no one may join part way. */
+    private fun closed(t: Player) = t.getAttribute<Any?>("fc_wave", null) != null || Dungeon.of(t) != null || FogMatch.of(t) != null ||
+        StealingCreationGame.of(t) != null || CastleWarsGame.teamOf(t) != null || SoulWarsGame.teamOf(t) != null
+
+    /** [p] to where the player [name] stands, logged; why not, or null. A place that lets nobody teleport out holds all but an administrator. */
+    fun teleportTo(p: Player, name: String): String? {
+        val t = Repository.getPlayerByName(name.trim())
+        if (t == null) {
+            val world = try { LoginLock.instance?.worldOf(key(name)) ?: 0 } catch (_: Exception) { 0 }
+            return if (world > 0) "That player is on world $world: switch to it first." else "That player is not online."
+        }
+        if (t === p) return "That's you."
+        if (closed(t)) return "${t.username} is in a game you can't teleport into."
+        if (p.rights != Rights.ADMINISTRATOR && !p.zoneMonitor.teleport(0, null)) return "You can't teleport from here."
+        p.properties.teleportLocation = t.location
+        try { Moderation.record(Moderation.By(key(Characters.accountOf(p)), role(Characters.accountOf(p))), "teleto", key(t.username), 0, "as ${key(p.username)}") } catch (_: Exception) {}
+        return null
     }
 
     /** Whether [login] is staff that must turn two-factor on before it signs in anywhere but the Account page and here. */

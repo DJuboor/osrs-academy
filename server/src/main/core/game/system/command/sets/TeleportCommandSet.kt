@@ -8,6 +8,7 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import core.ServerConstants
 import core.api.log
+import core.game.system.command.CommandMapping
 import core.game.system.command.Privilege
 import core.game.world.repository.Repository
 import core.tools.Log
@@ -103,20 +104,11 @@ class TeleportCommandSet : CommandSet(Privilege.ADMIN){
         /**
          * Teleport to a specific player
          */
+        // academy: staff's, every character of a staff login's too; the chat's "Teleport to" sends it (platform.live.Staff.teleportTo)
         define("teleto", Privilege.ADMIN, "::teleto <lt>USERNAME<gt>", "Teleports to the named player."){player,args ->
-            if (args.size < 1) {
-                reject(player,"syntax error: name")
-            }
-            val n = args.slice(1 until args.size).joinToString("_")
-            val target = Repository.getPlayerByName(n)
-            if (target == null) {
-                reject(player,"syntax error: name")
-            }
-            if (target!!.getAttribute<Any?>("fc_wave") != null) {
-                reject(player,"You cannot teleport to a player who is in the Fight Caves.")
-            }
-            player.properties.teleportLocation = target.location
+            platform.live.Staff.teleportTo(player, args.drop(1).joinToString("_"))?.let { reject(player, it) }
         }
+        CommandMapping.get("teleto")!!.also = platform.live.Staff::mayTeleport
 
 
         /**
