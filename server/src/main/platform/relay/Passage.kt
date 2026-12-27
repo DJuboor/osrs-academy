@@ -469,7 +469,7 @@ object Passage {
             Repository.npcs.renumber(f, index)
             f.updateMasks.reset(); f.properties.isTeleporting = false
         }
-        (st["clan"] as? String)?.let { owner -> ClanRepository.get(owner, true)?.let { c -> p.communication.clan = c; ClanEntry(p).let { if (it !in c.players) c.players += it } } }
+        (st["clan"] as? String)?.let { owner -> ClanRepository.get(owner, true)?.let { c -> p.communication.clan = c; ClanEntry(p).let { if (it !in c.players) c.players += it }; platform.live.GlobalChannel.here(p) } }
         p.updateMasks.reset()
         p.properties.isTeleporting = false
     }

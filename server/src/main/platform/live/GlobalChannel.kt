@@ -56,6 +56,12 @@ object GlobalChannel {
         clan.update()
     }
 
+    /** [p] came from the server before this one: the other worlds took this world's members off as it started ([tell]). */
+    fun here(p: Player) {
+        if (isIt(p.communication.clan?.owner))
+            ManagementEvents.publish(ClanJoinNotification.newBuilder().setUsername(p.name).setWorld(GameWorld.settings!!.worldId).setClanName(owner).build())
+    }
+
     /** Whether the group's other worlds are told of [event]: Global's lines and members, no other channel's. */
     fun shared(event: com.google.protobuf.Message): Boolean = when (event) {
         is ClanMessage -> isIt(event.clanName)

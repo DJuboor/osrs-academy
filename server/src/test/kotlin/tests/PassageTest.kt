@@ -296,6 +296,33 @@ class PassageTest {
         assertNull(move(p).single().getAttribute<Any?>("a:mark", null))
     }
 
+    /** The other worlds forget who was on this one as it starts (GlobalChannel.tell): each who comes over is told of again. */
+    @Test fun theOtherWorldsAreToldWhoCameOverInGlobal() {
+        val was = core.ServerConstants.DEFAULT_CLAN
+        core.ServerConstants.DEFAULT_CLAN = "Pass Global"
+        val owner = platform.live.GlobalChannel.owner
+        val global = core.game.system.communication.ClanRepository(owner).also { it.joinRequirement = core.game.system.communication.ClanRank.NONE; core.game.system.communication.ClanRepository.getClans()[owner] = it }
+        val db = java.io.File.createTempFile("passglobal", ".db").also { it.deleteOnExit() }
+        val connect = { java.sql.DriverManager.getConnection("jdbc:sqlite:${db.path}") }
+        val told = mutableListOf<com.google.protobuf.Message>()
+        val there = platform.accounts.GroupEvents(9, connect) { told += it }
+        val group = platform.accounts.GroupEvents.instance
+        try {
+            val p = player("pass_global")
+            global.enter(p); p.communication.clan = global
+            val here = platform.accounts.GroupEvents(6, connect) { }
+            here.step(); there.step()
+            platform.accounts.GroupEvents.instance = here
+            move(p)
+            here.step(); there.step()
+            assertEquals(listOf("pass_global"), told.filterIsInstance<proto.management.ClanJoinNotification>().map { it.username })
+        } finally {
+            platform.accounts.GroupEvents.instance = group
+            core.game.system.communication.ClanRepository.getClans().remove(owner)
+            core.ServerConstants.DEFAULT_CLAN = was
+        }
+    }
+
     @Test fun aPartyIsStillOneWhereItGoesOneByOne() {
         val (a, b) = listOf("pass_lead", "pass_mate").map { player(it) }
         try {
