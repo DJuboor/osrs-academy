@@ -52,8 +52,7 @@ class CraftItemWithLogScript(
 
                 val amountToCraft = when (logCraftInfo) {
                     LogCraftInfo.OGRE_ARROW_SHAFT -> RandomFunction.random(2, 6)
-                    LogCraftInfo.ARROW_SHAFT -> 15
-                    else -> 1
+                    else -> logCraftInfo.amount
                 }
 
                 if (logCraftInfo == LogCraftInfo.OGRE_COMP_BOW) {
@@ -96,13 +95,13 @@ class CraftItemWithLogScript(
     }
 
     private fun sendCraftMessageToPlayer(amountToCraft: Int, finishedItemName: String) {
-        when (logCraftInfo) {
-            LogCraftInfo.ARROW_SHAFT -> sendMessage(
+        when (logCraftInfo.finishedItemId) {
+            Items.ARROW_SHAFT_52 -> sendMessage(
                 player,
                 "You carefully cut the wood into $amountToCraft arrow shafts."
             )
 
-            LogCraftInfo.OGRE_ARROW_SHAFT -> sendMessage(
+            Items.OGRE_ARROW_SHAFT_2864 -> sendMessage(
                 player,
                 "You carefully cut the wood into $amountToCraft arrow shafts."
             )

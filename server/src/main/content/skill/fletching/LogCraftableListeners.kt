@@ -18,8 +18,8 @@ class LogCraftableListeners : InteractionListener {
         onUseWith(IntType.ITEM, intArrayOf(Items.KNIFE_946, Items.SACRED_CLAY_FLETCHING_KNIFE_14111, Items.VOLATILE_CLAY_FLETCHING_KNIFE_14103), *LogCraftInfo.logIds) { player, knife, log ->
             val applicableCraftInfosForLog = LogCraftInfo.forLogId(log.id) ?: return@onUseWith false
             val craftableItems =
-                // academy: the Make-X menu shows a log's 15 arrow shafts, as OSRS's does
-                applicableCraftInfosForLog.map { logCraftable -> Item(logCraftable.finishedItemId, if (logCraftable == LogCraftInfo.ARROW_SHAFT) 15 else 1) }.toTypedArray()
+                // academy: the Make-X menu shows how many arrow shafts a log makes, as OSRS's does
+                applicableCraftInfosForLog.map { logCraftable -> Item(logCraftable.finishedItemId, logCraftable.amount) }.toTypedArray()
 
             val handler: SkillDialogueHandler = object : SkillDialogueHandler(
                 player,

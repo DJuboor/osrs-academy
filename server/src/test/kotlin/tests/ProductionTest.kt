@@ -156,6 +156,27 @@ class ProductionTest {
         assertEquals(Items.SHORTBOW_U_50 or (1 shl 16), getVarp(player, MakeX.VARP_ITEM + 1))
     }
 
+    /** OSRS's table: 15 shafts and 5 xp more with every wood, 15 levels apart. */
+    @Test fun betterLogsCutIntoMoreArrowShafts() {
+        val logs = listOf(Items.LOGS_1511, Items.OAK_LOGS_1521, Items.WILLOW_LOGS_1519, Items.MAPLE_LOGS_1517, Items.YEW_LOGS_1515, Items.MAGIC_LOGS_1513)
+        logs.forEachIndexed { i, log ->
+            TestUtils.getMockPlayer("shafts$i").use { p ->
+                val level = maxOf(1, 15 * i)
+                p.inventory.add(Item(Items.KNIFE_946), Item(log))
+                p.skills.setStaticLevel(Skills.FLETCHING, level); p.skills.setLevel(Skills.FLETCHING, level)
+                val xp = p.skills.getExperience(Skills.FLETCHING)
+                assertTrue(InteractionListeners.run(p.inventory[0], p.inventory[1], IntType.ITEM, p))
+                assertEquals(Items.ARROW_SHAFT_52 or (15 * (i + 1) shl 16), getVarp(p, MakeX.VARP_ITEM), "log $log: shafts first on the menu")
+                assertEquals(level, MakeX.menu(p)!!.recipes[0]!!.level, "log $log")
+                MakeX.button(p, MakeX.QTY)
+                MakeX.button(p, MakeX.ITEM)
+                TestUtils.advanceTicks(4, false)
+                assertEquals(15 * (i + 1), p.inventory.getAmount(Items.ARROW_SHAFT_52), "log $log")
+                assertEquals(5.0 * (i + 1), p.skills.getExperience(Skills.FLETCHING) - xp, 0.01, "log $log")
+            }
+        }
+    }
+
     @Test fun theFurnaceListsItsBarsAndAllIsWhatTheOresMake() {
         player.skills.setStaticLevel(Skills.SMITHING, 99)
         Menus.smelting(player)

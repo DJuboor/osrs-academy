@@ -254,7 +254,7 @@ class KnowledgeDumpTest {
         PotatoListener.PotatoProduct.values().forEach { p -> rec("Cooking", p.product, 1, p.minimumLevel, p.experience, listOf(Items.POTATO_WITH_BUTTER_6703 to 1, p.added to 1)) }
         // fletching
         LogCraftInfo.values().forEach { l ->
-            val (n, max) = when (l) { LogCraftInfo.ARROW_SHAFT -> 15 to null; LogCraftInfo.OGRE_ARROW_SHAFT -> 2 to 6; else -> 1 to null }
+            val (n, max) = if (l == LogCraftInfo.OGRE_ARROW_SHAFT) 2 to 6 else l.amount to null
             val inputs = mutableListOf(l.logItemId to 1).apply { if (l == LogCraftInfo.OGRE_COMP_BOW) add(Items.WOLF_BONES_2859 to 1) }
             rec("Fletching", l.finishedItemId, n, l.level, l.experience, inputs, listOf(knife), amountMax = max)
         }
