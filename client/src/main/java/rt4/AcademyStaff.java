@@ -21,8 +21,10 @@ public final class AcademyStaff {
 		for (int i = MiniMenu.size - 1; i > 0; i--) {
 			String name = named(MiniMenu.intArgs2[i] >> 16, String.valueOf(MiniMenu.getOp(i)));
 			if (name != null) {
+				short first = MiniMenu.actions[MiniMenu.size - 1];
 				AcademyMenu.addTop(OP, JagString.of("<col=ffffff>" + name), ACTION);
 				AcademyMenu.promote(MiniMenu.size - 2); // the row's first option keeps the left click
+				MiniMenu.actions[MiniMenu.size - 1] = first; // and what it does: on the clan's list it opens the menu, never kicks
 				return;
 			}
 		}

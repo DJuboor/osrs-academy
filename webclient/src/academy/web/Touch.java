@@ -242,7 +242,11 @@ final class Touch {
 			}
 		} else if (phase == PENDING && !moved) {
 			phase = IDLE;
-			tap(startX, startY, press, 0);
+			int y1 = AcademyPhone.tapY(startX, startY);
+			if (y1 != startY) {
+				mouse(MouseEvent.MOUSE_MOVED, startX, y1, 0, MouseEvent.NOBUTTON);
+			}
+			tap(startX, y1, press, 0);
 			return;
 		} else if (phase == PENDING) { // a flick too quick to tell where it began: the camera's if that was the scene
 			if (AcademyPhone.over(startX, startY) == 1 && !AcademyPhone.chatAt(startX, startY)) {

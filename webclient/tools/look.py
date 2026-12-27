@@ -5,7 +5,7 @@
 """The page in a headless browser, no window: look.py URL OUT_DIR SECONDS [step...], a step being "click X Y", "type TEXT",
 "key NAME", "hold NAME S", "wait S", "size W H", "eval SCRIPT" (in the game's frame), fingers (tap, press, drag, pinch: below), "profile S" (where the
 time goes; tools/where.py names a debug build's functions; CALLERS: one of
-them whose callers to print too) or "shot NAME". PROFILE: a folder that keeps the browser's storage between looks; SIZE; GPU: HD on the Mac's own card; PHONE: a touch screen; ENGINE=webkit: Safari's engine. Prints the console and the frames drawn each second."""
+them whose callers to print too) or "shot NAME". PROFILE: a folder that keeps the browser's storage between looks; SIZE; GPU: HD on the Mac's own card; PHONE: a touch screen; SAFE: its notch (50,50,21: an iPhone held sideways); ENGINE=webkit: Safari's engine. Prints the console and the frames drawn each second."""
 import collections, glob, os, pathlib, sys, time
 from playwright.sync_api import sync_playwright
 
@@ -26,6 +26,9 @@ with sync_playwright() as p:
     def game():  # on a computer the page runs its game in a frame of its own (page.js academyShell)
         return (page.main_frame.child_frames or [page.main_frame])[0]
     frames = lambda: game().evaluate("typeof frames === 'number' ? frames : 0")  # not a number: its script has yet to load
+    if safe := os.environ.get("SAFE"):  # LEFT,RIGHT,BOTTOM: what a phone's notch and corners take of the screen, in its points
+        left, right, bottom = map(int, safe.split(","))
+        b.new_cdp_session(page).send("Emulation.setSafeAreaInsetsOverride", {"insets": {"left": left, "right": right, "bottom": bottom}})
     page.goto(url)
     end, last = time.time() + seconds, 0
     while time.time() < end:

@@ -25,7 +25,7 @@ class ResidentTripsTest {
             core.game.ge.GEDB.init(java.io.File.createTempFile("residents", ".db").apply { deleteOnExit() }.absolutePath)
             ClassScanner.definePlugins(DoorManagingPlugin(), LadderManagingPlugin())
             ClassScanner.loadContentInterface(NavTicker())
-            Nav.init(listOf(12850, 12594, 12849, 12593, 12851, 12595, 11061, 11317, 12084, 12598, 12338))
+            Nav.init(listOf(12850, 12594, 12849, 12593, 12851, 12595, 11061, 11317, 12084, 12598, 12338, 13105, 12342))
         }
     }
 
@@ -223,6 +223,26 @@ class ResidentTripsTest {
             assertEquals(0, bot.player.location.z, "return from ${stair.location} stopped at ${bot.player.location}")
             assertTrue(kotlin.math.abs(stair.location.y - bot.player.location.y) <= 3)
             assertTrue(bot.player.inventory.contains(1265, 1))
+        }
+    }
+
+    @Test fun whatIsCookedOrSmeltedIsWorkedFromWhereAPersonWould() {
+        for (home in WorldBots.HOMES) for (trip in home.trips) {
+            val m = trip.make ?: continue
+            val station = requireNotNull(WorldBots.station(m)) { "${home.name}: nothing to work at ${m.at}" }
+            val bot = WorldBots.spawn(home.bank.takeIf { it.z == 0 } ?: m.at)
+            val p = bot.player
+            for (skill in listOf(Skills.COOKING, Skills.SMITHING)) { p.skills.setStaticLevel(skill, 99); p.skills.setLevel(skill, 99) }
+            p.inventory.clear()
+            if (m.skill == Skills.COOKING) p.inventory.add(Item(317, 5)) else repeat(5) { p.inventory.add(Item(436)); p.inventory.add(Item(438)) }
+            bot.memory["w:trip"] = trip; bot.memory["w:leg"] = "make"
+            val raw = if (m.skill == Skills.COOKING) 317 else 436
+            for (tick in 0..300) { if (p.inventory.getAmount(raw) < 5) break; if (!bot.busy()) WorldBots.skill(bot, home); TestUtils.advanceTicks(1, false) }
+            val way = core.game.world.map.path.Pathfinder.find(p, station, false, core.game.world.map.path.Pathfinder.SMART)
+            val end = way.points.peekLast()
+            assertTrue(p.inventory.getAmount(raw) < 5, "${home.name}: ${bot.task} at ${p.location}, ${station.location}")
+            assertTrue(way.isSuccessful && !way.isMoveNear && (end == null || end.x == p.location.x && end.y == p.location.y),
+                "${home.name}: ${station.name} ${station.location} worked from ${p.location}")
         }
     }
 }

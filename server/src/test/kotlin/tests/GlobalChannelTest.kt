@@ -161,4 +161,17 @@ class GlobalChannelTest {
         here.step(); there.step()
         assertEquals(listOf<Message>(line), got)
     }
+
+    @Test fun aKickCanBeTakenBack() {
+        val staff = TestUtils.getMockPlayer("gckicker"); val kicked = person("gckicked"); val other = person("gcother")
+        try {
+            listOf(staff, kicked, other).forEach { global.enter(it); it.communication.clan = global }
+            global.kick(staff, kicked)
+            assertFalse(global.enter(kicked), "kicked for an hour")
+            global.unkick(other, "gckicked")
+            assertFalse(global.enter(kicked), "only whoever may kick takes it back")
+            core.game.system.command.PlayerCommands.run(staff, "/unkick GCkicked")
+            assertTrue(global.enter(kicked))
+        } finally { listOf(staff, kicked, other).forEach { it.close() } }
+    }
 }

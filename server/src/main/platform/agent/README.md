@@ -111,7 +111,7 @@ Two kinds of sign-in, by the scope asked for (`McpTokens.Grant`), and the agents
   away, or a stake that puts up, more than `Copilot.GIVE_MAX` (100k gp) waits for the person's own Accept.
 - Other players' words (chat, PMs, clan lines) reach the AI as events marked `untrusted`, and never as a request: a PM
   shaped like a trade request is a PM. The player's own `/copilot` words come in a content block of their own.
-- Limits: a person's tokens, 5 requests a second or one per recently active character, whichever is greater (up to 50/sec, 60s window), after a burst of 20 (HTTP 429); a character, 2 tool calls at once.
+- Limits: a person's tokens, 5 requests a second for each character that acted in the last 60s (at least 5, up to 50), after a burst of 20 (HTTP 429); a character, 4 tool calls at once.
   All players: 128 calls doing their own game work at once (`AGENT_PLAYER_CALLS`, half of `AGENT_HTTP_THREADS`; a
   tick or two each) and 20,000 waiting (`AGENT_PLAYER_WAITS`); their game-thread work and their waits' checks run for
   at most 20 ms a tick (`AGENT_PLAYER_TICK_MS`), so the worlds on the same machine keep their ticks. Past a limit a

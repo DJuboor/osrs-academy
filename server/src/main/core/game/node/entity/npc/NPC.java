@@ -345,6 +345,24 @@ public class NPC extends Entity {
 		return true;
 	}
 
+	/**
+	 * academy: whether somebody stands where a step to [to] would put this one: a monster or a player there stops it, a dying
+	 * one until it is gone (the source engine's rule). Players walk through everyone. One it already stands on, as two
+	 * spawned on a tile, stops nothing, so they walk apart. Only the world's own spawns, and not on their way home: what a
+	 * script made goes where its script sends it, and a boss ([Properties.isNPCWalkable]) walks over all. Not in a lockstep
+	 * world: the RL kernel, which the Bench's fights are graded against, has no such rule.
+	 */
+	public boolean isBlockedAt(Location to) {
+		if (platform.rl.Lockstep.getOn() || !getAttribute("spawned:npc", false) || getAttribute("return-to-spawn", false) || getProperties().isNPCWalkable()) return false;
+		for (Entity e : RegionManager.getLocalEntities(to, 8)) {
+			if (e == this || e.isInvisible()) continue;
+			Location at = e.getLocation();
+			if (Pathfinder.isStandingIn(to.getX(), to.getY(), size(), size(), at.getX(), at.getY(), e.size(), e.size())
+				&& !Pathfinder.isStandingIn(location.getX(), location.getY(), size(), size(), at.getX(), at.getY(), e.size(), e.size())) return true;
+		}
+		return false;
+	}
+
 	@Override
 	public boolean isInvisible() {
 		if (!isActive() || getRespawnTick() > GameWorld.getTicks()) {

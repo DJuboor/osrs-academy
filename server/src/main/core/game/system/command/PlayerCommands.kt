@@ -30,6 +30,11 @@ object PlayerCommands {
             if (words.isEmpty()) return@register
             PacketProcessor.enqueue(Packet.ChatMessage(player, 0, words.joinToString(" "), channel = 'c'))
         }
+        register("unkick", "/unkick <name>", "let a player you kicked back into your clan chat channel", "Chat") { player, words ->
+            val clan = player.communication.clan ?: return@register player.sendMessage("You are not in a clan chat channel.")
+            if (words.isEmpty()) return@register player.sendMessage("Type /unkick and the name.")
+            clan.unkick(player, words.joinToString("_").lowercase())
+        }
         register("private", "/private <name> <message>", "send a private message (a name's spaces as _)", "Chat") { player, words ->
             if (words.size < 2) return@register player.sendMessage("Type /private, the name, then the message.")
             PacketProcessor.enqueue(Packet.PrivateMessage(player, words[0].lowercase(), words.drop(1).joinToString(" ")))

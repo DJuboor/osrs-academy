@@ -141,7 +141,7 @@ public final class WalkingQueue {
 			Location walk = entity.getLocation();
 			if (point != null) {
 				walk = walk.transform(point.getDiffX(), point.getDiffY(), 0);
-				if (!entity.getZoneMonitor().move(entity.getLocation(), walk)) {
+				if (!entity.getZoneMonitor().move(entity.getLocation(), walk) || entity instanceof core.game.node.entity.npc.NPC && ((core.game.node.entity.npc.NPC) entity).isBlockedAt(walk)) {
 					reset();
 					return;
 				}

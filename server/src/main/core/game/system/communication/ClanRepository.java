@@ -252,6 +252,17 @@ public final class ClanRepository {
 		banned.put(target.getName(), platform.clock.GameClock.wallMillis() + (3_600_000)); // academy: game clock
 	}
 
+	/** academy: [player] lets [name], kicked within the hour, back into this channel: whoever may kick may take it back. */
+	public void unkick(Player player, String name) {
+		if (player.getDetails().getRights() != Rights.ADMINISTRATOR && getRank(player).ordinal() < kickRequirement.ordinal()) {
+			player.sendMessage("You do not have a high enough rank to kick in this clan channel.:clan:");
+		} else if (banned.remove(name) == null) {
+			player.sendMessage(core.tools.StringUtils.formatDisplayName(name) + " is not kicked from this clan channel.:clan:");
+		} else {
+			player.sendMessage(core.tools.StringUtils.formatDisplayName(name) + " can join this clan channel again.:clan:");
+		}
+	}
+
 	/**
 	 * Represents the method to leave a clan.
 	 * @param player the player.

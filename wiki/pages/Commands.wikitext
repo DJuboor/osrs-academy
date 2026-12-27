@@ -17,6 +17,8 @@ The chat commands name the channel outright. Old School's habits work too: '''/c
 | /private ''name'' ''message'' || Sends a private message; Tab after a few letters completes a friend's name. A name with spaces is typed with _ (Bob_Smith)
 |-
 | /reply ''message'' || Replies to the last player who sent you a private message
+|-
+| /unkick ''name'' || Lets a player kicked from your clan chat channel back in before their hour is up, if your rank may kick
 |}
 
 == Game ==
