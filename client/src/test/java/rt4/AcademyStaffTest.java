@@ -35,6 +35,27 @@ public class AcademyStaffTest {
 		assertNull("a button", AcademyStaff.named(550, "Add Friend"));
 	}
 
+	@Test
+	public void aClickOnAClanMemberOpensTheMenuAndKicksNobody() {
+		int size = MiniMenu.size, level = LoginManager.staffModLevel;
+		try {
+			LoginManager.staffModLevel = 1;
+			MiniMenu.size = 0;
+			AcademyMenu.addTop("Cancel", JagString.EMPTY, (short) 1005);
+			for (String op : new String[] {"Remove friend <col=ffffff>Bob", "Kick user <col=ffffff>Bob"}) { // 530's clan list: ops 6 to 10
+				AcademyMenu.addTop(op, JagString.EMPTY, (short) MiniMenu.UNKNOWN_1003);
+				MiniMenu.intArgs2[MiniMenu.size - 1] = 589 << 16 | 5;
+			}
+			AcademyStaff.menu();
+			assertEquals("Teleport to", MiniMenu.ops[2].toString());
+			assertEquals("Kick user <col=ffffff>Bob", MiniMenu.ops[3].toString());
+			assertEquals("a click opens the menu", MiniMenu.UNKNOWN_1003, MiniMenu.actions[3]);
+		} finally {
+			MiniMenu.size = size;
+			LoginManager.staffModLevel = level;
+		}
+	}
+
 	private static void row() {
 		MiniMenu.size = 0;
 		AcademyMenu.addTop("Cancel", JagString.EMPTY, (short) 1005);
