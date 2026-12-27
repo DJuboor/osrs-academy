@@ -78,6 +78,9 @@ object Access {
     const val VARP_KEY_LO = 3997
     /** 1 for a world owner (WorldPreset.ownerName), sent with the key: the client asks /api/world/staff only then. */
     const val VARP_OWNER = 3998
+    /** The world's tick in ms, and its level curve's divisor in hundredths (the client's GlobalJsonConfig). */
+    const val VARP_TICK = 3991
+    const val VARP_CURVE = 3992
     internal const val KEY_ATTR = "academy:session-key"
     private const val RECHECK_MS = 5000L
     /** A refused request re-sends a player's key at most this often ([resend]). */
@@ -203,10 +206,17 @@ object Access {
         return true
     }
 
+    /** What else a client is told with its key: whether its player is an owner, and the world's own tick and level curve (its config is one world's, whichever it plays). */
+    private fun about(p: Player) {
+        setVarp(p, VARP_OWNER, if (WorldPreset.ownerName(p.username)) 1 else 0)
+        setVarp(p, VARP_TICK, ServerConstants.TICK_MS.toInt())
+        setVarp(p, VARP_CURVE, Math.round(ServerConstants.XP_CURVE_DIVISOR * 100).toInt())
+    }
+
     private fun send(p: Player, key: String) {
         setVarp(p, VARP_KEY_HI, key.substring(0, 8).toLong(16).toInt())
         setVarp(p, VARP_KEY_LO, key.substring(8).toLong(16).toInt())
-        setVarp(p, VARP_OWNER, if (WorldPreset.ownerName(p.username)) 1 else 0)
+        about(p)
     }
 
     const val LOGIN_HEADER = "X-Academy-Login"
@@ -249,7 +259,7 @@ object Access {
         p.setAttribute(KEY_ATTR, key)
         setVarp(p, VARP_KEY_HI, hi)
         setVarp(p, VARP_KEY_LO, lo)
-        setVarp(p, VARP_OWNER, if (WorldPreset.ownerName(p.username)) 1 else 0)
+        about(p)
         // sent again once the client is in the game: the varps sent during the login never reached it (the test client
         // read 0 in both, so its bug reports and co-pilot panel went without a key and were answered 401)
         core.game.world.GameWorld.Pulser.submit(object : core.game.system.task.Pulse(3, p) {

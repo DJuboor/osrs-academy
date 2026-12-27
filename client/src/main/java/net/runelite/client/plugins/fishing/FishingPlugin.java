@@ -84,8 +84,15 @@ public class FishingPlugin extends Plugin
 		"You catch (?:a|an|some) |Your expert aim catches you a second fish");
 
 	// the server's FishingNPC: a spot that moved tries again 200 to 390 ticks later
-	static final Duration SPOT_MOVE_MIN = Duration.ofMillis(200L * net.runelite.api.Constants.GAME_TICK_LENGTH);
-	static final Duration SPOT_MOVE_MAX = Duration.ofMillis(390L * net.runelite.api.Constants.GAME_TICK_LENGTH);
+	static Duration spotMoveMin()
+	{
+		return Duration.ofMillis(200L * net.runelite.api.Constants.GAME_TICK_LENGTH);
+	}
+
+	static Duration spotMoveMax()
+	{
+		return Duration.ofMillis(390L * net.runelite.api.Constants.GAME_TICK_LENGTH);
+	}
 
 	private static final int INVENTORY = 93;
 	private static final int EQUIPMENT = 94;
@@ -304,7 +311,7 @@ public class FishingPlugin extends Plugin
 			}
 		}
 
-		movedSpots.values().removeIf(spot -> Duration.between(spot.getTime(), Instant.now()).compareTo(SPOT_MOVE_MAX) >= 0);
+		movedSpots.values().removeIf(spot -> Duration.between(spot.getTime(), Instant.now()).compareTo(spotMoveMax()) >= 0);
 	}
 
 	@Subscribe

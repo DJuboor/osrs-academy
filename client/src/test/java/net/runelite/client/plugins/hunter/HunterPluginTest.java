@@ -208,7 +208,7 @@ public class HunterPluginTest
 	public void theTimerIsTheWorlds()
 	{
 		Instant laid = Instant.EPOCH;
-		Instant half = laid.plus(HunterTrap.TRAP_TIME.dividedBy(2));
+		Instant half = laid.plus(HunterTrap.trapTime().dividedBy(2));
 		HunterTrap failed = new HunterTrap(TILE, laid);
 		assertEquals(0.5, failed.getTrapTimeRelative(half), 1e-6);
 		failed.setState(State.TRANSITION, half);

@@ -63,8 +63,9 @@ enum GameTimer
 	PICKPOCKET_STUN(Skill.THIEVING.ordinal(), GameTimerImageType.SKILL, "Stunned", true),
 	;
 
+	private final long time;
 	@Nullable
-	private final Duration duration;
+	private final TemporalUnit unit; // null: the server says how long
 	@Nullable
 	private final Integer graphicId;
 	private final String description;
@@ -76,7 +77,8 @@ enum GameTimer
 	{
 		this.description = description;
 		this.graphicId = graphicId;
-		this.duration = Duration.of(time, unit);
+		this.time = time;
+		this.unit = unit;
 		this.imageId = imageId;
 		this.imageType = idType;
 		this.removedOnDeath = removedOnDeath;
@@ -94,12 +96,20 @@ enum GameTimer
 
 	GameTimer(int imageId, GameTimerImageType idType, String description, boolean removedOnDeath)
 	{
-		this.duration = null;
+		this.time = 0;
+		this.unit = null;
 		this.graphicId = null;
 		this.description = description;
 		this.removedOnDeath = removedOnDeath;
 		this.imageId = imageId;
 		this.imageType = idType;
+	}
+
+	/** academy: worked out as it is asked for, since a game tick is that of the world played. */
+	@Nullable
+	Duration getDuration()
+	{
+		return unit == null ? null : Duration.of(time, unit);
 	}
 
 	/** academy: a spellbook button's component id. */

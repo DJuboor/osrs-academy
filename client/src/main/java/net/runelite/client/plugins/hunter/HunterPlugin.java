@@ -171,7 +171,7 @@ public class HunterPlugin extends Plugin
 	 */
 	private void checkTraps(Instant now)
 	{
-		Instant expire = now.minus(HunterTrap.TRAP_TIME.multipliedBy(2));
+		Instant expire = now.minus(HunterTrap.trapTime().multipliedBy(2));
 
 		for (Iterator<Map.Entry<WorldPoint, HunterTrap>> it = traps.entrySet().iterator(); it.hasNext(); )
 		{

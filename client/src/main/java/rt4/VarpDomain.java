@@ -42,6 +42,7 @@ public class VarpDomain {
 		if (id > varp.length) return;
 
 		varp[id] = value;
+		GlobalJsonConfig.varpReceived(id); // academy: the world's tick and level curve
 		AcademyRuneLite.varpChanged(id, value); // academy: RuneLite's VarbitChanged
 		@Pc(20) LongNode node = (LongNode) pendingVarpTimers.get(id);
 		if (node == null) {
@@ -66,6 +67,7 @@ public class VarpDomain {
 			activeVarps[i] = 0;
 		}
 		pendingVarpTimers = new HashTable(16);
+		GlobalJsonConfig.worldSaid(); // academy: until the next world says its own
 	}
 
 	@OriginalMember(owner = "client!li", name = "a", descriptor = "(III)V")

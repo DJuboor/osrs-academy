@@ -51,7 +51,13 @@ public class Experience
 
 	static
 	{
-		// academy: the world's curve (config.json xp_curve_divisor, 7 as in RuneScape), as the client's own table has it
+		rebuild();
+	}
+
+	/** academy: again when the world played has another curve (rt4.PlayerSkillXpTable.follow). */
+	public static void rebuild()
+	{
+		// academy: the world's curve (7 as in RuneScape), as the client's own table has it
 		for (int level = 1; level <= MAX_VIRT_LEVEL; ++level)
 		{
 			XP_FOR_LEVEL[level - 1] = getXpForLevel(level, rt4.GlobalJsonConfig.xpCurveDivisor());
