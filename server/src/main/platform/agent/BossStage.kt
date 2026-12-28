@@ -156,4 +156,21 @@ object BossStage {
         p.properties.teleportLocation = lair.at
         return done + "${lair.boss} in the $name kit"
     }
+
+    /** The Maiden of Sugadinti's kits. melee: the lairs' melee kit with prayer potions for Protect from Magic. */
+    private val MAIDEN_KITS = mapOf("melee" to melee(MELEE_WORN,
+        *SUPERS, Items.PRAYER_POTION4_2434 to 6, Items.SARADOMIN_BREW4_6685 to 3, Items.SUPER_RESTORE4_3024 to 2, Items.SHARK_385 to 13))
+
+    /** Stages [p] in the Maiden's room, outside its barrier, in [spec]'s mode (entry, the default, or normal) and kit. */
+    fun maiden(p: Player, spec: Map<*, *>): List<String> {
+        val mode = when (val m = spec["mode"]?.toString() ?: "entry") {
+            "entry" -> content.minigame.theatreofblood.Maiden.Mode.ENTRY
+            "normal" -> content.minigame.theatreofblood.Maiden.Mode.NORMAL
+            else -> throw ToolError("no mode \"$m\": entry or normal")
+        }
+        val (name, kit) = kit(MAIDEN_KITS, spec, "Maiden of Sugadinti")
+        val done = Fixtures.setup(p, kit, test = true) // test: a Beta test's kit too (Fixtures gates it on the player Beta sets up)
+        content.minigame.theatreofblood.Maiden.enter(p, mode)
+        return done + "the Maiden of Sugadinti's room, ${mode.name.lowercase()} mode, in the $name kit"
+    }
 }

@@ -66,7 +66,7 @@ object Maiden {
     const val DEAD = 14478
     const val MATOMENOS = 14479
     const val BLOOD_SPAWN = 14480
-    const val BARRIER = 65699
+    const val BARRIER = 45010
 
     enum class Mode(val hitpoints: Int, val tornado: Double, val tornadoEach: Double, val splat: Int, val splatEach: Int, val trail: IntRange) {
         ENTRY(2000, 18.0, 1.75, 5, 1, 2..5),
@@ -142,6 +142,9 @@ object Maiden {
 
     @JvmStatic fun fight(p: Player): Fight? = getAttribute<Fight?>(p, ATTR_FIGHT, null)
 
+    /** [p]'s fight as observe shows it, or null outside her room. */
+    @JvmStatic fun observe(p: Player): Map<String, Any?>? = fight(p)?.observe(p)
+
     /** Blood on the floor at [tile] till tick [until]: a splat, or a blood spawn's trail. */
     class Blood(val tile: Location, val until: Int, val splat: Boolean)
 
@@ -162,6 +165,8 @@ object Maiden {
         val matomenos = ArrayList<NPC>()
         val spawns = ArrayList<NPC>()
         val blood = ArrayList<Blood>()
+        /** Blood in the air: where it lands, and at which tick. */
+        private var thrown: Pair<Collection<Location>, Int>? = null
         /** The Matomenos that have reached her. */
         var healed = 0
         private var stage = 0
@@ -278,6 +283,7 @@ object Maiden {
             val rolled = RandomFunction.random(most + 1)
             val damage = if (p.prayer.get(PrayerType.PROTECT_FROM_MAGIC)) rolled / 2 else rolled
             BossHits.strike(maiden, p, CombatStyle.MAGIC, damage, TORNADO_TICKS, most)
+            platform.agent.Agents.danger(maiden, players, "tornado", TORNADO_TICKS, target = p)
             if (RandomFunction.random(2) == 0) {
                 val skill = bestSkill(p)
                 later(TORNADO_TICKS) { if (p in players && p !in fallen) p.skills.updateLevel(skill, -((damage + 1) / 5), 0) }
@@ -294,7 +300,9 @@ object Maiden {
             val near = (-2..2).flatMap { dx -> (-2..2).map { dy -> far.transform(dx, dy, 0) } }.filter { open(it) && it !in tiles }.shuffled()
             tiles += near.take(2)
             for (t in tiles) Projectile.create(maiden.centerLocation, t, BLOOD, 85, 0, 15, BLOOD_TICKS * 30, 16, 96).send()
-            later(BLOOD_TICKS) { land(tiles) }
+            thrown = tiles to GameWorld.ticks + BLOOD_TICKS
+            platform.agent.Agents.danger(maiden, players, "blood", BLOOD_TICKS, tiles)
+            later(BLOOD_TICKS) { thrown = null; land(tiles) }
         }
 
         /** The thrown blood lands on [tiles]; some of it rises. */
@@ -374,6 +382,7 @@ object Maiden {
                 hitpoints(n, scaled(if (mode == Mode.ENTRY) 64.0 else 200 * share(mode, team)))
                 matomenos += n
             }
+            platform.agent.Agents.danger(maiden, players, "Nylocas Matomenos walking to heal her", 0, matomenos.map { it.location })
         }
 
         /** The Matomenos: a tile a tick straight for her, unless held; one beside her heals her and is gone. */
@@ -437,7 +446,19 @@ object Maiden {
 
         private fun clearUp() {
             for (n in matomenos + spawns) if (n.isActive) n.clear()
-            matomenos.clear(); spawns.clear(); blood.clear()
+            matomenos.clear(); spawns.clear(); blood.clear(); thrown = null
+        }
+
+        /** What [p] sees of the fight that no NPC or object says, for platform.agent.Tools' observe. */
+        fun observe(p: Player): Map<String, Any?> {
+            fun at(l: Location) = mapOf("x" to l.x, "y" to l.y)
+            return linkedMapOf("mode" to mode.name.lowercase(),
+                "fight" to when { over -> "won"; started -> "on"; else -> "not begun: Pass the Barrier to start it" },
+                "you" to when { p in fallen -> "fallen, out until it ends"; inside(p.location) -> "inside"; else -> "outside the barrier" },
+                "changesAt" to THRESHOLDS.drop(stage).map { "$it%" },
+                "healedHer" to healed,
+                "bloodLanding" to thrown?.let { (tiles, tick) -> mapOf("ticks" to tick - GameWorld.ticks, "tiles" to tiles.map(::at)) },
+                "bloodOnFloor" to blood.map { it.tile }.distinct().map(::at)).filterValues { it != null }
         }
 
         fun end() {

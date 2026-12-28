@@ -606,6 +606,38 @@ class AgentToolGapsTest {
         }
     }
 
+    @Test fun theMaidensRoomIsSeenAndFoughtThroughTheTools() {
+        val conf = ServerConfigParser.tomlData
+        ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(conf).read("[world]\nfixtures = true")
+        content.minigame.theatreofblood.Maiden.Listeners().defineListeners()
+        for (b in listOf(content.minigame.theatreofblood.Maiden.Behavior(), content.minigame.theatreofblood.Maiden.Brood())) core.game.node.entity.npc.NPCBehavior.register(b.ids, b) // as ClassScanner does
+        try {
+            agent("gapmaiden").use { p ->
+                call("setup", "gapmaiden", "maiden" to mapOf("mode" to "entry"))
+                val f = content.minigame.theatreofblood.Maiden.fight(p)!!
+                try {
+                    TestUtils.advanceTicks(2, false)
+                    val before = call("observe", "gapmaiden", "radius" to 30)
+                    assertEquals("Theatre of Blood", (before["place"] as Map<String, Any?>)["name"])
+                    assertEquals("outside the barrier", (before["maiden"] as Map<String, Any?>)["you"])
+                    val near = before["nearby"] as Map<String, Any?>
+                    assertTrue("Attack" in rows(near, "npcs").first { it["name"] == "The Maiden of Sugadinti" }["options"] as List<String>)
+                    assertTrue("Pass" in rows(near, "objects").first { it["name"] == "Barrier" }["options"] as List<String>)
+                    call("interact", "gapmaiden", "target" to "Barrier", "option" to "Pass", "maxTicks" to 30)
+                    TestUtils.advanceTicks(1, false)
+                    assertTrue(f.started && f.inside(p.location))
+                    f.throwBlood(listOf(p))
+                    val danger = events("gapmaiden", "danger").last { it["what"] == "blood" }
+                    val landing = (call("observe", "gapmaiden")["maiden"] as Map<String, Any?>)["bloodLanding"] as Map<String, Any?>
+                    assertEquals(danger["tiles"], landing["tiles"])
+                    TestUtils.advanceTicks(content.minigame.theatreofblood.Maiden.BLOOD_TICKS + 1, false)
+                    val floor = rows(call("observe", "gapmaiden")["maiden"] as Map<String, Any?>, "bloodOnFloor")
+                    assertTrue(floor.containsAll(danger["tiles"] as List<Map<String, Any?>>), "$floor")
+                } finally { f.end() }
+            }
+        } finally { ServerConfigParser.tomlData = conf }
+    }
+
     @Test fun aTradeIsReadFromBothSidesAndAccepted() {
         agent("gaptrada").use { a -> agent("gaptradb").use { b ->
             a.inventory.add(Item(Items.LOBSTER_379, 3))

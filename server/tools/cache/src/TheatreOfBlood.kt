@@ -8,7 +8,7 @@ import java.nio.file.Path
  * room (map square 12613, which 530 has not). Models, animations and spotanims come from OSRS's cache
  * (server/tools/cache/osrs/<id>.dat and seq<id>/, read out of a RuneLite jagexcache), named as Jagex names them.
  * Ids: npcs 14473-14480, models 74000-74099 (the squares' from 74100), seqs 12020-12035, framesets 3522-3536, framebases
- * 3333-3339, BAS 1620-1622, spotanims 2523-2525, locs 65600-65699, sounds 10200-10214.
+ * 3333-3339, BAS 1620-1622, spotanims 2523-2525, locs 65600-65699 and, where a player clicks one, 45010-45019, sounds 10200-10214.
  */
 
 /** (our seq, OSRS's, its framebase, its frame group), as read from OSRS's cache. */
@@ -78,8 +78,8 @@ val TOB_SPOTS = listOf(
 )
 
 val TOB_REGIONS = listOf(
-    // the barrier across each room's way in (65699) is one the content spawns
-    OsrsRegion(12613, firstLoc = 65600, firstModel = 74100, environment = 14231, extra = setOf(32755), ids = mapOf(32755 to 65699)), // the Barrows crypts'
+    // the barrier across each room's way in (45010) is clicked, and a click's packet holds an id in 16 bits
+    OsrsRegion(12613, firstLoc = 65600, firstModel = 74100, environment = 14231, extra = setOf(32755), ids = mapOf(32755 to 45010)), // the Barrows crypts'
 )
 
 /**

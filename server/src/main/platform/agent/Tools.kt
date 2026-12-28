@@ -477,7 +477,7 @@ object Tools {
             }
             settleLater(a, 10, since)
         },
-        Tool("wait_event", "Wait for something to happen: any event of `kinds` after event number `since` (your last seen; default now), or an `until` condition, checked each tick, or `maxTicks`. Kinds: chat, pm, under_attack, died, level_up, inventory_full, idle, arrived, dialogue, logout, message, kill, trade_request, duel_request, request, shout (what an NPC calls out over its head, such as a boss's warning: npc, id, index, x, y, text), interface (a main interface opened or closed), and xp and damage_dealt (listed only when named here). until: {item, count} (carrying at least count), {inventory_full: true}, {skill, level}, {hitpoints_at_most}, {idle: true}, {x, y, radius}, {interface: id} (that interface is open; 0: none is), {quest, stage} (at least that stage), {varbit, value}. Returns reason event|condition|timeout with the status block.",
+        Tool("wait_event", "Wait for something to happen: any event of `kinds` after event number `since` (your last seen; default now), or an `until` condition, checked each tick, or `maxTicks`. Kinds: chat, pm, under_attack, died, level_up, inventory_full, idle, arrived, dialogue, logout, message, kill, trade_request, duel_request, request, shout (what an NPC calls out over its head, such as a boss's warning: npc, id, index, x, y, text), danger (a boss's attack on its way, in the Theatre of Blood: npc, what, in how many ticks, the tiles it lands on or its target), interface (a main interface opened or closed), and xp and damage_dealt (listed only when named here). until: {item, count} (carrying at least count), {inventory_full: true}, {skill, level}, {hitpoints_at_most}, {idle: true}, {x, y, radius}, {interface: id} (that interface is open; 0: none is), {quest, stage} (at least that stage), {varbit, value}. Returns reason event|condition|timeout with the status block.",
             player + mapOf("kinds" to mapOf("type" to "array", "items" to mapOf("type" to "string"), "description" to "event kinds to wake on"),
                 "since" to int("event number already seen"), "maxTicks" to int("default 100; one call waits at most about 40 seconds"),
                 "until" to mapOf("type" to "object", "description" to "a condition checked each tick")), listOf("player")) { args ->
@@ -758,6 +758,7 @@ object Tools {
                 "fightCaves" to mapOf("type" to "object", "description" to "{wave: 1-63, kit: ranged|blood}: a Fight Cave of the player's own at that wave"), "corp" to mapOf("type" to "object", "description" to "{kit: melee|ranged}: the Corporeal Beast's lair"), "inferno" to mapOf("type" to "object", "description" to "{wave: 1-69, kit: zcb}: an Inferno of the player's own at that wave"),
                 "kbd" to mapOf("type" to "object", "description" to "{kit: melee}: the King Black Dragon's lair"), "dagannothKings" to mapOf("type" to "object", "description" to "{kit: melee}: the Dagannoth Kings' lair"),
                 "kalphiteQueen" to mapOf("type" to "object", "description" to "{kit: verac}: the Kalphite Queen's lair"), "chaosElemental" to mapOf("type" to "object", "description" to "{kit: melee}: by the Chaos Elemental"),
+                "maiden" to mapOf("type" to "object", "description" to "{mode: entry|normal, kit: melee}: the Maiden of Sugadinti's room in the Theatre of Blood, outside its barrier"),
                 "dungeon" to mapOf("type" to "object", "description" to "{floor, boss, size, complexity, open, solve}: a fresh Dungeoneering floor, every room open unless open is false, its puzzles solved unless solve is false; or {join: name}: the floor that player is on, in its party")), listOf("player")) { args ->
             val a = need(args)
             val done = game { Fixtures.setup(a.player!!, args) }
@@ -1742,6 +1743,7 @@ object Tools {
             put("place", try { Knowledge.place(p.location, p) } catch (e: Exception) { null })
             put("nearby", near)
             putAll(content.boss.zulrah.ZulrahRotation.observeEntries(p)) // academy: at Zulrah, the phase now and the next
+            content.minigame.theatreofblood.Maiden.observe(p)?.let { put("maiden", it) } // academy: in her room, the fight and the blood
             putAll(Character.state(a, p))
             RandomEvent.active(a, p)?.let { put("randomEvent", it) }
         }

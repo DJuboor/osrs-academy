@@ -202,6 +202,16 @@ object Agents {
     }
 
     /**
+     * An attack of [npc]'s on its way, as [team] sees it coming: [what] it is, landing in [ticks] on [tiles] or at [target];
+     * an event for every agent among them.
+     */
+    @JvmStatic
+    fun danger(npc: NPC, team: Collection<Player>, what: String, ticks: Int, tiles: Collection<core.game.world.map.Location> = emptyList(), target: Player? = null) {
+        for (a in online.values) if (a.player in team)
+            a.log.add("danger", mapOf("npc" to npc.name, "what" to what, "ticks" to ticks) + (if (tiles.isEmpty()) emptyMap() else mapOf("tiles" to tiles.map { mapOf("x" to it.x, "y" to it.y) })) + (if (target == null) emptyMap() else mapOf("target" to target.username)))
+    }
+
+    /**
      * Logs a player in without a client, by the path a client's login takes after its packet is decoded:
      * check the account ([credentials]: auto_register creates it on first use), then Login.proceedWith with an [AgentSession].
      * The welcome screen's Play button is pressed when it opens.

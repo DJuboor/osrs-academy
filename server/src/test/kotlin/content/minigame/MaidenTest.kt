@@ -55,6 +55,7 @@ class MaidenTest {
         Assertions.assertTrue(walks(p.location, f.local(50, 30)), "up to the barrier\n${map(f)}")
         Assertions.assertFalse(walks(f.local(50, 30), f.local(48, 30)), "and not through it")
         for (y in 29..32) Assertions.assertEquals(Maiden.BARRIER, getScenery(f.local(49, y))?.id)
+        Assertions.assertTrue(Maiden.BARRIER <= 0xFFFF, "a client's click holds the id in 16 bits")
         Assertions.assertTrue(walks(f.local(48, 30), f.local(32, 30)), "from the barrier to her side")
         Assertions.assertEquals(core.game.world.map.Direction.EAST, f.maiden.direction, "facing the way in")
         for ((x, y) in Maiden.NORTH + Maiden.SOUTH) for (dx in 0..1) for (dy in 0..1) Assertions.assertTrue(RegionManager.isTeleportPermitted(f.local(x + dx, y + dy)), "the floor before the gate at $x,$y")
