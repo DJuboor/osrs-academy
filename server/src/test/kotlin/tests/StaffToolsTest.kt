@@ -392,12 +392,25 @@ class StaffToolsTest {
         // wealth from nowhere
         StaffTools.settle(); Thread.sleep(3)
         GoldWatch.keep(uids[2], "friend", System.currentTimeMillis(), mapOf("bank" to listOf(4151 to 8)), "{}")
+        assertEquals(listOf("farm", "mule"), list().map { it["name"] }, "a good week alone is no reason")
+        GoldWatch.keep(uids[2], "friend", System.currentTimeMillis(), mapOf("bank" to listOf(4151 to 80)), "{}")
         assertEquals("Grew without a clear source", list().single { it["name"] == "friend" }["reasons"].maps().single()["label"])
         ok(admin, "handled", "target" to "farm", "reason" to "spoke to them"); ok(admin, "handled", "target" to "mule"); ok(admin, "handled", "target" to "friend")
         assertEquals(listOf(admin, "handled", "farm", "nothing wrong, bot flag cleared: spoke to them"), logged(3).last())
         assertEquals(0, list().size); assertEquals(0, BotWatch.open().size)
-        Thread.sleep(3); GoldWatch.passed("trade", farm, mule, box(Item(4151)))
+        Thread.sleep(3); GoldWatch.passed("trade", farm, mule, box(Item(995, 10_000_000)))
         assertEquals(listOf("mule"), list().map { it["name"] }, "something new brings it back")
+    }
+
+    /** What honest play does all the time lists nobody; the same gift from one who is flagged, or ten times it, does. */
+    @Test fun aGiftAloneListsNobody() {
+        val admin = account("admin", 2); val (a, b, c) = Triple(player("alfa"), player("bravo"), player("carol"))
+        listOf(a, b, c).forEachIndexed { i, p -> p.details.accountInfo.uid = 9201 + i; GoldWatch.snapshot(p) }
+        fun list() = ok(admin, "attention")["players"].maps().map { it["name"] }
+        GoldWatch.passed("trade", a, b, box(Item(995, 3_000_000)))
+        assertEquals(emptyList<Any?>(), list())
+        GoldWatch.passed("trade", a, c, box(Item(995, 10_000_000)))
+        assertEquals(listOf<Any?>("carol"), list())
     }
 
     /** The house's own (its residents, the models that play the Bench) are no players: none of theirs is kept, and what passes to or from one is a bot's. */
@@ -407,7 +420,7 @@ class StaffToolsTest {
         // recorded while it was taken for a player
         for ((at, whips) in listOf(now - HOUR to 0, now to 50)) GoldWatch.keep(9101, "anchor_bot", at, mapOf("bank" to listOf(4151 to whips)), "{}")
         EconomyWatch.keep(9101, "anchor_bot", now, listOf(4151 to 50)); GoldWatch.keep(9102, "zander", now, emptyMap(), "{}")
-        StaffTools.db { c -> c.put("INSERT INTO moves(time, kind, a, a_name, b, b_name, a_value, b_value, a_items, b_items) VALUES (?, 'trade', 9101, 'anchor_bot', 9102, 'zander', 3000000, 0, '[]', '[]')", now) }
+        StaffTools.db { c -> c.put("INSERT INTO moves(time, kind, a, a_name, b, b_name, a_value, b_value, a_items, b_items) VALUES (?, 'trade', 9101, 'anchor_bot', 9102, 'zander', 30000000, 0, '[]', '[]')", now) }
         assertTrue("anchor_bot" in ok(admin, "attention")["players"].maps().map { it["name"] })
 
         StaffTools.tidy()
@@ -422,7 +435,7 @@ class StaffToolsTest {
         platform.market.CoinFlow.into(ours, "alchemy", 7_000); GoldWatch.sold(9101, 9102, 4151, 1, 2_000_000, 0); GoldWatch.passed("trade", ours, zan, box(Item(4151)))
         assertEquals(listOf("zander"), GoldWatch.view(7, "", 0)["richest"].maps().map { it["name"] })
         assertEquals(emptyList<Any>(), GoldWatch.of(9101, 7)["income"].map()["in"]); assertEquals(true, GoldWatch.of(9102, 7)["sales"].maps().single()["bots"])
-        assertEquals(listOf(listOf<Any>("trade", "anchor_bot (bot)", "zander", 3_000_000L, 0L), listOf<Any>("trade", "anchor_bot (bot)", "zander", 2_000_000L, 0L)), moves())
+        assertEquals(listOf(listOf<Any>("trade", "anchor_bot (bot)", "zander", 30_000_000L, 0L), listOf<Any>("trade", "anchor_bot (bot)", "zander", 2_000_000L, 0L)), moves())
     }
 
     /** A kit lent for a fight is not its wearer's wealth, and the world's owner need not be told to look at their own characters. */

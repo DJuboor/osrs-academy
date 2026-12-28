@@ -9,18 +9,22 @@ import platform.live.StaffTools.rows
 import java.time.Instant
 
 /**
- * academy: the staff portal's Overview, what it opens on where world.staff_tools is on: the players worth a look, the most
+ * academy: the staff portal's Overview, where world.staff_tools is on: the players worth a look, the most
  * pressing first, each with the reasons in words, so nobody has to go through the players one by one. It gathers what
- * [BotWatch] flagged, what [EconomyWatch] found unexplained or too fast, and what [GoldWatch] kept over the last week. "Nothing wrong" takes a player off until something new
- * happens ([handled]); nothing here acts on a player.
+ * [BotWatch] flagged, what [EconomyWatch] found unexplained or too fast, and what [GoldWatch] kept over the last week. What honest play does all the time (a friend's gift,
+ * a good week, a fast hour) puts nobody here by itself: it is told on the card of a player who is here for a [Reason] that is
+ * [Reason.alone] enough. "Nothing wrong" takes a player off until something new happens ([handled]); nothing here acts on a player.
  */
 object Attention {
     /** Coins that came from nothing a player had before; a shop, an alchemy or the exchange only turns one thing into another. */
     private val FOUND = setOf("drops", "kill_coins", "clues", "thieving", "coinshare", "starting_coins", "graves", "quests", "minigames", "chests", "random_events", "activities", "holiday", "kills")
     private const val WEEK = 7 * DAY
 
-    /** One reason: a few words, the rest of it, the other players it names, and how much it weighs. */
-    private class Reason(val label: String, val text: String, val players: List<String>, val weight: Int, val money: Long)
+    /** How many times a dial's sum (Big movement, Big week) is out of the ordinary by itself. */
+    private const val HUGE = 10
+
+    /** One reason: a few words, the rest of it, the other players it names, how much it weighs, and whether it is enough [alone] to list a player. */
+    private class Reason(val label: String, val text: String, val players: List<String>, val weight: Int, val money: Long, val alone: Boolean)
     private class Move(val time: Long, val a: Int, val aName: String, val b: Int, val bName: String, val gave: Long, val back: Long)
     private class Deal(val name: String, var net: Long = 0, var times: Int = 0)
 
@@ -32,6 +36,8 @@ object Attention {
         val odd = EconomyWatch.events(now, from).filter { it.uid > 0 && !it.staff }.groupBy { it.uid }
         val owners = Staff.ownersCharacters()
         val out = ArrayList<Pair<Int, Map<String, Any?>>>()
+        val homes = HashMap<String, String>()
+        fun home(name: String?) = if (name == null) null else homes.getOrPut(name) { platform.accounts.Characters.owner(name) }
         val played = StaffTools.db { c ->
             val seen = c.rows("SELECT uid, time FROM seen") { it.getInt(1) to it.getLong(2) }.toMap()
             fun since(uid: Int) = maxOf(from, seen[uid] ?: 0L)
@@ -59,23 +65,24 @@ object Attention {
                 if (names[uid] in owners) continue // whoever runs the world knows their own
                 val reasons = ArrayList<Reason>()
                 val flag = flags[uid]
-                if (flag != null) reasons += Reason("Plays like a bot", "", emptyList(), 10 * (flag["points"] as Int), 0)
+                if (flag != null) reasons += Reason("Plays like a bot", "", emptyList(), 10 * (flag["points"] as Int), 0, true)
                 // the Economy tab's, before all else
-                odd[uid].orEmpty().forEach { reasons += Reason(it.label, "${gp(it.amount)}. ${it.text}", emptyList(), if (it.rank == 3) 60 else 40, it.amount) }
-                val mine = deals[uid]?.values.orEmpty()
+                odd[uid].orEmpty().forEach { reasons += Reason(it.label, "${gp(it.amount)}. ${it.text}", emptyList(), if (it.rank == 3) 60 else 40, it.amount, it.rank == 3) }
+                val mine = deals[uid].orEmpty().filter { (other, d) -> maxOf(d.net, -d.net) < least || other < 0 || home(names[uid]) != home(d.name) }.values // between one person's own characters is nobody's gift
+                val suspects = deals[uid].orEmpty().filterKeys { it in flags || odd[it].orEmpty().any { e -> e.rank == 3 } }.values.map { it.name }.toSet()
                 val givers = mine.filter { it.net >= least }.sortedByDescending { it.net }
                 val bigs = givers.filter { it.net >= big }
-                for (g in bigs.take(3)) reasons += Reason("Was given wealth", "${gp(g.net)} more than went back, in ${times(g.times)}, from", listOf(g.name), 20, g.net)
-                if (givers.size >= 3 && givers.sumOf { it.net } >= big) reasons += Reason("Collects from several players", "${gp(givers.sumOf { it.net })} from ${givers.size} players:", givers.take(6).map { it.name }, 15, givers.sumOf { it.net })
+                for (g in bigs.take(3)) reasons += Reason("Was given wealth", "${gp(g.net)} more than went back, in ${times(g.times)}, from", listOf(g.name), 20, g.net, g.name in suspects || g.net >= big * HUGE)
+                if (givers.size >= 3 && givers.sumOf { it.net } >= big) reasons += Reason("Collects from several players", "${gp(givers.sumOf { it.net })} from ${givers.size} players:", givers.take(6).map { it.name }, 15, givers.sumOf { it.net }, givers.sumOf { it.net } >= big * HUGE)
                 // the giver of a big gift is named on the other's card, unless it is flagged itself: where a bot's gold goes
-                if (flag != null) mine.filter { it.net <= -least }.sortedBy { it.net }.take(3).forEach { reasons += Reason("Passes wealth on", "${gp(-it.net)} in ${times(it.times)}, to", listOf(it.name), 15, -it.net) }
+                if (flag != null) mine.filter { it.net <= -least }.sortedBy { it.net }.take(3).forEach { reasons += Reason("Passes wealth on", "${gp(-it.net)} in ${times(it.times)}, to", listOf(it.name), 15, -it.net, false) }
                 val found = coins[uid].orEmpty()
-                if (found.values.sum() >= week) found.maxByOrNull { it.value }!!.let { (source, n) -> reasons += Reason("Finds a lot of coins", "${gp(found.values.sum())} this week, most of it (${gp(n)}) from $source", emptyList(), 5, found.values.sum()) }
+                if (found.values.sum() >= week) found.maxByOrNull { it.value }!!.let { (source, n) -> reasons += Reason("Finds a lot of coins", "${gp(found.values.sum())} this week, most of it (${gp(n)}) from $source", emptyList(), 5, found.values.sum(), false) }
                 worth[uid]?.takeIf { it.size > 1 }?.let { l ->
                     val rest = l.last().second - l.first().second - found.values.sum() - moves.filter { it.time >= l.first().first }.sumOf { if (it.b == uid) it.gave - it.back else if (it.a == uid) it.back - it.gave else 0L }
-                    if (rest >= week) reasons += Reason("Grew without a clear source", "${gp(rest)} more than coins found and dealings with players explain: items found or made, a good trade with the exchange, or prices that moved", emptyList(), 10, rest)
+                    if (rest >= week) reasons += Reason("Grew without a clear source", "${gp(rest)} more than coins found and dealings with players explain: items found or made, a good trade with the exchange, or prices that moved", emptyList(), 10, rest, rest >= week * HUGE)
                 }
-                if (reasons.isEmpty()) continue
+                if (reasons.none { it.alone }) continue
                 val weight = reasons.sumOf { it.weight }
                 out += weight to linkedMapOf("name" to (names[uid] ?: continue), "first" to (weight >= 40), "money" to reasons.maxOf { it.money }, "flag" to flag,
                     "reasons" to reasons.map { mapOf("label" to it.label, "text" to it.text, "players" to it.players) })
