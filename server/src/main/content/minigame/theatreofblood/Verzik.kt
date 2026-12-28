@@ -108,7 +108,7 @@ object Verzik {
     const val REDS_FEED = 40
     const val REDS_REST = 12
     /** Ticks after she calls them that hurting her heals her. */
-    const val REDS_HEAL = 10
+    const val REDS_HEAL = 5
     const val BLOOD_ODDS = 75
 
     // the Nylocas she calls in both phases
@@ -295,6 +295,7 @@ object Verzik {
             if (changing >= 0) change() else when (phase) { 1 -> throned(); 2 -> flying(); else -> spider() }
             if (over) return
             for (c in crabs.toList()) crab(c)
+            reds.removeAll { !it.npc.isActive || it.npc.skills.lifepoints < 1 } // one killed has its hitpoints back once it is gone
             for (r in reds) wander(r)
             for ((at, w) in webs.toList()) web(at, w)
             for (t in tornadoes) tornado(t)
@@ -606,7 +607,7 @@ object Verzik {
         }
 
         private fun wander(r: Red) {
-            if (r.npc.skills.lifepoints < 1 || RandomFunction.random(8) != 0) return
+            if (RandomFunction.random(8) != 0) return
             step(r.npc, RandomFunction.random(-1, 2), RandomFunction.random(-1, 2)) { x, y -> floor(x, y) && abs(x - x(r.from)) <= 3 && abs(y - y(r.from)) <= 3 && !(x in 31..33 && y in 25..27) }
         }
 
@@ -921,7 +922,7 @@ object Verzik {
                 "sheltered" to (shelter(p.location) != null).takeIf { started && phase == 1 },
                 "urnbombs" to urns.map { (l, t) -> at(l) + mapOf("in" to t - clock) }.takeIf { it.isNotEmpty() },
                 "athanatos" to athanatos?.let { mapOf("index" to it.npc.index) + at(it.npc.location) + mapOf("hp" to it.npc.skills.lifepoints, "poisoned" to it.poisoned, "heals" to "Verzik, until hit with a poisoned weapon") },
-                "matomenos" to reds.filter { it.npc.skills.lifepoints > 0 }.map { mapOf("index" to it.npc.index) + at(it.npc.location) + mapOf("hp" to it.npc.skills.lifepoints, "feedsHerIn" to redsAt + REDS_FEED - clock) }.takeIf { it.isNotEmpty() },
+                "matomenos" to reds.map { mapOf("index" to it.npc.index) + at(it.npc.location) + mapOf("hp" to it.npc.skills.lifepoints, "feedsHerIn" to redsAt + REDS_FEED - clock) }.takeIf { it.isNotEmpty() },
                 "hurtingHerHeals" to true.takeIf { phase == 2 && redsAt >= 0 && clock - redsAt <= REDS_HEAL },
                 "nylocas" to crabs.map { mapOf("index" to it.npc.index, "name" to it.npc.name) + at(it.npc.location) + mapOf("hp" to it.npc.skills.lifepoints, "hunts" to who(it.target), "burstsIn" to it.fuse.takeIf { f -> f > 0 }).filterValues { v -> v != null } }.takeIf { it.isNotEmpty() },
                 "chases" to who(tank).takeIf { phase == 3 },

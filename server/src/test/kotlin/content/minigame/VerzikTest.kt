@@ -118,6 +118,18 @@ class VerzikTest {
         assertTrue(f.reds.isEmpty()); assertTrue(f.verzik.skills.lifepoints >= before + 77)
     }
 
+    @Test fun aMatomenosKilledIsNoLongerShownNorHealsHer() = fighting("verz-red-dead") { p, f ->
+        f.fly()
+        p.location = f.local(44, 17)
+        f.callReds(); go(1)
+        assertEquals(1, (f.observe(p)["matomenos"] as List<*>).size)
+        val n = f.reds.single().npc
+        n.impactHandler.manualHit(p, 200, HitsplatType.NORMAL)
+        repeat(12) { p.well(); go(1) }
+        assertFalse(n.isActive)
+        assertTrue(f.reds.isEmpty()); assertNull(f.observe(p)["matomenos"])
+    }
+
     @Test fun theSpiderDoesHerFourSpecialsInTurn() = fighting("verz-spider", Mode.ENTRY) { p, f ->
         f.crawl()
         val seen = ArrayList<String>()
