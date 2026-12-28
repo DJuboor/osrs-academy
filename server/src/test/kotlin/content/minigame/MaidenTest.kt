@@ -97,6 +97,15 @@ class MaidenTest {
         Assertions.assertEquals(f.local(46, 19), all[1].location, "the frozen one stays")
     }
 
+    @Test fun aBonusOf140AlwaysHoldsAMatomenos() = fighting("maiden-hold", Mode.NORMAL) { p, f ->
+        f.call()
+        val ice = content.skill.magic.IceSpells(); val n = f.matomenos.first()
+        p.skills.setStaticLevel(Skills.MAGIC, 99); p.skills.setLevel(Skills.MAGIC, 99)
+        fun chance(bonus: Int): Double? { p.properties.bonuses[3] = bonus; return Maiden.holdChance(p, n, ice) }
+        Assertions.assertEquals(1.0, chance(140)); Assertions.assertEquals(64.0 / 204, chance(0)!!, 1e-9)
+        Assertions.assertNull(Maiden.holdChance(p, f.maiden, ice))
+    }
+
     @Test fun matomenosComeAtEachThresholdAndHerFormFollows() = fighting("maiden-forms", Mode.NORMAL) { p, f ->
         p.location = f.local(55, 30)
         val most = f.maiden.skills.maximumLifepoints

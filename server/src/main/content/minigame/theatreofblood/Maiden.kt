@@ -81,6 +81,14 @@ object Maiden {
         else -> 1.0
     }
 
+    /** The chance [spell] of [caster] holds a Matomenos: its magic roll against that of a bonus of 140, sure from there on. Null
+     *  for any other target or spell, which roll as ever (MagicSwingHandler asks). OSRS adds 9 to the level and this engine 8. */
+    fun holdChance(caster: Entity?, victim: Entity?, spell: core.game.node.entity.combat.spell.CombatSpell?): Double? {
+        if (caster !is Player || victim?.id != MATOMENOS || (spell !is content.skill.magic.IceSpells && spell !is content.skill.magic.BindSpell)) return null
+        val sure = (140 + 64) * (caster.skills.getStaticLevel(Skills.MAGIC) + 8.0)
+        return (CombatStyle.MAGIC.swingHandler.calculateAccuracy(caster) / sure).coerceIn(0.0, 1.0)
+    }
+
     /** The most her tornado does once [healed] Matomenos have reached her. */
     fun tornadoMax(mode: Mode, healed: Int): Int = (mode.tornado + mode.tornadoEach * healed).toInt()
 

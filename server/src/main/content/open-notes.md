@@ -298,4 +298,6 @@ tiles checked against the map, and the rest kept as a comment block in each feat
   a side. Ours: a fifth more for each player, and half of normal's blood and of what each Matomenos adds.
 - The gates the Matomenos come from are the room's own. The wiki has five places a side; the fifth, a second one before the
   last gate and two tiles further in, is ours.
+- Ice and binding spells hold the Matomenos surely from a magic bonus of 140 (the OSRS wiki, and Jagex's own word there). Below
+  it the wiki says only that the chance scales with the bonus: here as the magic roll does, and the spell's damage lands with it.
 - Her tornado's drain takes Attack where a melee bonus is the player's best.
