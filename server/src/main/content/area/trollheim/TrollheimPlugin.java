@@ -345,8 +345,8 @@ public final class TrollheimPlugin extends OptionHandler {
 				}
 				break;
 			case 9304:
-				if (player.getSkills().getLevel(Skills.AGILITY) < 47) {
-					player.getPacketDispatch().sendMessage("You need an Agility level of 47 in order to climb this mountain side.");
+				if (player.getSkills().getLevel(Skills.AGILITY) < 43) {
+					player.getPacketDispatch().sendMessage("You need an Agility level of 43 in order to climb this mountain side.");
 					return true;
 				}
 				if (player.getLocation().equals(Location.create(2878, 3665, 0))) {
@@ -380,6 +380,8 @@ public final class TrollheimPlugin extends OptionHandler {
 					bandaid(player, player.getLocation(), Location.create(2921, 3672, 0), CLIMB_UP);
 				} else if (object.getLocation().equals(new Location(2922, 3672, 0))) {
 					bandaid(player, player.getLocation(), Location.create(2924, 3673, 0), CLIMB_DOWN, CLIMB_DOWN, Direction.WEST);
+				} else if (object.getLocation().equals(new Location(2947, 3678, 0))) { // onto the Wilderness' side, one way as in OSRS
+					bandaid(player, player.getLocation(), Location.create(2950, 3681, 0), CLIMB_UP);
 				}
 				break;
 			}

@@ -45,7 +45,7 @@ public final class Scenery {
 	@OriginalMember(owner = "client!ec", name = "A", descriptor = "J")
 	public long key = 0L;
 
-	// academy: SceneGraph.isFloor's answer, once known: 1 a floor, -1 not
+	// academy: SceneGraph.floor's answer, once known: 1 a floor, 2 a light one stands in, -1 neither
 	public int floor;
 	// academy: the tiles a floor's span reaches past its loc's own on each side (SceneGraph.addEntity): the loc starts at xMin + marginX, yMin + marginY
 	public int marginX, marginY;
