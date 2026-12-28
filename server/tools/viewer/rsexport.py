@@ -12,6 +12,7 @@ spec.json:
                "region": 12613, "planes": [0, 1],  # a map square's floors and scenery (scene.py) standing on
                "centre": [29, 31], "room": true,   # that corner of its tiles, "models" there too, on the first
                "pose": 12020,                      # frame of this seq; "room": no grid
+               "turn": 3,                          # optional: "models" turned in quarters from south (3: east)
                "recol": {"src": dst},              # extra recolour over everything (NPC recolours)
                "scaleXZ": 128, "scaleY": 128,      # optional: an NPC's resize (opcodes 97, 98; 128 = 1), applied after animating
                "bas": 1,                           # stand/walk/run from this BAS (render anim) ...
@@ -103,6 +104,7 @@ def compose(o):
     body = [rm.load('530', m) for k in kits for m in anim.idk(k)]
     raw = [rm.load('530', mid) for mid in o.get('models', [])]
     if 'pose' in o: raw = [posed(rm.merge(*raw), o['pose'])]
+    if 'turn' in o: raw = [scene.quarter(rm.merge(*raw), o['turn'])]
     if 'region' in o: raw.append(scene.region(o['region'], o.get('planes', [0]), o.get('centre', (32, 32))))
     m = rm.merge(*(body + parts + raw))
     rec = {int(k): v for k, v in o.get('recol', {}).items()}
