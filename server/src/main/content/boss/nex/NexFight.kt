@@ -624,6 +624,8 @@ class NexBehavior : NPCBehavior(NexIds.NEX) {
 
     override fun onDeathStarted(self: NPC, killer: Entity) = NexFight.wrath(self)
 
+    override val lootsEachPlayer get() = true
+
     override fun onDropTableRolled(self: NPC, killer: Entity, drops: ArrayList<Item>) {
         drops.clear()
         NexLoot.distribute(self)

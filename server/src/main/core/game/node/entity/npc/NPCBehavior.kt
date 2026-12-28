@@ -113,6 +113,12 @@ open class NPCBehavior(vararg val ids: Int = intArrayOf()) : ContentInterface {
     open fun onDropTableRolled(self: NPC, killer: Entity, drops: ArrayList<Item>) {}
 
     /**
+     * Whether [onDropTableRolled] gives each player who fought this NPC loot of their own (a group boss): an ironman who
+     * fought beside others then has theirs, and one who hit hardest costs nobody else's.
+     */
+    open val lootsEachPlayer: Boolean get() = false
+
+    /**
      * Called by combat-related code to check if this NPC can be attacked by the `attacker` entity.
      * @param self the NPC instance this behavior belongs to
      * @param attacker the entity attempting to attack this NPC
