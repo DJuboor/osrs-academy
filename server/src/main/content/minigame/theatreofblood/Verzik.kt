@@ -217,6 +217,7 @@ object Verzik {
         lateinit var verzik: NPC
         override val boss get() = verzik
         override val arrive = local(MIDDLE_X, FLOOR_Y.first + 1)
+        override val wayOn = WAY
         val level = Level.valueOf(mode.name)
         var clock = 0
         /** 1 on her throne, 2 flying, 3 a spider. */

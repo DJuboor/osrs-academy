@@ -65,6 +65,7 @@ class TheatreSpoilsTest {
         for ((x, y) in listOf(35 to 45, 33 to 48)) assertTrue(Pathfinder.find(p, getScenery(r.local(x, y))!!).let { it.isSuccessful && !it.isMoveNear }, "$x $y\n" + TheatreRig.map(r, 20..48, 24..52))
         Dawnbringer.take(p); Dawnbringer.take(p)
         assertEquals(1, amountInInventory(p, Dawnbringer.ID))
+        assertEquals("won: Enter the Door to go on", r.observe(p)["fight"])
         r.goOn(p); TheatreRig.land(p)
         assertTrue(Theatre.room(p) is Verzik.Fight)
         Theatre.room(p)!!.raid.out(p)

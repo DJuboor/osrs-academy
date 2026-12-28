@@ -170,6 +170,8 @@ object Theatre {
         abstract val boss: NPC?
         /** Where the team comes in. */
         abstract val arrive: Location
+        /** The scenery to Enter for the next room. */
+        open val wayOn = PASSAGE
         /** Whether [l] is on the fight's side of the barrier. */
         abstract fun inside(l: Location): Boolean
         /** The tile past the barrier for one passing it from [from]. */
@@ -405,7 +407,7 @@ object Theatre {
 
         open fun observe(p: Player): Map<String, Any?> = (linkedMapOf<String, Any?>(
             "room" to place.key, "mode" to mode.name.lowercase(),
-            "fight" to when { over -> "won: Enter the Formidable passage to go on"; started -> "on"; else -> "not begun: Pass the Barrier to start it" },
+            "fight" to when { over -> "won: Enter the ${core.cache.def.impl.SceneryDefinition.forId(wayOn).name} to go on"; started -> "on"; else -> "not begun: Pass the Barrier to start it" },
             "you" to when { p in fallen -> "fallen, out until it ends"; inside(p.location) -> "inside"; else -> "outside the barrier" },
             "boss" to boss?.takeIf { !over && it.isActive }?.let { b -> mapOf("name" to b.name) + at(b.location) + mapOf("size" to b.size(), "hp" to b.skills.lifepoints, "maxHp" to b.skills.maximumLifepoints) },
             "supplies" to chest?.let { if (mode == Mode.ENTRY) "Open the Chest: ${it.left(p, Supplies.BANDAGES, Supplies.FULL_CHEST)} bandages in it for you" else "Open the Chest: you have ${raid.points[p] ?: 0} points" },

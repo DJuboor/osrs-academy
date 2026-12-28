@@ -113,6 +113,7 @@ object Xarpus {
         lateinit var xarpus: NPC
         override val boss get() = xarpus
         override val arrive = local(34, BARRIER_Y - 2)
+        override val wayOn = Theatre.DOOR
         private val level = Level.valueOf(mode.name)
         private val middle = local(MID_X, MID_Y)
         private var clock = 0
