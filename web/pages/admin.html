@@ -2,7 +2,7 @@
   <h1>Staff</h1>
   <p>For the worlds' owners, administrators and moderators. <a href="/account?next=/admin">Sign in</a> with your game account.</p>
   <p class="msg" id="staff-out-msg" role="status" aria-live="polite"></p>
-  <p class="row" id="pk-in" hidden><button type="button" class="btn big primary" id="pk-enter">Sign in with a passkey</button></p>
+  <p class="row" id="pk-in" hidden><button type="button" class="btn big primary" id="pk-enter">Sign in with a passkey</button> <button type="button" class="btn" id="pk-enter-other">Use a phone or security key</button></p>
   <form id="staff-code" class="account-form" novalidate hidden>
     <label for="code">Two-factor code</label>
     <input id="code" name="code" maxlength="11" inputmode="numeric" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" required aria-describedby="code-hint">
@@ -207,7 +207,7 @@
     <p class="msg" id="at-msg" role="status" aria-live="polite"></p>
     <div id="at-list"></div>
     <p class="row"><button class="btn" type="button" id="at-again">Look again</button></p>
-    <p class="hint">The last 7 days, the most pressing first. "Nothing wrong" takes a player off this list, and clears a bot flag, until something new happens. Big sums are set on the Gold tab, bot signs on Bot watch.</p>
+    <p class="hint">The last 7 days, the most pressing first. "Nothing wrong" takes a player off this list, and clears a bot flag, until something new happens. A gift, a fast hour or a good week puts nobody here by itself: the Gold and Economy tabs have those. Big sums are set on the Gold tab, bot signs on Bot watch.</p>
   </div>
 
   <div data-pane="players" hidden>
@@ -352,13 +352,15 @@
     <div id="pk">
       <h2>Passkey</h2>
       <p class="hint">Signs you in here with your fingerprint, your face or your device's PIN. Your device keeps it: in Apple Passwords, your Google account, Windows Hello or a security key. No authenticator app is needed, and once you have a passkey your password alone does not open these pages.</p>
+      <p class="hint" id="pk-none" hidden>This browser says this device has no fingerprint, face or PIN it can use. On a Mac: turn on Touch ID, and iCloud Keychain for Safari, in System Settings.</p>
       <ul id="pk-list"></ul>
       <form id="pk-add" class="admin-form" novalidate>
         <input name="username" type="text" autocomplete="username" hidden>
         <div class="admin-row">
           <label id="pk-code" hidden>Two-factor code<input name="code" maxlength="11" inputmode="numeric" autocomplete="one-time-code"></label>
           <label id="pk-password" hidden>Password<input name="password" type="password" maxlength="{{password.max}}" autocomplete="current-password"></label>
-          <button class="btn primary" type="submit">Add a passkey</button>
+          <button class="btn primary" type="submit" id="pk-here">Add this device</button>
+          <button class="btn" type="submit" value="elsewhere">Add a phone or security key</button>
         </div>
       </form>
       <p class="msg" id="pk-msg" role="status" aria-live="polite"></p>

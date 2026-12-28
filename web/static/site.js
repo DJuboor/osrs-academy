@@ -1666,30 +1666,46 @@ function admin() {
     const hasPasskeys = Boolean(window.PublicKeyCredential && navigator.credentials);
     const packed = buffer => btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     const unpacked = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-    const asking = work => work.catch(e => ({ why: e.name === 'InvalidStateError' ? 'This device already has a passkey here.' : 'Passkey cancelled.' })); // or not answered in time
-    /** A sign-in with a passkey this device holds. */
-    async function useKey() {
+    const asking = work => work.catch(e => ({ why: {
+        InvalidStateError: 'This device already has a passkey here.',
+        SecurityError: 'Passkeys work only at this site\'s own address: open it there.',
+        NotAllowedError: 'No passkey was used: it was cancelled, it timed out, or there is none there.',
+    }[e.name] || `This device could not do it (${e.name}).` }));
+    // the id of the passkey this very device holds, so that a sign-in goes straight to its fingerprint or PIN
+    const OWN_KEY = 'ra_passkey';
+    const ownKey = () => { try { return localStorage.getItem(OWN_KEY); } catch { return null; } };
+    const keep = id => { try { if (id) localStorage.setItem(OWN_KEY, id); else localStorage.removeItem(OWN_KEY); } catch { /* asked for the longer way next time */ } };
+    /** A sign-in with a passkey: this device's, or with [elsewhere] one on a phone or a security key. */
+    async function useKey(elsewhere = false) {
+        const own = elsewhere ? null : ownKey();
         const a = await post('passkey_ask');
         if (!a.ok) return a;
-        const got = await asking(navigator.credentials.get({ publicKey: { challenge: unpacked(a.challenge), rpId: a.host, userVerification: 'required' } }));
+        const got = await asking(navigator.credentials.get({ publicKey: { challenge: unpacked(a.challenge), rpId: a.host, userVerification: 'required',
+            hints: elsewhere ? ['hybrid', 'security-key'] : ['client-device'], ...(own && { allowCredentials: [{ type: 'public-key', id: unpacked(own), transports: ['internal'] }] }) } }));
         if (got.why) return got;
         const r = got.response;
-        return post('passkey_login', { id: packed(got.rawId), client: packed(r.clientDataJSON), data: packed(r.authenticatorData), signature: packed(r.signature) });
+        const id = packed(got.rawId), d = await post('passkey_login', { id, client: packed(r.clientDataJSON), data: packed(r.authenticatorData), signature: packed(r.signature) });
+        if (d.ok && got.authenticatorAttachment === 'platform') keep(id); else if (d.error === 'passkey' && id === own) keep(null);
+        return d;
     }
     $('#pk-add').addEventListener('submit', async e => {
         e.preventDefault();
-        const f = e.currentTarget;
-        const d = await busy($('button', f), 'Waiting...', async () => {
+        const f = e.currentTarget, button = e.submitter || $('button:not([hidden])', f), elsewhere = button.value === 'elsewhere';
+        const d = await busy(button, 'Waiting...', async () => {
             const a = await post('passkey_begin', { code: f.code.value.trim(), password: f.password.value });
             // the one they have says who this is; a browser makes a new one only right after a press
-            if (a.ask === 'passkey') { const again = await useKey(); return again.ok ? { why: 'That was you. Press Add a passkey once more.' } : again; }
+            if (a.ask === 'passkey') { const again = await useKey(); return again.ok ? { why: 'That was you. Press the button once more.' } : again; }
             if (!a.ok) return a;
             const made = await asking(navigator.credentials.create({ publicKey: { challenge: unpacked(a.challenge), rp: { id: a.host, name: a.site }, user: { id: unpacked(a.user), name: a.name, displayName: a.name },
                 pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], excludeCredentials: a.have.map(id => ({ type: 'public-key', id: unpacked(id) })),
-                authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'required' } } }));
+                hints: elsewhere ? ['hybrid', 'security-key'] : ['client-device'],
+                authenticatorSelection: { authenticatorAttachment: elsewhere ? 'cross-platform' : 'platform', residentKey: 'required', requireResidentKey: true, userVerification: 'required' } } }));
             if (made.why) return made;
             const r = made.response, key = r.getPublicKey();
-            return key ? post('passkey_add', { id: packed(made.rawId), client: packed(r.clientDataJSON), data: packed(r.getAuthenticatorData()), key: packed(key) }) : { why: 'That kind of passkey does not work here.' };
+            if (!key) return { why: 'That kind of passkey does not work here.' };
+            const id = packed(made.rawId), added = await post('passkey_add', { id, client: packed(r.clientDataJSON), data: packed(r.getAuthenticatorData()), key: packed(key) });
+            if (added.ok && !elsewhere) keep(id);
+            return added;
         });
         for (const what of ['code', 'password']) if (d.ask === what) { $('#pk-' + what).hidden = false; f[what].focus(); return say('#pk-msg', what === 'code' ? 'Enter a code from your app first.' : 'You signed in a while ago: enter your password first.', 'bad'); }
         if (!d.ok) return say('#pk-msg', refusal(d), 'bad');
@@ -1705,10 +1721,12 @@ function admin() {
         say('#pk-msg', d.ok ? 'Passkey removed. Take it out of your device\'s passwords too.' : refusal(d), d.ok ? 'good' : 'bad');
     });
     $('#pk-in').hidden = !hasPasskeys;
-    $('#pk-enter').addEventListener('click', async e => {
-        const d = await busy(e.currentTarget, 'Waiting...', useKey);
+    for (const [button, elsewhere] of [['#pk-enter', false], ['#pk-enter-other', true]]) $(button).addEventListener('click', async e => {
+        const d = await busy(e.currentTarget, 'Waiting...', () => useKey(elsewhere));
         if (d.ok) location.reload(); else say('#staff-out-msg', refusal(d), 'bad');
     });
+    // a computer with no fingerprint, face or PIN of its own set up has only the other way
+    if (hasPasskeys) PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(own => { $('#pk-here').hidden = !own; $('#pk-none').hidden = own; }, () => {});
     $('#tf-begin').addEventListener('click', async e => {
         const d = await busy(e.currentTarget, 'Starting...', () => post('totp_begin'));
         if (!d.ok) return say('#tf-msg', refusal(d), 'bad');
@@ -1767,7 +1785,7 @@ function admin() {
         $('#staff-out').hidden = true; $('#staff-in').hidden = false;
         return true;
     }
-    const start = async () => { if (await load()) show(me.twofactor.required ? 'security' : may('attention') ? 'attention' : 'visitors'); };
+    const start = async () => { if (await load()) show(me.twofactor.required ? 'security' : 'visitors'); };
     $('#staff-code').addEventListener('submit', async e => {
         e.preventDefault();
         const f = e.currentTarget, d = await busy($('button', f), 'Checking...', () => post('verify', { code: f.code.value.trim() }));

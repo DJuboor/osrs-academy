@@ -2243,6 +2243,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if any(path == h or path.startswith(h + "/") for h in self.site.hidden) or (not self.site.ai_play and path in AI_FILES):
                 return self.page("missing", 404)
+            if path == "/admin" and self.site.site_url and (self.headers.get("Host") or "").lower() == "www." + urlparse(self.site.site_url).netloc:
+                return self.send(302, b"", "text/plain", {"Location": self.site.site_url + path})  # a passkey answers for one address only
             if path == "/live" and "/map" not in self.site.hidden:
                 return self.send(302, b"", "text/plain", {"Location": "/map" + ("?" + urlencode(q) if q else "")})
             if path == "/docs.txt":
