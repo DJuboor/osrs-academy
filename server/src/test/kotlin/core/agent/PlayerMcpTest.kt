@@ -814,7 +814,7 @@ class PlayerMcpTest {
             assertEquals(true, post("/api/mcp-token/revoke", mapOf("token" to token)).second["revoked"])
             assertEquals(401, rpc(token, "tools/list").first)
             val until = System.currentTimeMillis() + 5000
-            while (Copilot.session("pmgone")?.state != "stopped" && System.currentTimeMillis() < until) Thread.sleep(20)
+            while ((Copilot.session("pmgone")?.state != "stopped" || Agents.get("pmgone") != null) && System.currentTimeMillis() < until) Thread.sleep(20)
             assertEquals("stopped", Copilot.session("pmgone")?.state)
             assertNull(Agents.get("pmgone"))
         }
