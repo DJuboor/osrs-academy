@@ -28,6 +28,7 @@ import content.skill.slayer.SuperiorItems
 object Satchel {
     const val ID = 14708
     const val SET = "/save:academy:skilling-satchel-set"
+    private const val COINS = 995
     /** [SuperiorItems.VARP]'s bit while the satchel is in the cape. */
     const val BIT = 4
     val CAPES = intArrayOf(SkillingItems.CAPE, SkillingItems.CAPE_TRIMMED)
@@ -53,20 +54,30 @@ object Satchel {
      * resource that counted towards the task goes to the bank, with a bonus haul's roll. Returns how many are left for
      * the inventory: all of them off task, without the satchel, or with the bank full.
      */
-    @JvmStatic fun collect(player: Player, id: Int, amount: Int): Int {
-        if (amount <= 0 || !SkillingTasks.counted(player, id) || !active(player)) return amount
+    @JvmStatic fun collect(player: Player, id: Int, amount: Int): Int =
+        if (amount <= 0 || !SkillingTasks.counted(player, id) || !active(player) || !send(player, Item(id, amount))) amount else 0
+
+    /**
+     * [loot] just stolen from [mark] (an NPC's or a stall's id), before the theft counts: with the satchel and a task for
+     * such marks it goes to the bank as a gathered resource does. False when it is the inventory's.
+     */
+    @JvmStatic fun stolen(player: Player, kind: Kind, mark: Int, loot: Item): Boolean =
+        SkillingTasks.of(player).active?.counts(kind, mark, null) == true && active(player) && send(player, loot)
+
+    /** [haul] to the bank with a bonus haul's roll (never of coins); false with no room there. */
+    private fun send(player: Player, haul: Item): Boolean {
         val s = SkillingTasks.of(player)
-        if (!bank(player, Item(id, amount))) return amount
+        if (!bank(player, haul)) return false
         val tag = "${s.completed}:${s.task?.name}"
         if (player.getAttribute(TOLD, "") != tag) {
             player.setAttribute(TOLD, tag)
             sendMessage(player, "Your satchel sends your ${s.task?.noun ?: "haul"} to the bank.")
         }
-        if (RandomFunction.randomDouble(1.0) < bonusChance(s.streak)) {
+        if (haul.id != COINS && RandomFunction.randomDouble(1.0) < bonusChance(s.streak)) {
             sendMessage(player, "Your satchel finds you a bonus haul.")
-            if (!bank(player, Item(id))) addItemOrDrop(player, id)
+            if (!bank(player, Item(haul.id))) addItemOrDrop(player, haul.id)
         }
-        return 0
+        return true
     }
 
     /** Check: the task, what's left, and the streak. */

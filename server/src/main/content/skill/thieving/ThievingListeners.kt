@@ -93,7 +93,7 @@ class ThievingListeners : InteractionListener {
                 player.lock(2)
                 content.activity.courtcases.CourtCases.pickpocket(player, pickpocketData)?.let { lootTable.add(it) } // academy: Court Cases' summons (2010)
                 content.minigame.roguesden.RoguesDen.doubleLoot(player, lootTable) // academy: rogue equipment doubles the haul (15% a piece worn, always with all five)
-                lootTable.forEach { if (!content.skill.slayer.GearPickup.seed(player, it)) player.inventory.add(it) } // academy: seeds into the Master's seed box
+                lootTable.forEach { if (!content.skill.slayer.GearPickup.seed(player, it) && !content.skill.Satchel.stolen(player, content.skill.Kind.PICKPOCKET, node.id, it)) player.inventory.add(it) } // academy: seeds into the Master's seed box, a task's haul to the bank with the Skilling master's satchel
                 platform.market.CoinFlow.into(player, "thieving", lootTable.filter { it.id == 995 }.sumOf { it.amount.toLong() }) // academy: coins into the people
                 content.system.ContainerLoot.pickpocket(player, node.asNpc(), lootTable) // academy: the client's Loot Tracker records it under the NPC
                 player.skills.addExperience(Skills.THIEVING,pickpocketData.experience)

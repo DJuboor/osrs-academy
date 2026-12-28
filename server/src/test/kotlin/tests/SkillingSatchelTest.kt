@@ -51,6 +51,17 @@ class SkillingSatchelTest {
         Assertions.assertEquals(0, player.bank.getAmount(coal))
     }
 
+    @Test fun aTaskThiefsHaulIsBankedAndAnotherMarksIsNot() {
+        SkillingTasks.assign(player, Target.GUARDS)
+        val guard = Target.GUARDS.ids[0]
+        Assertions.assertFalse(Satchel.stolen(player, Kind.PICKPOCKET, guard, Item(995, 30)), "no satchel yet")
+        player.inventory.add(Item(Satchel.ID))
+        Assertions.assertTrue(Satchel.stolen(player, Kind.PICKPOCKET, guard, Item(995, 30)))
+        Assertions.assertEquals(30, player.bank.getAmount(995), "coins have no bonus haul")
+        Assertions.assertFalse(Satchel.stolen(player, Kind.PICKPOCKET, Target.PALADINS.ids[0], Item(995, 80)), "not the task's mark")
+        Assertions.assertFalse(Satchel.stolen(player, Kind.STALL, guard, Item(1891)), "nor its kind of theft")
+    }
+
     @Test fun bonusHaulChanceGrowsWithTheStreakUpTo15Percent() {
         Assertions.assertEquals(listOf(0.01, 0.06, 0.15, 0.15), listOf(0, 10, 28, 500).map { Satchel.bonusChance(it) }.map { Math.round(it * 1000) / 1000.0 })
     }

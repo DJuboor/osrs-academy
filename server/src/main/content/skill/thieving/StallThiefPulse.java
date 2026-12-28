@@ -117,11 +117,15 @@ public final class StallThiefPulse extends SkillPulse<Scenery> {
 				SceneryBuilder.replace(node, node.transform(stall.getEmpty(node.getId())), platform.scaling.Scaling.resourceRespawn(KeldagrimStalls.delay(node.getId(), stall.getDelay()))); // academy: Keldagrim's own stall timings, faster x the preset's respawn, or the next tick with instant_resources
 			}
 			final Item item = stall.getRandomLoot();
-			player.getInventory().add(item);
+			if (!content.skill.Satchel.stolen(player, content.skill.Kind.STALL, node.getId(), item)) { // academy: a task's haul to the bank with the Skilling master's satchel
+				player.getInventory().add(item);
+			}
 			int extra = content.skill.RichPickings.extra(player, content.skill.Kind.STALL); // academy: a Rich pickings bumper theft's extra
 			for (int i = 0; i < extra; i++) { // academy: the bumper theft's extra loot
 				Item more = stall.getRandomLoot();
-				core.api.ContentAPIKt.addItemOrDrop(player, more.getId(), more.getAmount());
+				if (!content.skill.Satchel.stolen(player, content.skill.Kind.STALL, node.getId(), more)) {
+					core.api.ContentAPIKt.addItemOrDrop(player, more.getId(), more.getAmount());
+				}
 			}
 			player.getSkills().addExperience(Skills.THIEVING, KeldagrimStalls.experience(player, node.getId(), stall.getExperience()) * (1 + extra), true); // academy: and its XP; Keldagrim's own stall XP
 			content.skill.SkillingTasks.gathered(player, content.skill.Kind.STALL, node.getId(), 1); // academy: the Skilling master's task, one theft
