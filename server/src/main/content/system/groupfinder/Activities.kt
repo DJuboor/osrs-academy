@@ -67,6 +67,7 @@ object Activities {
         Activity("kbd", "King Black Dragon", BOSSES, 2, 3, icon("Firemaking"), taught = true, at = Location(3069, 10257, 0)), // the lever room, where its ladder lands
         Activity("kk", "Kalphite King", BOSSES, 2, 5, icon("Slayer"), at = content.boss.kalphiteking.KalphiteKing.OUTSIDE), // the spike in the desert
         Activity("rots", "Rise of the Six", BOSSES, 2, 4, icon("Prayer"), at = content.minigame.riseofthesix.RiseOfTheSix.OUTSIDE), // by the well; one Barrows totem a team
+        Activity("tob", "Theatre of Blood", BOSSES, 2, 5, icon("Attack"), at = content.minigame.theatreofblood.Lobby.OUTSIDE, loot = false), // Ver Sinhaza; each has a chest of their own
 
         Activity("ba", "Barbarian Assault", MINIGAMES, 5, 5, icon("Ranged"), places = listOf("Attacker", "Attacker", "Defender", "Healer", "Collector"),
             bots = { platform.bots.minigames.barbassault.BarbAssaultBots }, at = content.minigame.barbassault.BarbAssault.OUTPOST),

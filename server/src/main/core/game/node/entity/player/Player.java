@@ -629,6 +629,7 @@ public class Player extends Entity {
 		}
 		CombatSwingHandler dualWield = content.item.tier90.DualWield.swingHandler(this, weaponId, style); if (dualWield != null) return dualWield; // academy: a drygore with its off-hand strikes with both
 		CombatSwingHandler zulrahWeapon = content.boss.zulrah.ZulrahWeapons.swingHandler(this, weaponId); if (zulrahWeapon != null) return zulrahWeapon; // academy: the toxic blowpipe and the swamp trident's own spell
+		CombatSwingHandler dawnbringer = content.minigame.theatreofblood.Dawnbringer.swingHandler(this, weaponId); if (dawnbringer != null) return dawnbringer; // academy: the Dawnbringer's own spell
 		CombatSwingHandler polypore = content.area.polypore.PolyporeStaff.swingHandler(this, weaponId); if (polypore != null) return polypore; // academy: the polypore staff's own spell
 		if (style == CombatStyle.RANGE && weaponId == 10033 || weaponId == 10034) {
 			return ChinchompaSwingHandler.getInstance();

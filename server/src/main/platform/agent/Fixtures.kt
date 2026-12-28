@@ -230,7 +230,7 @@ object Fixtures {
         (s["dagannothKings"] as? Map<*, *>)?.let { done.addAll(BossStage.lair(p, BossStage.DKS, it)) }
         (s["kalphiteQueen"] as? Map<*, *>)?.let { done.addAll(BossStage.lair(p, BossStage.KQ, it)) }
         (s["chaosElemental"] as? Map<*, *>)?.let { done.addAll(BossStage.lair(p, BossStage.CHAOS, it)) }
-        (s["maiden"] as? Map<*, *>)?.let { done.addAll(BossStage.maiden(p, it)) }
+        (s["theatre"] as? Map<*, *>)?.let { done.addAll(BossStage.theatre(p, it)) }
         // a fresh Dungeoneering floor of a chosen floor, boss, size and complexity, every room open unless open is false
         // or, with join, the floor another player is on, as a second member of its party
         (s["dungeon"] as? Map<*, *>)?.let { m ->

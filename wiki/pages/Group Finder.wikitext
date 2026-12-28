@@ -11,7 +11,7 @@ The '''Group Finder''' finds or forms a team for a boss, a minigame or team skil
 {| class="wikitable"
 ! Tab !! Activities
 |-
-| Bosses || General Graardor, Commander Zilyana, K'ril Tsutsaroth, Kree'arra, Corporeal Beast, Dagannoth Kings, Kalphite Queen, King Black Dragon, [[Kalphite King]] (2 to 5), [[Rise of the Six]] (2 to 4)
+| Bosses || General Graardor, Commander Zilyana, K'ril Tsutsaroth, Kree'arra, Corporeal Beast, Dagannoth Kings, Kalphite Queen, King Black Dragon, [[Kalphite King]] (2 to 5), [[Rise of the Six]] (2 to 4), [[Theatre of Blood]] (2 to 5)
 |-
 | Minigames || Barbarian Assault (its five roles), Castle Wars, Clan Wars, Pest Control, Stealing Creation, Fist of Guthix, [[Soul Wars]] (2 to 30), [[Dungeoneering]] (1 to 5)
 |-

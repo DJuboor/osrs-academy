@@ -1,18 +1,15 @@
 package content.minigame
 
-import TestUtils
 import content.minigame.theatreofblood.Maiden
 import content.minigame.theatreofblood.Maiden.Fight
-import content.minigame.theatreofblood.Maiden.Mode
+import content.minigame.theatreofblood.Theatre
+import content.minigame.theatreofblood.Theatre.Mode
 import core.api.getScenery
 import core.api.registerTimer
 import core.api.spawnTimer
-import core.game.node.entity.npc.NPCBehavior
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.entity.skill.Skills
-import core.game.system.timer.TimerRegistry
-import core.game.system.timer.impl.Frozen
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.path.Pathfinder
@@ -21,49 +18,26 @@ import org.junit.jupiter.api.Test
 
 /** The Maiden of Sugadinti (content.minigame.theatreofblood.Maiden): her room, her attacks, and what comes to heal her. */
 class MaidenTest {
-    companion object {
-        init {
-            TestUtils.preTestSetup()
-            Maiden.configure()
-            TimerRegistry.registerTimer(Frozen())
-            for (b in listOf(Maiden.Behavior(), Maiden.Brood())) NPCBehavior.register(b.ids, b) // as ClassScanner does
-        }
-    }
-
-    private fun go(n: Int) = TestUtils.advanceTicks(n, false)
-
-    private fun strong(p: Player) { for (s in listOf(Skills.HITPOINTS, Skills.PRAYER, Skills.ATTACK, Skills.MAGIC, Skills.RANGE)) p.skills.setStaticLevel(s, 99); p.skills.lifepoints = 99; p.skills.prayerPoints = 99.0 }
-
-    private fun inRoom(name: String, mode: Mode, block: (Player, Fight) -> Unit) = TestUtils.getMockPlayer(name).use { p ->
-        strong(p)
-        val f = Maiden.enter(p, mode)
-        try { p.location = p.properties.teleportLocation; p.properties.teleportLocation = null; block(p, f) } finally { f.end() }
-    }
-
-    /** Through the barrier, the fight begun, and she held from attacking so a test sees one thing at a time. */
-    private fun fighting(name: String, mode: Mode, block: (Player, Fight) -> Unit) = inRoom(name, mode) { p, f ->
-        f.pass(p)
-        p.location = p.properties.teleportLocation; p.properties.teleportLocation = null
-        block(p, f)
-    }
-
-    private fun map(f: Fight) = (45 downTo 15).joinToString("\n") { y -> "%2d ".format(y) + (20..63).joinToString("") { x -> if (RegionManager.getClippingFlag(f.local(x, y)) and 0x12c0100 == 0) "." else "#" } }
+    private fun go(n: Int) = TheatreRig.go(n)
+    private fun inRoom(name: String, mode: Mode, block: (Player, Fight) -> Unit) = TheatreRig.inRoom(name, Maiden.PLACE, mode, block)
+    private fun fighting(name: String, mode: Mode, block: (Player, Fight) -> Unit) = TheatreRig.fighting(name, Maiden.PLACE, mode, block)
+    private fun map(f: Fight) = TheatreRig.map(f, 20..63, 15..45)
 
     @Test fun theWayInLeadsToTheBarrierAndTheBarrierToHer() = inRoom("maiden-way", Mode.NORMAL) { p, f ->
         fun walks(from: Location, to: Location) = Pathfinder.find(from, to).let { it.isSuccessful && !it.isMoveNear }
         Assertions.assertEquals(f.local(55, 30), p.location)
         Assertions.assertTrue(walks(p.location, f.local(50, 30)), "up to the barrier\n${map(f)}")
         Assertions.assertFalse(walks(f.local(50, 30), f.local(48, 30)), "and not through it")
-        for (y in 29..32) Assertions.assertEquals(Maiden.BARRIER, getScenery(f.local(49, y))?.id)
-        Assertions.assertTrue(Maiden.BARRIER <= 0xFFFF, "a client's click holds the id in 16 bits")
+        for (y in 29..32) Assertions.assertEquals(Theatre.BARRIER, getScenery(f.local(49, y))?.id)
+        Assertions.assertTrue(Theatre.BARRIER <= 0xFFFF, "a client's click holds the id in 16 bits")
         Assertions.assertTrue(walks(f.local(48, 30), f.local(32, 30)), "from the barrier to her side")
         Assertions.assertEquals(core.game.world.map.Direction.EAST, f.maiden.direction, "facing the way in")
         for ((x, y) in Maiden.NORTH + Maiden.SOUTH) for (dx in 0..1) for (dy in 0..1) Assertions.assertTrue(RegionManager.isTeleportPermitted(f.local(x + dx, y + dy)), "the floor before the gate at $x,$y")
     }
 
     @Test fun hitpointsAndHitsGoByTheTeamAndTheMode() {
-        Assertions.assertEquals(listOf(2625, 2625, 2625, 3062, 3500), (1..5).map { (3500 * Maiden.share(Mode.NORMAL, it)).toInt() })
-        Assertions.assertEquals(400, (2000 * Maiden.share(Mode.ENTRY, 1)).toInt())
+        Assertions.assertEquals(listOf(2625, 2625, 2625, 3062, 3500), (1..5).map { (3500 * Theatre.share(Mode.NORMAL, it)).toInt() })
+        Assertions.assertEquals(listOf(500, 950, 1350, 1700, 2000), (1..5).map { (2000 * Theatre.share(Mode.ENTRY, it)).toInt() })
         Assertions.assertEquals(listOf(36, 40, 43), (0..2).map { Maiden.tornadoMax(Mode.NORMAL, it) })
         Assertions.assertEquals(18, Maiden.tornadoMax(Mode.ENTRY, 0))
     }
@@ -75,7 +49,7 @@ class MaidenTest {
         f.pass(p)
         Assertions.assertTrue(f.started)
         Assertions.assertEquals(f.local(48, 30), p.properties.teleportLocation)
-        Assertions.assertEquals(content.boss.hitpoints(400, platform.scaling.Scaling.attackSpeed(p)), f.maiden.skills.lifepoints)
+        Assertions.assertEquals(content.boss.hitpoints(500, platform.scaling.Scaling.attackSpeed(p)), f.maiden.skills.lifepoints)
     }
 
     /** Two bunched lanes from the third gates take 11 ticks to meet, as the raid's strategies say; the healer then heals her twice what it has left. */
@@ -172,7 +146,7 @@ class MaidenTest {
         val full = f.maiden.skills.lifepoints
         f.maiden.skills.lifepoints = 100
         val first = f.maiden
-        Maiden.RoomZone.death(p, null)
+        Theatre.RoomZone.death(p, null)
         Assertions.assertEquals(f.local(55, 30), p.properties.teleportLocation, "behind the barrier")
         go(1)
         Assertions.assertNotSame(first, f.maiden)
@@ -193,5 +167,11 @@ class MaidenTest {
         Assertions.assertNull(getScenery(f.local(49, 30)))
         go(12)
         Assertions.assertTrue(f.inRoom(p) && p.skills.lifepoints == 99)
+        p.location = f.local(43, 24)
+        val way = Pathfinder.find(p, getScenery(f.local(40, 6, 1)) ?: getScenery(f.local(40, 6))!!)
+        Assertions.assertTrue(way.isSuccessful && !way.isMoveNear, "to the passage\n${TheatreRig.map(f, 20..63, 0..45)}")
+        f.goOn(p)
+        Assertions.assertEquals("bloat", Theatre.room(p)!!.place.key)
+        Assertions.assertSame(f.raid, Theatre.room(p)!!.raid)
     }
 }

@@ -312,7 +312,7 @@ open class MeleeSwingHandler (vararg flags: SwingHandlerFlag)
                 || name.contains("keleton") // various 'Skeleton' and 'skeleton'
                 || name == "Skogre"
                 || name == "Tortured Soul"
-                || name.contains("Undead")
+                || name.contains("Undead") || name == "Pestilent Bloat"
                 || name == "Zogre"
                 || name.contains("ombie")) // various 'Zombie' and 'zombie'
     }

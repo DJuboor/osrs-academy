@@ -1,5 +1,6 @@
 package platform.agent
 
+import content.minigame.theatreofblood.Theatre
 import core.game.activity.ActivityManager
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
@@ -93,6 +94,12 @@ object BossStage {
                 16013, Items.RANGER_BOOTS_2577, Items.ARCHERS_RING_6733, 13742) + listOf(mapOf("id" to 16038, "count" to 2000)),
             "inventory" to pack(platform.rl.InfernoRl.BLOWPIPE to 1, Items.SARADOMIN_BREW4_6685 to 12, Items.SUPER_RESTORE4_3024 to 10, Items.RANGING_POTION4_2444 to 4)))
 
+    /** The blowpipe in [p]'s pack, if there is one, full of scales. */
+    private fun fillBlowpipe(p: Player) {
+        val slot = p.inventory.getSlot(core.game.node.item.Item(platform.rl.InfernoRl.BLOWPIPE))
+        if (slot >= 0) p.inventory.replace(core.game.node.item.Item(platform.rl.InfernoRl.BLOWPIPE, 1, content.boss.zulrah.ZulrahItems.MAX_BLOWPIPE_SCALES), slot)
+    }
+
     /** Stages [p] in an Inferno of its own at [spec]'s wave (1-69, 69 TzKal-Zuk; default 69) in its kit, the blowpipe full of
      *  scales. */
     fun inferno(p: Player, spec: Map<*, *>): List<String> {
@@ -101,8 +108,7 @@ object BossStage {
         val (name, kit) = kit(INFERNO_KITS, spec, "Inferno")
         if (name == "loadout") p.equipment.clear() // another set of it may be on since the last run
         val done = Fixtures.setup(p, kit, test = true) // test: a Beta test's kit too (Fixtures gates it on the player Beta sets up)
-        val slot = p.inventory.getSlot(core.game.node.item.Item(platform.rl.InfernoRl.BLOWPIPE))
-        if (slot >= 0) p.inventory.replace(core.game.node.item.Item(platform.rl.InfernoRl.BLOWPIPE, 1, content.boss.zulrah.ZulrahItems.MAX_BLOWPIPE_SCALES), slot)
+        fillBlowpipe(p)
         if (name == "loadout") platform.rl.LoadoutHeads.ready(p)
         content.minigame.inferno.Inferno.enter(p, wave)
         return done + "Inferno wave $wave in the $name kit"
@@ -157,25 +163,30 @@ object BossStage {
         return done + "${lair.boss} in the $name kit"
     }
 
-    /** The Maiden of Sugadinti's kits. melee: the lairs' melee kit with prayer potions for Protect from Magic, on the Ancient
-     *  book with the runes for 50 Ice Barrages, and a staff and robes to change into for them: the Matomenos are held before
-     *  they reach her. */
-    private val MAIDEN_KITS = mapOf("melee" to melee(MELEE_WORN,
+    /** The Theatre of Blood's kits. melee: the lairs' melee kit with prayer potions for the protection prayers, on the Ancient
+     *  book with the runes for 50 Ice Barrages, and a staff and robes to change into for them (the Maiden's Matomenos are held
+     *  before they reach her). three: the same with a toxic blowpipe for the Nylocas that only ranged hurts, and for poisoning
+     *  Verzik's purple one; the staff's Ice Barrage is for those that only magic hurts. */
+    private val THEATRE_KITS = mapOf("melee" to melee(MELEE_WORN,
         Items.WATER_RUNE_555 to 300, Items.BLOOD_RUNE_565 to 100, Items.DEATH_RUNE_560 to 200,
         *SUPERS, Items.PRAYER_POTION4_2434 to 6, Items.SARADOMIN_BREW4_6685 to 3, Items.SUPER_RESTORE4_3024 to 2, Items.SHARK_385 to 8,
         Items.ANCIENT_STAFF_4675 to 1, Items.AHRIMS_ROBETOP_4712 to 1, Items.AHRIMS_ROBESKIRT_4714 to 1) +
-        mapOf("spellbook" to "ancient", "quests" to mapOf("The Fremennik Isles" to 100, "Recipe for Disaster" to 100)))
+        mapOf("spellbook" to "ancient", "quests" to mapOf("The Fremennik Isles" to 100, "Recipe for Disaster" to 100)),
+        "three" to melee(MELEE_WORN,
+            Items.WATER_RUNE_555 to 1200, Items.BLOOD_RUNE_565 to 400, Items.DEATH_RUNE_560 to 800, platform.rl.InfernoRl.BLOWPIPE to 1,
+            Items.ANCIENT_STAFF_4675 to 1, Items.AHRIMS_ROBETOP_4712 to 1, Items.AHRIMS_ROBESKIRT_4714 to 1,
+            *SUPERS, Items.RANGING_POTION4_2444 to 1, Items.PRAYER_POTION4_2434 to 6, Items.SARADOMIN_BREW4_6685 to 4, Items.SUPER_RESTORE4_3024 to 3, Items.SHARK_385 to 3) +
+            mapOf("spellbook" to "ancient", "attributes" to mapOf("/save:academy:zulrah:blowpipe-darts" to "11230:16383"),
+                "quests" to mapOf("The Fremennik Isles" to 100, "Recipe for Disaster" to 100)))
 
-    /** Stages [p] in the Maiden's room, outside its barrier, in [spec]'s mode (entry, the default, or normal) and kit. */
-    fun maiden(p: Player, spec: Map<*, *>): List<String> {
-        val mode = when (val m = spec["mode"]?.toString() ?: "entry") {
-            "entry" -> content.minigame.theatreofblood.Maiden.Mode.ENTRY
-            "normal" -> content.minigame.theatreofblood.Maiden.Mode.NORMAL
-            else -> throw ToolError("no mode \"$m\": entry or normal")
-        }
-        val (name, kit) = kit(MAIDEN_KITS, spec, "Maiden of Sugadinti")
+    /** Stages [p] in a room of the Theatre of Blood, outside its barrier, in [spec]'s room (the first by default), mode (entry, or normal) and kit. */
+    fun theatre(p: Player, spec: Map<*, *>): List<String> {
+        val mode = Theatre.Mode.values().firstOrNull { it.name.equals(spec["mode"]?.toString() ?: "entry", true) } ?: throw ToolError("no mode \"${spec["mode"]}\": entry or normal")
+        val place = Theatre.PLACES.let { all -> spec["room"]?.let { r -> all.firstOrNull { it.key == r } ?: throw ToolError("no room \"$r\": ${all.joinToString { it.key }}") } ?: all.first() }
+        val (name, kit) = kit(THEATRE_KITS, spec, "Theatre of Blood")
         val done = Fixtures.setup(p, kit, test = true) // test: a Beta test's kit too (Fixtures gates it on the player Beta sets up)
-        content.minigame.theatreofblood.Maiden.enter(p, mode)
-        return done + "the Maiden of Sugadinti's room, ${mode.name.lowercase()} mode, in the $name kit"
+        fillBlowpipe(p)
+        Theatre.enter(p, mode, place)
+        return done + "${place.title}'s room, ${mode.name.lowercase()} mode, in the $name kit"
     }
 }

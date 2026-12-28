@@ -16,13 +16,14 @@ import core.game.world.GameWorld
 class ConsumableListener : InteractionListener {
     override fun defineListeners() {
         on(IntType.ITEM, "eat", "drink", handler = ::handleConsumable)
+        on(content.minigame.theatreofblood.Supplies.BANDAGES, IntType.ITEM, "heal", handler = ::handleConsumable) // academy
     }
 
     private fun handleConsumable(player: Player, node: Node) : Boolean {
         val consumable = Consumables.getConsumableById(node.id) ?: return true
 
         val item = node as? Item ?: return true
-        val food = getUsedOption(player) == "eat"
+        val food = getUsedOption(player) != "drink"
         val isIgnoreMainClock = consumable.isIgnoreMainClock
 
         val slot = item.slot

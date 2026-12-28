@@ -9,7 +9,7 @@ import java.nio.file.Path
  * (server/tools/cache/osrs/<id>.dat and seq<id>/, read out of a RuneLite jagexcache), named as Jagex names them.
  * Ids: npcs 14473-14517, models 74000-74099 (the squares' from 74100, 200 each), seqs 12020-12189, framesets 3522-3599 and
  * 4442-4659, framebases 3333-3499, BAS 1620-1660, spotanims 2523-2525 and 2526-2585 (OSRS's id and 977), locs 65600-66899 and,
- * where a player clicks one or a fight places it, 45010-45059, sounds 10200-10299.
+ * where a player clicks one or a fight places it, 45010-45059, sounds 10200-10300, obj 16678, spotanims 3780-3785.
  */
 
 /** (our seq, OSRS's, its framebase, its frame group), as read from OSRS's cache. */
@@ -134,9 +134,6 @@ private val TOB_SEQS = listOf(
     TobSeq(12134, 8105, 1825, 10274), // treasure_room_teleport_crystal
     TobSeq(12135, 8141, 1829, 10279), // sotetseg_wall_float
     TobSeq(12136, 8142, 1830, 10280), // sotetseg_shadow_portal
-    TobSeq(12137, 13516, 2474, 13247), // hazardous_water_cursed_3x3_01_idle_01
-    TobSeq(12138, 13518, 2474, 13246), // hazardous_water_cursed_2x2_01_idle_01
-    TobSeq(12139, 13521, 2474, 13245), // hazardous_water_cursed_1x1_01_idle_02
 )
 
 /** OSRS seq [osrs] as this cache has it. */
@@ -161,7 +158,15 @@ val TOB_MODELS = mapOf(
     74043 to 33007, 74044 to 35343, 74045 to 35342, 74046 to 35391, 74047 to 35390, 74048 to 35345, 74049 to 21384, 74050 to 35019,
     74051 to 22769, 74052 to 35399, 74053 to 35405, 74054 to 3082, 74055 to 3088, 74056 to 35397, 74057 to 20390, 74058 to 35400,
     74059 to 35344, 74060 to 33009,
+    74061 to 35747, 74062 to 35375, 74063 to 35346, // the Dawnbringer: inventory, worn, its cast
 ).map { (id, osrs) -> NewModel(id, osrs) }
+
+/** What the raid lends. */
+val TOB_OBJS = listOf(
+    NewObj(16678, from = 1403, name = "Dawnbringer", options = listOf(null, "Wield", null, null, "Drop"), wearable = true, value = 1, // 22516
+        osrs = OsrsLook(74061, 74062, 74062, zoom = 1490, xan = 153, yan = 1159, zan = 0, xoff = 3, yoff = -8)),
+    NewObj(16679, from = 4049, name = "Bandages", options = listOf("Heal", null, null, null, "Destroy")), // 25730, whose model is 2009's
+)
 
 /** Their render animations: stand and walk (OSRS's NPC opcodes 13 and 14). */
 val TOB_BAS = listOf(
@@ -309,7 +314,17 @@ val TOB_SPOTS = listOf(
     NewSpot(2583, model = 74060, anim = tobSeq(7616), scaleX = 256, scaleY = 256, ambient = 60, recolour = mapOf(36800 to 957, 36781 to 792, 43951 to 910)), // sotetseg_maging
     NewSpot(2584, model = 74060, anim = tobSeq(7616), scaleX = 256, scaleY = 256, ambient = 60, recolour = mapOf(36800 to 4, 36781 to 33, 43951 to 41)), // sotetseg_ranging
     NewSpot(2585, model = 74008, anim = tobSeq(8100), ambient = 100, contrast = 100, recolour = mapOf(0 to 5243)), // sotetseg_drain
+    // the Dawnbringer's cast, projectile and impact, and Pulsate's (1543-1548), by the swamp trident's animations (Zulrah.kt)
+    NewSpot(3780, model = 74063, anim = 11316),
+    NewSpot(3781, model = 51255, anim = 11318, recolour = mapOf(43270 to 51484, 43038 to 9152)),
+    NewSpot(3782, model = 51254, anim = 11317, recolour = mapOf(43051 to 9152, 43038 to 9152, 4 to 51484)),
+    NewSpot(3783, model = 74063, anim = 11316, recolour = mapOf(9152 to 10363)),
+    NewSpot(3784, model = 51255, anim = 11318, recolour = mapOf(43270 to 51484, 43038 to 10363)),
+    NewSpot(3785, model = 51254, anim = 11317, recolour = mapOf(43051 to 10363, 43038 to 10363, 4 to 51484)),
 )
+
+/** What OSRS put in the water and the graveyard there for later content (Sailing's cursed water): left out. */
+private val SAILING = ((60383..60389) + 61215).associateWith { -1 }
 
 val TOB_REGIONS = listOf(
     // the barrier across each room's way in and the passage out of it are clicked, and a click's packet holds an id in 16 bits
@@ -318,16 +333,19 @@ val TOB_REGIONS = listOf(
     // has Sotetseg's, Verzik's and the vault, so those three stand on empty ones
     OsrsRegion(13125, firstLoc = 65700, firstModel = 74300, maxLocs = 150, environment = 14231),
     OsrsRegion(13122, firstLoc = 65850, firstModel = 74500, maxLocs = 150, environment = 14231, extra = setOf(32863, 32864), ids = mapOf(32862 to 45012, 32863 to 45013, 32864 to 45014)), // a support whole, falling, fallen
-    OsrsRegion(13380, from = 13123, firstLoc = 66000, firstModel = 74700, maxLocs = 150, environment = 14231, extra = setOf(33033, 33035, 33036), ids = mapOf(33033 to 45015, 33035 to 45016, 33036 to 45017)), // his maze's tiles
+    OsrsRegion(13380, from = 13123, firstLoc = 66000, firstModel = 74700, maxLocs = 150, environment = 14231, extra = setOf(33033, 33035, 33036), ids = mapOf(33033 to 45015, 33034 to 45055, 33035 to 45016, 33036 to 45017)), // his maze's tiles
     OsrsRegion(13379, firstLoc = 66150, firstModel = 74900, maxLocs = 150, environment = 14231, ids = mapOf(33037 to 45018)), // its way out
     OsrsRegion(12612, firstLoc = 66300, firstModel = 75100, maxLocs = 150, environment = 14231, extra = setOf(32743, 32744), ids = mapOf(32743 to 45019, 32744 to 45020, 32741 to 45021, 32751 to 45022)), // an exhumed, acid, the skeleton, Verzik's door
-    OsrsRegion(13382, from = 12611, firstLoc = 66450, firstModel = 75300, maxLocs = 150, environment = 14231, extra = setOf(32686, 32687, 32734, 32737, 32738),
-        ids = mapOf(32686 to 45023, 32687 to 45024, 32734 to 45025, 32737 to 45026, 32738 to 45027)), // her throne, a pillar, a web, the throne moving, the way to the vault
+    OsrsRegion(13382, from = 12611, locs = mapOf(32736 to -1), firstLoc = 66450, firstModel = 75300, maxLocs = 150, environment = 14231, extra = setOf(32686, 32687, 32734, 32737, 32738),
+        ids = mapOf(32686 to 45023, 32687 to 45024, 32734 to 45025, 32737 to 45026, 32738 to 45027)), // her throne (none on the map: she sits on it till she leaves it, and then the fight puts it there), a pillar, a web, the throne moving, the way to the vault
     OsrsRegion(13384, from = 12867, firstLoc = 66600, firstModel = 75500, maxLocs = 150, environment = 14231, extra = setOf(32990, 32991, 32992, 32993, 32994, 32758, 32759),
         ids = mapOf(32990 to 45028, 32991 to 45029, 32992 to 45030, 32993 to 45031, 32994 to 45032, 32995 to 45033, 32996 to 45034, 33016 to 45035, 32758 to 45036, 32759 to 45037, 33011 to 45038, 33014 to 45039,
             33000 to 45040, 33001 to 45041, 33002 to 45042, 33003 to 45043)), // the monumental chests, stairs, crystal, supplies, tables, bookshelves
-    // Ver Sinhaza, its fog Meiyerditch's
-    OsrsRegion(14642, firstLoc = 66750, firstModel = 75700, maxLocs = 150, environment = 14386,
+    // the shore between Meiyerditch and Ver Sinhaza, open sea in 2009, and Ver Sinhaza; their fog Meiyerditch's
+    // (the boat of Darkness of Hallowvale moored below the castle, and boards in the walls that shut the castle's drain in OSRS)
+    OsrsRegion(14641, firstLoc = 66900, firstModel = 75900, maxLocs = 150, environment = 14386, locs = SAILING, add = listOf(MapLoc(17955, 0, 11, 37, 10, 0))),
+    OsrsRegion(14642, firstLoc = 66750, firstModel = 75700, maxLocs = 150, environment = 14386, locs = SAILING,
+        add = listOf(11, 15).flatMap { y -> listOf(14, 15).map { x -> MapLoc(45056, 0, x, y, 0, 3) } },
         ids = mapOf(32653 to 45044, 32655 to 45045, 32656 to 45046, 32665 to 45047, 32666 to 45048, 32987 to 45049, 32554 to 45050, 32555 to 45051, 42523 to 45052, 32548 to 45053, 38092 to 45054)),
 )
 
@@ -341,6 +359,9 @@ val TOB_SYNTHS = listOf(4002, 3293, 3234, 3955, 3942, 3958, 3980, 3289, 3984, 10
     4006, 3982, 4010, 3294, 3967, 3550, 3978, 3232, 3943, 3953, 3966, 3993, 3932, 4011, 3992, 3546, 3541, 3975, 3964, 3290,
     3962, 3548, 4014, 3549, 3931, 3998, 3976, 3935, 3545, 3969, 3543, 3986, 3960, 3934, 3235, 3961, 3987, 3997, 3968, 4013,
     3542, 3950, 3933, 3979, 4003, 3974, 3957, 3936, 4004, 3990, 3991, 4000, 3973, 3948, 4012, 3972, 4017, 3540,
+    // and those no animation names: the Bloat's, the Maiden's, a support's, Sotetseg's, Xarpus's and Verzik's
+    3945, 3954, 4016, 3971, 3965, 3981, 3547, 3999, 3291, 3539, 3996, 4015, 3994, 3947, 3963, 3985, 4001, 3233, 4019, 3286, 3230, 3956, 3995, 4005,
+    4007, 3952, 3231, 3944,
 ).withIndex().associate { (i, osrs) -> 10200 + i to osrs }
 
 fun editTobSynths(root: Path, dryRun: Boolean) {

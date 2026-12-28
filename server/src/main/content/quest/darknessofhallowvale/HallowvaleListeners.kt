@@ -1,6 +1,7 @@
 package content.quest.darknessofhallowvale
 
 import content.data.Quests
+import content.minigame.theatreofblood.Lobby
 import content.quest.darknessofhallowvale.DarknessOfHallowvale.Companion.ARRIVED
 import content.quest.darknessofhallowvale.DarknessOfHallowvale.Companion.ATTR_BOAT_PUSHED
 import content.quest.darknessofhallowvale.DarknessOfHallowvale.Companion.ATTR_DOOR
@@ -240,7 +241,12 @@ class HallowvaleListeners : InteractionListener {
         onUseWith(IntType.SCENERY, PLANK, 12944, 17953) { player, _, _ -> fixBoat(player); true }
         onUseWith(IntType.SCENERY, PLANK, 12947, 17956) { player, _, _ -> fixChute(player); true }
         on(intArrayOf(12945, 17955), IntType.SCENERY, "board") { player, node ->
-            if (node.location.x < 3560) landInMeiyerditch(player)
+            if (node.location.x < 3560 && done(player)) {
+                sendDialogueOptions(player, "Where to?", "Meiyerditch's wall.", "Ver Sinhaza.")
+                addDialogueAction(player) { p, button ->
+                    if (button == 2) landInMeiyerditch(p) else sail(p, Lobby.LANDING, "You pull the boat up on the shore below the castle.")
+                }
+            } else if (node.location.x < 3560) landInMeiyerditch(player)
             else sail(player, DarknessOfHallowvale.BURGH_LANDING, null)
             true
         }

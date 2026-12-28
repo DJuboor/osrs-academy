@@ -14911,5 +14911,104 @@
   },
   "both": false,
   "ticks": 4
+ },
+ {
+  "name": "Boat to Ver Sinhaza",
+  "kind": "other",
+  "from": [
+   3527,
+   3174,
+   0
+  ],
+  "to": [
+   3660,
+   3176,
+   0
+  ],
+  "click": {
+   "id": 17955,
+   "x": 3522,
+   "y": 3169,
+   "z": 1,
+   "option": "Board"
+  },
+  "both": false,
+  "ticks": 14,
+  "pick": "Ver Sinhaza.",
+  "reqs": [
+   {
+    "quest": "Darkness of Hallowvale",
+    "stage": 100
+   }
+  ]
+ },
+ {
+  "name": "Boat to Burgh de Rott",
+  "kind": "other",
+  "from": [
+   3660,
+   3176,
+   0
+  ],
+  "to": [
+   3527,
+   3174,
+   0
+  ],
+  "click": {
+   "id": 17955,
+   "x": 3659,
+   "y": 3173,
+   "z": 0,
+   "option": "Board"
+  },
+  "both": false,
+  "ticks": 12
+ },
+ {
+  "name": "Ver Sinhaza's drain",
+  "kind": "other",
+  "from": [
+   3662,
+   3210,
+   0
+  ],
+  "to": [
+   3662,
+   3215,
+   0
+  ],
+  "click": {
+   "id": 45056,
+   "x": 3662,
+   "y": 3211,
+   "z": 0,
+   "option": "Squeeze-through"
+  },
+  "both": false,
+  "ticks": 5
+ },
+ {
+  "name": "Ver Sinhaza's drain",
+  "kind": "other",
+  "from": [
+   3662,
+   3215,
+   0
+  ],
+  "to": [
+   3662,
+   3210,
+   0
+  ],
+  "click": {
+   "id": 45056,
+   "x": 3662,
+   "y": 3215,
+   "z": 0,
+   "option": "Squeeze-through"
+  },
+  "both": false,
+  "ticks": 5
  }
 ]

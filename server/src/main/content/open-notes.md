@@ -301,3 +301,20 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 - Ice and binding spells hold the Matomenos surely from a magic bonus of 140 (the OSRS wiki, and Jagex's own word there). Below
   it the wiki says only that the chance scales with the bonus: here as the magic roll does, and the spell's damage lands with it.
 - Her tornado's drain takes Attack where a melee bonus is the player's best.
+
+## minigame/theatreofblood: the other five rooms, the supplies and the vault
+
+- The Bloat: the tile it starts on, how near its stomp reaches, how long falling flesh stuns, and how far entry mode's flies see.
+- The Nylocas: which style a split one takes is random, those of ranged and magic reach 7 tiles, a falling support's damage, a
+  support's entry hitpoints (155, and 50 for each player missing), and entry mode's waves being normal's. Whom Vasilias
+  attacks, and entry mode's most of 24 for a wrong hit thrown back.
+- Sotetseg: a ball's flight by its distance, the vortex's pace and damage (10 to 20 in entry mode), and whom he throws at.
+- Xarpus: entry mode's 2,080 hitpoints for five, its droppings and its splashes.
+- Verzik: entry mode has 40% of any damage no source gives for it (webs, blast, lightning, blood, bursts). Any style hurts her
+  Nylocas. Her purple one lands for 50 to 78, the blast is 50 to 80, a pillar falls for half its most to its most, one hides
+  within 3 tiles of a pillar, and a tornado rises on any tile of the room. A weapon counts as poisoned by its name's (p) forms.
+- The supply chests: the wiki gives 6 to 13 points by performance: here 13 for no fall, 6 for one. Super energy stands for the
+  stamina potion. The second chest's tile, mirrored from the first's, is ours. Bandages restore prayer as a prayer potion does.
+- The vault: OSRS's vials of blood, mahogany seeds and elite clue scrolls are left out, as this world hasn't got them, and so
+  are its unique rewards. OSRS loses what is left in the chests at a logout; here it is kept.
+- Ver Sinhaza: OSRS's ways there (Drakan's medallion, the boat to Slepe) aren't in this world. Burgh de Rott's boat sails to the shore below it after Darkness of Hallowvale, and the castle's drain, which OSRS walls shut, is squeezed through. Who may enter is not asked of a quest, as in OSRS. The cellar stairs are its quest's and stay shut.

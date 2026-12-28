@@ -965,6 +965,85 @@
    "scaleY": 160
   },
   {
+   "name": "dawnbringer",
+   "label": "The Dawnbringer, wielded",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    16678
+   ],
+   "bas": 28,
+   "anims": [
+    {
+     "name": "cast",
+     "seq": 1167,
+     "spot": {
+      "model": 74063,
+      "seq": 11316,
+      "height": 92
+     }
+    },
+    {
+     "name": "Pulsate",
+     "seq": 1167,
+     "spot": {
+      "model": 74063,
+      "seq": 11316,
+      "height": 92,
+      "recol": {
+       "9152": 10363
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "chest-supplies",
+   "label": "A supply chest",
+   "models": [
+    75502
+   ],
+   "anims": [],
+   "view": {
+    "dist": 700,
+    "pitch": 18,
+    "y": 60
+   }
+  },
+  {
+   "name": "chest-shut",
+   "label": "A monumental chest: yours",
+   "models": [
+    75504
+   ],
+   "anims": [],
+   "view": {
+    "dist": 1300,
+    "pitch": 18,
+    "y": 120
+   }
+  },
+  {
+   "name": "chest-open",
+   "label": "A monumental chest: opened",
+   "models": [
+    75508
+   ],
+   "anims": [],
+   "view": {
+    "dist": 1300,
+    "pitch": 18,
+    "y": 120
+   }
+  },
+  {
    "name": "vault",
    "label": "Verzik's treasure vault",
    "kind": "room",
@@ -1008,6 +1087,31 @@
    "centre": [
     32,
     30
+   ],
+   "anims": []
+  },
+  {
+   "name": "shore",
+   "label": "The shore from Meiyerditch to Ver Sinhaza",
+   "kind": "room",
+   "region": 14641,
+   "planes": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "room": true,
+   "view": {
+    "dist": 2600,
+    "pitch": 40,
+    "y": 100,
+    "yaw": 20
+   },
+   "models": [],
+   "centre": [
+    20,
+    48
    ],
    "anims": []
   },
@@ -1357,5 +1461,9 @@
     "src/ver_sinhaza.png"
    ]
   }
- }
+ },
+ "items": [
+  16678,
+  16679
+ ]
 }

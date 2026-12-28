@@ -609,19 +609,19 @@ class AgentToolGapsTest {
     @Test fun theMaidensRoomIsSeenAndFoughtThroughTheTools() {
         val conf = ServerConfigParser.tomlData
         ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(conf).read("[world]\nfixtures = true")
-        content.minigame.theatreofblood.Maiden.Listeners().defineListeners()
+        content.minigame.theatreofblood.Theatre.Listeners().defineListeners()
         content.skill.magic.IceSpells().newInstance(null) // as the plugin scan does
-        for (b in listOf(content.minigame.theatreofblood.Maiden.Behavior(), content.minigame.theatreofblood.Maiden.Brood())) core.game.node.entity.npc.NPCBehavior.register(b.ids, b) // as ClassScanner does
+        content.minigame.theatreofblood.Theatre.Creatures().let { core.game.node.entity.npc.NPCBehavior.register(it.ids, it) } // as ClassScanner does
         try {
             agent("gapmaiden").use { p ->
-                call("setup", "gapmaiden", "maiden" to mapOf("mode" to "entry"))
-                val f = content.minigame.theatreofblood.Maiden.fight(p)!!
+                call("setup", "gapmaiden", "theatre" to mapOf("mode" to "entry"))
+                val f = content.minigame.theatreofblood.Theatre.room(p) as content.minigame.theatreofblood.Maiden.Fight
                 try {
                     TestUtils.advanceTicks(2, false)
                     val before = call("observe", "gapmaiden", "radius" to 30)
                     assertEquals("Theatre of Blood", (before["place"] as Map<String, Any?>)["name"])
-                    assertEquals("outside the barrier", (before["maiden"] as Map<String, Any?>)["you"])
-                    val her = (call("observe", "gapmaiden")["maiden"] as Map<String, Any?>)["her"] as Map<String, Any?> // further off than observe looks by itself
+                    assertEquals("outside the barrier", (before["theatre"] as Map<String, Any?>)["you"])
+                    val her = (call("observe", "gapmaiden")["theatre"] as Map<String, Any?>)["boss"] as Map<String, Any?> // further off than observe looks by itself
                     assertEquals(listOf(f.maiden.location.x, f.maiden.location.y, 6), listOf(her["x"], her["y"], her["size"]))
                     val near = before["nearby"] as Map<String, Any?>
                     assertTrue("Attack" in rows(near, "npcs").first { it["name"] == "The Maiden of Sugadinti" }["options"] as List<String>)
@@ -631,10 +631,10 @@ class AgentToolGapsTest {
                     assertTrue(f.started && f.inside(p.location))
                     f.throwBlood(listOf(p))
                     val danger = events("gapmaiden", "danger").last { it["what"] == "blood" }
-                    val landing = (call("observe", "gapmaiden")["maiden"] as Map<String, Any?>)["bloodLanding"] as Map<String, Any?>
+                    val landing = (call("observe", "gapmaiden")["theatre"] as Map<String, Any?>)["bloodLanding"] as Map<String, Any?>
                     assertEquals(danger["tiles"], landing["tiles"])
                     TestUtils.advanceTicks(content.minigame.theatreofblood.Maiden.BLOOD_TICKS + 1, false)
-                    val floor = rows(call("observe", "gapmaiden")["maiden"] as Map<String, Any?>, "bloodOnFloor")
+                    val floor = rows(call("observe", "gapmaiden")["theatre"] as Map<String, Any?>, "bloodOnFloor")
                     assertTrue(floor.containsAll(danger["tiles"] as List<Map<String, Any?>>), "$floor")
                     p.properties.teleportLocation = f.maiden.location.transform(12, 2, 0)
                     TestUtils.advanceTicks(2, false)
@@ -642,7 +642,7 @@ class AgentToolGapsTest {
                     val far = f.matomenos.maxByOrNull { it.location.getDistance(p.location) }!!
                     val cast = call("cast_spell", "gapmaiden", "spell" to "Ice Barrage", "target" to "Nylocas Matomenos", "x" to far.location.x, "y" to far.location.y, "maxTicks" to 1)
                     assertSame(far, p.properties.combatPulse.lastVictim, "$cast") // one cast: the pulse has let go of it since
-                } finally { f.end() }
+                } finally { f.raid.end() }
             }
         } finally { ServerConfigParser.tomlData = conf }
     }

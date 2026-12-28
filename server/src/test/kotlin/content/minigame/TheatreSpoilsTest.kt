@@ -1,0 +1,119 @@
+package content.minigame
+
+import TestUtils
+import content.minigame.theatreofblood.*
+import content.minigame.theatreofblood.Theatre.Mode
+import core.api.*
+import core.game.interaction.IntType
+import core.game.interaction.InteractionListeners
+import core.game.node.entity.combat.ImpactHandler.HitsplatType
+import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
+import core.game.node.scenery.Scenery
+import core.game.world.map.Location
+import core.game.world.map.path.Pathfinder
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Test
+import org.rs09.consts.Items
+
+/** What the Theatre of Blood gives besides its fights: the supply chests, the bandages, the Dawnbringer and the vault. */
+class TheatreSpoilsTest {
+    private fun go(n: Int) = TheatreRig.go(n)
+
+    /** [place]'s boss beaten by [p]. */
+    private fun beaten(name: String, place: Theatre.Place, mode: Mode, block: (Player, Theatre.Room) -> Unit) = TheatreRig.fighting<Theatre.Room>(name, place, mode) { p, r ->
+        p.inventory.clear()
+        p.skills.lifepoints = 20; p.skills.prayerPoints = 1.0; p.settings.specialEnergy = 0
+        r.raid.helped += p
+        r.boss!!.impactHandler.manualHit(p, 99999, HitsplatType.NORMAL)
+        go(1)
+        assertTrue(r.over)
+        block(p, r)
+    }
+
+    @Test fun aWonRoomRestoresTheTeamAndItsChestSellsForPoints() = beaten("spoil-chest", Bloat.PLACE, Mode.NORMAL) { p, r ->
+        assertEquals(99, p.skills.lifepoints); assertEquals(99.0, p.skills.prayerPoints); assertEquals(100, p.settings.specialEnergy)
+        p.location = r.local(12, 31)
+        val chest = getScenery(r.local(5, 33))!!
+        assertEquals(Supplies.CHEST, chest.id)
+        assertTrue(Pathfinder.find(p, chest).let { it.isSuccessful && !it.isMoveNear }, TheatreRig.map(r, 1..20, 24..40))
+        assertEquals(13, r.raid.points[p])
+        val brew = Supplies.STOCK.first { it.id == Items.SARADOMIN_BREW4_6685 }
+        repeat(4) { assertTrue(r.chest!!.buy(p, brew)) }
+        assertFalse(r.chest!!.buy(p, brew))
+        val energy = Supplies.STOCK.first { it.id == Items.SUPER_ENERGY4_3016 }
+        assertTrue(r.chest!!.buy(p, energy)); assertFalse(r.chest!!.buy(p, energy))
+        assertEquals(4, amountInInventory(p, Items.SARADOMIN_BREW4_6685)); assertEquals(0, r.raid.points[p])
+    }
+
+    @Test fun entryModesChestHoldsBandagesThatHealAndStayInTheTheatre() = beaten("spoil-aid", Sotetseg.PLACE, Mode.ENTRY) { p, r ->
+        p.location = r.local(15, 12)
+        assertTrue(Pathfinder.find(p, getScenery(r.local(17, 5))!!).let { it.isSuccessful && !it.isMoveNear }, TheatreRig.map(r, 5..26, 1..20))
+        r.chest!!.open(p); r.chest!!.open(p)
+        assertEquals(Supplies.FULL_CHEST, amountInInventory(p, Supplies.BANDAGES))
+        p.skills.lifepoints = 50; p.skills.prayerPoints = 10.0
+        content.data.consumables.Consumables.getConsumableById(Supplies.BANDAGES).consumable.consume(p.inventory.get(0), p)
+        assertEquals(70, p.skills.lifepoints); assertEquals(41.0, p.skills.prayerPoints)
+        assertEquals(99 + 18, p.skills.getLevel(Skills.ATTACK)); assertEquals(103, p.skills.getLevel(Skills.MAGIC))
+        assertEquals(9, amountInInventory(p, Supplies.BANDAGES))
+        r.raid.out(p)
+        assertEquals(0, amountInInventory(p, Supplies.BANDAGES))
+    }
+
+    @Test fun theSkeletonHoldsOneDawnbringerAndTheDoorLeadsOn() = beaten("spoil-staff", Xarpus.PLACE, Mode.ENTRY) { p, r ->
+        p.location = r.local(34, 40)
+        for ((x, y) in listOf(35 to 45, 33 to 48)) assertTrue(Pathfinder.find(p, getScenery(r.local(x, y))!!).let { it.isSuccessful && !it.isMoveNear }, "$x $y\n" + TheatreRig.map(r, 20..48, 24..52))
+        Dawnbringer.take(p); Dawnbringer.take(p)
+        assertEquals(1, amountInInventory(p, Dawnbringer.ID))
+        r.goOn(p); TheatreRig.land(p)
+        assertTrue(Theatre.room(p) is Verzik.Fight)
+        Theatre.room(p)!!.raid.out(p)
+        assertFalse(Dawnbringer.has(p))
+    }
+
+    @Test fun theVaultHasAChestForEachAndKeepsWhatIsntTaken() = TheatreRig.inRoom<Theatre.Room>("spoil-vault", Verzik.PLACE, Mode.NORMAL) { p, r ->
+        r.raid.helped += p
+        r.raid.go(p, Vault.PLACE); TheatreRig.land(p); go(1)
+        val v = Theatre.room(p) as Vault.Room
+        assertTrue(Vault.owed(p).size in 1..3)
+        for ((x, y) in listOf(33 to 42, 37 to 17, 46 to 27)) assertTrue(Pathfinder.find(p, getScenery(v.local(x, y))!!).let { it.isSuccessful && !it.isMoveNear }, "$x $y\n" + TheatreRig.map(v, 14..52, 10..48))
+        val chest = getScenery(v.local(33, 42))!!
+        assertEquals(Vault.SHUT, chest.id)
+        while (freeSlots(p) > 0) addItem(p, Items.SPADE_952)
+        val owed = Vault.owed(p).map { it.id to it.amount }
+        v.open(p, chest)
+        assertEquals(owed, Vault.owed(p).map { it.id to it.amount })
+        assertEquals(Vault.OPEN, getScenery(v.local(33, 42))?.id)
+        p.inventory.clear()
+        v.out(p)
+        Vault.claim(p)
+        for ((id, n) in owed) assertEquals(n, amountInInventory(p, id))
+        assertTrue(Vault.owed(p).isEmpty()); assertNull(Theatre.room(p))
+    }
+
+    @Test fun burghDeRottsBoatAndTheDrainLeadToTheTheatre() {
+        content.quest.darknessofhallowvale.HallowvaleListeners().defineListeners(); Lobby().defineListeners()
+        TestUtils.getMockPlayer("spoil-boat").use { p ->
+            p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(content.data.Quests.DARKNESS_OF_HALLOWVALE), 100)
+            fun click(id: Int, at: Location, option: String) {
+                val s = getScenery(at)!!
+                assertEquals(id, s.id)
+                if (at.x > 3560) assertTrue(Pathfinder.find(p, s).let { it.isSuccessful && !it.isMoveNear }, "$at")
+                assertTrue(InteractionListeners.run(id, IntType.SCENERY, option, p, s))
+            }
+            p.location = Location.create(3527, 3174, 0)
+            InteractionListeners.run(17955, IntType.SCENERY, "board", p, Scenery(17955, Location.create(3522, 3169, 1)))
+            p.dialogueInterpreter.actions.last().handle(p, 3)
+            go(8); TheatreRig.land(p)
+            assertEquals(Lobby.LANDING, p.location)
+            p.location = Location.create(3662, 3210, 0); click(45056, Location.create(3662, 3211, 0), "squeeze-through"); go(3); TheatreRig.land(p)
+            assertEquals(Location.create(3662, 3215, 0), p.location)
+            click(45056, Location.create(3662, 3215, 0), "squeeze-through"); go(3); TheatreRig.land(p)
+            assertEquals(Location.create(3662, 3210, 0), p.location)
+            p.location = Lobby.LANDING; click(17955, Location.create(3659, 3173, 0), "board"); go(8); TheatreRig.land(p)
+            assertEquals(Location.create(3527, 3174, 0), p.location)
+        }
+    }
+
+    @Test fun oneWhoNeverStruckABlowHasACabbage() = assertEquals(listOf(Items.CABBAGE_1965), Vault.roll(Mode.NORMAL, false).map { it.id })
+}

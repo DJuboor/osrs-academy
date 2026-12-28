@@ -1,0 +1,124 @@
+The '''Theatre of Blood''' is a raid for one to five players under Ver Sinhaza, the castle of the vampyre Verzik Vitur. A team fights six bosses, one room after another, and shares out Verzik's treasure at the end. It comes from Old School RuneScape.
+
+== Getting there ==
+* Ver Sinhaza stands east of Meiyerditch. After [[Darkness of Hallowvale]] the boat in Burgh de Rott's boathouse also sails there: board it, choose Ver Sinhaza, and squeeze through the boarded-up drain in the castle's south wall, up the green channel from the shore. The entrance to the Theatre is on the east side of its yard; a bank and a deposit box are at the south-west corner.
+* The [[Group Finder]] lists the Theatre of Blood under Bosses.
+
+== Teams and modes ==
+''Enter'' the Theatre and choose a mode. Players in one clan chat channel, or on each other's friends lists, who choose the same mode before the first fight has begun are one party.
+* '''Entry mode''' is for learning the fights: the bosses have fewer hitpoints, fewer still for a small party, and hit about half as hard. A party that falls may try the same boss again as often as it likes. It gives a fifth of normal mode's loot.
+* '''Normal mode''' ends when the whole party has fallen. For three players or fewer the bosses have 75% of their hitpoints, for four 87.5%.
+
+Whoever falls waits behind the barrier until the others have won. Deaths in the Theatre are safe. When a boss falls, everyone's hitpoints, prayer, run energy and special attack energy are restored.
+
+A boss's hitpoints below are for players who attack at 2009's speed. Where players attack faster it has as many times more.
+
+== The Maiden of Sugadinti ==
+{{World|team_boss_hitpoints|3500}} hitpoints. She never leaves her pool.
+* Her '''tornado''' goes for the nearest player. Protect from Magic halves it.
+* She throws '''blood''' at every player's tile. Step off it: it hurts everyone who stands in it, and heals her. Some of it rises as a blood spawn that leaves a trail of more.
+* At 70%, 50% and 30% of her hitpoints '''Nylocas Matomenos''' come out of the side gates and walk to her. Each that arrives heals her and makes her stronger. Freeze them with an ice spell and kill them on the way.
+
+== The Pestilent Bloat ==
+{{World|team_boss_hitpoints|2000}} hitpoints. It walks round the tank in the middle of the room.
+* While it moves its '''flies''' hurt everyone it can see. Keep the tank between you and it.
+* It takes half damage until it '''falls asleep'''. Attack it then, and get out of its sight before it wakes and stomps.
+* '''Flesh''' falls from the ceiling once it is hurt: stay off the shadows.
+* It is undead, so the salve amulet works on it.
+
+After it a '''chest''' by the way out has supplies: see below.
+
+== The Nylocas ==
+Thirty-one waves of small and big Nylocas come down three webs and gnaw at the four supports that hold up the roof. If all four supports fall, so does everyone.
+* Each Nylocas is hurt only by its own style: grey by melee, green by ranged, blue by magic. A hit in the wrong style does nothing.
+* A big one breaks into two small ones, and one left alone too long bursts.
+Then '''Nylocas Vasilias''' comes down, with {{World|team_boss_hitpoints|2500}} hitpoints. He changes colour as he fights: attack him in his colour's style only, or the hit is yours and heals him. Pray against that style too.
+
+== Sotetseg ==
+{{World|team_boss_hitpoints|4000}} hitpoints.
+* His '''red ball''' is stopped by Protect from Magic. It breaks into a red one and a grey one for other players; Protect from Missiles stops the grey one. A ball that isn't stopped takes your protection prayers away for a moment.
+* After ten balls comes a '''great ball''' that no prayer stops. Its damage is shared by everyone beside its target, so stand together.
+* At two thirds and one third of his hitpoints he sends one player into the '''shadow realm''', where a path is lit across the floor. The others cross the same floor and see only the tile that player stands on. Every wrong tile hurts, and a vortex follows behind.
+
+After him there is a second chest of supplies.
+
+== Xarpus ==
+{{World|team_boss_hitpoints|5000}} hitpoints.
+* First the '''exhumed''' rise from the floor and feed him. Stand on each one to stop it.
+* Then he takes wing and '''spits acid''' at each player in turn. It stays where it lands, and it splashes: move after each spit and keep the room clear.
+* At a third of his hitpoints he screeches and '''stares''' at one quarter of the room. Never attack him from the quarter he is facing.
+
+''Search'' the skeleton past his room for the '''Dawnbringer'''. There is one for the team.
+
+== Verzik Vitur ==
+Talk to her to begin. She has {{World|team_boss_hitpoints|2000}}, then {{World|team_boss_hitpoints|3500}}, then {{World|team_boss_hitpoints|3500}} hitpoints.
+* '''On her throne''' a shield stops nearly all damage. The Dawnbringer's special attack, Pulsate, goes through it for 75 to 150 and uses 35% of its wielder's special attack energy. Stand behind a pillar when she throws her bolt. A pillar holds out for a few bolts.
+* '''Flying''' she throws urnbombs (leave your tile), and lightning that jumps from player to player. Stay two tiles away from her when she attacks, or she throws you across the room. The purple Nylocas heals her until it is poisoned. Others chase the player whose style they are, and burst. Below 35% she calls Matomenos to heal her.
+* '''As a spider''' she attacks one player with melee, ranged and magic, and does a special after every four attacks, in this order: Nylocas, webs, yellow pools and a green ball. Stay out of the webs' way; stand in a pool of your own when they appear; and pass the green ball on by standing near another player. Below 20% a tornado follows each player: it takes half your hitpoints and heals her.
+
+== Supplies ==
+In normal mode the chests after the Bloat and after Sotetseg sell supplies for points. You get 13 points for a chest if you didn't fall in the two rooms before it, 6 if you fell in one, and an onion if you fell in both. Points last until the second chest.
+{| class="wikitable"
+! Item !! Points
+|-
+| [[Saradomin brew]](4) || 3
+|-
+| [[Super restore]](4) || 3
+|-
+| [[Prayer potion]](4) || 2
+|-
+| [[Super energy]](4), one a chest || 1
+|-
+| [[Shark]] || 1
+|-
+| [[Mushroom potato]] || 1
+|-
+| [[Sea turtle]] || 2
+|-
+| [[Manta ray]] || 2
+|}
+In entry mode each chest has ten '''bandages''' for each player, and a party that falls gets three each. Bandages heal 20 hitpoints, restore prayer and run energy, cure poison and raise every combat level. They can't be taken out of the Theatre.
+
+== The vault ==
+Under Verzik's throne there is a '''monumental chest''' for each player; an arrow shows which is yours. It holds three rolls of the table below. What you don't take is kept for you in the chest by Ver Sinhaza's bank. The stairs and the teleport crystal lead out.
+{| class="wikitable"
+! Item !! Normal mode
+|-
+| Death runes, blood runes or swamp tar || 500 to 600
+|-
+| Coal || 500 to 600
+|-
+| Gold ore || 300 to 360
+|-
+| Molten glass || 200 to 240
+|-
+| Adamantite ore || 130 to 156
+|-
+| Runite ore || 60 to 72
+|-
+| Wine of Zamorak, potato cactus or grimy cadantine || 50 to 60
+|-
+| Grimy avantoe || 40 to 48
+|-
+| Grimy toadflax || 37 to 44
+|-
+| Grimy kwuarm || 36 to 43
+|-
+| Grimy irit || 34 to 40
+|-
+| Grimy ranarr || 30 to 36
+|-
+| Grimy snapdragon || 27 to 32
+|-
+| Grimy lantadyme || 26 to 31
+|-
+| Grimy dwarf weed || 24 to 28
+|-
+| Grimy torstol || 18 to 24
+|-
+| Battlestaves || 15 to 18
+|-
+| Rune battleaxes, rune platebodies or rune chainbodies || 4
+|-
+| Palm tree, yew or magic seeds || 3
+|}

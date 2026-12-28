@@ -428,6 +428,7 @@ data class NewLoc(val id: Int, val from: Int, val name: String, val options: Lis
  */
 private fun nexusOptions(upgrade: Boolean) = listOf("Teleport", "Teleport Menu", "Configuration", if (upgrade) "Upgrade" else null, "Remove")
 val NEW_LOCS = listOf(
+    NewLoc(45056, from = 17600, name = "Boarded-up drain", options = listOf("Squeeze-through", null, null, null, null), models = listOf(17615), shape = 0), // Ver Sinhaza's, a Meiyerditch door's boards
     NewLoc(GE_CLERKS_DESK, from = GE_DESK, name = "Desk", options = listOf("Exchange", "Collect", "History", "Sets", null), models = emptyList(), reoption = true),
     NewLoc(42005, from = 13641, name = "Portal Nexus", options = nexusOptions(true), models = listOf(45720), size = 2, anim = 11156, scale = 96),
     NewLoc(42006, from = 13641, name = "Portal Nexus", options = nexusOptions(true), models = listOf(45721), size = 2, anim = 11156, scale = 96),
@@ -1054,7 +1055,7 @@ val NEW_OBJS = listOf(
     NewObj(16017, from = 1038, name = "Saradomin halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52700, 52701, 52702, zoom = 550, xan = 228, yan = 141, zan = 0, xoff = 3, yoff = 0, maleHead = 45487, femaleHead = 45488), recolour = mapOf(32704 to 41936), value = 150000),
     NewObj(16018, from = 1038, name = "Zamorak halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52703, 52704, 52705, zoom = 528, xan = 327, yan = 213, zan = 0, xoff = 3, yoff = 12, maleHead = 45489, femaleHead = 45490), value = 150000),
     NewObj(16019, from = 1038, name = "Guthix halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52706, 52707, 52708, zoom = 528, xan = 294, yan = 123, zan = 0, xoff = 0, yoff = 20, maleHead = 45491, femaleHead = 45492), value = 150000),
-) + ZULRAH_OBJS + DRAGON_BOLT_OBJS + QUESTING_OBJS + TIER90_OBJS + KORASI_OBJS + INFERNO_OBJS // Zulrah (Zulrah.kt), dragon bolts and the Questing Reward Shop's (below), the tier-90 rewards (Tier90.kt), Korasi's sword (Korasi634.kt), the Inferno's (Inferno.kt)
+) + ZULRAH_OBJS + DRAGON_BOLT_OBJS + QUESTING_OBJS + TIER90_OBJS + KORASI_OBJS + INFERNO_OBJS + TOB_OBJS // Zulrah (Zulrah.kt), dragon bolts and the Questing Reward Shop's (below), the tier-90 rewards (Tier90.kt), Korasi's sword (Korasi634.kt), the Inferno's (Inferno.kt)
 
 /**
  * The Questing Reward Shop's rewards (content.minigame.questing.QuestingShop and QuestingItems mirror the ids), objs 16200-16222:

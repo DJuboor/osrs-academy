@@ -58,6 +58,8 @@ public enum Consumables {
 	SEA_TURTLE(new Food(new int[] {397}, new HealingEffect(21))),
 	MANTA_RAY(new Food(new int[] {391}, new HealingEffect(22))),
 	CAVEFISH(new Food(new int[] {16526}, new MultiEffect(new HealingEffect(20), new content.area.livingrock.CavefishBoost()))),
+	THEATRE_BANDAGES(new Food(new int[] {content.minigame.theatreofblood.Supplies.BANDAGES}, new MultiEffect(new HealingEffect(20), new PrayerEffect(7, 0.25), new EnergyEffect(20), new RemoveTimerEffect("poison"),
+		new SkillEffect(Skills.ATTACK, 4, 0.15), new SkillEffect(Skills.STRENGTH, 4, 0.15), new SkillEffect(Skills.DEFENCE, 4, 0.15), new SkillEffect(Skills.RANGE, 4, 0.1), new SkillEffect(Skills.MAGIC, 4, 0)), "You heal yourself with the bandages.")), // academy: the Theatre of Blood's
 	ROCKTAIL(new Food(new int[] {16529}, new content.area.livingrock.RocktailHeal())),
 	KARAMBWANJI(new Food(new int[] {3151}, new HealingEffect(3))),
 	STUFFED_SNAKE(new Food(new int[] {7579}, new HealingEffect(20), "You eat the stuffed snake-it's quite a meal! It tastes like chicken.")),

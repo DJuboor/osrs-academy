@@ -18,6 +18,7 @@ import java.nio.file.Path
  * they black the scene out. A multiloc becomes its first child: 530 has
  * none of OSRS's varbits. Floors keep their ids, which both games share, but for one this cache hasn't got or has
  * in another colour, which takes 530's nearest. The port is rebuilt from the files each run, so rerunning is a no-op.
+ * [add] puts this cache's own locs on the port, each in place of what OSRS has on that tile in the same shape.
  * [extra] ports OSRS locs the square does not place (ones the content spawns), into [ids] like the rest; [shows] has a
  * multiloc shown as another of its children (or its default) than the first. [square] makes a loc that many tiles a side:
  * one OSRS defines as a single tile and lets the monster standing in it block the rest.
@@ -26,7 +27,8 @@ import java.nio.file.Path
  * into a square both games have, rebuilt from 530's tiles outside the rectangles each run, so rerunning is a no-op.
  */
 data class OsrsRegion(val region: Int, val firstLoc: Int, val firstModel: Int, val maxLocs: Int = 100, val locs: Map<Int, Int> = emptyMap(), val ids: Map<Int, Int> = emptyMap(), val from: Int = region,
-    val environment: Int? = null, val planes: Set<Int>? = null, val extra: Set<Int> = emptySet(), val shows: Map<Int, Int> = emptyMap(), val square: Map<Int, Int> = emptyMap(), val rects: List<Pair<IntRange, IntRange>>? = null)
+    val environment: Int? = null, val planes: Set<Int>? = null, val extra: Set<Int> = emptySet(), val shows: Map<Int, Int> = emptyMap(), val square: Map<Int, Int> = emptyMap(), val rects: List<Pair<IntRange, IntRange>>? = null,
+    val add: List<MapLoc> = emptyList())
 
 val OSRS_REGIONS = listOf(
     // the Ancient Prison (content.boss.nex): OSRS's own, in place of the Corporeal Beast's cave; its ancient barrier and
@@ -403,7 +405,8 @@ fun editOsrsRegions(root: Path, dryRun: Boolean) {
                     else -> over(raw)
                 }
             }
-            val osrsLocs = placed.mapNotNull { l -> locIds.getValue(l.id).takeIf { it >= 0 }?.let { l.copy(id = it) } }
+            val osrsLocs = placed.filter { l -> port.add.none { it.plane == l.plane && it.x == l.x && it.y == l.y && it.type == l.type } }
+                .mapNotNull { l -> locIds.getValue(l.id).takeIf { it >= 0 }?.let { l.copy(id = it) } } + port.add
             val key = keys(port.region)
             val oldLocs = if (!cache.exists(MAPS, "l${rx}_$ry")) null else cache.read(MAPS, "l${rx}_$ry", 0, key).bytes()
             val newMap: ByteArray

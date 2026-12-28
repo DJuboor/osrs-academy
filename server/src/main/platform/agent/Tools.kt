@@ -760,7 +760,7 @@ object Tools {
                 "fightCaves" to mapOf("type" to "object", "description" to "{wave: 1-63, kit: ranged|blood}: a Fight Cave of the player's own at that wave"), "corp" to mapOf("type" to "object", "description" to "{kit: melee|ranged}: the Corporeal Beast's lair"), "inferno" to mapOf("type" to "object", "description" to "{wave: 1-69, kit: zcb}: an Inferno of the player's own at that wave"),
                 "kbd" to mapOf("type" to "object", "description" to "{kit: melee}: the King Black Dragon's lair"), "dagannothKings" to mapOf("type" to "object", "description" to "{kit: melee}: the Dagannoth Kings' lair"),
                 "kalphiteQueen" to mapOf("type" to "object", "description" to "{kit: verac}: the Kalphite Queen's lair"), "chaosElemental" to mapOf("type" to "object", "description" to "{kit: melee}: by the Chaos Elemental"),
-                "maiden" to mapOf("type" to "object", "description" to "{mode: entry|normal, kit: melee}: the Maiden of Sugadinti's room in the Theatre of Blood, outside its barrier"),
+                "theatre" to mapOf("type" to "object", "description" to "{room: ${content.minigame.theatreofblood.Theatre.PLACES.joinToString("|") { it.key }}, mode: entry|normal, kit: melee|three}: a room of the Theatre of Blood, outside its barrier"),
                 "dungeon" to mapOf("type" to "object", "description" to "{floor, boss, size, complexity, open, solve}: a fresh Dungeoneering floor, every room open unless open is false, its puzzles solved unless solve is false; or {join: name}: the floor that player is on, in its party")), listOf("player")) { args ->
             val a = need(args)
             val done = game { Fixtures.setup(a.player!!, args) }
@@ -1745,7 +1745,7 @@ object Tools {
             put("place", try { Knowledge.place(p.location, p) } catch (e: Exception) { null })
             put("nearby", near)
             putAll(content.boss.zulrah.ZulrahRotation.observeEntries(p)) // academy: at Zulrah, the phase now and the next
-            content.minigame.theatreofblood.Maiden.observe(p)?.let { put("maiden", it) } // academy: in her room, the fight and the blood
+            content.minigame.theatreofblood.Theatre.observe(p)?.let { put("theatre", it) } // academy: in the Theatre of Blood, its room and the fight
             putAll(Character.state(a, p))
             RandomEvent.active(a, p)?.let { put("randomEvent", it) }
         }

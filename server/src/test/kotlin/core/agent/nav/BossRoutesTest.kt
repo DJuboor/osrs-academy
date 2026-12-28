@@ -68,6 +68,7 @@ class BossRoutesTest {
     @Test fun kreearrasDoor() = gwd("Kree'arra", Boss.KREEARRA)
     @Test fun kingBlackDragonsLair() = reaches("King Black Dragon", Boss.KBD.start)
     @Test fun kalphiteQueensLair() = reaches("Kalphite Queen", Boss.KQ.start)
+    @Test fun theatreOfBloodsEntrance() = reaches("Theatre of Blood", content.minigame.theatreofblood.Lobby.OUTSIDE)
     @Test fun kalphiteKingsSpike() = reaches("Kalphite King", content.boss.kalphiteking.KalphiteKing.OUTSIDE)
     @Test fun dagannothKingsLairFromItsLadders() {
         // by Jarvald's boat to Waterbirth Island and into the dungeon's first cave (past its warning). The lair is the
