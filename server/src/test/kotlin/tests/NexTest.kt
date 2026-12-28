@@ -58,6 +58,10 @@ class NexTest {
         assertTrue(player.interfaceManager.chatbox === talk, "still in their talk")
         assertFalse(player.inventory.contains(NexIds.LETTER, 1))
         player.interfaceManager.closeChatbox()
+        player.setAttribute("combat-time", platform.clock.GameClock.millis() + 600_000)
+        TestUtils.advanceTicks(5, false)
+        assertFalse(player.inventory.contains(NexIds.LETTER, 1), "nor in a fight")
+        player.removeAttribute("combat-time")
         TestUtils.advanceTicks(2, false)
         assertTrue(player.inventory.contains(NexIds.LETTER, 1), "and then he comes")
     }

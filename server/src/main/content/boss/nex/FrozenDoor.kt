@@ -45,13 +45,17 @@ object FrozenDoor {
         submitWorldPulse(object : Pulse(RandomFunction.random(10, 40)) {
             override fun pulse(): Boolean {
                 delay = 1
-                if (player.isActive && (player.interfaceManager.isOpened || player.interfaceManager.hasChatbox())) return false // he waits till their talk or window is over
+                if (player.isActive && busy(player)) return false // he waits till it is over
                 removeAttribute(player, "nex:messenger-coming")
                 if (player.isActive && owesLetter(player)) messenger(player)
                 return true
             }
         })
     }
+
+    /** A talk, a window, a fight or a place of their own (an instance): no time for a letter. */
+    internal fun busy(player: Player): Boolean = player.interfaceManager.isOpened || player.interfaceManager.hasChatbox() || player.inCombat() ||
+        player.location.region is core.game.world.map.build.DynamicRegion
 
     fun messenger(player: Player) {
         val spot = Direction.values().map { player.location.transform(it, 1) }.firstOrNull { core.game.world.map.RegionManager.isTeleportPermitted(it) } ?: player.location
