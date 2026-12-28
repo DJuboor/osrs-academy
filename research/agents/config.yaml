@@ -6,7 +6,6 @@ worlds:
   urls:
     express: ${OSRS_MCP_URL_EXPRESS:-}
     dev: ${OSRS_MCP_URL_DEV:-}
-    beta: ${OSRS_MCP_URL_BETA:-}
   # the world's wiki (wiki/), which questcheck reads the guides from
   wiki_url: ${WIKI_URL:-http://localhost:7810}
 
@@ -14,7 +13,6 @@ mcp:
   # Which world: the justfile maps WORLD (dev | express) to OSRS_MCP_URL and the run directory is tagged with it.
   #   dev      port 7797  2009scape world 7, 100 ms ticks, fixtures (iterate here; the default)
   #   express  port 7796  2009scape world 6, 400 ms ticks (the human world)
-  #   beta     port 7799  2009scape world 9, 400 ms ticks: Beta, the manual-test world (no residents)
   world: ${WORLD:-}
   url: ${OSRS_MCP_URL:-http://localhost:7797/mcp}
   timeout_s: 180

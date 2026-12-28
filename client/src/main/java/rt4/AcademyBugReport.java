@@ -326,12 +326,6 @@ public final class AcademyBugReport {
 			return;
 		}
 		Map<String, Object> view = gatherOrLess();
-		java.util.List<String> screens = null;
-		if (AcademyTests.onBeta) { // Beta: the test and its step, and the client's last screens (AcademyTests)
-			view.put("test", AcademyTests.testView());
-			screens = AcademyTests.screens();
-		}
-		java.util.List<String> ring = screens;
 		String log = LOG.tail();
 		int[] px = frame;
 		int w = frameW, h = frameH;
@@ -343,7 +337,7 @@ public final class AcademyBugReport {
 			try {
 				// at the login screen (no player, no session key) the report goes unsigned to the title route
 				String url = GlobalJsonConfig.agentUrl() + (player == null ? "/api/bugreport/title" : "/api/bugreport");
-				String[] r = post(url, body(kind, player, text, view, log, px, w, h, ring), noun);
+				String[] r = post(url, body(kind, player, text, view, log, px, w, h), noun);
 				said = r[0]; // null: the world says it in chat, with the report's id
 				id = r[1];
 			} catch (Exception e) {
@@ -419,11 +413,6 @@ public final class AcademyBugReport {
 
 	/** The request's JSON: the kind, the text, the frame as a PNG (base64), the client's output and what it knows. */
 	static byte[] body(String kind, String player, String text, Map<String, Object> client, String log, int[] px, int w, int h) throws java.io.IOException {
-		return body(kind, player, text, client, log, px, w, h, null);
-	}
-
-	/** As above, with Beta's ring of the last screens (base64 PNGs) when there is one. */
-	static byte[] body(String kind, String player, String text, Map<String, Object> client, String log, int[] px, int w, int h, List<String> screens) throws java.io.IOException {
 		Map<String, Object> m = new LinkedHashMap<>();
 		m.put("player", player);
 		m.put("kind", FEATURE.equals(kind) ? FEATURE : BUG);
@@ -431,9 +420,6 @@ public final class AcademyBugReport {
 		m.put("screen", Base64.getEncoder().encodeToString(png(px, w, h, player == null ? TITLE_PNG_MAX : PNG_MAX)));
 		m.put("log", log);
 		m.put("client", client);
-		if (screens != null && !screens.isEmpty()) {
-			m.put("screens", screens);
-		}
 		return new Gson().toJson(m).getBytes(StandardCharsets.UTF_8);
 	}
 

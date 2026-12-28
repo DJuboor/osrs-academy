@@ -36,7 +36,7 @@ scripts need. Run from anywhere; it reads the repository's config.yaml, or the e
     config.py wiki-worlds                 the wiki's worlds file: id -> name and agent-layer MCP url
     config.py services-worlds             the worlds on the services' own host (inside_url)
     config.py web-config                  the website's config: its listed worlds, the signup world, links, reels and mail sender
-    config.py world-add <kind>            the world of that kind (express, normal, quest, beta, dev) into config.yaml; prints its name
+    config.py world-add <kind>            the world of that kind (express, normal, quest, dev) into config.yaml; prints its name
     config.py world-remove <name> [--check]   its line commented out of config.yaml (--check: only whether it may go)
     config.py world-list [running...]     every kind of world: in config.yaml, running (the container names given), what it is
     config.py owner-add <name>            the name into config.yaml's owners (`just owner add`: its account made first)
@@ -49,7 +49,7 @@ Two configs (deploy/README.md, Hosts): the public host's (config.aws.yaml, which
 (config.yaml at home: the dev world beside the RL services). A config whose every world is a dev world (fixtures on, as
 dev) is a dev config: no wiki, website, viewer or co-pilot, and `just ship --dev` is its only ship.
 
-A world is named by its role (express, normal, quest, beta, dev, or any other name) and starts from that role's defaults below;
+A world is named by its role (express, normal, quest, dev, or any other name) and starts from that role's defaults below;
 config.yaml's own keys for it win. Keys every world shares go under `defaults:`. A world runs on `host` at `address`
 unless it names its own (`host: box2, address: 192.0.2.12`); the services always run on `host`, and an account
 group's worlds share one machine, since they share its database. A world of another name takes a role's defaults with
@@ -123,7 +123,7 @@ ROLES = {
         "minigame_bots": True, "minigame_bots_cw": 32, "minigame_bots_sw": 50,  # Castle Wars bots: 13 a side when a person waits, Soul Wars' 20 a side; the rest the lobby's crowd
         "rl_arena": True,  # the RL arena's duellists (rl_... names) may be kitted here for real Duel Arena matches, nothing else (platform.rl.Env)
         "ladder": True,  # the Ladder's rated duels: bots, models and players queue at the Duel Arena (platform.live.Ladder)
-        "action_buffer": True,  # each player's last 90 s of actions in memory, sent only with their bug report (platform.beta.Recorder)
+        "action_buffer": True,  # each player's last 90 s of actions in memory, sent only with their bug report (platform.live.Recorder)
         "ironman": True,  # the magic tutor offers ironman mode as Tutorial Island ends
         "desert_armour_heat": False,  # armour doesn't make the desert's heat worse
         "questing_prices": True,  # freezes each season's price sheet for the Questing world's Open brackets (content.minigame.questing)
@@ -135,16 +135,6 @@ ROLES = {
         "unlisted": True,  # the client's world hopper doesn't offer it (bots, harness and test clients)
         "rl_log_live": True,  # its seated bots' and fight()'s play kept for training (rs_rl.livelog, rl-runs/live)
         "ladder": True,  # the Ladder's rated duels, as Express plays them (platform.live.Ladder)
-    },
-    # Beta, the manual-test world (platform.beta): Express's build and accounts with its own characters,
-    # so a test's setup touches only a Beta character, put back after; Express's preset and bots; its activity discloses
-    # that tests and reports there are recorded
-    "beta": {
-        "name": "Beta", "list_name": "Beta", "activity": "Beta (recorded)", "preset": "express", "manual_tests": True,
-        "group": "express", "saves": "own", "enable_castle_wars": True, "enable_stealing_creation": True,
-        "enable_fist_of_guthix": True, "minigame_bots": True, "minigame_bots_cw": 32, "minigame_bots_sw": 50,
-        "desert_armour_heat": False,
-        "tester": "beta_tester",  # the owner's test account: takes hits but never dies here (platform.beta.Tester; `just beta-tester`)
     },
     # quest speedruns (content.minigame.questing): Express's accounts, its own characters; Express's
     # rules without the quests done at login; no bots, so a run's spawns and shops are the same for every runner
@@ -161,15 +151,15 @@ ROLES = {
         "enable_fist_of_guthix": True, "minigame_bots": True, "minigame_bots_cw": 32, "minigame_bots_sw": 50, "ironman": True,
     },
 }
-# by world number, as the hopper sorts them: Normal, Express, Quest, Beta
-DEFAULT_IDS = {"normal": 5, "express": 6, "dev": 7, "quest": 8, "beta": 9}
+# by world number, as the hopper sorts them: Normal, Express, Quest
+DEFAULT_IDS = {"normal": 5, "express": 6, "dev": 7, "quest": 8}
 # the number players see for a world (the hopper, "World N" texts, the website, the wiki), apart from its id, which sets
-# its ports and names (43594+id, 7790+id, w<id>.play) and so stays put: Normal 1, Express 2, Quest 3, Beta 4, the dev
-# world last; any other world takes the next free number after these
-DEFAULT_NUMBERS = {"normal": 1, "express": 2, "quest": 3, "beta": 4, "dev": 5}
+# its ports and names (43594+id, 7790+id, w<id>.play) and so stays put: Normal 1, Express 2, Quest 3, the dev
+# world 5; any other world takes the next free number after these
+DEFAULT_NUMBERS = {"normal": 1, "express": 2, "quest": 3, "dev": 5}
 # the worlds' old names: a config that still says one would start a fresh world beside the old one's data
 # (<data_dir>/<name>), so it is refused until the config and the host's folders are renamed
-RENAMED = {"live": "express", "questing": "quest", "next": "beta", "scratch": "dev"}
+RENAMED = {"live": "express", "questing": "quest", "scratch": "dev"}
 # a world's keys that are not server settings; `saves: own` keeps a world's own save directory in another's account group
 META = {"id", "number", "heap", "group", "saves", "open", "unlisted", "host", "address", "cpuset", "bind", "agent_bind", "role", "stopped", "about", "subnet", "bridge"}
 # a host the internet reaches (config names a `domain`): accounts one address may play in a day, as the engine's own default
@@ -265,7 +255,7 @@ def load() -> dict:
     old = [f"{k} (now {v})" for k, v in RENAMED.items() if k in c["worlds"] or c.get("rl_wall") == k
            or any((w or {}).get("group") == k for w in c["worlds"].values())]
     if old:
-        raise SystemExit(f"config.yaml: the worlds' old names: {', '.join(old)}; rename them (express, normal, quest, beta, dev) here and in <data_dir> on the host")
+        raise SystemExit(f"config.yaml: the worlds' old names: {', '.join(old)}; rename them (express, normal, quest, dev) here and in <data_dir> on the host")
     if c.get("rl") is True:  # one key for the RL services on this host's CPU, from the released model (deploy/README.md)
         c.setdefault("rl_image", True)
         c["seats"] = {"serve": True, "policies": {"default": "model"}, "games": dict.fromkeys(SEAT_GAMES, "model"), **(c.get("seats") or {})}
@@ -694,15 +684,14 @@ def home(c: dict, world: str) -> str:
 
 def world_list(c: dict) -> str:
     """Every world's row in the world list, "id|name|ip|activity|group|flags|number"; flags, comma-separated: "unlisted",
-    "ownsaves" (its own characters in the group's accounts), "questing" (the speedrun world's tag) and "beta" (the
-    manual-test world's). The row's name is the world's list_name (what it is for, in the world hopper), else its name
+    "ownsaves" (its own characters in the group's accounts) and "questing" (the speedrun world's tag). The row's name is the world's list_name (what it is for, in the world hopper), else its name
     (the server's own, which the game speaks: the welcome line, the friends list's title, the default clan). The number is
     the one players see for it (DEFAULT_NUMBERS), its id the one its ports and names follow."""
     rows = []
     for k, w in c["worlds"].items():
         t = table(c, k)
         flags = ",".join(f for f, on in (("unlisted", meta(c, k, "unlisted", False)), ("ownsaves", meta(c, k, "saves") == "own"),
-                                         ("questing", t.get("questing", False)), ("beta", t.get("manual_tests", False))) if on)
+                                         ("questing", t.get("questing", False))) if on)
         rows.append(f'"{w["id"]}|{t.get("list_name") or t["name"]}|{address(c, k)}|{t["activity"]}|{group(c, k)}|{flags}|{w["number"]}"')
     return "[" + ", ".join(rows) + "]"
 
@@ -722,8 +711,6 @@ def render(c: dict, world: str, db_password: str = "", db_user: str = "") -> str
         values["database_username"] = toml(db_user)
     if values.get("fixtures") == "true" and "express" in c["worlds"] and world != "express" and group(c, world) == group(c, "express"):
         raise SystemExit(f"config: {world} shares the Express world's accounts, so it can't have fixtures")
-    if values.get("tester") and values.get("manual_tests") != "true":
-        raise SystemExit(f"config: {world} is not the Beta world (manual_tests), so it can't have a tester that never dies")
     if home(c, world) != world:  # the group's database runs in the home's compose project, reached on its network
         values["database_address"] = toml(f"academy-{home(c, world)}-db-1")
     if world_agents(c, world):  # the group's other worlds' agent layers: an MCP call or a deletion for a character there
@@ -763,7 +750,6 @@ def env(c: dict, world: str) -> dict:
             # a world other machines reach opens no login with 2009scape's published key (platform.accounts.LoginKey)
             "LOGIN_KEY_REQUIRED": "1" if exposed(c, world) else "",
             "ACCOUNT_HOME": home(c, world), "SAVES": saves(c, world),
-            "HOME_SAVES": "./data/players" if home(c, world) == world else f"../{home(c, world)}/data/players",
             **({"WEB_PLAY": "1"} if web_play(c, world) else {}),  # deploy/docker/world.web.yml publishes WS_PORT on loopback
             "WALL_RUN": c["rl_wall_run"],  # world.yml: the one run under rl-runs whose match folders it mounts writable
             **({"CPUSET": str(c["worlds"][world]["cpuset"])} if c["worlds"][world].get("cpuset") else {}),
@@ -1025,14 +1011,12 @@ def stale(c: dict, name: str, ref: str = "main") -> str:
 
 # what a listed world is, in a few words (the website's world list): by its role where the role says it, else its preset
 WEB_ABOUT = {"authentic": "2009's rates: about 1,500 hours to max.", "express": "About 30 hours to max, with every quest done.",
-             "quest": "Timed quest speedruns with leaderboards.",
-             "beta": "For testing new content and reproducing bug reports."}
-# the public worlds in the hopper's order, and the boards the website's hiscores keep of each: Beta is a test world (its
-# characters are set up and reset for testing) and ranks nobody; Questing's characters are reset for every run, so its
-# boards are the speedruns
-WEB_WORLDS = ("normal", "express", "quest", "beta")
-WEB_BOARDS = {"quest": ["speedruns"], "beta": []}
-# the worlds the website's live map shows: the players' worlds; Beta (a test world) and a dev world never
+             "quest": "Timed quest speedruns with leaderboards."}
+# the public worlds in the hopper's order, and the boards the website's hiscores keep of each: Questing's characters are
+# reset for every run, so its boards are the speedruns
+WEB_WORLDS = ("normal", "express", "quest")
+WEB_BOARDS = {"quest": ["speedruns"]}
+# the worlds the website's live map shows: the players' worlds; a dev world never
 MAP_WORLDS = ("normal", "express", "quest")
 MCP_PAGE = "Connect_your_AI"  # the player's MCP setup page in the wiki: the website links this slug
 
@@ -1074,7 +1058,7 @@ def site_dir(c: dict) -> str:
 
 def web_config(c: dict) -> dict:
     """The website's config (web/serve.py): the worlds it lists (web.worlds; by default every public world the config
-    names: Normal, Express, Questing and Beta) with their agent layers, the boards each keeps and its public /mcp where
+    names: Normal, Express and Questing) with their agent layers, the boards each keeps and its public /mcp where
     players' own AIs may play there, the world signups go to (the listed worlds' account home), and config.yaml's `web:` links and reels
     (wiki_url, repo, writeup, contact, reel_player, reel_research: each a URL, empty until there is one; repo_name,
     the repository's name, default osrs-academy).
@@ -1211,9 +1195,9 @@ def setup() -> None:
 
 # The kinds of world `just world add` makes, by the names people say them by: each is its role's name in config.yaml, at
 # its default id (DEFAULT_IDS), with what it is for (`just world list`)
-KINDS = {"express": "express", "normal": "normal", "quest": "quest", "questing": "quest", "beta": "beta", "dev": "dev"}
+KINDS = {"express": "express", "normal": "normal", "quest": "quest", "questing": "quest", "dev": "dev"}
 ABOUT = {"express": "Express: a 400 ms tick and faster rates", "normal": "2009's rates and 600 ms tick, on Express's accounts",
-         "quest": "quest speedruns, on Express's accounts", "beta": "Beta, the manual-test world, on Express's accounts",
+         "quest": "quest speedruns, on Express's accounts",
          "dev": "the dev world: fixtures and dev commands, on loopback only"}
 
 
@@ -1270,7 +1254,7 @@ def write(text: str, check) -> None:
 
 def world_kind(kind: str) -> str:
     if kind not in KINDS:
-        raise SystemExit(f"world: one of express, normal, quest, beta, dev, not {kind!r}")
+        raise SystemExit(f"world: one of express, normal, quest, dev, not {kind!r}")
     return KINDS[kind]
 
 

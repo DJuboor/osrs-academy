@@ -229,11 +229,6 @@ place: _config friends-bundle
 dev: _app
     "{{app}}" --config config-dev.json
 
-# launch the installed client on Beta (world 9: manual tests on Express's build; config-beta.json in the install dir)
-[group('build and run')]
-beta: _app
-    "{{app}}" --config config-beta.json
-
 # The driven test client. It runs only on the worlds' host, in a container with a virtual display (testclient/tc):
 # never launch a client with -Dacademy.driver on this Mac. Up to three at once; `name` defaults to this checkout's
 # directory name. ssh and the build need the Bash sandbox off.

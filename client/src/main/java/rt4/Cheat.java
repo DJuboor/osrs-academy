@@ -110,9 +110,6 @@ public class Cheat {
 		if (AcademyBugReport.command(command.toString())) {
 			return; // academy: ::bug <text> is the client's, not the world's
 		}
-		if (AcademyTests.command(command.toString())) {
-			return; // academy: ::tests opens Beta's Tests window
-		}
 		// if (LoginManager.staffModLevel >= 2) {
 			@Pc(18) int i;
 			@Pc(38) int memory;

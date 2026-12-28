@@ -50,7 +50,6 @@ class UpdateMasks (val owner: Entity) {
         }
         elements[provider.ordinal] = MaskElement (provider, context)
         presenceFlags = presenceFlags or provider.presenceFlag
-        if (flag == EntityFlag.Chat && context is core.game.world.update.flag.context.ChatMessage) platform.beta.Recorder.chat(context.player, context.text) // academy: Beta's recordings hear everyone's public chat, bots' too
         return true
     }
 

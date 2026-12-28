@@ -8,7 +8,7 @@ import core.game.world.GameWorld
 /** A world list row as deploy/config.py writes it: "id|name|ip|activity|group|flags|number"; [number] is the one players
  *  see (Normal 1, Express 2, ...), 0 where the row has none, while the id keeps the world's ports. */
 data class WorldRow(val id: Int, val name: String, val ip: String, val activity: String, val group: String, val unlisted: Boolean,
-                    val ownSaves: Boolean = false, val questing: Boolean = false, val number: Int = 0, val beta: Boolean = false)
+                    val ownSaves: Boolean = false, val questing: Boolean = false, val number: Int = 0)
 
 /**
  * The worlds every world lists (world.world_list) and their account groups: worlds of one group share accounts (one
@@ -16,7 +16,7 @@ data class WorldRow(val id: Int, val name: String, val ip: String, val activity:
  * character. A row without a group is a group of its own. "unlisted" marks a world the client's world hopper doesn't
  * offer (dev: bots and residents only); "ownsaves" a world of a group that keeps its own save directory (the Questing
  * world: live's accounts and friends, its own characters), so a hop to or from it is not the same character;
- * "questing" the quest speedrun world; "beta" the manual-test world.
+ * "questing" the quest speedrun world.
  */
 object WorldGroups {
     /** Bits the academy adds to a world's flags in the lobby's world list (WorldList), read by this client's world hopper. */
@@ -41,7 +41,7 @@ object WorldGroups {
         val group = f.getOrNull(4).orEmpty().ifEmpty { "world$id" }
         val flags = f.getOrNull(5).orEmpty().split(",").map { it.trim() }
         return WorldRow(id, f[1], f[2], f.getOrNull(3) ?: f[1], group, "unlisted" in flags, "ownsaves" in flags, "questing" in flags,
-            f.getOrNull(6)?.toIntOrNull() ?: 0, "beta" in flags)
+            f.getOrNull(6)?.toIntOrNull() ?: 0)
     }
 
     fun rows(list: List<String> = ServerConstants.WORLD_LIST): List<WorldRow> = list.map(::parse)

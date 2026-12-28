@@ -45,7 +45,7 @@ from pathlib import Path
 
 log = logging.getLogger("hostagent")
 OPS = ("list", "add", "stop", "start", "remove")
-ROLES = ("express", "normal", "quest", "beta", "dev")  # deploy/config.py's ROLES (test_hostagent holds them alike)
+ROLES = ("express", "normal", "quest", "dev")  # deploy/config.py's ROLES (test_hostagent holds them alike)
 WORD = re.compile(r"[a-z]{1,16}")  # a role or a preset
 ADDED = re.compile(r"[a-z]{1,16}[0-9]{1,3}")  # an added world: its role and id
 MOST_ID = 255  # 43594 + id stays a game port host-setup.sh opens

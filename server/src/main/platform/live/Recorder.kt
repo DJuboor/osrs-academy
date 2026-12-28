@@ -1,7 +1,8 @@
-package platform.beta
+package platform.live
 
 import core.api.LoginListener
 import core.api.LogoutListener
+import core.api.TickListener
 import core.api.sendMessage
 import core.cache.def.impl.ItemDefinition
 import core.cache.def.impl.SceneryDefinition
@@ -15,28 +16,19 @@ import core.net.packet.`in`.Packet
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * What Beta records of a player, on Beta only (disclosed on the login line and in the world list):
- * every menu action (its option, target, id and tile), walk, item action, item used on something, interface button and
- * dialogue choice, each with its tick; the game messages and the chat they got and sent; and their tile each tick it
- * changed. It is held in memory: the last [KEEP_MS] of each player, or everything since a test's Set up while one
- * runs, written nowhere unless the player files a report or a test's result, and dropped at logout. No other world
- * records anything but live's buffer ([live]).
- *
- * Live (world.action_buffer) keeps a report-only buffer: the same actions, no chat, messages,
- * commands or trail, each player's last [LIVE_MS] and always at least their last [LIVE_MIN], at most [LIVE_CAP], in
- * memory only. It goes with a bug report that player files (BugReports: repro.json) and nowhere else, and a logout drops
- * it ([ActionBuffer], which also says so at login). Beside it live keeps a snapshot of each player's state every
- * [SNAP_MS] (BugReports.setup's form), at most [SNAPS], so a report's replay starts from the newest one before the
- * buffer's first action and replays every action since ([start], [liveRepro]); they live and go with the buffer.
+ * A bug report's last actions (world.action_buffer): every menu action (its option, target, id and tile), walk, item
+ * action, item used on something, interface button and dialogue choice, each with its tick; no chat, messages or
+ * commands. Each player's last [LIVE_MS] and always at least their last [LIVE_MIN], at most [LIVE_CAP], in memory only.
+ * It goes with a bug report that player files (BugReports: repro.json) and nowhere else, and a logout drops it
+ * ([ActionBuffer], which also says so at login). Beside it stands a snapshot of each player's state every [SNAP_MS]
+ * (BugReports.setup's form), at most [SNAPS], so a report's replay starts from the newest one before the buffer's first
+ * action and replays every action since ([start], [liveRepro]); they live and go with the buffer.
  *
  * From the actions and a setup it writes a repro script ([repro]): a list of agent-layer calls (`setup`, then each
  * action as its tool, `wait_event` for the long gaps, and `expect`: what the actions changed), which `deploy/issues/bugs.py
  * repro` replays on the dev world.
  */
 object Recorder {
-    const val KEEP_MS = 5 * 60_000L
-    /** At most this many entries a list, whatever the test's length. */
-    const val CAP = 20_000
     /** A gap between two actions of at least this many ticks is a wait_event in the script. */
     const val WAIT_GAP = 10
     /** The dialogue interfaces of 2 to 5 options: their child 2 is option 1 (530's 228, 230, 232, 234). */
@@ -51,16 +43,11 @@ object Recorder {
     const val SNAP_MS = 60_000L
     const val SNAPS = 3
 
-    /** Live's buffer: a world with world.action_buffer that is not Beta (Beta records as it always has). */
-    val live: Boolean get() = !Beta.on && ServerConfigParser.tomlData?.getBoolean("world.action_buffer") == true
-    val on: Boolean get() = Beta.on || live
+    val live: Boolean get() = ServerConfigParser.tomlData?.getBoolean("world.action_buffer") == true
 
     class Book {
         val actions = ArrayDeque<Map<String, Any?>>()
-        val messages = ArrayDeque<Map<String, Any?>>()
-        val trail = ArrayDeque<Map<String, Any?>>()
-        var last: Triple<Int, Int, Int>? = null
-        /** Live: the next action's number (its entry's "n") and the snapshots, oldest first. */
+        /** The next action's number (its entry's "n") and the snapshots, oldest first. */
         var n = 0L
         val snaps = ArrayDeque<Snap>()
         /** The items a random event gave or took (its reward is the event's, not the actions'): a script's `expect`
@@ -70,7 +57,7 @@ object Recorder {
         var after = 0
     }
 
-    /** A snapshot on live: [n] is the number of the first action after it, [setup] the player in setup form. */
+    /** A snapshot: [n] is the number of the first action after it, [setup] the player in setup form. */
     class Snap(val n: Long, val ms: Long, val setup: Map<String, Any?>)
 
     internal val books = ConcurrentHashMap<String, Book>()
@@ -78,59 +65,34 @@ object Recorder {
 
     private fun key(p: Player) = p.username.lowercase().replace(' ', '_')
 
-    private fun add(p: Player, list: Book.() -> ArrayDeque<Map<String, Any?>>, entry: Map<String, Any?>) {
+    private fun add(p: Player, entry: Map<String, Any?>) {
         val b = books.getOrPut(key(p)) { Book() }
         synchronized(b) {
-            val q = b.list()
-            q.addLast(linkedMapOf<String, Any?>("tick" to GameWorld.ticks, "ms" to now()) + entry + (if (live) mapOf("n" to b.n++) else emptyMap<String, Any?>()))
-            if (live) return keep(b)
-            val keepFrom = Beta.runs[key(p)]?.startMs?.coerceAtMost(now() - KEEP_MS) ?: (now() - KEEP_MS)
-            while (q.isNotEmpty() && ((q.first()["ms"] as Long) < keepFrom || q.size > CAP)) q.removeFirst()
+            b.actions.addLast(linkedMapOf<String, Any?>("tick" to GameWorld.ticks, "ms" to now()) + entry + mapOf("n" to b.n++))
+            keep(b)
         }
     }
 
     /** A packet the player's client sent (the game thread, before it is handled). */
     fun seen(pkt: Packet) {
-        if (!on) return
+        if (!live) return
         val p = when (pkt) {
             is Packet.ItemAction -> pkt.player; is Packet.NpcAction -> pkt.player; is Packet.SceneryAction -> pkt.player
             is Packet.GroundItemAction -> pkt.player; is Packet.UseWithItem -> pkt.player; is Packet.UseWithNpc -> pkt.player
             is Packet.UseWithScenery -> pkt.player; is Packet.UseWithGroundItem -> pkt.player; is Packet.IfAction -> pkt.player
             is Packet.ContinueOption -> pkt.player; is Packet.WorldspaceWalk -> pkt.player; is Packet.MinimapWalk -> pkt.player
-            is Packet.InteractWalk -> pkt.player; is Packet.ChatMessage -> pkt.player; is Packet.PrivateMessage -> pkt.player
-            is Packet.Command -> pkt.player
+            is Packet.InteractWalk -> pkt.player
             else -> return
         }
         if (p.session is platform.agent.AgentSession) return // a resident or the harness: not a person's play
-        action(pkt)?.takeIf { !live || it["kind"] != "command" }?.let { add(p, { actions }, it) }
-        if (live) return // live's buffer: the actions alone
-        if (pkt is Packet.PrivateMessage) add(p, { messages }, mapOf("kind" to "pm", "to" to pkt.username, "text" to pkt.message))
+        action(pkt)?.let { add(p, it) }
     }
 
-    /** Public chat [from] anyone, a person, a resident or a bot (UpdateMasks, as it goes over their head): each person
-     *  within 15 tiles on Beta has it in their record. */
-    @JvmStatic fun chat(from: Player, text: String) {
-        if (!Beta.on) return
-        val line = mapOf("kind" to "chat", "from" to key(from), "text" to text)
-        for (other in RegionManager.getLocalPlayers(from.location, 15)) if (other.session !is platform.agent.AgentSession) add(other, { messages }, line)
-    }
-
-    /** A game message sent to [p] (PacketDispatch.sendMessage). */
-    @JvmStatic fun message(p: Player, text: String) {
-        if (Beta.on && p.session !is platform.agent.AgentSession) add(p, { messages }, mapOf("kind" to "game", "text" to text))
-    }
-
-    /** Each tick: on Beta a player's tile when it changed; on live a snapshot of each player whose newest is [SNAP_MS] old. */
+    /** Each tick: a snapshot of each player whose newest is [SNAP_MS] old. */
     fun tick() {
-        if (!on) return
+        if (!live) return
         events()
-        if (live) return snapshots()
-        for (p in Repository.players) {
-            if (p == null || !p.isActive || p.session is platform.agent.AgentSession) continue
-            val at = Triple(p.location.x, p.location.y, p.location.z)
-            val b = books.getOrPut(key(p)) { Book() }
-            if (b.last != at) { b.last = at; add(p, { trail }, mapOf("x" to at.first, "y" to at.second, "z" to at.third)) }
-        }
+        snapshots()
     }
 
     /** Ticks a random event's reward is still watched for after its NPC has gone (a reward is handed over as it leaves). */
@@ -156,13 +118,6 @@ object Recorder {
     fun eventItems(p: Player): Set<Int> = books[key(p)]?.let { synchronized(it) { it.eventItems.toSet() } } ?: emptySet()
 
     fun drop(p: Player) { books.remove(key(p)) }
-
-    /** [p]'s record from [from] (ms) on: actions, messages, trail. */
-    fun take(p: Player, from: Long = 0): Map<String, List<Map<String, Any?>>> {
-        val b = books[key(p)] ?: return mapOf("actions" to emptyList(), "messages" to emptyList(), "trail" to emptyList())
-        return synchronized(b) { mapOf("actions" to b.actions.filter { (it["ms"] as Long) >= from }, "messages" to b.messages.filter { (it["ms"] as Long) >= from },
-            "trail" to b.trail.filter { (it["ms"] as Long) >= from }) }
-    }
 
     /** How many of [q]'s oldest actions are before live's window: the last [LIVE_MS], at least the last [LIVE_MIN], at most [LIVE_CAP]. */
     private fun outside(q: ArrayDeque<Map<String, Any?>>): Int {
@@ -245,7 +200,6 @@ object Recorder {
         is Packet.WorldspaceWalk -> walk(pkt.player, pkt.destX, pkt.destY)
         is Packet.MinimapWalk -> walk(pkt.player, pkt.destX, pkt.destY)
         is Packet.InteractWalk -> null // the action that follows it walks there itself
-        is Packet.Command -> mapOf("kind" to "command", "text" to pkt.commandLine)
         else -> null
     }
 
@@ -253,7 +207,7 @@ object Recorder {
 
     // ---- the repro script ----
 
-    /** One action as an agent-layer call ({tool, args}); null when it has no tool (a command). */
+    /** One action as an agent-layer call ({tool, args}); null when it has no tool. */
     fun call(a: Map<String, Any?>): Map<String, Any?>? {
         fun c(tool: String, vararg args: Pair<String, Any?>) = mapOf("tool" to tool, "args" to linkedMapOf(*args).filterValues { it != null })
         return when (a["kind"]) {
@@ -272,12 +226,10 @@ object Recorder {
     }
 
     /**
-     * The repro script: `setup` ([setup], the state the actions began from), each action's call with a `wait_event` of
-     * the gap before it when the player waited [WAIT_GAP] ticks or more, and `expect`: what differs between [before] and
-     * [after] (BugReports.state's views), so a replay that ends the same reproduces it; the items in [ignore] (a random
-     * event's, [eventItems]) are left out of it and listed as its `ignore`, which the replay leaves out of what it sees.
+     * The repro script: `setup` ([setup], the state the actions began from) and each action's call, with a `wait_event` of
+     * the gap before it when the player waited [WAIT_GAP] ticks or more.
      */
-    fun repro(setup: Map<String, Any?>?, actions: List<Map<String, Any?>>, before: Map<String, Any?>?, after: Map<String, Any?>?, ignore: Set<Int> = emptySet()): List<Map<String, Any?>> {
+    fun repro(setup: Map<String, Any?>?, actions: List<Map<String, Any?>>): List<Map<String, Any?>> {
         val out = ArrayList<Map<String, Any?>>()
         if (setup != null) out.add(mapOf("tool" to "setup", "args" to setup))
         var tick: Int? = null
@@ -288,7 +240,6 @@ object Recorder {
             out.add(call)
             tick = t
         }
-        if (before != null && after != null) leaveOut(expect(before, after), ignore).takeIf { it.isNotEmpty() }?.let { out.add(mapOf("tool" to "expect", "args" to it)) }
         return out
     }
 
@@ -309,16 +260,17 @@ object Recorder {
     /**
      * Live's repro script for [p]'s report: `setup` the snapshot it starts from ([start]), the actions since, and `expect`
      * [after] (BugReports.state at the report): its position and containers, and the quest stages and saved varps that
-     * changed since the snapshot. With no snapshot yet: set up as [after], the window, no expect.
+     * changed since the snapshot, without the items a random event gave or took ([eventItems]), which it lists as its
+     * `ignore`: the replay leaves them out of what it sees. With no snapshot yet: set up as [after], the window, no expect.
      */
     @Suppress("UNCHECKED_CAST")
     fun liveRepro(p: Player, after: Map<String, Any?>): List<Map<String, Any?>> {
-        val (snap, actions) = start(p) ?: return repro(after["setup"] as Map<String, Any?>?, buffer(p), null, null)
+        val (snap, actions) = start(p) ?: return repro(after["setup"] as Map<String, Any?>?, buffer(p))
         val s = snap.setup
         val before = mapOf("x" to s["x"], "y" to s["y"], "z" to s["z"], "inventory" to s["inventory"], "equipment" to s["worn"], "quests" to s["quests"], "setup" to s)
         val e = linkedMapOf<String, Any?>("x" to after["x"], "y" to after["y"], "z" to after["z"], "inventory" to items(after["inventory"]), "equipment" to items(after["equipment"]))
         e.putAll(expect(before, after))
-        return repro(s, actions, null, null) + mapOf("tool" to "expect", "args" to leaveOut(e, eventItems(p)))
+        return repro(s, actions) + mapOf("tool" to "expect", "args" to leaveOut(e, eventItems(p)))
     }
 
     private fun items(v: Any?) = (v as? List<*>).orEmpty().map { (it as Map<*, *>).let { m -> mapOf("id" to m["id"], "count" to m["count"]) } }
@@ -337,38 +289,11 @@ object Recorder {
         return e
     }
 
-    /** A script's steps in words, for Help reproduce: each call but the setup and expect, at most [max]. */
-    fun describe(script: List<Map<*, *>>, max: Int = 12): List<String> {
-        val words = script.mapNotNull { c ->
-            val a = c["args"] as? Map<*, *> ?: emptyMap<Any, Any>()
-            fun at() = if (a["x"] != null) " at ${a["x"]}, ${a["y"]}" else ""
-            when (c["tool"]) {
-                "interact" -> "${a["option"] ?: "Click"} ${a["target"].toString().replace(Regex(" \\(\\d+\\)$"), "")}${at()}."
-                "inventory_option" -> "${a["option"] ?: "Use"} ${a["item"]}."
-                "use_item" -> "Use ${a["item"]} on ${a["target"]}."
-                "walk_to", "travel_to" -> "Walk to ${a["x"]}, ${a["y"]}."
-                "press_button" -> "Press button ${a["interface"]}:${a["component"]}${a["item"]?.takeIf { it != -1 }?.let { " on item $it" } ?: ""}."
-                "dialogue_choose" -> "Choose option ${a["option"]}."
-                "dialogue_continue" -> "Continue the dialogue."
-                "wait_event" -> "Wait ${a["maxTicks"]} ticks."
-                else -> null
-            }
-        }
-        // a run of the same line is one line with a count
-        val merged = ArrayList<String>()
-        var i = 0
-        while (i < words.size) {
-            var j = i
-            while (j + 1 < words.size && words[j + 1] == words[i]) j++
-            merged.add(if (j > i) words[i].removeSuffix(".") + " (${j - i + 1} times)." else words[i])
-            i = j + 1
-        }
-        return if (merged.size <= max) merged else merged.take(max - 1) + "... and ${merged.size - max + 1} more."
-    }
 }
 
 /** Live's buffer: the login line says what it holds and what it is for; a logout drops it. */
-class ActionBuffer : LoginListener, LogoutListener {
+class ActionBuffer : LoginListener, LogoutListener, TickListener {
     override fun login(player: Player) { if (Recorder.live && player.session !is platform.agent.AgentSession) sendMessage(player, Recorder.LIVE_LINE) }
     override fun logout(player: Player) { if (Recorder.live) Recorder.drop(player) }
+    override fun tick() = Recorder.tick()
 }

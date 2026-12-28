@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A world's outbox of bug reports and Beta's results (server platform.live.ReportOutbox): each finished <id>.zip in world
+# A world's outbox of bug reports (server platform.live.ReportOutbox): each finished <id>.zip in world
 # <w>'s data/reports/ (the viewer's: <data_dir>/viewer/data/reports/; the Discord forums': discord/data/reports/, moved by discord.py) is uploaded to $ACADEMY_REPORTS_S3/<w>/<id>.zip
 # (config.yaml's reports_s3) and removed here once it is there; one that fails stays for the next run. Credentials: the
 # machine's own AWS role (EC2), else secrets.env's REPORTS_AWS_ACCESS_KEY_ID and REPORTS_AWS_SECRET_ACCESS_KEY (a home

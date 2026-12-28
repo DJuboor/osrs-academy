@@ -71,7 +71,6 @@ public final class PacketDispatch {
 			message = message.substring(0, 254);
 		}
 		PacketRepository.send(GameMessage.class, new GameMessageContext(player, message));
-		platform.beta.Recorder.message(player, message); // academy: on Beta, the messages of a test's or a report's recording
 		platform.bots.BotLog.told(player, message); // academy: a bot's own log, for a report about it
 	}
 

@@ -50,37 +50,32 @@ object PlayerMcp {
         "duel_standings", "quests", "quest_helper", "questing_status", "lookup", "places", "wiki",
         "pm", "chat", "interface", "prayer", "emote", "special", "examine", "trade", "duel", "move_item", "friends", "clan", "group", "group_ironman", "diary",
         "report_bug", "copilot_status", "copilot_finish", "command", "ge_modify", "collection_log", "hiscores", "questing_shop", "reclaim", "rewards",
-        "questing", "beta_tests", "beta_start", "beta_result", "beta_end", "ladder_queue", platform.live.Ladder.STEP, "tournament",
+        "questing", "ladder_queue", platform.live.Ladder.STEP, "tournament",
     )
     /** Tools of one kind of world, listed and called there only, so a player's AI finds the tools of the world it is
-     *  on: a questing world's (world.questing: the Quest world) and a manual-test world's (world.manual_tests: Beta). questing_shop is everywhere: Eliza sells in Varrock on every world. */
+     *  on: a questing world's (world.questing: the Quest world). questing_shop is everywhere: Eliza sells in Varrock on every world. */
     val QUESTING = setOf("questing", "questing_status")
-    val BETA = setOf("beta_tests", "beta_start", "beta_result", "beta_end")
     /** The tools that only look: a player's AI has these (and `advise`) while its player is at the controls. */
     val LOOKS = setOf("observe", "interface", "examine", "find", "wait_event", "lookup", "wiki", "places", "price", "price_categories", "value",
-        "quests", "quest_helper", "questing_status", "duel_standings", "ge_status", "ge_history", "ge_book", "diary", "collection_log", "hiscores", "beta_tests", "group_ironman")
+        "quests", "quest_helper", "questing_status", "duel_standings", "ge_status", "ge_history", "ge_book", "diary", "collection_log", "hiscores", "group_ironman")
 
-    /** Whether [tool] works on this world: a questing or manual-test world's own there only, the rest everywhere. */
+    /** Whether [tool] works on this world: a questing world's own there only, the rest everywhere. */
     fun works(tool: String): Boolean = when (tool) {
         in QUESTING -> content.minigame.questing.Questing.on
-        in BETA -> platform.beta.Beta.on
         else -> true
     }
 
     /** Why [tool] is not this world's, naming the world of the group that has it; null when it works here. */
     internal fun elsewhere(tool: String): String? {
         if (works(tool)) return null
-        val quest = tool in QUESTING
-        val kind = if (quest) "the Quest world's (quest speedruns)" else "Beta's (manual tests)"
-        val there = Characters.worlds().firstOrNull { if (quest) it.questing else it.beta }?.let(Characters::worldKey)
-        return "$tool is $kind, not ${Characters.worldName(Characters.here())}'s" +
+        val there = Characters.worlds().firstOrNull { it.questing }?.let(Characters::worldKey)
+        return "$tool is the Quest world's (quest speedruns), not ${Characters.worldName(Characters.here())}'s" +
             (there?.let { ": play a character there, character: name@$it (create_character makes one)" } ?: ": no world of this group runs them")
     }
 
     /** The instructions' line on this world's kind and its own tools. */
     internal fun kind(): String = when {
         content.minigame.questing.Questing.on -> "This is the Quest world: timed quest speedruns. questing lists the quests and starts a run of one as the Questing window's Set up and Start do (the quest's kit, the clock running in ticks until the quest completes), or abandons or resets it; questing_status reads the clock, the guide step and your record."
-        platform.beta.Beta.on -> "This is Beta, the manual-test world: beta_tests lists the open tests; beta_start sets your character up for one as a person's Set up does and gives its steps; beta_result posts what you found (labelled AI check: information, it never closes a test; only a person's pass does) and puts the character back; beta_end puts it back with no result."
         else -> "This is ${Characters.worldName(Characters.here())}: quest speedruns (questing) are the Quest world's, called there only."
     }
     /** What only looks, talks or waits: it never makes a character one of the account's AI-driven ones. */
@@ -242,11 +237,11 @@ object PlayerMcp {
                 c + ("copilot" to if (c["worldId"] == here) Copilot.session(c["name"].toString())?.state else there[c["character"].toString()])
             }, "worlds" to Characters.worlds().map { Characters.worldKey(it) })
         },
-        Tool("create_character", "Make a new character on a world (normal, express, quest, beta): a new name, or a name of yours on a world it is not on yet (an agent: new names only). At most ${Characters.MAX} characters an account and ${Characters.PER_DAY} new a day. Then play it by passing character: name@world (call login first). " +
+        Tool("create_character", "Make a new character on a world (normal, express, quest): a new name, or a name of yours on a world it is not on yet (an agent: new names only). At most ${Characters.MAX} characters an account and ${Characters.PER_DAY} new a day. Then play it by passing character: name@world (call login first). " +
             "mode is its Iron Man mode, picked as the Magic Tutor's choice before a character leaves Tutorial Island, on a world with Iron Men: normal (the default), ironman, hardcore, ultimate or group. " +
             "A Group Iron Man is one of a group of 2 to ${content.system.groupironman.GroupIronman.MAX} from the start: group names it, which the character joins when a member invited this name and starts otherwise; invite names the players its group invites, made yet or not, each of whom joins by being made with that group's name. " +
             "A character joins a group only as it is made, as a player accepts only on the island. Members trade, take each other's drops and assist only within the group, and share a storage: group_ironman shows the group, and bank_deposit and bank_withdraw with side group use its storage.",
-            mapOf("world" to mapOf("type" to "string", "description" to "the world: normal, express, quest or beta"), "name" to mapOf("type" to "string", "description" to "1-12 letters, numbers and spaces"),
+            mapOf("world" to mapOf("type" to "string", "description" to "the world: normal, express or quest"), "name" to mapOf("type" to "string", "description" to "1-12 letters, numbers and spaces"),
                 "mode" to mapOf("type" to "string", "enum" to Tutorial.MODES.keys.toList(), "description" to "its Iron Man mode, default normal"),
                 "group" to mapOf("type" to "string", "description" to "mode group: the group's name (1-${content.system.groupironman.GroupIronman.NAME_LENGTH} letters, numbers and spaces), joined if it invited this name, else started"),
                 "invite" to mapOf("type" to "array", "items" to mapOf("type" to "string"), "description" to "mode group: names the group invites")), listOf("world", "name")) { args ->
@@ -277,7 +272,7 @@ object PlayerMcp {
         Tool("create_group", "Make a whole Group Iron Man group at once: 2 to ${content.system.groupironman.GroupIronman.MAX} new characters of yours on a world with Iron Men, each a Group Iron Man and all members of one new group from the start (no invitations: they are all yours). All or none: if one cannot be made, none is, and the error says which and why. They count against your characters a day and in all, as create_character's do. Then play each by passing character: name@world (call login for each), as any character of yours; members trade with each other, take each other's drops and assist each other, and share the group's storage through bank_deposit and bank_withdraw with side group; group_ironman shows the group. To group with another account's characters, use create_character's mode group instead.",
             mapOf("name" to mapOf("type" to "string", "description" to "the group's name: 1-${content.system.groupironman.GroupIronman.NAME_LENGTH} letters, numbers and spaces, not another group's on that world"),
                 "characters" to mapOf("type" to "array", "items" to mapOf("type" to "string"), "description" to "2-${content.system.groupironman.GroupIronman.MAX} new names (1-12 letters, numbers and spaces each)"),
-                "world" to mapOf("type" to "string", "description" to "the world: normal, express, quest or beta")), listOf("name", "characters", "world")) { args ->
+                "world" to mapOf("type" to "string", "description" to "the world: normal, express or quest")), listOf("name", "characters", "world")) { args ->
             val world = Characters.worldId(args["world"].toString()) ?: throw ToolError("no world named ${args["world"]}: ${Characters.worlds().joinToString { Characters.worldKey(it) }}")
             val grant = args["grant"] as McpTokens.Grant
             if (grant.kind == McpTokens.Grant.MANAGER) throw ToolError("a machine makes no characters: its agents do, each with its own token (POST /api/agents/token)", "out_of_scope")
@@ -829,7 +824,7 @@ object PlayerMcp {
         val first = t.description.substringBefore(". ").trimEnd('.')
         mapOf("name" to t.name, "about" to "$first.", "description" to t.description, "input" to shown["inputSchema"]!!,
             "looks" to (t.name in LOOKS || t.name == "advise" || t.name == "say" || t.name == "characters")) +
-            (if (t.name in QUESTING) mapOf("world" to "quest") else if (t.name in BETA) mapOf("world" to "beta") else emptyMap())
+            (if (t.name in QUESTING) mapOf("world" to "quest") else emptyMap())
     }
 
     /** GET /connect: the page where a player copies their AI client's setup and lists and revokes what is connected. */

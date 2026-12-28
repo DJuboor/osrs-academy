@@ -38,7 +38,6 @@ worlds:
                                       # subnet: 10.43.60.0/24, bridge: br-x: its Docker network pinned (a host's firewall rules)
   # dev: {id: 7, preset: research}    # the dev world: fixtures on, for the harness (`just verify`), `just ship` and test clients
   # normal: {id: 5}                   # 2009's rates and tick, on Express's accounts with its own characters
-  # beta: {id: 9}                     # Beta, the manual-test world: Express's build and accounts, its own characters
   # quest: {id: 8}                    # quest speedruns: Express's accounts with its own characters (group: express, saves: own)
 
 # web: {wiki_url: "", repo: "", discord: "", repo_name: osrs-academy, writeup: "", contact: "", reel_player: "", reel_research: "", research_dir: "", play: false}
@@ -67,7 +66,7 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # dg_start_one_set: true: a Dungeoneering start room holds one set for the whole party, a pack no gear
                                # tasks_in_person: true: new Slayer and skilling tasks only from the masters, no "Get new task" on items
                                # green_thumb_on_task: true: the Green thumb unlock protects only what is planted on a Farming task
-                               # desert_armour_heat: false: armour doesn't make a player thirsty sooner in the desert (Express, Quest and Beta start so)
+                               # desert_armour_heat: false: armour doesn't make a player thirsty sooner in the desert (Express and Quest start so)
                                # skilling_points_by_level: true: a skilling task pays 1 to 12 points by the level in its skill, not 10 at every level
                                # skilling_top_tiers: true: skilling tasks from the three highest a skill offers the player, seldom the same skill or task in a row
                                # player_reports: true: the staff portal's Player reports tab, for reports kept on the host (no reports_s3)

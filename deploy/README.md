@@ -11,7 +11,7 @@ their host: this machine, an ssh host of your own, or an AWS instance `just aws 
 ```sh
 just up                    # this commit built on config.yaml's host, every world and service started (just setup first, once)
 just up dev                # one world (or `services`)
-just world add beta        # another world (express, normal, quest, beta, dev), started; `just world list`, `just world remove`
+just world add quest       # another world (express, normal, quest, dev), started; `just world list`, `just world remove`
 just owner add <name>      # an owner: the account made, listed in config.yaml's owners, the stack restarted
 just status                # what runs, and the host's check as a table
 just ship "what changed"   # main on the public host: the dev world first, then the players' worlds (Ships, below)
@@ -331,7 +331,7 @@ process that exited. `host/monitor.py`, every five minutes on each machine that 
 ```sh
 just status                             # the same table on demand
 just status test                        # a test message
-just status silence backup.beta 48      # a check, or the start of its name; 24 hours unless said; `unsilence` ends it
+just status silence backup.quest 48     # a check, or the start of its name; 24 hours unless said; `unsilence` ends it
 ```
 
 - **Channels and thresholds**: `alerts: {discord_webhook, sns_topic, email, disk_warn: 75}`. A message goes when a level
@@ -357,7 +357,8 @@ just bugs pull <id>            # one copied here
 just bugs promote <id>         # filed as an issue, its files on the `reports` branch
 just bugs dismiss <id> <why>   # handled without one
 just bugs                      # the open issues; `show <n>` prints one
-just bugs stage <n>            # a new dev account in the reporter's state; `repro <n>` replays its script
+just bugs stage <n>            # a new dev account in the reporter's state; `repro <n>` replays its script (`--label`:
+                               # the issue is labelled reproduced or needs-repro)
 ```
 
 A fix's commit says `fixes #<n>`, and its script goes to `research/harness/repros/<n>.json`, run by `just verify repros`.
@@ -397,32 +398,6 @@ payload and posts nothing.
 - **#staff**: `WATCH_REPOS=<owner>/<name> ...` in `discord.env` posts those repositories' new commits once a day.
 - **The bugs and ideas forums**: each new post is a report of world `discord` in `just bugs inbox`. `just bugs dismiss <id>
   <why>` posts `<why>` in the thread, so write it for its reader; a shipped `fixes #<n>` answers "Live now." and tags it.
-
----
-
-## 🧪 Beta, the manual-test world
-
-World 9 runs Express's build, moves with every `just ship`, and shares Express's accounts with characters of its own. Its
-tests are GitHub issues moved by labels, which the developer's machine pushes to Beta (`just tests push`, run by the ship) and
-whose results it applies (`just tests apply`); Beta holds no GitHub key.
-
-| label | meaning | on Beta | set by |
-|---|---|---|---|
-| `manual-test` | a Check: new work that needs eyes | Check | `just tests new <draft>` |
-| `failed` | a check or a fix failed on Beta | Check, greyed | Beta |
-| `verify` | a fix (`fixes #n`) shipped | Verify a fix | the ship |
-| `needs-repro` | nobody has made a report happen again | Help reproduce | `just bugs promote` |
-| `reproduced` | its repro.json replays it | not shown | the replay, or Beta's Reproduced |
-| `cant-repro` | three players could not | not shown | `just tests apply` |
-| `setup-error` | its setup was refused on dev | not shown | `just tests check` |
-
-- A Check is listed once its **Covers:** commit is in Beta's build. Set up stages the setup on the player's Beta character;
-  Pass closes the issue, Pass with nits opens a linked `enhancement`, Fail comments every step. While a test runs Beta records
-  (disclosed at login); the recordings stay 30 days.
-- **The owner's hands-on checks** go through Beta's `tester` account (`beta_tester`, refused on any other world): `just
-  beta-tester` makes it once and puts it back in its kit after. Every skill is at its top, three kits and supplies are at hand,
-  it takes every hit but never dies, and its Amulet of nature teleports to the new content. Its password is
-  `BETA_TESTER_PASSWORD` in the host's `secrets.env`.
 
 ---
 

@@ -44,13 +44,13 @@ object PlayerReports {
     fun open(): File = ReportOutbox.dir
     fun handled(): File = File(ReportOutbox.dir.absoluteFile.parentFile, "reports-handled")
 
-    /** The report zips of [dir]: never a part being written (".id.zip.part") or Beta's test results. */
+    /** The report zips of [dir]: never a part being written (".id.zip.part"). */
     private fun zips(dir: File): List<File> =
-        dir.listFiles { f -> f.isFile && f.name.endsWith(".zip") && !f.name.startsWith(".") && !f.name.startsWith("test-") && ID.matches(f.name.removeSuffix(".zip")) }?.toList() ?: emptyList()
+        dir.listFiles { f -> f.isFile && f.name.endsWith(".zip") && !f.name.startsWith(".") && ID.matches(f.name.removeSuffix(".zip")) }?.toList() ?: emptyList()
 
     /** Report [id]'s zip and whether it is handled; refused when there is none. */
     private fun find(id: String): Pair<File, Boolean> {
-        if (!ID.matches(id) || id.startsWith("test-")) throw Moderation.Refused("No report \"$id\".")
+        if (!ID.matches(id)) throw Moderation.Refused("No report \"$id\".")
         File(open(), "$id.zip").takeIf { it.isFile }?.let { return it to false }
         File(handled(), "$id.zip").takeIf { it.isFile }?.let { return it to true }
         throw Moderation.Refused("No report \"$id\": it may have been marked handled or open again by someone else.")

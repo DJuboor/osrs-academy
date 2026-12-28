@@ -650,12 +650,12 @@ class PlayerMcpTest {
             assertEquals("no tool named $tool", call(token, tool, mapOf("player" to "pmtools", "id" to "x")), tool)
         @Suppress("UNCHECKED_CAST")
         val tools = (rpc(token, "tools/list").second["result"] as Map<*, *>)["tools"] as List<Map<*, *>>
-        assertEquals(PlayerMcp.TOOLS - PlayerMcp.QUESTING - PlayerMcp.BETA + setOf("login", "logout", "copilot_wait", "ask", "advise", "say", "characters", "create_character", "create_group", "fight", "fight_tasks", "fight_stats", "ladder_enter", "ladder_standings"), tools.map { it["name"] }.toSet())
+        assertEquals(PlayerMcp.TOOLS - PlayerMcp.QUESTING + setOf("login", "logout", "copilot_wait", "ask", "advise", "say", "characters", "create_character", "create_group", "fight", "fight_tasks", "fight_stats", "ladder_enter", "ladder_standings"), tools.map { it["name"] }.toSet())
         assertTrue(tools.none { "delete" in it["name"].toString() || "remove" in it["name"].toString() }, "no AI deletes a character: a person does, on the website")
-        assertTrue(PlayerMcp.TOOLS.containsAll(PlayerMcp.LOOKS + PlayerMcp.QUESTING + PlayerMcp.BETA))
+        assertTrue(PlayerMcp.TOOLS.containsAll(PlayerMcp.LOOKS + PlayerMcp.QUESTING))
         // the public catalogue (/mcp/tools, the website's list) names the same tools and the other kinds of world's, each by one sentence
         val listed = PlayerMcp.catalogue()
-        assertEquals(tools.map { it["name"] }.toSet() + PlayerMcp.QUESTING + PlayerMcp.BETA, listed.map { it["name"] }.toSet())
+        assertEquals(tools.map { it["name"] }.toSet() + PlayerMcp.QUESTING, listed.map { it["name"] }.toSet())
         assertTrue(listed.all { (it["about"] as String).let { a -> a.length > 8 && a.endsWith(".") && ". " !in a } }, listed.toString())
         // with each one's arguments as tools/list has them, and the reference's example calls (web/api-examples.json) are calls it takes
         val input = listed.associate { it["name"] to it["input"] as Map<*, *> }
@@ -705,7 +705,7 @@ class PlayerMcpTest {
     }
 
     /** A player's AI is shown the tools of the kind of world it is on: the Quest world's speedrun
-     *  tools there, Beta's tests on Beta, neither elsewhere; the instructions say which kind; a call for another kind's
+     *  tools there and nowhere else; the instructions say which kind; a call for another kind's
      *  tool answers wrong_world, naming the world of the group that has it. */
     @Test fun theToolsFollowTheKindOfWorld() {
         val conf = core.game.system.config.ServerConfigParser.tomlData
@@ -719,21 +719,16 @@ class PlayerMcpTest {
         try {
             Characters.here = { 6 }
             Characters.rows = { listOf(WorldRow(6, "Express", "127.0.0.1", "Express", "live", false, false, false, 2),
-                WorldRow(8, "Quest", "127.0.0.1", "Quest", "live", false, true, true, 4), WorldRow(9, "Beta", "127.0.0.1", "Beta", "live", false, true, false, 5, beta = true)) }
+                WorldRow(8, "Quest", "127.0.0.1", "Quest", "live", false, true, true, 4)) }
             world("questing = true")
-            assertTrue(listed().containsAll(PlayerMcp.QUESTING) && listed().none { it in PlayerMcp.BETA }, "${listed()}")
+            assertTrue(listed().containsAll(PlayerMcp.QUESTING), "${listed()}")
             assertTrue("This is the Quest world" in told())
-            world("manual_tests = true")
-            assertTrue(listed().containsAll(PlayerMcp.BETA) && listed().none { it in PlayerMcp.QUESTING }, "${listed()}")
-            assertTrue("This is Beta" in told())
             world("questing = false")
-            assertTrue(listed().none { it in PlayerMcp.QUESTING || it in PlayerMcp.BETA } && listed().containsAll(listOf("questing_shop", "rewards")), "${listed()}")
+            assertTrue(listed().none { it in PlayerMcp.QUESTING } && listed().containsAll(listOf("questing_shop", "rewards")), "${listed()}")
             assertTrue("This is express" in told(), told())
-            for ((tool, there) in listOf("questing" to "quest", "beta_start" to "beta")) {
-                val r = refused(tool)
-                assertEquals("wrong_world", r["error"], "$r")
-                assertTrue("name@$there" in r["message"].toString(), "$r")
-            }
+            val r = refused("questing")
+            assertEquals("wrong_world", r["error"], "$r")
+            assertTrue("name@quest" in r["message"].toString(), "$r")
         } finally { core.game.system.config.ServerConfigParser.tomlData = conf; Characters.here = was.first; Characters.rows = was.second }
     }
 
@@ -819,7 +814,7 @@ class PlayerMcpTest {
             assertEquals(true, post("/api/mcp-token/revoke", mapOf("token" to token)).second["revoked"])
             assertEquals(401, rpc(token, "tools/list").first)
             val until = System.currentTimeMillis() + 5000
-            while (Copilot.session("pmgone")?.state != "stopped" && System.currentTimeMillis() < until) Thread.sleep(20)
+            while ((Copilot.session("pmgone")?.state != "stopped" || Agents.get("pmgone") != null) && System.currentTimeMillis() < until) Thread.sleep(20)
             assertEquals("stopped", Copilot.session("pmgone")?.state)
             assertNull(Agents.get("pmgone"))
         }

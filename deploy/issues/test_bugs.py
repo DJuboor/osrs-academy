@@ -138,12 +138,12 @@ def test_a_replay_runs_under_the_reporters_dials(monkeypatch):
 def test_a_public_hosts_outbox_lists_its_reports_oldest_first():
     # Given the bucket's listing of reports_s3, with a report's second in one second and an upload half-made
     listing = ("2026-12-08 12:05:00      20480 reports/express/20261208-120500-bob_smith.zip\n"
-               "2026-12-08 12:00:00     512000 reports/beta/20261208-120000-ann-2.zip\n"
+               "2026-12-08 12:00:00     512000 reports/quest/20261208-120000-ann-2.zip\n"
                "2026-12-08 12:06:00        100 reports/express/.20261208-120600-x.zip.part\n")
     # Then each report is a row by world and player, oldest first
     rows = bugs.outbox_rows(listing)
     assert [(r["world"], r["player"], r["id"], r["bytes"]) for r in rows] == [
-        ("beta", "ann", "20261208-120000-ann-2", 512000), ("express", "bob_smith", "20261208-120500-bob_smith", 20480)]
+        ("quest", "ann", "20261208-120000-ann-2", 512000), ("express", "bob_smith", "20261208-120500-bob_smith", 20480)]
     assert rows[1]["key"] == "reports/express/20261208-120500-bob_smith.zip"
 
 

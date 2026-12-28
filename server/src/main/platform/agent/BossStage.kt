@@ -74,7 +74,7 @@ object BossStage {
         if (wave !in 1..63) throw ToolError("a Fight Cave wave is 1 to 63 (63: TzTok-Jad)")
         val (name, kit) = kit(CAVE_KITS, spec, "Fight Cave")
         if (name == "loadout") p.equipment.clear() // another set of it may be on since the last run
-        val done = Fixtures.setup(p, kit, test = true) // test: a Beta test's kit too (Fixtures gates it on the player Beta sets up)
+        val done = Fixtures.setup(p, kit)
         if (name == "loadout") platform.rl.LoadoutHeads.ready(p)
         for (a in listOf("fc_wave", "fc_offset", "fc_rotation", "fc_practice_jad", "fc_safe_logout")) p.removeAttribute(a)
         p.setAttribute("/save:fc_wave", wave - 1)
@@ -100,7 +100,7 @@ object BossStage {
         if (wave !in 1..content.minigame.inferno.InfernoWaves.ZUK_WAVE) throw ToolError("an Inferno wave is 1 to 69 (69: TzKal-Zuk)")
         val (name, kit) = kit(INFERNO_KITS, spec, "Inferno")
         if (name == "loadout") p.equipment.clear() // another set of it may be on since the last run
-        val done = Fixtures.setup(p, kit, test = true) // test: a Beta test's kit too (Fixtures gates it on the player Beta sets up)
+        val done = Fixtures.setup(p, kit)
         val slot = p.inventory.getSlot(core.game.node.item.Item(platform.rl.InfernoRl.BLOWPIPE))
         if (slot >= 0) p.inventory.replace(core.game.node.item.Item(platform.rl.InfernoRl.BLOWPIPE, 1, content.boss.zulrah.ZulrahItems.MAX_BLOWPIPE_SCALES), slot)
         if (name == "loadout") platform.rl.LoadoutHeads.ready(p)
@@ -111,7 +111,7 @@ object BossStage {
     /** Stages [p] in the Corporeal Beast's lair in its kit. */
     fun corp(p: Player, spec: Map<*, *>): List<String> {
         val (name, kit) = kit(CORP_KITS, spec, "Corporeal Beast")
-        val done = Fixtures.setup(p, kit, test = true) // test: a Beta test's kit too (Fixtures gates it on the player Beta sets up)
+        val done = Fixtures.setup(p, kit)
         p.properties.teleportLocation = CORP_LAIR
         return done + "Corporeal Beast's lair in the $name kit"
     }
@@ -152,7 +152,7 @@ object BossStage {
     /** Stages [p] at [lair] in [spec]'s kit. */
     fun lair(p: Player, lair: Lair, spec: Map<*, *>): List<String> {
         val (name, kit) = kit(lair.kits, spec, lair.boss)
-        val done = Fixtures.setup(p, kit, test = true) // test: a Beta test's kit too (Fixtures gates it on the player Beta sets up)
+        val done = Fixtures.setup(p, kit)
         p.properties.teleportLocation = lair.at
         return done + "${lair.boss} in the $name kit"
     }

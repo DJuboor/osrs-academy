@@ -377,7 +377,6 @@ fi
 }
 [ -n "$cache_moved" ] || place_clients
 # the players' worlds that moved restart (plan said which stay)
-beta_pid=""
 # the wiki's image first: a guide that names what the game does not have fails its build, and a ship that stops there has touched no world
 deploy/stack.sh images services || { echo "ship: the wiki's image does not build (above): no world was touched"; exit 1; }
 if [ -n "$go_players" ]; then
@@ -429,15 +428,13 @@ saved() {   # <world>: back once the world has saved everyone and stopped (at on
   done
 }
 # every players' world restarts on the build the dev world booted as soon as it has saved and stopped, never waiting out
-# another world's countdown held for a boss fight: the first here, its boot then read; the others (among them the
-# `beta` world, whose tests are pushed to it at the end: it holds no GitHub key, deploy/issues/tests.py push)
+# another world's countdown held for a boss fight: the first here, its boot then read; the others
 # in the background, waited on at the end, so no world's players wait out another's boot
 primary=${go_players%% *} moving="" failed="" later=""
 for w in ${go_players#"$primary"}; do
   # no room for its next server beside the others': it moves after them, when their old servers have given theirs back
   if [[ "$relays" == *" $w "* && "$standbys" != *" $w "* ]]; then later="$later $w"; echo "$w's players go to its next server once the other worlds' have"; continue; fi
   ( trap '' HUP; restart "$w" saved "$w" ) > "${TMPDIR:-/tmp}/ship-$w-$SHA.log" 2>&1 &
-  [ "$w" != beta ] || beta_pid=$!
   if [[ "$relays" == *" $w "* ]]; then moving="$moving $w:$!"; echo "$w's players go to its next server on $SHA, in the background (${TMPDIR:-/tmp}/ship-$w-$SHA.log)"; continue; fi
   echo "$w restarts on $SHA once it has stopped, in the background (${TMPDIR:-/tmp}/ship-$w-$SHA.log)"
 done
@@ -459,19 +456,10 @@ if git remote get-url origin >/dev/null 2>&1; then
   before=$(git rev-parse -q --verify refs/remotes/origin/main || true)
   unpushed=""
   git push -q origin "$SHA:refs/heads/main" && echo "pushed main" || unpushed=" (NOT PUSHED: origin refused main, its reason is above; the worlds run it all the same)"
-  # the push closed each issue a commit names with "fixes #n": a report or a Check among them comes back as `verify`, for Beta
-  if [ -n "$before" ]; then python3 deploy/issues/tests.py shipped "$before" "$SHA" || echo "the shipped fixes were not relabelled: python3 deploy/issues/tests.py shipped $before $SHA"; fi
 else echo "no remote: nothing pushed"; fi
 git tag "$version" "$SHA" 2>/dev/null || true
 changes=""
 if [ -z "${unpushed-none}" ] && git push -q origin "$version"; then changes="https://github.com/$(git remote get-url origin | sed -E 's#^.*github.com[:/]##; s#\.git$##')/compare/${lasttag:-$version}...$version"; fi
-if [[ " $players " == *" beta "* ]]; then
-  # Beta answers /health before its tests endpoint does (a restarted Beta waited for first): the push is tried for up to
-  # two minutes, not once
-  pushed=""
-  if [ -z "$beta_pid" ] || wait "$beta_pid"; then for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do python3 deploy/issues/tests.py push "$SHA" 2>/dev/null && { pushed=1; break; }; sleep 10; done; fi
-  [ -n "$pushed" ] || echo "Beta's tests were not pushed: python3 deploy/issues/tests.py push $SHA"
-fi
 # merged workers' worktrees, branches and host copies go with the ship (76 once piled up)
 deploy/worktrees.sh || true
 echo "shipped $version, $SHA: $line${unpushed:-}"

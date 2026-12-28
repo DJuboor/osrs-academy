@@ -32,11 +32,11 @@ import platform.agent.Fixtures
 import platform.agent.Mcp
 import platform.agent.ToolError
 import platform.agent.Tools
-import platform.beta.Recorder
 import platform.bots.BotLog
 import platform.live.Access
 import platform.live.BugReports
 import platform.live.Live
+import platform.live.Recorder
 import platform.live.ReportOutbox
 
 /**
@@ -560,19 +560,16 @@ class BugReportsTest {
 
     // ---- live's action buffer: in memory, sent only with a bug report ----
 
-    /** Runs [block] on a world with world.action_buffer (live's) and [more] of [world], Beta's recordings directory an empty temp one. */
-    private fun live(more: String = "", block: (File) -> Unit) {
+    /** Runs [block] on a world with world.action_buffer (live's) and [more] of [world]. */
+    private fun live(more: String = "", block: () -> Unit) {
         val conf = ServerConfigParser.tomlData
-        val dir = java.nio.file.Files.createTempDirectory("recordings").toFile()
-        val wasDir = platform.beta.Beta.dir
         ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(conf).read("[world]\naction_buffer = true\n$more")
-        platform.beta.Beta.dir = dir
-        try { block(dir) } finally { ServerConfigParser.tomlData = conf; platform.beta.Beta.dir = wasDir; Recorder.now = System::currentTimeMillis; dir.deleteRecursively() }
+        try { block() } finally { ServerConfigParser.tomlData = conf; Recorder.now = System::currentTimeMillis }
     }
 
     private fun walk(p: core.game.node.entity.player.Player, x: Int) = Recorder.seen(Packet.WorldspaceWalk(p, x, 3200, false))
 
-    @Test fun liveKeepsTheLastNinetySecondsAndAtLeastTwentyActionsAtMostThreeHundred() = live { _ ->
+    @Test fun liveKeepsTheLastNinetySecondsAndAtLeastTwentyActionsAtMostThreeHundred() = live {
         TestUtils.getMockPlayer("buffered").use { p ->
             var t = 1_000_000L
             Recorder.now = { t }
@@ -583,19 +580,17 @@ class BugReportsTest {
             assertEquals((0 until 30).map { 3100 + it }, Recorder.buffer(p).map { it["x"] }, "within 90 s: all of them, none older")
             repeat(400) { walk(p, 3200 + it) }
             assertEquals((100 until 400).map { 3200 + it }, Recorder.buffer(p).map { it["x"] }, "at most 300")
-            // the actions alone: no chat, no game messages, no commands, no trail
+            // the actions alone: no chat, no commands
             Recorder.seen(Packet.ChatMessage(p, 0, "hello"))
             Recorder.seen(Packet.Command(p, "::bank"))
-            Recorder.message(p, "You can't reach that.")
             Recorder.seen(Packet.ContinueOption(p, 232, 3, -1, 0))
             assertEquals(listOf("walk", "dialogue"), Recorder.buffer(p).takeLast(2).map { it["kind"] })
-            assertTrue(Recorder.take(p).let { it["messages"]!!.isEmpty() && it["trail"]!!.isEmpty() })
         }
     }
 
     /** A replay starts from the newest snapshot (one a minute) before the window's first action, with every action from
      *  it on; an hour idle keeps at most three snapshots. */
-    @Test fun aLiveReplayStartsFromTheNewestSnapshotBeforeItsFirstAction() = live { _ ->
+    @Test fun aLiveReplayStartsFromTheNewestSnapshotBeforeItsFirstAction() = live {
         TestUtils.getMockPlayer("snapped").use { p ->
             var t = 1_000_000L
             Recorder.now = { t }
@@ -623,20 +618,19 @@ class BugReportsTest {
         }
     }
 
-    @Test fun liveWritesNothingToDiskAndALogoutDropsTheBuffer() = live { dir ->
+    @Test fun aLogoutDropsLivesBuffer() = live {
         TestUtils.getMockPlayer("forgotten").use { p ->
             Recorder.tick()
             repeat(5) { walk(p, 3000 + it) }
             assertEquals(5, Recorder.buffer(p).size)
             assertEquals(5, Recorder.start(p)!!.second.size, "the snapshot is held")
-            platform.beta.ActionBuffer().logout(p)
+            platform.live.ActionBuffer().logout(p)
             assertTrue(Recorder.buffer(p).isEmpty())
             assertEquals(null, Recorder.start(p), "the snapshot went with it")
-            assertTrue(dir.walk().none { it.isFile }, "${dir.walk().toList()}")
         }
     }
 
-    @Test fun aBugReportFromLiveCarriesTheBufferAsReproJson() = live { dir ->
+    @Test fun aBugReportFromLiveCarriesTheBufferAsReproJson() = live {
         enforced {
             TestUtils.getMockPlayer("replayer").use { p ->
                 val key = Access.issue(p)
@@ -658,10 +652,9 @@ class BugReportsTest {
                 assertEquals(listOf(3205L, 3200L, 0L), listOf(expect["x"], expect["y"], expect["z"]), "the expect: the player as the report found them")
                 assertTrue((expect["inventory"] as List<Map<*, *>>).any { it["id"] == 1511L }, "$expect")
                 assertTrue("repro.json" in (JSONValue.parse(String(files["report.json"]!!)) as Map<*, *>)["files"] as List<*>)
-                // a feature request carries none, and nothing goes to disk either way
+                // a feature request carries none
                 val (_, wish) = post(JSONValue.toJSONString(mapOf("player" to "replayer", "kind" to "feature", "text" to "a potion store")).toByteArray(), Access.KEY_HEADER to key)
                 assertFalse("repro.json" in filed(wish["id"]).first)
-                assertTrue(dir.walk().none { it.isFile }, "${dir.walk().toList()}")
             }
         }
     }
@@ -672,7 +665,7 @@ class BugReportsTest {
         var script: List<Map<String, Any?>> = emptyList()
         content.scenery.BankBoothListener().defineListeners() // as the world registers them at start
         content.interfaces.BankInterface().defineInterfaceListeners()
-        live("fixtures = true") { _ ->
+        live("fixtures = true") {
             enforced {
                 TestUtils.getMockPlayer("depositor").use { p ->
                     val key = Access.issue(p)
@@ -716,8 +709,8 @@ class BugReportsTest {
     /** The login line says so on live, and only there. */
     @Test fun liveSaysSoAtLogin() {
         TestUtils.getMockPlayer("informed").use { p ->
-            platform.beta.ActionBuffer().login(p)
-            live { _ -> platform.beta.ActionBuffer().login(p) }
+            platform.live.ActionBuffer().login(p)
+            live { platform.live.ActionBuffer().login(p) }
             core.net.packet.PacketWriteQueue.flush()
             val said = (p.details.session as MockSession).receivedPackets.count { String(it.payload, Charsets.ISO_8859_1).contains("last 90 seconds of actions") }
             assertEquals(1, said)

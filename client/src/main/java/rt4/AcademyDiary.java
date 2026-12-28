@@ -76,11 +76,8 @@ public final class AcademyDiary {
 	private static final int[][] FIGURES = {{3, 64, 91, ICON_COMBAT, 67}, {96, 64, 91, ICON_TOTAL, 67}, {3, 93, 184, ICON_XP, 97},
 		{3, 150, 91, ICON_QUESTS, 153}, {96, 150, 91, ICON_DIARIES, 153}, {3, 206, 184, ICON_COLLECTIONS, 209}};
 
-	// Beta's Tests button under the quest list, on OSRS's grey button face (812), and where it stands
-	static final int FACE_TESTS = 51100, TESTS_X = 144, TESTS_Y = 229, TESTS_W = 42, TESTS_H = 22;
-
 	private static AcademyOsrsUi tabUi, questUi;
-	private static Component tabTitle, diaries, summary, played, completed, testsFace, testsLabel, testsHit;
+	private static Component tabTitle, diaries, summary, played, completed;
 	private static Component[] tabFaces, questFaces;
 	private static final Component[] rowLight = new Component[ROWS], rowName = new Component[ROWS], rowCount = new Component[ROWS];
 	private static final Component[][] barFill = new Component[ROWS][TIERS], barEdge = new Component[ROWS][TIERS];
@@ -199,11 +196,6 @@ public final class AcademyDiary {
 		questFaces = header(ui, root, 1);
 		ui.anchor(heading(ui, root, "Quest List", ORANGE));
 		completed = small(ui, root, 6, 227, 140, 12, ORANGE, 0);
-		// Beta only: the Tests button beside the count opens Beta's Tests window (AcademyTests), as the login does
-		testsFace = ui.sprite(root, FACE_TESTS, TESTS_X, TESTS_Y, TESTS_W, TESTS_H);
-		testsLabel = small(ui, root, TESTS_X, TESTS_Y + 5, TESTS_W, 12, ORANGE, 1);
-		testsLabel.text = JagString.of("Tests");
-		testsHit = ui.hit(ui.next, root, TESTS_X, TESTS_Y, TESTS_W, TESTS_H, "Tests");
 		// 530's Achievement Diary swap, over the third tab without its own star
 		Component swap = all[Q_DIARIES];
 		swap.spriteId = -1;
@@ -318,8 +310,6 @@ public final class AcademyDiary {
 			return;
 		}
 		faces();
-		AcademyOsrsUi.face(FACE_TESTS, TESTS_W, TESTS_H, s -> AcademyLogout.stretch(s, 812));
-		testsFace.hidden = testsLabel.hidden = testsHit.hidden = !AcademyTests.onBeta;
 		updateSpeedruns(ui);
 		if (!speedList.hidden) {
 			questFaces[0].spriteId = ui.over(ui.all[Q_SUMMARY]) ? FACE_TAB_OVER : FACE_TAB;
@@ -598,16 +588,6 @@ public final class AcademyDiary {
 		int g = ((low >> 8 & 0xff) * (256 - f) + (high >> 8 & 0xff) * f) >> 8;
 		int b = ((low & 0xff) * (256 - f) + (high & 0xff) * f) >> 8;
 		return r << 16 | g << 8 | b;
-	}
-
-	/** A menu row is about to run; true when it was Beta's Tests button, which opens the Tests window here. */
-	public static boolean doAction(int i) {
-		short action = MiniMenu.actions[i];
-		if (testsHit == null || testsHit.hidden || MiniMenu.intArgs2[i] != testsHit.id || action != MiniMenu.UNKNOWN_9 && action != MiniMenu.UNKNOWN_1003) {
-			return false;
-		}
-		AcademyTests.open = true;
-		return true;
 	}
 
 	/** Every frame. */

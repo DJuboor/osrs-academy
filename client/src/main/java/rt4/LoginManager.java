@@ -1501,7 +1501,6 @@ public class LoginManager {
 		AcademyLogout.update(); // academy: OSRS's Logout tab and World Switcher
 		AcademyFriends.update(); // academy: the Friends stone lit while the Ignore list shows
 		AcademyCopilot.update();
-		AcademyTests.update(); // academy: Beta's tests, read from the world
 		AcademySidePanel.update(); // academy: OSRS's modern side panel: the tabs in two rows, after the co-pilot tab's state
 		AcademyPhone.update(); // academy: the phone's chat, at the top left
 		AcademySpecOrb.update(); // academy: the special attack orb
@@ -1561,7 +1560,6 @@ public class LoginManager {
 		AcademyChat.drawCommands(); // academy: the "/" commands above the chat line
 		AcademySettings.draw(); // academy: All Settings over the game
 		AcademyXpSetup.draw(); // academy: Configure XP Drops over the game
-		AcademyTests.draw(); // academy: Beta's test box and Tests window over the game
 		AcademyQuestingOrb.draw(); // academy: the Questing world's Speedrun orb
 		AcademyWatchStrip.draw(); // academy: Watching X, Take over, Pause, Back to me on the chatbox
 		AcademySkillHover.draw(); // academy: the skill tooltip's Xp/hour and Level in, from the XP Tracker

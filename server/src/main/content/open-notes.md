@@ -166,7 +166,7 @@ tiles checked against the map, and the rest kept as a comment block in each feat
   the gate (MonkeyMadnessListeners' BAMBOO_GATE), which is what the shout did.
 - Awowogei's stuffed snake on the long rock: the cache names the rock's varbit 1857 the cooking snake's state, with
   three forms besides the bare rock, and the OSRS guide says only that "there will be an animation when you try to cook
-  it". Which form is raw, cooked or burnt is read from their colours (RfdAwowogei.SNAKE_VARBIT) and is a Beta check; how
+  it". Which form is raw, cooked or burnt is read from their colours (RfdAwowogei.SNAKE_VARBIT) and is yet to be seen in play; how
   long each shows has no source (the cook's 4 ticks, then 3).
 
 ## area/trollheim: the generals out of melee reach

@@ -216,12 +216,10 @@ def outbox_rows(listing: str) -> list[dict]:
     return sorted(rows, key=lambda r: r["at"])
 
 
-def outbox(kind: str = "reports") -> tuple[str, list[dict]]:
-    """The bucket's reports (or, kind "results", Beta's test results: test-<issue>-<stamp>.zip) and its root."""
+def outbox() -> tuple[str, list[dict]]:
+    """The bucket's reports and its root."""
     s3 = public_conf("get", "reports_s3") or sys.exit("bugs: the public host's config names no reports_s3")
     listing = aws("s3", "ls", "--recursive", s3 + "/").decode()
-    if kind == "results":
-        return s3, [{"key": m.group(2), "name": m.group(3)} for m in (re.match(r"^\S+ \S+\s+\d+\s+((\S+/)?(test-\d+-[\w-]+)\.zip)$", l.strip()) for l in listing.splitlines()) if m]
     return s3, outbox_rows(listing)
 
 
@@ -471,7 +469,7 @@ def on_host(*args: str, payload: object = None, capture: bool = False) -> str | 
     return p.stdout if capture else None
 
 
-# ---- repro: a recorded script replayed on the dev world (platform.beta.Recorder writes it) ----
+# ---- repro: a recorded script replayed on the dev world (platform.live.Recorder writes it) ----
 
 PAYLOAD = None
 
@@ -586,7 +584,7 @@ def repro(n: str, port: str, label: bool) -> bool:
         gh("issue", "edit", n, "--add-label", state)
         steps = "\n".join(f"{i + 1}. `{c['tool']}` {'ok' if c['ok'] else 'refused: ' + c['text'][:120]}" for i, c in enumerate(result["calls"]))
         gh("issue", "comment", n, "--body", (f"**Reproduced** on the dev world by the repro runner: its repro.json replayed to the same end.\n\n{steps}" if result["reproduced"]
-            else f"**Not reproduced** by the repro runner ({'; '.join(result['differs'])}): it is on Beta's Help reproduce list.\n\n{steps}").strip())
+            else f"**Not reproduced** by the repro runner ({'; '.join(result['differs'])}).\n\n{steps}").strip())
     return result["reproduced"]
 
 
@@ -597,13 +595,11 @@ def stage(n: str, port: str) -> None:
 
 
 def main(argv: list[str]) -> None:
-    if argv[:1] == ["--host-side"]:  # the second half on the worlds' host: data_dir, then stage (setup, port, what),
-        # replay (port; the script as PAYLOAD) or setups (port; the setups as PAYLOAD)
+    if argv[:1] == ["--host-side"]:  # the second half on the worlds' host: data_dir, then stage (setup, port, what)
+        # or replay (port; the script as PAYLOAD)
         if argv[2] == "replay":
             p = json.loads(PAYLOAD)
             return replay_on_host(argv[1], argv[3], p["script"], p.get("world"))
-        if argv[2] == "setups":
-            return setups_on_host(argv[1], argv[3], json.loads(PAYLOAD))
         return stage_on_host(argv[1], json.loads(argv[3]), argv[4], argv[5])
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
@@ -642,25 +638,6 @@ def main(argv: list[str]) -> None:
 
 def scratch_port() -> str:
     return os.environ.get("DEV_PORT") or sys.exit("bugs: DEV_PORT (the dev world's agent port) is not set")
-
-
-def setups_on_host(data: str, port: str, setups: list) -> None:
-    """Each {number, setup} tried on one new dev account; prints [{number, ok, error}] as JSON (tests.py check)."""
-    token = next(line.split("=", 1)[1].strip() for line in open(os.path.join(os.path.expanduser(data), "secrets.env")) if line.startswith("OPERATOR_TOKEN="))
-    abc = string.ascii_lowercase + string.digits
-    name = "ck" + "".join(secrets.choice(abc) for _ in range(7))
-    ok, text = call(port, token, "login", {"username": name, "password": "".join(secrets.choice(abc) for _ in range(10))})
-    if not ok:
-        raise SystemExit(f"bugs: login failed: {text}")
-    key = json.loads(text)["key"]
-    out = []
-    try:
-        for s in setups:
-            ok, text = call(port, token, "setup", {"player": name, "key": key, **s["setup"]})
-            out.append({"number": s["number"], "ok": ok, "error": None if ok else text[:500]})
-    finally:
-        call(port, token, "logout", {"player": name, "key": key})
-    print(json.dumps(out))
 
 
 if __name__ == "__main__":

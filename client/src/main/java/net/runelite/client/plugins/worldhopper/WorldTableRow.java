@@ -45,7 +45,7 @@ import rt4.AcademyHop.HopWorld;
 
 /**
  * academy: RuneLite's world row, for this academy's worlds, on one line: the world's number, its players,
- * its activity and its ping. An activity's closing parenthesis (Beta's "(recorded)") is red. A world that doesn't share
+ * its activity and its ping. An activity's closing parenthesis ("Trial (recorded)") is red. A world that doesn't share
  * this world's accounts says so in its tooltip. Double-click hops; right-click adds or removes the favourite.
  */
 class WorldTableRow extends JPanel
@@ -283,7 +283,7 @@ class WorldTableRow extends JPanel
 		return column;
 	}
 
-	/** The activity on its one line, a closing parenthesis red: "Beta (recorded)". */
+	/** The activity on its one line, a closing parenthesis red: "Trial (recorded)". */
 	static String activityText(String activity)
 	{
 		String text = activity.replace("&", "&amp;").replace("<", "&lt;");

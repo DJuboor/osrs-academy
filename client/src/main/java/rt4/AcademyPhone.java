@@ -159,11 +159,11 @@ public final class AcademyPhone {
 	}
 
 	/**
-	 * Whether x, y is on a window the client draws over the game (All Settings, Beta's Tests and its test box): a finger
+	 * Whether x, y is on a window the client draws over the game (All Settings, the world map): a finger
 	 * landing there is pressed at once (Hold), so a drag scrolls the window's list and no hold opens a menu over it.
 	 */
 	public static boolean windowAt(int x, int y) {
-		return on && (AcademySettings.at(x, y) || AcademyTests.at(x, y) || AcademyWorldMap.at(x, y));
+		return on && (AcademySettings.at(x, y) || AcademyWorldMap.at(x, y));
 	}
 
 	/**

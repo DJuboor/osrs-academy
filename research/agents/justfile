@@ -7,7 +7,7 @@ host := `uv run -q --script ../../deploy/config.py get host 2>/dev/null || echo 
 # recipes may read their arguments as "$@" (quoted goals and JSON survive); {{var}} interpolation still works
 set positional-arguments
 
-# Which world the agent plays: WORLD=dev (the dev world, default) | express | beta. `WORLD=express just research agents play woodcutting-10`.
+# Which world the agent plays: WORLD=dev (the dev world, default) | express. `WORLD=express just research agents play woodcutting-10`.
 # The run directory is tagged with the name. OSRS_MCP_URL set by hand wins over the map.
 world := env("WORLD", "dev")
 export WORLD := world
@@ -17,10 +17,8 @@ export OSRS_MCP_URL := env("OSRS_MCP_URL", if world == "dev" {
     "http://" + world_host + ":7797/mcp"
 } else if world == "express" {
     "http://" + world_host + ":7796/mcp"
-} else if world == "beta" {
-    "http://" + world_host + ":7799/mcp"
 } else {
-    error("WORLD must be dev, express or beta")
+    error("WORLD must be dev or express")
 })
 
 set no-exit-message
@@ -28,7 +26,7 @@ set no-exit-message
 [private]
 default:
     @echo "The playing agents (research/agents, README.md): LLM episodes, benches and trials on a world, the skill library and"
-    @echo "the residents. WORLD=dev|express|beta picks the world. From the repository root: just research agents <recipe>"
+    @echo "the residents. WORLD=dev|express picks the world. From the repository root: just research agents <recipe>"
     @just --justfile {{justfile()}} --list --unsorted --list-heading ''
 
 # the Python environment

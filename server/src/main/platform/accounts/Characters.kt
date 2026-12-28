@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * One login, many characters: an **account** is a login (a members row: its name and password), and
  * it owns its own name and the names linked to it (McpTokens' links: academy_mcp_links, name -> owner). A **character** is
- * one of those names on one world, `name@world`, the world by its list name (normal, express, quest, beta). A name is one
+ * one of those names on one world, `name@world`, the world by its list name (normal, express, quest). A name is one
  * members row for the whole account group (its friends, mutes, bans and login lock are keyed by it), so a name belongs
  * to one account, which may have it on every world of the group: zander@express and zander@normal are two characters of
  * one account, and a bare name means one of them only when the account has it on one world.

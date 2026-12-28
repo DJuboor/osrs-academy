@@ -70,7 +70,7 @@ def page(tools: list[dict]) -> str:
         for t in part:
             ex, rows = example(t), arguments(t)
             table = "".join(f'<tr><td><code>{e(k)}</code></td><td class="dim">{e(kind)}{"" if need else ", optional"}</td><td>{e(about)}</td></tr>' for k, kind, need, about in rows)
-            where = {"quest": "Quest world only", "beta": "Beta only"}.get(t.get("world", ""), "Also works while you play" if t.get("looks") else "")
+            where = {"quest": "Quest world only"}.get(t.get("world", ""), "Also works while you play" if t.get("looks") else "")
             answer = f'<details><summary>Example answer</summary><pre>{e(json.dumps(ex["answer"], indent=2, ensure_ascii=False))}</pre></details>' if ex.get("answer") else ""
             body += (f'<section class="panel doc-tool" id="{e(t["name"])}"><h3><a href="#{e(t["name"])}">{e(t["name"])}</a>{f"<small>{e(where)}</small>" if where else ""}</h3>'
                      '<p>' + re.sub(r"`([^`]+)`", r"<code>\1</code>", e(t["description"])) + '</p>' + (f'<table class="doc-args"><tbody>{table}</tbody></table>' if rows else "")
