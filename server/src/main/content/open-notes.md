@@ -286,3 +286,16 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 
 - Which sound goes with which shield and body is 2009scape's reading of Jagex's sound names (8fbd36f). Armour from later
   years that no name there matches makes a person's.
+
+## minigame/theatreofblood: the Maiden of Sugadinti (Maiden.kt)
+
+- The OSRS wiki gives how often she attacks and that blood is never thrown in the two attacks after a throw, not how often it
+  is otherwise: half her other attacks here. Nor how long things take: her tornado lands 4 ticks after she casts (its second
+  sounds come then in OSRS's animation), blood 3 ticks after, and her first attack is 10 ticks into the fight.
+- Blood on the floor lies as long as OSRS's graphic for it (10 ticks). It drains half its damage in prayer: the wiki says it
+  drains, not how much. A trail lasts 20 to 30 seconds by the wiki.
+- Entry mode by the wiki has 2,000 hitpoints, a fifth of them for one player, hits of 18, trails of 2 to 5 and one Matomenos
+  a side. Ours: a fifth more for each player, and half of normal's blood and of what each Matomenos adds.
+- The gates the Matomenos come from are the room's own. The wiki has five places a side; the fifth, a second one before the
+  last gate and two tiles further in, is ours.
+- Her tornado's drain takes Attack where a melee bonus is the player's best.

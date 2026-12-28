@@ -1,11 +1,14 @@
 package academy.cache
 
+import io.netty.buffer.Unpooled
+import java.nio.file.Path
+
 /*
  * OSRS's Theatre of Blood, as far as it is ported: the Maiden of Sugadinti, her Nylocas Matomenos and blood spawns, and her
  * room (map square 12613, which 530 has not). Models, animations and spotanims come from OSRS's cache
  * (server/tools/cache/osrs/<id>.dat and seq<id>/, read out of a RuneLite jagexcache), named as Jagex names them.
  * Ids: npcs 14473-14480, models 74000-74099 (the squares' from 74100), seqs 12020-12035, framesets 3522-3536, framebases
- * 3333-3339, BAS 1620-1622, spotanims 2523-2525, locs 65600-65699.
+ * 3333-3339, BAS 1620-1622, spotanims 2523-2525, locs 65600-65699, sounds 10200-10214.
  */
 
 /** (our seq, OSRS's, its framebase, its frame group), as read from OSRS's cache. */
@@ -75,5 +78,26 @@ val TOB_SPOTS = listOf(
 )
 
 val TOB_REGIONS = listOf(
-    OsrsRegion(12613, firstLoc = 65600, firstModel = 74100, environment = 14231), // the Barrows crypts'
+    // the barrier across each room's way in (65699) is one the content spawns
+    OsrsRegion(12613, firstLoc = 65600, firstModel = 74100, environment = 14231, extra = setOf(32755), ids = mapOf(32755 to 65699)), // the Barrows crypts'
 )
+
+/**
+ * OSRS's sounds for them (osrs/synth), from 10200 in this order: where 530 has the id at all it is another sound. The
+ * Maiden's blood attack, her tornado's two, her death's three, a Nylocas Matomenos's death's three, the tornado as it
+ * sets off (three at once) and as it arrives (three).
+ */
+val TOB_SYNTHS = listOf(4002, 3293, 3234, 3955, 3942, 3958, 3980, 3289, 3984, 10073, 10075, 10077, 10066, 10069, 10070).withIndex().associate { (i, osrs) -> 10200 + i to osrs }
+
+fun editTobSynths(root: Path, dryRun: Boolean) {
+    val dir = root.toAbsolutePath().parent.parent.resolve("tools/cache/osrs/synth")
+    openCache(root).use { cache ->
+        for ((id, osrs) in TOB_SYNTHS) {
+            val bytes = Pieces.read(dir.resolve("$osrs.dat"))
+            val have = if (cache.exists(SYNTHS, id, 0)) cache.read(SYNTHS, id, 0).bytes() else null
+            if (have != null) { check(have.contentEquals(bytes)) { "sound $id is taken" }; continue }
+            if (!dryRun) cache.write(SYNTHS, id, 0, Unpooled.wrappedBuffer(bytes))
+        }
+        println("archive $SYNTHS: the Theatre of Blood's sounds, ${TOB_SYNTHS.size}")
+    }
+}
