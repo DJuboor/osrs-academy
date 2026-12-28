@@ -410,9 +410,6 @@ public class MiniMenu {
 		if (AcademyWiki.doAction(actionIndex)) { // academy: the wiki banner and its Lookup entries
 			return;
 		}
-		if (AcademyDiary.doAction(actionIndex)) { // academy: Beta's Tests button in the quest tab
-			return;
-		}
 		if (AcademyLogout.doAction(actionIndex)) { // academy: the Logout tab's World Switcher, its rows, sorts and door
 			return;
 		}

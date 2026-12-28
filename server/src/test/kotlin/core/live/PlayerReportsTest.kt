@@ -69,11 +69,10 @@ class PlayerReportsTest {
         report("20261212-090000-alice", "bug", "alice", "the door is stuck")
         report("20261213-010203-bob", "feature", "bob", "more bank space " + "y".repeat(400))
         File(ReportOutbox.dir, ".20261213-020000-c.zip.part").writeText("half")
-        File(ReportOutbox.dir, "test-1-x.zip").writeBytes(ReportOutbox.zip(mapOf("report.json" to "{}".toByteArray())))
 
         val l = Staff.act(admin, "bugreports", emptyMap<String, Any?>())
         assertEquals(200, l.first)
-        assertEquals(listOf("20261213-010203-bob", "20261212-090000-alice"), list(l).map { it["id"] }, "newest first, no part or Beta result")
+        assertEquals(listOf("20261213-010203-bob", "20261212-090000-alice"), list(l).map { it["id"] }, "newest first, no part")
         assertEquals("feature", list(l)[0]["kind"])
         assertTrue((list(l)[0]["text"] as String).length <= PlayerReports.PREVIEW + 3)
 

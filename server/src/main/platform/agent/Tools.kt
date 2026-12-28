@@ -764,12 +764,6 @@ object Tools {
             pause(2)
             game { status(a, a.player!!, a.log.last) + mapOf("set" to done + Fixtures.unworn(a.player!!, args["equipment"])) }
         },
-        Tool("beta_tester", "Beta only: puts this world's test account (world.tester), logged in by this agent, back in its kit: every skill at its top level, melee worn, the range and mage kits and the teleports carried, the alternatives and supplies banked, at Edgeville's bank (platform.beta.Tester; `just beta-tester`).", player, listOf("player")) { args ->
-            val a = need(args)
-            val done = game { try { platform.beta.Tester.reset(a.player!!) } catch (e: IllegalStateException) { throw ToolError(e.message ?: "refused") } }
-            pause(2)
-            game { status(a, a.player!!, a.log.last) + mapOf("set" to done + Fixtures.unworn(a.player!!, platform.beta.Tester.KIT["equipment"])) }
-        },
         Tool("questing_start", "The Questing world only: set up a timed quest speedrun. The character is put in the quest's start state (its kit: levels, items, the quests it needs done, for the run only) at its start tile, and the clock starts in game ticks; it stops the tick the quest is complete, and the run is recorded with its splits and points. category standard: the quest's fixed kit (ranked); open: Standard's levels and quests with your own worn and inventory items ({id, count}; tradeable, 28 carried). A run going is abandoned; logging out abandons it; when a run ends the quest state goes back to what it was. questing_status reads the run and its record.",
             player + mapOf("quest" to str("quest name"), "category" to str("standard (default) or open"), "worn" to mapOf("type" to "array", "description" to "open: worn items [{id, count}]"),
                 "inventory" to mapOf("type" to "array", "description" to "open: carried items [{id, count}]"), "source" to str("who runs it: resident (default), rl, or scripted (the harness: on no board)")), listOf("player", "quest")) { args ->
@@ -830,37 +824,6 @@ object Tools {
             }
             pause(2)
             game { status(a, a.player!!, a.log.last) + mapOf("run" to q.runs[q.key(a.player!!)]?.view()) }
-        },
-        Tool("beta_tests", "Beta's manual tests, as its Tests window lists them: each open test's number, kind (check, verify a fix, or reproduce a report), title, what to check, where, its numbered steps, the setup it stages (stats, worn and carried items; invulnerable for a boss fight to watch), whether it can be set up here, and whether this character has sent a result for it; and the test set up now.", player, listOf("player")) { args ->
-            val a = need(args)
-            val me = platform.live.Live.key(a.name)
-            mapOf("tests" to platform.beta.TestIssues.listed.map { t -> t.view() + platform.beta.Beta.kit(t.setup) + ("ran" to platform.beta.Beta.ran(me, t.number)) },
-                "current" to platform.beta.Beta.runs[me]?.issue?.number)
-        },
-        Tool("beta_start", "Set up a Beta test, as a person's Set up does: your Beta character is kept (put back by beta_result, beta_end or a logout) and staged with the test's setup (its stats, items, quests and place; invulnerable when the test says so). Returns the steps to check, in order. A test set up already is ended first.",
-            player + mapOf("number" to int("the test's number (beta_tests)")), listOf("player", "number")) { args ->
-            val a = need(args)
-            val n = n(args, "number") ?: throw ToolError("number: a test's number", "bad_arguments")
-            val t = platform.beta.TestIssues.find(n) ?: throw ToolError("#$n is not listed on this build: beta_tests lists them")
-            val run = game { try { platform.beta.Beta.setUp(a.player!!, t) } catch (e: IllegalArgumentException) { throw ToolError(e.message ?: "refused") } catch (e: IllegalStateException) { throw ToolError(e.message ?: "refused") } }
-            pause(2)
-            game { status(a, a.player!!, a.log.last) + mapOf("test" to mapOf("number" to n, "title" to t.title, "check" to t.check, "where" to t.where, "steps" to t.steps, "invulnerable" to run.invulnerable),
-                "next" to "check each step in order, then beta_result") }
-        },
-        Tool("beta_result", "Post your result for the Beta test you set up (beta_start), with what a person's result carries but the client's own: the test's steps, the setup and the moment's snapshots, and the repro script of your actions since Set up, with your notes; no screenshot (the world draws none). outcome pass (every step held), fail (one did not: say which and what you saw) or couldnt (you could not run it: say why). It is labelled AI check on the issue, information for the developer: it never closes a test, and a fail or couldnt moves no label; only a person's pass closes one. Your character is put back as it was before Set up.",
-            player + mapOf("number" to int("the test's number"), "outcome" to str("pass, fail or couldnt"), "notes" to str("what you did and saw, step by step")), listOf("player", "number", "outcome", "notes")) { args ->
-            val a = need(args)
-            val n = n(args, "number") ?: throw ToolError("number: a test's number", "bad_arguments")
-            val outcome = game { try { platform.beta.Beta.aiResult(a.player!!, n, args["outcome"].toString().trim().lowercase(), args["notes"].toString()) } catch (e: IllegalArgumentException) { throw ToolError(e.message ?: "refused") } }
-            pause(2)
-            game { status(a, a.player!!, a.log.last) + mapOf("posted" to mapOf("number" to n, "outcome" to outcome, "label" to platform.beta.Beta.AI_CHECK, "closes" to false,
-                "screenshot" to "none: the world draws no screen")) }
-        },
-        Tool("beta_end", "End the Beta test you set up with no result, as a person's End test does: your character put back as it was before Set up.", player, listOf("player")) { args ->
-            val a = need(args)
-            val ended = game { platform.beta.Beta.end(a.player!!) }
-            if (ended) pause(2)
-            game { status(a, a.player!!, a.log.last) + mapOf("ended" to ended) }
         },
         Tool("world_info", "Harness: this world's settings, so a result can be compared across scaling changes: world id, the academy commit it was built from, the tick, and every scaling setting.", emptyMap(), emptyList()) { _ ->
             linkedMapOf("world_id" to core.game.world.GameWorld.settings?.worldId, "tick" to core.game.world.GameWorld.ticks,

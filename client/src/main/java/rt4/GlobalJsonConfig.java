@@ -40,7 +40,7 @@ public class GlobalJsonConfig {
 
 	// academy: the world the config was written for. The phone plays every world from one config, whose copilot_url is that
 	// world's agent layer (the tailnet's https for it): after a hop (AcademyHop sets world) the world's own port is asked,
-	// or Beta's tests and a bug report went to that world, which knew no such login
+	// or a bug report went to that world, which knew no such login
 	private transient int home;
 
 	/**

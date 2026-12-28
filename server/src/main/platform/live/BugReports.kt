@@ -33,8 +33,8 @@ import java.util.concurrent.TimeUnit
  *   `just bugs stage` hands a fresh account on the dev world;
  * - screen.jpg, client.log (the client's), server.log (the world's last lines naming the player), copilot.jsonl (the
  *   co-pilot session's transcript and its agent's events) and agent.jsonl (a resident's own events), each when it has any;
- * - repro.json on Beta (platform.beta), and on live for a bug report from the player's client: their last 90 seconds of
- *   actions (Recorder.buffer) as Beta's repro script, set up as the snapshot taken before the first
+ * - repro.json for a bug report from the player's client on a world with world.action_buffer: their last 90 seconds of
+ *   actions (Recorder.buffer) as a repro script, set up as the snapshot taken before the first
  *   of them and ending in an `expect` of the state now (Recorder.liveRepro), which `deploy/issues/bugs.py repro` replays on the dev world.
  *
  * A developer reads them on their machine (`just bugs inbox`, `pull <id>`) and files one as a GitHub issue with their own login
@@ -114,9 +114,8 @@ object BugReports {
             Access.requirePlayer(ex, player)
             return
         }
-        val max = if (platform.beta.Beta.on) platform.beta.Beta.MAX_BYTES else MAX_BYTES // Beta's carry the client's last screens
-        val bytes = ex.requestBody.readNBytes(max + 1)
-        if (bytes.size > max) return Http.json(ex, mapOf("error" to "a bug report is at most ${max shr 20} MB"), 413)
+        val bytes = ex.requestBody.readNBytes(MAX_BYTES + 1)
+        if (bytes.size > MAX_BYTES) return Http.json(ex, mapOf("error" to "a bug report is at most ${MAX_BYTES shr 20} MB"), 413)
         val b = try { JSONValue.parse(String(bytes, Charsets.UTF_8)) as? Map<*, *> } catch (e: Exception) { null }
             ?: return Http.json(ex, mapOf("error" to "the body is a JSON object"), 400)
         val player = b["player"]?.toString()?.let(Live::key)?.takeIf { it.isNotEmpty() } ?: return Http.json(ex, mapOf("error" to "player?"), 400)
@@ -124,13 +123,12 @@ object BugReports {
         val screen = (b["screen"] as? String)?.let { try { Base64.getDecoder().decode(it) } catch (e: IllegalArgumentException) { null } }
         if (screen != null && !(screen.size > 4 && screen.copyOf(4).contentEquals(PNG))) return Http.json(ex, mapOf("error" to "screen is a PNG"), 400)
         try {
-            val screens = (b["screens"] as? List<*>).orEmpty().mapNotNull { (it as? String)?.let { s -> try { Base64.getDecoder().decode(s) } catch (e: IllegalArgumentException) { null } } }.take(12)
             if (b["bot"] is String) {
                 val id = file(player, b["text"]?.toString().orEmpty(), "bot", screen = screen, address = Access.address(ex),
                     bot = b["bot"].toString(), trail = b["trail"]?.toString().orEmpty())
                 return Http.json(ex, mapOf("id" to id))
             }
-            val id = file(player, b["text"]?.toString() ?: "", "client", client = b["client"] as? Map<*, *>, clientLog = b["log"]?.toString(), screen = screen, kind = b["kind"]?.toString(), screens = screens, address = Access.address(ex))
+            val id = file(player, b["text"]?.toString() ?: "", "client", client = b["client"] as? Map<*, *>, clientLog = b["log"]?.toString(), screen = screen, kind = b["kind"]?.toString(), address = Access.address(ex))
             Http.json(ex, mapOf("id" to id))
         } catch (e: Refused) {
             Http.json(ex, mapOf("error" to e.message), e.status)
@@ -177,7 +175,7 @@ object BugReports {
      * Files a report for [player] (online): the world's view is read on the game thread, the report written to the
      * outbox and its id returned. [Refused] when it may not be filed. [kind] is [FEATURE] for a feature request; anything else is a [BUG].
      */
-    fun file(player: String, text: String, source: String, client: Map<*, *>? = null, clientLog: String? = null, screen: ByteArray? = null, agent: Agent? = null, kind: String? = null, dry: Boolean = false, screens: List<ByteArray> = emptyList(), address: String? = null, bot: String? = null, trail: String = ""): String {
+    fun file(player: String, text: String, source: String, client: Map<*, *>? = null, clientLog: String? = null, screen: ByteArray? = null, agent: Agent? = null, kind: String? = null, dry: Boolean = false, address: String? = null, bot: String? = null, trail: String = ""): String {
         val feature = kind == FEATURE
         val said = text.lines().map { it.trim().replace(Regex("\\s+"), " ") }.filter { it.isNotEmpty() }.joinToString("\n").take(TEXT_MAX)
         if (said.isEmpty()) throw Refused(if (feature) "say what you would like" else "say what went wrong", 400)
@@ -230,39 +228,28 @@ object BugReports {
             return id
         }
         // on the Questing world the run's block (content.minigame.questing.Questing.report), in state.json with its start in
-        // setup form; on Beta the test's setup and repro
+        // setup form; and the repro script of a bug filed from the client
         val (view, at, extra) = game { Repository.getPlayerByName(name)?.takeIf { it.isActive }?.let { p ->
             val v = state(p)
             val q = content.minigame.questing.Questing.report(p)
-            Triple(if (q == null) v else v + ("questing" to q), world(), q to when {
-                platform.beta.Beta.on && source == "client" -> betaView(p, v, client)
-                platform.beta.Recorder.live && source == "client" && !feature -> liveView(p, v)
-                else -> null
-            })
+            Triple(if (q == null) v else v + ("questing" to q), world(), q to if (Recorder.live && source == "client" && !feature) Recorder.liveRepro(p, v) else null)
         } } ?: throw Refused("$name is not online", 404)
-        val (questing, beta) = extra
+        val (questing, repro) = extra
         val id = id(name)
         var files = LinkedHashMap<String, ByteArray>()
         fun add(file: String, body: String?) { if (!body.isNullOrEmpty()) files[file] = body.toByteArray() }
-        val test = beta?.test
-        add("state.json", JSONValue.toJSONString(if (test != null) view + ("test" to test) else view))
+        add("state.json", JSONValue.toJSONString(view))
         if (screen != null) files["screen.png"] = screen
         add("client.log", clientLog?.takeLast(LOG_MAX))
         add("server.log", serverLog(name).joinToString("\n"))
         add("copilot.jsonl", Copilot.session(name)?.let(::transcript))
         add("agent.jsonl", agent?.let { events(it) })
-        if (beta != null) { // Beta: the test's setup snapshot and the repro script go with it, the rest stays on the world; live: the script alone
-            beta.atSetup?.let { add("setup.json", JSONValue.toJSONString(it)) }
-            add("repro.json", JSONValue.toJSONString(beta.repro))
-        }
+        repro?.let { add("repro.json", JSONValue.toJSONString(it)) }
         files = LinkedHashMap(ReportOutbox.shrink(files))
-        val text = test?.let { "Test #${it["issue"]}, step ${it["step"]} of ${(it["steps"] as List<*>).size}: ${it["stepText"]}\n$said" } ?: said
-        val report = linkedMapOf<String, Any?>("id" to id, "player" to name, "kind" to (if (feature) FEATURE else BUG), "text" to text, "source" to source, "time" to java.time.Instant.ofEpochMilli(now()).toString(),
+        val report = linkedMapOf<String, Any?>("id" to id, "player" to name, "kind" to (if (feature) FEATURE else BUG), "text" to said, "source" to source, "time" to java.time.Instant.ofEpochMilli(now()).toString(),
             "developer" to developer, "world" to at, "client" to ReportOutbox.client(client), "files" to listOf("report.json") + files.keys)
         if (questing != null) report["questing"] = questing
-        if (test != null) report["test"] = test
         val all = linkedMapOf("report.json" to JSONValue.toJSONString(report).toByteArray()) + files
-        if (beta != null && platform.beta.Beta.on && !dry) platform.beta.Beta.keep(java.io.File(platform.beta.Beta.dir, "recordings/report-$id"), screen, screens, clientLog, beta.atSetup, view, beta.repro, beta.record)
         if (dry) return id // the harness's check of the tool (A45) files nothing
         ReportOutbox.write(id, all)
         core.api.log(this::class.java, Log.INFO, "bug report $id kept for the developers")
@@ -289,24 +276,6 @@ object BugReports {
         return listOf(name, account).distinct().any { n -> WorldPreset.ownerName(n) || game { Repository.getPlayerByName(n)?.let { it.isAdmin } == true } ||
             try { core.game.world.GameWorld.authenticator.storageProvider.getAccountInfo(n).rights == 2 } catch (e: Exception) { false } }
     }
-
-    /** On Beta, what a report carries beside today's: the test it was filed in, the recording, the repro script. */
-    class BetaView(val test: Map<String, Any?>?, val atSetup: Map<String, Any?>?, val record: Map<String, List<Map<String, Any?>>>, val repro: List<Map<String, Any?>>)
-
-    /** [p]'s test (the client's [client] says which step its box is on) and their recording: since Set up, or the last minutes. */
-    private fun betaView(p: Player, view: Map<String, Any?>, client: Map<*, *>?): BetaView {
-        val run = platform.beta.Beta.runs[Live.key(p)]
-        val step = ((client?.get("test") as? Map<*, *>)?.get("step") as? Number)?.toInt()?.takeIf { run != null && it in 1..run.issue.steps.size } ?: 1
-        val test = run?.issue?.let { t -> linkedMapOf<String, Any?>("issue" to t.number, "title" to t.title, "check" to t.check, "steps" to t.steps,
-            "step" to step, "stepText" to t.steps[step - 1], "setup" to t.setup, "covers" to t.covers) }
-        val record = platform.beta.Recorder.take(p, run?.startMs ?: (now() - platform.beta.Recorder.KEEP_MS))
-        @Suppress("UNCHECKED_CAST")
-        val setup = run?.issue?.setup ?: view["setup"] as Map<String, Any?>?
-        return BetaView(test, run?.atSetup, record, platform.beta.Recorder.repro(setup, record["actions"].orEmpty(), run?.atSetup, view, platform.beta.Recorder.eventItems(p)))
-    }
-
-    /** On live, a bug report's repro script: from the snapshot before the buffer's first action to the state now (Recorder.liveRepro). */
-    private fun liveView(p: Player, view: Map<String, Any?>): BetaView = BetaView(null, null, emptyMap(), platform.beta.Recorder.liveRepro(p, view))
 
     /** The world at this moment: its id and build, preset and dials (world_info), and the tick's health. */
     private fun world(): Map<String, Any?> {

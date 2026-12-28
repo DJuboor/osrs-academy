@@ -2,8 +2,7 @@
 # its server reaches the home's database on the home's compose network (the conf's database_address is the home's db
 # container) and mounts SAVES as its save directory (config.py saves): the home's, so both worlds play the same
 # characters, or with `saves: own` its own, so the accounts are shared and the characters are not (the Questing world).
-# HOME_SAVES, the home's saves read-only, is where Beta copies an account's Express character from at its first login
-# there (platform.beta.Beta.seed). This world's own db container still starts and stays unused.
+# This world's own db container still starts and stays unused.
 services:
   net:   # world.yml: the server runs in its network
     networks:
@@ -12,7 +11,6 @@ services:
   server:
     volumes:
       - ${SAVES}:/app/server/data/players
-      - ${HOME_SAVES}:/app/server/data/home-players:ro
 networks:
   home:
     name: academy-${ACCOUNT_HOME}_default

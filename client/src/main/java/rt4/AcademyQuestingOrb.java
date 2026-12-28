@@ -1,14 +1,14 @@
 package rt4;
 
 /**
- * academy: the Questing world's **Speedrun orb**: where Beta's Tests orb stands (AcademyTests), left of the XP
+ * academy: the Questing world's **Speedrun orb**: left of the XP
  * button under the XP counter, in that button's face with the quest list's icon on it. A click opens the speedrun menu,
  * in a run too, where it offers Abandon run: a click on the window pane at a child no pane has (the server's
  * QuestingWindow.ORB), so it holds whichever page the quest tab shows. It shows only on the world the world list tags
  * Questing.
  */
 public final class AcademyQuestingOrb {
-	static final int ORB = AcademyTests.ORB, FACE = AcademyTests.ORB_FACE, OVER = AcademyTests.ORB_OVER, ICON = AcademyDiary.ICON_QUESTS, ORB_CLICK = 900;
+	static final int ORB = 27, FACE = 1196, OVER = 1198, ICON = AcademyDiary.ICON_QUESTS, ORB_CLICK = 900;
 	private static final int SPRITE_BASE = 33090;
 	private static int ox = -1, oy;
 	private static long handledClick = -1;
@@ -44,7 +44,7 @@ public final class AcademyQuestingOrb {
 		ClientProt.sendButtonClick(JagString.EMPTY, -1, 1, InterfaceList.topLevelInterface << 16 | ORB_CLICK);
 	}
 
-	/** After the interfaces, as AcademyTests draws its orb. */
+	/** After the interfaces. */
 	public static void draw() {
 		if (!shown()) {
 			ox = -1;

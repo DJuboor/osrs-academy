@@ -3,7 +3,7 @@
 # (it writes this example there the first time); `osrs-agent crew <file>` reads another. A character is made when new,
 # by its agent; `new_alt: true` makes the agent a new one. An agent plays at most three characters at once.
 
-world: express          # express | normal | quest | beta | the URL of a world of your own; an agent or character may name its own
+world: express          # express | normal | quest | the URL of a world of your own; an agent or character may name its own
 # model: http://localhost:8000/v1   # every agent's model unless it names one; unset: found as `osrs-agent` finds it
 # compact: true       # one fresh prompt a decision, not the whole conversation (default: off)
 # alts: {max: 2, roles: [fetch, make], budget_s: 3600}   # alts each character may run (default: none); the nearest

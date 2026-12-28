@@ -387,8 +387,8 @@ up_world() {
       echo '2-59/5 * * * * python3 $data/current-$w/deploy/host/monitor.py $data/monitor.json >> $data/monitor.log 2>&1'; \
       ${site:+[ ! -f $data/discord.env ] || echo '3-59/5 * * * * ACADEMY_REMOTE=$data${rs3:+ ACADEMY_REPORTS_S3=$rs3} python3 $data/current-$w/deploy/host/discord.py --site https://$site feed collect >> $data/discord.log 2>&1';} ) | crontab -"
   fi
-  # the repro runner runs on the developer's machine (`just bugs promote` replays a report, `just tests push` tries new
-  # Checks' setups), never on a host with a GitHub login, so an old cron line for it goes
+  # the repro runner runs on the developer's machine (`just bugs promote` replays a report),
+  # never on a host with a GitHub login, so an old cron line for it goes
   local sh; sh=$(cfg host dev 2>/dev/null || echo local)
   [ "$sh" = local ] || at "$sh" on "crontab -l 2>/dev/null | grep -v 'bugs.py runner ' | crontab -"
 }

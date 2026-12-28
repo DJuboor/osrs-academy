@@ -3,7 +3,7 @@
   osrs-agent "<goal>" --as <character>       start an agent on that character (made when new); --new-alt: on a new one
       --agent <name>                         which of your agents plays it (default: one named after the character)
       --loop code                            the coding style: it writes a skill, runs it, verifies it, iterates
-      --world express|normal|quest|beta|<url>   (default express)
+      --world express|normal|quest|<url>   (default express)
       --model <OpenAI-compatible url>|claude    (default: found: a local server, ANTHROPIC_API_KEY, OPENAI_API_KEY,
                                                  the claude CLI)
   osrs-agent                                 your agents and what each plays, on every machine; and your co-pilot
@@ -50,7 +50,7 @@ from agent.hub import Beat, Hub
 from agent.mcp import PLAYER_TOKEN_ENV, PLAYER_WORLD_ENV, McpClient, McpError
 
 PUBLIC = "https://play.osrs-academy.org/mcp"  # one endpoint plays every world of the group (name@world)
-WORLDS = ("express", "normal", "quest", "beta")
+WORLDS = ("express", "normal", "quest")
 COMMANDS = ("watch", "say", "stop", "pause", "resume", "crew", "login", "copilot", "help")
 HIDDEN = ("run", "serve-copilot")
 DEFAULT_PERSONA = (

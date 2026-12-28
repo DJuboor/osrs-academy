@@ -18,9 +18,9 @@ import java.util.Map;
  * played; the most recent first. In place of title/last-login.json (its name is taken over once and the file deleted, with
  * any password an older client kept in it) and RememberMyLogin's name in the plugins' storage.
  *
- * Worlds that take the same logins (one account group: live, Beta, Questing, Normal) keep one list, under the group's
+ * Worlds that take the same logins (one account group: Express, Normal, Quest) keep one list, under the group's
  * lowest world: a world list that names the group ([group]) files each of its worlds there and merges what they had,
- * and the file remembers it for the next start (Beta showed none of Express's accounts).
+ * and the file remembers it for the next start (Quest showed none of Express's accounts).
  */
 public final class AcademyAccounts {
 	static final String FILE = "title/accounts.json";

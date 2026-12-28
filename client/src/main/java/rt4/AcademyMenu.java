@@ -118,7 +118,6 @@ public final class AcademyMenu {
 		AcademyXpSetup.menu();
 		AcademyStaff.menu();
 		AcademyChat.menu();
-		AcademyTests.menu();
 		AcademyQuestingOrb.menu();
 		AcademyWatchStrip.menu();
 		AcademyWorldMap.menu();

@@ -73,19 +73,6 @@ def test_worlds_of_one_group_share_the_homes_database_and_fixtures_never_join_th
         config.render(c, "practice")
 
 
-def test_only_beta_has_a_tester_that_never_dies(tmp_path):
-    # Given every role, as config.yaml names them with nothing of their own
-    c = conf(tmp_path, "worlds:\n  express: {id: 6}\n  dev: {id: 7}\n  normal: {id: 5}\n  quest: {id: 8}\n  beta: {id: 9}\n  other: {id: 10}\n")
-    # Then Beta names its tester, and Express and every world that does not set it has none
-    assert keys(config.render(c, "beta"))["tester"] == '"beta_tester"'
-    assert all("tester" not in keys(config.render(c, w)) for w in ("express", "dev", "normal", "quest", "other"))
-    # And a world that is not Beta is refused one, Express first
-    for w in ("express", "normal", "other"):
-        c = conf(tmp_path, f"worlds:\n  {w}: {{id: 6, tester: someone}}\n")
-        with pytest.raises(SystemExit, match="tester"):
-            config.render(c, w)
-
-
 def test_a_groups_worlds_reach_each_others_agent_layers_and_a_world_alone_none(tmp_path):
     # Given Express with Normal on its accounts, and the dev world in a group of its own
     c = conf(tmp_path, "worlds:\n  express: {id: 6}\n  normal: {id: 5}\n  dev: {id: 7}\n")
@@ -245,10 +232,9 @@ def test_the_questing_world_shares_lives_accounts_and_keeps_its_own_saves(tmp_pa
     e = config.env(c, "quest")
     assert (e["GAME_PORT"], e["AGENT_PORT"]) == (43603, 7799)
     # and its saves are its own: the compose file mounts its own data/players, never the home's
-    mounts = [v.replace("${SAVES}", e["SAVES"]).replace("${HOME_SAVES}", e["HOME_SAVES"])
+    mounts = [v.replace("${SAVES}", e["SAVES"])
               for v in yaml.safe_load((ROOT / "deploy/docker/world.group.yml").read_text())["services"]["server"]["volumes"]]
-    # with the home's saves read-only beside them, where Beta copies a character from at its first login
-    assert mounts == ["./data/players:/app/server/data/players", "../express/data/players:/app/server/data/home-players:ro"]
+    assert mounts == ["./data/players:/app/server/data/players"]
     # while a world of the group that shares saves mounts the home's
     c = conf(tmp_path, "worlds:\n  express: {id: 6}\n  clone: {id: 10, group: express, preset: express}\n")
     assert config.env(c, "clone")["SAVES"] == "../express/data/players"
@@ -277,18 +263,6 @@ def test_the_world_list_names_each_world_by_what_it_is_for(tmp_path):
     assert express["name"] == '"rs09.main"' and "list_name" not in express
 
 
-def test_beta_shares_lives_accounts_keeps_its_own_saves_and_tags_itself_recorded(tmp_path):
-    # Given express and Beta (the `beta` role) with nothing but its id
-    c = conf(tmp_path, "address: 10.0.0.2\nworlds:\n  express: {id: 6}\n  beta: {id: 8}\n")
-    b = keys(config.render(c, "beta"))
-    # Then it logs in against express's database on express's preset, takes manual tests, has no fixtures and its own saves
-    assert config.home(c, "beta") == "express" and b["database_address"] == '"academy-express-db-1"'
-    assert b["preset"] == '"express"' and b["manual_tests"] == "true" and "fixtures" not in b
-    assert b["enable_bots"] == "true" and config.env(c, "beta")["SAVES"] == "./data/players"
-    # and the world list names it Beta, says it records, and tags it
-    assert '"8|Beta|10.0.0.2|Beta (recorded)|express|ownsaves,beta|4"' in config.world_list(c)
-
-
 def test_the_normal_world_plays_2009s_rules_on_lives_accounts_with_its_own_saves(tmp_path):
     # Given express and the Normal world with nothing but its id
     c = conf(tmp_path, "address: 10.0.0.2\nworlds:\n  express: {id: 6}\n  normal: {id: 5}\n")
@@ -301,19 +275,19 @@ def test_the_normal_world_plays_2009s_rules_on_lives_accounts_with_its_own_saves
     assert '"5|Normal|10.0.0.2|Normal|express|ownsaves|1"' in config.world_list(c)
 
 
-def test_the_hopper_reads_normal_express_quest_beta_by_world_number(tmp_path):
+def test_the_hopper_reads_normal_express_quest_by_world_number(tmp_path):
     # Given every world at its default id
-    c = conf(tmp_path, "worlds:\n  express: {}\n  beta: {}\n  quest: {}\n  normal: {}\n")
-    # Then sorted by world, as the hopper sorts them, the names read Normal, Express, Quest, Beta
+    c = conf(tmp_path, "worlds:\n  express: {}\n  quest: {}\n  normal: {}\n")
+    # Then sorted by world, as the hopper sorts them, the names read Normal, Express, Quest
     rows = sorted((int(r.split("|")[0].strip('"[ ')), r.split("|")[1]) for r in config.world_list(c).strip("[]").split(", "))
-    assert [name for _, name in rows] == ["Normal", "Express", "Quest", "Beta"]
+    assert [name for _, name in rows] == ["Normal", "Express", "Quest"]
 
 
 def test_players_see_worlds_numbered_from_one_while_ids_keep_the_ports(tmp_path):
     # Given every world at its default id, and one more world of no role
-    c = conf(tmp_path, "worlds:\n  express: {}\n  beta: {}\n  quest: {}\n  normal: {}\n  dev: {}\n  trial: {id: 10}\n")
-    # Then Normal is 1, Express 2, Quest 3, Beta 4, the dev world last and the other after it; the ports still follow the id
-    assert {n: w["number"] for n, w in c["worlds"].items()} == {"normal": 1, "express": 2, "quest": 3, "beta": 4, "dev": 5, "trial": 6}
+    c = conf(tmp_path, "worlds:\n  express: {}\n  quest: {}\n  normal: {}\n  dev: {}\n  trial: {id: 10}\n")
+    # Then Normal is 1, Express 2, Quest 3, the dev world 5 and the other after it; the ports still follow the id
+    assert {n: w["number"] for n, w in c["worlds"].items()} == {"normal": 1, "express": 2, "quest": 3, "dev": 5, "trial": 6}
     assert config.env(c, "express")["GAME_PORT"] == 43600 and config.client(c, "express")["world_number"] == 2
     assert {w["name"]: w["number"] for w in config.web_config(c)["worlds"]}["Express"] == 2
     # and a number given twice is refused
@@ -323,10 +297,10 @@ def test_players_see_worlds_numbered_from_one_while_ids_keep_the_ports(tmp_path)
 
 def test_express_and_normal_offer_ironman_at_the_tutorials_end_and_the_others_do_not(tmp_path):
     # Given every world at its default
-    c = conf(tmp_path, "worlds:\n  express: {}\n  normal: {}\n  beta: {}\n  quest: {}\n")
+    c = conf(tmp_path, "worlds:\n  express: {}\n  normal: {}\n  quest: {}\n")
     # Then the magic tutor offers ironman mode on Express and Normal only (Hans in Lumbridge offers it everywhere)
-    assert {w: keys(config.render(c, w)).get("ironman") for w in ("express", "normal", "beta", "quest")} == \
-        {"express": "true", "normal": "true", "beta": "false", "quest": "false"}
+    assert {w: keys(config.render(c, w)).get("ironman") for w in ("express", "normal", "quest")} == \
+        {"express": "true", "normal": "true", "quest": "false"}
 
 
 def test_the_models_memory_is_set_from_config_and_defaults_to_the_bench(tmp_path):
@@ -439,11 +413,11 @@ def test_a_world_on_another_host_needs_its_address(tmp_path):
 
 
 def test_an_account_groups_worlds_share_one_machine(tmp_path):
-    # Beta on box2 while express's database stays on box would split the group: refused
+    # Quest on box2 while express's database stays on box would split the group: refused
     with pytest.raises(SystemExit, match="runs where express does"):
-        conf(tmp_path, "host: box\nworlds:\n  express: {id: 6}\n  beta: {id: 9, host: box2, address: 10.0.0.3}\n")
+        conf(tmp_path, "host: box\nworlds:\n  express: {id: 6}\n  quest: {id: 8, host: box2, address: 10.0.0.3}\n")
     # the whole group moved together is fine
-    c = conf(tmp_path, "host: box\nworlds:\n  express: {id: 6, host: box2, address: 10.0.0.3}\n  beta: {id: 9, host: box2, address: 10.0.0.3}\n")
+    c = conf(tmp_path, "host: box\nworlds:\n  express: {id: 6, host: box2, address: 10.0.0.3}\n  quest: {id: 8, host: box2, address: 10.0.0.3}\n")
     assert config.hosts(c) == ["box", "box2"]
 
 
@@ -457,25 +431,25 @@ def test_a_world_pinned_to_cores_gets_them_and_the_others_keep_none(tmp_path):
 
 
 def test_the_website_lists_the_public_worlds_and_signs_up_on_their_account_home(tmp_path):
-    # Given the four public worlds and the dev world, and the website's links
+    # Given the three public worlds and the dev world, and the website's links
     c = conf(tmp_path, "address: 10.0.0.2\nworlds:\n  express: {id: 6, host: worlds, address: 10.0.0.5}\n  dev: {id: 7}\n  normal: {id: 5, host: worlds, address: 10.0.0.5}\n"
-                       "  beta: {id: 9, host: worlds, address: 10.0.0.2}\n  quest: {id: 8, host: worlds, address: 10.0.0.2}\n"
+                       "  quest: {id: 8, host: worlds, address: 10.0.0.2}\n"
                        "web: {wiki_url: 'https://wiki.example/'}\n")
     w = config.web_config(c)
     # Then it lists the public worlds in the hopper's order, never the dev world, each at its own agent layer (worlds on
     # another machine at their address; on the services' own host by container name, as the domain's test has it)
     assert [(x["id"], x["name"], x["url"], x["home"]) for x in w["worlds"]] == [
         (5, "Normal", "http://10.0.0.5:7795", False), (6, "Express", "http://10.0.0.5:7796", True),
-        (8, "Quest", "http://10.0.0.2:7798", False), (9, "Beta", "http://10.0.0.2:7799", False)]
-    # And each says what it is and the boards it keeps: rankings on the two main worlds, the speedruns on Questing, none on Beta
+        (8, "Quest", "http://10.0.0.2:7798", False)]
+    # And each says what it is and the boards it keeps: rankings on the two main worlds, the speedruns on Questing
     assert all(x["about"] for x in w["worlds"])
-    assert [x["boards"] for x in w["worlds"]] == [["skills", "wealth"], ["skills", "wealth"], ["speedruns"], []]
-    # And the live map shows the players' worlds, never Beta (nor the dev world, which is not listed at all)
-    assert [x["map"] for x in w["worlds"]] == [True, True, True, False]
+    assert [x["boards"] for x in w["worlds"]] == [["skills", "wealth"], ["skills", "wealth"], ["speedruns"]]
+    # And the live map shows the players' worlds, never the dev world, which is not listed at all
+    assert [x["map"] for x in w["worlds"]] == [True, True, True]
     # And accounts are made on Express, whose database Normal shares; the links are config's, the reels empty until set
     assert w["signup"] == "http://10.0.0.5:7796"
     # And a player's own AI is offered where the world lets every account's play: its /mcp as the internet reaches it
-    assert [x["mcp"] for x in w["worlds"]] == [""] * 4
+    assert [x["mcp"] for x in w["worlds"]] == [""] * 3
     ai = conf(tmp_path, "address: play.example.org\ndomain: example.org\nworlds:\n  express: {id: 6, copilot_for_all: true}\n  quest: {id: 8}\n")
     assert [x["mcp"] for x in config.web_config(ai)["worlds"]] == ["https://w6.play.example.org/mcp", ""]
     assert w["links"]["wiki"] == "https://wiki.example" and w["links"]["mcp"] == "https://wiki.example/w/Connect_your_AI"
@@ -556,7 +530,7 @@ def test_a_domain_puts_the_http_surfaces_behind_tls(tmp_path):
     # and so is every path the client calls on its world (/api/page/ is the wiki's, the preset passes by its own rule)
     called = {p.rstrip("/") for f in (ROOT / "client/src/main/java").rglob("*.java") for p in re.findall(r'"(/api/[a-z/-]+)', f.read_text())}
     assert {"/api/route", "/api/questing/run", "/api/quest-helper"} <= called
-    assert not [p for p in called - {"/api/page", "/api/world/preset"} if not any(fnmatch.fnmatch(p, q) for q in public) and not p.startswith("/api/beta/")]
+    assert not [p for p in called - {"/api/page", "/api/world/preset"} if not any(fnmatch.fnmatch(p, q) for q in public)]
     # the owner panel's staff route, exactly (an owner's session and login secret, the world checks)
     assert "/api/world/staff" in public and not [p for p in public if "staff" in p and p != "/api/world/staff"]
     # never the operator's: no path of theirs is passed, and a request with the operator token is refused first
@@ -882,8 +856,8 @@ def test_a_config_of_the_dev_world_alone_runs_no_site_and_needs_no_live_world(tm
 
 
 def test_a_public_config_runs_its_site_and_ships_its_players_worlds_live_first(tmp_path):
-    c = conf(tmp_path, "worlds:\n  normal: {}\n  express: {}\n  beta: {}\n  dev: {}\n")
-    assert config.get(c, "dev") == "" and config.get(c, "player_worlds") == "express normal beta" and config.get(c, "dev_worlds") == "dev"
+    c = conf(tmp_path, "worlds:\n  normal: {}\n  express: {}\n  quest: {}\n  dev: {}\n")
+    assert config.get(c, "dev") == "" and config.get(c, "player_worlds") == "express normal quest" and config.get(c, "dev_worlds") == "dev"
     assert "site" in config.services_env(c)["COMPOSE_PROFILES"].split(",")
 
 
@@ -895,17 +869,17 @@ def example(tmp_path) -> Path:
 
 
 def test_world_add_takes_up_the_examples_line_and_the_dev_world_stays_on_loopback(tmp_path):
-    # Given a config of the dev world alone: Beta, on Express's accounts, is refused and nothing is written
+    # Given a config of the dev world alone: Quest, on Express's accounts, is refused and nothing is written
     conf(tmp_path, "worlds:\n  dev: {id: 7}\n")
     with pytest.raises(SystemExit, match="just world add express first"):
-        config.world_add("beta")
+        config.world_add("quest")
     assert config.CONFIG.read_text() == "worlds:\n  dev: {id: 7}\n"
-    # When, on the example config, Beta and the dev world are added under the names people say
+    # When, on the example config, Quest and the dev world are added under the names people say
     path = example(tmp_path)
-    assert config.world_add("beta") == "beta" and config.world_add("dev") == "dev"
+    assert config.world_add("quest") == "quest" and config.world_add("dev") == "dev"
     # Then each is its example line taken up at its id, the comment kept; the dev world binds loopback whatever `bind` says
     text, c = path.read_text(), config.load()
-    assert re.search(r"^  beta: \{id: 9\} +# Beta", text, re.M) and c["worlds"]["beta"]["id"] == 9
+    assert re.search(r"^  quest: \{id: 8\} +# quest speedruns", text, re.M) and c["worlds"]["quest"]["id"] == 8
     assert config.env(c, "dev")["BIND"] == "127.0.0.1" and "# dev:" not in text
     with pytest.raises(SystemExit, match="already"):
         config.world_add("express")
@@ -913,15 +887,15 @@ def test_world_add_takes_up_the_examples_line_and_the_dev_world_stays_on_loopbac
 
 def test_world_remove_comments_a_world_out_and_keeps_a_groups_home(tmp_path):
     path = example(tmp_path)
-    config.world_add("beta")
+    config.world_add("quest")
     # Then Express goes only after the worlds on its accounts, and the last world stays
-    with pytest.raises(SystemExit, match="beta plays on express's accounts"):
+    with pytest.raises(SystemExit, match="quest plays on express's accounts"):
         config.world_remove("express")
-    config.world_remove("beta")
-    assert "  # beta: {id: 9}" in path.read_text() and list(config.load()["worlds"]) == ["express"]
+    config.world_remove("quest")
+    assert "  # quest: {id: 8}" in path.read_text() and list(config.load()["worlds"]) == ["express"]
     with pytest.raises(SystemExit, match="only world"):
         config.world_remove("express")
-    assert config.world_add("beta") == "beta"   # and its line comes back
+    assert config.world_add("quest") == "quest"   # and its line comes back
 
 
 def test_an_owner_and_the_rl_switch_are_written_into_their_lines(tmp_path):

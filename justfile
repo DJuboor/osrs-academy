@@ -159,29 +159,15 @@ play world="":
 owner *args:
     @deploy/owner/owner.sh "$@"
 
-# (deploy/owner/beta_tester.py, platform.beta.Tester: the public host's Beta unless RA_CONFIG names another config; its
-# password is BETA_TESTER_PASSWORD in that host's secrets.env; log the account out of the client first)
-# Beta's test account: made on first use, else put back in its kit (maxed, melee worn, range and mage carried, teleports)
-[group('run a world')]
-beta-tester:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    RA_CONFIG=${RA_CONFIG:-$({{cfg}} which public)}; export RA_CONFIG
-    h=$({{cfg}} host beta); d=$({{cfg}} get data_dir); port=$({{cfg}} env beta | sed -n 's/^AGENT_PORT=//p')
-    name=$({{cfg}} conf beta | sed -n 's/^tester = "\(.*\)"$/\1/p')
-    [ -n "$name" ] || { echo "beta-tester: Beta's config names no tester"; exit 1; }
-    if [ "$h" = local ]; then python3 deploy/owner/beta_tester.py "$d/secrets.env" "$port" "$name"
-    else ssh "$h" "python3 - $d/secrets.env $port $name" < deploy/owner/beta_tester.py; fi
-
-# (kinds: express, normal, quest, beta (on Express's accounts), dev (on loopback only), at the ids config.ai-on.example.yaml
+# (kinds: express, normal, quest (on Express's accounts), dev (on loopback only), at the ids config.ai-on.example.yaml
 # gives them; add and remove restart every world, as each lists the others in its world hopper; remove keeps the
 # world's data in <data_dir>/<name>, and a later add takes it up again; bare: the usage)
-# more worlds: `just world add beta`, `just world list`, `just world remove beta`
+# more worlds: `just world add quest`, `just world list`, `just world remove quest`
 [group('run a world')]
 world action="" name="":
     #!/usr/bin/env bash
     set -euo pipefail
-    usage="usage: just world list | add <kind> | remove <name>   (just world add beta; kinds: express, normal, quest, beta, dev)"
+    usage="usage: just world list | add <kind> | remove <name>   (just world add quest; kinds: express, normal, quest, dev)"
     case "{{action}}" in add|remove) [ -n "{{name}}" ] || { echo "$usage"; exit 2; }; {{need_config}} ;; esac
     case "{{action}}" in
       list) running=""   # what runs, asked of config.yaml's host; a checkout without one runs nothing yet
@@ -248,13 +234,6 @@ residents *args:
 bugs *args:
     @case "$#:${1:-}" in 0:) set -- list ;; 1:all|1:features|1:bugs|1:public|1:inbox) set -- list "$1" ;; esac; \
         PUBLIC_CONFIG="${PUBLIC_CONFIG:-config.aws.yaml}" DEV_PORT=$({{cfg}} env dev 2>/dev/null | sed -n 's/^AGENT_PORT=//p') python3 deploy/issues/bugs.py "$@"
-
-# (`just tests new <draft.json|drafts.jsonl>` opens a Check, a manual-test issue; `just tests check [n ...]` tries each
-# setup on dev, refused: setup-error)
-# Beta's manual tests (GitHub issues): the three kinds and what to look at
-[group('content and wiki')]
-tests *args:
-    @[ $# -gt 0 ] || set -- list; DEV_PORT=$({{cfg}} env dev 2>/dev/null | sed -n 's/^AGENT_PORT=//p') python3 deploy/issues/tests.py "$@"
 
 # (research/README.md)
 # the RL environment and its model, the harness, the playing agents: `just research rl eval jad`

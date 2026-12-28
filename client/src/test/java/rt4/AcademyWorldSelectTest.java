@@ -50,7 +50,6 @@ public class AcademyWorldSelectTest {
 		assertEquals(AcademyWorldSelect.MEMBERS, AcademyWorldSelect.type(world(6, 2, "Express", 1, AcademyHop.FLAG_MEMBERS)));
 		assertEquals(AcademyWorldSelect.FREE, AcademyWorldSelect.type(world(6, 2, "Express", 1, 0)));
 		assertEquals(AcademyWorldSelect.SPEEDRUN, AcademyWorldSelect.type(world(8, 3, "Quest", 1, AcademyHop.FLAG_MEMBERS | AcademyHop.FLAG_QUESTING)));
-		assertEquals(AcademyWorldSelect.BETA, AcademyWorldSelect.type(world(9, 4, "Beta", 1, AcademyHop.FLAG_MEMBERS)));
 		assertEquals(AcademyWorldSelect.BETA, AcademyWorldSelect.type(world(7, 5, "Testing", 1, AcademyHop.FLAG_UNLISTED)));
 	}
 
