@@ -93,7 +93,8 @@ class TheatreSpoilsTest {
 
     @Test fun burghDeRottsBoatAndTheDrainLeadToTheTheatre() {
         go(1) // the rig's world
-        content.quest.darknessofhallowvale.HallowvaleListeners().defineListeners(); Lobby().defineListeners()
+        core.game.node.entity.player.link.quest.QuestRepository.register(content.quest.darknessofhallowvale.DarknessOfHallowvale())
+        content.quest.darknessofhallowvale.HallowvaleListeners().let { it.defineListeners(); it.defineDestinationOverrides() }; Lobby().defineListeners()
         TestUtils.getMockPlayer("spoil-boat").use { p ->
             p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(content.data.Quests.DARKNESS_OF_HALLOWVALE), 100)
             fun click(id: Int, at: Location, option: String) {
@@ -111,6 +112,7 @@ class TheatreSpoilsTest {
             assertEquals(Location.create(3662, 3215, 0), p.location)
             click(45056, Location.create(3662, 3215, 0), "squeeze-through"); go(3); TheatreRig.land(p)
             assertEquals(Location.create(3662, 3210, 0), p.location)
+            assertEquals(Lobby.LANDING, InteractionListeners.getOverride(IntType.SCENERY.ordinal, 17955, "board")!!(p, getScenery(3659, 3173, 0)!!))
             p.location = Lobby.LANDING; click(17955, Location.create(3659, 3173, 0), "board"); go(8); TheatreRig.land(p)
             assertEquals(Location.create(3527, 3174, 0), p.location)
         }

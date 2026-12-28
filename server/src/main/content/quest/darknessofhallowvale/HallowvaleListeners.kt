@@ -251,7 +251,7 @@ class HallowvaleListeners : InteractionListener {
             true
         }
         setDest(IntType.SCENERY, intArrayOf(17955, 17958, 17959, 17961), "board", "jump-onto", "climb-up") { entity, node ->
-            if (node.location.x < 3560) node.location else entity.location
+            if (node.location.x < 3560) node.location else if (node.location.x > 3650) Lobby.LANDING else entity.location
         }
 
         // ---------------------------------------------------------------- the foot of Meiyerditch's wall

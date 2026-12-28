@@ -1092,7 +1092,7 @@
   },
   {
    "name": "shore",
-   "label": "The shore from Meiyerditch to Ver Sinhaza",
+   "label": "The shore below Ver Sinhaza, where the boat lands",
    "kind": "room",
    "region": 14641,
    "planes": [
@@ -1103,15 +1103,37 @@
    ],
    "room": true,
    "view": {
-    "dist": 2600,
-    "pitch": 40,
+    "dist": 2300,
+    "pitch": 35,
     "y": 100,
-    "yaw": 20
+    "yaw": 0
    },
    "models": [],
    "centre": [
-    20,
-    48
+    14,
+    42
+   ],
+   "anims": []
+  },
+  {
+   "name": "drain",
+   "label": "The castle's drain, the way in from the shore",
+   "kind": "room",
+   "region": 14642,
+   "planes": [
+    0
+   ],
+   "room": true,
+   "view": {
+    "dist": 1700,
+    "pitch": 28,
+    "y": 100,
+    "yaw": 0
+   },
+   "models": [],
+   "centre": [
+    14,
+    8
    ],
    "anims": []
   },
