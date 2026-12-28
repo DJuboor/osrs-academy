@@ -103,25 +103,28 @@ val OSRS_WATER = setOf(441, 444, 447, 450, 453, 564, 567, 570, 573, 576, 579, 58
 object OsrsMap {
     /**
      * OSRS's terrain file (u16 opcodes, u16 overlays) as 530's (u8 both), floors renumbered by [under] and [over]; a
-     * tile of [OSRS_WATER] gets the blocked setting (a settings opcode after the others, which the decoder keeps).
+     * tile of [OSRS_WATER] gets the blocked setting (a settings opcode after the others, which the decoder keeps), and
+     * one whose x and y are [roofed] the settings that lift what is over it for who is under: 4 on the ground, no 8 above.
      */
-    fun terrain(b: ByteArray, under: (Int) -> Int, over: (Int) -> Int): List<ByteArray> {
+    fun terrain(b: ByteArray, under: (Int) -> Int, over: (Int) -> Int, roofed: (Int, Int) -> Boolean = { _, _ -> false }): List<ByteArray> {
         var o = 0
         fun u16(): Int = ((b[o++].toInt() and 0xff) shl 8) or (b[o++].toInt() and 0xff)
         return List(4 * 64 * 64) {
             val out = ByteArrayOutputStream()
             var settings = 0
             var water = false
+            val lifts = roofed(it / 64 % 64, it % 64)
             while (true) {
                 val op = u16()
                 if (op == 0 || op == 1) {
                     if (water && settings and 1 == 0) out.write(49 + (settings or 1))
+                    if (lifts) (if (it < 64 * 64) settings or 4 else settings and 8.inv()).let { s -> if (s != 0) out.write(49 + s) }
                     out.write(op); if (op == 1) out.write(b[o++].toInt())
                     break
                 }
                 when {
                     op <= 49 -> { val raw = u16(); water = raw - 1 in OSRS_WATER; val id = over(raw); check(id in 0..255) { "overlay $id" }; out.write(op); out.write(id) }
-                    op <= 81 -> { settings = op - 49; out.write(op) }
+                    op <= 81 -> { settings = op - 49; if (!lifts) out.write(op) }
                     else -> { val id = under(op - 81); check(id in 0..174) { "underlay $id" }; out.write(81 + id) }
                 }
             }
@@ -398,7 +401,7 @@ fun editOsrsRegions(root: Path, dryRun: Boolean) {
             val over = OsrsMap.floors(osrsDir, "over", overlays530, 255)
             // Match the adjacent 530 water by material. Nearest RGB includes transparent
             // minimap-only overlays that leave a black void on tiles with no underlay.
-            val osrsTiles = OsrsMap.terrain(file("map/${port.from}.terrain.dat"), under) { raw ->
+            val osrsTiles = OsrsMap.terrain(file("map/${port.from}.terrain.dat"), under, roofed = { x, y -> port.region == 14642 && x in TOB_GATEHOUSE_X && y in TOB_GATEHOUSE_Y }, over = { raw ->
                 when {
                     port.region in setOf(14641, 14642) && raw - 1 in TOB_SEA -> 112 // sea, as south of Meiyerditch in 14385
                     port.region == 13382 && raw - 1 == 102 -> TOB_CARPET + 1
@@ -407,7 +410,7 @@ fun editOsrsRegions(root: Path, dryRun: Boolean) {
                     port.region in setOf(8495, 8751, 7720, 7721) -> 85 // swamp, as in 8752 and 9008
                     else -> over(raw)
                 }
-            }
+            })
             val osrsLocs = placed.filter { l -> port.add.none { it.plane == l.plane && it.x == l.x && it.y == l.y && it.type == l.type } }
                 .mapNotNull { l -> locIds.getValue(l.id).takeIf { it >= 0 }?.let { l.copy(id = it) } } + port.add
             val key = keys(port.region)

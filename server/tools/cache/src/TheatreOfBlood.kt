@@ -353,6 +353,9 @@ val TOB_REGIONS = listOf(
 const val TOB_CARPET = 220
 /** OSRS's overlays of the sea round Ver Sinhaza, by depth. */
 val TOB_SEA = setOf(504, 507, 510, 513, 516)
+/** Ver Sinhaza's south gatehouse, in 14642: nobody can be inside OSRS's, so its roof never lifts there. The way in from the boat goes through it. */
+val TOB_GATEHOUSE_X = 8..21
+val TOB_GATEHOUSE_Y = 0..14
 
 /**
  * OSRS's sounds for them (osrs/synth), from 10200 in this order: where 530 has the id at all it is another sound. The
