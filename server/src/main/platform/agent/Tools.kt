@@ -197,7 +197,8 @@ object Tools {
             game { status(a, a.player!!, since) }
         },
         Tool("cast_spell", "Cast a spell from your spellbook by name: with no target (teleports, Bones to Bananas), on an NPC, player, ground item or object nearby (combat spells, Confuse, Telekinetic Grab, a charge orb spell on an obelisk), or on an inventory item (High Level Alchemy, Superheat Item, enchantments). Needs the runes and Magic level, as in the game. Runes in a carried rune pouch count, as in the game (observe's runePouch; use a rune on the pouch to put it in). A miss lists the spellbook's spells.",
-            player + mapOf("spell" to str("spell name, e.g. Wind Strike, Varrock Teleport, High Level Alchemy"), "target" to str("optional: an NPC, player, ground item or object nearby, or an inventory item"), "maxTicks" to int("default 30")),
+            player + mapOf("spell" to str("spell name, e.g. Wind Strike, Varrock Teleport, High Level Alchemy"), "target" to str("optional: an NPC, player, ground item or object nearby, or an inventory item"),
+                "x" to int("optional tile x: which of several NPCs of that name"), "y" to int("optional tile y"), "maxTicks" to int("default 30")),
             listOf("player", "spell")) { args ->
             val a = need(args)
             val since = a.log.last
@@ -214,7 +215,8 @@ object Tools {
                 if (slot != null) return@game a.send(Packet.ComponentItemAction(p, book, button, p.inventory[slot]!!.id, slot))
                 val other = RegionManager.getLocalPlayers(p.location, 15).firstOrNull { it != p && it.isActive && it.username.replace('_', ' ').equals(target.replace('_', ' '), true) }
                 if (other != null) return@game a.send(Packet.ComponentPlayerAction(p, other.index, book, button))
-                val npc = RegionManager.getLocalNPCs(p.location, 15).filter { it.isActive && it.getShownNPC(p).name.equals(target, true) }.minByOrNull { it.location.getDistance(p.location) }
+                val from = Location.create(n(args, "x") ?: p.location.x, n(args, "y") ?: p.location.y, p.location.z)
+                val npc = RegionManager.getLocalNPCs(p.location, 15).filter { it.isActive && it.getShownNPC(p).name.equals(target, true) }.minByOrNull { it.location.getDistance(from) }
                 if (npc != null) return@game a.send(Packet.ComponentNpcAction(p, book, button, npc.index))
                 // a ground item (Telekinetic Grab)
                 val near = nearby(p, 15, optionless = true, capped = false) // an obelisk has no option: a spell is cast on it all the same

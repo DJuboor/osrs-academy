@@ -157,9 +157,12 @@ object BossStage {
         return done + "${lair.boss} in the $name kit"
     }
 
-    /** The Maiden of Sugadinti's kits. melee: the lairs' melee kit with prayer potions for Protect from Magic. */
+    /** The Maiden of Sugadinti's kits. melee: the lairs' melee kit with prayer potions for Protect from Magic, on the Ancient
+     *  book with the runes for 50 Ice Barrages: the Matomenos are held before they reach her. */
     private val MAIDEN_KITS = mapOf("melee" to melee(MELEE_WORN,
-        *SUPERS, Items.PRAYER_POTION4_2434 to 6, Items.SARADOMIN_BREW4_6685 to 3, Items.SUPER_RESTORE4_3024 to 2, Items.SHARK_385 to 13))
+        Items.WATER_RUNE_555 to 300, Items.BLOOD_RUNE_565 to 100, Items.DEATH_RUNE_560 to 200,
+        *SUPERS, Items.PRAYER_POTION4_2434 to 6, Items.SARADOMIN_BREW4_6685 to 3, Items.SUPER_RESTORE4_3024 to 2, Items.SHARK_385 to 11) +
+        mapOf("spellbook" to "ancient", "quests" to mapOf("The Fremennik Isles" to 100, "Recipe for Disaster" to 100, "Desert Treasure" to 100)))
 
     /** Stages [p] in the Maiden's room, outside its barrier, in [spec]'s mode (entry, the default, or normal) and kit. */
     fun maiden(p: Player, spec: Map<*, *>): List<String> {

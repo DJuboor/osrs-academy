@@ -455,6 +455,7 @@ object Maiden {
             return linkedMapOf("mode" to mode.name.lowercase(),
                 "fight" to when { over -> "won"; started -> "on"; else -> "not begun: Pass the Barrier to start it" },
                 "you" to when { p in fallen -> "fallen, out until it ends"; inside(p.location) -> "inside"; else -> "outside the barrier" },
+                "her" to if (over) null else at(maiden.location) + mapOf("size" to maiden.size(), "hp" to maiden.skills.lifepoints, "maxHp" to maiden.skills.maximumLifepoints),
                 "changesAt" to THRESHOLDS.drop(stage).map { "$it%" },
                 "healedHer" to healed,
                 "bloodLanding" to thrown?.let { (tiles, tick) -> mapOf("ticks" to tick - GameWorld.ticks, "tiles" to tiles.map(::at)) },
