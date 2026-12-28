@@ -35,7 +35,7 @@
 |-
 | [[Paladin]] || 70 || {{XP here|151.75}} || {{World|food_safe|70|50|150}} || 3 || 80 coins and 2 chaos runes || East Ardougne
 |-
-| [[Gnome]] || 75 || {{XP here|198.5}} || {{World|food_safe|75|8|120}} || 1 || 300 coins, or gold ore, a fire orb and the like || the Tree Gnome Stronghold
+| [[Gnome]] || 75 || {{XP here|198.5}} || {{World|food_safe|75|8|120}} || 1 || 300 coins, or ⟦when osrs_loot_odds⟧arrow shafts, a swamp toad, ⟦else⟧⟦end⟧gold ore, a fire orb and the like || the Tree Gnome Stronghold
 |-
 | [[Hero]] || 80 || {{XP here|273.3}} || {{World|food_safe|80|6|100}} || 6 || 200 to 300 coins, or death runes, a blood rune, a diamond || East Ardougne
 |-

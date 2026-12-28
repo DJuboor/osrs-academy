@@ -73,6 +73,12 @@ class QuizMasterDialogueFile : DialogueLabeller() {
                 WeightedItem(Items.STEEL_PLATEBODY_1119, 1, 1, 1.0, false),
                 WeightedItem(Items.NATURE_RUNE_561, 20, 20, 1.0, false),
         )
+
+        fun giveItem(player: Player) {
+            val prize = if (OsrsRewards.on) OsrsRewards.quiz(player) else tableRoll.roll()[0]
+            if (prize == null) sendMessage(player, "Your prize is an empty box!")
+            else addItemOrDrop(player, prize.id, prize.amount) // the amount too: the nature runes paid 1
+        }
     }
 
 
@@ -132,7 +138,7 @@ class QuizMasterDialogueFile : DialogueLabeller() {
         label("item")
         exec { player, _ ->
             queueScript(player, 0, QueueStrength.SOFT) { _ ->
-                addItemOrDrop(player, tableRoll.roll()[0].id)
+                giveItem(player)
                 return@queueScript stopExecuting(player)
             }
         }

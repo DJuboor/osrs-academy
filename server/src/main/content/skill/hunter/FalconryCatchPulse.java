@@ -117,6 +117,8 @@ public final class FalconryCatchPulse extends SkillPulse<NPC> {
 			final NPC falcon = NPC.create(5094, node.getLocation());
 			falcon.setAttribute("falcon:owner", player.getUsername());
 			falcon.setAttribute("falcon:catch", falconCatch);
+			falcon.setAttribute("falcon:prey", node); // academy: back once the falcon has left it (HunterPace)
+			HunterPace.backIn(node, 100 + HunterPace.KEBBIT_BACK);
 			falcon.init();
 			HintIconManager.registerHintIcon(player, falcon);
 			playAudio(player, Sounds.HUNTING_FALCON_SWOOP_2634, 10, 1, node.getLocation(), 12);
@@ -131,6 +133,7 @@ public final class FalconryCatchPulse extends SkillPulse<NPC> {
 					projectile.send();
 					player.getPacketDispatch().sendMessage("Your falcon has left its prey. You see it heading back toward the falconer.");
 					falcon.clear();
+					HunterPace.backIn(node, HunterPace.KEBBIT_BACK); // academy
 					return true;
 				}
 			});

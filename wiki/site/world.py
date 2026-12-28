@@ -52,7 +52,14 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             # and skilling tasks from a skill's three highest tiers (ServerConstants.SKILLING_TOP_TIERS)
             "skilling_top_tiers": False,
             # and skilling tasks as rewarding and as mixed as Slayer's (ServerConstants.SKILLING_LIKE_SLAYER)
-            "skilling_like_slayer": False}
+            "skilling_like_slayer": False,
+            # and the Skilling master's satchel: whether it banks a Thieving task's haul, and its bonus haul's top chance in
+            # percent (ServerConstants.SATCHEL_THIEVING, SATCHEL_BONUS_MAX)
+            "satchel_thieving": True, "satchel_bonus_max": 15,
+            # and random events, five marks' pockets and the Fishing Trawler paying as in OSRS (OSRS_RANDOM_REWARDS, OSRS_LOOT_ODDS)
+            "osrs_random_rewards": False, "osrs_loot_odds": False,
+            # and Hunter at the real game's pace: a deadfall stands beside other traps (ServerConstants.HUNTER_OSRS_PACE)
+            "hunter_osrs_pace": False}
 TICK_MS = {6: 400, 7: 100}  # worldconf.TICK_MS by world id
 # where a world's preset differs from prod's Express on a dial in DEFAULTS: dev runs Research (presets.json)
 WORLD_DIALS = {7: {"skill_success_multiplier": 2.0, "slayer_points": 20.0, "farming_growth": 10.0, "skill_xp": {},
@@ -534,6 +541,9 @@ FUNCS: dict[str, Callable[..., str]] = {
     "task_points": lambda d, base: num(int(base * d["slayer_points"]) if d["slayer_points"] > 1 else base),  # SlayerManager
     "master_points": lambda d, master, which=0: num(master_points(d, master, which)),
     "skilling_points": lambda d, level, times=1: num(skilling_points(d, level, times)),
+    # the satchel's bonus haul (Satchel.bonusChance): its top chance in percent, and the tasks in a row that reach it
+    "satchel_bonus_max": lambda d: num(d["satchel_bonus_max"]),
+    "satchel_bonus_streak": lambda d: num(math.ceil((d["satchel_bonus_max"] - 1) / 0.5)),
     "point_price": lambda d, authentic: num(point_price(d, authentic)),
     "goods_price": lambda d, authentic: num(goods_price(d, authentic)),
     "task_size": lambda d, n, least=5: num(n if d["slayer_task_size"] == 1 else max(least, math.floor(n * d["slayer_task_size"] + 0.5))),  # Scaling.count

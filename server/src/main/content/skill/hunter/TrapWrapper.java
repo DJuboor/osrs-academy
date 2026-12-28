@@ -94,6 +94,12 @@ public final class TrapWrapper {
 	 */
 	private int ticks;
 
+	/**
+	 * The tick it was set, and the creature it is drawing in (academy: HunterPace).
+	 */
+	private final int setAt = GameWorld.getTicks();
+	private core.game.node.entity.npc.NPC drawn;
+
 	private HunterManager instance;
 
 	/**
@@ -123,7 +129,20 @@ public final class TrapWrapper {
 			}
 			return true;
 		}
+		HunterPace.look(this); // academy
 		return false;
+	}
+
+	public int getSetAt() {
+		return setAt;
+	}
+
+	public core.game.node.entity.npc.NPC getDrawn() {
+		return drawn;
+	}
+
+	public void setDrawn(core.game.node.entity.npc.NPC drawn) {
+		this.drawn = drawn;
 	}
 
 	/**
@@ -336,7 +355,7 @@ public final class TrapWrapper {
 	 */
 	public void setReward(TrapNode reward) {
 		this.reward = reward;
-		this.addItem(reward.getRewards());
+		this.addItem(HunterPace.loot(type, reward.getRewards())); // academy
 	}
 
 	/**

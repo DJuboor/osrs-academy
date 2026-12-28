@@ -13,7 +13,7 @@ The Mysterious Old Man hands you a strange box. Open it: the box shows shapes wi
 While you chop, the tree can come alive as an Ent. Its "Chop down" option shows in yellow and it has a yellow dot on the minimap. Stop chopping: an axe that strikes an Ent breaks (Bob in Lumbridge repairs broken axes, free up to steel). After a minute it is a tree again.
 
 == Gravedigger ==
-Leo takes you to a graveyard with five graves, each with the wrong coffin. Take each coffin, Check it to see its owner's tools, Read the gravestones to see whose grave each is, and put every coffin in the matching grave. The mausoleum banks items you don't need. Talk to Leo. Reward: one zombie outfit piece or one of the Zombie Walk and Zombie Dance emotes you don't have yet; 500 coins once you have all seven.
+Leo takes you to a graveyard with five graves, each with the wrong coffin. Take each coffin, Check it to see its owner's tools, Read the gravestones to see whose grave each is, and put every coffin in the matching grave. The mausoleum banks items you don't need. Talk to Leo. Reward: ⟦when osrs_random_rewards⟧two zombie outfit pieces⟦else⟧one zombie outfit piece⟦end⟧ or one of the Zombie Walk and Zombie Dance emotes you don't have yet; ⟦when osrs_random_rewards⟧an experience lamp⟦else⟧500 coins⟦end⟧ once you have all seven.
 
 == Pinball ==
 Tag the pillar with the glowing rings around its base: one point. Tagging any other pillar resets your score. At 10 points, leave by the cave exit for 5 noted sapphires, emeralds or rubies, or 2 or 3 noted diamonds, and the Pinball Wizard tune. Try to leave early and the trolls Tilt and Flippa knock you back.
@@ -22,7 +22,7 @@ Tag the pillar with the glowing rings around its base: one point. Tagging any ot
 Say you'll help ("Ooh, a bee hive. I'll help you.") and the bee keeper takes you to his field. On the beehive screen, click a part of the hive, move it with the arrows, and stack the four parts in the middle of the screen in the order the EXAMPLE box shows (lid at the top, legs at the bottom). Then press Build. Get it right for some flax. You have six tries; on the sixth wrong one the bees chase you off with nothing.
 
 == Grab the Evil Twin ==
-Molly takes you to her room. Look at her carefully: her twin is dressed exactly the same. Go through the door, use the control panel, move the claw with the arrows until the glowing mark is under the girl who looks like Molly, and press Grab. You have two tries. Catch the twin and talk to Molly for 1 to 5 noted uncut gems. Catch two innocent girls and Molly teleports you away.
+Molly takes you to her room. Look at her carefully: her twin is dressed exactly the same. Go through the door, use the control panel, move the claw with the arrows until the glowing mark is under the girl who looks like Molly, and press Grab. You have two tries. Catch the twin and talk to Molly for ⟦when osrs_random_rewards⟧2 to 4⟦else⟧1 to 5⟦end⟧ noted uncut gems. Catch two innocent girls and Molly teleports you away.
 
 == Kiss the Frog ==
 A frog herald and a ring of frogs appear: the royal frog wants a kiss. Talk to the herald, then talk to the royal frog (the one with the crown) and kiss it. The prince or princess gives you a frog token: Thessalia in Varrock trades it for a frog mask or the royal frog outfit. Ignore the herald and you are sent to Frogland instead, with no token (you do unlock the Frogland tune); talk to the royal frog there to leave.

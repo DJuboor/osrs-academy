@@ -158,7 +158,8 @@ object Pinball {
         removeAttributes(player, ATTR_SCORE, ATTR_LIT)
         returnPlayer(player)
         RandomEventInstance.finish(player)
-        val (gem, amount) = when (RandomFunction.random(4)) {
+        val osrs = if (OsrsRewards.on) OsrsRewards.PINBALL.roll(player)[0] else null
+        val (gem, amount) = if (osrs != null) osrs.id to osrs.amount else when (RandomFunction.random(4)) {
             0 -> Items.SAPPHIRE_1608 to 5
             1 -> Items.EMERALD_1606 to 5
             2 -> Items.RUBY_1604 to 5

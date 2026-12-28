@@ -409,6 +409,27 @@ class ServerConstants {
          *  by the level and a tenth of their XP again on finishing. It takes the place of SKILLING_TOP_TIERS and SKILLING_POINTS_BY_LEVEL */
         @JvmField
         var SKILLING_LIKE_SLAYER = false
+        /** academy: whether the Skilling master's satchel banks what is stolen on a Thieving task, as it does the other skills'
+         *  resources (world.satchel_thieving; content.skill.Satchel.stolen); off, it goes to the inventory */
+        @JvmField
+        var SATCHEL_THIEVING = true
+        /** academy: the most, in percent, the satchel's bonus haul chance grows to, 0.5 a task in a row from 1
+         *  (world.satchel_bonus_max, 1 to 100; content.skill.Satchel.bonusChance) */
+        @JvmField
+        var SATCHEL_BONUS_MAX = 15
+        /** academy: whether the random events pay what they pay in OSRS today, and come as seldom, every one to two hours
+         *  (world.osrs_random_rewards; content.event.random.OsrsRewards); off, the tables they had, every 30 to 90 minutes */
+        @JvmField
+        var OSRS_RANDOM_REWARDS = false
+        /** academy: whether the loot that was far more generous than OSRS's has OSRS's odds (world.osrs_loot_odds): five marks'
+         *  pockets (content.skill.thieving.OsrsPickpockets) and the Fishing Trawler's key halves and caskets; off, as it was */
+        @JvmField
+        var OSRS_LOOT_ODDS = false
+        /** academy: whether Hunter goes at the real game's pace (world.hunter_osrs_pace; content.skill.hunter.HunterPace): a set trap
+         *  looks for creatures and draws them in, caught ones are back sooner, and a deadfall stands beside other traps; off, the
+         *  source engine's, whose creatures seldom make for a trap */
+        @JvmField
+        var HUNTER_OSRS_PACE = false
         /** academy: the staff portal's Player reports tab (world.player_reports): an administrator reads the world's bug
          *  reports and feature requests from its outbox and marks them handled (platform.live.PlayerReports), for a host
          *  whose reports stay on it (no reports_s3) */
