@@ -147,7 +147,7 @@ object NexFight {
         mages.clear()
         killReavers(heal = false)
         infected.clear()
-        spawning = false
+        spawning = false; shielded = false
     }
 
     private fun beginPhase(n: NPC, p: Phase) {
@@ -168,10 +168,10 @@ object NexFight {
         if (p != Phase.BLOOD) killReavers(heal = true)
     }
 
-    /** Called as Nex takes damage: at the phase's threshold its mage turns vulnerable and she shields herself. */
-    fun checkThreshold(n: NPC) {
+    /** Called as any damage lands on Nex, with the [lifepoints] it leaves her: at the phase's threshold its mage turns vulnerable and she shields herself. */
+    fun checkThreshold(n: NPC, lifepoints: Int) {
         if (phase == Phase.ZAROS || shielded) return
-        if (n.skills.lifepoints <= phase.threshold) {
+        if (lifepoints <= phase.threshold) {
             shielded = true
             sendChat(n, phase.aid)
             mages[phase.mage]?.let { mage -> mage.graphics(Graphics(NexIds.SPOT_SUMMON)); mage.properties.combatPulse.stop() }
@@ -617,10 +617,10 @@ class NexBehavior : NPCBehavior(NexIds.NEX) {
     /** The siphon and the line hold for what is no swing's hit too: a ruby bolt's effect, a recoil, a poison. */
     override fun takes(self: NPC, hit: Int, state: BattleState?): Int {
         if (NexFight.siphoning) { self.skills.heal(hit); return 0 }
-        return min(hit, max(0, self.skills.lifepoints - NexFight.phase.threshold))
+        val taken = min(hit, max(0, self.skills.lifepoints - NexFight.phase.threshold))
+        NexFight.checkThreshold(self, self.skills.lifepoints - taken)
+        return taken
     }
-
-    override fun afterDamageReceived(self: NPC, attacker: Entity, state: BattleState) = NexFight.checkThreshold(self)
 
     override fun onDeathStarted(self: NPC, killer: Entity) = NexFight.wrath(self)
 

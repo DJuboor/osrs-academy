@@ -132,6 +132,21 @@ class NexTest {
         }
     }
 
+    /** She shields herself at the line whatever brought her to it; short of it she doesn't. */
+    @Test fun aRecoilToThePhasesLineShieldsNex() {
+        NexFight.reset()
+        val nex = NPC(NexIds.NEX, NexIds.CENTRE).also { it.behavior = content.boss.nex.NexBehavior() }
+        TestUtils.getMockPlayer("nexrecoil").use { p ->
+            fun recoil(hit: Int) = nex.impactHandler.manualHit(p, hit, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+            nex.skills.lifepoints = NexFight.phase.threshold + 30
+            recoil(29)
+            assertFalse(NexFight.shielded, "a point above the line")
+            recoil(10)
+            assertTrue(NexFight.shielded, "at the line")
+        }
+        NexFight.reset()
+    }
+
     @Test fun uniquesAreEarnedGearAndTradeable() {
         repeat(200) { assertTrue(NexLoot.unique() in NexLoot.UNIQUES.map { it.first }) }
         for ((id, _) in NexLoot.UNIQUES) assertTrue(ItemDefinition.forId(id).getConfiguration(ItemConfigParser.TRADEABLE, false), "$id tradeable")
