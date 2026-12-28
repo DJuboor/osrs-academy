@@ -49,7 +49,7 @@ object SkillingPerks {
         val have = Points.SKILLING.balance(player)
         if (have < PICK_SKILL_PRICE) return "Choosing costs $PICK_SKILL_PRICE skilling points; you have $have."
         Points.SKILLING.spend(player, PICK_SKILL_PRICE)
-        SkillingTasks.assign(player, target)
+        SkillingTasks.assign(player, target, paid = true)
         return SkillingMaster.newTaskLine(player)
     }
 }

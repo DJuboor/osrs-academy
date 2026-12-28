@@ -40,6 +40,10 @@ import java.util.concurrent.TimeUnit
  * A developer reads them on their machine (`just bugs inbox`, `pull <id>`) and files one as a GitHub issue with their own login
  * (`just bugs promote <id>`: deploy/issues/bugs.py writes the issue and commits the files to the reports branch).
  *
+ * A report about a bot (its right-click "Report Bug"; source "bot") holds the bot's side instead: report.json's `bot` (what
+ * it runs and is doing, and clues to why), bot.json (its script's or brain's memory, the engine's work for it, its trail),
+ * bot-history.txt, bot-map.txt (the walkable tiles about it), bot-state.json, and the server's lines naming it.
+ *
  * Each account files at most [PER_DAY] a day; a request is at most [MAX_BYTES] and its text [TEXT_MAX] characters
  * (4,000, from 500: at most 16 KB of a request whose screenshot alone is up to 2 MB). Everyone but a developer (a world
  * owner or an administrator) is held to the outbox's caps too.
@@ -49,6 +53,7 @@ object BugReports {
 
     @JvmStatic fun missedRoute(bot: core.game.node.entity.player.Player, to: core.game.world.map.Location?) {
         if (to == null || platform.bots.NameIcon.kind(bot) !in platform.bots.NameIcon.BOT..platform.bots.NameIcon.RESIDENT) return
+        platform.bots.BotLog.noPath(bot, to)
         val from = bot.location
         bot.setAttribute(ROUTE_MISS, listOf(core.game.world.GameWorld.ticks, from.x, from.y, from.z, to.x, to.y, to.z))
     }
@@ -121,7 +126,7 @@ object BugReports {
         try {
             val screens = (b["screens"] as? List<*>).orEmpty().mapNotNull { (it as? String)?.let { s -> try { Base64.getDecoder().decode(s) } catch (e: IllegalArgumentException) { null } } }.take(12)
             if (b["bot"] is String) {
-                val id = file(player, b["text"]?.toString().orEmpty(), "bot", address = Access.address(ex),
+                val id = file(player, b["text"]?.toString().orEmpty(), "bot", screen = screen, address = Access.address(ex),
                     bot = b["bot"].toString(), trail = b["trail"]?.toString().orEmpty())
                 return Http.json(ex, mapOf("id" to id))
             }
@@ -182,26 +187,44 @@ object BugReports {
         if (!developer) take(name)
         if (!developer) ReportOutbox.take(name, address)
         if (bot != null) {
-            // Only a visible machine's route. Never attach the reporter's save, chat, screenshots or log.
+            // The bot's own side of it (platform.bots.BotLog), never the reporter's save, chat or log. Who reported it, and
+            // their screen, go with it only where the reports stay on the host for its staff (world.player_reports).
+            val kept = core.ServerConstants.PLAYER_REPORTS
             val target = bot.take(32)
             val path = trail.take(1024).split(" / ").filter { it.matches(Regex("[0-9]{1,5},[0-9]{1,5},[0-3]")) }.takeLast(32)
-            val (route, at) = game {
+            val files = LinkedHashMap<String, ByteArray>()
+            fun add(file: String, body: () -> String?) { (try { body() } catch (e: Exception) { "not read: $e" })?.takeIf { it.isNotEmpty() }?.let { files[file] = it.toByteArray() } }
+            val (about, at) = game {
                 val p = Repository.getPlayerByName(name) ?: throw Refused("log in to report a bot", 400)
-                val other = Repository.getPlayerByName(target)
-                var miss: List<Int>? = null
-                val goal = if (other != null && p.location.withinDistance(other.location, 32)
-                    && platform.bots.NameIcon.kind(other) in platform.bots.NameIcon.BOT..platform.bots.NameIcon.RESIDENT) {
-                    miss = other.getAttribute<List<Int>?>(ROUTE_MISS, null)?.takeIf { core.game.world.GameWorld.ticks - it.first() in 0..100 }
-                    val steps = other.walkingQueue.queue
-                    if (steps.isEmpty()) null else listOf(other.location.x + steps.sumOf { it.diffX }, other.location.y + steps.sumOf { it.diffY }, other.location.z)
-                } else null
-                mapOf("name" to target, "observedTiles" to path, "queuedDestination" to goal, "lastFailureTickFromTo" to miss) to world()
+                val log = platform.bots.BotLog.find(target, p.location)
+                val left = if (log == null) platform.bots.BotLog.left(target) else null
+                val other = log?.bot
+                val miss = other?.getAttribute<List<Int>?>(ROUTE_MISS, null)?.takeIf { core.game.world.GameWorld.ticks - it.first() in 0..100 }
+                if (log != null) {
+                    add("bot.json") { JSONValue.toJSONString(platform.bots.BotLog.detail(log)) }
+                    add("bot-history.txt") { platform.bots.BotLog.history(log.all()) }
+                    if (log.bot.isActive) {
+                        add("bot-map.txt") { platform.bots.BotLog.map(log) }
+                        add("bot-state.json") { JSONValue.toJSONString(state(log.bot) - setOf("setup", "bank", "quests", "varps", "savedVarps")) }
+                    }
+                    log.bot.takeIf { it.session is platform.agent.AgentSession }?.let { Agents.get(log.name) }?.let { a -> add("agent.jsonl") { events(a) } }
+                }
+                if (left != null) {
+                    add("bot.json") { JSONValue.toJSONString(left.detail) }
+                    add("bot-history.txt") { platform.bots.BotLog.history(left.events) }
+                    if (left.trained) Agents.get(left.name)?.let { a -> add("agent.jsonl") { events(a) } }
+                }
+                (log?.let { platform.bots.BotLog.summary(it) } ?: left?.let { platform.bots.BotLog.summary(it) } ?: mapOf("name" to target, "clues" to listOf("The world has no bot of this name now, nor had one in the last 5 minutes."))) +
+                    mapOf("observedTiles" to path, "lastFailureTickFromTo" to miss) to world()
             }
+            add("server.log") { serverLog(Live.key(target)).joinToString("\n") }
+            if (kept && screen != null) files["screen.png"] = screen
+            val shrunk = ReportOutbox.shrink(files)
             val id = id("bot")
-            val data = mapOf("id" to id, "player" to "", "kind" to BUG, "source" to "bot", "text" to said,
-                "time" to java.time.Instant.ofEpochMilli(now()).toString(), "world" to at, "bot" to route, "files" to listOf("report.json"))
+            val data = mapOf("id" to id, "player" to if (kept) name else "", "kind" to BUG, "source" to "bot", "text" to said,
+                "time" to java.time.Instant.ofEpochMilli(now()).toString(), "world" to at, "bot" to about, "files" to listOf("report.json") + shrunk.keys)
             if (!dry) {
-                ReportOutbox.write(id, linkedMapOf("report.json" to JSONValue.toJSONString(data).toByteArray()))
+                ReportOutbox.write(id, linkedMapOf("report.json" to JSONValue.toJSONString(data).toByteArray()) + shrunk)
                 Agents.onGame { Repository.getPlayerByName(name)?.sendMessage(SENT) }
             }
             return id

@@ -65,6 +65,7 @@ class GeneralBotCreator {
         var ticks = 0
         init {
             botScript.init(isPlayer)
+            if (!isPlayer) platform.bots.BotLog.script(botScript.bot, this) // academy: for a report about it
         }
         var randomDelay = 0
         private val progress = WalkProgress()
@@ -90,6 +91,7 @@ class GeneralBotCreator {
                     !bot.locks.isMovementLocked && progress.pacing(here)
                 if (pacing || getWorldTicks() - lastBotMoveTicks > 5) {
                     pulse.stop()
+                    platform.bots.BotLog.gaveUp(bot, if (pacing) "stopped: it walked to and fro" else "stopped a walk to ${platform.bots.BotLog.describe(pulse.walkGoal())} that did not move it for 5 ticks")
                     progress.reset()
                     lastBotLocation = null
                     if (pacing) {
@@ -142,7 +144,9 @@ class GeneralBotCreator {
                     }
                 }
 
-                botScript.tick()
+                platform.bots.BotLog.of(botScript.bot)?.decided = getWorldTicks()
+                // academy: an error ends the script for good (Pulse.update), and the bot stands there: its log says so
+                try { botScript.tick() } catch (e: Exception) { platform.bots.BotLog.error(botScript.bot, e); throw e }
             }
             return false
         }

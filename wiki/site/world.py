@@ -46,7 +46,11 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             # a host's own switch, not a preset's dial (ServerConstants.TASKS_IN_PERSON): new tasks only from the masters
             "tasks_in_person": False,
             # and Green thumb only for what is planted on a Farming task (ServerConstants.GREEN_THUMB_ON_TASK)
-            "green_thumb_on_task": False}
+            "green_thumb_on_task": False,
+            # and skilling tasks that pay by the level in their skill (ServerConstants.SKILLING_POINTS_BY_LEVEL)
+            "skilling_points_by_level": False,
+            # and skilling tasks from a skill's three highest tiers (ServerConstants.SKILLING_TOP_TIERS)
+            "skilling_top_tiers": False}
 TICK_MS = {6: 400, 7: 100}  # worldconf.TICK_MS by world id
 # where a world's preset differs from prod's Express on a dial in DEFAULTS: dev runs Research (presets.json)
 WORLD_DIALS = {7: {"skill_success_multiplier": 2.0, "slayer_points": 20.0, "farming_growth": 10.0, "skill_xp": {},
@@ -324,6 +328,17 @@ def master_points(d: dict, master: float, which: float = 0) -> int:
     return TASK_POINTS[int(master)][int(which)]
 
 
+SKILLING_POINTS = ((85, 12), (70, 10), (40, 4), (20, 2), (1, 1))  # by the level in the task's skill (SkillingTasks.base)
+
+
+def skilling_points(d: dict, level: float, times: float = 1) -> int:
+    """Skilling points a task pays at a level in its skill; times 5, 15, 25 or 50 for every 10th, 50th, 100th or 1,000th
+    in a row (SkillingTasks.points), times the slayer_points dial where it is above 1. 10 at every level without
+    skilling_points_by_level."""
+    base = next(p for least, p in SKILLING_POINTS if level >= least) if d["skilling_points_by_level"] else 10
+    return int(base * times * max(1, d["slayer_points"]))
+
+
 def _tidy(price: float) -> int:
     """Scaling.tidy: a price to two significant figures (4,575 is 4,600); under 100, to the coin (half up)."""
     if price < 100:
@@ -513,6 +528,7 @@ FUNCS: dict[str, Callable[..., str]] = {
     "slayer_points": lambda d: num(max(1.0, d["slayer_points"])),
     "task_points": lambda d, base: num(int(base * d["slayer_points"]) if d["slayer_points"] > 1 else base),  # SlayerManager
     "master_points": lambda d, master, which=0: num(master_points(d, master, which)),
+    "skilling_points": lambda d, level, times=1: num(skilling_points(d, level, times)),
     "point_price": lambda d, authentic: num(point_price(d, authentic)),
     "goods_price": lambda d, authentic: num(goods_price(d, authentic)),
     "task_size": lambda d, n, least=5: num(n if d["slayer_task_size"] == 1 else max(least, math.floor(n * d["slayer_task_size"] + 0.5))),  # Scaling.count

@@ -40,3 +40,13 @@ def test_the_world_knows_the_actions():
     kt = (HERE.parent / "server" / "src" / "main" / "platform" / "live" / "PlayerReports.kt").read_text()
     for action in ACTIONS:
         assert re.search(rf'"{action}" to Staff\.Action\(2,', kt), action
+
+
+def test_a_bots_report_names_its_sender_and_shows_the_bots_side():
+    js = (HERE / "static" / "player-reports.js").read_text()
+    page = (HERE / "pages" / "admin.html").read_text()
+    kt = (HERE.parent / "server" / "src" / "main" / "platform" / "bots" / "BotLog.kt").read_text()
+    assert 'id="pr-bot"' in page and "q('#pr-bot')" in js
+    assert "r.source === 'bot' ? 'not recorded' : 'login screen'" in js, "an old bot report did not come from the login screen"
+    for key in ("name", "kind", "runs", "doing", "goal", "fighting", "at", "place", "clues"):
+        assert re.search(rf"\bb\.{key}\b", js) and f'"{key}" to' in kt, key
