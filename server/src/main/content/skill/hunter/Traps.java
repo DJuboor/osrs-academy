@@ -31,7 +31,7 @@ public enum Traps {
 			new TrapNode(new int[] { 5073 }, 1, 34, new int[] { 19179, 19180 }, new Item[] { new Item(10088, 8), new Item(9978), new Item(526) }, new CatchRate(100, 420)),
 			new TrapNode(new int[] { 5075 }, 5, 48, new int[] { 19183, 19184 }, new Item[] { new Item(10090, 8), new Item(9978), new Item(526) }, new CatchRate(92, 400)),
 			new TrapNode(new int[] { 5076 }, 9, 61, new int[] { 19185, 19186 }, new Item[] { new Item(10091, 8), new Item(9978), new Item(526) }, new CatchRate(85, 390)),
-			new TrapNode(new int[] { 5074 }, 11, 64.7, new int[] { 19181, 19182 }, new Item[] { new Item(10089, 8), new Item(9978), new Item(526) }, new CatchRate(82, 380)),
+			new TrapNode(new int[] { 5074 }, 11, 64.5, new int[] { 19181, 19182 }, new Item[] { new Item(10089, 8), new Item(9978), new Item(526) }, new CatchRate(82, 380)),
 			new TrapNode(new int[] { 5072 }, 19, 95.2, new int[] { 19177, 19178 }, new Item[] { new Item(10087, 8), new Item(9978), new Item(526) }, new CatchRate(75, 370)),
 			new TrapNode(new int[] { 7031 }, 39, 167, new int[] { 28931, 28930 }, new Item[] { new Item(11525, 8), new Item(9978), new Item(526) }, new CatchRate(49, 320)) {
 		@Override
@@ -179,7 +179,7 @@ public enum Traps {
 	 */
 	public void catchNpc(TrapWrapper wrapper, NPC npc) {
 		final TrapNode trapNode = forNpc(npc);
-		if (trapNode == null || !trapNode.canCatch(wrapper, npc) || !settings.canCatch(wrapper, npc)) {
+		if (trapNode == null || !HunterPace.armed(wrapper) /* academy */ || !trapNode.canCatch(wrapper, npc) || !settings.canCatch(wrapper, npc)) {
 			return;
 		}
 		settings.catchNpc(wrapper, trapNode, npc);

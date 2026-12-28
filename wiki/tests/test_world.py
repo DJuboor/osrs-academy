@@ -229,3 +229,10 @@ def test_a_page_says_one_thing_with_a_dial_on_and_another_with_it_off():
     dials = [(True, False), (False, True), (False, False)]
     assert [world.fill(inside, {**world.DEFAULTS, "quests_complete": q, "skilling_top_tiers": t}) for q, t in dials] == ["a", "bc", "bd"]
     assert world.fill("⟦when no_such_dial⟧a⟦else⟧b⟦end⟧", world.DEFAULTS).startswith("⟦when")  # and the build stops on it
+
+
+def test_a_deadfall_beside_other_traps_only_at_the_real_pace():
+    line = next(l for l in (Path(__file__).parents[1] / "pages" / "Hunter.wikitext").read_text().splitlines() if "[[Deadfall]]" in l)
+    on = world.merged({"world_id": 6, "hunter_osrs_pace": True})
+    assert "beside other kinds of trap" in world.fill(line, on) and "⟦" not in world.fill(line, on)
+    assert "no other trap of yours" in world.fill(line, world.DEFAULTS)

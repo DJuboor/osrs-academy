@@ -425,6 +425,11 @@ class ServerConstants {
          *  pockets (content.skill.thieving.OsrsPickpockets) and the Fishing Trawler's key halves and caskets; off, as it was */
         @JvmField
         var OSRS_LOOT_ODDS = false
+        /** academy: whether Hunter goes at the real game's pace (world.hunter_osrs_pace; content.skill.hunter.HunterPace): a set trap
+         *  looks for creatures and draws them in, caught ones are back sooner, and a deadfall stands beside other traps; off, the
+         *  source engine's, whose creatures seldom make for a trap */
+        @JvmField
+        var HUNTER_OSRS_PACE = false
         /** academy: the staff portal's Player reports tab (world.player_reports): an administrator reads the world's bug
          *  reports and feature requests from its outbox and marks them handled (platform.live.PlayerReports), for a host
          *  whose reports stay on it (no reports_s3) */

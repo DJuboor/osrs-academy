@@ -287,6 +287,9 @@ public class TrapSetting {
 
 			@Override
 			public boolean pulse() {
+				if (!HunterManager.getInstance(player).getTraps().contains(wrapper)) { // academy: its owner logged out as it fell
+					return true;
+				}
 				switch (++counter) {
 				case 2:
 					handleCatch(counter, wrapper, node, npc, success);
@@ -294,6 +297,7 @@ public class TrapSetting {
 						int transformId = getTransformId(wrapper, node);
 						npc.setAttribute("hunter", GameWorld.getTicks() + 6);
 						npc.finalizeDeath(player);
+						HunterPace.backIn(npc, HunterPace.back(wrapper.getType(), npc.getId())); // academy
 						if (transformId != -1) {
 							wrapper.setObject(getTransformId(wrapper, node));
 						}

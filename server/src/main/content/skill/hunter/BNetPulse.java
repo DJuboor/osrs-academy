@@ -117,7 +117,11 @@ public final class BNetPulse extends SkillPulse<NPC> {
 			node.finalizeDeath(player);
 			type.reward(player, node, bareHand);
 			content.skill.LikeSlayer.caught(player, node.getId(), 0); // academy: the Skilling master's task
-			node.setAttribute("dead", GameWorld.getTicks() + 10);
+			boolean butterfly = !(type instanceof ImplingNode); // academy
+			if (butterfly) {
+				HunterPace.backIn(node, HunterPace.BUTTERFLY_BACK);
+			}
+			node.setAttribute("dead", GameWorld.getTicks() + (HunterPace.getOn() && butterfly ? HunterPace.BUTTERFLY_BACK : 10));
 		} else {
 			node.moveStep();
 		}
