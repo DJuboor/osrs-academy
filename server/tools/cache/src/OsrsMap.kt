@@ -331,7 +331,7 @@ object OsrsMap {
      */
     /** The overlay of [ours] (as the map holds it, id + 1, at most [max]) nearest [rgb]. */
     fun nearestOverlay(ours: Map<Int, ByteArray>, rgb: Int, max: Int): Int =
-        ours.entries.filter { it.key + 1 <= max }.mapNotNull { e -> colour(e.value, "over")?.let { e.key to distance(it, rgb) } }
+        ours.entries.filter { it.key + 1 <= max && it.key != TOB_CARPET }.mapNotNull { e -> colour(e.value, "over")?.let { e.key to distance(it, rgb) } }
             .minByOrNull { it.second }!!.first + 1
 
     fun floors(osrsDir: Path, kind: String, ours: Map<Int, ByteArray>, max: Int): (Int) -> Int = { raw ->
@@ -340,7 +340,7 @@ object OsrsMap {
         when {
             want == null -> raw.also { check(raw - 1 in ours) { "$kind ${raw - 1}: no colour and none here" } }
             raw <= max && same != null && distance(same, want) <= 3 * 24 * 24 -> raw
-            else -> ours.entries.filter { it.key + 1 <= max }.mapNotNull { e -> colour(e.value, kind)?.let { e.key to distance(it, want) } }
+            else -> ours.entries.filter { it.key + 1 <= max && it.key != TOB_CARPET }.mapNotNull { e -> colour(e.value, kind)?.let { e.key to distance(it, want) } }
                 .minByOrNull { it.second }!!.first + 1
         }
     }
@@ -353,6 +353,7 @@ fun editOsrsRegions(root: Path, dryRun: Boolean) {
         fun floors530(group: Int) = cache.list(2, group).asSequence().mapNotNull { f -> cache.readOrNull(2, group, f.id)?.let { f.id to it } }.toMap()
         val underlays530 = floors530(1)
         val overlays530 = floors530(4)
+        if (!dryRun) cache.write(2, 4, TOB_CARPET, Unpooled.wrappedBuffer(Pieces.read(osrsDir.resolve("floor/over/102.dat"))))
         val keys = MapKeys(root)
         fun file(name: String) = Pieces.read(osrsDir.resolve(name))
         // each OSRS loc placed, a multiloc as its first child (or the one its port [OsrsRegion.shows])
@@ -399,6 +400,8 @@ fun editOsrsRegions(root: Path, dryRun: Boolean) {
             // minimap-only overlays that leave a black void on tiles with no underlay.
             val osrsTiles = OsrsMap.terrain(file("map/${port.from}.terrain.dat"), under) { raw ->
                 when {
+                    port.region in setOf(14641, 14642) && raw - 1 in TOB_SEA -> 112 // sea, as south of Meiyerditch in 14385
+                    port.region == 13382 && raw - 1 == 102 -> TOB_CARPET + 1
                     raw - 1 !in OSRS_WATER -> over(raw)
                     port.region == 8495 && raw - 1 !in 579..582 -> 112 // sea, continuing 8496's overlay 111
                     port.region in setOf(8495, 8751, 7720, 7721) -> 85 // swamp, as in 8752 and 9008

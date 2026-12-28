@@ -349,6 +349,11 @@ val TOB_REGIONS = listOf(
         ids = mapOf(32653 to 45044, 32655 to 45045, 32656 to 45046, 32665 to 45047, 32666 to 45048, 32987 to 45049, 32554 to 45050, 32555 to 45051, 42523 to 45052, 32548 to 45053, 38092 to 45054)),
 )
 
+/** The overlay of Verzik's carpet, OSRS's 102: none of 530's is near its purple but one that is seen through. Past 601's (Rs601Textures.OVERLAYS). */
+const val TOB_CARPET = 220
+/** OSRS's overlays of the sea round Ver Sinhaza, by depth. */
+val TOB_SEA = setOf(504, 507, 510, 513, 516)
+
 /**
  * OSRS's sounds for them (osrs/synth), from 10200 in this order: where 530 has the id at all it is another sound. The
  * Maiden's blood attack, her tornado's two, her death's three, a Nylocas Matomenos's death's three, the tornado as it
