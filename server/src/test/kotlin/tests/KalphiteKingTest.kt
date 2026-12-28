@@ -343,6 +343,23 @@ class KalphiteKingTest {
         } } }
     }
 
+    @Test fun anIronmanWhoHitHimHardestCostsNobodyTheirRoll() {
+        TestUtils.getMockPlayer("kk-iron", core.game.node.entity.player.link.IronmanMode.STANDARD).use { iron -> TestUtils.getMockPlayer("kk-mate").use { mate ->
+            val lair = KalphiteKing.open()
+            try {
+                for (p in listOf(iron, mate)) lair.join(p)
+                lair.begin()
+                val k = lair.king!!
+                k.behavior = KalphiteKing.Behavior() // as ClassScanner registers it
+                k.impactHandler.playerImpactLog[iron.details.uid] = 1950
+                k.impactHandler.playerImpactLog[mate.details.uid] = 650
+                GroundItemManager.getItems().clear()
+                k.handleDrops(iron, iron)
+                for (p in listOf(iron, mate)) Assertions.assertTrue(GroundItemManager.getItems().any { it.dropper === p }, "${p.name}'s roll")
+            } finally { lair.end(); GroundItemManager.getItems().clear() }
+        } }
+    }
+
     @Test fun aDeathInTheLairLeavesItsGraveInTheHivesGraveyardAndASeatsIsSafe() {
         TestUtils.getMockPlayer("kk-dies", rights = Rights.REGULAR_PLAYER).use { p -> TestUtils.getMockPlayer("kk-seat-dies", rights = Rights.REGULAR_PLAYER).use { q ->
             val lair = KalphiteKing.enter(p)

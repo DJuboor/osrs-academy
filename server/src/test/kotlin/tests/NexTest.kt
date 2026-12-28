@@ -173,6 +173,19 @@ class NexTest {
         assertTrue(secondMayAttackAt(NexIds.CENTRE), "in her chamber a second player attacks her too")
     }
 
+    /** OSRS: "Ironmen are eligible for drops from Nex when defeating it alongside other players." */
+    @Test fun anIronmanWhoHitHerHardestCostsNobodyTheirShare() {
+        val iron = TestUtils.getMockPlayer("nexiron", core.game.node.entity.player.link.IronmanMode.STANDARD); val mate = TestUtils.getMockPlayer("nexmate")
+        val nex = NPC(NexIds.NEX, NexIds.CENTRE).also { it.behavior = content.boss.nex.NexBehavior() } // as ClassScanner registers it
+        try {
+            nex.impactHandler.playerImpactLog[iron.details.uid] = 2000
+            nex.impactHandler.playerImpactLog[mate.details.uid] = 1400
+            GroundItemManager.getItems().clear()
+            nex.handleDrops(iron, iron)
+            for (p in listOf(iron, mate)) assertTrue(GroundItemManager.getItems().any { it.dropper === p }, "${p.name}'s share")
+        } finally { GroundItemManager.getItems().clear(); iron.close(); mate.close() }
+    }
+
     @Test fun aDeathToNexLeavesTheGraveInTheSafeRoom() {
         TestUtils.getMockPlayer("nexgrave").use { p ->
             fun grave(at: Location) = core.game.node.entity.combat.graves.GraveController.graveLocation(p, at)
