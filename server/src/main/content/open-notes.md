@@ -276,3 +276,13 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 
 - The OSRS wiki gives each log's level, of Crafting and of Firemaking both, and not what the site says to who lacks one: the
   words are ours. OSRS has no eucalyptus; its 68 is from the RuneScape wiki's table of Crafting levels.
+
+## minigame/pestcontrol: how far torchers and defilers reach
+
+- The OSRS and RuneScape wikis say both attack from a long distance and over walls, with no figure. 12 tiles (16 to start
+  a fight) is 2009scape's (5740022).
+
+## core/game/node/entity/combat: the sound of a blocked hit (ArmourBlockAudio.kt)
+
+- Which sound goes with which shield and body is 2009scape's reading of Jagex's sound names (8fbd36f). Armour from later
+  years that no name there matches makes a person's.

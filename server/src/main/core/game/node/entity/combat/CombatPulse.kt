@@ -489,6 +489,8 @@ class CombatPulse(
                             }
                         } else if (state.estimatedHit != 0 && victim is Player) {
                             playHurtAudio(victim.asPlayer())
+                        } else if (victim is Player && (handler.type == CombatStyle.MELEE || handler.type == CombatStyle.RANGE)) {
+                            ArmourBlockAudio.play(victim) // academy: upstream's block sounds
                         }
                         platform.rl.Rolls.with(entity) { // academy: a duel pair's own rolls (a bolt's effect is rolled as it lands)
                             handler.impact(entity, victim, state)
