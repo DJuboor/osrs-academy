@@ -15,6 +15,7 @@ import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
+import core.plugin.Plugin
 import core.tools.RandomFunction
 
 /**
@@ -36,8 +37,14 @@ object Dawnbringer : MagicSwingHandler() {
     /** Half of a swamp trident's, and never under 2. */
     fun max(p: Player) = ((p.skills.getLevel(Skills.MAGIC) / 3 - 2) / 2).coerceAtLeast(2)
 
-    override fun canSwing(entity: Entity, victim: Entity): InteractionType? =
-        if (!entity.location.withinDistance(victim.centerLocation, REACH + victim.size() / 2)) InteractionType.NO_INTERACT else super.canSwing(entity, victim)
+    override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
+        if (!entity.location.withinDistance(victim.centerLocation, REACH + victim.size() / 2)) return InteractionType.NO_INTERACT
+        // a spell's check draws the weapon tab anew, which switches the special bar off: it is left as it was
+        val special = (entity as? Player)?.settings?.isSpecialToggled == true
+        val can = super.canSwing(entity, victim)
+        if (special && !(entity as Player).settings.isSpecialToggled) entity.settings.toggleSpecialBar()
+        return can
+    }
 
     override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
         val p = entity as? Player ?: return -1
@@ -65,7 +72,9 @@ object Dawnbringer : MagicSwingHandler() {
     }
 
     /** Pulsate: only Verzik on her throne can be hurt by it so. */
-    object Pulsate : MagicSwingHandler() {
+    object Pulsate : MagicSwingHandler(), Plugin<Any?> { // a plugin, as the special bar's click asks each special it finds (CombatTabInterface.instantSpec)
+        override fun newInstance(arg: Any?): Plugin<Any?> = this
+        override fun fireEvent(identifier: String?, vararg args: Any?): Any? = null
         override fun canSwing(entity: Entity, victim: Entity) = Dawnbringer.canSwing(entity, victim)
 
         override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {

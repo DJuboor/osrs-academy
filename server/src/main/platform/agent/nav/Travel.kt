@@ -522,7 +522,7 @@ object Nav {
             // the option is handed back below, as before (residents closed the tree's menu and looped: 157 trips). Lines
             // before the menu (Jarvald's question) and after it are clicked on, as a person reads them
             e.pick?.let { want ->
-                if (sent && player.dialogueInterpreter.dialogue != null) {
+                if (sent && (player.dialogueInterpreter.dialogue != null || platform.agent.Tools.dialogueBox(player) != null)) { // a menu a listener sends on its own has no dialogue
                     val agent = platform.agent.Agents.get(player.name)
                     if (agent != null && (platform.agent.Tools.chooseOption(agent, player, want) || platform.agent.Tools.continueLine(agent, player))) return
                     if (legTicks <= PICK_WAIT) return

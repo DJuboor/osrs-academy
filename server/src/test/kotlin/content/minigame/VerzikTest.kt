@@ -75,6 +75,20 @@ class VerzikTest {
         assertEquals(Verzik.THRONE_LOC, getScenery(f.local(30, 36))?.id)
     }
 
+    @Test fun theDawnbringersSpecialIsSwitchedOnByTheBarAndGoesThroughHerShield() = fighting("verz-staff") { p, f ->
+        content.minigame.theatreofblood.Dawnbringer.configure()
+        p.location = f.local(32, 32)
+        p.equipment.replace(core.game.node.item.Item(16678), 3)
+        p.getExtension<core.game.node.entity.combat.equipment.WeaponInterface>(core.game.node.entity.combat.equipment.WeaponInterface::class.java)!!.updateInterface()
+        p.settings.specialEnergy = 100
+        content.interfaces.CombatTabInterface().handle(p, core.game.component.Component(90), 155, 10, -1, -1); go(1)
+        assertTrue(p.settings.isSpecialToggled)
+        val was = f.verzik.skills.lifepoints
+        p.attack(f.verzik); go(8)
+        assertEquals(65, p.settings.specialEnergy)
+        assertTrue(was - f.verzik.skills.lifepoints >= 75, "${was - f.verzik.skills.lifepoints}")
+    }
+
     @Test fun urnbombsMissWhoeverMovesAndASlamThrowsWhoeverIsBeside() = fighting("verz-fly", Mode.ENTRY) { p, f ->
         f.fly()
         p.location = f.local(39, 26)
