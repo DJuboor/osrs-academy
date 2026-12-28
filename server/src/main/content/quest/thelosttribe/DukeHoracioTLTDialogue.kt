@@ -216,6 +216,7 @@ class DukeHoracioTLTDialogue(val questStage: Int) : DialogueFile() {
                         "the cave goblins and tell them I would like to meet with",
                         "their leader to sign it."
                     )
+                    removeAll(player!!, Items.SILVERWARE_5011) // academy: the Duke has it back
                     addItemOrDrop(player!!, Items.PEACE_TREATY_5012)
                     player!!.questRepository.getQuest(Quests.THE_LOST_TRIBE).setStage(player, 50)
                     setVarbit(player!!, 532, 9, true)

@@ -46,6 +46,7 @@ class MistagLTDialogue(val isGreeting: Boolean, val questStage: Int) : DialogueF
                     3 -> npc("I will summon Ur-tag, our headman, at once.").also { stage++ }
                     4 -> {
                         end()
+                        core.api.removeAll(player!!, org.rs09.consts.Items.PEACE_TREATY_5012) // academy: handed over
                         LostTribeCutscene(player!!).start()
                         //ActivityManager.start(player,"Lost Tribe Cutscene",false)
                     }
