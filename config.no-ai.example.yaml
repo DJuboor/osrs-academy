@@ -61,6 +61,8 @@ defaults:
   skilling_like_slayer: true         # skilling tasks as rewarding and as mixed as Slayer's: 200 more of them, even lengths, up to 15 points, XP for finishing; covers the two above
   satchel_thieving: true             # the Skilling master's satchel banks what a Thieving task steals, as it does the other skills' resources
   satchel_bonus_max: 10              # its bonus haul's chance grows from 1% to this many percent with tasks in a row (unset: 15)
+  osrs_random_rewards: true          # random events pay what they pay in OSRS
+  osrs_loot_odds: true               # master farmers, heroes, rogues, H.A.M. members, gnomes and the Fishing Trawler have OSRS's loot odds
   player_reports: true               # the staff portal's Player reports tab: the world's bug reports and ideas, kept on this host
   staff_tools: true                  # its Overview, Players, Bot watch and Gold tabs: who needs a look, account controls, likely bots flagged, whose wealth came from where
   new_account_posts: false           # true: each new account and character to a staff-only Discord channel, coloured by how many share its address

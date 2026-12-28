@@ -64,13 +64,14 @@ class ThievingListeners : InteractionListener {
                 return@on true
             }
 
-            if(!pickpocketData.table.canRoll(player)){
+            val table = OsrsPickpockets.table(pickpocketData, player)
+            if(!table.canRoll(player)){
                 player.sendMessage("You don't have enough inventory space to do that.")
                 return@on true
             }
 
             player.animator.animate(PICKPOCKET_ANIM)
-            val effectiveTable = pickpocketData.table.excluding(*TreasureTrailManager.getInstance(player).heldSlots())
+            val effectiveTable = table.excluding(*TreasureTrailManager.getInstance(player).heldSlots())
             val lootTable = pickpocketRoll(player, pickpocketData.low, pickpocketData.high, effectiveTable)
             if(lootTable == null){
                 node.asNpc().face(player)

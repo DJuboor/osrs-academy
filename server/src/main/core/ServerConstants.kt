@@ -417,6 +417,14 @@ class ServerConstants {
          *  (world.satchel_bonus_max, 1 to 100; content.skill.Satchel.bonusChance) */
         @JvmField
         var SATCHEL_BONUS_MAX = 15
+        /** academy: whether the random events pay what they pay in OSRS today (world.osrs_random_rewards;
+         *  content.event.random.OsrsRewards); off, the tables they had */
+        @JvmField
+        var OSRS_RANDOM_REWARDS = false
+        /** academy: whether the loot that was far more generous than OSRS's has OSRS's odds (world.osrs_loot_odds): five marks'
+         *  pockets (content.skill.thieving.OsrsPickpockets) and the Fishing Trawler's key halves and caskets; off, as it was */
+        @JvmField
+        var OSRS_LOOT_ODDS = false
         /** academy: the staff portal's Player reports tab (world.player_reports): an administrator reads the world's bug
          *  reports and feature requests from its outbox and marks them handled (platform.live.PlayerReports), for a host
          *  whose reports stay on it (no reports_s3) */

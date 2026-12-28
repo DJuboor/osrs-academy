@@ -72,6 +72,8 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # skilling_like_slayer: true: skilling tasks as rewarding and as mixed as Slayer's: 200 more of them, even lengths, up to 15 points, XP for finishing; covers the two above
                                # satchel_thieving: false: the Skilling master's satchel leaves what a Thieving task steals in the backpack
                                # satchel_bonus_max: 10: its bonus haul's chance grows from 1% to 10% with tasks in a row, not to 15%
+                               # osrs_random_rewards: true: random events pay what they pay in OSRS
+                               # osrs_loot_odds: true: master farmers, heroes, rogues, H.A.M. members, gnomes and the Fishing Trawler have OSRS's loot odds
                                # player_reports: true: the staff portal's Player reports tab, for reports kept on the host (no reports_s3)
                                # staff_tools: true: its Overview, Players, Bot watch and Gold tabs: who needs a look, account controls, likely bots flagged for staff,
                                # each player's net worth and where it came from

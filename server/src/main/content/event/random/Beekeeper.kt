@@ -207,7 +207,8 @@ object Beekeeper {
         returnPlayer(player)
         val flax = RandomFunction.random(1, 28)
         addItemOrDrop(player, 1780, flax) // noted flax
-        sendMessage(player, "The bee keeper gives you $flax flax for your help.")
+        if (OsrsRewards.on) addItemOrDrop(player, org.rs09.consts.Items.LAMP_2528)
+        sendMessage(player, "The bee keeper gives you $flax flax${if (OsrsRewards.on) " and a lamp" else ""} for your help.")
     }
 
     /** The sixth wrong hive: the bees sting; the bee keeper teleports the player home with nothing. */

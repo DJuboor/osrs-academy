@@ -344,7 +344,7 @@ object EvilTwin {
         cleanup(player)
         returnPlayer(player)
         val gem = intArrayOf(1624, 1622, 1620, 1618).random() // noted uncut sapphire, emerald, ruby, diamond
-        val amount = RandomFunction.random(1, 6)
+        val amount = if (OsrsRewards.on) RandomFunction.random(2, 5) else RandomFunction.random(1, 6)
         addItemOrDrop(player, gem, amount)
         playJingle(player, CAUGHT_JINGLE)
         sendMessage(player, "Molly's given you $amount noted ${getItemName(gem - 1).lowercase()}${if (amount > 1) "s" else ""}.")

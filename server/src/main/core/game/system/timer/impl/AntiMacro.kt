@@ -149,7 +149,7 @@ class AntiMacro : PersistTimer(0, "antimacro", isAuto = true), Commands {
         }
 
         fun rollEventLoot (player: Player) : ArrayList<Item> {
-            return getEventNpc(player)?.loot?.roll(player) ?: ArrayList()
+            return content.event.random.OsrsRewards.table(getEventNpc(player)?.loot)?.roll(player) ?: ArrayList()
         }
 
         fun getEventNpc (player: Player) : RandomEventNPC? {
