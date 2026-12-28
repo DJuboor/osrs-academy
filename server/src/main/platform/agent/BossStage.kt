@@ -164,7 +164,7 @@ object BossStage {
         Items.WATER_RUNE_555 to 300, Items.BLOOD_RUNE_565 to 100, Items.DEATH_RUNE_560 to 200,
         *SUPERS, Items.PRAYER_POTION4_2434 to 6, Items.SARADOMIN_BREW4_6685 to 3, Items.SUPER_RESTORE4_3024 to 2, Items.SHARK_385 to 8,
         Items.ANCIENT_STAFF_4675 to 1, Items.AHRIMS_ROBETOP_4712 to 1, Items.AHRIMS_ROBESKIRT_4714 to 1) +
-        mapOf("spellbook" to "ancient", "quests" to mapOf("The Fremennik Isles" to 100, "Recipe for Disaster" to 100, "Desert Treasure" to 100)))
+        mapOf("spellbook" to "ancient", "quests" to mapOf("The Fremennik Isles" to 100, "Recipe for Disaster" to 100)))
 
     /** Stages [p] in the Maiden's room, outside its barrier, in [spec]'s mode (entry, the default, or normal) and kit. */
     fun maiden(p: Player, spec: Map<*, *>): List<String> {
