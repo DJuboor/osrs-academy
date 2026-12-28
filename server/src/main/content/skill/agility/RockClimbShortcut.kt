@@ -38,14 +38,13 @@ class RockClimbShortcut
         val ANIMATION = Animation(1148)
         //Scaling Up
         val SCALE = Animation(740)
-        //Gets level for Arandar climbs
-        val req = if (player.location.equals(2346, 3300, 0) || player.location.equals(2344, 3294, 0)){
-            59
-        }else if (player.location.equals(2338, 3281, 0) || player.location.equals(2338, 3286, 0)){
-            85
-        }else if (player.location.equals(2332, 3252, 0) || player.location.equals(2338, 3253, 0)){
-            68
-        }else{0}
+        //Gets level for Arandar climbs: by the rocks, north to south (OSRS wiki, "Rocks (Tirannwn)")
+        val req = when {
+            `object`.id != 9296 && `object`.id != 9297 -> 0
+            `object`.location.y >= 3290 -> 59
+            `object`.location.y >= 3270 -> 68
+            else -> 85
+        }
 
         when (`object`.id) {
             2231 -> if (player.location.x <= 2791) {
@@ -102,24 +101,19 @@ class RockClimbShortcut
             }
 
             //Arandar
-            9297 -> if (player.skills.hasLevel(Skills.AGILITY, 59) && req == 59) {
-                ForceMovement.run(player, player.location, Location.create(2346, 3300, 0), SCALE, SCALE, Direction.NORTH, 13).endAnimation = Animation.RESET
-            } else if (player.skills.hasLevel(Skills.AGILITY, 85) && req == 85) {
-                ForceMovement.run(player, player.location, Location.create(2338, 3281, 0), SCALE, SCALE, Direction.SOUTH, 13).endAnimation = Animation.RESET
-            } else if (player.skills.hasLevel(Skills.AGILITY, 68) && req == 68) {
-                ForceMovement.run(player, player.location, Location.create(2332, 3252, 0), SCALE, SCALE, Direction.WEST, 13).endAnimation = Animation.RESET
-            } else {
-                player.dialogueInterpreter.sendDialogue("You need an Agility level of at least $req to do this.")
-            }
-            //Arandar
-            9296 -> if (player.skills.hasLevel(Skills.AGILITY, 59) && req == 59) {
-                ForceMovement.run(player, player.location, Location.create(2344, 3294, 0), ANIMATION, ANIMATION, Direction.NORTH, 13).endAnimation = Animation.RESET
-            } else if (player.skills.hasLevel(Skills.AGILITY, 85) && req == 85) {
-                ForceMovement.run(player, player.location, Location.create(2338, 3286, 0), ANIMATION, ANIMATION, Direction.SOUTH, 13).endAnimation = Animation.RESET
-            } else if (player.skills.hasLevel(Skills.AGILITY, 68) && req == 68) {
-                ForceMovement.run(player, player.location, Location.create(2338, 3253, 0), ANIMATION, ANIMATION, Direction.WEST, 13).endAnimation = Animation.RESET
-            } else {
-                player.dialogueInterpreter.sendDialogue("You need an Agility level of at least $req to do this.")
+            9296, 9297 -> {
+                if (!player.skills.hasLevel(Skills.AGILITY, req)) {
+                    player.dialogueInterpreter.sendDialogue("You need an Agility level of at least $req to do this.")
+                    return
+                }
+                val up = `object`.id == 9297
+                val anim = if (up) SCALE else ANIMATION
+                val (end, facing) = when (req) {
+                    59 -> (if (up) Location.create(2346, 3300, 0) else Location.create(2344, 3294, 0)) to Direction.NORTH
+                    68 -> (if (up) Location.create(2338, 3281, 0) else Location.create(2338, 3286, 0)) to Direction.SOUTH
+                    else -> (if (up) Location.create(2332, 3252, 0) else Location.create(2338, 3253, 0)) to Direction.WEST
+                }
+                ForceMovement.run(player, player.location, end, anim, anim, facing, 13).endAnimation = Animation.RESET
             }
         }
         }

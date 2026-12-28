@@ -195,8 +195,8 @@ class RashiliyiaTombListeners : InteractionListener {
 
         // rocks to climb up/down
         on(Scenery.ROCKS_2257, IntType.SCENERY, "climb") { player, _ ->
-            // success chance is unknown, but I'm copying the same chance from Bervirius's Tomb
-            val successChance = RandomFunction.getSkillSuccessChance(40.0, 98.0, getDynLevel(player, Skills.AGILITY))
+            // Jagex's own rates, from the OSRS wiki's "Rocks (Rashiliyia's Tomb)"
+            val successChance = RandomFunction.getSkillSuccessChance(150.0, 252.0, getDynLevel(player, Skills.AGILITY))
             val succeed = RandomFunction.random(0.0, 100.0) < successChance
             val base = player.location.region.baseLocation
             val goingDown = player.location.y > base.transform(49, 41, 0).y
@@ -206,43 +206,19 @@ class RashiliyiaTombListeners : InteractionListener {
             val lowLoc = base.transform(48, 39, 0)
 
             // authentically you just appear to walk down the slope
-            queueScript(player, 0, QueueStrength.SOFT) { stage ->
-                when (stage) {
-                    0 -> {
-                        if (goingDown) sendMessage(player, "You carefully try to pick your way down the rocks.")
-                        else sendMessage(player, "You carefully try to pick your way up the rocks.")
-                        return@queueScript delayScript(player, 1)
-                    }
-
-                    1 -> {
-                        // fuck all forcemovement someone please make a nicer system to work with this looks like shit
-                        forceMove(player, player.location, midLoc, 0, 60, Direction.getDirection(player.location, midLoc))
-                        if (!succeed && goingDown) sendMessage(player, "You fall!")
-                        return@queueScript delayScript(player, 3)
-                    }
-
-                    2 -> {
-                        if (goingDown) forceMove(player, player.location, lowLoc, 0, 60, Direction.getDirection(player.location, lowLoc))
-                        else forceMove(player, player.location, topLoc, 0, 60, Direction.getDirection(player.location, topLoc))
-                        return@queueScript delayScript(player, 3)
-                    }
-
-                    3 -> {
-                        if (goingDown) {
-                            // you can't fall on the way up
-                            if (!succeed) {
-                                sendMessage(player, "You take damage!")
-                                sendChat(player, "Ooooff!")
-                                impact(player, 2)
-                            }
-                            sendMessage(player, "You manage to carefully clamber down.")
-                        } else {
-                            sendMessage(player, "You carefully try to pick your way up the rocks.")
-                        }
-                        return@queueScript stopExecuting(player)
-                    }
+            sendMessage(player, "You carefully try to pick your way ${if (goingDown) "down" else "up"} the rocks.")
+            val end = if (goingDown) lowLoc else topLoc
+            TombRocks.climb(player,
+                TombRocks.Leg(midLoc, 819, Direction.getDirection(player.location, midLoc)) { if (!succeed && goingDown) sendMessage(player, "You fall!") },
+                TombRocks.Leg(end, 819, Direction.getDirection(midLoc, end))) {
+                if (!goingDown) return@climb
+                // you can't fall on the way up
+                if (!succeed) {
+                    sendMessage(player, "You take damage!")
+                    sendChat(player, "Ooooff!")
+                    impact(player, 2)
                 }
-                return@queueScript stopExecuting(player)
+                sendMessage(player, "You manage to carefully clamber down.")
             }
             return@on true
         }

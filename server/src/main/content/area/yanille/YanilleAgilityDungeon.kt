@@ -41,6 +41,15 @@ public class YanilleAgilityDungeonListeners : InteractionListener {
             player.teleport(Location(2620, 9496, 0))
             return@on true
         }
+        // the climbing rocks on the town's north side: out only (OSRS wiki, "Climbing rocks (Yanille)")
+        on(2298, IntType.SCENERY, "climb-up") { player, _ ->
+            if (player.skills.getLevel(Skills.AGILITY) < 5) {
+                player.dialogueInterpreter.sendDialogue("You need an Agility level of at least 5 to do this.")
+                return@on true
+            }
+            AgilityHandler.forceWalk(player, -1, player.location, Location(2561, 3111, 0), Animation.create(740), 10, 25.0, null, Direction.SOUTH)
+            return@on true
+        }
         on(2316, IntType.SCENERY, "climb-up") { player, _ ->
             player.teleport(Location.create(2569, 9525, 0))
             return@on true
