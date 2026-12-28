@@ -40,7 +40,7 @@ public final class AcademySlayerRewards {
 	// Unlock's panels (two columns), headers; Buy's grid; Tasks' rows
 	static final int PANEL_W = 222, PANEL_H = 70, PANEL_GAP = 4, HEADER_H = 20, CIRCLE = 8;
 	static final int CELL_W = 90, CELL_H = 60, BOX_W = 268, BOX_H = 200, BUTTON_W = 85, BUTTON_H = 22;
-	static final int SLOTS_Y = 106, SLOTS_H = CONTENT_H - SLOTS_Y, SLOT_H = 22, RECLAIM_W = 78, UNBLOCK_W = 81;
+	static final int SLOTS_Y = 106, SLOTS_H = CONTENT_H - SLOTS_Y, SLOT_H = 22, RECLAIM_W = 78, UNBLOCK_W = 81, BLOCK_SKILL_W = RECLAIM_W;
 	static final int HOVER_W = 262, HOVER_TIERS = 4;
 	// the hover waits this long on one cell, and not while the list was scrolled this recently or its thumb is held
 	static final int TIP_DELAY = 500, SCROLL_QUIET = 300;
@@ -215,10 +215,10 @@ public final class AcademySlayerRewards {
 		blockFace = sprite(tasks, FACE_SMALL, 279, 47, 54, TAB_H);
 		text(tasks, 279, 47, 54, TAB_H, Sprites.p11FullId, ORANGE, 1).text = JagString.of("Block");
 		hit(BLOCK, tasks, 279, 47, 54, TAB_H, "Block task");
-		blockSkill = layer(tasks, 336, 47, 54, TAB_H); // the Skilling master's only: every task of the current one's skill
-		blockSkillFace = sprite(blockSkill, FACE_SMALL, 0, 0, 54, TAB_H);
-		text(blockSkill, 0, 0, 54, TAB_H, Sprites.p11FullId, ORANGE, 1).text = JagString.of("Block skill");
-		hit(BLOCK_SKILL, blockSkill, 0, 0, 54, TAB_H, "Block skill");
+		blockSkill = layer(tasks, 336, 47, BLOCK_SKILL_W, TAB_H); // the Skilling master's only: every task of the current one's skill
+		blockSkillFace = sprite(blockSkill, FACE_RECLAIM, 0, 0, BLOCK_SKILL_W, TAB_H);
+		text(blockSkill, 0, 0, BLOCK_SKILL_W, TAB_H, Sprites.p11FullId, ORANGE, 1).text = JagString.of("Block skill");
+		hit(BLOCK_SKILL, blockSkill, 0, 0, BLOCK_SKILL_W, TAB_H, "Block skill");
 		for (int id : RETIRED) {
 			make(id, tasks, 0, 0, 0, 0, 0).hidden = true;
 		}
@@ -605,7 +605,7 @@ public final class AcademySlayerRewards {
 		confirmFace.spriteId = AcademyExchange.osrs(over(all[CONFIRM]) ? BUTTON_HOVER : BUTTON);
 		cancelFace.spriteId = FACE_SMALL + (over(all[CANCEL]) ? 1 : 0);
 		blockFace.spriteId = FACE_SMALL + (over(all[BLOCK]) ? 1 : 0);
-		blockSkillFace.spriteId = FACE_SMALL + (over(all[BLOCK_SKILL]) ? 1 : 0);
+		blockSkillFace.spriteId = FACE_RECLAIM + (over(all[BLOCK_SKILL]) ? 1 : 0);
 		for (int i = 0; i < BLOCKS; i++) {
 			unblockFaces[i].spriteId = FACE_UNBLOCK + (over(all[blocked(i)]) ? 1 : 0);
 		}

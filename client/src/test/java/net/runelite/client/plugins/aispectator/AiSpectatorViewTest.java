@@ -61,6 +61,8 @@ public class AiSpectatorViewTest
 		List<double[]> line = AiSpectatorView.fromHere(Arrays.asList(new double[] {0, 0}, new double[] {512, 0}, new double[] {512, 384}), new int[] {200, 10});
 		assertArrayEquals(new double[] {200, 10}, line.get(0), 0);
 		assertEquals(3, line.size());
+		// eight tiles along a longer walk since the world sent it: still drawn from the character
+		assertArrayEquals(new double[] {1024, 0}, AiSpectatorView.fromHere(Arrays.asList(new double[] {0, 0}, new double[] {640, 0}, new double[] {2560, 0}), new int[] {1024, 0}).get(0), 0);
 		assertEquals("far off the line: as sent", all.size(), AiSpectatorView.dots(path, 3150, 3150, 0, 40, 104, new int[] {x0 - 1000, x0 - 1000}).size());
 	}
 

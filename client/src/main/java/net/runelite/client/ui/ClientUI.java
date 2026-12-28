@@ -65,6 +65,7 @@ public class ClientUI
 		{
 			return;
 		}
+		frame.setBackground(ColorScheme.DARKER_GRAY_COLOR); // what shows for a moment when the frame is cleared under the sidebar: its own shade, not a black flash
 		frame.add(sidebar);
 		frame.add(pinnedHolder);
 		resized();

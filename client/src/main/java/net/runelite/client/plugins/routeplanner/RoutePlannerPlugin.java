@@ -37,6 +37,8 @@ public class RoutePlannerPlugin extends Plugin
 	private static final int VARP = 3988;
 	/** The line follows the player while they are this near it, and the route is done this near its end. */
 	private static final int NEAR = 5, DONE = 2;
+	/** How far past the first stretch they are near the player may have cut ahead, in tiles. */
+	private static final int AHEAD = 24;
 
 	static final class Route
 	{
@@ -44,6 +46,9 @@ public class RoutePlannerPlugin extends Plugin
 		/** Corners: [x, y, z, starts a new piece]. */
 		List<int[]> path;
 		List<Stop> stops;
+		/** The route as the world sent it, and the corner of it this one starts from; null on that one itself. */
+		transient Route whole;
+		transient int from;
 	}
 
 	static final class Stop
@@ -142,7 +147,9 @@ public class RoutePlannerPlugin extends Plugin
 
 	/**
 	 * [r] from the player on: the line before the stretch they stand on is dropped, and the stops passed with it. The
-	 * route unchanged while they are off it (they may come back), null once they are there.
+	 * stretch is the nearest of those still ahead, measured on the line as the world sent it ([Route.whole]), so one who
+	 * cuts a corner is on the stretch past it. The route unchanged while they are off it (they may come back), null
+	 * once they are there.
 	 */
 	static Route ahead(Route r, WorldPoint at)
 	{
@@ -150,22 +157,28 @@ public class RoutePlannerPlugin extends Plugin
 		{
 			return null;
 		}
+		Route whole = r.whole == null ? r : r.whole;
 		int best = -1;
-		double nearest = NEAR + 1;
-		for (int i = 0; i < r.path.size(); i++)
+		double nearest = NEAR + 1, along = 0;
+		boolean met = false;
+		for (int i = r.from; i < whole.path.size() && !(met && along > AHEAD); i++)
 		{
-			int[] a = r.path.get(i), b = i + 1 < r.path.size() && r.path.get(i + 1)[3] == 0 ? r.path.get(i + 1) : a;
+			int[] a = whole.path.get(i), b = i + 1 < whole.path.size() && whole.path.get(i + 1)[3] == 0 ? whole.path.get(i + 1) : a;
 			double d = a[2] == at.getPlane() ? distance(a, b, at.getX(), at.getY()) : NEAR + 1;
-			// the first stretch they are on: a route may pass the same place again later
-			if (d <= 1)
-			{
-				best = i;
-				break;
-			}
-			if (d < nearest)
+			if (d < nearest || d == nearest && best == i - 1 && d <= NEAR)
 			{
 				nearest = d;
 				best = i;
+			}
+			// from the first stretch they are near, only so far ahead: a route may pass the same place again later
+			if (met)
+			{
+				along += Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]));
+			}
+			else if (d <= NEAR)
+			{
+				met = true;
+				along = Math.max(Math.abs(b[0] - at.getX()), Math.abs(b[1] - at.getY()));
 			}
 		}
 		if (best < 0)
@@ -173,26 +186,28 @@ public class RoutePlannerPlugin extends Plugin
 			return r;
 		}
 		Route out = new Route();
+		out.whole = whole;
+		out.from = best;
 		out.dest = r.dest;
-		out.path = new ArrayList<>(r.path.subList(best, r.path.size()));
+		out.path = new ArrayList<>(whole.path.subList(best, whole.path.size()));
 		int[] first = out.path.get(0);
 		boolean onLine = out.path.size() > 1 && out.path.get(1)[3] == 0;
 		out.path.set(0, onLine ? new int[] {at.getX(), at.getY(), at.getPlane(), 1} : new int[] {first[0], first[1], first[2], 1});
 		int pieces = 0;
-		for (int[] p : r.path.subList(0, best + 1))
+		for (int[] p : whole.path.subList(0, best + 1))
 		{
 			pieces += p[3];
 		}
 		// each piece ends in a stop with no name: what comes before this piece's own is behind them
 		int from = 0;
-		for (int ends = 0; from < r.stops.size(); from++)
+		for (int ends = 0; from < whole.stops.size(); from++)
 		{
-			if (r.stops.get(from).label == null && ++ends == pieces)
+			if (whole.stops.get(from).label == null && ++ends == pieces)
 			{
 				break;
 			}
 		}
-		out.stops = new ArrayList<>(r.stops.subList(from, r.stops.size()));
+		out.stops = new ArrayList<>(whole.stops.subList(from, whole.stops.size()));
 		return out;
 	}
 
