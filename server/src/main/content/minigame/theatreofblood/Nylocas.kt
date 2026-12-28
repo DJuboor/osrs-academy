@@ -185,6 +185,8 @@ object Nylocas {
         /** Ticks of the fight, the waves out, and the first tick the next may come. */
         var clock = 0
         var wave = 0
+        /** The waves passed over at the start: a test world's way to the later ones ([startAt]). */
+        private var skipped = 0
         private var nextAt = CYCLE
         private var landsAt = 0
         /** Vasilias's style and the ticks he keeps it, null till he has landed. */
@@ -196,8 +198,11 @@ object Nylocas {
         override fun inside(l: Location) = l.regionId in regionIds && l.z == base.z && x(l) in FLOOR_X && y(l) in FLOOR_Y
         override fun past(from: Location) = local(x(from).coerceIn(31, 32), BARRIER_Y - 1)
 
+        /** The fight from its [n]th wave, and again after a wipe. */
+        fun startAt(n: Int) { skipped = n.coerceIn(1, WAVES.size) - 1; wave = skipped }
+
         override fun prepare() {
-            clock = 0; wave = 0; nextAt = CYCLE; landsAt = 0; form = null; target = null
+            clock = 0; wave = skipped; nextAt = CYCLE; landsAt = 0; form = null; target = null
             vasilias = make(LANDING, local(30, 23), now = false)
             for (c in Corner.values()) {
                 val loc = (0..1).mapNotNull { getScenery(local(c.x, c.y, it)) }.first { it.id in WHOLE..BROKEN }

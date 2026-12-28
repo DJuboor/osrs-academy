@@ -186,7 +186,8 @@ object BossStage {
         val (name, kit) = kit(THEATRE_KITS, spec, "Theatre of Blood")
         val done = Fixtures.setup(p, kit, test = true) // test: a Beta test's kit too (Fixtures gates it on the player Beta sets up)
         fillBlowpipe(p)
-        Theatre.enter(p, mode, place)
+        val room = Theatre.enter(p, mode, place)
+        (spec["wave"] as? Number)?.let { ((room as? content.minigame.theatreofblood.Nylocas.Fight) ?: throw ToolError("only the nylocas room has waves")).startAt(it.toInt()) }
         return done + "${place.title}'s room, ${mode.name.lowercase()} mode, in the $name kit"
     }
 }

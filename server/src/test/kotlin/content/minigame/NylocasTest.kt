@@ -106,6 +106,12 @@ class NylocasTest {
         assertTrue(p in f.fallen || Theatre.room(p) == null)
     }
 
+    @Test fun aTestWorldCanStartFromALaterWave() = fighting("nylo-later") { p, f ->
+        f.startAt(Nylocas.WAVES.size)
+        go(4); assertEquals("${Nylocas.WAVES.size} of ${Nylocas.WAVES.size}", f.observe(p)["wave"])
+        assertEquals(Nylocas.WAVES.last().spawns.size, f.nylos.size)
+    }
+
     @Test fun vasiliasLandsTurnsAndGivesBackTheWrongStyle() = fighting("nylo-king") { p, f ->
         f.wave = Nylocas.WAVES.size
         var waited = 0

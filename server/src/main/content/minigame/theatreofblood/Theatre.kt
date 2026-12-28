@@ -508,11 +508,12 @@ object Theatre {
 
         override fun defineCommands() {
             // straight to a room, on a test world
-            define("tob", Privilege.STANDARD, "::tob <lt>room<gt> <lt>entry | normal<gt>", "A test world's way into the Theatre of Blood: ${PLACES.joinToString { it.key }}.") { p, args ->
+            define("tob", Privilege.STANDARD, "::tob <lt>room<gt> <lt>entry | normal<gt> <lt>wave<gt>", "A test world's way into the Theatre of Blood: ${PLACES.joinToString { it.key }}. The Nylocas can start from a later wave.") { p, args ->
                 if (!platform.agent.Fixtures.enabled) reject(p, "The way into the Theatre of Blood is in Ver Sinhaza.")
                 val place = if (args.size < 2) PLACES.first() else PLACES.firstOrNull { it.key == args[1].lowercase() }
                 if (place == null) reject(p, "No such room: ${PLACES.joinToString { it.key }}.")
-                enter(p, if (args.getOrNull(2).equals("normal", true)) Mode.NORMAL else Mode.ENTRY, place!!)
+                val r = enter(p, if (args.getOrNull(2).equals("normal", true)) Mode.NORMAL else Mode.ENTRY, place!!)
+                args.getOrNull(3)?.toIntOrNull()?.let { (r as? Nylocas.Fight)?.startAt(it) }
             }
         }
     }
