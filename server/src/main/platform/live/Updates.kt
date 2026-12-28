@@ -17,7 +17,7 @@ import java.time.OffsetDateTime
  * does not clear the marks; an AI's login never counts as its player's.
  */
 class Updates : LoginListener, LogoutListener {
-    override fun login(player: Player) { if (person(player)) arrived(player, System.currentTimeMillis()) }
+    override fun login(player: Player) { if (person(player) && arrived(player, System.currentTimeMillis())) LoginTips.visit(player) }
     override fun logout(player: Player) { if (person(player)) setAttribute(player, LEFT, System.currentTimeMillis()) }
 
     private fun person(p: Player) = !p.isArtificial && p.session !is platform.agent.AgentSession
@@ -32,11 +32,13 @@ class Updates : LoginListener, LogoutListener {
 
         private fun at(p: Player, key: String): Long = (p.getAttribute<Any?>(key.removePrefix("/save:"), null) as? Number)?.toLong() ?: 0L
 
-        internal fun arrived(p: Player, now: Long) {
+        /** [p] logged in at [now]: whether a visit began with it. */
+        internal fun arrived(p: Player, now: Long): Boolean {
             val visit = at(p, VISIT)
-            if (visit > 0 && now - at(p, LEFT) < APART) return
+            if (visit > 0 && now - at(p, LEFT) < APART) return false
             setAttribute(p, SINCE, if (visit > 0) visit else now)
             setAttribute(p, VISIT, now)
+            return true
         }
 
         /** When [p] last logged in before this visit; now for a first one, to which nothing is new. */
