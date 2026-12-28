@@ -95,10 +95,19 @@ class GlobalChannelTest {
             p.details.session = platform.agent.AgentSession("gcagent")
             for (last in listOf("", ServerConstants.SERVER_NAME.lowercase(), GlobalChannel.owner)) {
                 p.communication.currentClan = last
-                assertNull(GlobalChannel.atLogin(p), "a character an AI logged in, last in '$last'")
+                assertNull(GlobalChannel.atLogin(p), "a character of the world's own, last in '$last'")
             }
             p.communication.currentClan = "gcowner"
             assertEquals("gcowner", GlobalChannel.atLogin(p), "a channel of its own stays")
+        }
+        person("gcownai").use { p ->
+            p.details.session = platform.agent.AgentSession("gcownai")
+            val agent = platform.agent.Agent("gcownai").also { it.playersOwn = true; platform.agent.Agents.online[it.name] = it }
+            try {
+                assertEquals("test_academy", GlobalChannel.atLogin(p), "its player's own AI logged it in")
+                p.setAttribute(GlobalChannel.LEFT, true)
+                assertNull(GlobalChannel.atLogin(p), "its player left Global")
+            } finally { platform.agent.Agents.online.remove(agent.name) }
         }
         TestUtils.getMockPlayer("gcbot", isBot = true).use { assertNull(GlobalChannel.atLogin(it), "no bot") }
     }
