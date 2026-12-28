@@ -108,15 +108,42 @@ public class SceneGraph {
 	 * solid loc (a hospital bed) is not: it keeps 530's order with what stands beside it.
 	 */
 	static boolean isFloor(Scenery s) {
+		return floor(s) == FLOOR || floor(s) == STOOD_IN && !GlRenderer.enabled;
+	}
+
+	/**
+	 * academy: in HD a tall see-through loc of several tiles that one walks into (the Mime's spotlights) is no floor:
+	 * whoever stands in it is drawn before it, and shows through. Drawn first, it hid them: a see-through face fills
+	 * the depth buffer like any other.
+	 */
+	static boolean isStoodIn(Scenery s) {
+		return GlRenderer.enabled && floor(s) == STOOD_IN;
+	}
+
+	private static final int FLOOR = 1, STOOD_IN = 2;
+
+	private static int floor(Scenery s) {
 		if (s.floor == 0) {
-			s.floor = (s.xMax > s.xMin || s.yMax > s.yMin) && walkedOn(s.key) ? 1 : -1;
+			if (s.xMax == s.xMin && s.yMax == s.yMin || !walkedOn(s.key)) {
+				s.floor = -1;
+			} else {
+				int light = locType(s.key).tallAndSeeThrough();
+				if (light == 0) {
+					return FLOOR; // asked again
+				}
+				s.floor = light > 0 ? STOOD_IN : FLOOR;
+			}
 		}
-		return s.floor > 0;
+		return s.floor;
+	}
+
+	private static LocType locType(long key) {
+		return LocTypeList.get((int) (key >>> 32) & 0x7FFFFFFF);
 	}
 
 	/** academy: whether the scenery of [key] is a loc one walks on (its type's blockwalk 0). */
 	private static boolean walkedOn(long key) {
-		return (key >> 29 & 0x3L) == 2L && LocTypeList.get((int) (key >>> 32) & 0x7FFFFFFF).blockwalk == 0;
+		return (key >> 29 & 0x3L) == 2L && locType(key).blockwalk == 0;
 	}
 
 	/**
@@ -2164,6 +2191,8 @@ public class SceneGraph {
 													}
 													if (isFloor(var25)) {
 														var25.drawPriority += 1000; // academy: before whatever stands on it
+													} else if (isStoodIn(var25)) {
+														var25.drawPriority = -1; // academy: after whoever stands in it
 													}
 												}
 											}

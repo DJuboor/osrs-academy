@@ -956,4 +956,42 @@ public final class LocType {
 			return value == null ? defaultValue : value.value;
 		}
 	}
+
+	private int tallAndSeeThrough;
+
+	/**
+	 * academy: whether most faces of this loc's models are see-through and they rise above a player's head, as a
+	 * spotlight's do: 1 yes, -1 no, 0 not known until the models are here.
+	 */
+	int tallAndSeeThrough() {
+		if (this.tallAndSeeThrough == 0) {
+			RawModel[] raw = new RawModel[this.models == null ? 0 : this.models.length];
+			for (int i = 0; i < raw.length; i++) {
+				raw[i] = RawModel.create(LocTypeList.modelsArchive, this.models[i] & ~MIRRORED_OR_ANIMATED);
+				if (raw[i] == null) {
+					return 0;
+				}
+			}
+			this.tallAndSeeThrough = isTallAndSeeThrough(raw) ? 1 : -1;
+		}
+		return this.tallAndSeeThrough;
+	}
+
+	static boolean isTallAndSeeThrough(RawModel... models) {
+		int faces = 0, seeThrough = 0, top = 0;
+		for (RawModel model : models) {
+			faces += model.triangleCount;
+			for (int i = 0; model.triangleAlpha != null && i < model.triangleCount; i++) {
+				if (model.triangleAlpha[i] != 0) {
+					seeThrough++;
+				}
+			}
+			for (int i = 0; i < model.vertexCount; i++) {
+				top = Math.min(top, model.vertexY[i]);
+			}
+		}
+		return seeThrough * 2 > faces && top < -PLAYER_HEIGHT;
+	}
+
+	private static final int PLAYER_HEIGHT = 200;
 }
