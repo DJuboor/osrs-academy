@@ -28,9 +28,9 @@
     "comment": "Prison Pete Random",
     "mode": "add",
     "id": "36788",
-    "location": "2094, 4465, 0",
+    "location": "2090, 4460, 0",
     "type": "10",
-    "direction": "w"
+    "direction": "e"
   },
   {
     "comment": "Green Portal",
