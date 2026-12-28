@@ -411,7 +411,12 @@ object Theatre {
             "you" to when { p in fallen -> "fallen, out until it ends"; inside(p.location) -> "inside"; else -> "outside the barrier" },
             "boss" to boss?.takeIf { !over && it.isActive }?.let { b -> mapOf("name" to b.name) + at(b.location) + mapOf("size" to b.size(), "hp" to b.skills.lifepoints, "maxHp" to b.skills.maximumLifepoints) },
             "supplies" to chest?.let { if (mode == Mode.ENTRY) "Open the Chest: ${it.left(p, Supplies.BANDAGES, Supplies.FULL_CHEST)} bandages in it for you" else "Open the Chest: you have ${raid.points[p] ?: 0} points" },
-        ) + if (over) emptyMap() else seen(p)).filterValues { it != null }
+        ) + if (over) mapOf("wayOn" to exit?.let { at(it) }) else seen(p)).filterValues { it != null }
+
+        /** Where [wayOn] is, further off than an agent sees in the longest rooms. */
+        private var exit: Location? = null
+            get() = field ?: regionIds.asSequence().flatMap { r -> (0 until 64 * 64).asSequence().map { Location.create((r shr 8 shl 6) + it / 64, ((r and 0xff) shl 6) + it % 64, base.z) } }
+                .firstOrNull { l -> getScenery(l)?.id == wayOn }.also { field = it }
 
         internal fun end() {
             if (ended) return

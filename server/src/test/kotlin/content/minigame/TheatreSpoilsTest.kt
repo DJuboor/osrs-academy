@@ -56,6 +56,7 @@ class TheatreSpoilsTest {
         assertEquals(70, p.skills.lifepoints); assertEquals(41.0, p.skills.prayerPoints)
         assertEquals(99 + 18, p.skills.getLevel(Skills.ATTACK)); assertEquals(103, p.skills.getLevel(Skills.MAGIC))
         assertEquals(9, amountInInventory(p, Supplies.BANDAGES))
+        assertEquals(mapOf("x" to r.local(15, 5).x, "y" to r.local(15, 5).y), r.observe(p)["wayOn"])
         r.raid.out(p)
         assertEquals(0, amountInInventory(p, Supplies.BANDAGES))
     }
