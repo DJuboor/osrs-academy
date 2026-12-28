@@ -66,6 +66,24 @@ class SkillingSatchelTest {
         Assertions.assertEquals(listOf(0.01, 0.06, 0.15, 0.15), listOf(0, 10, 28, 500).map { Satchel.bonusChance(it) }.map { Math.round(it * 1000) / 1000.0 })
     }
 
+    @Test fun aHostSetsTheBonusHaulsTopChance() {
+        val was = core.ServerConstants.SATCHEL_BONUS_MAX
+        try {
+            core.ServerConstants.SATCHEL_BONUS_MAX = 10
+            Assertions.assertEquals(listOf(0.01, 0.06, 0.095, 0.1, 0.1), listOf(0, 10, 17, 18, 500).map { Satchel.bonusChance(it) }.map { Math.round(it * 1000) / 1000.0 })
+        } finally { core.ServerConstants.SATCHEL_BONUS_MAX = was }
+    }
+
+    @Test fun aHostLeavesATaskThiefsHaulInTheBackpack() {
+        SkillingTasks.assign(player, Target.GUARDS)
+        player.inventory.add(Item(Satchel.ID))
+        try {
+            core.ServerConstants.SATCHEL_THIEVING = false
+            Assertions.assertFalse(Satchel.stolen(player, Kind.PICKPOCKET, Target.GUARDS.ids[0], Item(995, 30)))
+            Assertions.assertEquals(0, player.bank.getAmount(995))
+        } finally { core.ServerConstants.SATCHEL_THIEVING = true }
+    }
+
     @Test fun satchelSetIntoTheCapeGivesItsPerksAndRemoveGivesItBack() {
         player.inventory.add(Item(Satchel.ID))
         player.inventory.add(Item(SkillingItems.CAPE))

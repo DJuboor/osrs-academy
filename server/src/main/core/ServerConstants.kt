@@ -409,6 +409,14 @@ class ServerConstants {
          *  by the level and a tenth of their XP again on finishing. It takes the place of SKILLING_TOP_TIERS and SKILLING_POINTS_BY_LEVEL */
         @JvmField
         var SKILLING_LIKE_SLAYER = false
+        /** academy: whether the Skilling master's satchel banks what is stolen on a Thieving task, as it does the other skills'
+         *  resources (world.satchel_thieving; content.skill.Satchel.stolen); off, it goes to the inventory */
+        @JvmField
+        var SATCHEL_THIEVING = true
+        /** academy: the most, in percent, the satchel's bonus haul chance grows to, 0.5 a task in a row from 1
+         *  (world.satchel_bonus_max, 1 to 100; content.skill.Satchel.bonusChance) */
+        @JvmField
+        var SATCHEL_BONUS_MAX = 15
         /** academy: the staff portal's Player reports tab (world.player_reports): an administrator reads the world's bug
          *  reports and feature requests from its outbox and marks them handled (platform.live.PlayerReports), for a host
          *  whose reports stay on it (no reports_s3) */

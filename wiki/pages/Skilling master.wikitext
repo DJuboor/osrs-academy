@@ -160,7 +160,7 @@ A spent [[Rich pickings]] node or bumper haul also pays ⟦when skilling_points_
 |-
 | [[Gatherer's outfit]] (each piece) || 100 to 250 || +0.2% to +0.8% XP; 2.5% for all four || Mining, Woodcutting, Fishing and Hunter, on a task or not
 |-
-| [[Skilling master's satchel]] || 300 || banks what you gather, with a 1% to 15% chance of one more || Mining, Woodcutting, Fishing and Farming
+| [[Skilling master's satchel]] || 300 || banks what you gather, with a 1% to {{World|satchel_bonus_max}}% chance of one more || Mining, Woodcutting, Fishing⟦when satchel_thieving⟧, Farming and Thieving⟦else⟧ and Farming⟦end⟧
 |-
 | [[Rich pickings]] || 150 || 1 in 200 gathers brings ten more that are yours alone, or a bumper haul, and points || Mining, Woodcutting, Fishing, Hunter, Farming and Thieving
 |-

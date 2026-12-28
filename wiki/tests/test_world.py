@@ -181,6 +181,15 @@ def test_a_skilling_task_pays_by_level_where_the_host_says_so():
     assert world.fill(row, world.DEFAULTS) == "400 400 400 400 400 2,000"
 
 
+def test_the_satchels_bonus_haul_tops_out_where_the_host_says():
+    """Given no setting, Then the bonus haul's chance ends at 15% after 28 tasks in a row; with satchel_bonus_max 10, at
+    10% after 18; and a page names Thieving only where satchel_thieving is on."""
+    row = "⟦satchel_bonus_max()⟧% ⟦satchel_bonus_streak()⟧"
+    assert world.fill(row, world.DEFAULTS) == "15% 28"
+    assert world.fill(row, {**world.DEFAULTS, "satchel_bonus_max": 10}) == "10% 18"
+    assert world.fill("⟦when satchel_thieving⟧yes⟦else⟧no⟦end⟧", {**world.DEFAULTS, "satchel_thieving": False}) == "no"
+
+
 def test_a_coin_drop_comes_coin_drops_times_as_many():
     """Given a kill that always drops 30 coins, Then it is worth 300 at prod's x10 and 30 where coins aren't scaled."""
     table = (0, 0, 1, 0, 0, 30, 1, 4, 0)

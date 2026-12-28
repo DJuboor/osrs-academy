@@ -191,6 +191,8 @@ object ServerConfigParser {
         ServerConstants.SKILLING_POINTS_BY_LEVEL = data.getBoolean("world.skilling_points_by_level", false)
         ServerConstants.SKILLING_TOP_TIERS = data.getBoolean("world.skilling_top_tiers", false)
         ServerConstants.SKILLING_LIKE_SLAYER = data.getBoolean("world.skilling_like_slayer", false)
+        ServerConstants.SATCHEL_THIEVING = data.getBoolean("world.satchel_thieving", true)
+        ServerConstants.SATCHEL_BONUS_MAX = data.getLong("world.satchel_bonus_max", 15L).toInt().coerceIn(1, 100)
         ServerConstants.PLAYER_REPORTS = data.getBoolean("world.player_reports", false)
         ServerConstants.STAFF_TOOLS = data.getBoolean("world.staff_tools", false)
         ServerConstants.BOT_WATCH = data.getBoolean("world.bot_watch", true)
