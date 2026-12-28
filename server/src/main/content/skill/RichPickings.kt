@@ -91,7 +91,7 @@ object RichPickings {
      */
     @JvmStatic @JvmOverloads
     fun roll(player: Player, kind: Kind, node: Node?, oneIn: Int = SPAWN_CHANCE): Node? {
-        if (kind == Kind.CRAFT || kind in Kind.HORIZONS || !SkillingUnlock.RICH_PICKINGS.has(player)) return null
+        if (kind == Kind.CRAFT || kind == Kind.GROW || kind in Kind.HORIZONS || !SkillingUnlock.RICH_PICKINGS.has(player)) return null
         if ((node != null && of(node) != null) || active(player) != null) return null
         if (!RandomFunction.roll(oneIn)) return null
         val spawned = when (kind) {

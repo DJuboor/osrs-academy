@@ -176,6 +176,8 @@ def test_a_skilling_task_pays_by_level_where_the_host_says_so():
     slow = {**world.DEFAULTS, "slayer_points": 1}
     assert world.fill(row, slow) == "10 10 10 10 10 50"
     assert world.fill(row, {**slow, "skilling_points_by_level": True}) == "1 2 4 10 12 60"
+    assert world.fill(row, {**slow, "skilling_like_slayer": True}) == "1 2 4 10 12 75", "and Duradel's 15 from 95 on"
+    assert world.merged({"world_id": 6, "skilling_like_slayer": True})["skilling_points_by_level"], "which covers the older switch"
     assert world.fill(row, world.DEFAULTS) == "400 400 400 400 400 2,000"
 
 
@@ -214,4 +216,7 @@ def test_a_page_says_one_thing_with_a_dial_on_and_another_with_it_off():
     text = "⟦when quests_complete⟧Done, ⟦quest_xp_here(100)⟧ xp.⟦else⟧Do it first.⟦end⟧"
     assert world.fill(text, {**world.DEFAULTS, "quests_complete": True}) == "Done, 100 xp."
     assert world.fill(text, {**world.DEFAULTS, "quests_complete": False}) == "Do it first."
+    inside = "⟦when quests_complete⟧a⟦else⟧b⟦when skilling_top_tiers⟧c⟦else⟧d⟦end⟧⟦end⟧"
+    dials = [(True, False), (False, True), (False, False)]
+    assert [world.fill(inside, {**world.DEFAULTS, "quests_complete": q, "skilling_top_tiers": t}) for q, t in dials] == ["a", "bc", "bd"]
     assert world.fill("⟦when no_such_dial⟧a⟦else⟧b⟦end⟧", world.DEFAULTS).startswith("⟦when")  # and the build stops on it

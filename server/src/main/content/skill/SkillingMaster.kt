@@ -29,6 +29,9 @@ object SkillingMaster {
         SkillingTasks.Assignment.ASSIGNED -> newTaskLine(player)
     }
 
+    /** "Do you have anything easier?" ([LikeSlayer.easier]). */
+    const val EASIER = "I can find you something simpler. It's short and it won't pay much, and your tasks in a row start again from nothing. Shall I?"
+    const val NOTHING_EASIER = "I've nothing easier than that for you."
     const val STILL_ON_TASK = "You're still working on something. Come back when you've finished your task."
     /** What a player asks next: nothing is handed in, and where the points go. */
     const val COUNTS = "What you gather counts by itself, wherever you are. Spend your points under my Rewards."
@@ -67,7 +70,7 @@ object SkillingMaster {
         private fun answer(assign: () -> String) {
             val had = SkillingTasks.of(player!!).active != null
             val line = assign()
-            if (!had && SkillingTasks.of(player!!).active != null) assigned(line) else say(line)
+            if (!had && SkillingTasks.of(player!!).active != null) assigned(line) else if (had && LikeSlayer.on) say(line, EASIER_ASK) else say(line)
         }
 
         override fun handle(componentID: Int, buttonID: Int) {
@@ -102,6 +105,11 @@ object SkillingMaster {
                 TIPS + 1 -> say(SkillingTasks.of(p).active?.let(SkillingGuide::tip) ?: STILL_ON_TASK, TIPS + 2)
                 TIPS + 2 -> { player("Great, thanks!"); stage = END_DIALOGUE }
 
+                EASIER_ASK -> showTopics(Topic("Do you have anything easier?", EASIER_ASK + 1), Topic("Okay, I'll get on with it.", END_DIALOGUE))
+                EASIER_ASK + 1 -> say(EASIER, EASIER_ASK + 2)
+                EASIER_ASK + 2 -> showTopics(Topic("Yes, please.", EASIER_ASK + 3), Topic("No, I'll finish this one.", END_DIALOGUE))
+                EASIER_ASK + 3 -> if (LikeSlayer.easier(p)) say("Very well. Your new task is to ${SkillingTasks.errand(p)}.", TIPS) else say(NOTHING_EASIER)
+
                 PROGRESS -> if (SkillingTasks.of(p).active == null) say("You need something new to do. Ask me for another assignment.")
                     else say(progressLine(p), TIPS)
 
@@ -135,6 +143,7 @@ object SkillingMaster {
     private const val TRADE = 50
     private const val PICK = 60
     private const val PICKED = 62
+    private const val EASIER_ASK = 70
 
     class Listener : InteractionListener {
         override fun defineListeners() {

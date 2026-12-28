@@ -166,7 +166,7 @@ public class SmeltingPulse extends SkillPulse<Item> {
                 xp = 56.2 * bars;
             }
             player.getSkills().addExperience(Skills.SMITHING, xp, true);
-            content.skill.SkillingTasks.gathered(player, content.skill.Kind.SMITH, bar.getProduct().getId(), bars); // academy: the Skilling master's task, bars smelted
+            content.skill.SkillingTasks.gathered(player, content.skill.Kind.SMITH, bar.getProduct().getId(), bars, null, xp / bars); // academy: the Skilling master's task, bars smelted
             if (!superHeat) {
                 player.getPacketDispatch().sendMessage("You retrieve a bar of " + bar.getProduct().getName().toLowerCase().replace(" bar", "") + ".");
             }

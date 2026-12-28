@@ -48,6 +48,7 @@ class StringItemScript(
                 val sets = 1 + platform.scaling.Batching.process(player, listOf(Item(stringableCraftInfo.unstrungItemId), Item(stringableCraftInfo.applicableStringId)), stringableCraftInfo.strungItemId, 1) // academy: a batch an action from a batch of sets, the extras noted
                 content.skill.skillcapes.SkillcapeFunctions.keep(player, Skills.FLETCHING, stringableCraftInfo.applicableStringId, sets) // academy: the Fletching cape, worn or carried, keeps each 10% of the time
                 rewardXP(player, Skills.FLETCHING, stringableCraftInfo.experience)
+                content.skill.SkillingTasks.gathered(player, content.skill.Kind.FLETCH, stringableCraftInfo.strungItemId, sets, null, stringableCraftInfo.experience) // academy: the Skilling master's task
                 sendMessage(player, "You add a string to the bow.")
                 if (stringableCraftInfo == StringableCraftInfo.MAGIC_SHORTBOW) {
                     handleSeersMagicShortbowAchievement()

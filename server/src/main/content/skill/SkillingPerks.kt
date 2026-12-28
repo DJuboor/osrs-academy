@@ -64,6 +64,10 @@ object Laps {
     const val PYRAMID = 3
     const val WILDERNESS = 4
     const val APE_ATOLL = 5
+    /** Not laps of an [AgilityCourse]: the Werewolf course (its zip line), Turgall's in Dorgesh-Kaan (a part brought back) and a pillar tagged in the Brimhaven arena. */
+    const val WEREWOLF = 6
+    const val DORGESH_KAAN = 7
+    const val ARENA = 8
 
     @JvmStatic fun lap(player: Player, course: Int) = SkillingTasks.gathered(player, Kind.LAP, course, 1)
 
@@ -134,7 +138,10 @@ enum class SkillingExtend(val skill: Int, override val icon: Int) : OneOff {
     MORE_AGILITY(Skills.AGILITY, Items.PYRAMID_TOP_6970),
     MORE_FIREMAKING(Skills.FIREMAKING, Items.TINDERBOX_590),
     MORE_COOKING(Skills.COOKING, Items.CHEFS_HAT_1949),
-    MORE_SMITHING(Skills.SMITHING, Items.HAMMER_2347);
+    MORE_SMITHING(Skills.SMITHING, Items.HAMMER_2347),
+    MORE_HERBLORE(Skills.HERBLORE, Items.PESTLE_AND_MORTAR_233),
+    MORE_CRAFTING(Skills.CRAFTING, Items.CHISEL_1755),
+    MORE_FLETCHING(Skills.FLETCHING, Items.KNIFE_946);
 
     override val label: String get() = "I'd like more ${Skills.SKILL_NAME[skill]}"
     override val text: String get() = "${Skills.SKILL_NAME[skill]} tasks are half as long again, and pay half as many points again."
@@ -150,6 +157,9 @@ enum class SkillingExtend(val skill: Int, override val icon: Int) : OneOff {
     }
 
     companion object {
+        /** Those on the tab: Herblore's, Crafting's and Fletching's only where the master gives such tasks ([LikeSlayer]). */
+        fun shown(): List<SkillingExtend> = values().filter { it < MORE_HERBLORE || LikeSlayer.on }
+
         /** A task in [skill]'s length and points: [SkillingPerks.EXTEND_FACTOR] with its extend, else 1. */
         fun factor(player: Player, skill: Int?): Double =
             if (values().any { it.skill == skill && it.has(player) }) SkillingPerks.EXTEND_FACTOR else 1.0

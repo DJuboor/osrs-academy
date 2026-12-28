@@ -40,8 +40,9 @@ class LimbingScript(
                 )
             ) {
                 addItem(player, unfinishedCrossbowCraftInfo.unstrungCrossbowItemId, 1)
-                platform.scaling.Batching.process(player, listOf(Item(unfinishedCrossbowCraftInfo.stockItemId), Item(unfinishedCrossbowCraftInfo.limbItemId)), unfinishedCrossbowCraftInfo.unstrungCrossbowItemId, 1) // academy: a batch an action from a batch of sets
+                val sets = 1 + platform.scaling.Batching.process(player, listOf(Item(unfinishedCrossbowCraftInfo.stockItemId), Item(unfinishedCrossbowCraftInfo.limbItemId)), unfinishedCrossbowCraftInfo.unstrungCrossbowItemId, 1) // academy: a batch an action from a batch of sets
                 rewardXP(player, Skills.FLETCHING, unfinishedCrossbowCraftInfo.experience)
+                content.skill.SkillingTasks.gathered(player, content.skill.Kind.FLETCH, unfinishedCrossbowCraftInfo.unstrungCrossbowItemId, sets, null, unfinishedCrossbowCraftInfo.experience) // academy: the Skilling master's task
                 sendMessage(player, "You attach the metal limbs to the stock.")
                 animate(player, unfinishedCrossbowCraftInfo.animation)
             } else {

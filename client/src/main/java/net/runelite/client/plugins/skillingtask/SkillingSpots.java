@@ -74,6 +74,43 @@ final class SkillingSpots
 		m.put(SkillingTarget.PALADINS, Set.of(20, 2256));
 		m.put(SkillingTarget.GNOMES, Set.of(66, 67, 68, 159, 160, 161, 168, 169, 2249, 2250, 2251, 2371, 2649, 2650, 6002, 6004));
 		m.put(SkillingTarget.HEROES, Set.of(21));
+		m.put(SkillingTarget.CRAYFISH, Set.of(6267, 6996, 7862, 7863, 7864));
+		m.put(SkillingTarget.KARAMBWANJI, Set.of(1174));
+		m.put(SkillingTarget.MACKEREL, Set.of(313, 322, 334, 406, 1191, 1333, 1405, 1406, 3574, 3575, 5471, 7044));
+		m.put(SkillingTarget.COD, Set.of(313, 322, 334, 406, 1191, 1333, 1405, 1406, 3574, 3575, 5471, 7044));
+		m.put(SkillingTarget.SLIMY_EELS, Set.of(2067, 2068, 5748, 5749));
+		m.put(SkillingTarget.RAINBOW_FISH, Set.of(309, 310, 311, 314, 315, 317, 318, 328, 329, 331, 403, 927, 1189, 1190, 3019));
+		m.put(SkillingTarget.CAVE_EELS, Set.of(2067, 2068));
+		m.put(SkillingTarget.LAVA_EELS, Set.of(800));
+		m.put(SkillingTarget.KARAMBWAN, Set.of(1176, 1177, 1178));
+		m.put(SkillingTarget.CAVEFISH, Set.of(8957));
+		m.put(SkillingTarget.ROCKTAILS, Set.of(8958));
+		m.put(SkillingTarget.RUBY_HARVESTS, Set.of(5085));
+		m.put(SkillingTarget.BABY_IMPLINGS, Set.of(1028, 6055));
+		m.put(SkillingTarget.YOUNG_IMPLINGS, Set.of(1029, 6056));
+		m.put(SkillingTarget.SAPPHIRE_GLACIALISES, Set.of(5084, 7499));
+		m.put(SkillingTarget.WHITE_RABBITS, Set.of(1192));
+		m.put(SkillingTarget.GOURMET_IMPLINGS, Set.of(1030, 6057));
+		m.put(SkillingTarget.SPINED_LARUPIAS, Set.of(5104));
+		m.put(SkillingTarget.SNOWY_KNIGHTS, Set.of(5083, 7498));
+		m.put(SkillingTarget.EARTH_IMPLINGS, Set.of(1031, 6058));
+		m.put(SkillingTarget.HORNED_GRAAHKS, Set.of(5105));
+		m.put(SkillingTarget.ESSENCE_IMPLINGS, Set.of(1032, 6059));
+		m.put(SkillingTarget.SPOTTED_KEBBITS, Set.of(5098));
+		m.put(SkillingTarget.BLACK_WARLOCKS, Set.of(5082));
+		m.put(SkillingTarget.ECLECTIC_IMPLINGS, Set.of(1033, 6060));
+		m.put(SkillingTarget.SABRE_TOOTHED_KYATTS, Set.of(5103));
+		m.put(SkillingTarget.DARK_KEBBITS, Set.of(5099));
+		m.put(SkillingTarget.PAWYAS, Set.of(7012, 7014));
+		m.put(SkillingTarget.DASHING_KEBBITS, Set.of(5100));
+		m.put(SkillingTarget.IMPS, Set.of(708, 709, 1531));
+		m.put(SkillingTarget.GRENWALLS, Set.of(7010, 7011));
+		m.put(SkillingTarget.CAVE_GOBLINS, Set.of(5752, 5753, 5754, 5755, 5756, 5757, 5758, 5759, 5760, 5761, 5762, 5763, 5764, 5765, 5766, 5767, 5768));
+		m.put(SkillingTarget.FREMENNIKS, Set.of(1305, 1306, 1308, 1309, 1310, 1311, 1312, 1313, 1314));
+		m.put(SkillingTarget.BEARDED_BANDITS, Set.of(1880, 6174, 6388));
+		m.put(SkillingTarget.DESERT_BANDITS, Set.of(1921, 1926));
+		m.put(SkillingTarget.POLLNIVNIAN_BANDITS, Set.of(1881));
+		m.put(SkillingTarget.ELVES, Set.of(2363, 2364, 2365, 2366, 2367, 7431, 7432, 7433, 7434, 7435));
 		return m;
 	}
 
@@ -133,6 +170,23 @@ final class SkillingSpots
 		m.put(SkillingTarget.SILVER_STALLS, Set.of(2565, 6164, 34382));
 		m.put(SkillingTarget.SPICE_STALLS, Set.of(6166, 34386));
 		m.put(SkillingTarget.GEM_STALLS, Set.of(2562, 6162, 34385));
+		m.put(SkillingTarget.CLAY, Set.of(
+			2108, 2109, 9711, 9712, 9713, 10949, 11189, 11190, 11191, 12941, 12942, 12943, 14904, 14905, 15503, 15504, 15505, 20409, 20449, 20450,
+			31062, 31063, 31064, 32429, 32430, 32431));
+		m.put(SkillingTarget.LIMESTONE, Set.of(4027, 4028, 4029, 4030));
+		m.put(SkillingTarget.SANDSTONE, Set.of(10946));
+		m.put(SkillingTarget.GEM_ROCKS, Set.of(23560, 23561, 23562, 23566, 23567, 23568));
+		m.put(SkillingTarget.GRANITE, Set.of(10947));
+		m.put(SkillingTarget.LIVING_ROCK_COAL, Set.of(62000));
+		m.put(SkillingTarget.LIVING_ROCK_GOLD, Set.of(62001));
+		m.put(SkillingTarget.ACHEY_LOGS, Set.of(2023));
+		m.put(SkillingTarget.BARK, Set.of(2289, 4060));
+		m.put(SkillingTarget.ARCTIC_PINE_LOGS, Set.of(21273));
+		m.put(SkillingTarget.EUCALYPTUS_LOGS, Set.of(28951, 28952, 28953));
+		m.put(SkillingTarget.VEGETABLE_STALLS, Set.of(4706, 4708));
+		m.put(SkillingTarget.WINE_STALLS, Set.of(14011));
+		m.put(SkillingTarget.SEED_STALLS, Set.of(7053));
+		m.put(SkillingTarget.CROSSBOW_STALLS, Set.of(17031));
 		return m;
 	}
 }

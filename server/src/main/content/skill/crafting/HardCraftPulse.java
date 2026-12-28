@@ -75,6 +75,7 @@ public final class HardCraftPulse extends SkillPulse<Item> {
 		    player.getInventory().add(item);
 			int sets = 1 + platform.scaling.Batching.process(player, java.util.Collections.singletonList(new Item(LeatherCrafting.HARD_LEATHER)), item.getId(), item.getAmount()); // academy: a batch an action from a batch of leather
 			player.getSkills().addExperience(Skills.CRAFTING, 35, true);
+			content.skill.SkillingTasks.gathered(player, content.skill.Kind.MAKE, item.getId(), sets, null, 35); // academy: the Skilling master's task
 			for (int i = 0; i < sets; i++) LeatherCrafting.decayThread(player); // academy: thread for each
 		}
 		amount--;

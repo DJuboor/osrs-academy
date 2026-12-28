@@ -194,18 +194,18 @@ class PitfallListeners : InteractionListener {
             return@on true
         }
         on(LARUPIA_PIT, IntType.SCENERY, "dismantle") { player, node ->
-            lootCorpse(player, node as Scenery, 180.0, Items.LARUPIA_FUR_10095, Items.TATTY_LARUPIA_FUR_10093)
+            lootCorpse(player, node as Scenery, NPCs.SPINED_LARUPIA_5104, 180.0, Items.LARUPIA_FUR_10095, Items.TATTY_LARUPIA_FUR_10093)
             sendMessage(player, "You've caught a spined larupia!")
             return@on true
         }
         on(GRAAHK_PIT, IntType.SCENERY, "dismantle") { player, node ->
-            lootCorpse(player, node as Scenery, 240.0, Items.GRAAHK_FUR_10099, Items.TATTY_GRAAHK_FUR_10097)
+            lootCorpse(player, node as Scenery, NPCs.HORNED_GRAAHK_5105, 240.0, Items.GRAAHK_FUR_10099, Items.TATTY_GRAAHK_FUR_10097)
             player.achievementDiaryManager.finishTask(player, DiaryType.KARAMJA, 1, 13)
             sendMessage(player, "You've caught a horned graahk!")
             return@on true
         }
         on(KYATT_PIT, IntType.SCENERY, "dismantle") { player, node ->
-            lootCorpse(player, node as Scenery, 300.0, Items.KYATT_FUR_10103, Items.TATTY_KYATT_FUR_10101)
+            lootCorpse(player, node as Scenery, NPCs.SABRE_TOOTHED_KYATT_5103, 300.0, Items.KYATT_FUR_10103, Items.TATTY_KYATT_FUR_10101)
             sendMessage(player, "You've caught a sabretoothed kyatt!")
             return@on true
         }
@@ -227,7 +227,7 @@ class PitfallListeners : InteractionListener {
         }
     }
 
-    fun lootCorpse(player: Player, pit: Scenery, xp: Double, goodFur: Int, badFur: Int) {
+    fun lootCorpse(player: Player, pit: Scenery, beast: Int, xp: Double, goodFur: Int, badFur: Int) {
         if(player.inventory.freeSlots() < 2) {
             player.sendMessage("You don't have enough inventory space. You need 2 more free slots.")
             return
@@ -243,6 +243,7 @@ class PitfallListeners : InteractionListener {
         } else {
             player.inventory.add(Item(badFur))
         }
+        content.skill.LikeSlayer.caught(player, beast, xp, Item(badFur)) // academy: the Skilling master's task
     }
 
     fun setPitState(player: Player, loc: Location, state: Int) {

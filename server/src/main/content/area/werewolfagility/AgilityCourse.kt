@@ -238,6 +238,7 @@ class AgilityCourse : InteractionListener, MapArea {
                         }
                         2 -> {
                             rewardXP(player, Skills.AGILITY, 200.0)
+                            content.skill.Laps.lap(player, content.skill.Laps.WEREWOLF) // academy: the Skilling master's task, a lap
                             sendMessage(player, ".. and land safely on your feet.")
                             teleport(player, endTile)
                             return@queueScript stopExecuting(player)
@@ -286,6 +287,7 @@ class AgilityCourse : InteractionListener, MapArea {
                         }
                         2 -> {
                             rewardXP(player, Skills.AGILITY, rewardXP)
+                            content.skill.Laps.lap(player, content.skill.Laps.WEREWOLF) // academy: the Skilling master's task, a lap
                             sendMessage(player, ".. only to fall from a great height!")
                             teleport(player, fallTile)
                             // Can't get this to chain animations.

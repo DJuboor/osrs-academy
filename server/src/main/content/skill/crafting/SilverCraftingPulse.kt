@@ -33,8 +33,9 @@ class SilverCraftingPulse(
         playAudioNearby(player, Sounds.FURNACE_2725)
 
         if (removeItem(player, Items.SILVER_BAR_2355, Container.INVENTORY) && addItem(player, product.producedItemId, product.amountProduced)) {
-            platform.scaling.Batching.process(player, listOf(Item(Items.SILVER_BAR_2355)), product.producedItemId, product.amountProduced) // academy: a batch an action from a batch of bars
+            val sets = 1 + platform.scaling.Batching.process(player, listOf(Item(Items.SILVER_BAR_2355)), product.producedItemId, product.amountProduced) // academy: a batch an action from a batch of bars
             rewardXP(player, Skills.CRAFTING, product.xpReward)
+            content.skill.SkillingTasks.gathered(player, content.skill.Kind.MAKE, product.producedItemId, sets, null, product.xpReward) // academy: the Skilling master's task
             player.dispatch(
                 ResourceProducedEvent(
                     product.producedItemId,

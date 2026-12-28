@@ -116,6 +116,7 @@ public final class BNetPulse extends SkillPulse<NPC> {
 		if ((success = isSuccessful())) {
 			node.finalizeDeath(player);
 			type.reward(player, node, bareHand);
+			content.skill.LikeSlayer.caught(player, node.getId(), 0); // academy: the Skilling master's task
 			node.setAttribute("dead", GameWorld.getTicks() + 10);
 		} else {
 			node.moveStep();

@@ -1,7 +1,7 @@
 '''Rich pickings''' is an unlock that sometimes gives you a bountiful node during a skilling task: ten more gathers that are yours alone, and skilling points when it runs out. It is the only source of the [[Harvest gem]]. Buy it once, for 150 skilling points, on the Unlock tab of the [[Skilling master]]'s rewards window.
 
 == How it works ==
-Each successful gather that counts towards your current skilling task has a 1 in 200 chance to bring rich pickings. Runecrafting never does, nor do the skills Broader horizons adds (Agility, Firemaking, Cooking and Smithing). You can have one at a time, and a gather from a bountiful node doesn't roll for another.
+Each successful gather that counts towards your current skilling task has a 1 in 200 chance to bring rich pickings. Runecrafting never does, nor do the skills Broader horizons adds (Agility, Firemaking, Cooking⟦when skilling_like_slayer⟧, Smithing, Herblore, Crafting and Fletching⟦else⟧ and Smithing⟦end⟧). You can have one at a time, and a gather from a bountiful node doesn't roll for another.
 
 {| class="wikitable"
 ! Task !! What appears

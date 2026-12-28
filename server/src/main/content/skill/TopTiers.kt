@@ -33,19 +33,19 @@ object TopTiers {
         while (s.recentSkills.size > 2) s.recentSkills.removeAt(0)
     }
 
-    private fun skillWeight(s: SkillingState, skill: Int): Int {
+    internal fun skillWeight(s: SkillingState, skill: Int): Int {
         val last = s.recentSkills.lastOrNull() == skill
         val before = s.recentSkills.size > 1 && s.recentSkills[0] == skill
         return if (last && before) 0 else if (last) 1 else if (before) 4 else 8
     }
 
-    private fun taskWeight(s: SkillingState, target: Target): Int {
+    internal fun taskWeight(s: SkillingState, target: Target): Int {
         val recent = s.recentTasks[target.kind.skill].orEmpty()
         return if (target == s.task || recent.size > 1 && recent.all { it == target }) 0 else if (recent.lastOrNull() == target) 1 else 4
     }
 
     /** One of [from] by [weight]; any of them when none has any. */
-    private fun <T> draw(from: List<T>, weight: (T) -> Int): T? {
+    internal fun <T> draw(from: List<T>, weight: (T) -> Int): T? {
         val weights = from.map(weight)
         if (weights.sum() == 0) return from.randomOrNull()
         var roll = RandomFunction.random(weights.sum())

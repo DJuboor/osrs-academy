@@ -69,6 +69,7 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # desert_armour_heat: false: armour doesn't make a player thirsty sooner in the desert (Express and Quest start so)
                                # skilling_points_by_level: true: a skilling task pays 1 to 12 points by the level in its skill, not 10 at every level
                                # skilling_top_tiers: true: skilling tasks from the three highest a skill offers the player, seldom the same skill or task in a row
+                               # skilling_like_slayer: true: skilling tasks as rewarding and as mixed as Slayer's: 200 more of them, even lengths, up to 15 points, XP for finishing; covers the two above
                                # player_reports: true: the staff portal's Player reports tab, for reports kept on the host (no reports_s3)
                                # staff_tools: true: its Overview, Players, Bot watch and Gold tabs: who needs a look, account controls, likely bots flagged for staff,
                                # each player's net worth and where it came from

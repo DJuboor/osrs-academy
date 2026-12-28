@@ -50,7 +50,9 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             # and skilling tasks that pay by the level in their skill (ServerConstants.SKILLING_POINTS_BY_LEVEL)
             "skilling_points_by_level": False,
             # and skilling tasks from a skill's three highest tiers (ServerConstants.SKILLING_TOP_TIERS)
-            "skilling_top_tiers": False}
+            "skilling_top_tiers": False,
+            # and skilling tasks as rewarding and as mixed as Slayer's (ServerConstants.SKILLING_LIKE_SLAYER)
+            "skilling_like_slayer": False}
 TICK_MS = {6: 400, 7: 100}  # worldconf.TICK_MS by world id
 # where a world's preset differs from prod's Express on a dial in DEFAULTS: dev runs Research (presets.json)
 WORLD_DIALS = {7: {"skill_success_multiplier": 2.0, "slayer_points": 20.0, "farming_growth": 10.0, "skill_xp": {},
@@ -65,7 +67,8 @@ SKILLS = ["Attack", "Defence", "Strength", "Hitpoints", "Ranged", "Prayer", "Mag
           "Hunter", "Construction", "Summoning", "Dungeoneering"]  # Skills.SKILL_NAME: a skill's slot is its index
 MARK = re.compile(r"⟦([a-z_]+)\(([^()⟦⟧]*)\)⟧")
 NUM = re.compile(r"-?\d+(?:\.\d+)?")
-WHEN = re.compile(r"⟦when ([a-z_]+)⟧(.*?)⟦else⟧(.*?)⟦end⟧", re.S)  # what a page says with an on/off dial on (a number: above 0), and with it off
+# what a page says with an on/off dial on (a number: above 0), and with it off; the innermost first where one is inside another
+WHEN = re.compile(r"⟦when ([a-z_]+)⟧((?:(?!⟦when ).)*?)⟦else⟧((?:(?!⟦when ).)*?)⟦end⟧", re.S)
 
 
 def defaults(world_id: int = PROD) -> dict:
@@ -328,14 +331,16 @@ def master_points(d: dict, master: float, which: float = 0) -> int:
     return TASK_POINTS[int(master)][int(which)]
 
 
+SKILLING_TOP = (95, 15)  # and the highest of them with skilling_like_slayer (LikeSlayer.TOP)
 SKILLING_POINTS = ((85, 12), (70, 10), (40, 4), (20, 2), (1, 1))  # by the level in the task's skill (SkillingTasks.base)
 
 
 def skilling_points(d: dict, level: float, times: float = 1) -> int:
     """Skilling points a task pays at a level in its skill; times 5, 15, 25 or 50 for every 10th, 50th, 100th or 1,000th
     in a row (SkillingTasks.points), times the slayer_points dial where it is above 1. 10 at every level without
-    skilling_points_by_level."""
-    base = next(p for least, p in SKILLING_POINTS if level >= least) if d["skilling_points_by_level"] else 10
+    skilling_points_by_level or skilling_like_slayer."""
+    bands = ((SKILLING_TOP,) if d["skilling_like_slayer"] else ()) + SKILLING_POINTS
+    base = next(p for least, p in bands if level >= least) if d["skilling_points_by_level"] or d["skilling_like_slayer"] else 10
     return int(base * times * max(1, d["slayer_points"]))
 
 
@@ -614,7 +619,9 @@ def fill(s: str, d: dict) -> str:
             return m.group(0)
     if "⟦" not in s:
         return s
-    s = WHEN.sub(lambda m: (m.group(2) if d[m.group(1)] else m.group(3)) if m.group(1) in DEFAULTS else m.group(0), s)
+    was = None
+    while s != was:
+        was, s = s, WHEN.sub(lambda m: (m.group(2) if d[m.group(1)] else m.group(3)) if m.group(1) in DEFAULTS else m.group(0), s)
     return MARK.sub(one, s)
 
 
@@ -632,4 +639,7 @@ def merged(info: dict) -> dict:
     """world_info over worldconf's defaults for that world; a null value (hours_to_max) keeps nothing over a default."""
     wid = int(info.get("world_id") or PROD)
     dials = {k: v for k, v in (info.get("dials") or {}).items() if v is not None and k in DEFAULTS}
-    return {**defaults(wid), **dials, **{k: v for k, v in info.items() if v is not None and k != "dials"}, "world_id": wid}
+    out = {**defaults(wid), **dials, **{k: v for k, v in info.items() if v is not None and k != "dials"}, "world_id": wid}
+    if out["skilling_like_slayer"]:  # it covers both (LikeSlayer)
+        out["skilling_points_by_level"] = out["skilling_top_tiers"] = True
+    return out
