@@ -29,6 +29,8 @@ object Satchel {
     const val ID = 14708
     const val SET = "/save:academy:skilling-satchel-set"
     private const val COINS = 995
+    /** Tasks named by who is robbed, not by what is taken. */
+    private val THEFT = setOf(Kind.PICKPOCKET, Kind.STALL)
     /** [SuperiorItems.VARP]'s bit while the satchel is in the cape. */
     const val BIT = 4
     val CAPES = intArrayOf(SkillingItems.CAPE, SkillingItems.CAPE_TRIMMED)
@@ -71,7 +73,7 @@ object Satchel {
         val tag = "${s.completed}:${s.task?.name}"
         if (player.getAttribute(TOLD, "") != tag) {
             player.setAttribute(TOLD, tag)
-            sendMessage(player, "Your satchel sends your ${s.task?.noun ?: "haul"} to the bank.")
+            sendMessage(player, "Your satchel sends ${if (s.active?.kind in THEFT) "what you steal" else "your ${s.task?.noun ?: "haul"}"} to the bank.")
         }
         if (haul.id != COINS && RandomFunction.randomDouble(1.0) < bonusChance(s.streak)) {
             sendMessage(player, "Your satchel finds you a bonus haul.")
