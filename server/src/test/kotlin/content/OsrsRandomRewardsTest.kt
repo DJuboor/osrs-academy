@@ -16,6 +16,7 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.emote.Emotes
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
+import core.game.system.timer.impl.AntiMacro
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
@@ -195,5 +196,17 @@ class OsrsRandomRewardsTest {
         talk.handle(0, 0)
         assertEquals(1, amountInInventory(p, Items.LAMP_2528))
         assertEquals(0, amountInInventory(p, Items.FROG_TOKEN_6183))
+    }
+
+    /** OSRS: the next one is due one to two hours on; without the switch, 30 to 90 minutes. */
+    @Test fun theyComeEveryOneToTwoHours() = play("osrsdelay") { p ->
+        val timer = getTimer<AntiMacro>(p)!!
+        timer.paused = true // each run only sets the next time
+        fun waits() = (1..3000).map { timer.run(p); timer.runInterval }
+        val osrs = waits()
+        assertTrue(osrs.all { it in 6000..12000 } && osrs.minOrNull()!! < 6300 && osrs.maxOrNull()!! > 11700)
+        ServerConstants.OSRS_RANDOM_REWARDS = false
+        val before = waits()
+        assertTrue(before.all { it in 3000..9000 } && before.minOrNull()!! < 3300 && before.maxOrNull()!! > 8700)
     }
 }

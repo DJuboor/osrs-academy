@@ -417,8 +417,8 @@ class ServerConstants {
          *  (world.satchel_bonus_max, 1 to 100; content.skill.Satchel.bonusChance) */
         @JvmField
         var SATCHEL_BONUS_MAX = 15
-        /** academy: whether the random events pay what they pay in OSRS today (world.osrs_random_rewards;
-         *  content.event.random.OsrsRewards); off, the tables they had */
+        /** academy: whether the random events pay what they pay in OSRS today, and come as seldom, every one to two hours
+         *  (world.osrs_random_rewards; content.event.random.OsrsRewards); off, the tables they had, every 30 to 90 minutes */
         @JvmField
         var OSRS_RANDOM_REWARDS = false
         /** academy: whether the loot that was far more generous than OSRS's has OSRS's odds (world.osrs_loot_odds): five marks'
