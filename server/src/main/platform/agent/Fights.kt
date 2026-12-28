@@ -344,8 +344,10 @@ object Fights {
         return null
     }
 
+    /** What a session eats by: food's option, and bandages'. */
+    private val FEEDS = setOf("eat", "heal")
     private fun food(p: Player, skip: Set<Int> = emptySet()): Int? = (0 until p.inventory.capacity()).firstOrNull { i ->
-        p.inventory[i]?.takeIf { it.id !in skip }?.interaction?.options?.any { it != null && it.name.equals("Eat", true) } == true }
+        p.inventory[i]?.takeIf { it.id !in skip }?.interaction?.options?.any { it != null && it.name.lowercase() in FEEDS } == true }
 
     /** A trip that ended in the fight service's error leaves no one fighting on alone: a character still in combat or in a
      *  boss's room takes its first way out (its own teleport: a spell, jewellery, a cape, a tab), as the policy's leave would. */
@@ -468,7 +470,7 @@ object Fights {
             if (p.skills.lifepoints * 2 < p.skills.maximumLifepoints) {
                 val slot = food(p, inedible) ?: return@park "low on hitpoints with no food"
                 val it = p.inventory[slot]!!
-                a.send(core.net.packet.`in`.Packet.ItemAction(p, it.interaction.options.indexOfFirst { o -> o != null && o.name.equals("Eat", true) }, it.id, slot, 149, 0))
+                a.send(core.net.packet.`in`.Packet.ItemAction(p, it.interaction.options.indexOfFirst { o -> o != null && o.name.lowercase() in FEEDS }, it.id, slot, 149, 0))
                 ate = it.id; held = p.inventory.getAmount(it.id); waitUntil = now + 3
                 return@park null
             }

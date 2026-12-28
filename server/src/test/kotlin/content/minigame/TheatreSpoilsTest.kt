@@ -92,6 +92,7 @@ class TheatreSpoilsTest {
     }
 
     @Test fun burghDeRottsBoatAndTheDrainLeadToTheTheatre() {
+        go(1) // the rig's world
         content.quest.darknessofhallowvale.HallowvaleListeners().defineListeners(); Lobby().defineListeners()
         TestUtils.getMockPlayer("spoil-boat").use { p ->
             p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(content.data.Quests.DARKNESS_OF_HALLOWVALE), 100)
