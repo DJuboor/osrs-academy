@@ -162,7 +162,7 @@ object LegacyRender {
         for (npc in RegionManager.getLocalNPCs(player.location, MapDistance.RENDERING.distance)) {
             if (localNPCs.size >= 255) break
             if (localNPCs.contains(npc) || npc.isHidden(player)) continue
-            buffer.putBits(15, npc.index).putBits(1, if (npc.properties.isTeleporting) 1 else 0).putBits(3, npc.direction.ordinal)
+            buffer.putBits(15, npc.index).putBits(1, 1).putBits(3, npc.direction.ordinal)
             npcFlagMaskUpdate(player, buffer, maskBuffer, npc, true)
             var offsetX = npc.location.x - player.location.x
             var offsetY = npc.location.y - player.location.y

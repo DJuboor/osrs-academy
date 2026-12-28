@@ -36,6 +36,30 @@ class NpcUpdateTest {
         }
     }
 
+    /** The client walks an NPC it is told not to place from where its slot's last one stood, when that is within eight tiles. */
+    @Test fun an_npc_in_the_slot_of_one_gone_this_tick_is_placed() {
+        val p = TestUtils.getMockPlayer("npc-slot")
+        val at = Location.create(3221, 3218, 0)
+        p.location = at
+        val gone = NPC(1, at.transform(2, 0, 0)).also { it.init() }
+        p.renderInfo.localNPCs.add(gone)
+        val slot = gone.index
+        gone.clear()
+        val npc = NPC(2, at.transform(-3, 0, 0)).also { it.init() }
+        try {
+            assertEquals(slot, npc.index)
+            NPCRenderer.render(p)
+            val bits = Bits((p.session as MockSession).receivedPackets.last().payload)
+            assertEquals(1, bits.read(8)); assertEquals(1, bits.read(1)); assertEquals(3, bits.read(2), "the old one goes")
+            var i = bits.read(15)
+            while (i != slot) { bits.read(1 + 3 + 1 + 5 + 14 + 5); i = bits.read(15) }
+            assertEquals(1, bits.read(1), "placed, not walked")
+        } finally {
+            npc.clear()
+            p.close()
+        }
+    }
+
     private class Bits(val b: ByteArray) {
         var pos = 0
         fun read(n: Int): Int {

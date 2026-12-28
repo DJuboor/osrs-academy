@@ -65,7 +65,8 @@ object NPCRenderer {
             if (npc in held || npc.isHidden(player)) {
                 continue
             }
-            buffer.putBits(15, npc.index).putBits(1, if (npc.properties.isTeleporting) 1 else 0).putBits(3, npc.direction.ordinal)
+            // academy: always placed, never walked there: one in the slot of an NPC gone this tick slid over from its tile
+            buffer.putBits(15, npc.index).putBits(1, 1).putBits(3, npc.direction.ordinal)
             flagMaskUpdate(player, buffer, maskBuffer, npc, true)
             val dx = npc.location.x - player.location.x
             val dy = npc.location.y - player.location.y
