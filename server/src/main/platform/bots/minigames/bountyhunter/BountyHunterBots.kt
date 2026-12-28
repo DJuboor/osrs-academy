@@ -115,7 +115,7 @@ object BountyHunterBots : PopulationController("bh") {
         }
         val tier = Levels.tierFor(levels.getValue(Skills.ATTACK), levels.getValue(Skills.DEFENCE)).coerceAtMost(when (nextCrater) { CraterType.LOW_LEVEL -> 3; CraterType.MID_LEVEL -> 5; else -> 7 })
         val aggression = when (role) { BhRole.PKER -> 1.0; BhRole.ROGUE -> 0.9; BhRole.PURE -> 0.8; BhRole.HUNTER -> 0.6; BhRole.TANK -> 0.4; else -> 0.2 }
-        return BotProfile(role.name + ":" + nextCrater.name, levels, tier, aggression, Competence.roll())
+        return BotProfile(role.name + ":" + nextCrater.name, levels, tier, aggression, if (want == null) Competence.roll() else Competence.rival())
     }
 
     /** The combat level each crater's bots keep to: what its entrance lets in. */

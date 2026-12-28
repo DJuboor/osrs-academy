@@ -17,6 +17,9 @@ enum class Competence(val reaction: IntRange, val mistakeRate: Double, val eatAt
     companion object {
         fun roll(): Competence = pick(values().toList()) { it.weight }
 
+        /** One for a foe made for a person: no beginner, and as often skilled as not. */
+        fun rival(): Competence = maxOf(roll(), if (Random.nextBoolean()) SKILLED else AVERAGE)
+
         /** One for a side's [maxed] player, who is no beginner, or for anyone else. */
         fun roll(maxed: Boolean): Competence = roll().let { if (maxed) maxOf(it, SKILLED) else it }
 

@@ -1,5 +1,6 @@
 package content.minigame
 
+import content.minigame.bountyhunter.BountyHunterActivity
 import content.minigame.bountyhunter.CraterType
 import content.minigame.clanwars.ClanWarsActivityPlugin
 import core.api.LogoutListener
@@ -13,6 +14,7 @@ import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
 import core.game.world.map.zone.ZoneBorders
 
 /**
@@ -65,7 +67,27 @@ object ViewingOrbs {
         open(p, ORB_IFACE, View(p.location, false, points(war.box(war.settings.arena.copy), 12, 0)))
     }
 
-    fun useBountyOrb(p: Player, crater: CraterType) = open(p, ORB_IFACE, View(p.location, false, points(crater.zone, 40, 0)))
+    fun useBountyOrb(p: Player, crater: CraterType) = open(p, ORB_IFACE, View(p.location, false, craterPoints(crater)))
+
+    private val craters = HashMap<CraterType, Map<String, Location>>()
+
+    /** The crater's viewpoints: on its floor, each the open ground nearest its place in the square the crater stands in. */
+    fun craterPoints(crater: CraterType): Map<String, Location> = craters.getOrPut(crater) {
+        val floor = floor(crater)
+        fun open(l: Location) = (-2..2).all { x -> (-2..2).all { y -> l.transform(x, y, 0) in floor } }
+        val ground = floor.filter(::open)
+        points(crater.zone, 40, 0).mapValues { (_, at) -> ground.minByOrNull { (it.x - at.x) * (it.x - at.x) + (it.y - at.y) * (it.y - at.y) } ?: at }
+    }
+
+    /** Every clear tile that can be walked to from where the crater's players arrive. */
+    private fun floor(crater: CraterType): Set<Location> {
+        val box = crater.zone
+        val seen = HashSet<Location>(); val next = ArrayDeque<Location>()
+        fun add(l: Location) { if (box.insideBorder(l) && l !in seen && RegionManager.getClippingFlag(l) == 0) { seen += l; next += l } }
+        BountyHunterActivity.arrivals(crater).forEach(::add)
+        while (next.isNotEmpty()) next.removeFirst().let { l -> add(l.transform(1, 0, 0)); add(l.transform(-1, 0, 0)); add(l.transform(0, 1, 0)); add(l.transform(0, -1, 0)) }
+        return seen
+    }
 
     private fun open(p: Player, iface: Int, view: View) {
         if (viewing(p) != null) return
