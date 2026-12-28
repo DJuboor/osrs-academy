@@ -17,9 +17,9 @@ object OsrsModel {
      * 485). OSRS's 31 is the same lava image unanimated (sprite 476), which no 530 texture draws, so it becomes 40.
      * 8 is the spirit tree's leaves in both (each game's spirit tree, model 8110, carries it, and each one's diseased
      * spirit tree retextures 8 to 41). OSRS's 59 is the infernal cape's lava (sprite 318), which no 530 texture draws: our
-     * 680, ported (Inferno.kt's INFERNO_TEXTURES).
+     * 680, ported (Inferno.kt's INFERNO_TEXTURES). 26 draws sprite 471 in both.
      */
-    val TEXTURES = mapOf(40 to 40, 31 to 40, 59 to 680, 8 to 8)
+    val TEXTURES = mapOf(40 to 40, 31 to 40, 59 to 680, 8 to 8, 26 to 26)
 
     /**
      * OSRS textures drawn instead as a plain face in their average colour (the texture definition's first two bytes,

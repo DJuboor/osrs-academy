@@ -270,10 +270,989 @@
    "anims": [],
    "pose": 12020,
    "turn": 3
+  },
+  {
+   "name": "bloat",
+   "label": "The Pestilent Bloat",
+   "kind": "npc",
+   "models": [
+    74016
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12072
+    },
+    {
+     "name": "walk",
+     "seq": 12073
+    },
+    {
+     "name": "shut down, then stomp",
+     "seq": 12074
+    },
+    {
+     "name": "death",
+     "seq": 12077
+    }
+   ],
+   "view": {
+    "dist": 2000,
+    "pitch": 10,
+    "y": 420
+   },
+   "scaleXZ": 133,
+   "scaleY": 133
+  },
+  {
+   "name": "bloat-room",
+   "label": "The Bloat in its room",
+   "kind": "room",
+   "region": 13125,
+   "planes": [
+    0,
+    1
+   ],
+   "room": true,
+   "view": {
+    "dist": 3600,
+    "pitch": 45,
+    "y": 200,
+    "yaw": 30
+   },
+   "models": [
+    74016
+   ],
+   "centre": [
+    27,
+    27
+   ],
+   "anims": [],
+   "pose": 12072,
+   "modelScale": 133
+  },
+  {
+   "name": "ischyros",
+   "label": "Nylocas Ischyros (melee), small",
+   "kind": "npc",
+   "models": [
+    74013
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12048
+    },
+    {
+     "name": "walk",
+     "seq": 12049
+    },
+    {
+     "name": "attack",
+     "seq": 12050
+    },
+    {
+     "name": "death",
+     "seq": 12051
+    },
+    {
+     "name": "bursts",
+     "seq": 12052
+    }
+   ],
+   "view": {
+    "dist": 500,
+    "pitch": 10,
+    "y": 60
+   },
+   "scaleXZ": 43,
+   "scaleY": 43
+  },
+  {
+   "name": "toxobolos",
+   "label": "Nylocas Toxobolos (ranged), small",
+   "kind": "npc",
+   "models": [
+    74014
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12042
+    },
+    {
+     "name": "walk",
+     "seq": 12043
+    },
+    {
+     "name": "attack",
+     "seq": 12047
+    },
+    {
+     "name": "shoots",
+     "seq": 12045
+    },
+    {
+     "name": "death",
+     "seq": 12044
+    },
+    {
+     "name": "bursts",
+     "seq": 12046
+    }
+   ],
+   "view": {
+    "dist": 500,
+    "pitch": 10,
+    "y": 60
+   },
+   "scaleXZ": 43,
+   "scaleY": 43
+  },
+  {
+   "name": "hagios",
+   "label": "Nylocas Hagios (magic), small",
+   "kind": "npc",
+   "models": [
+    74015
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12037
+    },
+    {
+     "name": "walk",
+     "seq": 12036
+    },
+    {
+     "name": "attack",
+     "seq": 12039
+    },
+    {
+     "name": "casts",
+     "seq": 12038
+    },
+    {
+     "name": "death",
+     "seq": 12040
+    },
+    {
+     "name": "bursts",
+     "seq": 12041
+    }
+   ],
+   "view": {
+    "dist": 500,
+    "pitch": 10,
+    "y": 60
+   },
+   "scaleXZ": 43,
+   "scaleY": 43
+  },
+  {
+   "name": "vasilias",
+   "label": "Nylocas Vasilias: melee",
+   "kind": "npc",
+   "models": [
+    74013
+   ],
+   "anims": [
+    {
+     "name": "lands",
+     "seq": 12053
+    },
+    {
+     "name": "stand",
+     "seq": 12048
+    },
+    {
+     "name": "walk",
+     "seq": 12049
+    },
+    {
+     "name": "attack",
+     "seq": 12050
+    },
+    {
+     "name": "death",
+     "seq": 12051
+    }
+   ],
+   "view": {
+    "dist": 1500,
+    "pitch": 10,
+    "y": 240
+   },
+   "scaleXZ": 170,
+   "scaleY": 170
+  },
+  {
+   "name": "vasilias-ranged",
+   "label": "Nylocas Vasilias: ranged",
+   "kind": "npc",
+   "models": [
+    74014
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12042
+    },
+    {
+     "name": "walk",
+     "seq": 12043
+    },
+    {
+     "name": "attack",
+     "seq": 12045
+    },
+    {
+     "name": "death",
+     "seq": 12044
+    }
+   ],
+   "view": {
+    "dist": 1500,
+    "pitch": 10,
+    "y": 240
+   },
+   "scaleXZ": 170,
+   "scaleY": 170
+  },
+  {
+   "name": "vasilias-magic",
+   "label": "Nylocas Vasilias: magic",
+   "kind": "npc",
+   "models": [
+    74015
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12037
+    },
+    {
+     "name": "walk",
+     "seq": 12036
+    },
+    {
+     "name": "attack",
+     "seq": 12038
+    },
+    {
+     "name": "death",
+     "seq": 12040
+    }
+   ],
+   "view": {
+    "dist": 1500,
+    "pitch": 10,
+    "y": 240
+   },
+   "scaleXZ": 170,
+   "scaleY": 170
+  },
+  {
+   "name": "nylocas-room",
+   "label": "The Nylocas room, Vasilias in the middle",
+   "kind": "room",
+   "region": 13122,
+   "planes": [
+    0,
+    1
+   ],
+   "room": true,
+   "view": {
+    "dist": 4300,
+    "pitch": 48,
+    "y": 200,
+    "yaw": 30
+   },
+   "models": [
+    74013
+   ],
+   "centre": [
+    32,
+    25
+   ],
+   "anims": [],
+   "pose": 12048,
+   "modelScale": 170
+  },
+  {
+   "name": "sotetseg",
+   "label": "Sotetseg",
+   "kind": "npc",
+   "models": [
+    74026
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12105
+    },
+    {
+     "name": "walk",
+     "seq": 12104
+    },
+    {
+     "name": "melee",
+     "seq": 12106
+    },
+    {
+     "name": "casts",
+     "seq": 12107
+    },
+    {
+     "name": "death",
+     "seq": 12108
+    }
+   ],
+   "view": {
+    "dist": 1900,
+    "pitch": 10,
+    "y": 350
+   }
+  },
+  {
+   "name": "sotetseg-room",
+   "label": "Sotetseg in his room",
+   "kind": "room",
+   "region": 13380,
+   "planes": [
+    0,
+    1
+   ],
+   "room": true,
+   "view": {
+    "dist": 3900,
+    "pitch": 45,
+    "y": 200,
+    "yaw": 30
+   },
+   "models": [
+    74026
+   ],
+   "centre": [
+    16,
+    32
+   ],
+   "anims": [],
+   "pose": 12105
+  },
+  {
+   "name": "sotetseg-maze",
+   "label": "The Shadow Realm, his maze",
+   "kind": "room",
+   "region": 13379,
+   "planes": [
+    3
+   ],
+   "room": true,
+   "view": {
+    "dist": 3300,
+    "pitch": 48,
+    "y": 200,
+    "yaw": 30
+   },
+   "models": [],
+   "centre": [
+    33,
+    32
+   ],
+   "anims": []
+  },
+  {
+   "name": "xarpus-feeding",
+   "label": "Xarpus: feeding",
+   "kind": "npc",
+   "models": [
+    74011
+   ],
+   "anims": [
+    {
+     "name": "feeds",
+     "seq": 12058
+    },
+    {
+     "name": "takes off",
+     "seq": 12059
+    }
+   ],
+   "view": {
+    "dist": 1500,
+    "pitch": 10,
+    "y": 200
+   },
+   "scaleXZ": 64,
+   "scaleY": 64
+  },
+  {
+   "name": "xarpus",
+   "label": "Xarpus",
+   "kind": "npc",
+   "models": [
+    74011
+   ],
+   "anims": [
+    {
+     "name": "on the wing",
+     "seq": 12056
+    },
+    {
+     "name": "spits",
+     "seq": 12057
+    }
+   ],
+   "view": {
+    "dist": 1900,
+    "pitch": 10,
+    "y": 380
+   },
+   "scaleXZ": 64,
+   "scaleY": 64
+  },
+  {
+   "name": "xarpus-dead",
+   "label": "Xarpus: his death",
+   "kind": "npc",
+   "models": [
+    74012
+   ],
+   "anims": [
+    {
+     "name": "dies",
+     "seq": 12060
+    },
+    {
+     "name": "dead",
+     "seq": 12061
+    }
+   ],
+   "view": {
+    "dist": 1700,
+    "pitch": 10,
+    "y": 200
+   },
+   "scaleXZ": 64,
+   "scaleY": 64
+  },
+  {
+   "name": "xarpus-room",
+   "label": "Xarpus in his room",
+   "kind": "room",
+   "region": 12612,
+   "planes": [
+    0,
+    1
+   ],
+   "room": true,
+   "view": {
+    "dist": 3600,
+    "pitch": 45,
+    "y": 200,
+    "yaw": 30
+   },
+   "models": [
+    74011
+   ],
+   "centre": [
+    34,
+    35
+   ],
+   "anims": [],
+   "pose": 12056,
+   "modelScale": 64
+  },
+  {
+   "name": "verzik-throne",
+   "label": "Verzik Vitur: on her throne",
+   "kind": "npc",
+   "models": [
+    74017
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12083
+    },
+    {
+     "name": "casts",
+     "seq": 12085
+    },
+    {
+     "name": "hit",
+     "seq": 12086
+    },
+    {
+     "name": "beaten",
+     "seq": 12087
+    }
+   ],
+   "view": {
+    "dist": 2200,
+    "pitch": 10,
+    "y": 420
+   }
+  },
+  {
+   "name": "verzik-flying",
+   "label": "Verzik Vitur: in the air",
+   "kind": "npc",
+   "models": [
+    74018
+   ],
+   "anims": [
+    {
+     "name": "rises",
+     "seq": 12088
+    },
+    {
+     "name": "stand",
+     "seq": 12089
+    },
+    {
+     "name": "casts",
+     "seq": 12090
+    },
+    {
+     "name": "slams",
+     "seq": 12091
+    },
+    {
+     "name": "heals",
+     "seq": 12092
+    },
+    {
+     "name": "beaten",
+     "seq": 12093
+    }
+   ],
+   "view": {
+    "dist": 2300,
+    "pitch": 10,
+    "y": 450
+   }
+  },
+  {
+   "name": "verzik-spider",
+   "label": "Verzik Vitur: as a spider",
+   "kind": "npc",
+   "models": [
+    74019
+   ],
+   "anims": [
+    {
+     "name": "comes down",
+     "seq": 12094
+    },
+    {
+     "name": "stand",
+     "seq": 12095
+    },
+    {
+     "name": "walk",
+     "seq": 12096
+    },
+    {
+     "name": "melee",
+     "seq": 12097
+    },
+    {
+     "name": "magic",
+     "seq": 12098
+    },
+    {
+     "name": "ranged",
+     "seq": 12099
+    },
+    {
+     "name": "power blast",
+     "seq": 12100
+    },
+    {
+     "name": "webs",
+     "seq": 12101
+    },
+    {
+     "name": "beaten",
+     "seq": 12102
+    }
+   ],
+   "view": {
+    "dist": 2700,
+    "pitch": 10,
+    "y": 420
+   }
+  },
+  {
+   "name": "verzik-bat",
+   "label": "Verzik Vitur: flees as a bat",
+   "kind": "npc",
+   "models": [
+    74020
+   ],
+   "anims": [
+    {
+     "name": "flees",
+     "seq": 12103
+    }
+   ],
+   "view": {
+    "dist": 2100,
+    "pitch": 10,
+    "y": 420
+   }
+  },
+  {
+   "name": "verzik-room",
+   "label": "Verzik in her throne room",
+   "kind": "room",
+   "region": 13382,
+   "planes": [
+    0,
+    1
+   ],
+   "room": true,
+   "view": {
+    "dist": 4600,
+    "pitch": 45,
+    "y": 200,
+    "yaw": 30
+   },
+   "models": [
+    74017
+   ],
+   "centre": [
+    32,
+    37
+   ],
+   "anims": [],
+   "pose": 12083
+  },
+  {
+   "name": "athanatos",
+   "label": "Nylocas Athanatos",
+   "kind": "npc",
+   "models": [
+    74025
+   ],
+   "anims": [
+    {
+     "name": "spawns",
+     "seq": 12071
+    },
+    {
+     "name": "stand",
+     "seq": 12068
+    },
+    {
+     "name": "walk",
+     "seq": 12069
+    },
+    {
+     "name": "death",
+     "seq": 12070
+    }
+   ],
+   "view": {
+    "dist": 1100,
+    "pitch": 10,
+    "y": 150
+   },
+   "scaleXZ": 160,
+   "scaleY": 160
+  },
+  {
+   "name": "vault",
+   "label": "Verzik's treasure vault",
+   "kind": "room",
+   "region": 13384,
+   "planes": [
+    0
+   ],
+   "room": true,
+   "view": {
+    "dist": 4300,
+    "pitch": 50,
+    "y": 200,
+    "yaw": 30
+   },
+   "models": [],
+   "centre": [
+    37,
+    32
+   ],
+   "anims": []
+  },
+  {
+   "name": "ver-sinhaza",
+   "label": "Ver Sinhaza",
+   "kind": "room",
+   "region": 14642,
+   "planes": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "room": true,
+   "view": {
+    "dist": 8200,
+    "pitch": 45,
+    "y": 200,
+    "yaw": 60
+   },
+   "models": [],
+   "centre": [
+    32,
+    30
+   ],
+   "anims": []
+  },
+  {
+   "name": "fx-flies",
+   "label": "The Bloat's flies",
+   "kind": "effect",
+   "models": [
+    74035
+   ],
+   "anims": [
+    {
+     "name": "plays",
+     "seq": 12075
+    }
+   ]
+  },
+  {
+   "name": "fx-flesh",
+   "label": "Falling flesh",
+   "kind": "effect",
+   "models": [
+    74036
+   ],
+   "anims": [
+    {
+     "name": "plays",
+     "seq": 12078
+    }
+   ]
+  },
+  {
+   "name": "fx-flesh2",
+   "label": "Falling flesh: another",
+   "kind": "effect",
+   "models": [
+    74037
+   ],
+   "anims": [
+    {
+     "name": "plays",
+     "seq": 12078
+    }
+   ]
+  },
+  {
+   "name": "fx-exhumed",
+   "label": "An exhumed goes back",
+   "kind": "effect",
+   "models": [
+    74028
+   ],
+   "anims": [
+    {
+     "name": "plays",
+     "seq": 12064
+    }
+   ]
+  },
+  {
+   "name": "fx-acid",
+   "label": "Acid spat",
+   "kind": "effect",
+   "models": [
+    74030
+   ],
+   "anims": [
+    {
+     "name": "plays",
+     "seq": 12110
+    }
+   ],
+   "scaleXZ": 150,
+   "scaleY": 150
+  },
+  {
+   "name": "fx-shared",
+   "label": "Sotetseg's great ball",
+   "kind": "effect",
+   "models": [
+    74058
+   ],
+   "anims": [
+    {
+     "name": "plays",
+     "seq": 12128
+    }
+   ],
+   "scaleXZ": 100,
+   "scaleY": 100
+  },
+  {
+   "name": "fx-maging",
+   "label": "Sotetseg's magic ball",
+   "kind": "effect",
+   "models": [
+    74060
+   ],
+   "anims": [
+    {
+     "name": "plays",
+     "seq": 12129
+    }
+   ],
+   "recol": {
+    "36800": 957,
+    "36781": 792,
+    "43951": 910
+   },
+   "scaleXZ": 256,
+   "scaleY": 256
+  },
+  {
+   "name": "fx-ranging",
+   "label": "Sotetseg's ranged ball",
+   "kind": "effect",
+   "models": [
+    74060
+   ],
+   "anims": [
+    {
+     "name": "plays",
+     "seq": 12129
+    }
+   ],
+   "recol": {
+    "36800": 4,
+    "36781": 33,
+    "43951": 41
+   },
+   "scaleXZ": 256,
+   "scaleY": 256
+  },
+  {
+   "name": "fx-verzik1",
+   "label": "Verzik's throne attack",
+   "kind": "effect",
+   "models": [
+    74043
+   ],
+   "anims": [
+    {
+     "name": "plays",
+     "seq": 12115
+    }
+   ],
+   "recol": {
+    "916": 33612,
+    "968": 33474,
+    "960": 34025,
+    "557": 33457
+   },
+   "scaleXZ": 90,
+   "scaleY": 90
+  },
+  {
+   "name": "fx-urnbomb",
+   "label": "An urnbomb lands",
+   "kind": "effect",
+   "models": [
+    74047
+   ],
+   "anims": [
+    {
+     "name": "plays",
+     "seq": 12117
+    }
+   ]
+  },
+  {
+   "name": "fx-lightning",
+   "label": "Her lightning",
+   "kind": "effect",
+   "models": [
+    74048
+   ],
+   "anims": [
+    {
+     "name": "plays",
+     "seq": 12118
+    }
+   ],
+   "recol": {
+    "5239": 33752,
+    "43117": 33752,
+    "6257": 33752,
+    "10462": 33752,
+    "10836": 33752
+   },
+   "scaleXZ": 100,
+   "scaleY": 100
+  },
+  {
+   "name": "fx-web",
+   "label": "A web thrown",
+   "kind": "effect",
+   "models": [
+    74056
+   ],
+   "anims": [
+    {
+     "name": "plays",
+     "seq": 12126
+    }
+   ]
+  },
+  {
+   "name": "fx-safe",
+   "label": "A safe pool",
+   "kind": "effect",
+   "models": [
+    74051
+   ],
+   "anims": [
+    {
+     "name": "plays",
+     "seq": 12121
+    }
+   ],
+   "recol": {
+    "34390": 11197,
+    "34386": 11191,
+    "34382": 11183
+   }
+  },
+  {
+   "name": "fx-green",
+   "label": "The green ball",
+   "kind": "effect",
+   "models": [
+    74053
+   ],
+   "anims": [
+    {
+     "name": "plays",
+     "seq": 12123
+    }
+   ],
+   "recol": {
+    "11224": 20149
+   }
   }
  ],
  "extra": {
-  "title": "The Theatre of Blood: the Maiden",
+  "title": "The Theatre of Blood",
   "outfitSources": {
    "maiden": [
     "src/maiden.png"
@@ -304,6 +1283,78 @@
    ],
    "fx-pool": [
     "src/maiden_fight.png"
+   ],
+   "bloat": [
+    "src/bloat.png"
+   ],
+   "bloat-room": [
+    "src/bloat_fight.png"
+   ],
+   "ischyros": [
+    "src/nylocas_ischyros.png"
+   ],
+   "toxobolos": [
+    "src/nylocas_toxobolos.png"
+   ],
+   "hagios": [
+    "src/nylocas_hagios.png"
+   ],
+   "vasilias": [
+    "src/vasilias_melee.png"
+   ],
+   "vasilias-ranged": [
+    "src/vasilias_ranged.png"
+   ],
+   "vasilias-magic": [
+    "src/vasilias_magic.png"
+   ],
+   "nylocas-room": [
+    "src/nylocas_fight.png"
+   ],
+   "sotetseg": [
+    "src/sotetseg.png"
+   ],
+   "sotetseg-room": [
+    "src/sotetseg_fight.png"
+   ],
+   "sotetseg-maze": [
+    "src/sotetseg_maze.png"
+   ],
+   "xarpus-feeding": [
+    "src/xarpus_feeding.png"
+   ],
+   "xarpus": [
+    "src/xarpus.png"
+   ],
+   "xarpus-dead": [
+    "src/xarpus_dead.png"
+   ],
+   "xarpus-room": [
+    "src/xarpus_fight.png"
+   ],
+   "verzik-throne": [
+    "src/verzik_throne.png"
+   ],
+   "verzik-flying": [
+    "src/verzik_flying.png"
+   ],
+   "verzik-spider": [
+    "src/verzik_spider.png"
+   ],
+   "verzik-bat": [
+    "src/verzik_bat.png"
+   ],
+   "verzik-room": [
+    "src/verzik_fight.png"
+   ],
+   "athanatos": [
+    "src/athanatos.png"
+   ],
+   "vault": [
+    "src/vault.png"
+   ],
+   "ver-sinhaza": [
+    "src/ver_sinhaza.png"
    ]
   }
  }

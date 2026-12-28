@@ -8,10 +8,10 @@ const val SPOTS = 21
 
 /**
  * A new spot animation (graphic or projectile) at [id], 256 to a group: [model] (from [NEW_MODELS] or 530's) played by
- * seq [anim], scaled [scaleX] by [scaleY] (128 is full size), lit [ambient] and [contrast], with [recolour] (find to
- * replace). Written from scratch in the client's SpotType opcodes (1, 2, 4, 5, 7, 8, 40).
+ * seq [anim], scaled [scaleX] by [scaleY] (128 is full size), turned [turn] (0-270), lit [ambient] and [contrast], with [recolour] (find to
+ * replace). Written from scratch in the client's SpotType opcodes (1, 2, 4, 5, 6, 7, 8, 40).
  */
-data class NewSpot(val id: Int, val model: Int, val anim: Int, val scaleX: Int = 128, val scaleY: Int = 128,
+data class NewSpot(val id: Int, val model: Int, val anim: Int, val scaleX: Int = 128, val scaleY: Int = 128, val turn: Int = 0,
     val ambient: Int = 0, val contrast: Int = 0, val recolour: Map<Int, Int> = emptyMap()) {
     fun encode(): ByteArray {
         val out = ByteArrayOutputStream()
@@ -20,6 +20,7 @@ data class NewSpot(val id: Int, val model: Int, val anim: Int, val scaleX: Int =
         if (anim >= 0) short(2, anim) // none: a still model (OSRS spot 1377, Jal-Xil's spines)
         if (scaleX != 128) short(4, scaleX)
         if (scaleY != 128) short(5, scaleY)
+        if (turn != 0) short(6, turn)
         if (ambient != 0) { out.write(7); out.write(ambient) }
         if (contrast != 0) { out.write(8); out.write(contrast) }
         if (recolour.isNotEmpty()) {

@@ -33,6 +33,20 @@ def raw(index, archive):
     return bytes(out)
 
 
+def unlock(data, key):
+    """a container whose body is under an XTEA [key] (a map square's locs), in the clear"""
+    size = struct.unpack('>I', data[1:5])[0] + (4 if data[0] else 0)
+    out = bytearray(data)
+    for at in range(5, 5 + size // 8 * 8, 8):
+        a, b = struct.unpack('>II', data[at:at + 8]); total = 0x9e3779b9 * 32 & 0xffffffff
+        for _ in range(32):
+            b = b - (((a << 4 ^ a >> 5) + a) ^ (total + key[total >> 11 & 3])) & 0xffffffff
+            total = total - 0x9e3779b9 & 0xffffffff
+            a = a - (((b << 4 ^ b >> 5) + b) ^ (total + key[total & 3])) & 0xffffffff
+        out[at:at + 8] = struct.pack('>II', a, b)
+    return bytes(out)
+
+
 def unpack(data):
     comp = data[0]; clen = struct.unpack('>I', data[1:5])[0]
     if comp == 0:
@@ -46,9 +60,9 @@ def unpack(data):
     raise ValueError(comp)
 
 
-def container(index, archive):
+def container(index, archive, key=None):
     r = raw(index, archive)
-    return None if r is None else unpack(r)
+    return None if r is None else unpack(unlock(r, key) if key else r)
 
 
 class Buf:

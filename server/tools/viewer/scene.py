@@ -2,7 +2,7 @@
 places them (LocType's model, turn, resize and offset; a tile's height from the terrain file). Floors are flat colours
 (an underlay's blended over the 11 x 11 tiles round it, as the client's), a floor's texture its colour; a partly covered
 tile is drawn covered whole. The square stands on [centre], a corner of its tiles, at that corner's height."""
-import colorsys
+import colorsys, json, os
 import osrs_cache as oc, rsmodel as rm
 
 MAGENTA = 0xff00ff  # a floor's colour for none
@@ -19,6 +19,13 @@ def _named(name):
     for c in name: h = (h * 31 + ord(c)) & 0xffffffff
     assert flags & 1, 'the maps index has no names'
     return next(i for i in ids if b.i32() & 0xffffffff == h)
+
+
+def _key(rid):
+    """the key [rid]'s locs are under (server/data/configs/xteas.json), or None where they are in the clear"""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'configs', 'xteas.json')
+    at = {k['regionId']: k['keys'] for k in json.load(open(path))['xteas']}.get(str(rid))
+    return [int(k) & 0xffffffff for k in at.split(',')] if at else None
 
 
 def tiles(data):
@@ -120,7 +127,7 @@ def region(rid, planes, centre=(32, 32)):
     rm._use(rm.R530_ROOT)
     name = f'{rid >> 8}_{rid & 255}'
     t = tiles(oc.container(5, _named('m' + name))); hs = heights(t)
-    placed = oc.region_locs(oc.container(5, _named('l' + name)))
+    placed = oc.region_locs(oc.container(5, _named('l' + name), _key(rid)))
     at = lambda p, x, y: hs[p][min(x, 63)][min(y, 63)]
     parts, ground, under = [], rm.Model(), {}
     for p in planes:
