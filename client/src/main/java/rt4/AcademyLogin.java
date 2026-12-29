@@ -23,7 +23,7 @@ import javax.imageio.ImageIO;
  *   of a hovered row deletes it (DELETE: the account's password, and its code where two-factor is on), New character
  *   makes one on the world the World button has selected, Switch account lists the accounts this computer remembers
  *   (ACCOUNTS), each with a × that removes it from this computer after a confirm saying the account itself is not deleted.
- * Every typed field sits in a well (a dark inset in the box's own colours), its label right-aligned beside it. The title of
+ * Every typed field is OSRS's: white text on the stone, labels in one column at the left, a yellow bar where one types. The title of
  * a screen stays; what the world or the hopper answers is a line under it (two where the text needs them), in orange.
  * "Remember me" keeps a per-device token from the world (AcademyLoginToken), never the password; the accounts are kept
  * per world address in title/accounts.json (AcademyAccounts). Worlds are the World Hopper's, graphics and audio the in-game
@@ -49,8 +49,9 @@ public final class AcademyLogin {
 	// rows from the box's top (the approved mocks' geometry)
 	private static final int BTN_Y = 148, WELCOME_BTN_Y = 120, LINK_Y = 184, USER_Y = 70, PASS_Y = 92, TICK_Y = 103;
 	private static final int CREATE_Y = 62, CREATE_ROW = 22;
-	/** A field's label column on the login and create screens: labels end here, their wells start 8 px on. */
-	private static final int LABEL_X = CX - 52, WELL_W = 170;
+	/** Where OSRS's login box starts its "Login:" and "Password:". */
+	private static final int LABEL_X = CX - 110;
+	private static final String WIDEST = "Username:"; // the label the typed text of the login and create screens lines up after
 	private static final int PLAY_W = 300, PLAY_H = 56, PLAY_Y = 94, OTHER_Y = 150; // Welcome back's two buttons (their middles)
 	private static final String OTHER = "Different character";
 	private static final String TICK_LABEL = "Remember me";
@@ -1041,25 +1042,20 @@ public final class AcademyLogin {
 		}
 	}
 
-	// ---- a typed field: its label right-aligned, a well beside it with the value and, focused, the caret ----
+	// ---- a typed field, as OSRS draws its own: its label, the value after the screen's [widest] label and, focused, the caret ----
 
-	private static void field(String label, String value, int row, boolean focused, int labelX, int w) {
+	private static void field(String label, String value, int row, boolean focused, String widest) {
 		Font f = Fonts.b12Full;
-		int yy = y(row), x = ox + labelX;
-		f.renderRight(text(label), x, yy, WHITE, 0);
-		SoftwareRaster.fillRectAlpha(x + 8, yy - 13, w, 17, 0x000000, 110);
-		SoftwareRaster.drawRect(x + 7, yy - 14, w + 2, 19, 0x2e2a24);
-		SoftwareRaster.drawRect(x + 8, yy - 13, w, 17, 0x726451);
-		f.renderLeft(text(value), x + 13, yy, WHITE, 0);
+		int yy = y(row), x = ox + valueX(widest);
+		f.renderLeft(text(label), ox + LABEL_X, yy, WHITE, 0);
+		f.renderLeft(text(value), x, yy, WHITE, 0);
 		if (focused) {
-			caret(f, x + 13 + width(value, f), yy);
+			caret(f, x + width(value, f) + 1, yy);
 		}
 	}
 
-	/** The label column that centres [label] and a well [w] wide together in the box. */
-	private static int pairX(String label, int w) {
-		int lw = width(label, Fonts.b12Full);
-		return CX - (lw + 8 + w) / 2 + lw;
+	private static int valueX(String widest) {
+		return LABEL_X + width(widest, Fonts.b12Full) + 6;
 	}
 
 	/** Whether a tap at x, y is on a line typed into: the browser client opens the phone's keyboard there. */
@@ -1101,7 +1097,7 @@ public final class AcademyLogin {
 		boolean two = lines(said).size() > 1;
 		title("New character", two ? 32 : 40);
 		say(said, two ? 47 : 56);
-		field("Name:", user.toString(), 82, true, pairX("Name:", 200), 200);
+		field("Name:", user.toString(), 82, true, "Name:");
 		button(ox + LEFT_X, y(BTN_Y), AcademyCharacters.busy ? "Creating..." : "Create");
 		button(ox + RIGHT_X, y(BTN_Y), "Cancel");
 	}
@@ -1166,10 +1162,9 @@ public final class AcademyLogin {
 		} else {
 			say(said, l.size() > 1 ? 46 : 50);
 		}
-		int lx = pairX("Password:", 180);
-		field("Password:", stars(pass.length()), deleteCode ? 76 : 82, field == 0, lx, 180);
+		field("Password:", stars(pass.length()), deleteCode ? 76 : 82, field == 0, "Password:");
 		if (deleteCode) {
-			field("Code:", code.toString(), 98, field == 1, lx, 180);
+			field("Code:", code.toString(), 98, field == 1, "Password:");
 		}
 		Fonts.p11Full.renderCenter(text(deleteCode ? "Your account's password and code, to confirm." : "Your account's password, to confirm."), ox + CX, y(deleteCode ? 118 : 106), GREY, 0);
 		button(ox + LEFT_X, y(BTN_Y), deleteBusy ? "Deleting..." : "Delete");
@@ -1462,8 +1457,8 @@ public final class AcademyLogin {
 		boolean two = lines(said).size() > 1;
 		title("Enter your username & password.", two ? 22 : 30);
 		say(said, two ? 37 : 46);
-		field("Username:", user.toString(), USER_Y, field == 0, LABEL_X, WELL_W);
-		field("Password:", stars(pass.length()), PASS_Y, field == 1, LABEL_X, WELL_W);
+		field("Username:", user.toString(), USER_Y, field == 0, WIDEST);
+		field("Password:", stars(pass.length()), PASS_Y, field == 1, WIDEST);
 		SoftwareSprite tick = accounts.remember() ? tickOn : tickOff;
 		int tx = ox + tickX();
 		if (tick != null) {
@@ -1482,7 +1477,7 @@ public final class AcademyLogin {
 	}
 
 	private static int tickX() {
-		return CX - 44;
+		return valueX(WIDEST) - 2;
 	}
 
 	// ---- the two-factor code ----
@@ -1498,7 +1493,7 @@ public final class AcademyLogin {
 		boolean two = lines(said).size() > 1;
 		title(CODE_TITLE, two ? 22 : 30);
 		say(said, two ? 37 : 46);
-		field("Code:", code.toString(), 82, true, pairX("Code:", 140), 140);
+		field("Code:", code.toString(), 82, true, "Code:");
 		Fonts.p11Full.renderCenter(text("Or a recovery code. Asked once on this computer."), ox + CX, y(106), WHITE, 0);
 		button(ox + LEFT_X, y(BTN_Y), "Login");
 		button(ox + RIGHT_X, y(BTN_Y), "Cancel");
@@ -1584,7 +1579,7 @@ public final class AcademyLogin {
 		String[] labels = {"Username:", "Password:", "Confirm:"};
 		String[] values = {user.toString(), stars(pass.length()), stars(confirm.length())};
 		for (int i = 0; i < 3; i++) {
-			field(labels[i], values[i], createTop() + i * CREATE_ROW, i == field, LABEL_X, WELL_W);
+			field(labels[i], values[i], createTop() + i * CREATE_ROW, i == field, WIDEST);
 		}
 		button(ox + LEFT_X, y(BTN_Y), creating ? "Creating..." : "Create");
 		button(ox + RIGHT_X, y(BTN_Y), "Cancel");
