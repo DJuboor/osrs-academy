@@ -61,6 +61,15 @@ class GlobalChannelTest {
         assertNull(ClanRepository.get("gcgone"))
     }
 
+    /** The events' own thread goes through the names online while the game's logs players in and out. */
+    @Test fun theNamesOnlineCanBeReadWhileSomeoneLogsIn() {
+        person("gcfirst").use { person("gcsecond").use {
+            val names = core.game.world.repository.Repository.playerNames.keys.iterator()
+            names.next()
+            person("gcthird").use { while (names.hasNext()) names.next() }
+        } }
+    }
+
     /** An event that fails is said in the log, and those after it are handled. */
     @Test fun aFaultyEventIsLoggedAndTheNextOneHandled() {
         person("gcfault").use { p ->
