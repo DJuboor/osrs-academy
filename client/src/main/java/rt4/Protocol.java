@@ -3163,8 +3163,8 @@ public class Protocol {
 					if (dx > 15) {
 						dx -= 32;
 					}
-					// Capability Z. The shrine can place a large NPC across the water, beyond a five-bit offset.
-					if (dx == -16 && dy == -16 && npc.type.id >= 8720 && npc.type.id <= 8722) {
+					// academy: capabilities Z and F: a boss across its room, beyond a five-bit offset. No NPC in range is at (-16, -16).
+					if (dx == -16 && dy == -16) {
 						dy = signedNpcOffset(inboundBuffer.gBits(6));
 						dx = signedNpcOffset(inboundBuffer.gBits(6));
 					}

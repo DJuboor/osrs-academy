@@ -25,9 +25,12 @@ class MaidenTest {
     private fun map(f: Fight) = TheatreRig.map(f, 20..92, 15..46)
 
     @Test fun sheIsDrawnFromTheEntrance() = TheatreRig.inRoom<Fight>("maiden-far", Maiden.PLACE, Mode.NORMAL) { p, f ->
-        p.session.clientInfo = core.game.node.entity.player.info.ClientInfo(0, 0, 765, 503).also { it.capabilities = "Z" }
+        p.session.clientInfo = core.game.node.entity.player.info.ClientInfo(0, 0, 765, 503).also { it.capabilities = "PLCZ" }
         p.location = f.back
         Assertions.assertFalse(p.location.withinMaxnormDistance(f.maiden.location, 15))
+        core.game.world.update.NPCRenderer.render(p)
+        Assertions.assertFalse(f.maiden in p.renderInfo.localNPCs, "nothing an older client can't read")
+        p.session.clientInfo.capabilities += "F"
         core.game.world.update.NPCRenderer.render(p)
         Assertions.assertTrue(f.maiden in p.renderInfo.localNPCs)
     }

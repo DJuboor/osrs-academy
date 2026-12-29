@@ -93,12 +93,13 @@ object NPCRenderer {
     }
 
     /** A boss drawn from beyond the add radius: from Zulrah's opposite arm its body is in sight while its south-west corner is
-     * outside, and a room of the Theatre of Blood shows who waits at its far end from its entrance. Only its owner on a
-     * capable game client gets the extended add. Watchers use a separate view. */
+     * outside, and a room of the Theatre of Blood shows who waits at its far end from its entrance. Only its owner on a game
+     * client that reads the extended add gets it (Z: Zulrah's only; F: any NPC's). Watchers use a separate view. */
     private fun distantBoss(player: Player, info: core.game.node.entity.player.info.RenderInfo): NPC? {
-        if (info !== player.renderInfo || player.session?.clientInfo?.capabilities?.contains('Z') != true) return null
-        val serpent = content.boss.zulrah.Zulrah.fight(player)?.takeIf { !it.over }?.zulrah
-        val boss = serpent ?: content.minigame.theatreofblood.Theatre.room(player)?.boss ?: return null
+        if (info !== player.renderInfo) return null
+        val reads = player.session?.clientInfo?.capabilities ?: return null
+        val serpent = if ('Z' in reads) content.boss.zulrah.Zulrah.fight(player)?.takeIf { !it.over }?.zulrah else null
+        val boss = serpent ?: (if ('F' in reads) content.minigame.theatreofblood.Theatre.room(player)?.boss else null) ?: return null
         val at = player.location
         return boss.takeIf { it.isActive && !it.isHidden(player) && it.location.z == at.z &&
             at.withinMaxnormDistance(it.location, if (serpent != null) 20 else SIX_BITS) && !at.withinMaxnormDistance(it.location, MapDistance.RENDERING.distance) }

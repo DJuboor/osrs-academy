@@ -11,6 +11,7 @@ public class AcademyLoginTest {
 	@Test
 	public void theShrineCanShowTheOppositeBank() {
 		assertTrue(AcademyLogin.CAPABILITIES.indexOf('Z') >= 0);
+		assertTrue(AcademyLogin.CAPABILITIES.indexOf('F') >= 0);
 		for (int delta = -32; delta <= 31; delta++) {
 			assertEquals(delta, Protocol.signedNpcOffset(delta & 63));
 		}

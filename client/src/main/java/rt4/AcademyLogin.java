@@ -2153,8 +2153,9 @@ public final class AcademyLogin {
 	/** What this client takes beyond 530's protocol, a letter each, sent at login (server Login.capabilities): P, the
 	 *  public chat its filter hid, replayed into the chat box when shown (AcademyChatReplay, server ChatFilter); L, a
 	 *  player's look as a patch of the one it holds (AcademyLook, server UpdateMasks.lookPatch); C, a two-factor code
-	 *  asked by a login's reply (24, 25: server TwoFactor.game). */
-	static final String CAPABILITIES = "PLCZ";
+	 *  asked by a login's reply (24, 25: server TwoFactor.game); Z, Zulrah placed beyond an NPC's five-bit offset; F, any
+	 *  boss placed so (Protocol, server NPCRenderer.distantBoss). */
+	static final String CAPABILITIES = "PLCZF";
 
 	/** The login says it comes from the phone's client: the world draws the mobile name icon (LoginManager, server Login.mobile).
 	 *  -Dacademy.phone, as the phone's layout in a desktop client, lets the test client log in as one. */
