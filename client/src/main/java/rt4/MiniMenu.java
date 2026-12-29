@@ -442,6 +442,9 @@ public class MiniMenu {
 		if (AcademyToolbelt.doAction(actionIndex)) { // academy: a toolbelt slot's Use picks its tool
 			return;
 		}
+		if (AcademyChatFilter.doAction(actionIndex)) { // academy: the chat box's Game tab filter
+			return;
+		}
 		if (AcademySpellFilter.doAction(actionIndex)) { // academy: the magic tab's spell filters
 			return;
 		}

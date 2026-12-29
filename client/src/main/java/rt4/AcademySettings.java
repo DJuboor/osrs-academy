@@ -312,6 +312,7 @@ public final class AcademySettings {
 			AcademyCollectionLog.notify = bool(m, "collectionLogNotify", AcademyCollectionLog.notify);
 			ScriptRunner.hideFollowersUnderMonsters = bool(m, "hideFollowers", ScriptRunner.hideFollowersUnderMonsters);
 			moreInfo = bool(m, "moreInfo", moreInfo);
+			AcademyChatFilter.load(bool(m, "gameFilter", AcademyChatFilter.on));
 			AcademySpellFilter.load(m.get("spellFilters"));
 			AcademyWorldMap.load(m.get("worldMap"));
 			if (m.get("tabHotkeys") instanceof java.util.List) {
@@ -370,6 +371,7 @@ public final class AcademySettings {
 		m.put("bankBar", AcademyBank.barEnabled);
 		m.put("collectionLogNotify", AcademyCollectionLog.notify);
 		m.put("hideFollowers", ScriptRunner.hideFollowersUnderMonsters);
+		m.put("gameFilter", AcademyChatFilter.on);
 		m.put("spellFilters", AcademySpellFilter.saved());
 		m.put("worldMap", AcademyWorldMap.saved());
 		m.put("moreInfo", moreInfo);

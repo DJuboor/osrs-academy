@@ -4113,7 +4113,7 @@ public final class ScriptRunner {
 													int1 = intStack[isp];
 													int3 = -1;
 													if (int1 < 100 && Chat.messages[int1] != null) {
-														int3 = Chat.types[int1];
+														int3 = AcademyChatFilter.hides(int1) ? -1 : Chat.types[int1]; // academy: the Game tab's filter
 													}
 													intStack[isp++] = int3;
 													continue;

@@ -219,6 +219,7 @@ public class InterfaceList {
 			AcademySeedVault.loaded(interfaceId); // academy: OSRS's seed vault (the seed box) on 530's unused 766
 			AcademyQuesting.loaded(interfaceId); // academy: the Questing world's windows on 530's unused 767
 			AcademyGroupFinder.loaded(interfaceId); // academy: the Group Finder on 530's unused 807
+			AcademyChatFilter.loaded(interfaceId); // academy: OSRS's filter on the chat box's Game tab
 			AcademyClanTab.loaded(interfaceId); // academy: the Group Finder button on the clan chat tab (589)
 			AcademyDiango.loaded(interfaceId); // academy: Diango's item return as the whole holiday list
 			AcademyLootingBag.loaded(interfaceId); // academy: OSRS's looting bag Check on 530's unused 769
