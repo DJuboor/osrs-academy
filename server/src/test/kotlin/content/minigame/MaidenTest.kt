@@ -21,12 +21,13 @@ class MaidenTest {
     private fun go(n: Int) = TheatreRig.go(n)
     private fun inRoom(name: String, mode: Mode, block: (Player, Fight) -> Unit) = TheatreRig.inRoom(name, Maiden.PLACE, mode, block)
     private fun fighting(name: String, mode: Mode, block: (Player, Fight) -> Unit) = TheatreRig.fighting(name, Maiden.PLACE, mode, block)
-    private fun map(f: Fight) = TheatreRig.map(f, 20..63, 15..45)
+    private fun map(f: Fight) = TheatreRig.map(f, 20..92, 15..46)
 
     @Test fun theWayInLeadsToTheBarrierAndTheBarrierToHer() = inRoom("maiden-way", Mode.NORMAL) { p, f ->
         fun walks(from: Location, to: Location) = Pathfinder.find(from, to).let { it.isSuccessful && !it.isMoveNear }
-        Assertions.assertEquals(f.local(55, 30), p.location)
-        Assertions.assertTrue(walks(p.location, f.local(50, 30)), "up to the barrier\n${map(f)}")
+        Assertions.assertEquals(f.local(83, 43), p.location, "at the top of the hall's steps")
+        Assertions.assertTrue(listOf(83 to 43, 78 to 34, 62 to 30, 50 to 30).zipWithNext().all { (a, b) -> walks(f.local(a.first, a.second), f.local(b.first, b.second)) }, "down them and along the corridor to the barrier\n${map(f)}")
+        Assertions.assertTrue((f.observe(p)["barrier"] as Map<*, *>).let { it["x"] == f.local(49, 30).x && it["y"] in (29..32).map { y -> f.local(49, y).y } }, "an agent is told where it is")
         Assertions.assertFalse(walks(f.local(50, 30), f.local(48, 30)), "and not through it")
         for (y in 29..32) Assertions.assertEquals(Theatre.BARRIER, getScenery(f.local(49, y))?.id)
         Assertions.assertTrue(Theatre.BARRIER <= 0xFFFF, "a client's click holds the id in 16 bits")
@@ -46,6 +47,7 @@ class MaidenTest {
         go(15)
         Assertions.assertFalse(f.started)
         Assertions.assertEquals(99, p.skills.lifepoints)
+        p.location = f.local(50, 30)
         f.pass(p)
         Assertions.assertTrue(f.started)
         Assertions.assertEquals(f.local(48, 30), p.properties.teleportLocation)

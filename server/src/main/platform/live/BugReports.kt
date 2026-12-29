@@ -80,7 +80,7 @@ object BugReports {
         val t = now()
         val q = filed.getOrPut(player) { ArrayDeque() }
         while (q.isNotEmpty() && q.first() <= t - 86_400_000L) q.removeFirst()
-        if (q.size >= PER_DAY) throw Refused("$PER_DAY bug reports a day: that is today's last", 429)
+        if (ReportOutbox.capped() && q.size >= PER_DAY) throw Refused("$PER_DAY bug reports a day: that is today's last", 429)
         q.addLast(t)
     }
 

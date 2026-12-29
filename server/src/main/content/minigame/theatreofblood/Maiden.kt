@@ -49,7 +49,7 @@ object Maiden {
     const val MATOMENOS = 14479
     const val BLOOD_SPAWN = 14480
 
-    val PLACE = Theatre.Place("The Maiden of Sugadinti", "maiden", 49, 69, ::Fight)
+    val PLACE = Theatre.Place("The Maiden of Sugadinti", "maiden", 54, 70, ::Fight, beside = 1)
 
     /** Her numbers in each mode. */
     enum class Level(val hitpoints: Int, val tornado: Double, val tornadoEach: Double, val splat: Int, val splatEach: Int, val trail: IntRange) {
@@ -106,7 +106,9 @@ object Maiden {
     /** The barrier across the way in, at the foot of the steps down from the door, whose sides reach this far into the room. */
     private const val BARRIER_X = 49
     private val DOOR_Y = 29..32
-    private const val ARRIVE_X = 55
+    /** The top of the steps down into the hall the raid begins in, whose corridor leads west to her door. */
+    private const val ARRIVE_X = 83
+    private const val ARRIVE_Y = 43
     /**
      * Where the Matomenos come out (each one's south-west tile): before the four gates of each wall east of her, the last
      * gate's in two places.
@@ -123,7 +125,8 @@ object Maiden {
     class Fight(raid: Theatre.Raid, base: Location, regionIds: Set<Int>) : Theatre.Room(raid, PLACE, base, regionIds) {
         lateinit var maiden: NPC
         override val boss get() = maiden
-        override val arrive = local(ARRIVE_X, 30)
+        override val arrive = local(ARRIVE_X, ARRIVE_Y)
+        override val back = local(BARRIER_X + 6, 30)
         private val level = level(mode)
         val matomenos = ArrayList<NPC>()
         val spawns = ArrayList<NPC>()

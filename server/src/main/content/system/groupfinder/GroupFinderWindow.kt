@@ -120,6 +120,13 @@ object GroupFinderWindow {
         refresh(p)
     }
 
+    /** Opens the window at [a]: its open groups, and a group of one's own to list; or at Your group while in one. */
+    fun open(p: Player, a: Activity) {
+        if (GroupFinder.groupOf(p) != null) { open(p); return }
+        state(p).sel[a.tab] = Activities.tab(a.tab).indexOf(a)
+        open(p, a.tab)
+    }
+
     fun refreshIfOpen(p: Player) { if (isOpen(p)) refresh(p) }
 
     fun refresh(p: Player) {

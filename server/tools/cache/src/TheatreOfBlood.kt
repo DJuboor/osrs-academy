@@ -327,8 +327,10 @@ val TOB_SPOTS = listOf(
 private val SAILING = ((60383..60389) + 61215).associateWith { -1 }
 
 val TOB_REGIONS = listOf(
+    // the Maiden's room and east of it the hall the raid begins in: 2009 has a square of its own where OSRS has the hall, so the two stand on empty ones
     // the barrier across each room's way in and the passage out of it are clicked, and a click's packet holds an id in 16 bits
-    OsrsRegion(12613, firstLoc = 65600, firstModel = 74100, environment = 14231, extra = setOf(32755), ids = mapOf(32755 to 45010, 33113 to 45011)), // the Barrows crypts'
+    OsrsRegion(13894, from = 12613, firstLoc = 65600, firstModel = 74100, environment = 14231, extra = setOf(32755), ids = mapOf(32755 to 45010, 33113 to 45011)), // the Barrows crypts'
+    OsrsRegion(14150, from = 12869, firstLoc = 67050, firstModel = 76100, environment = 14231),
     // the Bloat's, the Nylocas', Sotetseg's and his maze, Xarpus's, Verzik's, the vault: 2009 has squares of its own where OSRS
     // has Sotetseg's, Verzik's and the vault, so those three stand on empty ones
     OsrsRegion(13125, firstLoc = 65700, firstModel = 74300, maxLocs = 150, environment = 14231),
@@ -347,7 +349,16 @@ val TOB_REGIONS = listOf(
     OsrsRegion(14642, firstLoc = 66750, firstModel = 75700, maxLocs = 150, environment = 14386, locs = SAILING,
         add = listOf(11, 15).flatMap { y -> listOf(14, 15).map { x -> MapLoc(45056, 0, x, y, 0, 3) } },
         ids = mapOf(32653 to 45044, 32655 to 45045, 32656 to 45046, 32665 to 45047, 32666 to 45048, 32987 to 45049, 32554 to 45050, 32555 to 45051, 42523 to 45052, 32548 to 45053, 38092 to 45054)),
+    // what is seen past it, without the lantern, stove and water barrel whose flames and water aren't ported: Slepe's fields to the north and the sea to the east
+    OsrsRegion(14643, firstLoc = 67150, firstModel = 76300, maxLocs = 150, environment = 14386, locs = SAILING + mapOf(8703 to -1, 11468 to -1, 32631 to -1), view = true),
+    OsrsRegion(14897, firstLoc = 67300, firstModel = 76500, environment = 14386, locs = SAILING, view = true),
+    OsrsRegion(14898, firstLoc = 67400, firstModel = 76700, environment = 14386, locs = SAILING, view = true),
 )
+
+/** Ver Sinhaza's squares, which the world map lacks ([editWorldMapSquares]). */
+val VER_SINHAZA_SQUARES = listOf(14641, 14642)
+/** The squares round them that are only looked at. */
+val VER_SINHAZA_VIEW = listOf(14643, 14897, 14898)
 
 /** The overlay of Verzik's carpet, OSRS's 102: none of 530's is near its purple but one that is seen through. Past 601's (Rs601Textures.OVERLAYS). */
 const val TOB_CARPET = 220

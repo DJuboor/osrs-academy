@@ -1,6 +1,8 @@
 package content.minigame.theatreofblood
 
 import content.minigame.theatreofblood.Theatre.Mode
+import content.system.groupfinder.Activities
+import content.system.groupfinder.GroupFinderWindow
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.interaction.IntType
@@ -10,8 +12,9 @@ import core.game.node.entity.player.Player
 import core.game.world.map.Location
 
 /**
- * Ver Sinhaza, over the Theatre of Blood: the way in, the notice board that says how a party forms, the scoreboard, a bank and the
- * chest that keeps what was left in the vault. Burgh de Rott's boat lands on the shore below it, before the castle's drain.
+ * Ver Sinhaza, over the Theatre of Blood: the way in, the notice board with the parties that are forming (the Group Finder's), the
+ * scoreboard, a bank and the chest that keeps what was left in the vault. Burgh de Rott's boat takes its passengers up to the courtyard;
+ * it waits for the way back on the shore, through the castle's drain.
  */
 class Lobby : InteractionListener {
     companion object {
@@ -47,8 +50,7 @@ class Lobby : InteractionListener {
     override fun defineListeners() {
         on(ENTRANCE, IntType.SCENERY, "enter") { p, _ -> openDialogue(p, Entering()); return@on true }
         on(BOARD, IntType.SCENERY, "read") { p, _ ->
-            sendDialogueLines(p, "One to five performers may enter the Theatre together.",
-                "Those in one clan chat, or on each other's friends lists, share a party", "when they enter in the same mode before its first fight has begun.", "The Group Finder has others who are looking for one.")
+            GroupFinderWindow.open(p, Activities.get("tob")!!)
             return@on true
         }
         on(SCOREBOARD, IntType.SCENERY, "read") { p, _ ->

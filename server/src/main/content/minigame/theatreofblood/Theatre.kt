@@ -55,11 +55,11 @@ object Theatre {
 
     enum class Mode { ENTRY, NORMAL }
 
-    /** One of the raid's rooms: its name for a player, for a command, and the map square it is, with [below] more south of it that are part of it, and its floor on [plane]. */
+    /** One of the raid's rooms: its name for a player, for a command, and the map square it is, with [below] more south of it and [beside] more east of it that are part of it, and its floor on [plane]. */
     class Place(val title: String, val key: String, regionX: Int, regionY: Int, val make: (Raid, Location, Set<Int>) -> Room, below: Int = 0, val plane: Int = 0,
         /** Where its supply chest stands once it is won, and how it is turned. */
-        val supplies: Triple<Int, Int, Int>? = null) {
-        val square = ZoneBorders(regionX shl 6, regionY - below shl 6, (regionX shl 6) + 64, (regionY shl 6) + 64)
+        val supplies: Triple<Int, Int, Int>? = null, beside: Int = 0) {
+        val square = ZoneBorders(regionX shl 6, regionY - below shl 6, (regionX + beside shl 6) + 64, (regionY shl 6) + 64)
     }
 
     /** The rooms, in order. */
@@ -170,6 +170,8 @@ object Theatre {
         abstract val boss: NPC?
         /** Where the team comes in. */
         abstract val arrive: Location
+        /** Where who falls waits: behind the barrier. */
+        open val back get() = arrive
         /** The scenery to Enter for the next room. */
         open val wayOn = PASSAGE
         /** Whether [l] is on the fight's side of the barrier. */
@@ -351,7 +353,7 @@ object Theatre {
         fun died(p: Player) {
             fallen += p
             raid.fell.getOrPut(place) { HashSet() } += p
-            p.properties.teleportLocation = arrive
+            p.properties.teleportLocation = back
             sendMessage(p, when {
                 !raid.party.all { it in fallen } -> "You have fallen. Your team fights on without you."
                 mode == Mode.ENTRY -> "Your team has fallen. ${boss?.name} waits for you to try again."
@@ -411,12 +413,16 @@ object Theatre {
             "you" to when { p in fallen -> "fallen, out until it ends"; inside(p.location) -> "inside"; else -> "outside the barrier" },
             "boss" to boss?.takeIf { !over && it.isActive }?.let { b -> mapOf("name" to b.name) + at(b.location) + mapOf("size" to b.size(), "hp" to b.skills.lifepoints, "maxHp" to b.skills.maximumLifepoints) },
             "supplies" to chest?.let { if (mode == Mode.ENTRY) "Open the Chest: ${it.left(p, Supplies.BANDAGES, Supplies.FULL_CHEST)} bandages in it for you" else "Open the Chest: you have ${raid.points[p] ?: 0} points" },
+            "barrier" to if (!started && !over) barriers.minByOrNull { it.getDistance(p.location) }?.let { at(it) } else null,
         ) + if (over) mapOf("wayOn" to exit?.let { at(it) }) else seen(p)).filterValues { it != null }
 
-        /** Where [wayOn] is, further off than an agent sees in the longest rooms. */
+        // the way on and the barrier are further off than an agent sees in the longest rooms
+        private fun find(id: Int) = regionIds.asSequence().flatMap { r -> (0 until 64 * 64).asSequence().map { Location.create((r shr 8 shl 6) + it / 64, ((r and 0xff) shl 6) + it % 64, base.z) } }
+            .filter { l -> getScenery(l)?.id == id }
+        private val barriers by lazy { find(BARRIER).toList() }
+        /** Where [wayOn] is. */
         private var exit: Location? = null
-            get() = field ?: regionIds.asSequence().flatMap { r -> (0 until 64 * 64).asSequence().map { Location.create((r shr 8 shl 6) + it / 64, ((r and 0xff) shl 6) + it % 64, base.z) } }
-                .firstOrNull { l -> getScenery(l)?.id == wayOn }.also { field = it }
+            get() = field ?: find(wayOn).firstOrNull().also { field = it }
 
         internal fun end() {
             if (ended) return
@@ -436,7 +442,7 @@ object Theatre {
         val copies = DynamicRegion.create(place.square)
         if (!zoneConfigured) { ZoneBuilder.configure(RoomZone); zoneConfigured = true }
         copies.forEach { RoomZone.registerRegion(it.id); MultiwayCombatZone.getInstance().registerRegion(it.id) }
-        return place.make(raid, copies.last().baseLocation.transform(0, 0, place.plane), copies.map { it.id }.toSet()).apply { open() }
+        return place.make(raid, copies.map { it.baseLocation }.let { at -> Location.create(at.minOf { it.x }, at.maxOf { it.y }, place.plane) }, copies.map { it.id }.toSet()).apply { open() }
     }
 
     /** [p] into their team's raid where its fight at [place] hasn't begun, else into a raid of their own starting there. */

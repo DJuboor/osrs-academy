@@ -103,7 +103,7 @@ fun editWorldMap(root: Path, dryRun: Boolean) {
 
 /**
  * The world map's surface ("main") drawn afresh for squares whose map a port changed: [DAEMONHEIM_SQUARES], Al
- * Kharid's jetty square and [ZUL_ANDRA_SQUARES]. Each square's block of the four files is rebuilt from our own map by the rules 530's own
+ * Kharid's jetty square, [ZUL_ANDRA_SQUARES] and [VER_SINHAZA_SQUARES]. Each square's block of the four files is rebuilt from our own map by the rules 530's own
  * blocks follow (rebuilding Al Kharid's, Rellekka's and Lumbridge's squares this way gives their blocks back but for a
  * few tiles): the underlay is plane 0's; the overlay (id, then shape << 2 | rotation) is plane 0's, or plane 1's where
  * that is a bridge; "overlay2" is the plane above that one where its tile is flagged 8; "loc" holds, on the plane the
@@ -112,12 +112,13 @@ fun editWorldMap(root: Path, dryRun: Boolean) {
  * and on any plane a map function's loc (its id + 1). A square the map has no block for gets one.
  */
 fun editWorldMapSquares(root: Path, dryRun: Boolean) {
-    val squares = DAEMONHEIM_SQUARES + AL_KHARID_JETTY_SQUARE + ZUL_ANDRA_SQUARES
+    val squares = DAEMONHEIM_SQUARES + AL_KHARID_JETTY_SQUARE + ZUL_ANDRA_SQUARES + VER_SINHAZA_SQUARES
     val key = MapKeys(root)
     openCache(root).use { cache ->
         fun bytes(b: ByteBuf): ByteArray = try { ByteBufUtil.getBytes(b) } finally { b.release() }
         val locs = HashMap<Int, Loc>()
-        fun loc(id: Int) = locs.getOrPut(id) { Loc.decode(id, bytes(cache.read(LOCS, id ushr 8, id and 0xff))) }
+        // one of [NEW_LOCS] is written after this: until then, the one it looks like
+        fun loc(id: Int) = locs.getOrPut(id) { (NEW_LOCS.firstOrNull { it.id == id }?.from ?: id).let { Loc.decode(it, bytes(cache.read(LOCS, it ushr 8, it and 0xff))) } }
         // the client's: an explicit flag (19), else options, or models drawn as a centrepiece
         fun interactive(l: Loc): Boolean = l.payload(19)?.let { it[0].toInt() != 0 } ?: (l.options.any { it != null } ||
             l.payload(5) != null || l.payload(5 + WIDE) != null ||
@@ -196,8 +197,9 @@ fun editWorldMapSquares(root: Path, dryRun: Boolean) {
 /** A text label the world map's surface gains: [text] at tile [x], [y], drawn as 530's label [like] is (its flags and colour). */
 data class WorldMapLabel(val text: String, val x: Int, val y: Int, val like: String)
 
-/** Places 530's "main_labels" lack: 601's peninsula and OSRS's swamp village. */
-val WORLD_MAP_LABELS = listOf(WorldMapLabel("Daemonheim", 3455, 3760, like = "Rellekka"), WorldMapLabel("Zul-Andra", 2197, 3058, like = "Lletya"))
+/** Places 530's "main_labels" lack: 601's peninsula, OSRS's swamp village and its vampyres' castle. */
+val WORLD_MAP_LABELS = listOf(WorldMapLabel("Daemonheim", 3455, 3760, like = "Rellekka"), WorldMapLabel("Zul-Andra", 2197, 3058, like = "Lletya"),
+    WorldMapLabel("Ver Sinhaza", 3680, 3226, like = "Lletya"))
 
 /**
  * Adds [WORLD_MAP_LABELS] to the surface's labels (group "main_labels": one file per label, its text, flags, x and y as

@@ -244,7 +244,7 @@ class HallowvaleListeners : InteractionListener {
             if (node.location.x < 3560 && done(player)) {
                 sendDialogueOptions(player, "Where to?", "Meiyerditch's wall.", "Ver Sinhaza.")
                 addDialogueAction(player) { p, button ->
-                    if (button == 2) landInMeiyerditch(p) else sail(p, Lobby.LANDING, "You pull the boat up on the shore below the castle.")
+                    if (button == 2) landInMeiyerditch(p) else sail(p, Lobby.OUTSIDE, "You moor the boat below the castle and climb up to its courtyard.")
                 }
             } else if (node.location.x < 3560) landInMeiyerditch(player)
             else sail(player, DarknessOfHallowvale.BURGH_LANDING, null)

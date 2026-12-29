@@ -372,7 +372,7 @@ object Nylocas {
         private fun split(n: Nylo) {
             for ((dx, dy) in listOf(0 to 0, 1 to 1)) {
                 val at = n.npc.location.transform(dx, dy, 0)
-                val s = add(at, listOf(Style.values().random()), false, null.takeIf { supports.none { it.standing } } ?: supports.filter { it.standing }.random().corner)
+                val s = add(at, listOf(Style.values().random()), false, supports.filter { it.standing }.randomOrNull()?.corner)
                 s.wait = ATTACK_SPEED
             }
         }

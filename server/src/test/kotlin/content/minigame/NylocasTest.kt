@@ -106,6 +106,17 @@ class NylocasTest {
         assertTrue(p in f.fallen || Theatre.room(p) == null)
     }
 
+    @Test fun aBigOneStillSplitsWithNoSupportLeft() = fighting("nylo-bare") { p, f ->
+        p.setAttribute("godMode", true)
+        for (s in f.supports) f.bite(s, f.vasilias, 9999)
+        assertTrue(f.supports.none { it.standing })
+        val big = f.add(f.local(32, 30), listOf(Style.MELEE), true, null)
+        big.age = Nylocas.BIG_LIFE
+        go(8)
+        assertFalse(big in f.nylos)
+        assertEquals(2, f.nylos.count { !it.big && it.support == null && f.x(it.npc.location) in 30..35 && f.y(it.npc.location) in 28..33 })
+    }
+
     @Test fun aTestWorldCanStartFromALaterWave() = fighting("nylo-later") { p, f ->
         f.startAt(Nylocas.WAVES.size)
         go(4); assertEquals("${Nylocas.WAVES.size} of ${Nylocas.WAVES.size}", f.observe(p)["wave"])

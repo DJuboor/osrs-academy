@@ -3,6 +3,8 @@ package content.minigame
 import TestUtils
 import content.minigame.theatreofblood.*
 import content.minigame.theatreofblood.Theatre.Mode
+import content.system.groupfinder.Activities
+import content.system.groupfinder.GroupFinderWindow
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
@@ -93,6 +95,17 @@ class TheatreSpoilsTest {
         assertTrue(Vault.owed(p).isEmpty()); assertNull(Theatre.room(p))
     }
 
+    @Test fun theNoticeBoardListsTheTheatresParties() {
+        Lobby().defineListeners()
+        TestUtils.getMockPlayer("spoil-board").use { p ->
+            p.location = Lobby.OUTSIDE.transform(0, -1, 0)
+            assertTrue(InteractionListeners.run(Lobby.BOARD, IntType.SCENERY, "read", p, Scenery(Lobby.BOARD, Lobby.OUTSIDE)))
+            go(2)
+            assertTrue(GroupFinderWindow.isOpen(p))
+            assertEquals("tob", GroupFinderWindow.state(p).let { Activities.tab(it.tab)[it.sel[it.tab]].key })
+        }
+    }
+
     @Test fun burghDeRottsBoatAndTheDrainLeadToTheTheatre() {
         go(1) // the rig's world
         core.game.node.entity.player.link.quest.QuestRepository.register(content.quest.darknessofhallowvale.DarknessOfHallowvale())
@@ -110,7 +123,7 @@ class TheatreSpoilsTest {
             go(5)
             p.dialogueInterpreter.actions.last().handle(p, 3)
             go(8); TheatreRig.land(p)
-            assertEquals(Lobby.LANDING, p.location)
+            assertEquals(Lobby.OUTSIDE, p.location, "in the courtyard, by the way in")
             p.location = Location.create(3662, 3210, 0); click(45056, Location.create(3662, 3211, 0), "squeeze-through"); go(5); TheatreRig.land(p)
             assertEquals(Location.create(3662, 3215, 0), p.location)
             click(45056, Location.create(3662, 3215, 0), "squeeze-through"); go(5); TheatreRig.land(p)

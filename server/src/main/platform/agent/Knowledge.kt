@@ -45,8 +45,9 @@ object Knowledge {
      * was Isafdar's).
      */
     private val AREAS = listOf(Triple(3328..3391, 9600..9727, "Mage Training Arena"),
-        Triple(1920..1983, 2176..2303, "Exiled Kalphite Hive"), Triple(1920..2047, 2304..2495, "Rise of the Six"),
-        Triple(3136..3199, 4416..4479, "Theatre of Blood"))
+        Triple(1920..1983, 2176..2303, "Exiled Kalphite Hive"),
+        Triple(1920..2047, 2304..2495, "Rise of the Six")) +
+        content.minigame.theatreofblood.Theatre.PLACES.map { it.square }.map { Triple(it.southWestX until it.northEastX, it.southWestY until it.northEastY, "Theatre of Blood") }
 
     /** Where [l] is: an instance's tile (a copied region) is named by the tile it copies; a house's, which copies no tile, by
      *  its town, as [viewer]'s own or another's (by its coordinates it was the nearest label to them, Isafdar). */

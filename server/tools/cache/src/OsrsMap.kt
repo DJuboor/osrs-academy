@@ -25,10 +25,11 @@ import java.nio.file.Path
  * With [rects] (world tiles, x by y) only those rectangles are OSRS's, every plane's tiles and the locs placed there
  * (by their south-west tile), and the rest of this cache's square is kept as it was, its environment too: a merge
  * into a square both games have, rebuilt from 530's tiles outside the rectangles each run, so rerunning is a no-op.
+ * [view] is a square to look at from the one beside it: none of its ground can be walked on.
  */
 data class OsrsRegion(val region: Int, val firstLoc: Int, val firstModel: Int, val maxLocs: Int = 100, val locs: Map<Int, Int> = emptyMap(), val ids: Map<Int, Int> = emptyMap(), val from: Int = region,
     val environment: Int? = null, val planes: Set<Int>? = null, val extra: Set<Int> = emptySet(), val shows: Map<Int, Int> = emptyMap(), val square: Map<Int, Int> = emptyMap(), val rects: List<Pair<IntRange, IntRange>>? = null,
-    val add: List<MapLoc> = emptyList())
+    val add: List<MapLoc> = emptyList(), val view: Boolean = false)
 
 val OSRS_REGIONS = listOf(
     // the Ancient Prison (content.boss.nex): OSRS's own, in place of the Corporeal Beast's cave; its ancient barrier and
@@ -403,14 +404,14 @@ fun editOsrsRegions(root: Path, dryRun: Boolean) {
             // minimap-only overlays that leave a black void on tiles with no underlay.
             val osrsTiles = OsrsMap.terrain(file("map/${port.from}.terrain.dat"), under, roofed = { x, y -> port.region == 14642 && x in TOB_GATEHOUSE_X && y in TOB_GATEHOUSE_Y }, over = { raw ->
                 when {
-                    port.region in setOf(14641, 14642) && raw - 1 in TOB_SEA -> 112 // sea, as south of Meiyerditch in 14385
+                    port.region in VER_SINHAZA_SQUARES + VER_SINHAZA_VIEW && raw - 1 in TOB_SEA -> 112 // sea, as south of Meiyerditch in 14385
                     port.region == 13382 && raw - 1 == 102 -> TOB_CARPET + 1
                     raw - 1 !in OSRS_WATER -> over(raw)
                     port.region == 8495 && raw - 1 !in 579..582 -> 112 // sea, continuing 8496's overlay 111
                     port.region in setOf(8495, 8751, 7720, 7721) -> 85 // swamp, as in 8752 and 9008
                     else -> over(raw)
                 }
-            })
+            }).let { tiles -> if (port.view) tiles.mapIndexed { i, t -> if (i < 64 * 64) OsrsMap.withBlocked(t, true) else t } else tiles }
             val osrsLocs = placed.filter { l -> port.add.none { it.plane == l.plane && it.x == l.x && it.y == l.y && it.type == l.type } }
                 .mapNotNull { l -> locIds.getValue(l.id).takeIf { it >= 0 }?.let { l.copy(id = it) } } + port.add
             val key = keys(port.region)

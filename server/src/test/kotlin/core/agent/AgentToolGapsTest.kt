@@ -623,7 +623,10 @@ class AgentToolGapsTest {
                     assertEquals("outside the barrier", (before["theatre"] as Map<String, Any?>)["you"])
                     val her = (call("observe", "gapmaiden")["theatre"] as Map<String, Any?>)["boss"] as Map<String, Any?> // further off than observe looks by itself
                     assertEquals(listOf(f.maiden.location.x, f.maiden.location.y, 6), listOf(her["x"], her["y"], her["size"]))
-                    val near = before["nearby"] as Map<String, Any?>
+                    val door = (before["theatre"] as Map<String, Any?>)["barrier"] as Map<String, Any?> // down the hall's steps and along the corridor
+                    call("walk_to", "gapmaiden", "x" to (door["x"] as Int) + 2, "y" to door["y"], "maxTicks" to 60)
+                    assertEquals(listOf((door["x"] as Int) + 2, door["y"]), listOf(p.location.x, p.location.y))
+                    val near = call("observe", "gapmaiden", "radius" to 30)["nearby"] as Map<String, Any?>
                     assertTrue("Attack" in rows(near, "npcs").first { it["name"] == "The Maiden of Sugadinti" }["options"] as List<String>)
                     assertTrue("Pass" in rows(near, "objects").first { it["name"] == "Barrier" }["options"] as List<String>)
                     call("interact", "gapmaiden", "target" to "Barrier", "option" to "Pass", "maxTicks" to 30)

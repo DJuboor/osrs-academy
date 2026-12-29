@@ -105,7 +105,7 @@ class BugReportsTest {
     }
 
     /** A client at the login screen has no session key: its report is filed unsigned, naming nobody, with its screen and
-     *  log, and counted against its address's hourly cap. */
+     *  log, and counted against its address's cap for the day. */
     @Test fun aReportFromTheLoginScreenIsFiledUnsignedWithinItsAddresssCap() = enforced {
         fun title(text: String): Pair<Int, Map<*, *>> {
             val c = URL("http://127.0.0.1:${Mcp.port}/api/bugreport/title").openConnection() as HttpURLConnection
@@ -119,8 +119,8 @@ class BugReportsTest {
         val (files, report) = filed(answer["id"])
         assertEquals(listOf("", "title", false, "I can't log in after the hop"), listOf(report["player"], report["source"], report["signed"], report["text"]))
         assertTrue("client.log" in files && files.keys.any { it.startsWith("screen") }, files.keys.toString())
-        repeat(ReportOutbox.PER_HOUR - 1) { assertEquals(200, title("again $it").first) }
-        assertEquals(429, title("one too many").first, "the address's hourly cap")
+        repeat(ReportOutbox.PER_DAY - 1) { assertEquals(200, title("again $it").first) }
+        assertEquals(429, title("one too many").first, "the address's cap for the day")
     }
 
     @Test fun botReportsOnlyKeepTheRouteAndDescription() = enforced {
@@ -229,8 +229,9 @@ class BugReportsTest {
     private fun outbox(block: (File) -> Unit) {
         val dir = Files.createTempDirectory("reports").toFile()
         val (wasOn, wasDir) = ReportOutbox.on to ReportOutbox.dir
-        ReportOutbox.on = true; ReportOutbox.dir = dir; ReportOutbox.reset()
-        try { block(dir) } finally { ReportOutbox.on = wasOn; ReportOutbox.dir = wasDir; ReportOutbox.reset(); dir.deleteRecursively() }
+        val wasCapped = ReportOutbox.capped
+        ReportOutbox.on = true; ReportOutbox.dir = dir; ReportOutbox.capped = { true }; ReportOutbox.reset()
+        try { block(dir) } finally { ReportOutbox.capped = wasCapped; ReportOutbox.on = wasOn; ReportOutbox.dir = wasDir; ReportOutbox.reset(); dir.deleteRecursively() }
     }
 
     /** A developer's report (an administrator here; a world owner alike) is marked so and passes the outbox's caps for
@@ -239,7 +240,7 @@ class BugReportsTest {
         TestUtils.getMockPlayer("publicdev").use { p ->
             p.details.rights = core.game.node.entity.player.info.Rights.ADMINISTRATOR
             val key = Access.issue(p)
-            repeat(ReportOutbox.PER_HOUR + 1) {
+            repeat(ReportOutbox.PER_DAY + 1) {
                 val (code, body) = post(report("publicdev", "the door does nothing $it"), Access.KEY_HEADER to key)
                 assertEquals(200, code, "$body")
                 assertEquals(true, filed(body["id"]).second["developer"])
@@ -257,7 +258,7 @@ class BugReportsTest {
                 owner.details.rights = core.game.node.entity.player.info.Rights.ADMINISTRATOR
                 TestUtils.getMockPlayer("devalt").use { p ->
                     val key = Access.issue(p)
-                    repeat(ReportOutbox.PER_HOUR + 1) {
+                    repeat(ReportOutbox.PER_DAY + 1) {
                         val (code, body) = post(report("devalt", "the door does nothing $it"), Access.KEY_HEADER to key)
                         assertEquals(200, code, "$body")
                         assertEquals(true, filed(body["id"]).second["developer"])
@@ -273,12 +274,12 @@ class BugReportsTest {
         ReportOutbox.now = { t }
         try {
             fun refused(account: String, address: String?) = assertThrows(BugReports.Refused::class.java) { ReportOutbox.take(account, address) }.status
-            repeat(ReportOutbox.PER_HOUR) { ReportOutbox.take("flooder", "192.0.2.1") }
-            assertEquals(429, refused("flooder", "192.0.2.9"), "the account's sixth in an hour")
-            assertEquals(429, refused("sockpuppet", "192.0.2.1"), "the address's sixth in an hour, as another account")
-            repeat(3) { t += 3_600_000; repeat(ReportOutbox.PER_HOUR) { ReportOutbox.take("flooder", "192.0.2.1") } }
-            t += 3_600_000
-            assertEquals(429, refused("flooder", "192.0.2.1"), "the 21st of the day")
+            repeat(ReportOutbox.PER_DAY) { ReportOutbox.take("flooder", "192.0.2.1") } // as fast as they like
+            assertEquals(429, refused("flooder", "192.0.2.9"), "the account's 21st of the day")
+            assertEquals(429, refused("sockpuppet", "192.0.2.1"), "the address's, as another account")
+            ReportOutbox.capped = { false }
+            repeat(ReportOutbox.PER_DAY) { ReportOutbox.take("flooder", "192.0.2.1") } // a test world counts nobody's
+            ReportOutbox.capped = { true }
             t += 86_400_000
             ReportOutbox.take("flooder", "192.0.2.1") // a day on
             ReportOutbox.reset()
