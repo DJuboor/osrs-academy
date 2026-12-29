@@ -39,12 +39,12 @@ val LIVING_ROCK_575: List<Rs575Port> = listOf(
     Rs575Seq(12208, LRC_IDS, id = 11837, note = "Living rock patriarch: attack"),
     Rs575Spot(2139, LRC_IDS, id = 2450, note = "Living rock striker: thrown rock"),
     // the deposits as they stand mineable (575's map draws them collapsed; ours places these, and the server collapses
-    // them for a while), and the rope down from the Dwarven Mine, which the server spawns over the map's own at 3012,9831 (LivingRock.ROPE_DOWN_AT),
-    // which has no option
+    // them for a while)
     Rs575Loc(5999, LRC_IDS, id = 62000, note = "Mineral deposit (concentrated coal)"),
     Rs575Loc(45076, LRC_IDS, id = 62001, note = "Mineral deposit (concentrated gold)"),
-    Rs575Loc(45077, LRC_IDS, id = 62002, options = listOf("Climb"), note = "Rope (the Dwarven Mine's, down; 575 gives it no option)"),
-    // the map's own, at fixed ids for the server: the deposits collapsed, the rope up, the pulley lift, Farli
+    // the map's own, at fixed ids for the server: the rope down from the Dwarven Mine, the deposits
+    // collapsed, the rope up, the pulley lift, Farli
+    Rs575Loc(45077, LRC_IDS, id = 62002, note = "Rope (the Dwarven Mine's, down)"),
     Rs575Loc(5990, LRC_IDS, id = 62003, note = "Collapsed mineral deposit (coal)"),
     Rs575Loc(45075, LRC_IDS, id = 62004, note = "Collapsed mineral deposit (gold)"),
     Rs575Loc(45078, LRC_IDS, id = 62005, note = "Rope (up to the Dwarven Mine)"),

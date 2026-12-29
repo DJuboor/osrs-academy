@@ -90,7 +90,6 @@ tiles checked against the map, and the rest kept as a comment block in each feat
   minutes an inventory at 103), a roll every 5 ticks: chance 0.0-0.13 and -0.47-0.13 across 1-99.
 - Missing source: Farli's talk; the Living Rock music; the Slayer task (Kuradal); the starved ancient effigy drop;
   the creatures' charm tables (2010's charm template pages weren't kept).
-- 575's rope down (45077) has no option; ours (62002) has "Climb", as the 2010 wiki has players climb it.
 - Textures 530 lacks (the creatures', deposits' and living minerals' rock, 710, is grey and drawn in each face's own
   brown) are dropped and the face keeps its own colour: the models match the wiki's pictures in colour, without the
   rock grain. The six fish are 575's models byte for byte; their icons are as much darker than the wiki's as our

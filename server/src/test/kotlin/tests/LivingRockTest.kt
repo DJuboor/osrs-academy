@@ -71,7 +71,9 @@ class LivingRockTest {
         val p = at("lrc-rope", Skills.MINING, 1)
         try {
             p.location = LivingRock.MINE_LANDING
-            val path = core.game.world.map.path.Pathfinder.find(p, core.game.node.scenery.Scenery(LivingRock.ROPE_DOWN, LivingRock.ROPE_DOWN_AT, 22, 0))
+            val rope = RegionManager.getObject(Location.create(3012, 9831, 0))!!
+            assertEquals(LivingRock.ROPE_DOWN, rope.id)
+            val path = core.game.world.map.path.Pathfinder.find(p, rope)
             assertTrue(path.isSuccessful && !path.isMoveNear, "ends at ${path.points.lastOrNull()?.let { "${it.x},${it.y}" }}")
         } finally { p.close() }
     }
