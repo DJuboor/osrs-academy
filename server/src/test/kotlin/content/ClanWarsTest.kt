@@ -156,6 +156,21 @@ class ClanWarsTest {
     }
 
     @Test
+    fun leaving_the_safe_arena_restores_and_cures() {
+        TestUtils.getMockPlayer("cw-ffa-cure").use { p ->
+            p.location = Location(2815, 5511, 0)
+            TestUtils.advanceTicks(1, false)
+            core.api.applyPoison(p, p, 40)
+            p.skills.lifepoints = 1; p.skills.setPrayerPoints(0.0)
+            assertTrue(core.api.isPoisoned(p))
+            InteractionListeners.get(ClanWarsFreeForAll.EXIT_PORTAL, IntType.SCENERY.ordinal, "leave")!!.invoke(p, Scenery(ClanWarsFreeForAll.EXIT_PORTAL, Location(2814, 5509, 0)))
+            TestUtils.advanceTicks(2, false)
+            assertTrue(HALL.insideBorder(p.location), "${p.location}")
+            assertFalse(core.api.isPoisoned(p)); assertEquals(p.skills.maximumLifepoints, p.skills.lifepoints); assertEquals(p.skills.getStaticLevel(core.game.node.entity.skill.Skills.PRAYER).toDouble(), p.skills.prayerPoints)
+        }
+    }
+
+    @Test
     fun a_player_saved_inside_a_free_for_all_arena_logs_in_to_its_overlay() {
         TestUtils.getMockPlayer("cw-ffa-login").use { p ->
             // Given a player whose save is inside the safe arena (a restart skips the logout's walk back to the hall)

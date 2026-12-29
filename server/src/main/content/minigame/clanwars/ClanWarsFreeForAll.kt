@@ -105,6 +105,7 @@ class ClanWarsFreeForAll : InteractionListener, InterfaceListener, LoginListener
                 e.interaction.set(Option._P_ASSIST)
                 e.interfaceManager.closeOverlay()
                 if (logout) e.location = if (dangerous) DANGEROUS_RETURN else SAFE_RETURN
+                if (!dangerous) e.fullRestore() // academy: OSRS: by the portal or a teleport, hitpoints, prayer, stats and run energy are back and poison is cured
             }
             return super.leave(e, logout)
         }
