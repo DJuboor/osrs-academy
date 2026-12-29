@@ -178,6 +178,10 @@ public final class FalconryActivityPlugin extends ActivityPlugin {
 					return true;
 				}
 				npc.clear();
+				core.game.node.entity.npc.NPC prey = npc.getAttribute("falcon:prey"); // academy
+				if (prey != null) {
+					HunterPace.backIn(prey, HunterPace.KEBBIT_BACK);
+				}
 				HintIconManager.removeHintIcon(player, 1);
 				final FalconCatch falconCatch = npc.getAttribute("falcon:catch");
 				player.getSkills().addExperience(Skills.HUNTER, falconCatch.getExperience(), true);

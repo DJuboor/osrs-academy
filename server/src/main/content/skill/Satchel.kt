@@ -45,8 +45,9 @@ object Satchel {
     /** Whether the perks apply: the satchel carried or worn, or the cape holding it carried or worn. */
     fun active(player: Player): Boolean = carries(player, ID) || (isSet(player) && CAPES.any { carries(player, it) })
 
-    /** The bonus haul's chance at a task streak of [streak]: 1%, 0.5% more per task in a row, up to 15%. */
-    fun bonusChance(streak: Int): Double = minOf(0.15, 0.01 + 0.005 * streak)
+    /** The bonus haul's chance at a task streak of [streak]: 1%, 0.5% more per task in a row, up to
+     *  [ServerConstants.SATCHEL_BONUS_MAX] percent (world.satchel_bonus_max). */
+    fun bonusChance(streak: Int): Double = minOf(ServerConstants.SATCHEL_BONUS_MAX / 100.0, 0.01 + 0.005 * streak)
 
     /** Puts [item] in the bank if it fits; true if it did. */
     private fun bank(player: Player, item: Item): Boolean = player.bank.hasSpaceFor(item) && player.bank.add(item)
@@ -61,10 +62,11 @@ object Satchel {
 
     /**
      * [loot] just stolen from [mark] (an NPC's or a stall's id), before the theft counts: with the satchel and a task for
-     * such marks it goes to the bank as a gathered resource does. False when it is the inventory's.
+     * such marks it goes to the bank as a gathered resource does. False when it is the inventory's, as all of it is on a
+     * world without [ServerConstants.SATCHEL_THIEVING] (world.satchel_thieving).
      */
     @JvmStatic fun stolen(player: Player, kind: Kind, mark: Int, loot: Item): Boolean =
-        SkillingTasks.of(player).active?.counts(kind, mark, null) == true && active(player) && send(player, loot)
+        ServerConstants.SATCHEL_THIEVING && SkillingTasks.of(player).active?.counts(kind, mark, null) == true && active(player) && send(player, loot)
 
     /** [haul] to the bank with a bonus haul's roll (never of coins); false with no room there. */
     private fun send(player: Player, haul: Item): Boolean {

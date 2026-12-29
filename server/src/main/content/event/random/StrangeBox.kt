@@ -128,7 +128,7 @@ object StrangeBox {
     /** With world.strange_box off, a box held from before: it goes, and its prize comes as for a right answer, with no puzzle. */
     fun openWithoutPuzzle(player: Player) {
         if (!removeItem(player, Items.STRANGE_BOX_3062)) return
-        val prize = LOOT.roll(player).firstOrNull() ?: return sendMessage(player, "The box falls apart in your hands.")
+        val prize = OsrsRewards.table(LOOT)!!.roll(player).firstOrNull() ?: return sendMessage(player, "The box falls apart in your hands.")
         addItemOrDrop(player, prize.id, prize.amount)
         sendItemDialogue(player, prize.id, "The box falls open, leaving you with ${if (prize.id == Items.COINS_995) "${prize.amount} coins" else "a ${getItemName(prize.id).lowercase()}"}.")
     }
@@ -139,7 +139,7 @@ object StrangeBox {
         closeInterface(player)
         if (!removeItem(player, Items.STRANGE_BOX_3062)) return
         if (button == puzzle.answer) {
-            val prize = LOOT.roll(player).firstOrNull()
+            val prize = OsrsRewards.table(LOOT)!!.roll(player).firstOrNull()
             if (prize != null) {
                 addItemOrDrop(player, prize.id, prize.amount)
                 sendItemDialogue(player, prize.id, "Correct! The box disappears, leaving you with ${if (prize.id == Items.COINS_995) "${prize.amount} coins" else "a ${getItemName(prize.id).lowercase()}"}.")

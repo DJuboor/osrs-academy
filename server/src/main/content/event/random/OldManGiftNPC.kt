@@ -62,7 +62,7 @@ class OldManGiftDialogue : DialogueFile() {
             0 -> npcl(FacialExpression.HAPPY, "Ah, so you are there. I hoped you would talk to me, I get so lonely. Here, have a present! I must be going now though.").also { stage++ }
             1 -> {
                 val p = player!!
-                StrangeBox.LOOT.roll(p).forEach { addItemOrDrop(p, it.id, it.amount) }
+                OsrsRewards.table(StrangeBox.LOOT)!!.roll(p).forEach { addItemOrDrop(p, it.id, it.amount) }
                 npc?.let { animate(it, 863) }
                 AntiMacro.terminateEventNpc(p)
                 end()

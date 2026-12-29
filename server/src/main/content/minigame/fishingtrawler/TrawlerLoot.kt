@@ -24,6 +24,9 @@ object TrawlerLoot {
     private val trawlerFishIds = arrayOf(Items.RAW_MANTA_RAY_389, Items.RAW_SEA_TURTLE_395, Items.RAW_SHARK_383, Items.RAW_SWORDFISH_371, Items.RAW_LOBSTER_377, Items.RAW_TUNA_359, Items.RAW_ANCHOVIES_321, Items.RAW_SARDINE_327, Items.RAW_SHRIMPS_317)
     private val trawlerMisc = arrayOf(Items.LOOP_HALF_OF_A_KEY_987, Items.TOOTH_HALF_OF_A_KEY_985, Items.CASKET_405, Items.PIRATES_HAT_2651, Items.LUCKY_CUTLASS_7140)
 
+    /** What the nets don't bring up in OSRS: a fish in their place on a world with ServerConstants.OSRS_LOOT_ODDS. */
+    private val NOT_IN_OSRS = intArrayOf(Items.LOOP_HALF_OF_A_KEY_987, Items.TOOTH_HALF_OF_A_KEY_985, Items.CASKET_405)
+
     private fun rollTrawlerFish(fishLevel: Int): Item {
         while(true) {
             for(f in trawlerFish) {
@@ -46,7 +49,7 @@ object TrawlerLoot {
         val loot = ArrayList<Item>()
         for(i in 0 until rolls){
             val item = RandomFunction.rollWeightedChanceTable(listOf(*lootTable))
-            if(item.id == 0) {
+            if(item.id == 0 || core.ServerConstants.OSRS_LOOT_ODDS && item.id in NOT_IN_OSRS) {
                 loot.add(rollTrawlerFish(fishLevel))
             } else if (!skipJunk || item.id !in junkItems) {
                 loot.add(item)
