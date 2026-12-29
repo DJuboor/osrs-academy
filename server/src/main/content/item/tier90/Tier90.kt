@@ -44,6 +44,7 @@ object Tier90 {
     /** The dual-wield attack (OSRS's dual macuahuitl crush) and the rapier's stab (OSRS's ghrazi rapier's): seqs of Tier90.kt. */
     const val DUAL_ATTACK = 11360
     const val RAPIER_STAB = 11361
+    const val DUAL_STAB = 12189
 
     /** The staff of light's special ([StaffOfLight]): OSRS's Power of Light, its glow rising (spot) and its glow as a hit is shielded. */
     const val LIGHT_SPECIAL = 11362

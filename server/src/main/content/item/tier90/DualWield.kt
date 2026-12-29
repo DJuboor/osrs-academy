@@ -24,11 +24,11 @@ import core.game.world.update.flag.context.Animation
  * The main hand's splat lands as any melee hit does, the off-hand's a tick later: the dual swing is OSRS's dual
  * macuahuitl's, whose second hand strikes 21 client cycles (0.42 s) after the first and whose second hit OSRS lands
  * "spaced 1 game tick apart"; RuneScape's off-hand made an auto-attack of its own, apart from the main hand's. A pair
- * of rapiers stabs with the rapier's own stab (the dual swing is two overhead chops).
+ * of rapiers stabs a hand after the other, as OSRS's earthbound tecpatl do (the dual swing is two overhead chops).
  */
 object DualWield : MeleeSwingHandler() {
     private val SWING = Animation(Tier90.DUAL_ATTACK)
-    private val STAB = Animation(Tier90.RAPIER_STAB)
+    private val STAB = Animation(Tier90.DUAL_STAB)
 
     @JvmStatic fun swingHandler(player: Player, weaponId: Int, style: CombatStyle): CombatSwingHandler? {
         if (style != CombatStyle.MELEE || weaponId !in Tier90.MAIN_HANDS) return null

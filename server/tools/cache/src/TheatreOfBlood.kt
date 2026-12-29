@@ -362,6 +362,10 @@ val VER_SINHAZA_VIEW = listOf(14643, 14897, 14898)
 
 /** The overlay of Verzik's carpet, OSRS's 102: none of 530's is near its purple but one that is seen through. Past 601's (Rs601Textures.OVERLAYS). */
 const val TOB_CARPET = 220
+/** The overlay under the tiles of Sotetseg's maze, OSRS's 93: 530's own 93 is a brown stone. */
+const val TOB_MAZE_FLOOR = 221
+/** The overlays that are OSRS's own, whole, and what each is there. */
+val TOB_FLOORS = mapOf(TOB_CARPET to 102, TOB_MAZE_FLOOR to 93)
 /** OSRS's overlays of the sea round Ver Sinhaza, by depth. */
 val TOB_SEA = setOf(504, 507, 510, 513, 516)
 /** Ver Sinhaza's south gatehouse, in 14642: nobody can be inside OSRS's, so its roof never lifts there. The way in from the boat goes through it. */

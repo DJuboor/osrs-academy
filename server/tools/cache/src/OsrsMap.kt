@@ -325,6 +325,25 @@ object OsrsMap {
         return null
     }
 
+    /** An overlay's colour (opcode 1) for a tile that isn't drawn: what stands on it, or lies under it, is seen instead. */
+    private const val HIDDEN = 0xff00ff
+
+    /** Whether overlay definition [def] hides its tile; its secondary colour is then only the minimap's. */
+    fun hides(def: ByteArray?): Boolean {
+        if (def == null) return false
+        var o = 0
+        while (o < def.size) {
+            when (def[o++].toInt() and 0xff) {
+                0 -> return false
+                1 -> return ((def[o].toInt() and 0xff) shl 16) or ((def[o + 1].toInt() and 0xff) shl 8) or (def[o + 2].toInt() and 0xff) == HIDDEN
+                7, 13 -> o += 3
+                2, 11, 14, 16 -> o += 1
+                3, 9, 15 -> o += 2
+            }
+        }
+        return false
+    }
+
     private fun distance(a: Int, b: Int): Int {
         val dr = (a shr 16 and 0xff) - (b shr 16 and 0xff); val dg = (a shr 8 and 0xff) - (b shr 8 and 0xff); val db = (a and 0xff) - (b and 0xff)
         return dr * dr + dg * dg + db * db
@@ -332,20 +351,24 @@ object OsrsMap {
 
     /**
      * OSRS floor (as the map holds it, definition id + 1; [kind] "under" or "over") to this cache's: the same id where
-     * this cache has it in a near colour, else the nearest colour under [max] (an underlay's map value stops at 174).
+     * this cache has it in a near colour, else the nearest colour under [max] (an underlay's map value stops at 174). An
+     * overlay that [hides] its tile stays one that does, and one that doesn't never becomes one.
      */
     /** The overlay of [ours] (as the map holds it, id + 1, at most [max]) nearest [rgb]. */
     fun nearestOverlay(ours: Map<Int, ByteArray>, rgb: Int, max: Int): Int =
-        ours.entries.filter { it.key + 1 <= max && it.key != TOB_CARPET }.mapNotNull { e -> colour(e.value, "over")?.let { e.key to distance(it, rgb) } }
+        ours.entries.filter { it.key + 1 <= max && it.key !in TOB_FLOORS }.mapNotNull { e -> colour(e.value, "over")?.let { e.key to distance(it, rgb) } }
             .minByOrNull { it.second }!!.first + 1
 
     fun floors(osrsDir: Path, kind: String, ours: Map<Int, ByteArray>, max: Int): (Int) -> Int = { raw ->
-        val want = colour(Pieces.read(osrsDir.resolve("floor/$kind/${raw - 1}.dat")), kind)
+        val def = Pieces.read(osrsDir.resolve("floor/$kind/${raw - 1}.dat"))
+        val want = colour(def, kind)
+        val hidden = kind == "over" && hides(def)
+        fun alike(id: Int) = kind == "under" || hides(ours[id]) == hidden
         val same = colour(ours[raw - 1], kind)
         when {
             want == null -> raw.also { check(raw - 1 in ours) { "$kind ${raw - 1}: no colour and none here" } }
-            raw <= max && same != null && distance(same, want) <= 3 * 24 * 24 -> raw
-            else -> ours.entries.filter { it.key + 1 <= max && it.key != TOB_CARPET }.mapNotNull { e -> colour(e.value, kind)?.let { e.key to distance(it, want) } }
+            raw <= max && same != null && alike(raw - 1) && distance(same, want) <= 3 * 24 * 24 -> raw
+            else -> ours.entries.filter { it.key + 1 <= max && it.key !in TOB_FLOORS && alike(it.key) }.mapNotNull { e -> colour(e.value, kind)?.let { e.key to distance(it, want) } }
                 .minByOrNull { it.second }!!.first + 1
         }
     }
@@ -358,7 +381,7 @@ fun editOsrsRegions(root: Path, dryRun: Boolean) {
         fun floors530(group: Int) = cache.list(2, group).asSequence().mapNotNull { f -> cache.readOrNull(2, group, f.id)?.let { f.id to it } }.toMap()
         val underlays530 = floors530(1)
         val overlays530 = floors530(4)
-        if (!dryRun) cache.write(2, 4, TOB_CARPET, Unpooled.wrappedBuffer(Pieces.read(osrsDir.resolve("floor/over/102.dat"))))
+        if (!dryRun) for ((ours, osrs) in TOB_FLOORS) cache.write(2, 4, ours, Unpooled.wrappedBuffer(Pieces.read(osrsDir.resolve("floor/over/$osrs.dat"))))
         val keys = MapKeys(root)
         fun file(name: String) = Pieces.read(osrsDir.resolve(name))
         // each OSRS loc placed, a multiloc as its first child (or the one its port [OsrsRegion.shows])
@@ -407,6 +430,7 @@ fun editOsrsRegions(root: Path, dryRun: Boolean) {
                 when {
                     port.region in VER_SINHAZA_SQUARES + VER_SINHAZA_VIEW && raw - 1 in TOB_SEA -> 112 // sea, as south of Meiyerditch in 14385
                     port.region == 13382 && raw - 1 == 102 -> TOB_CARPET + 1
+                    port.region == 13380 && raw - 1 == 93 -> TOB_MAZE_FLOOR + 1
                     raw - 1 !in OSRS_WATER -> over(raw)
                     port.region == 8495 && raw - 1 !in 579..582 -> 112 // sea, continuing 8496's overlay 111
                     port.region in setOf(8495, 8751, 7720, 7721) -> 85 // swamp, as in 8752 and 9008

@@ -84,6 +84,7 @@ private val WRIST = mapOf(46 to listOf(207), 155 to listOf(207))
 val TIER90_ANIMS = listOf(
     OsrsAnim(11360, osrs = 10989, frameset = 2900, base = 2600, labels = WRIST), // the dual-wield attack: OSRS's dual macuahuitl crush
     OsrsAnim(11361, osrs = 8145, frameset = 2901, base = 2600, labels = WRIST), // the drygore rapier's stab: OSRS's ghrazi rapier's
+    OsrsAnim(12189, osrs = 12342, frameset = 4659, base = 2600, labels = WRIST), // a pair of rapiers' stab, a hand after the other: OSRS's earthbound tecpatl's
     OsrsAnim(11362, osrs = 7967, frameset = 2902, base = 2600, labels = WRIST), // the staff of light's special: OSRS's Power of Light
     OsrsAnim(11363, osrs = 7084, frameset = 2903, base = 2601), // its glow rising (OSRS spot 1516's)
     OsrsAnim(11364, osrs = 7085, frameset = 2903, base = 2601), // its glow lingering (OSRS spot 1517's)
