@@ -160,7 +160,16 @@ class SkillingLikeSlayerTest {
             ServerConstants.SKILLING_POINTS_LEAST = 10
             Assertions.assertEquals(listOf(10, 10, 10, 10, 12, 15), listOf(1, 20, 40, 70, 85, 95).map { SkillingTasks.base(it) })
             Assertions.assertEquals(50, SkillingTasks.points(10, 1), "every 10th still pays five times")
-        } finally { ServerConstants.SKILLING_POINTS_LEAST = 1 }
+            Assertions.assertEquals(1, SkillingTasks.points(1, 99, easy = true), "an easier one's is its own")
+            ServerConstants.SKILLING_POINTS_EASIER = 5
+            level(80)
+            SkillingTasks.assign(player, Target.ADAMANTITE_ORE)
+            Assertions.assertTrue(LikeSlayer.easier(player))
+            val t = state.active!!
+            state.amount = 1
+            SkillingTasks.gathered(player, t.kind, t.ids[0], 1)
+            Assertions.assertEquals((5 * maxOf(1.0, platform.scaling.Scaling.slayerPoints)).toInt(), state.points)
+        } finally { ServerConstants.SKILLING_POINTS_LEAST = 1; ServerConstants.SKILLING_POINTS_EASIER = 1 }
     }
 
     @Test fun anEasierTaskIsShortPaysOneAndEndsTheStreak() {

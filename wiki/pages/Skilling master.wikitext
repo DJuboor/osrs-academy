@@ -9,7 +9,7 @@ You don't have to walk back for the next one: with 67 [[Magic]] and the Lunar sp
 
 "Got any tips for me?", once he has given you a task, tells you where to do it and what to bring. The first time you talk to him, "Who are you?" leads to your first task.
 
-⟦when skilling_like_slayer⟧'''Something easier''': as [[Turael]] does for Slayer, he swaps a task you don't want for an easier one, for free: ask for another assignment while you still have one, then "Do you have anything easier?". The new one needs at most half your level in its skill, takes about 20 minutes and pays {{World|skilling_points|1}}. Your tasks in a row start again from nothing. An easier task can't be swapped again.⟦else⟧⟦end⟧
+⟦when skilling_like_slayer⟧'''Something easier''': as [[Turael]] does for Slayer, he swaps a task you don't want for an easier one, for free: ask for another assignment while you still have one, then "Do you have anything easier?". The new one needs at most half your level in its skill, takes about 20 minutes and pays {{World|easier_points}}. Your tasks in a row start again from nothing. An easier task can't be swapped again.⟦else⟧⟦end⟧
 === Seeing what is left ===
 With the first task he gives you in person comes a [[Gatherer's gem]], the skilling twin of the [[enchanted gem]]. Its Check, the [[Skilling master's satchel]]'s, the enchanted gem's and "How am I doing so far?" (Talk-to) all show what is left.
 

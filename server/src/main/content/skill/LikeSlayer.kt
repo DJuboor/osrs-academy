@@ -124,7 +124,7 @@ object LikeSlayer {
 
     /**
      * "Do you have anything easier?", as Turael for a Slayer task: another task for the current one, a target that needs
-     * no more than half the player's level in its skill. It is short, pays Turael's points and ends the streak. False
+     * no more than half the player's level in its skill. It is short, pays [ServerConstants.SKILLING_POINTS_EASIER] and ends the streak. False
      * when there is none, or the task is an easier one already.
      */
     fun easier(player: Player): Boolean {

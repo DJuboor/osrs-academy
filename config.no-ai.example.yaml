@@ -60,6 +60,7 @@ defaults:
   skilling_top_tiers: true           # skilling tasks from the three highest a skill offers the player, seldom the same skill or task in a row
   skilling_like_slayer: true         # skilling tasks as rewarding and as mixed as Slayer's: 200 more of them, even lengths, up to 15 points, XP for finishing; covers the two above
   # skilling_points_least: 10         # the least a skilling task pays at any level, before the preset's slayer_points (unset: 1)
+  # skilling_points_easier: 5         # what a task swapped for an easier one pays, before slayer_points, whatever the least is (unset: 1)
   satchel_thieving: true             # the Skilling master's satchel banks what a Thieving task steals, as it does the other skills' resources
   satchel_bonus_max: 10              # its bonus haul's chance grows from 1% to this many percent with tasks in a row (unset: 15)
   osrs_random_rewards: true          # random events pay what they pay in OSRS, and come every one to two hours, not 30 to 90 minutes

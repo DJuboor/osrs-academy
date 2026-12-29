@@ -148,8 +148,8 @@ object SkillingTasks {
     fun base(level: Int): Int = maxOf(ServerConstants.SKILLING_POINTS_LEAST, if (LikeSlayer.on && level >= LikeSlayer.TOP) LikeSlayer.TOP_POINTS
         else if (!ServerConstants.SKILLING_POINTS_BY_LEVEL && !LikeSlayer.on) 10 else POINTS.first { level >= it.first }.second)
 
-    /** The points for the [streak]th task in a row at [level]: [base], and Slayer's bonuses' shape at every 10th, 50th, 100th and 1,000th. */
-    fun points(streak: Int, level: Int): Int = base(level) * when {
+    /** The points for the [streak]th task in a row at [level]: [base], or an [easy] one's, and Slayer's bonuses' shape at every 10th, 50th, 100th and 1,000th. */
+    fun points(streak: Int, level: Int, easy: Boolean = false): Int = (if (easy) ServerConstants.SKILLING_POINTS_EASIER else base(level)) * when {
         streak % 1000 == 0 -> 50
         streak % 100 == 0 -> 25
         streak % 50 == 0 -> 15
@@ -190,8 +190,8 @@ object SkillingTasks {
         s.amount = 0
         s.streak++
         s.completed++
-        val level = s.task?.takeUnless { s.easy }?.let { level(player, it) } ?: 1
-        var points = (points(s.streak, level) * SkillingExtend.factor(player, s.task?.kind?.skill)).roundToInt()
+        val level = s.task?.let { level(player, it) } ?: 1
+        var points = (points(s.streak, level, s.easy) * SkillingExtend.factor(player, s.task?.kind?.skill)).roundToInt()
         // as SlayerManager: the preset's slayer_points above 1 multiplies the points
         if (platform.scaling.Scaling.slayerPoints > 1) points = (points * platform.scaling.Scaling.slayerPoints).toInt()
         val full = s.points >= MAX_POINTS

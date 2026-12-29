@@ -53,8 +53,9 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             "skilling_top_tiers": False,
             # and skilling tasks as rewarding and as mixed as Slayer's (ServerConstants.SKILLING_LIKE_SLAYER)
             "skilling_like_slayer": False,
-            # and the least a skilling task pays, before slayer_points (ServerConstants.SKILLING_POINTS_LEAST)
-            "skilling_points_least": 1,
+            # and the least a skilling task pays, and what one swapped for an easier one does, before slayer_points
+            # (ServerConstants.SKILLING_POINTS_LEAST, SKILLING_POINTS_EASIER)
+            "skilling_points_least": 1, "skilling_points_easier": 1,
             # and the Skilling master's satchel: whether it banks a Thieving task's haul, and its bonus haul's top chance in
             # percent (ServerConstants.SATCHEL_THIEVING, SATCHEL_BONUS_MAX)
             "satchel_thieving": True, "satchel_bonus_max": 15,
@@ -543,6 +544,7 @@ FUNCS: dict[str, Callable[..., str]] = {
     "task_points": lambda d, base: num(int(base * d["slayer_points"]) if d["slayer_points"] > 1 else base),  # SlayerManager
     "master_points": lambda d, master, which=0: num(master_points(d, master, which)),
     "skilling_points": lambda d, level, times=1: num(skilling_points(d, level, times)),
+    "easier_points": lambda d: num(int(d["skilling_points_easier"] * max(1, d["slayer_points"]))),
     # the satchel's bonus haul (Satchel.bonusChance): its top chance in percent, and the tasks in a row that reach it
     "satchel_bonus_max": lambda d: num(d["satchel_bonus_max"]),
     "satchel_bonus_streak": lambda d: num(math.ceil((d["satchel_bonus_max"] - 1) / 0.5)),

@@ -192,6 +192,7 @@ object ServerConfigParser {
         ServerConstants.SKILLING_TOP_TIERS = data.getBoolean("world.skilling_top_tiers", false)
         ServerConstants.SKILLING_LIKE_SLAYER = data.getBoolean("world.skilling_like_slayer", false)
         ServerConstants.SKILLING_POINTS_LEAST = data.getLong("world.skilling_points_least", 1L).toInt().coerceAtLeast(1)
+        ServerConstants.SKILLING_POINTS_EASIER = data.getLong("world.skilling_points_easier", 1L).toInt().coerceAtLeast(1)
         ServerConstants.SATCHEL_THIEVING = data.getBoolean("world.satchel_thieving", true)
         ServerConstants.SATCHEL_BONUS_MAX = data.getLong("world.satchel_bonus_max", 15L).toInt().coerceIn(1, 100)
         ServerConstants.OSRS_RANDOM_REWARDS = data.getBoolean("world.osrs_random_rewards", false)

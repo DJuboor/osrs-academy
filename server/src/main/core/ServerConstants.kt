@@ -413,6 +413,10 @@ class ServerConstants {
          *  (world.skilling_points_least; content.skill.SkillingTasks.base) */
         @JvmField
         var SKILLING_POINTS_LEAST = 1
+        /** academy: what a task swapped for an easier one pays, before the same two (world.skilling_points_easier;
+         *  content.skill.LikeSlayer.easier): Turael's 1 unless set, whatever SKILLING_POINTS_LEAST is */
+        @JvmField
+        var SKILLING_POINTS_EASIER = 1
         /** academy: whether the Skilling master's satchel banks what is stolen on a Thieving task, as it does the other skills'
          *  resources (world.satchel_thieving; content.skill.Satchel.stolen); off, it goes to the inventory */
         @JvmField

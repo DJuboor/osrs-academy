@@ -181,6 +181,7 @@ def test_a_skilling_task_pays_by_level_where_the_host_says_so():
     assert world.fill(row, world.DEFAULTS) == "400 400 400 400 400 2,000"
     least = {**world.DEFAULTS, "skilling_like_slayer": True, "skilling_points_least": 10}
     assert world.fill(row, least) == "400 400 400 400 480 3,000", "and a host's least at the levels under it"
+    assert world.fill("⟦easier_points()⟧", least) == "40" and world.fill("⟦easier_points()⟧", {**least, "skilling_points_easier": 5}) == "200"
 
 
 def test_the_satchels_bonus_haul_tops_out_where_the_host_says():
