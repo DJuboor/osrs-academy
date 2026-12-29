@@ -184,6 +184,14 @@ def test_a_skilling_task_pays_by_level_where_the_host_says_so():
     assert world.fill("⟦easier_points()⟧", least) == "40" and world.fill("⟦easier_points()⟧", {**least, "skilling_points_easier": 5}) == "200"
 
 
+def test_the_exchange_page_names_a_hosts_margin():
+    """Given no setting, Then the page says the bots sell what they bought a little over the guide; with ge_bot_margin 20, 20%."""
+    page = (Path(__file__).parents[1] / "pages" / "Grand Exchange.wikitext").read_text()
+    row = next(line for line in page.splitlines() if "Boss and rare drops whose guide" in line)
+    assert "a little over the guide" in world.fill(row, world.DEFAULTS) and "Never close to the guide" not in world.fill(page, world.DEFAULTS)
+    assert "20% or more over the guide" in world.fill(page.replace("{{World|ge_bot_margin}}", "⟦ge_bot_margin()⟧"), {**world.DEFAULTS, "ge_bot_margin": 20})
+
+
 def test_the_satchels_bonus_haul_tops_out_where_the_host_says():
     """Given no setting, Then the bonus haul's chance ends at 15% after 28 tasks in a row; with satchel_bonus_max 10, at
     10% after 18; and a page names Thieving only where satchel_thieving is on."""

@@ -59,6 +59,8 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             # and the Skilling master's satchel: whether it banks a Thieving task's haul, and its bonus haul's top chance in
             # percent (ServerConstants.SATCHEL_THIEVING, SATCHEL_BONUS_MAX)
             "satchel_thieving": True, "satchel_bonus_max": 15,
+            # and the least percent the exchange's bots keep between the guide and their prices (ServerConstants.GE_BOT_MARGIN)
+            "ge_bot_margin": 0,
             # and random events, five marks' pockets and the Fishing Trawler paying as in OSRS (OSRS_RANDOM_REWARDS, OSRS_LOOT_ODDS)
             "osrs_random_rewards": False, "osrs_loot_odds": False,
             # and Hunter at the real game's pace: a deadfall stands beside other traps (ServerConstants.HUNTER_OSRS_PACE)
@@ -545,6 +547,7 @@ FUNCS: dict[str, Callable[..., str]] = {
     "master_points": lambda d, master, which=0: num(master_points(d, master, which)),
     "skilling_points": lambda d, level, times=1: num(skilling_points(d, level, times)),
     "easier_points": lambda d: num(int(d["skilling_points_easier"] * max(1, d["slayer_points"]))),
+    "ge_bot_margin": lambda d: num(d["ge_bot_margin"]),
     # the satchel's bonus haul (Satchel.bonusChance): its top chance in percent, and the tasks in a row that reach it
     "satchel_bonus_max": lambda d: num(d["satchel_bonus_max"]),
     "satchel_bonus_streak": lambda d: num(math.ceil((d["satchel_bonus_max"] - 1) / 0.5)),

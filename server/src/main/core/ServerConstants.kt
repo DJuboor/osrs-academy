@@ -425,6 +425,11 @@ class ServerConstants {
          *  (world.satchel_bonus_max, 1 to 100; content.skill.Satchel.bonusChance) */
         @JvmField
         var SATCHEL_BONUS_MAX = 15
+        /** academy: the least, in percent of the guide, the world's bots keep between it and their exchange prices, either way:
+         *  they sell at that much over it or more, and buy at that much under it or less (world.ge_bot_margin, 0 to 25;
+         *  platform.market.BotMarket.caps). 0: their market makers quote as close to the guide as an item's trade allows */
+        @JvmField
+        var GE_BOT_MARGIN = 0
         /** academy: whether the random events pay what they pay in OSRS today, and come as seldom, every one to two hours
          *  (world.osrs_random_rewards; content.event.random.OsrsRewards); off, the tables they had, every 30 to 90 minutes */
         @JvmField

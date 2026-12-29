@@ -134,8 +134,8 @@ object BotTrade {
             val guide = BotMarket.guide(id).coerceAtLeast(1)
             val shop = Classes.shopPrice[id]
             // against the exchange bots' best prices now (their market makers' quotes, else the backstop's)
-            val buy = min((min(guide, shop ?: Int.MAX_VALUE) * BUY).toInt(), min(guide, BotMarket.marketPrice(id, false)) - 1).coerceAtLeast(0)
-            val sell = max(max(ceil(max(guide, shop ?: 0) * SELL).toInt(), BotMarket.marketPrice(id, true) + 1), max(def.getAlchemyValue(true), buy) + 1)
+            val buy = min((min(guide, shop ?: Int.MAX_VALUE) * min(BUY, BotMarket.MOST_BID)).toInt(), min(guide, BotMarket.marketPrice(id, false)) - 1).coerceAtLeast(0)
+            val sell = max(max(ceil(max(guide, shop ?: 0) * max(SELL, BotMarket.LEAST_ASK)).toInt(), BotMarket.marketPrice(id, true) + 1), max(def.getAlchemyValue(true), buy) + 1)
             Quote(buy, sell, guide, now)
         }
     }

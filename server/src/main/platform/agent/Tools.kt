@@ -837,6 +837,7 @@ object Tools {
                 "skilling_like_slayer" to core.ServerConstants.SKILLING_LIKE_SLAYER,
                 "skilling_points_least" to core.ServerConstants.SKILLING_POINTS_LEAST, "skilling_points_easier" to core.ServerConstants.SKILLING_POINTS_EASIER,
                 "satchel_thieving" to core.ServerConstants.SATCHEL_THIEVING, "satchel_bonus_max" to core.ServerConstants.SATCHEL_BONUS_MAX,
+                "ge_bot_margin" to core.ServerConstants.GE_BOT_MARGIN,
                 "osrs_random_rewards" to core.ServerConstants.OSRS_RANDOM_REWARDS,
                 "osrs_loot_odds" to core.ServerConstants.OSRS_LOOT_ODDS,
                 "hunter_osrs_pace" to core.ServerConstants.HUNTER_OSRS_PACE,
