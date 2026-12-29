@@ -43,6 +43,7 @@ class Tier90Test {
         val dual = zulrah.moves(Tier90.DUAL_ATTACK)
         assertTrue(dual != null && 50 in dual && 194 in dual, "the dual attack moves both hands: $dual")
         assertTrue(zulrah.moves(Tier90.RAPIER_STAB)?.contains(50) == true, "the rapier's stab moves the right hand")
+        assertTrue(zulrah.moves(Tier90.DUAL_STAB)?.containsAll(listOf(50, 194)) == true, "a pair of rapiers stabs with both hands")
         assertTrue(zulrah.moves(Tier90.LIGHT_SPECIAL)?.contains(50) == true, "Power of Light moves the staff")
         val spots = core.cache.Cache.getIndexes()[21]
         for (spot in listOf(Tier90.LIGHT_GLOW, Tier90.LIGHT_GLOW_HIT)) assertNotNull(spots.getFileData(spot ushr 8, spot and 0xff), "spot $spot")
@@ -66,7 +67,7 @@ class Tier90Test {
             }
             models.flatMap { zulrah.labels(it) }
         }.toSet()
-        for (id in listOf(Tier90.DUAL_ATTACK, Tier90.RAPIER_STAB, Tier90.LIGHT_SPECIAL)) {
+        for (id in listOf(Tier90.DUAL_ATTACK, Tier90.RAPIER_STAB, Tier90.DUAL_STAB, Tier90.LIGHT_SPECIAL)) {
             val seq = java.nio.ByteBuffer.wrap(idx[20].getFileData(id ushr 7, id and 0x7f))
             while (true) when (val op = seq.get().toInt()) { 1 -> break; 2 -> seq.short; 3 -> repeat(seq.get().toInt() and 0xff) { seq.get() }; 4 -> Unit; 5, 8, 9, 10, 11 -> seq.get(); else -> org.junit.jupiter.api.Assertions.fail<Unit>("seq $id: opcode $op before its frames") }
             val n = seq.short.toInt() and 0xffff
@@ -189,7 +190,7 @@ class Tier90Test {
                 TestUtils.advanceTicks(2, false)
                 assertEquals(970, target.skills.lifepoints, "once")
             }
-            for ((main, seq) in listOf(Tier90.RAPIER to Tier90.RAPIER_STAB, Tier90.LONGSWORD to Tier90.DUAL_ATTACK, Tier90.MACE to Tier90.DUAL_ATTACK)) {
+            for ((main, seq) in listOf(Tier90.RAPIER to Tier90.DUAL_STAB, Tier90.LONGSWORD to Tier90.DUAL_ATTACK, Tier90.MACE to Tier90.DUAL_ATTACK)) {
                 p.equipment.replace(Item(main), EquipmentContainer.SLOT_WEAPON)
                 p.equipment.replace(Item(main + 3), EquipmentContainer.SLOT_SHIELD)
                 DualWield.visualize(p, null, null)

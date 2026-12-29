@@ -178,8 +178,8 @@
    "bas": 1,
    "anims": [
     {
-     "name": "stab",
-     "seq": 11361
+     "name": "dual stab",
+     "seq": 12189
     },
     {
      "name": "block",
@@ -310,8 +310,8 @@
    "bas": 1,
    "anims": [
     {
-     "name": "stab",
-     "seq": 11361
+     "name": "dual stab",
+     "seq": 12189
     },
     {
      "name": "block",
@@ -338,8 +338,8 @@
    "bas": 1,
    "anims": [
     {
-     "name": "stab",
-     "seq": 11361
+     "name": "dual stab",
+     "seq": 12189
     },
     {
      "name": "block",

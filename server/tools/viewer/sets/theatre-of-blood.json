@@ -245,10 +245,33 @@
    ]
   },
   {
+   "name": "hall",
+   "label": "The hall the raid begins in, and the way to the Maiden",
+   "kind": "room",
+   "region": 14150,
+   "planes": [
+    0,
+    1
+   ],
+   "room": true,
+   "view": {
+    "dist": 3600,
+    "pitch": 45,
+    "y": 200,
+    "yaw": 30
+   },
+   "models": [],
+   "centre": [
+    16,
+    37
+   ],
+   "anims": []
+  },
+  {
    "name": "room",
    "label": "The Maiden in her room",
    "kind": "room",
-   "region": 12613,
+   "region": 13894,
    "planes": [
     0,
     1
