@@ -9,7 +9,7 @@ The '''Theatre of Blood''' is a raid for one to five players under Ver Sinhaza, 
 * '''Entry mode''' is for learning the fights: the bosses have fewer hitpoints, fewer still for a small party, and hit about half as hard. A party that falls may try the same boss again as often as it likes. It gives a fifth of normal mode's loot.
 * '''Normal mode''' ends when the whole party has fallen. For three players or fewer the bosses have 75% of their hitpoints, for four 87.5%.
 
-Whoever falls waits behind the barrier until the others have won. Deaths in the Theatre are safe. When a boss falls, everyone's hitpoints, prayer, run energy and special attack energy are restored.
+Whoever falls waits behind the barrier until the others have won. Deaths in the Theatre are safe. When a boss falls, everyone's hitpoints, prayer, run energy and special attack energy are restored, and an arrow stands over the way on.
 
 A boss's hitpoints below are for players who attack at 2009's speed. Where players attack faster it has as many times more.
 
