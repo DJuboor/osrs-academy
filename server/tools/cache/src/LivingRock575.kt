@@ -57,4 +57,5 @@ val LIVING_ROCK_575: List<Rs575Port> = listOf(
     }.toTypedArray(),
     // the way down: the Dwarven Mine's west wall as 575 dug it out for the caverns, 530's mine to the east of it as it is
     Rs575Region(12185, LRC_IDS, rects = listOf(3008..3019 to 9816..9855), note = "the hollow in the Dwarven Mine's west wall"),
+    Rs575Region(11929, LRC_IDS, rects = listOf(3000..3007 to 9816..9841), note = "the hollow's west side"),
 )
