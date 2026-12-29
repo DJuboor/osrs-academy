@@ -70,6 +70,21 @@ class GlobalChannelTest {
         } }
     }
 
+    /** A login says how to talk in Global in its welcome, and the channel adds nothing; joined by hand, it says its two lines. */
+    @Test fun aLoginHearsOfGlobalInTheWelcomeOnly() {
+        fun said(p: core.game.node.entity.player.Player): String { core.net.packet.PacketWriteQueue.flush(); return (p.details.session as MockSession).getPacketsWithOpcode(70).joinToString("\n") { String(it, Charsets.ISO_8859_1) } }
+        person("gcwelcome").use { p ->
+            p.setAttribute("tutorial:complete", true)
+            core.game.node.entity.player.info.login.LoginConfiguration.welcome(p)
+            p.setAttribute(GlobalChannel.JOINING, true)
+            join("gcwelcome", GlobalChannel.owner)
+            assertSame(global, p.communication.clan)
+            assertTrue("Start a line with / to talk in Global." in said(p)); assertFalse("Now talking" in said(p))
+            leave("gcwelcome", GlobalChannel.owner); join("gcwelcome", GlobalChannel.owner)
+            assertTrue("Now talking in clan channel" in said(p))
+        }
+    }
+
     /** An event that fails is said in the log, and those after it are handled. */
     @Test fun aFaultyEventIsLoggedAndTheNextOneHandled() {
         person("gcfault").use { p ->

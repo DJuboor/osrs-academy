@@ -376,6 +376,7 @@ object Login {
             val clanEvent = JoinClanRequest.newBuilder()
             clanEvent.username = details.username
             clanEvent.clanName = channel
+            player.setAttribute(platform.live.GlobalChannel.JOINING, true)
             publish(clanEvent.build())
         }
     }

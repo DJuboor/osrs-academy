@@ -142,8 +142,12 @@ public final class ClanRepository {
 		ManagementEvents.publish(event.build());
 
 		setVarbit(player, content.system.CoinShare.VARBIT_CHANNEL, coinShare ? 1 : 0); // academy: the LootShare icon shows CoinShare
-		player.getPacketDispatch().sendMessage("Now talking in clan channel " + name + ":clan:");
-		player.getPacketDispatch().sendMessage("To talk, start each line of chat with the / symbol.:clan:");
+		boolean quiet = isDefault() && player.getAttribute(platform.live.GlobalChannel.JOINING, false); // academy: the login's welcome said it
+		player.removeAttribute(platform.live.GlobalChannel.JOINING);
+		if (!quiet) {
+			player.getPacketDispatch().sendMessage("Now talking in clan channel " + name + ":clan:");
+			player.getPacketDispatch().sendMessage("To talk, start each line of chat with the / symbol.:clan:");
+		}
 		update();
 		return true;
 	}

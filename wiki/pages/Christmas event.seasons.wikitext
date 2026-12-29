@@ -11,7 +11,7 @@ Other events: [[Holiday Events]] · [[Halloween event|Halloween]] · [[Christmas
 |-
 | Needs || nothing: any player past [[Tutorial Island]]
 |-
-| Login message || "Happy Holidays! The Christmas event is on until Dec 31: festive visitors may appear, and training any skill can earn presents!"
+| Login message || "Happy Holidays! Train any skill to earn presents until Dec 31."
 |-
 | Rares || [[Santa hat]], [[Partyhats|red, yellow, blue, green, purple and white partyhats]], [[Yo-yo]], [[Snow globe]]
 |-

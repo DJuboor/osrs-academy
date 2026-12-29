@@ -425,7 +425,7 @@ class HolidaySeasonsTest {
             Holiday.state(p).earned.addAll(Seasons.SETS[Season.CHRISTMAS]!!) // what the save says, read after the login listeners
             TestUtils.advanceTicks(3, false)
             messages(p).let {
-                assertTrue(it.contains("Happy Holidays! The Christmas event is on until Dec 31"), it)
+                assertTrue(it.contains("Happy Holidays! Train any skill to earn presents until Dec 31."), it)
                 assertFalse(it.contains("You can now claim"), "told once, not at every login")
             }
         }

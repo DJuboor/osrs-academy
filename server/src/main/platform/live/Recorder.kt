@@ -1,9 +1,7 @@
 package platform.live
 
-import core.api.LoginListener
 import core.api.LogoutListener
 import core.api.TickListener
-import core.api.sendMessage
 import core.cache.def.impl.ItemDefinition
 import core.cache.def.impl.SceneryDefinition
 import core.game.node.entity.player.Player
@@ -39,7 +37,6 @@ object Recorder {
     const val LIVE_MS = 90_000L
     const val LIVE_MIN = 20
     const val LIVE_CAP = 300
-    const val LIVE_LINE = "<col=a00000>Your last 90 seconds of actions go with a bug report you file, and nowhere else.</col>"
     const val SNAP_MS = 60_000L
     const val SNAPS = 3
 
@@ -291,9 +288,8 @@ object Recorder {
 
 }
 
-/** Live's buffer: the login line says what it holds and what it is for; a logout drops it. */
-class ActionBuffer : LoginListener, LogoutListener, TickListener {
-    override fun login(player: Player) { if (Recorder.live && player.session !is platform.agent.AgentSession) sendMessage(player, Recorder.LIVE_LINE) }
+/** Live's buffer: a logout drops it. */
+class ActionBuffer : LogoutListener, TickListener {
     override fun logout(player: Player) { if (Recorder.live) Recorder.drop(player) }
     override fun tick() = Recorder.tick()
 }

@@ -22,6 +22,9 @@ object GlobalChannel {
     /** Set by leaving Global with the clan tab's button, cleared by joining any channel. */
     const val LEFT = "/save:academy:global-left"
 
+    /** Set as a login asks for the player's channel, gone once they are in one: Global then says nothing, the welcome did. */
+    const val JOINING = "academy:login-join"
+
     /** The channel's owner, one name for the whole group (world.default_clan, else the world's own), as names are keyed. */
     val owner: String get() = key(ServerConstants.DEFAULT_CLAN.ifBlank { ServerConstants.SERVER_NAME })
 

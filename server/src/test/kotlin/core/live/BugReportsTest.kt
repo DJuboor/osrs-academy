@@ -706,14 +706,4 @@ class BugReportsTest {
         }
     }
 
-    /** The login line says so on live, and only there. */
-    @Test fun liveSaysSoAtLogin() {
-        TestUtils.getMockPlayer("informed").use { p ->
-            platform.live.ActionBuffer().login(p)
-            live { platform.live.ActionBuffer().login(p) }
-            core.net.packet.PacketWriteQueue.flush()
-            val said = (p.details.session as MockSession).receivedPackets.count { String(it.payload, Charsets.ISO_8859_1).contains("last 90 seconds of actions") }
-            assertEquals(1, said)
-        }
-    }
 }
