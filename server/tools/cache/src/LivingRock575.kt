@@ -3,8 +3,8 @@ package academy.cache
 /**
  * December 2009's Herblore and Fishing top end from 575 (content: content.skill.herblore.Extremes,
  * content.area.livingrock): the extreme potions and super prayer, rocktail and cavefish, living minerals, the Living
- * Rock Caverns' creatures and fishing shoals, its mineral deposits, the rope down from the Dwarven Mine, and the caverns'
- * four map squares whole. Ids: objs 16500-16549 (the notes take the first free after the fixed ones), npcs 8950-8969,
+ * Rock Caverns' creatures and fishing shoals, its mineral deposits, the rope down from the Dwarven Mine and the hollow it hangs in, and the
+ * caverns' four map squares whole. Ids: objs 16500-16549 (the notes take the first free after the fixed ones), npcs 8950-8969,
  * locs 62000-62199, models 69000-69499, seqs 11800-11849, spots 2450-2469, framesets 3410-3424, framebases 3310-3324,
  * BAS 1600-1606.
  */
@@ -39,8 +39,8 @@ val LIVING_ROCK_575: List<Rs575Port> = listOf(
     Rs575Seq(12208, LRC_IDS, id = 11837, note = "Living rock patriarch: attack"),
     Rs575Spot(2139, LRC_IDS, id = 2450, note = "Living rock striker: thrown rock"),
     // the deposits as they stand mineable (575's map draws them collapsed; ours places these, and the server collapses
-    // them for a while), and the rope down from the Dwarven Mine, which the server spawns at 3014,9831 (LivingRock.ROPE_DOWN_AT) so the 530 square
-    // stays as it is
+    // them for a while), and the rope down from the Dwarven Mine, which the server spawns over the map's own at 3012,9831 (LivingRock.ROPE_DOWN_AT),
+    // which has no option
     Rs575Loc(5999, LRC_IDS, id = 62000, note = "Mineral deposit (concentrated coal)"),
     Rs575Loc(45076, LRC_IDS, id = 62001, note = "Mineral deposit (concentrated gold)"),
     Rs575Loc(45077, LRC_IDS, id = 62002, options = listOf("Climb"), note = "Rope (the Dwarven Mine's, down; 575 gives it no option)"),
@@ -55,4 +55,6 @@ val LIVING_ROCK_575: List<Rs575Port> = listOf(
     *listOf(14415, 14416, 14671, 14672).map {
         Rs575Region(it, LRC_IDS, environment = 12185, swap = mapOf(5990 to 5999, 45075 to 45076), note = "the Living Rock Caverns")
     }.toTypedArray(),
+    // the way down: the Dwarven Mine's west wall as 575 dug it out for the caverns, 530's mine to the east of it as it is
+    Rs575Region(12185, LRC_IDS, rects = listOf(3008..3019 to 9816..9855), note = "the hollow in the Dwarven Mine's west wall"),
 )

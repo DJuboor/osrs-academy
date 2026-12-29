@@ -39,9 +39,9 @@ object LivingRock {
     const val ROPE_UP = 62005
     const val PULLEY_LIFT = 62006
 
-    /** The rope down, placed by the server: 575's tile (3012,9831) is solid rock in 530's map (open floor starts at
-     *  x 3014), so it hangs on the first open tile beside that rock face and the landing is the next one east. */
-    val ROPE_DOWN_AT: Location = Location.create(3014, 9831, 0)
+    /** The rope down, where 575's map hangs it in the hollow of the mine's west wall; the server's has the option to climb
+     *  that the map's own lacks. The landing is the open floor in front of the hollow. */
+    val ROPE_DOWN_AT: Location = Location.create(3012, 9831, 0)
     val MINE_LANDING: Location = Location.create(3015, 9831, 0)
     val CAVERN_LANDING: Location = Location.create(3651, 5122, 0)
 

@@ -85,7 +85,7 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 - Guessed, no source: a deposit stands 2-5 minutes and lies collapsed 30-90 seconds; two ores at once on 1 in 4
   successes; a deposit's swing is rolled as a coal (30) or gold (40) rock, the remains' as a level-1 rock of 0.6; the
   remains crumble after 2 minutes; the camp's safe zone is x 3646-3659, y 5110-5123; the shoals hop among their 15
-  map places as other spots do; landings 3651,5122 and 3015,9831 (the rope down on 3014,9831: 575's 3012,9831 is solid rock in 530's map); the remains' messages.
+  map places as other spots do; landings 3651,5122 and 3015,9831; the remains' messages.
 - Fishing rates from the 2010 wiki's hourly figures (cavefish 40k XP an hour at 85, rocktail 192 hours 90-99 and 8-12
   minutes an inventory at 103), a roll every 5 ticks: chance 0.0-0.13 and -0.47-0.13 across 1-99.
 - Missing source: Farli's talk; the Living Rock music; the Slayer task (Kuradal); the starved ancient effigy drop;

@@ -66,6 +66,16 @@ class LivingRockTest {
         assertTrue(RegionManager.isTeleportPermitted(LivingRock.MINE_LANDING), "the landing by the rope down")
     }
 
+    /** 575's hollow in the mine's west wall is on the map, and the rope in it is walked to from the landing before it. */
+    @Test fun theRopeDownIsReachedInItsHollow() {
+        val p = at("lrc-rope", Skills.MINING, 1)
+        try {
+            p.location = LivingRock.MINE_LANDING
+            val path = core.game.world.map.path.Pathfinder.find(p, core.game.node.scenery.Scenery(LivingRock.ROPE_DOWN, LivingRock.ROPE_DOWN_AT, 22, 0))
+            assertTrue(path.isSuccessful && !path.isMoveNear, "ends at ${path.points.lastOrNull()?.let { "${it.x},${it.y}" }}")
+        } finally { p.close() }
+    }
+
     @Test fun rocktailIsBaitedWithLivingMineralsFromNinety() {
         for (level in listOf(89, 99)) {
             val shoal = NPC.create(8958, FIELD).also { it.isWalks = false; it.init() }
