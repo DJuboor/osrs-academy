@@ -10,7 +10,7 @@ import org.rs09.consts.NPCs
 class SantaHolidayRandomNPC() : HolidayRandomEventNPC(NPCs.SANTA_CLAUS_8540) {
 
     override fun init() {
-        spawnLocation = getPathableRandomLocalCoordinate(this, 1, player.location)
+        spawnLocation = getPathableRandomLocalCoordinate(player, 1, player.location) // academy: with no free tile, the player's: he stands nowhere yet
         super.init()
         ticksLeft = minutesToTicks(2)
         setAttribute(this, "playerisnice", !RandomFunction.roll(3))

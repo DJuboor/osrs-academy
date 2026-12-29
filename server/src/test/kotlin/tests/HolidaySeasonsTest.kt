@@ -450,6 +450,20 @@ class HolidaySeasonsTest {
         }
     }
 
+    /** With no free tile found around the player, a visitor that looks for one stands on theirs. */
+    @Test fun aVisitorComesWhereNoTileAroundIsFree() {
+        Seasons.day = dec
+        person("hs-cramped").use { p ->
+            p.location = Location(3255, 3290, 0).transform(6400, 0, 0) // no map there: no path ends
+            for (event in listOf(HolidayRandomEvents.SANTA, HolidayRandomEvents.JACK_FROST)) {
+                val npc = event.npc.create(p)
+                npc.init()
+                assertEquals(p.location, npc.location, event.name)
+                npc.terminate()
+            }
+        }
+    }
+
     /** What the website's home page says: the event running with its last day and rares, or the next one; nothing with the setting off. */
     @Test fun theWebsiteIsToldTheEventItsRaresOrTheNextOne() {
         Seasons.day = dec

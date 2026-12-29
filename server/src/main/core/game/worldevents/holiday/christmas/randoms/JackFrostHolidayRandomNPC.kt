@@ -16,7 +16,7 @@ class JackFrostHolidayRandomNPC : HolidayRandomEventNPC(NPCs.JACK_FROST_8517) {
 
     override fun init() {
         ticksLeft = minutesToTicks(1)
-        spawnLocation = getPathableRandomLocalCoordinate(this, 3, player.location)
+        spawnLocation = getPathableRandomLocalCoordinate(player, 3, player.location) // academy: with no free tile, the player's: he stands nowhere yet
         super.init()
     }
 
