@@ -24,6 +24,14 @@ class MaidenTest {
     private fun fighting(name: String, mode: Mode, block: (Player, Fight) -> Unit) = TheatreRig.fighting(name, Maiden.PLACE, mode, block)
     private fun map(f: Fight) = TheatreRig.map(f, 20..92, 15..46)
 
+    @Test fun sheIsDrawnFromTheEntrance() = TheatreRig.inRoom<Fight>("maiden-far", Maiden.PLACE, Mode.NORMAL) { p, f ->
+        p.session.clientInfo = core.game.node.entity.player.info.ClientInfo(0, 0, 765, 503).also { it.capabilities = "Z" }
+        p.location = f.back
+        Assertions.assertFalse(p.location.withinMaxnormDistance(f.maiden.location, 15))
+        core.game.world.update.NPCRenderer.render(p)
+        Assertions.assertTrue(f.maiden in p.renderInfo.localNPCs)
+    }
+
     @Test fun theWayInLeadsToTheBarrierAndTheBarrierToHer() = inRoom("maiden-way", Mode.NORMAL) { p, f ->
         fun walks(from: Location, to: Location) = Pathfinder.find(from, to).let { it.isSuccessful && !it.isMoveNear }
         Assertions.assertEquals(f.local(83, 43), p.location, "at the top of the hall's steps")

@@ -21,6 +21,7 @@ import core.game.system.config.NPCConfigParser
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
+import platform.scaling.Scaling
 
 /**
  * The Nylocas, the third room of the Theatre of Blood ([Theatre]): [WAVES], and then their king, Nylocas Vasilias.
@@ -140,7 +141,7 @@ object Nylocas {
     const val LANDING_TICKS = 2
     const val VASILIAS_SPEED = 4
 
-    private const val ANIM_LANDING = 13022
+    private const val ANIM_LANDING = 12053
     private const val ANIM_FALLING = 12055
     private const val FALLING_TICKS = 4
     private const val SHIELDED = 2535
@@ -178,7 +179,8 @@ object Nylocas {
     class Fight(raid: Theatre.Raid, base: Location, regionIds: Set<Int>) : Theatre.Room(raid, PLACE, base, regionIds) {
         lateinit var vasilias: NPC
         override val boss get() = vasilias
-        override val arrive = local(31, BARRIER_Y + 2)
+        override val arrive = local(31, 58)
+        override val back = local(31, BARRIER_Y + 2)
         private val level = Level.valueOf(mode.name)
         val nylos = ArrayList<Nylo>()
         val supports = ArrayList<Support>()
@@ -385,8 +387,9 @@ object Nylocas {
             vasilias.properties.defenceAnimation = null
             healthy(vasilias, level.vasilias.hitpoints)
             act(vasilias, ANIM_LANDING, Priority.VERY_HIGH)
-            danger("Nylocas Vasilias lands: hurt by melee first", LANDING_TICKS)
-            later(LANDING_TICKS) {
+            val lands = Scaling.realTicks(LANDING_TICKS) // as long as clients show it
+            danger("Nylocas Vasilias lands: hurt by melee first", lands)
+            later(lands) {
                 take(Style.MELEE)
                 level.vasilias.let { levels(vasilias, it.attack, it.strength, it.defence, it.magic, it.range, bonuses(it)) }
                 turnsIn = level.turns - 1

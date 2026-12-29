@@ -42,7 +42,7 @@ class NylocasTest {
 
     @Test fun theBarrierLeadsInAndTheFloorIsTheRooms() = TheatreRig.inRoom<Fight>("nylo-way", Nylocas.PLACE, Mode.NORMAL) { p, f ->
         fun walks(from: Location, to: Location) = Pathfinder.find(from, to).let { it.isSuccessful && !it.isMoveNear }
-        assertTrue(walks(p.location, f.local(31, 32)), "up to the barrier\n${map(f)}")
+        assertTrue(walks(p.location, f.local(31, 45)) && walks(f.local(31, 45), f.local(31, 32)), "from the doorway up to the barrier\n${map(f)}")
         assertFalse(walks(f.local(31, 32), f.local(31, 30)), "and not through it\n${map(f)}")
         for (x in 26..37) for (y in 19..30) if (Nylocas.floor(x, y)) assertEquals(0, RegionManager.getClippingFlag(f.local(x, y)) and 0x12c0100, "floor at $x $y\n${map(f)}")
         assertFalse(walks(f.local(30, 24), f.local(18, 24)), "no way up a web\n${map(f)}")
@@ -126,7 +126,10 @@ class NylocasTest {
     @Test fun vasiliasLandsTurnsAndGivesBackTheWrongStyle() = fighting("nylo-king") { p, f ->
         f.wave = Nylocas.WAVES.size
         var waited = 0
-        while (f.form == null) { go(1); assertTrue(++waited < 30) }
+        while (f.form == null) {
+            go(1); assertTrue(++waited < 30)
+            if (f.vasilias.isActive && f.form == null) assertEquals(60, f.vasilias.animator.animation.definition.cycles, "his landing's animation")
+        }
         assertEquals(Style.MELEE, f.form)
         assertEquals(1875, f.vasilias.skills.maximumLifepoints)
         f.vasilias.skills.lifepoints = 1000

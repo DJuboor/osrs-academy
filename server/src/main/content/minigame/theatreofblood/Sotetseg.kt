@@ -141,7 +141,8 @@ object Sotetseg {
     class Fight(raid: Theatre.Raid, base: Location, regionIds: Set<Int>) : Theatre.Room(raid, PLACE, base, regionIds) {
         lateinit var sotetseg: NPC
         override val boss get() = sotetseg
-        override val arrive = local(15, BARRIER_Y - 3)
+        override val arrive = local(16, 9)
+        override val back = local(15, BARRIER_Y - 3)
         private val level = Level.valueOf(mode.name)
         private var clock = 0
         private var attackIn = FIRST_ATTACK

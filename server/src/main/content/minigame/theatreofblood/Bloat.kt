@@ -92,7 +92,8 @@ object Bloat {
     class Fight(raid: Theatre.Raid, base: Location, regionIds: Set<Int>) : Theatre.Room(raid, PLACE, base, regionIds) {
         lateinit var bloat: NPC
         override val boss get() = bloat
-        override val arrive = local(BARRIER_X + 2, 31)
+        override val arrive = local(58, 31)
+        override val back = local(BARRIER_X + 2, 31)
         private val level = Level.valueOf(mode.name)
         /** Where on its round it is (0 the south-west corner, on by the south-east), and which way it goes. */
         var step = START

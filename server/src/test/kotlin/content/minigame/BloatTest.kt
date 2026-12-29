@@ -102,8 +102,11 @@ class BloatTest {
 
     @Test fun itsDeathOpensBothBarriersAndThePassage() = fighting("bloat-death", Mode.ENTRY) { p, f ->
         f.bloat.impactHandler.manualHit(p, 9999, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
-        go(1)
+        go(4)
         assertTrue(f.over)
+        assertTrue(f.bloat.isActive, "it lies where it fell")
+        go(3)
+        assertFalse(f.bloat.isActive)
         for (x in listOf(23, 40)) assertNotEquals(Theatre.BARRIER, getScenery(f.local(x, 31))?.id)
         p.location = f.local(20, 31)
         val way = Pathfinder.find(p, getScenery(f.local(5, 31, 1)) ?: getScenery(f.local(5, 31))!!)

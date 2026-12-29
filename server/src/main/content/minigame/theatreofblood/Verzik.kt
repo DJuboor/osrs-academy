@@ -897,6 +897,7 @@ object Verzik {
                 throne?.let { removeScenery(it) }
                 throne = null
                 addScenery(WAY, local(31, 36), 0, 10)
+                pointOn()
             }
         }
 

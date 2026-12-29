@@ -40,12 +40,17 @@ class TheatreSpoilsTest {
         assertEquals(Supplies.CHEST, chest.id)
         assertTrue(Pathfinder.find(p, chest).let { it.isSuccessful && !it.isMoveNear }, TheatreRig.map(r, 1..20, 24..40))
         assertEquals(13, r.raid.points[p])
-        val brew = Supplies.STOCK.first { it.id == Items.SARADOMIN_BREW4_6685 }
-        repeat(4) { assertTrue(r.chest!!.buy(p, brew)) }
-        assertFalse(r.chest!!.buy(p, brew))
-        val energy = Supplies.STOCK.first { it.id == Items.SUPER_ENERGY4_3016 }
-        assertTrue(r.chest!!.buy(p, energy)); assertFalse(r.chest!!.buy(p, energy))
-        assertEquals(4, amountInInventory(p, Items.SARADOMIN_BREW4_6685)); assertEquals(0, r.raid.points[p])
+        r.chest!!.open(p)
+        val shop = p.getAttribute<core.game.shops.Shop>("shop")!!
+        fun slot(id: Int) = Supplies.STOCK.indexOfFirst { it.id == id }
+        assertEquals("3 points", shop.getBuyPrice(p, slot(Items.SARADOMIN_BREW4_6685)).let { "${it.amount} ${it.name}" })
+        shop.buy(p, slot(Items.SARADOMIN_BREW4_6685), 5) // as many as the points pay for
+        assertEquals(4, amountInInventory(p, Items.SARADOMIN_BREW4_6685)); assertEquals(1, r.raid.points[p])
+        r.raid.points[p] = 5
+        repeat(2) { shop.buy(p, slot(Items.SUPER_ENERGY4_3016), 1) }
+        assertEquals(1, amountInInventory(p, Items.SUPER_ENERGY4_3016)); assertEquals(4, r.raid.points[p])
+        assertEquals(-1, shop.getSellPrice(p, 0).second.amount)
+        assertNotNull(p.getAttribute<Any>("hinticon"), "an arrow over the way on")
     }
 
     @Test fun entryModesChestHoldsBandagesThatHealAndStayInTheTheatre() = beaten("spoil-aid", Sotetseg.PLACE, Mode.ENTRY) { p, r ->

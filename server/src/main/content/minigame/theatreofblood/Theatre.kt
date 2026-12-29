@@ -27,7 +27,9 @@ import core.game.world.map.zone.ZoneRestriction
 import core.game.world.map.zone.impl.MultiwayCombatZone
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
+import platform.scaling.Scaling
 import kotlin.math.abs
+import kotlin.math.ceil
 
 /**
  * The Theatre of Blood (Old School RuneScape, 2018): a raid of one to five players through [PLACES], one boss a room, each
@@ -88,6 +90,10 @@ object Theatre {
         val fell = HashMap<Place, MutableSet<Player>>()
         /** What each has left for the supply chests. */
         val points = HashMap<Player, Int>()
+        /** The least a room counts the team as: one, but on a test world. */
+        internal var least = 1
+            private set
+        fun countAs(team: Int) { least = team.coerceIn(1, MOST_PLAYERS) }
         /** Who has hurt anything in the raid. */
         val helped = HashSet<Player>()
         /** Where each came from, and goes back to. */
@@ -107,6 +113,7 @@ object Theatre {
             val next = rooms.getOrPut(place) { open(this, place) }
             setAttribute(p, ATTR_ROOM, next)
             next.players += p
+            clearHintIcon(p)
             teleport(p, next.arrive)
             next.arrived(p)
             old?.depart(p)
@@ -117,6 +124,7 @@ object Theatre {
             val r = room(p)
             party.remove(p); from.remove(p)
             removeAttribute(p, ATTR_ROOM); clearLogoutListener(p, LOGOUT)
+            clearHintIcon(p)
             Dawnbringer.crumble(p, false)
             Supplies.handIn(p)
             r?.depart(p)
@@ -244,8 +252,8 @@ object Theatre {
         internal fun begin() {
             if (started || over) return
             started = true
-            team = raid.party.count { it.isActive }.coerceAtLeast(1)
-            speed = platform.scaling.Scaling.attackSpeed(raid.party.first())
+            team = raid.party.count { it.isActive }.coerceAtLeast(raid.least)
+            speed = Scaling.attackSpeed(raid.party.first())
             begun()
         }
 
@@ -384,6 +392,17 @@ object Theatre {
                 restore(p)
             }
             chest = place.supplies?.let { (x, y, rotation) -> Supplies.Chest(raid, local(x, y), rotation, PLACES.subList(PLACES.indexOf(place) - 1, PLACES.indexOf(place) + 1)) }
+            pointOn()
+        }
+
+        /** An arrow over the way on, once it is there, and which way it is from [boss]. */
+        protected fun pointOn() {
+            val to = exit ?: return
+            val way = Direction.getDirection(boss!!.centerLocation, to).name.lowercase().replace('_', '-')
+            for (p in players) {
+                registerHintIcon(p, to, 100)
+                sendMessage(p, "The way on is open, to the $way${if (chest == null) "." else ", and by it a chest of supplies."}")
+            }
         }
 
         /** The supply chest, once the room is won, where it has one. */
@@ -469,6 +488,18 @@ object Theatre {
         }
     }
 
+    /**
+     * A death that lasts as long as clients take to show it, whatever this world's tick: one that ends in a heap lies there
+     * for [LIES] ticks more, one that doesn't is gone before its NPC would stand again.
+     */
+    private class Dying(id: Int) : Animation(id, Priority.VERY_HIGH) {
+        override fun getDuration(): Int {
+            val real = definition.cycles / Scaling.cyclesPerTick().toDouble()
+            return if (definition.anInt2163 > 0) ceil(real).toInt() + LIES else maxOf(1, real.toInt())
+        }
+    }
+    private const val LIES = 2
+
     /** Every NPC of the raid's: moved by its room, never by the combat pulse, and gone with it. */
     class Creatures : NPCBehavior(*(14473..14516).toList().toIntArray()) {
         override fun tick(self: NPC): Boolean {
@@ -485,7 +516,10 @@ object Theatre {
         override fun takes(self: NPC, hit: Int, state: BattleState?): Int = room(self)?.takes(self, hit, state) ?: hit
         override fun beforeDamageReceived(self: NPC, attacker: Entity, state: BattleState) { room(self)?.swung(self, attacker, state) }
         override fun afterDamageReceived(self: NPC, attacker: Entity, state: BattleState) { room(self)?.let { if (attacker is Player) it.raid.helped += attacker; it.struck(self, attacker, state) } }
-        override fun onDeathStarted(self: NPC, killer: Entity) { room(self)?.let { if (!it.over) it.dying(self, killer) } }
+        override fun onDeathStarted(self: NPC, killer: Entity) {
+            room(self)?.let { if (!it.over) it.dying(self, killer) }
+            self.properties.deathAnimation = Dying(self.properties.deathAnimation.id)
+        }
         override fun onDeathFinished(self: NPC, killer: Entity) { room(self)?.dead(self) }
     }
 
@@ -520,12 +554,13 @@ object Theatre {
 
         override fun defineCommands() {
             // straight to a room, on a test world
-            define("tob", Privilege.STANDARD, "::tob <lt>room<gt> <lt>entry | normal<gt> <lt>wave<gt>", "A test world's way into the Theatre of Blood: ${PLACES.joinToString { it.key }}. The Nylocas can start from a later wave.") { p, args ->
+            define("tob", Privilege.STANDARD, "::tob <lt>room<gt> <lt>entry | normal<gt> <lt>team<gt> <lt>wave<gt>", "A test world's way into the Theatre of Blood: ${PLACES.joinToString { it.key }}. A team of up to $MOST_PLAYERS can be fought as one, and the Nylocas can start from a later wave.") { p, args ->
                 if (!platform.agent.Fixtures.enabled) reject(p, "The way into the Theatre of Blood is in Ver Sinhaza.")
                 val place = if (args.size < 2) PLACES.first() else PLACES.firstOrNull { it.key == args[1].lowercase() }
                 if (place == null) reject(p, "No such room: ${PLACES.joinToString { it.key }}.")
                 val r = enter(p, if (args.getOrNull(2).equals("normal", true)) Mode.NORMAL else Mode.ENTRY, place!!)
-                args.getOrNull(3)?.toIntOrNull()?.let { (r as? Nylocas.Fight)?.startAt(it) }
+                args.getOrNull(3)?.toIntOrNull()?.let(r.raid::countAs)
+                args.getOrNull(4)?.toIntOrNull()?.let { (r as? Nylocas.Fight)?.startAt(it) }
             }
         }
     }

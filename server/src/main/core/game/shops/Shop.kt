@@ -45,8 +45,19 @@ class ShopListener(val player: Player, private val itemView: ShopItemView = defa
 }
 
 class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean = false, val currency: Int = Items.COINS_995, highAlch: Boolean = false, val forceShared: Boolean = false,
-    /** academy: buying never takes this shop's own stock under its level (the Smuggler's) */ val endless: Boolean = false)
+    /** academy: buying never takes this shop's own stock under its level (the Smuggler's) */ val endless: Boolean = false,
+    /** academy: what a stock sold for points is paid from, in [currency]'s place */ val purse: Purse? = null)
 {
+    /** academy: points that are no item, and what each item costs in them. A shop paid so buys nothing. */
+    interface Purse {
+        fun price(item: Int): Int
+        fun held(player: Player): Int
+        fun pay(player: Player, points: Int)
+    }
+
+    /** A price in points, which says so where an item's name would. */
+    private class Points(n: Int) : Item(0, n) { override fun getName() = "points" }
+
     // academy: a general store never pays more than low alchemy (Bandit Duty Free was a free high alchemy)
     val highAlch = highAlch && !general
     val stockInstances = HashMap<Int, Container>()
@@ -194,6 +205,8 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
             return Item(-1, -1)
         }
 
+        if (purse != null) return Points(purse.price(visibleItem.id))
+
         val price = when(currency)
         {
             Items.TOKKUL_6529 -> visibleItem.definition.getConfiguration(ItemConfigParser.TOKKUL_PRICE, 1)
@@ -224,6 +237,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
     fun getSellPrice(player: Player, slot: Int): Pair<Container?,Item>
     {
         val shopCont = getAttribute<Container?>(player, "shop-cont", null) ?: return Pair(null, Item(-1,-1))
+        if (purse != null) return Pair(null, Item(-1,-1))
         val item = player.inventory[slot]
 
         if (item == null) {
@@ -347,7 +361,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         // as you could afford; summed in the Int it wrapped, an Item turned a negative amount into 0, and a whole
         // stock went for the remainder. Coins: a fixed price on every unit, else the price climbs as the stock falls
         val fixedPrice = if (currency == Items.COINS_995) fixedPriceItems[item.id] else null
-        val held = amountInInventory(player, cost.id).toLong()
+        val held = (purse?.held(player) ?: amountInInventory(player, cost.id)).toLong()
         val want = maxOf(item.amount, 1) // a full backpack asks for one, and is refused for its space below
         // A run of units at one price is counted in one step: one at a time, a Buy-X of a general store's 50M would stall the tick
         val level = stockAmount(slot)
@@ -357,7 +371,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         var units = 0
         while (units < want) {
             val (next, run) = when {
-                currency != Items.COINS_995 -> cost.amount.toLong() to want - units
+                purse != null || currency != Items.COINS_995 -> cost.amount.toLong() to want - units
                 fixedPrice != null -> content.diary.DiaryPerks.shopPrice(player, fixedPrice, true).toLong() to want - units // academy: the diary price on every unit
                 units == 0 -> cost.amount.toLong() to 1
                 else -> {
@@ -385,6 +399,19 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         if (units < want) sendMessage(player, "You don't have enough ${cost.name.lowercase()} to buy that many.")
         if (item.amount > 0) item.amount = units
         cost.amount = total.toInt()
+
+        if (purse != null) {
+            if (item.amount == 0) {
+                sendMessage(player, "You don't have enough inventory space to buy that many.")
+                return TransactionStatus.Failure("Not enough inventory space")
+            }
+            purse.pay(player, cost.amount)
+            addItem(player, item.id, item.amount)
+            inStock.amount -= item.amount
+            cont.event.flag(slot, inStock)
+            cont.update()
+            return TransactionStatus.Success()
+        }
 
         if(inInventory(player, cost.id, cost.amount))
         {
