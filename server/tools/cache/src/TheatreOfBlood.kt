@@ -330,7 +330,7 @@ val TOB_REGIONS = listOf(
     // the Maiden's room and east of it the hall the raid begins in: 2009 has a square of its own where OSRS has the hall, so the two stand on empty ones
     // the barrier across each room's way in and the passage out of it are clicked, and a click's packet holds an id in 16 bits
     OsrsRegion(13894, from = 12613, firstLoc = 65600, firstModel = 74100, environment = 14231, extra = setOf(32755), ids = mapOf(32755 to 45010, 33113 to 45011)), // the Barrows crypts'
-    OsrsRegion(14150, from = 12869, firstLoc = 67050, firstModel = 76100, environment = 14231),
+    OsrsRegion(14150, from = 12869, firstLoc = 67050, firstModel = 76100, environment = 14231, bare = 58..63), // OSRS's has LOBBY written there in floor tiles
     // the Bloat's, the Nylocas', Sotetseg's and his maze, Xarpus's, Verzik's, the vault: 2009 has squares of its own where OSRS
     // has Sotetseg's, Verzik's and the vault, so those three stand on empty ones
     OsrsRegion(13125, firstLoc = 65700, firstModel = 74300, maxLocs = 150, environment = 14231),

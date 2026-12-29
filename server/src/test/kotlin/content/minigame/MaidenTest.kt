@@ -1,5 +1,6 @@
 package content.minigame
 
+import TestUtils
 import content.minigame.theatreofblood.Maiden
 import content.minigame.theatreofblood.Maiden.Fight
 import content.minigame.theatreofblood.Theatre
@@ -41,6 +42,16 @@ class MaidenTest {
         Assertions.assertEquals(listOf(500, 950, 1350, 1700, 2000), (1..5).map { (2000 * Theatre.share(Mode.ENTRY, it)).toInt() })
         Assertions.assertEquals(listOf(36, 40, 43), (0..2).map { Maiden.tornadoMax(Mode.NORMAL, it) })
         Assertions.assertEquals(18, Maiden.tornadoMax(Mode.ENTRY, 0))
+    }
+
+    @Test fun aLogoutLeadsBackToWhereOneCameFromThoughEnteredTwice() = TestUtils.getMockPlayer("maiden-twice").use { p ->
+        p.location = Location.create(3677, 3219, 0)
+        Theatre.enter(p, Mode.ENTRY, Maiden.PLACE); TheatreRig.land(p)
+        val r = Theatre.enter(p, Mode.ENTRY, content.minigame.theatreofblood.Bloat.PLACE); TheatreRig.land(p)
+        try {
+            p.logoutListeners.values.toList().forEach { it(p) }
+            Assertions.assertEquals(Location.create(3677, 3219, 0), p.location)
+        } finally { r.raid.end() }
     }
 
     @Test fun theFirstThroughTheBarrierStartsTheFight() = inRoom("maiden-start", Mode.ENTRY) { p, f ->

@@ -91,12 +91,12 @@ object Theatre {
         /** Who has hurt anything in the raid. */
         val helped = HashSet<Player>()
         /** Where each came from, and goes back to. */
-        private val from = HashMap<Player, Location>()
+        internal val from = HashMap<Player, Location>()
         val rooms = LinkedHashMap<Place, Room>()
 
-        fun join(p: Player, place: Place): Room {
+        fun join(p: Player, place: Place, cameFrom: Location): Room {
             party += p
-            from[p] = p.location
+            from[p] = cameFrom
             registerLogoutListener(p, LOGOUT) { pl -> val back = from[pl]; leave(pl); if (back != null) pl.location = back }
             return go(p, place)
         }
@@ -447,10 +447,11 @@ object Theatre {
 
     /** [p] into their team's raid where its fight at [place] hasn't begun, else into a raid of their own starting there. */
     @JvmStatic fun enter(p: Player, mode: Mode, place: Place = PLACES.first()): Room {
+        val cameFrom = room(p)?.raid?.from?.get(p) ?: p.location // not the raid they leave for this one
         room(p)?.raid?.leave(p)
         val raid = raids.lastOrNull { r -> r.mode == mode && r.party.size < MOST_PLAYERS && r.party.any { sameTeam(it, p) } && r.rooms.values.lastOrNull().let { it?.place === place && !it.started } }
             ?: Raid(mode).also { raids += it }
-        return raid.join(p, place)
+        return raid.join(p, place, cameFrom)
     }
 
     object RoomZone : MapZone("theatre of blood", true, ZoneRestriction.RANDOM_EVENTS, ZoneRestriction.CANNON) {

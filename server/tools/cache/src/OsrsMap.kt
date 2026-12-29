@@ -25,11 +25,12 @@ import java.nio.file.Path
  * With [rects] (world tiles, x by y) only those rectangles are OSRS's, every plane's tiles and the locs placed there
  * (by their south-west tile), and the rest of this cache's square is kept as it was, its environment too: a merge
  * into a square both games have, rebuilt from 530's tiles outside the rectangles each run, so rerunning is a no-op.
- * [view] is a square to look at from the one beside it: none of its ground can be walked on.
+ * [view] is a square to look at from the one beside it: none of its ground can be walked on. The ground floor's rows
+ * [bare] (local y) are left empty.
  */
 data class OsrsRegion(val region: Int, val firstLoc: Int, val firstModel: Int, val maxLocs: Int = 100, val locs: Map<Int, Int> = emptyMap(), val ids: Map<Int, Int> = emptyMap(), val from: Int = region,
     val environment: Int? = null, val planes: Set<Int>? = null, val extra: Set<Int> = emptySet(), val shows: Map<Int, Int> = emptyMap(), val square: Map<Int, Int> = emptyMap(), val rects: List<Pair<IntRange, IntRange>>? = null,
-    val add: List<MapLoc> = emptyList(), val view: Boolean = false)
+    val add: List<MapLoc> = emptyList(), val view: Boolean = false, val bare: IntRange? = null)
 
 val OSRS_REGIONS = listOf(
     // the Ancient Prison (content.boss.nex): OSRS's own, in place of the Corporeal Beast's cave; its ancient barrier and
@@ -411,7 +412,12 @@ fun editOsrsRegions(root: Path, dryRun: Boolean) {
                     port.region in setOf(8495, 8751, 7720, 7721) -> 85 // swamp, as in 8752 and 9008
                     else -> over(raw)
                 }
-            }).let { tiles -> if (port.view) tiles.mapIndexed { i, t -> if (i < 64 * 64) OsrsMap.withBlocked(t, true) else t } else tiles }
+            }).mapIndexed { i, t -> when {
+                i >= 64 * 64 -> t
+                port.bare != null && i % 64 in port.bare -> byteArrayOf(0)
+                port.view -> OsrsMap.withBlocked(t, true)
+                else -> t
+            } }
             val osrsLocs = placed.filter { l -> port.add.none { it.plane == l.plane && it.x == l.x && it.y == l.y && it.type == l.type } }
                 .mapNotNull { l -> locIds.getValue(l.id).takeIf { it >= 0 }?.let { l.copy(id = it) } } + port.add
             val key = keys(port.region)
