@@ -143,9 +143,10 @@ object SkillingTasks {
     /**
      * A task's points, before the streak: 10, or on a world with [ServerConstants.SKILLING_POINTS_BY_LEVEL] by the
      * player's [level] in its skill, as its size is ([POINTS]); with [LikeSlayer], Duradel's at the highest levels too.
+     * Never under [ServerConstants.SKILLING_POINTS_LEAST].
      */
-    fun base(level: Int): Int = if (LikeSlayer.on && level >= LikeSlayer.TOP) LikeSlayer.TOP_POINTS
-        else if (!ServerConstants.SKILLING_POINTS_BY_LEVEL && !LikeSlayer.on) 10 else POINTS.first { level >= it.first }.second
+    fun base(level: Int): Int = maxOf(ServerConstants.SKILLING_POINTS_LEAST, if (LikeSlayer.on && level >= LikeSlayer.TOP) LikeSlayer.TOP_POINTS
+        else if (!ServerConstants.SKILLING_POINTS_BY_LEVEL && !LikeSlayer.on) 10 else POINTS.first { level >= it.first }.second)
 
     /** The points for the [streak]th task in a row at [level]: [base], and Slayer's bonuses' shape at every 10th, 50th, 100th and 1,000th. */
     fun points(streak: Int, level: Int): Int = base(level) * when {

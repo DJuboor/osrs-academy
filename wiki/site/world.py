@@ -53,6 +53,8 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             "skilling_top_tiers": False,
             # and skilling tasks as rewarding and as mixed as Slayer's (ServerConstants.SKILLING_LIKE_SLAYER)
             "skilling_like_slayer": False,
+            # and the least a skilling task pays, before slayer_points (ServerConstants.SKILLING_POINTS_LEAST)
+            "skilling_points_least": 1,
             # and the Skilling master's satchel: whether it banks a Thieving task's haul, and its bonus haul's top chance in
             # percent (ServerConstants.SATCHEL_THIEVING, SATCHEL_BONUS_MAX)
             "satchel_thieving": True, "satchel_bonus_max": 15,
@@ -345,10 +347,10 @@ SKILLING_POINTS = ((85, 12), (70, 10), (40, 4), (20, 2), (1, 1))  # by the level
 def skilling_points(d: dict, level: float, times: float = 1) -> int:
     """Skilling points a task pays at a level in its skill; times 5, 15, 25 or 50 for every 10th, 50th, 100th or 1,000th
     in a row (SkillingTasks.points), times the slayer_points dial where it is above 1. 10 at every level without
-    skilling_points_by_level or skilling_like_slayer."""
+    skilling_points_by_level or skilling_like_slayer; never under skilling_points_least."""
     bands = ((SKILLING_TOP,) if d["skilling_like_slayer"] else ()) + SKILLING_POINTS
     base = next(p for least, p in bands if level >= least) if d["skilling_points_by_level"] or d["skilling_like_slayer"] else 10
-    return int(base * times * max(1, d["slayer_points"]))
+    return int(max(base, d["skilling_points_least"]) * times * max(1, d["slayer_points"]))
 
 
 def _tidy(price: float) -> int:

@@ -409,6 +409,10 @@ class ServerConstants {
          *  by the level and a tenth of their XP again on finishing. It takes the place of SKILLING_TOP_TIERS and SKILLING_POINTS_BY_LEVEL */
         @JvmField
         var SKILLING_LIKE_SLAYER = false
+        /** academy: the least a skilling task pays at any level, before the preset's slayer_points and the streak's bonus
+         *  (world.skilling_points_least; content.skill.SkillingTasks.base) */
+        @JvmField
+        var SKILLING_POINTS_LEAST = 1
         /** academy: whether the Skilling master's satchel banks what is stolen on a Thieving task, as it does the other skills'
          *  resources (world.satchel_thieving; content.skill.Satchel.stolen); off, it goes to the inventory */
         @JvmField

@@ -70,6 +70,7 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # skilling_points_by_level: true: a skilling task pays 1 to 12 points by the level in its skill, not 10 at every level
                                # skilling_top_tiers: true: skilling tasks from the three highest a skill offers the player, seldom the same skill or task in a row
                                # skilling_like_slayer: true: skilling tasks as rewarding and as mixed as Slayer's: 200 more of them, even lengths, up to 15 points, XP for finishing; covers the two above
+                               # skilling_points_least: 10: the least a skilling task pays at any level, before the preset's slayer_points, not 1
                                # satchel_thieving: false: the Skilling master's satchel leaves what a Thieving task steals in the backpack
                                # satchel_bonus_max: 10: its bonus haul's chance grows from 1% to 10% with tasks in a row, not to 15%
                                # osrs_random_rewards: true: random events pay what they pay in OSRS, and come every one to two hours, not 30 to 90 minutes

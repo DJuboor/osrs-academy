@@ -155,6 +155,14 @@ class SkillingLikeSlayerTest {
         Assertions.assertEquals(75, SkillingTasks.points(10, 99))
     }
 
+    @Test fun aHostSetsTheLeastATaskPays() {
+        try {
+            ServerConstants.SKILLING_POINTS_LEAST = 10
+            Assertions.assertEquals(listOf(10, 10, 10, 10, 12, 15), listOf(1, 20, 40, 70, 85, 95).map { SkillingTasks.base(it) })
+            Assertions.assertEquals(50, SkillingTasks.points(10, 1), "every 10th still pays five times")
+        } finally { ServerConstants.SKILLING_POINTS_LEAST = 1 }
+    }
+
     @Test fun anEasierTaskIsShortPaysOneAndEndsTheStreak() {
         level(80)
         state.streak = 9

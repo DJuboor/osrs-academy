@@ -179,6 +179,8 @@ def test_a_skilling_task_pays_by_level_where_the_host_says_so():
     assert world.fill(row, {**slow, "skilling_like_slayer": True}) == "1 2 4 10 12 75", "and Duradel's 15 from 95 on"
     assert world.merged({"world_id": 6, "skilling_like_slayer": True})["skilling_points_by_level"], "which covers the older switch"
     assert world.fill(row, world.DEFAULTS) == "400 400 400 400 400 2,000"
+    least = {**world.DEFAULTS, "skilling_like_slayer": True, "skilling_points_least": 10}
+    assert world.fill(row, least) == "400 400 400 400 480 3,000", "and a host's least at the levels under it"
 
 
 def test_the_satchels_bonus_haul_tops_out_where_the_host_says():
