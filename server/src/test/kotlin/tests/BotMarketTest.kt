@@ -220,26 +220,26 @@ import java.io.File
     }
 
     @Test fun twoAccountsCantMoveAGuide() {
-        guide(Items.YEW_LOGS_1515, 400)
+        guide(Items.YEW_LOGS_1515, 800) // over what the value chain holds the logs at for their arrow shafts
         val (a, b) = 6001 to 6002
         fun trade(price: Int, seller: Int = a, buyer: Int = b) {
             val buy = offer(Items.YEW_LOGS_1515, 1_000, price, false, uid = buyer)
             GrandExchange.exchange(offer(Items.YEW_LOGS_1515, 1_000, price, true, uid = seller), buy)
             assertEquals(1_000, buy.completedAmount, "the offer itself fills at any price")
         }
-        trade(500) // new accounts: nothing, though the price is inside the band
-        assertEquals(400, PriceIndex.getValue(Items.YEW_LOGS_1515))
+        trade(1_000) // new accounts: nothing, though the price is inside the band
+        assertEquals(800, PriceIndex.getValue(Items.YEW_LOGS_1515))
         platform.market.GuideGuard.season(a); platform.market.GuideGuard.season(b)
-        trade(1); trade(4_000) // outside 0.8x..1.25x
-        assertEquals(400, PriceIndex.getValue(Items.YEW_LOGS_1515))
-        trade(500) // inside: counted once, and held to 5% of where the day began
+        trade(1); trade(8_000) // outside 0.8x..1.25x
+        assertEquals(800, PriceIndex.getValue(Items.YEW_LOGS_1515))
+        trade(1_000) // inside: counted once, and held to 5% of where the day began
         val moved = PriceIndex.getValue(Items.YEW_LOGS_1515)
-        assertEquals(true, moved in 401..420, "guide $moved")
-        repeat(5) { trade(500); trade(500, seller = b, buyer = a) } // back and forth within the hour
+        assertEquals(true, moved in 801..840, "guide $moved")
+        repeat(5) { trade(1_000); trade(1_000, seller = b, buyer = a) } // back and forth within the hour
         assertEquals(moved, PriceIndex.getValue(Items.YEW_LOGS_1515))
         // a crowd of seasoned accounts still can't take it past the day's step
-        for (n in 1..40) { platform.market.GuideGuard.season(6100 + n); platform.market.GuideGuard.season(6200 + n); trade(500, seller = 6100 + n, buyer = 6200 + n) }
-        assertEquals(420, PriceIndex.getValue(Items.YEW_LOGS_1515))
+        for (n in 1..40) { platform.market.GuideGuard.season(6100 + n); platform.market.GuideGuard.season(6200 + n); trade(1_000, seller = 6100 + n, buyer = 6200 + n) }
+        assertEquals(840, PriceIndex.getValue(Items.YEW_LOGS_1515))
     }
 
     @Test fun remappedValuesAreTheItemsValue() {
