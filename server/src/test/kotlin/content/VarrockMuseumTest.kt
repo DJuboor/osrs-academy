@@ -1,5 +1,6 @@
 package content
 
+import MockSession
 import TestUtils
 import content.area.alkharid.RogueTrader
 import content.area.alkharid.Runedoku
@@ -40,6 +41,23 @@ class VarrockMuseumTest {
             MuseumData.QUIZ.forEach { assertTrue(NaturalHistory.done(p, it), it.key) }
             assertEquals(28, Kudos.total(p))
             assertTrue(NaturalHistory.allDone(p))
+        }
+    }
+
+    /** The plaque's screen has no pictures of its own: each display's case is sent to it (IF_SETMODEL, 130, the model last). */
+    @Test fun aPlaqueIsSentThePictureOfItsDisplay() {
+        TestUtils.getMockPlayer("vm-plaque").use { p ->
+            NaturalHistory.agree(p)
+            val got = (p.session as MockSession).receivedPackets
+            fun pictures(key: String): List<Int> {
+                NaturalHistory.study(p, MuseumData.QUIZ.first { it.key == key }.plaque)
+                core.net.packet.PacketWriteQueue.flush(); got.clear()
+                NaturalHistory.draw(p); core.net.packet.PacketWriteQueue.flush()
+                return got.filter { it.opcode == 130 }.map { java.nio.ByteBuffer.wrap(it.payload).getInt(it.payload.size - 4) }
+            }
+            assertEquals(listOf(25564), pictures("TERRORBIRD"))
+            assertEquals(setOf(25739, 25741, 25740, 25561), pictures("SEASLUG").toSet())
+            for (d in MuseumData.QUIZ) assertTrue(pictures(d.key).isNotEmpty(), d.key)
         }
     }
 
