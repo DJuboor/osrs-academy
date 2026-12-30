@@ -66,6 +66,7 @@ class HeldItemsTest {
         assertEquals(listOf(0, 15, 0) to listOf(0, 0, 4), shifts(Defenders.AVERNIC))
         assertEquals(listOf(-2, 13, 0) to listOf(1, 2, 6), shifts(DragonPickaxe.ID))
         assertEquals(listOf(-2, 13, 0) to listOf(1, 2, 6), shifts(ZulrahItems.BLOWPIPE))
+        for (id in listOf(16012, 16015, 15705, 15706)) assertEquals(listOf(-2, 13, 0) to listOf(1, 2, 6), shifts(id), "$id")
         // as the item it is made from or belongs with
         assertEquals(shifts(10877), shifts(Satchel.ID))
         assertEquals(listOf(3, -11, 6), shifts(Satchel.ID).second)
@@ -84,6 +85,12 @@ class HeldItemsTest {
         fun levels(id: Int) = ItemDefinition.forId(id).getConfiguration<Map<Int, Int>>(ItemConfigParser.REQUIREMENTS)
         for (id in listOf(830, 836, 5647, 5653)) assertEquals(mapOf(Skills.RANGE to 40), levels(id), "$id")
         for (id in listOf(13979, 13981)) assertEquals(mapOf(Skills.ATTACK to 60), levels(id), "$id")
+    }
+
+    @Test fun theZaryteCrossbowGuardsAndPraysAsInOsrs() {
+        val bonus = ItemDefinition.forId(16012).getConfiguration<IntArray>(ItemConfigParser.BONUS)
+        assertEquals(listOf(14, 14, 12, 15, 16), bonus.slice(5..9), "defence")
+        assertEquals(1, bonus[12], "prayer")
     }
 
     @Test fun corruptJavelinsBreakOnEveryThrow() {

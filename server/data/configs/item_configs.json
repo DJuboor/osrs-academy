@@ -131378,7 +131378,7 @@
     "attack_anims": "4230,4230,4230,4230",
     "attack_audios": "2700,0,0,0",
     "attack_speed": "6",
-    "bonuses": "0,0,0,0,110,14,14,15,15,17,0,0,0,0,0",
+    "bonuses": "0,0,0,0,110,14,14,12,15,16,0,0,1,0,0",
     "defence_anim": "424",
     "equip_audio": "2244",
     "equipment_slot": "3",

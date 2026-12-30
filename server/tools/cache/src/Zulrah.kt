@@ -105,9 +105,11 @@ val ZULRAH_OBJS = listOf(
     NewObj(15704, from = 6571, name = "Magic fang", options = listOf(null, null, null, "Dismantle", "Drop"), stockMarket = true, value = 102000,
         osrs = look(51217, -1, -1, zoom = 1095, xan = 579, yan = 1832, xoff = 7)),
     NewObj(15705, from = 1403, name = "Trident of the swamp", options = listOf(null, "Wield", "Check", "Uncharge", "Drop"), wearable = true, value = 78500,
-        osrs = look(51218, 51219, 51220, zoom = 2421, xan = 1549, yan = 1818, zan = 377, yoff = 9)),
+        osrs = look(51218, 51219, 51220, zoom = 2421, xan = 1549, yan = 1818, zan = 377, yoff = 9)
+            .copy(maleShift = OSRS_WEAPON_MAN, femaleShift = OSRS_WEAPON_WOMAN)),
     NewObj(15706, from = 1403, name = "Uncharged toxic trident", options = listOf(null, "Wield", "Check", "Dismantle", "Drop"), wearable = true, stockMarket = true, value = 78000,
-        osrs = look(51221, 51222, 51223, zoom = 2421, xan = 1549, yan = 1818, zan = 377, yoff = 9)),
+        osrs = look(51221, 51222, 51223, zoom = 2421, xan = 1549, yan = 1818, zan = 377, yoff = 9)
+            .copy(maleShift = OSRS_WEAPON_MAN, femaleShift = OSRS_WEAPON_WOMAN)),
     NewObj(15707, from = 6571, name = "Serpentine visage", options = listOf(null, null, null, "Dismantle", "Drop"), stockMarket = true, value = 105000,
         osrs = look(51224, -1, -1, zoom = 716, xan = 498, yan = 0, zan = 1656, xoff = -18, yoff = 7)),
     NewObj(15708, from = 1163, name = "Serpentine helm (uncharged)", options = HELM_UNCHARGED, wearable = true, stockMarket = true, value = 110000,
