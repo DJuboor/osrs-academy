@@ -434,8 +434,8 @@ class ServerConstants {
          *  (world.osrs_random_rewards; content.event.random.OsrsRewards); off, the tables they had, every 30 to 90 minutes */
         @JvmField
         var OSRS_RANDOM_REWARDS = false
-        /** academy: whether the loot that was far more generous than OSRS's has OSRS's odds (world.osrs_loot_odds): five marks'
-         *  pockets (content.skill.thieving.OsrsPickpockets) and the Fishing Trawler's key halves and caskets; off, as it was */
+        /** academy: whether the loot whose odds were far from OSRS's has OSRS's (world.osrs_loot_odds): five marks'
+         *  pockets (content.skill.thieving.OsrsPickpockets), the Fishing Trawler's key halves and caskets and the crystal chest; off, as it was */
         @JvmField
         var OSRS_LOOT_ODDS = false
         /** academy: whether the Barrows chest goes by OSRS's reward potential (world.osrs_barrows_chest;
