@@ -152837,7 +152837,7 @@
     "archery_ticket_price": "0",
     "attack_anims": "390,390,381,390",
     "attack_audios": "2500,2500,2549,2500",
-    "attack_speed": "5",
+    "attack_speed": "4",
     "bonuses": "60,70,-2,0,0,0,1,0,0,0,0,70,0,0,0",
     "defence_anim": "397",
     "durability": null,
