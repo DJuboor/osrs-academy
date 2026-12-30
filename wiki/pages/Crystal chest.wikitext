@@ -1,0 +1,40 @@
+The '''crystal chest''' is a locked chest in the house just west of [[Pikkupstix]]'s in [[Taverley]]. It opens with a [[crystal key]], and each opening uses the key up.
+<!--also: Crystal Chest; Crystal key chest; Taverley chest; Crystal chest rewards; Crystal chest loot-->
+
+== The key ==
+Use a [[tooth half of a key]] on a [[loop half of a key]] to make a crystal key. The halves are rare drops of many monsters, and the finished key can be bought on the [[Grand Exchange]].
+
+== What is inside ==
+Every chest holds an [[uncut dragonstone]]. It also holds one of these:
+{| class="wikitable"
+! With the dragonstone !! Chance
+|-
+| A [[spinach roll]] and 2,000 coins || ⟦when osrs_loot_odds⟧26.6%⟦else⟧39.6%⟦end⟧
+|-
+| Nothing more || ⟦when osrs_loot_odds⟧13.3%⟦else⟧16.7%⟦end⟧
+|-
+| 50 each of [[air rune|air]], [[water rune|water]], [[earth rune|earth]], [[fire rune|fire]], [[body rune|body]] and [[mind rune]]s, and 10 each of [[chaos rune|chaos]], [[death rune|death]], [[cosmic rune|cosmic]], [[nature rune|nature]] and [[law rune]]s || ⟦when osrs_loot_odds⟧9.4%⟦else⟧7.7%⟦end⟧
+|-
+| 2 [[ruby|rubies]] and 2 [[diamond]]s || ⟦when osrs_loot_odds⟧9.4%⟦else⟧4.2%⟦end⟧
+|-
+| 3 [[runite bar]]s || ⟦when osrs_loot_odds⟧9.4%⟦else⟧3.5%⟦end⟧
+|-
+| 100 [[coal]], noted || ⟦when osrs_loot_odds⟧7.8%⟦else⟧6.5%⟦end⟧
+|-
+| 150 [[iron ore]], noted || ⟦when osrs_loot_odds⟧7.8%⟦else⟧2.7%⟦end⟧
+|-
+| 5 [[raw swordfish]] and 1,000 coins || ⟦when osrs_loot_odds⟧6.3%⟦else⟧10.5%⟦end⟧
+|-
+| A tooth half of a key and 750 coins || ⟦when osrs_loot_odds⟧3.9%⟦else⟧3.7%⟦end⟧
+|-
+| A loop half of a key and 750 coins || ⟦when osrs_loot_odds⟧3.9%⟦else⟧3.3%⟦end⟧
+|-
+| An [[adamant sq shield]] || ⟦when osrs_loot_odds⟧1.6%⟦else⟧1.1%⟦end⟧
+|-
+| [[Rune platelegs]] || ⟦when osrs_loot_odds⟧0.4%⟦else⟧0.3%⟦end⟧
+|-
+| A [[rune plateskirt]] || ⟦when osrs_loot_odds⟧0.4%⟦else⟧0.3%⟦end⟧
+|}
+⟦when osrs_loot_odds⟧These are Old School RuneScape's odds. ⟦else⟧⟦end⟧This world's rare drop rates don't change them.
+
+[[Category:Academy pages]]

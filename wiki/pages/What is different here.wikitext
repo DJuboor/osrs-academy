@@ -1,5 +1,5 @@
 '''What is different here''' from RuneScape as it was in 2009: the short list, each with the page that explains it. The map, the monsters, the items and every quest are 2009's. What changes is how fast it goes, how much of the game is waiting and walking, and what has been added from RuneScape's later years and from Old School RuneScape.
-<!--also: What's different here; What is different; Differences; Differences from RuneScape; Differences from 2009; Features; Server features; Conveniences; Quality of life; QoL; Custom content; What is OSRS Academy; OSRS Academy-->
+<!--also: This world's rules; World rules; House rules; What's different here; What is different; Differences; Differences from RuneScape; Differences from 2009; Features; Server features; Conveniences; Quality of life; QoL; Custom content; What is OSRS Academy; OSRS Academy-->
 
 == The numbers on this world ==
 {| class="wikitable"
@@ -38,6 +38,23 @@
 * '''[[Route Planner]]:''' Shift + click the world map and the way there is drawn on the ground.
 * '''Teleports''' on [[Skillcape|skillcapes]], the [[Max cape]], and a house with a portal nexus and jewellery box: see [[Teleportation]].
 * '''[[Skilling master|Skilling tasks]]''': Slayer's tasks and points for the other skills, with their own gem, [[Gatherer's ring|ring]] and [[Gatherer's outfit|outfit]].
+
+== This world's own rules ==
+What the world's owner chose, and how it stands here:
+* '''[[Slayer]] and [[Skilling master|skilling]] tasks:''' ⟦when tasks_in_person⟧a new task comes only from a master, in person or by NPC Contact.⟦else⟧gems, rings and helmets give a new task too.⟦end⟧
+* '''[[Skilling master|Skilling task]] points:''' ⟦when skilling_like_slayer⟧a task pays more the higher your level in its skill, gives bonus experience when you finish it, and comes from a longer and more mixed list.⟦else⟧⟦when skilling_points_by_level⟧a task pays more the higher your level in its skill.⟦else⟧every task pays the same.⟦end⟧⟦end⟧
+* '''The [[Grand Exchange]]'s bots:''' ⟦when ge_bot_margin⟧they sell at {{World|ge_bot_margin}}% or more over the guide price, and buy at {{World|ge_bot_margin}}% or more under it.⟦else⟧their prices can be close to the guide price.⟦end⟧
+* '''Coin shops:''' ⟦when shop_prices_from_value⟧prices follow what an item is worth here, not its price in 2009's shops.⟦else⟧prices are 2009's.⟦end⟧
+* '''[[Barrows]]:''' ⟦when osrs_barrows_chest⟧the chest's runes and rarer loot go by the combat levels you killed on the run, as in Old School RuneScape.⟦else⟧the chest's whole loot table is open on every run.⟦end⟧
+* '''[[Barrows totem]]s:''' ⟦when authentic_barrows_totems⟧at RuneScape 3's rate, 1 in 14 a roll with all six brothers killed.⟦else⟧about 1 in 13 a roll.⟦end⟧
+* '''The [[crystal chest]], the [[Fishing Trawler]] and some [[Thieving|pickpockets]]:''' ⟦when osrs_loot_odds⟧Old School RuneScape's odds.⟦else⟧this game's own odds.⟦end⟧
+* '''[[Korasi's sword]]:''' ⟦when korasi_sword⟧the Void Knights sell it for 850 [[Pest Control]] points, and you can hold 4,000 points.⟦else⟧there is no way to get it.⟦end⟧
+* '''[[Random events]]:''' ⟦when osrs_random_rewards⟧they pay what they pay in Old School RuneScape and come as seldom.⟦else⟧they have this game's own rewards.⟦end⟧ ⟦when optional_random_events⟧You can ignore or dismiss them, and none takes you away without asking.⟦else⟧Ignoring one can cost you.⟦end⟧
+* '''[[Run energy]]:''' ⟦when osrs_run_energy⟧it drains and comes back at Old School RuneScape's rates. Agility makes it last longer and refill sooner.⟦else⟧Agility speeds up the refill and does not slow the drain.⟦end⟧
+* '''[[Hunter]]:''' ⟦when hunter_osrs_pace⟧set traps draw nearby creatures in, and caught creatures come back sooner.⟦else⟧creatures only wander into a trap by chance.⟦end⟧
+* '''[[Dungeoneering]]'s start room:''' ⟦when dg_start_one_set⟧its tables hold the floor's weapons and armour, one set for the whole party from complexity 4, and none are in your pack.⟦else⟧you arrive with armour and a weapon at the low complexities, and the tables hold more for each member.⟦end⟧
+* '''Level-up jingles:''' ⟦when level_up_sound_effect⟧they play at the sound effects volume, so you hear them with the music off.⟦else⟧they play at the music volume, so you don't hear them with the music off.⟦end⟧
+* '''Moderators:''' ⟦when admin_only_powers⟧a crown and no powers. Only administrators have staff powers.⟦else⟧they can mute, kick and ban. See [[Rules]].⟦end⟧
 
 == The client ==
 The [[Game client|game client]] draws the 2009 game with Old School RuneScape's layout, orbs and menus, has RuneLite's [[Plugins|plugins]] built in ([[Quest Helper]] and a clue solver among them), and runs in a browser and on a phone: see [[Ways to play]].

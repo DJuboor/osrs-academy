@@ -76,7 +76,12 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             # and run energy at OSRS's rates (ServerConstants.OSRS_RUN_ENERGY)
             "osrs_run_energy": False,
             # and whether moderators have no more than their crown (ServerConstants.ADMIN_ONLY_POWERS)
-            "admin_only_powers": False}
+            "admin_only_powers": False,
+            # and a level up's jingle at the sound effects volume (ServerConstants.LEVEL_UP_SOUND_EFFECT)
+            "level_up_sound_effect": False,
+            # and the strange box, Zulrah's way back, a dungeon's one set and shops by an item's value (ServerConstants.STRANGE_BOX,
+            # ZULRAH_EXIT_SCROLL, DG_START_ONE_SET, SHOP_PRICES_FROM_VALUE)
+            "strange_box": True, "zulrah_exit_scroll": True, "dg_start_one_set": False, "shop_prices_from_value": False}
 TICK_MS = {6: 400, 7: 100}  # worldconf.TICK_MS by world id
 # where a world's preset differs from prod's Express on a dial in DEFAULTS: dev runs Research (presets.json)
 WORLD_DIALS = {7: {"skill_success_multiplier": 2.0, "slayer_points": 20.0, "farming_growth": 10.0, "skill_xp": {},

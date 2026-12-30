@@ -7,7 +7,7 @@
 * A '''Zul-andra teleport''' scroll, one of Zulrah's drops, takes you to the middle of the village.
 * The chest beside the priestesses works as a [[bank deposit box]] once you have offered yourself.
 
-There is no boat back. Leave by teleport.
+There is no boat back. ⟦when zulrah_exit_scroll⟧After a kill a scroll beside you takes you back to Zul-Andra. Otherwise leave by teleport.⟦else⟧Leave by teleport.⟦end⟧
 
 == What to bring ==
 * '''A Magic set and a Ranged set.''' Green and red are weak to Magic, blue to Ranged. With only one, bring Magic.

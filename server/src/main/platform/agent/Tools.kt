@@ -848,6 +848,9 @@ object Tools {
                 "hunter_osrs_pace" to core.ServerConstants.HUNTER_OSRS_PACE,
                 "osrs_run_energy" to core.ServerConstants.OSRS_RUN_ENERGY, // the wiki's Agility page follows it
                 "admin_only_powers" to core.ServerConstants.ADMIN_ONLY_POWERS, // the wiki's Rules page follows it
+                // the wiki's pages on random events, Zulrah, dungeons and what is different here follow these
+                "strange_box" to core.ServerConstants.STRANGE_BOX, "zulrah_exit_scroll" to core.ServerConstants.ZULRAH_EXIT_SCROLL,
+                "dg_start_one_set" to core.ServerConstants.DG_START_ONE_SET, "shop_prices_from_value" to core.ServerConstants.SHOP_PRICES_FROM_VALUE,
                 "tasks_in_person" to core.ServerConstants.TASKS_IN_PERSON, // the wiki's pages on gems, rings and helmets follow it
                 "item_values" to platform.market.Values.version, "alch_payout_cap" to platform.market.BotMarket.PAYOUT_CAP,
                 // the preset (data/academy/presets.json): every dial in force, those the config overrides, those not used yet

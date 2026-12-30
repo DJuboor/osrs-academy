@@ -275,3 +275,16 @@ def test_every_switch_on_a_page_can_be_filled():
             dials = {**world.DEFAULTS, **{k: on for k, v in world.DEFAULTS.items() if isinstance(v, bool)}}
             left = re.findall(r"⟦(?:when |else|end).{0,40}", world.fill(page.read_text(), dials))
             assert not left, f"{page.name}: {left}"
+
+
+def test_every_host_switch_is_told_of_in_the_wiki():
+    """A setting world_info reports from ServerConstants is a rule players meet: a default here, and a page that follows it."""
+    tools = (ROOT / "server/src/main/platform/agent/Tools.kt").read_text(encoding="utf-8")
+    info = tools[tools.index('Tool("world_info"'):tools.index('Tool("world_dials"')]
+    keys = set(re.findall(r'"(\w+)" to core\.ServerConstants\.\w+', info)) - {"hours_to_max", "skilling_points_easier"}  # not a page's
+    pages = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "wiki/pages").rglob("*.wikitext"))
+    code = (ROOT / "wiki/site/world.py").read_text(encoding="utf-8")
+    assert keys <= set(world.DEFAULTS), keys - set(world.DEFAULTS)
+    untold = {k for k in keys if f"⟦when {k}⟧" not in pages and f"|{k}" not in pages and f'd["{k}"]' not in code and f"d['{k}']" not in code}
+    assert not untold, untold
+    assert set(re.findall(r"⟦when (\w+)⟧", pages)) <= set(world.DEFAULTS)
