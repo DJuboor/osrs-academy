@@ -9,6 +9,7 @@ import org.rs09.consts.NPCs
 import org.rs09.consts.Sounds
 
 class SwarmNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.SWARM_411) {
+    override val comes get() = false // academy
     override fun init() {
         super.init()
         this.attack(player)

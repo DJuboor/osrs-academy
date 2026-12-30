@@ -28,7 +28,7 @@ class SecurityGuardNPC(override var loot: WeightBasedTable? = null) : RandomEven
     override fun tick() {
         if (initialized && !finalized) when {
             !player.isActive -> sendChat("Drat!")
-            !player.location.withinDistance(location, 10) -> sendChat(if (player.isMale) "He got away!" else "She got away!")
+            outrun() -> sendChat(if (player.isMale) "He got away!" else "She got away!")
             !properties.combatPulse.isAttacking -> call()
         }
         super.tick()

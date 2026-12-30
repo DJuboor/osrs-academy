@@ -14,6 +14,7 @@ import core.api.utils.WeightBasedTable
 private val ids = (2463..2468).toList()
 
 class EvilChickenNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(2463) {
+    override val comes get() = false // academy
     val phrases = arrayOf("Bwuk","Bwuk bwuk bwuk","Flee from me, @name!","Begone, @name!","Bwaaaauuuk bwuk bwuk","MUAHAHAHAHAAA!")
     var sentMessage = false
     override fun talkTo(npc: NPC) {}

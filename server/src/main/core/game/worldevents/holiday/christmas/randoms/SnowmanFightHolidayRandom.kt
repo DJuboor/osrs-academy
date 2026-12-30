@@ -7,6 +7,7 @@ import core.tools.minutesToTicks
 import org.rs09.consts.NPCs
 
 class SnowmanFightHolidayRandom : HolidayRandomEventNPC(NPCs.BARBARIAN_SNOWMAN_6742) {
+    override val comes get() = false // academy
     private lateinit var otherSnowman: NPC
     private val snowmen = listOf(NPCs.DRAGON_SNOWMAN_6743, NPCs.PIRATE_SNOWMAN_6745, NPCs.DWARF_SNOWMAN_6744)
     private var snowmenFinalized = false
