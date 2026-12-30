@@ -146,6 +146,9 @@ public class AcademyBankSetupTest {
 		assertArrayEquals("a world without setups", new String[] {"Sort tab"}, AcademyBankWorn.sortOps(true, false, 0));
 		assertArrayEquals(new String[] {"Sort bank", "Set up sort", "Clean up bank"}, AcademyBankWorn.sortOps(false, true, 1));
 		assertArrayEquals(new String[] {"Sort bank", "Set up sort", "Clean up bank", "Undo last sort"}, AcademyBankWorn.sortOps(true, true, 7));
+		assertArrayEquals("nothing to undo leaves its place empty", new String[] {"Sort bank", "Set up sort", "Clean up bank", null, "Reset sort to default"},
+			AcademyBankWorn.sortOps(false, true, 9));
+		assertArrayEquals(new String[] {"Sort bank", "Set up sort", "Clean up bank", "Undo last sort", "Reset sort to default"}, AcademyBankWorn.sortOps(true, true, 15));
 	}
 
 	/** The scrollbar hangs off its anchor and the tooltips off theirs: the setup's parts take ids of their own. */
