@@ -39,8 +39,9 @@ public final class DesertZone extends MapZone implements Plugin<Object> {
 
     /**
      * Represents the hydrateable waterskin items.
+     * academy: the emptiest first, so that a skin is drunk up before the next one is started.
      */
-    private static final Item[] WATER_SKINS = new Item[] { new Item(1823), new Item(1825), new Item(1827), new Item(1829) };
+    private static final Item[] WATER_SKINS = new Item[] { new Item(1829), new Item(1827), new Item(1825), new Item(1823) };
 
     /**
      * Represents data of water vessils to dry up.

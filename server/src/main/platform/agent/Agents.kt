@@ -382,7 +382,7 @@ class AgentLayer : TickListener, StartupListener {
                 Agents.onGame {
                     val p = Repository.getPlayerByName(q["player"] ?: "") ?: return@onGame mapOf("error" to "not online")
                     val quest = q["quest"]
-                    if (quest.isNullOrBlank()) QuestHelper.list(p) else QuestHelper.helper(p, quest)
+                    if (quest.isNullOrBlank()) QuestHelper.list(p, parts = true) else QuestHelper.helper(p, quest)
                 }.get(5, java.util.concurrent.TimeUnit.SECONDS)
             } catch (e: Exception) {
                 mapOf("error" to (e.cause?.message ?: e.message))

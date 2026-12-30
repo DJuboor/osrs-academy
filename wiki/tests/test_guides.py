@@ -137,3 +137,18 @@ def test_no_shipped_guide_names_a_tool_without_ai_play():
         if "<questhelper>" in (text := p.read_text()):
             said = [t for t in prose(guides.without_tools(guides.extract(text)[1])) if tool.search(t)]
             assert not said, (p.parent.name, said[:3])
+
+
+def test_parts_are_checked_and_drawn_one_by_one():
+    step = {"action": {"emote": "Wave"}}
+    g = {"quest": "quest/x", "requirements": {"items": ["Egg"]}, "steps": [step | {"id": "b", "text": "Second"}, step | {"id": "a", "text": "First"}], "parts": [
+        {"id": "one", "name": "X: One", "title": "The first part", "started": {"stage": [1, 9]}, "done": {"stage": [10, 100]}, "steps": ["a"], "requirements": {"items": [{"item": "Milk", "id": 1, "spent": {"has": ["Cake"]}}]}},
+        {"id": "two", "name": "X: Two", "started": {"stage": 10}, "done": {"stage": 100}, "steps": ["b"], "requirements": {"quests": ["X: One", {"quest": "Y", "started": True}]}}]}
+    assert guides.validate(g)[0] == []
+    assert guides.check(g, set(), {}, {"egg": {2}, "milk": {3}}) == ["part one: requirements.items: item 1 is not 'Milk'"]
+    h = guides.render_html(g, {}, lambda n: None)
+    assert h.index("Egg") < h.index('<h2 id="Part_one">The first part') < h.index("Milk") < h.index("First") < h.index('<h2 id="Part_two">') < h.index("Second")
+    assert '<a href="#Part_one">The first part</a>' in h and "Y</a> (started)" in h
+    broken = g | {"parts": [g["parts"][0] | {"steps": ["a", "c"], "color": 1, "done": {"stages": 1}}]}
+    assert guides.validate(broken)[0] == ["part one: the reader has no part key 'color'", "part one.done: the reader has no condition 'stages'",
+                                          "step b is in 0 parts, not one", "parts name unknown step c"]

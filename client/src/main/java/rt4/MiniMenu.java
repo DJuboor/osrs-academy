@@ -1493,7 +1493,7 @@ public class MiniMenu {
 				add(targetCursorId, key, JagString.concatenate(new JagString[]{targetOpBase, ARROW_YELLOW, npcName}), npcIndex, (short) 45, targetVerb, intArg2);
 			}
 		} else {
-			@Pc(129) JagString[] npcOps = AcademyMenu.npcOps(npcType.ops, npcIndex); // academy: and a random event's Dismiss
+			@Pc(129) JagString[] npcOps = AcademyMenu.npcOps(npcType.ops, key); // academy: and a random event's Talk-to and Dismiss; the key is the npc's index, "npcIndex" its tile
 			if (DEBUG_OPS) {
 				npcOps = annotateOps(npcOps);
 			}

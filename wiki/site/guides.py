@@ -40,18 +40,27 @@ def at(w: dict, t: dict) -> bool:
         max(abs(x - t["x"]), abs(y - t["y"])) <= NEAR for x, y in [(w["x"], w["y"]), *w.get("tiles", [])])
 
 
+def _requirements(g: dict) -> list[tuple[str, dict]]:
+    """The guide's requirements and each part's, with where each is."""
+    return [("requirements", g.get("requirements", {}))] + [(f"part {p.get('id')}: requirements", p.get("requirements", {})) for p in g.get("parts", [])]
+
+
+def _key(req: dict, it) -> str:
+    return "items" if it in (req.get("items") or []) else "recommended"
+
+
 def check(g: dict, slugs: set[str], places: dict[str, list[dict]], items: dict[str, set[int]] | None = None) -> list[str]:
     """What would mislead an agent: a target that is not a page of the store, or not where the store places it; a
     required item by a name the engine doesn't know, or whose id is another item's (items: lower-case name -> ids)."""
     errors = []
-    for key in ("items", "recommended"):
-        for it in (g.get("requirements", {}).get(key) or []) if items is not None else []:
+    for where, req in _requirements(g):
+        for it in ((req.get("items") or []) + (req.get("recommended") or [])) if items is not None else []:
             spec = {"item": it} if isinstance(it, str) else it
             for name in [spec["item"]] + [a if isinstance(a, str) else a["item"] for a in spec.get("alt", [])]:
                 if name.lower() not in items:
-                    errors.append(f"requirements.{key}: no item is named {name!r} in this world")
+                    errors.append(f"{where}.{_key(req, it)}: no item is named {name!r} in this world")
             if spec.get("id") and spec["item"].lower() in items and int(spec["id"]) not in items[spec["item"].lower()]:
-                errors.append(f"requirements.{key}: item {spec['id']} is not {spec['item']!r}")
+                errors.append(f"{where}.{_key(req, it)}: item {spec['id']} is not {spec['item']!r}")
     ids = [s["id"] for s in g.get("steps", [])]
     errors += [f"order names unknown step {o}" for o in g.get("order", []) if o not in ids]
     for sid, t in targets(g):
@@ -66,12 +75,13 @@ def check(g: dict, slugs: set[str], places: dict[str, list[dict]], items: dict[s
 
 
 CONDITIONS = {"stage", "has", "lacks", "worn", "attribute", "varbit", "varp", "varpbit", "dragonslayer", "swamp_rope", "weight", "follower", "area", "near", "any", "not", "dialogue", "diary", "unarmed", "level", "loc"}
-ITEM_KEYS = {"item", "id", "count", "worn", "alt", "note", "consumed", "from", "food", "noted", "until"}
+ITEM_KEYS = {"item", "id", "count", "worn", "alt", "note", "consumed", "from", "food", "noted", "until", "spent"}
 STEP_KEYS = {"id", "text", "when", "target", "action", "dialogue", "items", "route", "note", "combat", "kind", "puzzle", "light", "optional",
              "teleports", "expect", "fight", "judgement", "clicks", "input", "repeat"}
 LEG_KEYS = {"text", "target", "action", "dialogue", "items", "note", "done", "input"}
 TOP_KEYS = {"quest", "name", "members", "drafted", "source", "verified", "requirements", "order", "steps", "differences", "rewards", "miniquest",
-            "activity", "setup", "complete", "counter"}
+            "activity", "setup", "complete", "counter", "parts"}
+PART_KEYS = {"id", "name", "title", "started", "done", "progress", "requirements", "steps"}
 FIGHT_KEYS = {"npc", "id", "x", "y", "z", "appears", "count", "ends", "requires", "switch"}
 REQUIRES_KEYS = {"weapon", "prayer", "safespot", "phases", "note"}
 COUNTS = ("steps", "executable", "judgement", "no action", "expect", "fight", "prose combat")
@@ -129,6 +139,23 @@ def _condition(c, where: str) -> list[str]:
     return errors
 
 
+def _parts(g: dict) -> list[str]:
+    """What is wrong with a guide's parts: a key the reader has not, a condition it can't read, or a step in no part or in two."""
+    errors = []
+    parts = g.get("parts", [])
+    for p in parts:
+        w = f"part {p.get('id')}"
+        errors += [f"{w}: the reader has no part key {k!r}" for k in p if k not in PART_KEYS]
+        errors += [f"{w}: a part has a {k}" for k in ("id", "name", "steps") if not p.get(k)]
+        for k in ("started", "done"):
+            errors += _condition(p.get(k), f"{w}.{k}")
+    steps = [s.get("id") for s in g.get("steps", [])]
+    listed = [i for p in parts for i in p.get("steps", [])]
+    errors += [f"step {i} is in {listed.count(i)} parts, not one" for i in steps if parts and listed.count(i) != 1]
+    errors += [f"parts name unknown step {i}" for i in listed if i not in steps]
+    return errors
+
+
 def _action(a, s: dict, where: str) -> list[str]:
     """The forms a script can run without reading the text (wiki/GUIDES.md): one call each."""
     t = s.get("target") or {}
@@ -171,9 +198,13 @@ def validate(g: dict) -> tuple[list[str], dict[str, int]]:
     know, and each step is one executable action, a puzzle the server answers, a fight, or marked as needing a
     person's judgement with the reason. Returns the errors and the guide's counts (COUNTS)."""
     errors = [f"the reader has no top-level key {k!r}" for k in g if k not in TOP_KEYS]
-    req = g.get("requirements", {})
-    if not isinstance(req.get("skills", {}), dict) or not all(isinstance(q, str) for q in req.get("quests", [])):
-        errors.append("requirements: skills is {skill: level} and quests is a list of names")
+    errors += _parts(g)
+    for w, req in _requirements(g):
+        if not isinstance(req.get("skills", {}), dict) or not all(isinstance(q, str) or isinstance(q, dict) and set(q) == {"quest", "started"} for q in req.get("quests", [])):
+            errors.append(f"{w}: skills is {{skill: level}} and quests is a list of names, or {{quest, started}}")
+        for it in (req.get("items") or []) + (req.get("recommended") or []):
+            if isinstance(it, dict) and "spent" in it:
+                errors += _condition(it["spent"], f"{w}: {it.get('item')}.spent")
     if not isinstance(g.get("differences", ""), str):
         errors.append("differences is one string")
     if "complete" in g:
@@ -234,9 +265,10 @@ def _item(spec, icon_of) -> str:
         extra.append("not used up")
     if s.get("note"):
         extra.append(html.escape(s["note"]))
-    alt = " or " + ", ".join(f'<a href="{url(a["item"] if isinstance(a, dict) else a)}">{html.escape(a["item"] if isinstance(a, dict) else a)}</a>' for a in s.get("alt", [])) if s.get("alt") else ""
-    return (f'<span class="item">{img}<a href="{url(s["item"])}">{html.escape(s["item"])}</a>{n}{alt}'
-            + (f' <small>({"; ".join(extra)})</small>' if extra else "") + "</span>")
+    others = [n for n in dict.fromkeys(a["item"] if isinstance(a, dict) else a for a in s.get("alt", [])) if n != s["item"]]  # one name, however many ids
+    alt = " or " + ", ".join(f'<a href="{url(n)}">{html.escape(n)}</a>' for n in others) if others else ""
+    return (f'<span class="item">{img}<span><a href="{url(s["item"])}">{html.escape(s["item"])}</a>{n}{alt}'
+            + (f' <small>({"; ".join(extra)})</small>' if extra else "") + "</span></span>")
 
 
 def _target(t: dict, action: dict | None, title_of) -> str:
@@ -384,8 +416,37 @@ def render_html(g: dict, title_of: dict[str, str], icon_of, ai_play: bool = True
     """[g] as its quick guide's HTML; without [ai_play], nothing addressed to agents."""
     if not ai_play:
         g = without_tools(g)
-    req = g.get("requirements", {})
+    by_id = {s["id"]: s for s in g.get("steps", [])}
     parts = ['<div class="questhelper">']
+    if g.get("parts"):  # each part of the quest under a heading of its own: what it needs, then its steps
+        anchors = {p["name"]: "Part_" + p["id"] for p in g["parts"]}
+        titles = {p["name"]: p.get("title", p["name"]) for p in g["parts"]}
+        parts.append("<p>This quest is done in parts, and each part is a helper of its own in the Quest Helper's list: "
+                     + ", ".join(f'<a href="#{html.escape(anchors[p["name"]])}">{html.escape(titles[p["name"]])}</a>' for p in g["parts"]) + ".</p>")
+        parts.append('<h2 id="Requirements">The whole quest</h2>' + _needs(g.get("requirements", {}), icon_of))
+        for p in g["parts"]:
+            parts.append(f'<h2 id="{html.escape(anchors[p["name"]])}">{html.escape(titles[p["name"]])}</h2>')
+            parts.append(_needs(p.get("requirements", {}), icon_of, anchors, titles))
+            parts.append(_steps([by_id[i] for i in p["steps"] if i in by_id], title_of, icon_of, ai_play))
+    else:
+        seq = [by_id[i] for i in g.get("order", []) if i in by_id] or g.get("steps", [])
+        parts.append(_needs(g.get("requirements", {}), icon_of) + '<h2 id="Steps">Steps</h2>' + _steps(seq, title_of, icon_of, ai_play))
+    if g.get("differences"):
+        parts.append(f'<h2 id="This_world_differs">This world differs</h2><p>{html.escape(g["differences"])}</p>')
+    if ai_play:
+        parts.append(f'<p class="agent-note">For agents: <a href="/api/guide/{html.escape(g["quest"].split("/")[-1])}">this guide as JSON</a>; '
+                     f'the game\'s quest_helper tool reads the same steps.</p>')
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def _needs(req: dict, icon_of, anchors: dict[str, str] | None = None, titles: dict[str, str] | None = None) -> str:
+    """Requirements as a table; a quest that is a part of the guide ([anchors]) links to its heading."""
+    def quest(q) -> str:
+        name = q["quest"] if isinstance(q, dict) else q
+        if name in (anchors or {}):
+            return f'<a href="#{html.escape(anchors[name])}">{html.escape(titles[name])}</a>'
+        return f'<a href="{url(name)}">{html.escape(name)}</a>' + (" (started)" if isinstance(q, dict) and q.get("started") else "")
     rows = []
     if req.get("items"):
         rows.append(("Items required", "<br>".join(_item(i, icon_of) for i in req["items"])))
@@ -394,14 +455,16 @@ def render_html(g: dict, title_of: dict[str, str], icon_of, ai_play: bool = True
     if req.get("skills"):
         rows.append(("Skills", ", ".join(f'<a href="{url(k)}">{html.escape(k)}</a> {v}' for k, v in req["skills"].items())))
     if req.get("quests"):
-        rows.append(("Quests", ", ".join(f'<a href="{url(q)}">{html.escape(q)}</a>' for q in req["quests"])))
+        rows.append(("Quests", ", ".join(quest(q) for q in req["quests"])))
+    if req.get("questPoints") and anchors:
+        rows.append(("Quest points", str(req["questPoints"])))
     if req.get("notes"):
         rows.append(("Notes", html.escape(req["notes"])))
-    if rows:
-        parts.append('<table class="questdetails">' + "".join(f"<tr><th>{k}</th><td>{v}</td></tr>" for k, v in rows) + "</table>")
-    by_id = {s["id"]: s for s in g.get("steps", [])}
-    seq = [by_id[i] for i in g.get("order", []) if i in by_id] or g.get("steps", [])
-    parts.append('<h2 id="Steps">Steps</h2><ol class="qh-steps">')
+    return '<table class="questdetails">' + "".join(f"<tr><th>{k}</th><td>{v}</td></tr>" for k, v in rows) + "</table>" if rows else ""
+
+
+def _steps(seq: list[dict], title_of: dict[str, str], icon_of, ai_play: bool) -> str:
+    parts = ['<ol class="qh-steps">']
     for s in seq:
         li = [f'<div class="qh-text">{html.escape(s["text"])}</div>']
         legs = s.get("route", [])
@@ -424,11 +487,4 @@ def render_html(g: dict, title_of: dict[str, str], icon_of, ai_play: bool = True
             li.append(f'<div class="qh-when">Applies when: {html.escape(w)}</div>')
         opt = " qh-optional" if s.get("optional") else ""
         parts.append(f'<li class="qh-step{opt}" id="step-{html.escape(s["id"])}">{"".join(li)}</li>')
-    parts.append("</ol>")
-    if g.get("differences"):
-        parts.append(f'<h2 id="This_world_differs">This world differs</h2><p>{html.escape(g["differences"])}</p>')
-    if ai_play:
-        parts.append(f'<p class="agent-note">For agents: <a href="/api/guide/{html.escape(g["quest"].split("/")[-1])}">this guide as JSON</a>; '
-                     f'the game\'s quest_helper tool reads the same steps.</p>')
-    parts.append("</div>")
-    return "".join(parts)
+    return "".join(parts) + "</ol>"

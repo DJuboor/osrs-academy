@@ -89,6 +89,18 @@ public class RoutePlannerPlugin extends Plugin
 		seen = 0;
 		overlayManager.add(sceneOverlay);
 		overlayManager.add(mapOverlay);
+		rt4.AcademyWorldMap.route(() ->
+		{
+			Route r = route;
+			return r == null ? null : r.dest;
+		}, this::clear);
+	}
+
+	/** The world map's Clear route: gone at once here, and the world told. */
+	private void clear()
+	{
+		route = null;
+		rt4.AcademyWorldMap.routeOff();
 	}
 
 	@Override
@@ -96,6 +108,7 @@ public class RoutePlannerPlugin extends Plugin
 	{
 		overlayManager.remove(sceneOverlay);
 		overlayManager.remove(mapOverlay);
+		rt4.AcademyWorldMap.route(null, null);
 		route = null;
 	}
 

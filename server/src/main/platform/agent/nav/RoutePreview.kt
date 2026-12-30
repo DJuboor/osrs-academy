@@ -18,7 +18,7 @@ import platform.agent.Spectate
 class RoutePreview : Commands {
     override fun defineCommands() {
         PlayerCommands.register("route", "/route x y plane [wild], /route off", "Shift-click the map or use /route clue. Add wild to allow Wilderness paths.") { p, args ->
-            if (args.singleOrNull() == "off") { draw(p, null, p.location); return@register }
+            if (args.singleOrNull() == "off") { off(p); return@register }
             val x = args.getOrNull(0)?.toIntOrNull()
             val y = args.getOrNull(1)?.toIntOrNull()
             val z = args.getOrNull(2)?.toIntOrNull()
@@ -91,11 +91,24 @@ class RoutePreview : Commands {
         return "$steps steps" + if (fare > 0) ", $fare coins." else "."
     }
 
-    private fun mark(p: Player, tile: Location) {
+    /** The route, the arrow over its next crossing or end, and one still being planned are all gone. */
+    internal fun off(p: Player) {
+        val next = p.getAttribute("route:next", 0)
+        if (next > GameWorld.ticks) p.setAttribute("route:next", next + 1) // the pulse waiting for the plan sees it is no longer asked for
+        unmark(p)
+        draw(p, null, p.location)
+    }
+
+    private fun unmark(p: Player) {
         val manager = p.hintIconManager
         val previous = p.getAttribute("route:slot", -1)
         if (previous >= 0 && manager.getIcon(previous) === p.getAttribute<Any?>("route:mark", null) && manager.getIcon(previous) != null)
             HintIconManager.removeHintIcon(p, previous)
+    }
+
+    internal fun mark(p: Player, tile: Location) {
+        val manager = p.hintIconManager
+        unmark(p)
         val slot = manager.freeSlot()
         if (slot < 0) return
         HintIconManager.registerHintIcon(p, tile, 1, -1, slot, 40, 3)

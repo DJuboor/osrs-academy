@@ -48,6 +48,34 @@ public class QuestHelperPanelTest {
 	}
 
 	@Test
+	@SuppressWarnings("unchecked")
+	public void aQuestInPartsStandsAtItsOwnPlaceInPlayOrder() {
+		List<Map<String, Object>> quests = (List<Map<String, Object>>) item("{\"quests\": ["
+			+ "{\"quest\": \"Rune Mysteries\", \"state\": \"not started\"},"
+			+ "{\"quest\": \"RFD: Mountain Dwarf\", \"of\": \"Recipe for Disaster\", \"n\": 2, \"state\": \"in progress\"},"
+			+ "{\"quest\": \"RFD: Another Cook's Quest\", \"of\": \"Recipe for Disaster\", \"n\": 1, \"state\": \"done\"},"
+			+ "{\"quest\": \"Priest in Peril\", \"state\": \"not started\"}]}").get("quests");
+		QuestHelperConfig.QuestFilter all = QuestHelperConfig.QuestFilter.SHOW_ALL;
+		assertEquals("{Quests=[Priest in Peril, RFD: Another Cook's Quest, RFD: Mountain Dwarf, Rune Mysteries]}",
+			names(QuestHelperPanel.sections(quests, "", all, QuestHelperConfig.QuestOrdering.A_TO_Z, true)));
+		assertEquals("{Quests=[Rune Mysteries, RFD: Another Cook's Quest, RFD: Mountain Dwarf, Priest in Peril]}",
+			names(QuestHelperPanel.sections(quests, "", all, QuestHelperConfig.QuestOrdering.Z_TO_A, true)));
+		assertEquals("{Quests=[RFD: Mountain Dwarf]}",
+			names(QuestHelperPanel.sections(quests, "recipe disaster dwarf", all, QuestHelperConfig.QuestOrdering.A_TO_Z, true)));
+	}
+
+	@Test
+	public void aQuestThatOnlyHasToBeStartedSaysSo() {
+		List<QuestOverviewPanel.Row> rows = QuestOverviewPanel.general(item("{\"quests\": ["
+			+ "{\"quest\": \"Lost City\", \"state\": \"in progress\"},"
+			+ "{\"quest\": \"Legend's Quest\", \"state\": \"in progress\", \"need\": \"started\", \"ok\": true}]}"));
+		assertEquals("Finished Lost City", rows.get(0).text);
+		assertEquals(QuestOverviewPanel.FAIL, rows.get(0).colour);
+		assertEquals("Started Legend's Quest", rows.get(1).text);
+		assertEquals(QuestOverviewPanel.PASS, rows.get(1).colour);
+	}
+
+	@Test
 	public void stepSectionsAreTheCurrentStepThenTheStepsToCome() {
 		List<QuestOverviewPanel.Section> s = QuestOverviewPanel.sections(item("{\"state\": \"in progress\", "
 			+ "\"step\": {\"text\": \"Search the crate.\", \"n\": 7, \"of\": 26, \"dialogue\": [\"Yes.\"], \"items\": [{\"item\": \"Rope\", \"need\": 1}],"

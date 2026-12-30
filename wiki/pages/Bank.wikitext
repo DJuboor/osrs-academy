@@ -50,6 +50,9 @@ Right-click Sort (hold it on a phone) for '''Set up sort'''. Your bank is shown 
 === Clean up bank ===
 Right-click Sort for '''Clean up bank''': your items under Junk, Outgrown gear and ammo, Stacks worth under 10k, and Everything else. Click the ones you don't want, or Mark all under a heading, then '''Destroy''': one question shows all of them before they go. Items worth 100,000 or more each, untradeable items and quest items are locked until you right-click them for Unlock, and an item the game doesn't let you drop or destroy can't be marked. '''Take back''' returns what you destroyed, until you log out.
 
+=== Quest leftovers ===
+The [[Wise Old Man]] in [[Draynor Village]] throws away what finished quests left behind. Ask him ''Could you check my things for junk, please?'', then your bank or your inventory: he lists what he found by quest and asks before anything goes, and what he throws away is gone for good. He takes an item only once nothing needs it any more; one that a second quest also uses waits until both are done. Anything you can wear, trade, use, hand in or keep in your house he leaves alone, even where OSRS's takes it.
+
 == Group storage ==
 A [[Group Ironman|group ironman]]'s bank has a group helm button on its row of tabs: '''Group storage''' switches the window to the group's shared storage of 200 slots, and '''My bank''' switches back. Every member can have it open at once; deposits, withdrawals, Deposit inventory and Deposit worn items work on it while it is shown, and only tradeable items go in. Presets, tabs, placeholders, Sort, the potion storage and Deposit beast of burden work on your own bank only, and are hidden or refused while the group storage is shown.
 

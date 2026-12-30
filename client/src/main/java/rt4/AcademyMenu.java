@@ -98,6 +98,7 @@ public final class AcademyMenu {
 		AcademyBankPattern.menu(); // academy: the sorted bank: an item moved by hand
 		if (MiniMenu.size < 2) {
 			AcademyWiki.lookupMenu();
+			AcademyWorldMap.menu(); // the full-screen map's Clear route: it has no rows of its own
 			AcademyDriver.menuBuilt();
 			return;
 		}

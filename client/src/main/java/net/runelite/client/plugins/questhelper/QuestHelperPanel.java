@@ -246,7 +246,8 @@ class QuestHelperPanel extends PluginPanel
 		name.putClientProperty("html.disable", Boolean.TRUE);
 		name.setForeground("done".equals(state) ? QuestOverviewPanel.PASS : "in progress".equals(state) ? IN_PROGRESS : Color.WHITE);
 		name.setToolTipText(!Boolean.TRUE.equals(q.get("implemented")) ? "Not implemented on this world"
-			: q.get("helper") == null ? "No step guide yet: shows the quest journal" : null);
+			: q.get("helper") == null ? "No step guide yet: shows the quest journal"
+			: q.get("of") != null ? "Part of " + q.get("of") : null);
 		p.add(name, BorderLayout.CENTER);
 		Runnable open = () ->
 		{
@@ -272,7 +273,8 @@ class QuestHelperPanel extends PluginPanel
 
 	/**
 	 * The list's sections, in order: the quests the filter, Show Completed Quests and the search (every word in the name)
-	 * keep, ordered A - Z or Z - A under "Quests", or by state under In progress, Not started and Completed.
+	 * keep; a quest the world lists part by part stands at its own name's place, its parts in play order. They are
+	 * ordered A - Z or Z - A under "Quests", or by state under In progress, Not started and Completed.
 	 */
 	static Map<String, List<Map<String, Object>>> sections(List<Map<String, Object>> quests, String search,
 		QuestHelperConfig.QuestFilter filter, QuestHelperConfig.QuestOrdering ordering, boolean showCompleted)
@@ -281,7 +283,7 @@ class QuestHelperPanel extends PluginPanel
 		List<Map<String, Object>> kept = new ArrayList<>();
 		for (Map<String, Object> q : quests)
 		{
-			String name = String.valueOf(q.get("quest")).toLowerCase();
+			String name = (q.get("quest") + " " + q.getOrDefault("of", "")).toLowerCase();
 			boolean done = "done".equals(q.get("state"));
 			boolean match = true;
 			for (String w : words)
@@ -295,8 +297,9 @@ class QuestHelperPanel extends PluginPanel
 				kept.add(q);
 			}
 		}
-		Comparator<Map<String, Object>> byName = Comparator.comparing(q -> String.valueOf(q.get("quest")).replaceFirst("^The ", ""), String.CASE_INSENSITIVE_ORDER);
-		kept.sort(ordering == QuestHelperConfig.QuestOrdering.Z_TO_A ? byName.reversed() : byName);
+		Comparator<Map<String, Object>> byName = Comparator.comparing(q -> String.valueOf(q.getOrDefault("of", q.get("quest"))).replaceFirst("^The ", ""), String.CASE_INSENSITIVE_ORDER);
+		kept.sort((ordering == QuestHelperConfig.QuestOrdering.Z_TO_A ? byName.reversed() : byName)
+			.thenComparingDouble(q -> q.get("n") instanceof Number ? ((Number) q.get("n")).doubleValue() : 0));
 		Map<String, List<Map<String, Object>>> out = new LinkedHashMap<>();
 		if (ordering != QuestHelperConfig.QuestOrdering.BY_STATE)
 		{
