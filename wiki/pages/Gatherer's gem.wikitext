@@ -9,7 +9,7 @@ The '''gatherer's gem''' is a lime green gem that keeps you in touch with the [[
 * ⟦when tasks_in_person⟧'''New tasks''' come only from the [[Skilling master]]: go back to him, or cast [[Magic#Lunar spells|NPC Contact]].⟦else⟧'''Get new task''': a new task without walking to him. With a task still going, he offers to cancel it for {{World|point_price|30}} skilling points and give you a new one, or to keep it.⟦end⟧
 
 == Made into a ring ==
-With Ring bling unlocked and 75 [[Crafting]], use the gem on a furnace with a gold bar and a ring mould to make a [[Gatherer's ring]].
+With ⟦when one_home_rewards⟧the [[Skilling master]]'s Ring bling⟦else⟧Ring bling⟦end⟧ unlocked and 75 [[Crafting]], use the gem on a furnace with a gold bar and a ring mould to make a [[Gatherer's ring]].
 
 The Skilling Slayer [[Plugins|plugin]] shows what is left on the gem's picture.
 

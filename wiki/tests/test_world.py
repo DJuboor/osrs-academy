@@ -288,3 +288,25 @@ def test_every_host_switch_is_told_of_in_the_wiki():
     untold = {k for k in keys if f"⟦when {k}⟧" not in pages and f"|{k}" not in pages and f'd["{k}"]' not in code and f"d['{k}']" not in code}
     assert not untold, untold
     assert set(re.findall(r"⟦when (\w+)⟧", pages)) <= set(world.DEFAULTS)
+
+
+def test_every_reward_page_says_who_sells_it_and_what_it_does():
+    """Given one_home_rewards and no_auto_loot, Then each reward's page names its one home, OSRS's price and level and what
+    its top tier does now, and nothing of the other master's points or of looting by itself; without them, as before."""
+    pages = Path(__file__).parents[1] / "pages"
+    own = {**world.DEFAULTS, "one_home_rewards": True, "no_auto_loot": True}
+    read = lambda name, d: world.fill((pages / f"{name}.wikitext").read_text(), d)  # noqa: E731
+    slayer = ["Rune pouch", "Herb sack", "Looting bag", "Bonecrusher", "Charm collector"]
+    for name in slayer + ["Seed box", "Mining bag"]:
+        here, before = read(name, own), read(name, world.DEFAULTS)
+        assert ("Every tier costs Slayer points" if name in slayer else "Every tier costs skilling points") in here, name
+        assert "either master" not in here and "with Slayer points or skilling points" not in here, name
+        assert "with Slayer points or skilling points" in before and "either master" in before, name
+        assert "⟦" not in here + before, name
+    for name in ["Rune pouch", "Herb sack", "Mining bag"]:
+        assert "without landing on the ground" not in read(name, own) and "without landing on the ground" in read(name, world.DEFAULTS), name
+    assert "Needs 58 [[Herblore]]" in read("Herb sack", own) and "Needs 75 [[Crafting]]" in read("Rune pouch", own)
+    assert "Holds 84 items" in read("Looting bag", own) and "demon horn necklace" in read("Bonecrusher necklace", own)
+    assert "750 skilling points" in read("Skilling master's satchel", own) and "300 skilling points" in read("Skilling master's satchel", world.DEFAULTS)
+    assert "Handing a reward back" in read("Slayer rewards", own) and "10,700 points" in read("Slayer rewards", world.DEFAULTS)
+    assert "[[Mining bag]]" not in read("Slayer rewards", own) and "[[Rune pouch]] ||" not in read("Skilling master", own)

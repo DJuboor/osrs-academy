@@ -1,15 +1,15 @@
-The '''Slayer rewards''' window is where Slayer points are spent: on containers that pick up your kills' drops, on the [[Slayer helmet]], and on changing or blocking tasks. What a task pays is on [[Slayer]].
+The '''Slayer rewards''' window is where Slayer points are spent: on containers ⟦when no_auto_loot⟧for what your kills drop⟦else⟧that pick up your kills' drops⟦end⟧, on the [[Slayer helmet]], and on changing or blocking tasks. What a task pays is on [[Slayer]].
 
  Open it from any [[Slayer master]] with the right-click '''Rewards''' option, or in conversation ("Rewards for Slayer points."). The '''Extend''' tab is empty: tasks can't be made longer here. The window shows your points at the top. Each unlock and each task change asks you to confirm before it spends anything.
 
-The [[Skilling master]] in Falador Park opens the same window for skilling points. The container and belt tiers are shared: a tier bought with either kind of points is yours in both windows.
+⟦when one_home_rewards⟧Each reward has one home. The Slayer masters sell what helps you fight, for Slayer points: the rune pouch, herb sack, looting bag, bonecrusher, charm collector and Slayer belt. The [[Skilling master]] in Falador Park sells what helps you gather, for skilling points: the [[seed box]], [[mining bag]], [[toolbelt]] and [[Skilling master's satchel]]. What you owned before stays yours, whichever points paid for it, and you buy its next tier from its home.⟦else⟧The [[Skilling master]] in Falador Park opens the same window for skilling points. The container and belt tiers are shared: a tier bought with either kind of points is yours in both windows.⟦end⟧
 
 == Unlock: Gear ==
 One-off unlocks:
 {| class="wikitable"
 ! Unlock !! Points !! What it does
 |-
-| Ring bling || 300 || Learn to craft [[Ring of slaying|rings of slaying]] and [[Gatherer's ring|gatherer's rings]] (Crafting 75).
+| Ring bling || ⟦when one_home_rewards⟧150 || Learn to craft [[Ring of slaying|rings of slaying]] and the [[Slayer ring (eternal)]] (Crafting 75). The Skilling master teaches the [[Gatherer's ring|gatherer's rings]].⟦else⟧300 || Learn to craft [[Ring of slaying|rings of slaying]] and [[Gatherer's ring|gatherer's rings]] (Crafting 75).⟦end⟧
 |-
 | Malevolent masquerade || 400 || Learn to assemble a [[Slayer helmet]] (Crafting 55).
 |}
@@ -18,19 +18,19 @@ The tiered gear has one panel each. Circles in the corner show how many tiers yo
 {| class="wikitable"
 ! Gear !! Tier !! Points !! Adds
 |-
-| rowspan="3" | [[Rune pouch]] || Rune pouch || 600 || Holds 16,000 each of three types of rune; your spells use runes from it.
+| rowspan="3" | [[Rune pouch]] || Rune pouch || ⟦when one_home_rewards⟧750⟦else⟧600⟦end⟧ || Holds 16,000 each of three types of rune; your spells use runes from it.
 |-
-| Divine rune pouch || 300 || Four types (the item becomes the enhanced rune pouch).
+| Divine rune pouch || ⟦when one_home_rewards⟧500⟦else⟧300⟦end⟧ || Four types (the item becomes the enhanced rune pouch).⟦when one_home_rewards⟧ Needs 75 Crafting.⟦else⟧⟦end⟧
 |-
-| Rune collector || 300 || Five types. Runes of a type already in the pouch go straight in, from your kills' drops and when you pick them up.
+| Rune collector || 300 || Five types. ⟦when no_auto_loot⟧Runes of a type already in the pouch go in when you pick them up.⟦else⟧Runes of a type already in the pouch go straight in, from your kills' drops and when you pick them up.⟦end⟧
 |-
-| rowspan="4" | [[Herb sack]] || Herb sack || 600 || Holds 30 of each grimy herb; herbs you pick up go in.
+| rowspan="4" | [[Herb sack]] || Herb sack || ⟦when one_home_rewards⟧750⟦else⟧600⟦end⟧ || Holds 30 of each grimy herb; herbs you pick up go in.⟦when one_home_rewards⟧ Needs 58 Herblore.⟦else⟧⟦end⟧
 |-
-| Large herb sack || 300 || 100 of each grimy herb.
+| Large herb sack || ⟦when one_home_rewards⟧500⟦else⟧300⟦end⟧ || 100 of each grimy herb.
 |-
 | Herbalist's sack || 400 || Also 100 of each secondary ingredient, picked up like herbs.
 |-
-| Gatherer's sack || 300 || Herbs and secondaries your kills drop go straight in.
+| Gatherer's sack || 300 || ⟦when no_auto_loot⟧Herbs you harvest from herb patches go straight in.⟦else⟧Herbs and secondaries your kills drop go straight in.⟦end⟧⟦when one_home_rewards⟧⟦else⟧
 |-
 | rowspan="4" | [[Seed box]] || Seed box || 600 || Holds 100 of each allotment, hops, flower and bush seed, 5 of each herb seed and 1 of each tree seed. Seeds you pick up go in, and a seed dibber plants from it.
 |-
@@ -38,19 +38,19 @@ The tiered gear has one panel each. Circles in the corner show how many tiers yo
 |-
 | Grand seed box || 400 || 5,000 / 100 / 20.
 |-
-| Master's seed box || 300 || Seeds from kills and pickpocketing go straight in, and tree and fruit tree seeds in it become saplings.
+| Master's seed box || 300 || ⟦when no_auto_loot⟧Seeds you pickpocket go straight in, and⟦else⟧Seeds from kills and pickpocketing go straight in, and⟦end⟧ tree and fruit tree seeds in it become saplings.
 |-
 | rowspan="3" | [[Mining bag]] || Coal bag || 600 || Holds 27 coal; coal you mine goes in.
 |-
 | Gem bag || 300 || Also 60 of each uncut gem; gems you mine go in.
 |-
-| Prospector's bag || 300 || Coal and gems your kills drop go straight in.
+| Prospector's bag || 300 || ⟦when no_auto_loot⟧Coal and gems you pick up go in.⟦else⟧Coal and gems your kills drop go straight in.⟦end⟧⟦end⟧
 |-
 | rowspan="3" | [[Bonecrusher]] || Bonecrusher || 600 || Crushes the bones your kills drop, for their Prayer XP.
 |-
 | Ash sanctifier || 300 || Also scatters the ashes demons drop.
 |-
-| [[Bonecrusher necklace]] || 400 || Each bone it crushes restores Prayer points too.
+| [[Bonecrusher necklace]] || 400⟦when one_home_rewards⟧ and a [[demon horn necklace]]⟦else⟧⟦end⟧ || Each bone it crushes restores Prayer points too, and you can wear it.⟦when one_home_rewards⟧ Needs 90 Prayer; the demon horn necklace is used up.⟦else⟧⟦end⟧
 |-
 | rowspan="4" | [[Charm collector]] || Charm collector || 400 || Holds 250 of each summoning charm; charms you pick up go in. Needs [[Wolf Whistle]].
 |-
@@ -60,23 +60,33 @@ The tiered gear has one panel each. Circles in the corner show how many tiers yo
 |-
 | Charm converter || 400 || Can turn charms into Summoning XP as they drop (set from Check).
 |-
-| rowspan="3" | [[Looting bag]] || Looting bag || 200 || Holds 28 items picked up in the Wilderness.
+| rowspan="3" | [[Looting bag]] || Looting bag || ⟦when one_home_rewards⟧10⟦else⟧200⟦end⟧ || Holds 28 items picked up in the Wilderness.
 |-
 | Large looting bag || 200 || 56 items.
 |-
-| Scavenger's bag || 300 || Wilderness drops worth 1,000 coins or more go straight in.
+| Scavenger's bag || 300 || ⟦when no_auto_loot⟧84 items.⟦else⟧Wilderness drops worth 1,000 coins or more go straight in.⟦end⟧⟦when one_home_rewards⟧⟦else⟧
 |-
 | rowspan="3" | [[Toolbelt]] || Toolbelt || 400 || Holds your gathering, crafting and fishing tools on your account.
 |-
 | Gardener's toolbelt || 300 || Also the farming tools.
 |-
-| Master gardener's toolbelt || 500 || Endless water and supercompost, with nothing carried.
+| Master gardener's toolbelt || 500 || Endless water and supercompost, with nothing carried.⟦end⟧
 |-
 | rowspan="2" | Slayer belt || Slayer belt || 300 || Holds a rock hammer and a fungicide spray on your account, for the finishing blows below, and your bonecrusher, which crushes from the belt.
 |-
 | Stocked Slayer belt || 300 || Also holds stacks of salt, ice coolers and fungicide.
 |}
-Every tier of every gear together costs 10,700 points.
+⟦when one_home_rewards⟧Every tier here together costs 7,210 Slayer points. The Skilling master's three cost 4,000 skilling points.⟦else⟧Every tier of every gear together costs 10,700 points.⟦end⟧⟦when no_auto_loot⟧
+
+Nothing here picks up a kill's drops for you, as in Old School RuneScape, apart from the bonecrusher, the charm magnet and the Gold accumulator with a [[ring of wealth]]. The other drops land on the ground, and a container takes them when you pick them up.
+
+=== Handing a reward back ===
+Six rewards used to loot your kills for you and now do something else: the Rune collector, Gatherer's sack, Master's seed box, Prospector's bag and Scavenger's bag (300 points each) and the Gold accumulator (150). If you had one when that changed, you can hand it back once, for every point it cost:
+* Ask the [[Skilling master]] "Do you have anything for trade?", then "I'd like to hand a reward back."
+* Pick the reward, then Slayer points or skilling points.
+* You keep the tiers below it. What no longer fits a smaller pouch or seed box goes to your bank; empty a Scavenger's bag to 56 items first.
+
+There is no hurry, and you can buy it again later. One bought after the change can't be handed back.⟦else⟧⟦end⟧
 
 === Reclaim ===
 The tier belongs to you, not to the item. If you lose a container (dropped, destroyed, or lost on death), its panel goes dark and shows a '''Reclaim''' button, which gives you a new, empty one at your tier. What the old one held is gone: on a death that loses items, a carried container's contents drop where you died, for your killer. You can't buy the next tier of a lost container until you reclaim it.
@@ -97,7 +107,7 @@ The tier belongs to you, not to the item. If you lose a container (dropped, dest
 |-
 | Duly noted || 200 || Mithril dragons drop their mithril bars as banknotes while you're on a mithril dragon task.
 |-
-| Gold accumulator || 150 || Picks up gold automatically: the coins your kills drop go straight into your inventory, on task or off, when it has room for them, with no looting by hand. The [[Skilling master]] sells the same unlock for 150 skilling points; buy it from either.
+| Gold accumulator || 150 || ⟦when no_auto_loot⟧While you wear a [[ring of wealth]], the coins your kills drop go straight into your inventory, on task or off, when it has room for them. Without the ring they land on the ground.⟦else⟧Picks up gold automatically: the coins your kills drop go straight into your inventory, on task or off, when it has room for them, with no looting by hand.⟦end⟧⟦when one_home_rewards⟧⟦else⟧ The [[Skilling master]] sells the same unlock for 150 skilling points; buy it from either.⟦end⟧
 |-
 | Seeing red || 50 || Slayer masters may assign red dragons.
 |-
@@ -138,6 +148,6 @@ Neither one resets your task streak. ⟦when tasks_in_person⟧New tasks come on
 == See also ==
 * [[Slayer training]]: masters, points per task and what to buy first
 * [[Superior slayer monster]], [[Slayer helmet (ring)]], [[Imbued heart]], [[Eternal gem]]
-* [[Skilling master]]: the same window for skilling points
+* [[Skilling master]]: ⟦when one_home_rewards⟧the rewards for gathering, for skilling points⟦else⟧the same window for skilling points⟦end⟧
 
 [[Category:Academy pages]] [[Category:Slayer]]

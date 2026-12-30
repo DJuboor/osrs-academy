@@ -836,6 +836,7 @@ object Tools {
                 "skilling_top_tiers" to core.ServerConstants.SKILLING_TOP_TIERS,
                 "skilling_like_slayer" to core.ServerConstants.SKILLING_LIKE_SLAYER,
                 "skilling_points_least" to core.ServerConstants.SKILLING_POINTS_LEAST, "skilling_points_easier" to core.ServerConstants.SKILLING_POINTS_EASIER,
+                "one_home_rewards" to core.ServerConstants.ONE_HOME_REWARDS, "no_auto_loot" to core.ServerConstants.NO_AUTO_LOOT,
                 "satchel_thieving" to core.ServerConstants.SATCHEL_THIEVING, "satchel_bonus_max" to core.ServerConstants.SATCHEL_BONUS_MAX,
                 "ge_bot_margin" to core.ServerConstants.GE_BOT_MARGIN,
                 "korasi_sword" to core.ServerConstants.KORASI_SWORD, // the wiki's pages on Pest Control and the sword follow it

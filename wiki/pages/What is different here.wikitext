@@ -32,7 +32,7 @@
 * '''[[Bank#Bank presets|Bank presets]]:''' six saved setups down the bank's side. One click puts away what you carry and hands you the next trip's gear, food and potions.
 * '''[[Bank#Potion storage|Potion storage]] and [[Bank#Sort|Sort]]:''' potions kept by the dose outside your bank's slots, and a button that puts the bank in order.
 * '''[[Toolbelt]]:''' your tools, out of your backpack.
-* '''Containers''' that fill as you play: [[Rune pouch]], [[Herb sack]], [[Seed box]], [[Mining bag]], [[Looting bag]], [[Bonecrusher]], [[Charm collector]]. The Slayer and Skilling masters' points buy them (see [[Slayer rewards]]).
+* '''Containers''' that fill as you play: [[Rune pouch]], [[Herb sack]], [[Seed box]], [[Mining bag]], [[Looting bag]], [[Bonecrusher]], [[Charm collector]]. ⟦when one_home_rewards⟧Slayer points buy the ones for fighting (see [[Slayer rewards]]) and skilling points the ones for gathering (see [[Skilling master]]).⟦else⟧The Slayer and Skilling masters' points buy them (see [[Slayer rewards]]).⟦end⟧
 * '''[[Make-X]]:''' choose what to make and how many in one window.
 * '''Left-click swaps:''' hold Shift and right-click anything to choose its left click.
 * '''[[Route Planner]]:''' Shift + click the world map and the way there is drawn on the ground.
@@ -43,6 +43,8 @@
 What the world's owner chose, and how it stands here:
 * '''[[Slayer]] and [[Skilling master|skilling]] tasks:''' ⟦when tasks_in_person⟧a new task comes only from a master, in person or by NPC Contact.⟦else⟧gems, rings and helmets give a new task too.⟦end⟧
 * '''[[Skilling master|Skilling task]] points:''' ⟦when skilling_like_slayer⟧a task pays more the higher your level in its skill, gives bonus experience when you finish it, and comes from a longer and more mixed list.⟦else⟧⟦when skilling_points_by_level⟧a task pays more the higher your level in its skill.⟦else⟧every task pays the same.⟦end⟧⟦end⟧
+* '''[[Slayer rewards]] and the [[Skilling master]]'s:''' ⟦when one_home_rewards⟧each reward is sold by one master, at Old School RuneScape's price and level where it has the reward. Slayer points buy the rune pouch, herb sack, looting bag, bonecrusher, charm collector and Slayer belt; skilling points buy the seed box, mining bag, toolbelt and satchel. What you had before stays yours.⟦else⟧Slayer points and skilling points buy the same containers and belts, from either master.⟦end⟧
+* '''Loot from your kills:''' ⟦when no_auto_loot⟧it lands on the ground and you pick it up. Only the [[bonecrusher]], the [[charm collector]] and, with the Gold accumulator, a [[ring of wealth]] you wear work by themselves. The rewards that used to loot do something else now, and you can [[Slayer rewards#Handing a reward back|hand them back once]].⟦else⟧the top tiers of the containers, and the Gold accumulator, pick up what they hold by themselves.⟦end⟧
 * '''The [[Grand Exchange]]'s bots:''' ⟦when ge_bot_margin⟧they sell at {{World|ge_bot_margin}}% or more over the guide price, and buy at {{World|ge_bot_margin}}% or more under it.⟦else⟧their prices can be close to the guide price.⟦end⟧
 * '''Coin shops:''' ⟦when shop_prices_from_value⟧prices follow what an item is worth here, not its price in 2009's shops.⟦else⟧prices are 2009's.⟦end⟧
 * '''[[Barrows]]:''' ⟦when osrs_barrows_chest⟧the chest's runes and rarer loot go by the combat levels you killed on the run, as in Old School RuneScape.⟦else⟧the chest's whole loot table is open on every run.⟦end⟧

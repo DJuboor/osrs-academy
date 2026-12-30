@@ -43,7 +43,7 @@ class CropHarvester : OptionHandler() {
                 override fun pulse(): Boolean {
                     var reward = Item(crop)
 
-                    if (!hasSpaceFor(player, reward)) {
+                    if (!hasSpaceFor(player, reward) && content.skill.slayer.HerbSack.harvestRoom(player, crop) < 1) { // academy: or a gatherer's sack's
                         sendMessage(player, "You have run out of inventory space.")
                         return true
                     }
@@ -97,10 +97,11 @@ class CropHarvester : OptionHandler() {
                     val extra = content.skill.RichPickings.extra(player, content.skill.Kind.HARVEST, reward.amount) // academy: a Rich pickings bumper harvest's extra crop
                     content.skill.SkillingTasks.gathered(player, content.skill.Kind.HARVEST, reward.id, reward.amount + extra) // academy: the Skilling master's task, before the crop goes to the satchel
                     val rest = content.skill.Satchel.collect(player, reward.id, reward.amount + extra) // academy: the task's crop to the bank with the Skilling master's satchel
-                    if (rest > 0) addItemOrDrop(player, reward.id, rest)
+                    val left = content.skill.slayer.HerbSack.harvested(player, reward.id, rest) // academy: herbs into a gatherer's sack
+                    if (left > 0) addItemOrDrop(player, reward.id, left)
                     content.quest.fairytale.FairytaleListeners.harvested(player) // academy: Martin wants to see something grown before Fairytale II
                     content.quest.gardenoftranquility.GardenOfTranquility.harvested(player, patch) // academy: marigolds for Elstan, onions for Lyra, cabbages for Kragen
-                    if (content.skill.skillcapes.SkillcapeFunctions.chance(player, Skills.FARMING, 5)) addItemOrDrop(player, reward.id, reward.amount) // academy: the Farming cape, 5% more yield
+                    if (content.skill.skillcapes.SkillcapeFunctions.chance(player, Skills.FARMING, 5)) content.skill.slayer.HerbSack.harvested(player, reward.id, reward.amount).let { if (it > 0) addItemOrDrop(player, reward.id, it) } // academy: the Farming cape, 5% more yield
                     rewardXP(player, Skills.FARMING, plantable.harvestXP * (reward.amount + extra) / reward.amount * content.diary.DiaryPerks.faladorFarming(player)) // academy: and the extra crop's XP; Falador shield 2 and 3 north of Port Sarim
                     if (patch.patch.type in livesBased) {
                         patch.rollLivesDecrement(
@@ -140,7 +141,7 @@ class CropHarvester : OptionHandler() {
             return true
         }
 
-        if (!hasSpaceFor(player, Item(plantable.harvestItem))) {
+        if (!hasSpaceFor(player, Item(plantable.harvestItem)) && content.skill.slayer.HerbSack.harvestRoom(player, plantable.harvestItem) < 1) {
             sendMessage(player, "You don't have enough inventory space to do that.")
             return true
         }

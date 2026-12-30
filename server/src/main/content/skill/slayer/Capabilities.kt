@@ -14,7 +14,7 @@ import org.rs09.consts.Items
  * SlayerRewards.unlocks). [gear] is true for the two that sit in the Gear section. [tasks] are the assignments an unlock
  * lets masters give (SlayerUtils.canBeAssigned asks [allows]).
  */
-enum class Capability(override val label: String, override val icon: Int, override val text: String, override val cost: Int,
+enum class Capability(override val label: String, override val icon: Int, private val line: String, private val price: Int,
     override val gear: Boolean = false, val tasks: List<Tasks> = emptyList()) : OneOff {
     RING_BLING("Ring bling", Items.RING_OF_SLAYING8_13281, "Learn to craft rings of slaying and gatherer's rings (75 Crafting).", 300, gear = true),
     MALEVOLENT_MASQUERADE("Malevolent masquerade", Items.SLAYER_HELMET_13263, "Learn to assemble a Slayer helmet (55 Crafting).", 400, gear = true),
@@ -34,14 +34,24 @@ enum class Capability(override val label: String, override val icon: Int, overri
     // 3 March 2010's, at its price: without a fire cape, Duradel assigns ice strykewyrms only to those who bought this
     ICE_STRYKEWYRMS("Ice strykewyrms", Items.FIRE_CAPE_6570, "Duradel may assign ice strykewyrms though you own no fire cape.", 2000);
 
+    override val cost: Int get() = if (this == RING_BLING && RewardHomes.on) HOME_RING_PRICE else price
+    override val text: String get() = when {
+        this == RING_BLING && RewardHomes.on -> "Learn to craft rings of slaying (75 Crafting)."
+        this == GOLD_ACCUMULATOR && RewardHomes.noAutoLoot -> "Coins your kills drop go straight into your inventory while you wear a ring of wealth."
+        else -> line
+    }
     /** The panel's two lines ([text] is the confirm box's). */
-    override val cell: String get() = CELLS[this] ?: text
+    override val cell: String get() = when {
+        this == RING_BLING && RewardHomes.on -> text
+        this == GOLD_ACCUMULATOR && RewardHomes.noAutoLoot -> "A ring of wealth you wear picks up your kills' coins."
+        else -> CELLS[this] ?: text
+    }
     override val points: Points get() = Points.SLAYER
 
     override fun has(player: Player): Boolean {
         val flags = SlayerManager.getInstance(player).flags
         return when (this) {
-            RING_BLING -> flags.isRingUnlocked()
+            RING_BLING -> RewardHomes.knowsSlaying(player)
             MALEVOLENT_MASQUERADE -> flags.isHelmUnlocked()
             BROADER_FLETCHING -> flags.isBroadsUnlocked()
             else -> name in SlayerRewards.of(player).unlocks
@@ -56,7 +66,10 @@ enum class Capability(override val label: String, override val icon: Int, overri
         else -> {
             val flags = SlayerManager.getInstance(player).flags
             when (this) {
-                RING_BLING -> flags.unlockRing()
+                RING_BLING -> {
+                    flags.unlockRing()
+                    if (RewardHomes.on) SlayerRewards.of(player).unlocks.add(RewardHomes.SLAYING_ONLY)
+                }
                 MALEVOLENT_MASQUERADE -> flags.unlockHelm()
                 BROADER_FLETCHING -> flags.unlockBroads()
                 else -> SlayerRewards.of(player).unlocks.add(name)
@@ -66,6 +79,9 @@ enum class Capability(override val label: String, override val icon: Int, overri
     }
 
     companion object {
+        /** Ring bling where each master teaches their own ring (RewardHomes): OSRS's price. */
+        const val HOME_RING_PRICE = 150
+
         /** The unlocks behind the preset's power dial (platform.scaling.Power): the four finishing blows, the superiors and the Gold accumulator. */
         private val POWER by lazy { setOf(GARGOYLE_SMASHER, SLUG_SALTER, REPTILE_FREEZER, SHROOM_SPRAYER, BIGGER_AND_BADDER, GOLD_ACCUMULATOR) }
 
@@ -111,10 +127,10 @@ enum class Capability(override val label: String, override val icon: Int, overri
         /**
          * Gold accumulator: the coins a kill drops go into the killer's inventory when it has room for all of them
          * (NPCDropTables.createDrop); true when taken. Bought from either master (content.skill.SkillingUnlock sells the
-         * same unlock for skilling points).
+         * same unlock for skilling points, unless each reward has one home). Where looting is by hand, a worn ring of wealth's work.
          */
         @JvmStatic fun coins(player: Player, item: Item): Boolean = item.id == Items.COINS_995 && platform.scaling.Power.on &&
-            GOLD_ACCUMULATOR.has(player) && player.inventory.hasSpaceFor(item) && player.inventory.add(item)
+            GOLD_ACCUMULATOR.has(player) && RewardHomes.takesCoins(player) && player.inventory.hasSpaceFor(item) && player.inventory.add(item)
 
         /** Duly noted: a mithril dragon's bars drop noted while the killer is on task (NPCDropTables.createDrop). */
         @JvmStatic fun drop(player: Player, npc: NPC, item: Item): Item {

@@ -19,13 +19,14 @@ public class AcademyLootingBagTest {
 	}
 
 	@Test
-	public void theLargerTiersHoldFiftySixSlots() {
+	public void theLargerTiersHoldFiftySixSlotsAndEightyFourWhereTheWorldSendsThem() {
 		int bagTier = 6 * AcademyObjIcons.BITS; // the looting bag's place in the gear varp
-		assertEquals(28, AcademyLootingBag.slots(0));
-		assertEquals(28, AcademyLootingBag.slots(1 << bagTier));
-		assertEquals(56, AcademyLootingBag.slots(2 << bagTier));
-		assertEquals(56, AcademyLootingBag.slots(3 << bagTier));
-		assertEquals(56, AcademyLootingBag.CELLS);
+		assertEquals(28, AcademyLootingBag.slots(0, 28));
+		assertEquals(28, AcademyLootingBag.slots(1 << bagTier, 28));
+		assertEquals(56, AcademyLootingBag.slots(2 << bagTier, 56));
+		assertEquals("a world whose third tier loots", 56, AcademyLootingBag.slots(3 << bagTier, 56));
+		assertEquals("one where it holds more", 84, AcademyLootingBag.slots(3 << bagTier, 84));
+		assertEquals(84, AcademyLootingBag.CELLS);
 	}
 
 	@Test

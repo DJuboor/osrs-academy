@@ -277,7 +277,7 @@ The [[Slayer helmet]] is the earmuffs, nose peg, face mask and spiny helmet in o
 * '''[[Slayer helmet]]''' or '''[[black mask]]''': a sixth more accuracy and damage with melee against your task. The helmet also gives 15% with Ranged and Magic.
 * '''[[Ring of slaying]]''': teleports to the Slayer Tower, the Fremennik Slayer Dungeon and Tarn's Lair.
 * '''[[Superior slayer monster]]s''': bigger versions that pay ten times their hitpoints in experience. Buy Bigger and badder from the [[Slayer rewards]].
-* '''[[Bonecrusher]]''', '''[[Herb sack]]''' and '''[[Charm collector]]''' pick up what your kills drop.
+* ⟦when no_auto_loot⟧The '''[[bonecrusher]]''' crushes your kills' bones and the '''[[charm collector]]''' can take their charms, by themselves. The '''[[herb sack]]''' takes the herbs you pick up.⟦else⟧'''[[Bonecrusher]]''', '''[[Herb sack]]''' and '''[[Charm collector]]''' pick up what your kills drop.⟦end⟧
 * '''[[Dragon slayer gloves]]''': 15% more Slayer experience from dragon tasks.
 
 == See also ==

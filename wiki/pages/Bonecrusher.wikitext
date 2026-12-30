@@ -1,7 +1,7 @@
-The '''bonecrusher''' turns the bones your kills drop into [[Prayer]] experience, as much as burying them, with nothing to pick up. It works in your inventory, on your [[Toolbelt|Slayer belt]], or worn once it is a necklace. You unlock it with [[Slayer rewards|Slayer]] or [[Skilling master|skilling]] points.
+The '''bonecrusher''' turns the bones your kills drop into [[Prayer]] experience, as much as burying them, with nothing to pick up. It works in your inventory, on your [[Toolbelt|Slayer belt]], or worn once it is a necklace. ⟦when one_home_rewards⟧You unlock it with [[Slayer rewards|Slayer points]]⟦else⟧You unlock it with [[Slayer rewards|Slayer]] or [[Skilling master|skilling]] points⟦end⟧.
 
 == Getting one ==
-Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). You can pay for each tier with Slayer points or skilling points. Buying the first tier puts the bonecrusher in your inventory. It is untradeable, and its tier belongs to your account.
+⟦when one_home_rewards⟧Unlock it in the Unlock tab of any [[Slayer master]]'s Rewards window (see [[Slayer rewards]]). Every tier costs Slayer points; the [[Skilling master]] doesn't sell it. Tiers you already had stay yours, whichever points paid for them.⟦else⟧Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). You can pay for each tier with Slayer points or skilling points.⟦end⟧ Buying the first tier puts the bonecrusher in your inventory. It is untradeable, and its tier belongs to your account.
 
 {| class="wikitable"
 ! Tier !! Points !! What it adds
@@ -10,12 +10,13 @@ Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Re
 |-
 | Ash sanctifier || 300 || Also scatters the ashes that demons drop, for Prayer XP.
 |-
-| [[Bonecrusher necklace]] || 400 || It can be worn in the amulet slot, and each bone it crushes restores Prayer points.
+| [[Bonecrusher necklace]] || 400⟦when one_home_rewards⟧ and a [[demon horn necklace]]⟦else⟧⟦end⟧ || ⟦when one_home_rewards⟧Needs 90 [[Prayer]] and uses up the demon horn necklace, sold by the rewards trader in Daemonheim for 35,000 tokens (see [[Dungeoneering/Rewards]]). ⟦else⟧⟦end⟧It can be worn in the amulet slot, and each bone it crushes restores Prayer points.
 |}
 
 == How it works ==
 * The bonecrusher only takes drops from your own kills. Bones lying on the ground, or bones you pick up, are left alone.
-* Every kind of bone counts, and each gives its full burying XP.
+* Every kind of bone counts, and each gives its full burying XP.⟦when one_home_rewards⟧
+* '''Dungeoneering's necklaces.''' A twisted bird skull, split dragontooth or [[demon horn necklace]] you wear works with it: each bone crushed gives back the Prayer points that burying it would (1 for bones; 2 for big bones, with the last two; 3 for dragon bones, with the demon horn). Once your bonecrusher is a necklace, its own points take their place.⟦else⟧⟦end⟧
 * '''Ash sanctifier.''' Stronger demons' ashes pay more. Ashes from other monsters drop as usual.
 
 {| class="wikitable"
@@ -39,6 +40,6 @@ Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Re
 * '''Examine''' says what it crushes at your tier.
 
 == Death ==
-The bonecrusher holds nothing, so it drops nothing on death. It is not one of the items always kept on death; it is kept or lost under the normal rules. If you lose it, choose '''Reclaim''' on its cell in either master's Rewards window to get it back at the tier you had. You must reclaim a lost bonecrusher before you can buy its next tier.
+The bonecrusher holds nothing, so it drops nothing on death. It is not one of the items always kept on death; it is kept or lost under the normal rules. If you lose it, choose '''Reclaim''' on ⟦when one_home_rewards⟧its cell in a Slayer master's Rewards window⟦else⟧its cell in either master's Rewards window⟦end⟧ to get it back at the tier you had. You must reclaim a lost bonecrusher before you can buy its next tier.
 
 [[Category:Academy pages]] [[Category:Containers]] [[Category:Prayer]]

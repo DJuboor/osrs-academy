@@ -9,6 +9,8 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
 import core.tools.END_DIALOGUE
+import content.skill.slayer.HandBack
+import content.skill.slayer.Points
 import content.skill.slayer.SlayerRewardsInterface
 
 /**
@@ -56,6 +58,15 @@ object SkillingMaster {
             val names = shown.map { core.game.node.entity.skill.Skills.SKILL_NAME[it] }
             options(*(names + (if (pickMore()) listOf("More...") else emptyList()) + "Never mind.").toTypedArray())
             stage = PICKED
+        }
+
+        /** The rewards that can be handed back ([HandBack]), a page at a time as Pick a skill's. */
+        private var returning: HandBack? = null
+        private fun returnShown() = HandBack.open(player!!).drop(page * PICK_PAGE).take(PICK_PAGE)
+        private fun returnMore() = HandBack.open(player!!).size > (page + 1) * PICK_PAGE
+        private fun returnPage() {
+            options(*(returnShown().map { "${it.label} (${it.cost} points)" } + (if (returnMore()) listOf("More...") else emptyList()) + "Never mind.").toTypedArray())
+            stage = HAND_BACK + 1
         }
 
         private fun say(line: String, next: Int = END_DIALOGUE) {
@@ -114,11 +125,30 @@ object SkillingMaster {
                     else say(progressLine(p), TIPS)
 
                 TRADE -> say("I have a selection of tools for the trade; take a look!", TRADE + 1)
-                TRADE + 1 -> { options("Skilling equipment, for coins.", "Rewards for skilling points."); stage = TRADE + 2 }
-                TRADE + 2 -> {
+                TRADE + 1 -> {
+                    options(*(listOf("Skilling equipment, for coins.", "Rewards for skilling points.") +
+                        (if (HandBack.open(p).isEmpty()) emptyList() else listOf("I'd like to hand a reward back."))).toTypedArray())
+                    stage = TRADE + 2
+                }
+                TRADE + 2 -> if (buttonID == 3) say(HAND_BACK_LINE, HAND_BACK) else {
                     end()
                     if (buttonID == 2) SlayerRewardsInterface.openSkilling(p) else openNpcShop(p, ID)
                 }
+
+                HAND_BACK -> { page = 0; returnPage() }
+                HAND_BACK + 1 -> {
+                    val shown = returnShown()
+                    when {
+                        buttonID <= shown.size -> {
+                            returning = shown[buttonID - 1]
+                            options("${returning!!.cost} Slayer points, please.", "${returning!!.cost} skilling points, please.", "I'll keep it.")
+                            stage = HAND_BACK + 2
+                        }
+                        returnMore() && buttonID == shown.size + 1 -> { page++; returnPage() }
+                        else -> end()
+                    }
+                }
+                HAND_BACK + 2 -> if (buttonID == 3) end() else say(HandBack.take(p, returning!!, if (buttonID == 1) Points.SLAYER else Points.SKILLING))
 
                 PICK -> say("Choose your skill and I'll set you a task in it, for ${SkillingPerks.PICK_SKILL_PRICE} skilling points.", PICK + 1)
                 PICK + 1 -> pickPage()
@@ -144,6 +174,8 @@ object SkillingMaster {
     private const val PICK = 60
     private const val PICKED = 62
     private const val EASIER_ASK = 70
+    private const val HAND_BACK = 80
+    private const val HAND_BACK_LINE = "Some rewards no longer loot for you. I'll take any of them back, once each, for all it cost. Which is it?"
 
     class Listener : InteractionListener {
         override fun defineListeners() {

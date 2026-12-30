@@ -1,7 +1,7 @@
-The '''seed box''' holds all your [[Farming]] seeds in one inventory slot, and you can plant straight from it. Later tiers hold more, plant with one click, and turn tree seeds into saplings. You unlock it with [[Slayer rewards|Slayer]] or [[Skilling master|skilling]] points.
+The '''seed box''' holds all your [[Farming]] seeds in one inventory slot, and you can plant straight from it. Later tiers hold more, plant with one click, and turn tree seeds into saplings. ⟦when one_home_rewards⟧You unlock it with [[Skilling master|skilling points]]⟦else⟧You unlock it with [[Slayer rewards|Slayer]] or [[Skilling master|skilling]] points⟦end⟧.
 
 == Getting one ==
-Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). You can pay for each tier with Slayer points or skilling points. Buying the first tier puts the box in your inventory. The box is untradeable, and its tier belongs to your account.
+⟦when one_home_rewards⟧Unlock it in the Unlock tab of the [[Skilling master]]'s Rewards window, in [[Falador Park]]. Every tier costs skilling points; the Slayer masters don't sell it. Tiers you already had stay yours, whichever points paid for them.⟦else⟧Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). You can pay for each tier with Slayer points or skilling points.⟦end⟧ Buying the first tier puts the box in your inventory. The box is untradeable, and its tier belongs to your account.
 
 {| class="wikitable"
 ! Tier !! Points !! Cheap seeds, each !! Herb-class seeds, each !! Tree seeds, each !! What else it adds
@@ -12,7 +12,7 @@ Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Re
 |-
 | Grand seed box || 400 || 5,000 || 100 || 20 || Empty, weeded patches get a '''Plant''' option.
 |-
-| Master's seed box || 300 || 5,000 || 100 || 20 || Seeds your kills drop and seeds you pickpocket go straight into it. Tree seeds in it become saplings.
+| Master's seed box || 300 || 5,000 || 100 || 20 || ⟦when no_auto_loot⟧Seeds you pickpocket go straight into it. Tree seeds in it become saplings. Seeds your kills drop land on the ground, and go in when you pick them up. If you had this tier before kills stopped looting for you, the Skilling master takes it back once for its full price: see [[Slayer rewards#Handing a reward back|Handing a reward back]].⟦else⟧Seeds your kills drop and seeds you pickpocket go straight into it. Tree seeds in it become saplings.⟦end⟧
 |}
 * '''Cheap seeds''': allotment, hops, flower, bush and evil turnip seeds.
 * '''Herb-class seeds''': herb seeds and the other special-patch seeds (cactus, belladonna, mushroom spores).
@@ -31,11 +31,11 @@ Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Re
 * From the '''Grand seed box''' up, empty, weeded patches have a '''Plant''' option. It plants the seed you last planted from the box in that kind of patch, if the box still has enough of it. Otherwise it asks which seed to plant.
 
 == The Master's seed box ==
-* '''Auto-collect.''' Seeds from your kills' drops and from pickpocketing (Master Farmers included) go straight into the carried box without being picked up, as long as it has room.
+* '''Auto-collect.''' ⟦when no_auto_loot⟧Seeds from pickpocketing (Master Farmers included)⟦else⟧Seeds from your kills' drops and from pickpocketing (Master Farmers included)⟦end⟧ go straight into the carried box without being picked up, as long as it has room.
 * '''Saplings.''' Every tree seed that goes into the box becomes its sapling. This covers any seed that grows in a plant pot. You need no plant pot, trowel or watering and no waiting. The tree seeds already in the box become saplings when you unlock this tier.
 
 == Losing it ==
-The seed box is not one of the items always kept on death. When you die somewhere that costs you items, the seeds in a box you are carrying drop where you died. The box itself is kept or lost under the normal rules. If you lose it, choose '''Reclaim''' on its cell in either master's Rewards window to get it back empty, at the tier you had. You must reclaim a lost box before you can buy its next tier.
+The seed box is not one of the items always kept on death. When you die somewhere that costs you items, the seeds in a box you are carrying drop where you died. The box itself is kept or lost under the normal rules. If you lose it, choose '''Reclaim''' on ⟦when one_home_rewards⟧its cell in the Skilling master's Rewards window⟦else⟧its cell in either master's Rewards window⟦end⟧ to get it back empty, at the tier you had. You must reclaim a lost box before you can buy its next tier.
 
 == Dropping it in PvP ==
 Dropped in a player-versus-player zone, what it holds falls out beside it (yours alone at first, then anyone's). Dropped elsewhere, a death within the next 60 seconds still drops what it held.

@@ -59,6 +59,9 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             # and the Skilling master's satchel: whether it banks a Thieving task's haul, and its bonus haul's top chance in
             # percent (ServerConstants.SATCHEL_THIEVING, SATCHEL_BONUS_MAX)
             "satchel_thieving": True, "satchel_bonus_max": 15,
+            # and each master's rewards sold by them alone, at OSRS's prices and levels (ServerConstants.ONE_HOME_REWARDS), and
+            # kills' drops picked up by hand (ServerConstants.NO_AUTO_LOOT)
+            "one_home_rewards": False, "no_auto_loot": False,
             # and the least percent the exchange's bots keep between the guide and their prices (ServerConstants.GE_BOT_MARGIN)
             "ge_bot_margin": 0,
             # and Korasi's sword sold by the Void Knights, with 4,000 points held at most (ServerConstants.KORASI_SWORD)

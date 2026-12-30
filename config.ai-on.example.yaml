@@ -74,6 +74,8 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # skilling_points_easier: 5: what a task swapped for an easier one pays, before slayer_points, whatever the least is, not 1
                                # osrs_run_energy: true: run energy as in OSRS: a slower refill, and Agility slows the drain too
                                # satchel_thieving: false: the Skilling master's satchel leaves what a Thieving task steals in the backpack
+                               # one_home_rewards: true: each container and belt sold by one master, at OSRS's prices and levels
+                               # no_auto_loot: true: a kill's drops are picked up by hand; the containers' top tiers do something else
                                # satchel_bonus_max: 10: its bonus haul's chance grows from 1% to 10% with tasks in a row, not to 15%
                                # ge_bot_margin: 20: the exchange's bots sell at least 20% over an item's guide price and buy at least 20% under it, not a few percent either way
                                # korasi_sword: true: the Void Knights sell Korasi's sword for 850 Pest Control points, one to a player; points are held to 4,000, as in OSRS, not 500

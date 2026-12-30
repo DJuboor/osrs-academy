@@ -417,6 +417,15 @@ class ServerConstants {
          *  content.skill.LikeSlayer.easier): Turael's 1 unless set, whatever SKILLING_POINTS_LEAST is */
         @JvmField
         var SKILLING_POINTS_EASIER = 1
+        /** academy: whether each reward has one home and OSRS's price (world.one_home_rewards; content.skill.slayer.RewardHomes):
+         *  the Slayer masters sell what helps in a fight, the Skilling master what helps gathering; off, both sell every
+         *  container and belt for either points */
+        @JvmField
+        var ONE_HOME_REWARDS = false
+        /** academy: whether a kill's drops are picked up by hand (world.no_auto_loot; content.skill.slayer.RewardHomes): the
+         *  containers' top tiers and the Gold accumulator do something else than loot; off, they take drops by themselves */
+        @JvmField
+        var NO_AUTO_LOOT = false
         /** academy: whether the Skilling master's satchel banks what is stolen on a Thieving task, as it does the other skills'
          *  resources (world.satchel_thieving; content.skill.Satchel.stolen); off, it goes to the inventory */
         @JvmField

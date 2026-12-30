@@ -24,6 +24,7 @@ import content.skill.slayer.Gear
 import content.skill.slayer.GearTiers
 import content.skill.slayer.OneOff
 import content.skill.slayer.Points
+import content.skill.slayer.RewardHomes
 import content.skill.slayer.SlayerRewardsInterface
 import core.api.amountInInventory
 import core.api.getItemName
@@ -176,10 +177,11 @@ object RewardWindows {
         val g = Gear.values().firstOrNull { g -> g.tiers.any { Tools.nameKey(it.name) == key } }
             ?: throw ToolError("no unlock \"$name\"${Names.near(name, oneOffs().map { it.label } + Gear.values().flatMap { g -> g.tiers.map { it.name } })}")
         val want = g.tiers.indexOfFirst { Tools.nameKey(it.name) == key } + 1
+        val points = RewardHomes.home(g) ?: Points.SKILLING
         while (GearTiers.tier(p, g) < want) {
             val t = GearTiers.tier(p, g)
-            Points.SKILLING.spend(p, -g.tiers[t].cost)
-            val said = GearTiers.unlock(p, g, Points.SKILLING)
+            points.spend(p, -g.tiers[t].cost)
+            val said = GearTiers.unlock(p, g, points)
             if (GearTiers.tier(p, g) == t) throw ToolError(said)
         }
         return g.tiers[want - 1].name
@@ -204,6 +206,7 @@ object RewardWindows {
             // a tier of a gear that is not the next one
             Gear.values().firstOrNull { g -> g.tiers.any { Tools.nameKey(it.name) == key } }?.let { g ->
                 val t = GearTiers.tier(p, g)
+                if (!RewardHomes.sells(points(skilling), g)) throw ToolError("$name is sold for ${RewardHomes.pointsLabel(g)} points, by the other master")
                 throw ToolError(if (g.tiers.indexOfFirst { Tools.nameKey(it.name) == key } < t) "$name is yours already" else "$name comes after ${g.tiers[t].name}: buy that first")
             }
             throw ToolError("no reward \"$name\"${Names.near(name, list(p, skilling).map { it["name"].toString() })}")
