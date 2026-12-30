@@ -438,6 +438,11 @@ class ServerConstants {
          *  pockets (content.skill.thieving.OsrsPickpockets) and the Fishing Trawler's key halves and caskets; off, as it was */
         @JvmField
         var OSRS_LOOT_ODDS = false
+        /** academy: whether the Barrows chest goes by OSRS's reward potential (world.osrs_barrows_chest;
+         *  content.minigame.barrows.BarrowsPotential): its runes, bolt racks and rarer loot by the combat levels killed, and
+         *  nothing for a player who killed nothing; off, every roll from the whole table */
+        @JvmField
+        var OSRS_BARROWS_CHEST = false
         /** academy: whether Hunter goes at the real game's pace (world.hunter_osrs_pace; content.skill.hunter.HunterPace): a set trap
          *  looks for creatures and draws them in, caught ones are back sooner, and a deadfall stands beside other traps; off, the
          *  source engine's, whose creatures seldom make for a trap */

@@ -63,6 +63,8 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             "ge_bot_margin": 0,
             # and random events, five marks' pockets and the Fishing Trawler paying as in OSRS (OSRS_RANDOM_REWARDS, OSRS_LOOT_ODDS)
             "osrs_random_rewards": False, "osrs_loot_odds": False,
+            # and the Barrows chest by OSRS's reward potential (ServerConstants.OSRS_BARROWS_CHEST)
+            "osrs_barrows_chest": False,
             # and Hunter at the real game's pace: a deadfall stands beside other traps (ServerConstants.HUNTER_OSRS_PACE)
             "hunter_osrs_pace": False}
 TICK_MS = {6: 400, 7: 100}  # worldconf.TICK_MS by world id

@@ -20,6 +20,7 @@ import core.api.utils.WeightedItem
  * @author Player Name
  */
 object RewardChest {
+    private const val TOTEM_WEIGHT = 87.5
     private val REGULAR_DROPS = WeightBasedTable.create(
             WeightedItem(Items.COINS_995,               1,   777, 380.0),
             WeightedItem(Items.MIND_RUNE_558,           250, 350, 125.0),
@@ -31,7 +32,7 @@ object RewardChest {
             WeightedItem(Items.LOOP_HALF_OF_A_KEY_987,  1,   1,   3.0),
             WeightedItem(Items.DRAGON_MED_HELM_1149,    1,   1,   1.0),
             // academy: Rise of the Six's way in, 1-5 at 1 in 14 a roll (the wiki's: 7 x 1/14 with six brothers)
-            WeightedItem(content.item.tier90.Tier90.TOTEM,  1,   5,   87.5)
+            WeightedItem(content.item.tier90.Tier90.TOTEM,  1,   5,   TOTEM_WEIGHT)
     )
     private val AHRIM  = arrayOf(4708, 4710, 4712, 4714)
     private val DHAROK = arrayOf(4716, 4718, 4720, 4722)
@@ -40,6 +41,13 @@ object RewardChest {
     private val TORAG  = arrayOf(4745, 4747, 4749, 4751)
     private val VERAC  = arrayOf(4753, 4755, 4757, 4759)
     private val BARROWS_DROP_IDS = arrayOf(AHRIM, DHAROK, GUTHAN, KARIL, TORAG, VERAC)
+
+    /** academy: a roll without a brother's piece by OSRS's reward potential; the totem, not OSRS's, keeps its share of the rolls. */
+    private fun osrsDrop(potential: Int): Item {
+        if (RandomFunction.RANDOM.nextDouble() * REGULAR_DROPS.totalWeight < TOTEM_WEIGHT)
+            return Item(content.item.tier90.Tier90.TOTEM, RandomFunction.random(1, 6))
+        return BarrowsPotential.roll(potential)
+    }
 
     /**
      * Rewards the player.
@@ -56,6 +64,7 @@ object RewardChest {
         }
         barrowsRewardsIDs.shuffle()
 
+        val potential = if (BarrowsPotential.on()) BarrowsPotential.of(player) else 0 // academy: OSRS's, where the host has it
         var rewards: MutableList<Item> = ArrayList()
         val nKilled = barrowsRewardsIDs.size / 4
         roll@for (i in 0 until nKilled+1) {
@@ -66,7 +75,7 @@ object RewardChest {
                 barrowsRewardsIDs.removeAt(0)
             } else {
                 // Award a drop from the regular drop table
-                val drop = REGULAR_DROPS.roll(null, 1)[0]
+                val drop = if (potential > 0) osrsDrop(potential) else REGULAR_DROPS.roll(null, 1)[0]
                 for (i in 0 until rewards.size) {
                     // If we have already awarded this item, just add to the previous quantity
                     if (rewards[i].id == drop.id) {

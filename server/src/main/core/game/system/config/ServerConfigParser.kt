@@ -198,6 +198,7 @@ object ServerConfigParser {
         ServerConstants.GE_BOT_MARGIN = data.getLong("world.ge_bot_margin", 0L).toInt().coerceIn(0, 25)
         ServerConstants.OSRS_RANDOM_REWARDS = data.getBoolean("world.osrs_random_rewards", false)
         ServerConstants.OSRS_LOOT_ODDS = data.getBoolean("world.osrs_loot_odds", false)
+        ServerConstants.OSRS_BARROWS_CHEST = data.getBoolean("world.osrs_barrows_chest", false)
         ServerConstants.HUNTER_OSRS_PACE = data.getBoolean("world.hunter_osrs_pace", false)
         ServerConstants.PLAYER_REPORTS = data.getBoolean("world.player_reports", false)
         ServerConstants.STAFF_TOOLS = data.getBoolean("world.staff_tools", false)
