@@ -6,6 +6,8 @@ import core.api.utils.WeightBasedTable
 import core.api.utils.WeightedItem
 import core.game.interaction.InteractionListener
 import core.game.interaction.IntType
+import core.game.node.entity.player.Player
+import core.game.node.item.Item
 import content.clue.TreasureTrailManager
 
 class ImplingJarListener : InteractionListener {
@@ -15,10 +17,7 @@ class ImplingJarListener : InteractionListener {
     override fun defineListeners() {
         on(JARS, IntType.ITEM, "loot"){ player, node ->
             val jar = node.asItem()
-            val table = ImplingLoot.forId(jar.id) ?: return@on false
-            val effectiveTable = table.excluding(*TreasureTrailManager.getInstance(player).heldSlots())
-
-            val loot = effectiveTable.roll().firstOrNull() ?: return@on false
+            val loot = ImplingLoot.roll(player, jar.id) ?: return@on false
 
             if(removeItem(player, jar, Container.INVENTORY)) {
                 addItemOrDrop(player, loot.id, loot.amount)
@@ -259,6 +258,10 @@ enum class ImplingLoot(val jarId: Int, val table: WeightBasedTable){
                 jarMap[impling.jarId] = impling.table
             }
         }
+
+        /** What [player] finds in [jarId]'s impling, or in one caught bare-handed without a jar (academy); null for a jar not here. */
+        fun roll(player: Player, jarId: Int): Item? =
+            forId(jarId)?.excluding(*TreasureTrailManager.getInstance(player).heldSlots())?.roll()?.firstOrNull()
 
         fun forId(id: Int): WeightBasedTable?{
             return jarMap[id]

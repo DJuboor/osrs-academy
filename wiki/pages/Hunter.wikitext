@@ -121,29 +121,31 @@ Net them with a butterfly net and a jar; with no net in your hands and no jar yo
 |-
 | [[Black warlock]] || 45 || {{XP here|54|Hunter}} || 95, 90 || {{XP here|650|Hunter}} + {{XP here|125|Agility}}
 |}
+Implings can be caught bare-handed too, at 10 Hunter levels more than with a net. With an impling jar in your pack the impling goes into the jar; without one you get its loot straight away. In Puro-Puro you always need a jar.
+
 Implings roam the main map from random spawn points as well as Puro-Puro (through the crop circles). They pay more outside Puro-Puro:
 {| class="wikitable"
-! Impling !! Level !! XP here outside !! XP here in Puro-Puro !! Caught at that level !! Certain from
+! Impling !! Level !! Bare-handed !! XP here outside !! XP here in Puro-Puro !! Caught at that level !! Certain from
 |-
-| Baby || 17 || {{XP here|20|Hunter}} || {{XP here|18|Hunter}} || {{World|catch_chance|79|402|17}} || {{World|trap_certain|79|402|17}}
+| Baby || 17 || 27 || {{XP here|20|Hunter}} || {{XP here|18|Hunter}} || {{World|catch_chance|79|402|17}} || {{World|trap_certain|79|402|17}}
 |-
-| Young || 22 || {{XP here|22|Hunter}} || {{XP here|20|Hunter}} || {{World|catch_chance|69|351|22}} || {{World|trap_certain|69|351|22}}
+| Young || 22 || 32 || {{XP here|22|Hunter}} || {{XP here|20|Hunter}} || {{World|catch_chance|69|351|22}} || {{World|trap_certain|69|351|22}}
 |-
-| Gourmet || 28 || {{XP here|24|Hunter}} || {{XP here|22|Hunter}} || {{World|catch_chance|61|325|28}} || {{World|trap_certain|61|325|28}}
+| Gourmet || 28 || 38 || {{XP here|24|Hunter}} || {{XP here|22|Hunter}} || {{World|catch_chance|61|325|28}} || {{World|trap_certain|61|325|28}}
 |-
-| Earth || 36 || {{XP here|27|Hunter}} || {{XP here|25|Hunter}} || {{World|catch_chance|51|302|36}} || {{World|trap_certain|51|302|36}}
+| Earth || 36 || 46 || {{XP here|27|Hunter}} || {{XP here|25|Hunter}} || {{World|catch_chance|51|302|36}} || {{World|trap_certain|51|302|36}}
 |-
-| Essence || 42 || {{XP here|29|Hunter}} || {{XP here|27|Hunter}} || {{World|catch_chance|40|275|42}} || {{World|trap_certain|40|275|42}}
+| Essence || 42 || 52 || {{XP here|29|Hunter}} || {{XP here|27|Hunter}} || {{World|catch_chance|40|275|42}} || {{World|trap_certain|40|275|42}}
 |-
-| Eclectic || 50 || {{XP here|32|Hunter}} || {{XP here|30|Hunter}} || {{World|catch_chance|30|250|50}} || {{World|trap_certain|30|250|50}}
+| Eclectic || 50 || 60 || {{XP here|32|Hunter}} || {{XP here|30|Hunter}} || {{World|catch_chance|30|250|50}} || {{World|trap_certain|30|250|50}}
 |-
-| Nature || 58 || {{XP here|36|Hunter}} || {{XP here|34|Hunter}} || {{World|catch_chance|20|200|58}} || {{World|trap_certain|20|200|58}}
+| Nature || 58 || 68 || {{XP here|36|Hunter}} || {{XP here|34|Hunter}} || {{World|catch_chance|20|200|58}} || {{World|trap_certain|20|200|58}}
 |-
-| Magpie || 65 || {{XP here|216|Hunter}} || {{XP here|44|Hunter}} || {{World|catch_chance|15|177|65}} || {{World|trap_certain|15|177|65}}
+| Magpie || 65 || 75 || {{XP here|216|Hunter}} || {{XP here|44|Hunter}} || {{World|catch_chance|15|177|65}} || {{World|trap_certain|15|177|65}}
 |-
-| Ninja || 74 || {{XP here|240|Hunter}} || {{XP here|50|Hunter}} || {{World|catch_chance|10|151|74}} || {{World|trap_certain|10|151|74}}
+| Ninja || 74 || 84 || {{XP here|240|Hunter}} || {{XP here|50|Hunter}} || {{World|catch_chance|10|151|74}} || {{World|trap_certain|10|151|74}}
 |-
-| Dragon || 83 || {{XP here|300|Hunter}} || {{XP here|65|Hunter}} || {{World|catch_chance|5|125|83}} || {{World|trap_certain|5|125|83}}
+| Dragon || 83 || 93 || {{XP here|300|Hunter}} || {{XP here|65|Hunter}} || {{World|catch_chance|5|125|83}} || {{World|trap_certain|5|125|83}}
 |}
 
 == Gear that helps ==
