@@ -2,6 +2,7 @@
 
 import importlib.util
 import math
+import re
 from pathlib import Path
 
 import pytest
@@ -254,3 +255,12 @@ def test_the_rules_say_what_a_moderator_may_only_where_they_may():
     locked, usual = (world.fill(page, {**world.DEFAULTS, "admin_only_powers": on}) for on in (True, False))
     assert "crown gives no powers" in locked and "They can:" not in locked and "⟦" not in locked
     assert "They can:" in usual and "crown gives no powers" not in usual and "⟦" not in usual
+
+
+def test_every_switch_on_a_page_can_be_filled():
+    """One without its ⟦else⟧ stops the wiki's build."""
+    for page in sorted((Path(__file__).parents[1] / "pages").glob("**/*.wikitext")):
+        for on in (True, False):
+            dials = {**world.DEFAULTS, **{k: on for k, v in world.DEFAULTS.items() if isinstance(v, bool)}}
+            left = re.findall(r"⟦(?:when |else|end).{0,40}", world.fill(page.read_text(), dials))
+            assert not left, f"{page.name}: {left}"
