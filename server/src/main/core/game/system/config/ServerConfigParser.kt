@@ -201,6 +201,7 @@ object ServerConfigParser {
         ServerConstants.OSRS_BARROWS_CHEST = data.getBoolean("world.osrs_barrows_chest", false)
         ServerConstants.AUTHENTIC_BARROWS_TOTEMS = data.getBoolean("world.authentic_barrows_totems", false)
         ServerConstants.OPTIONAL_RANDOM_EVENTS = data.getBoolean("world.optional_random_events", false)
+        ServerConstants.LEVEL_UP_SOUND_EFFECT = data.getBoolean("world.level_up_sound_effect", false)
         ServerConstants.HUNTER_OSRS_PACE = data.getBoolean("world.hunter_osrs_pace", false)
         ServerConstants.ADMIN_ONLY_POWERS = data.getBoolean("world.admin_only_powers", false)
         ServerConstants.PLAYER_REPORTS = data.getBoolean("world.player_reports", false)

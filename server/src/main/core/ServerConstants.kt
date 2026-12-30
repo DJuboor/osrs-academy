@@ -453,6 +453,10 @@ class ServerConstants {
          *  minutes and then punishes, or takes its player at once */
         @JvmField
         var OPTIONAL_RANDOM_EVENTS = false
+        /** academy: whether a level up's jingle is a sound effect (world.level_up_sound_effect): heard at the player's sound effects
+         *  volume, the music on or off; off, at the music's, as in OSRS. Every other jingle stays the music's */
+        @JvmField
+        var LEVEL_UP_SOUND_EFFECT = false
         /** academy: whether Hunter goes at the real game's pace (world.hunter_osrs_pace; content.skill.hunter.HunterPace): a set trap
          *  looks for creatures and draws them in, caught ones are back sooner, and a deadfall stands beside other traps; off, the
          *  source engine's, whose creatures seldom make for a trap */

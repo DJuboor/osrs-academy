@@ -5285,6 +5285,7 @@ public final class ScriptRunner {
 															int1 = 127;
 														}
 														Preferences.soundEffectVolume = int1;
+														AcademyJingle.soundEffectVolumeSet(int1); // academy
 														Preferences.write(GameShell.signLink);
 														Preferences.sentToServer = false;
 														continue;
@@ -5299,7 +5300,9 @@ public final class ScriptRunner {
 															int1 = 255;
 														}
 														if (int1 != Preferences.musicVolume) {
-															if (Preferences.musicVolume == 0 && MusicPlayer.groupId != -1) {
+															if (AcademyJingle.isEffect()) {
+																// academy: the music follows once the level up's jingle is over
+															} else if (Preferences.musicVolume == 0 && MusicPlayer.groupId != -1) {
 																AcademyJingle.stop(); // academy
 																MidiPlayer.playImmediate(client.js5Archive6, MusicPlayer.groupId, int1);
 																MidiPlayer.jingle = false;

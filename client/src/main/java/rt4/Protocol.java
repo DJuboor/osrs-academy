@@ -2397,7 +2397,11 @@ public class Protocol {
 			if (id == 65535) {
 				id = -1;
 			}
-			MusicPlayer.playJingle(volume, id);
+			if (volume == MusicPlayer.AS_EFFECT) { // academy
+				MusicPlayer.playEffectJingle(id);
+			} else {
+				MusicPlayer.playJingle(volume, id);
+			}
 			opcode = -1;
 			return true;
 		} else {

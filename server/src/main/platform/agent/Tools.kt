@@ -843,6 +843,7 @@ object Tools {
                 "osrs_barrows_chest" to core.ServerConstants.OSRS_BARROWS_CHEST,
                 "authentic_barrows_totems" to core.ServerConstants.AUTHENTIC_BARROWS_TOTEMS,
                 "optional_random_events" to core.ServerConstants.OPTIONAL_RANDOM_EVENTS,
+                "level_up_sound_effect" to core.ServerConstants.LEVEL_UP_SOUND_EFFECT,
                 "hunter_osrs_pace" to core.ServerConstants.HUNTER_OSRS_PACE,
                 "admin_only_powers" to core.ServerConstants.ADMIN_ONLY_POWERS, // the wiki's Rules page follows it
                 "tasks_in_person" to core.ServerConstants.TASKS_IN_PERSON, // the wiki's pages on gems, rings and helmets follow it
