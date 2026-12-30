@@ -81,6 +81,19 @@ class DesertHeatTest {
     }
 
     @Test
+    fun a_waterskin_is_drunk_up_before_the_next_is_started() {
+        TestUtils.getMockPlayer("heat-emptiest").use { p ->
+            p.location = Location.create(3300, 3080, 0)
+            for (id in listOf(1823, 1827, 1823, 1825)) p.inventory.add(Item(id)) // 4, 2, 4 and 3 doses
+            fun doses() = p.inventory.toArray().filterNotNull().map { (1831 - it.id) / 2 }.sorted()
+            for (left in listOf(listOf(1, 3, 4, 4), listOf(0, 3, 4, 4), listOf(0, 2, 4, 4), listOf(0, 1, 4, 4), listOf(0, 0, 4, 4), listOf(0, 0, 3, 4), listOf(0, 0, 2, 4))) {
+                EFFECT.invoke(null, p)
+                assertEquals(left, doses())
+            }
+        }
+    }
+
+    @Test
     fun each_vessel_pours_the_doses_it_holds() {
         for ((vessel, left) in listOf(1929 to 1823, 1921 to 1825, 1937 to 1827, 227 to 1829)) TestUtils.getMockPlayer("heat-fill").use { p ->
             p.inventory.add(Item(1831)); p.inventory.add(Item(vessel))
