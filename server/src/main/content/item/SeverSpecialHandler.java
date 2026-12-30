@@ -45,8 +45,8 @@ public final class SeverSpecialHandler extends MeleeSwingHandler implements Plug
 
 	@Override
 	public Plugin<Object> newInstance(Object arg) throws Throwable {
-		if (CombatStyle.MELEE.getSwingHandler().register(4587, this) && CombatStyle.MELEE.getSwingHandler().register(13477, this))
-			;
+		// academy: and the corrupt scimitar's, new and worn: corrupt dragon weapons have their dragon weapon's special
+		for (int id : new int[] { 4587, 13477, 13979, 13981 }) CombatStyle.MELEE.getSwingHandler().register(id, this);
 		return this;
 	}
 

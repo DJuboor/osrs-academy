@@ -56,14 +56,12 @@ class PharaohSceptre : InteractionListener {
         }
 
         override fun handle(componentID: Int, buttonID: Int) {
-            if (player!!.isTeleBlocked) {
-                player!!.sendMessage("A magical force has stopped you from teleporting.")
-                return
-            }
             when (stage) {
                 0 -> options("Jalsavrah", "Jaleustrophos", "Jaldraocht", "Nowhere").also { stage++ }
                 1 -> {
                     end()
+                    // academy: up to level 30 Wilderness, as Jagex's; it stopped at 20
+                    if (buttonID in 1..3 && !player!!.zoneMonitor.teleport(1, Item(Items.PHARAOHS_SCEPTRE_9044))) return
                     when (buttonID) {
                         1 -> {
                             teleport(GUARDIAN_ROOM, player!!)

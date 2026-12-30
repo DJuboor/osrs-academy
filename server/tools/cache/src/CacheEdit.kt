@@ -420,19 +420,21 @@ fun editObjs(root: java.nio.file.Path, dryRun: Boolean) {
             val params: Map<Int, Any> = (obj.params + edit.params).mapNotNull { (k, v) -> v?.let { k to it } }.toMap()
             val name = edit.name ?: obj.name
             val flag = edit.stockMarket && obj.ops.none { it.first == 65 }
-            if (after == obj.options && params == obj.params && name == obj.name && !flag) {
+            val moved = edit.femaleShift != null && edit.femaleShift != obj.femaleShift
+            if (after == obj.options && params == obj.params && name == obj.name && !flag && !moved) {
                 println("obj $id ${obj.name}: ${obj.options} (unchanged)")
                 continue
             }
             var bytes = Obj.decode(id, obj.withOptions(after)).withParams(params)
             if (name != obj.name) bytes = Obj.decode(id, bytes).withName(name!!)
             if (flag) bytes = Obj.decode(id, bytes).withStockMarket()
+            if (moved) bytes = Obj.decode(id, bytes).withFemaleShift(edit.femaleShift!!)
             val check = Obj.decode(id, bytes)
             check(check.options == after && check.params == params && check.name == name) { "obj $id: re-encoding" }
-            fun rest(o: Obj) = o.rest().filter { !it.startsWith("249:") && !it.startsWith("2:") && !it.startsWith("65:") }
-            check(rest(check) == rest(obj)) { "obj $id: re-encoding changed more than its name, options, params and exchange flag" }
+            fun rest(o: Obj) = o.rest().filter { !it.startsWith("249:") && !it.startsWith("2:") && !it.startsWith("65:") && !(moved && it.startsWith("126:")) }
+            check(rest(check) == rest(obj)) { "obj $id: re-encoding changed more than its name, options, params, exchange flag and woman's shift" }
             changed[id] = bytes
-            println("obj $id ${obj.name}: ${obj.options} -> $after" + (if (params != obj.params) ", params ${edit.params}" else "") + (if (name != obj.name) ", named $name" else "") + if (flag) ", on the exchange" else "")
+            println("obj $id ${obj.name}: ${obj.options} -> $after" + (if (params != obj.params) ", params ${edit.params}" else "") + (if (name != obj.name) ", named $name" else "") + (if (flag) ", on the exchange" else "") + if (moved) ", the woman's moved ${obj.femaleShift} -> ${edit.femaleShift}" else "")
         }
         if (dryRun || changed.isEmpty()) {
             println(if (dryRun) "dry run: ${changed.size} objs would change" else "no objs to change")

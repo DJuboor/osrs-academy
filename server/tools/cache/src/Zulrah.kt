@@ -5,8 +5,8 @@ package academy.cache
  * priestesses, the sacrificial boat and the toxic cloud, its projectiles, the drops and what they make. Models and
  * animations come from OSRS's cache (server/tools/cache/osrs/<id>.dat and seq<id>/, read out of a RuneLite jagexcache);
  * the boat (5280), the cloud (4086) and the mutagens' vial (2705) are the same models in 530's cache and are used as they are.
- * Ids: npcs 8720-8727, objs 15700-15726, models 51200-51270, seqs 11300-11320, framesets 2830-2845, framebases 2530-2538,
- * spotanims 2040-2046, locs 44700-44702 and 44704.
+ * Ids: npcs 8720-8727, objs 15700-15726, models 51200-51271, seqs 11300-11321, framesets 2830-2846, framebases 2530-2539,
+ * spotanims 2040-2047, locs 44700-44702 and 44704.
  */
 
 /** OSRS model ids by the 530 model they become. */
@@ -30,6 +30,7 @@ private val OSRS_MODELS = mapOf(
     51265 to 19215, 51266 to 19216, 51267 to 29195, 51268 to 29199, 51269 to 29196, 51270 to 29200, // the charged helms' heads in dialogue: serpentine, tanzanite, magma, male and female
     51250 to 20390, 51251 to 11221, 51252 to 26593, // Zulrah's projectile orb, cloud orb, magic blast
     51253 to 20823, 51254 to 20824, 51255 to 20825, // the swamp trident's cast, impact and projectile
+    51271 to 29421, // the toxic blowpipe's special's projectile
 )
 
 val ZULRAH_MODELS = OSRS_MODELS.map { (id, osrs) -> NewModel(id, osrs) }
@@ -57,6 +58,7 @@ val ZULRAH_ANIMS = listOf(
     OsrsAnim(11318, osrs = 5462, frameset = 2843, base = 2536), // its projectile
     OsrsAnim(11319, osrs = 5061, frameset = 2844, base = 2537), // the toxic blowpipe's shot (OSRS's player framebase 0)
     OsrsAnim(11320, osrs = 1261, frameset = 2845, base = 2538), // the toxic cloud's swirl
+    OsrsAnim(11321, osrs = 876, frameset = 2846, base = 2539), // the toxic blowpipe's special's projectile
 )
 
 val ZULRAH_NPCS = listOf(
@@ -95,9 +97,11 @@ val ZULRAH_OBJS = listOf(
     NewObj(15701, from = 6571, name = "Tanzanite fang", options = listOf(null, null, null, "Dismantle", "Drop"), stockMarket = true, value = 110000,
         osrs = look(51211, -1, -1, zoom = 1411, xan = 202, yan = 1939, zan = 1818, xoff = -4, yoff = -8)),
     NewObj(15702, from = 861, name = "Toxic blowpipe (empty)", options = listOf(null, null, null, "Dismantle", "Drop"), wearable = true, stockMarket = true, value = 120000,
-        osrs = look(51212, 51213, 51214, zoom = 1158, xan = 768, yan = 189, xoff = -7, yoff = 4)),
+        osrs = look(51212, 51213, 51214, zoom = 1158, xan = 768, yan = 189, xoff = -7, yoff = 4)
+            .copy(maleShift = OSRS_WEAPON_MAN, femaleShift = Triple(-2, -5, 6))),
     NewObj(15703, from = 861, name = "Toxic blowpipe", options = listOf(null, "Wield", "Check", "Unload", "Uncharge"), wearable = true, value = 120000,
-        osrs = look(51215, 51216, 51216, zoom = 1158, xan = 768, yan = 189, xoff = -7, yoff = 4)),
+        osrs = look(51215, 51216, 51216, zoom = 1158, xan = 768, yan = 189, xoff = -7, yoff = 4)
+            .copy(maleShift = OSRS_WEAPON_MAN, femaleShift = OSRS_WEAPON_WOMAN)),
     NewObj(15704, from = 6571, name = "Magic fang", options = listOf(null, null, null, "Dismantle", "Drop"), stockMarket = true, value = 102000,
         osrs = look(51217, -1, -1, zoom = 1095, xan = 579, yan = 1832, xoff = 7)),
     NewObj(15705, from = 1403, name = "Trident of the swamp", options = listOf(null, "Wield", "Check", "Uncharge", "Drop"), wearable = true, value = 78500,
@@ -152,7 +156,7 @@ val ZULRAH_LOCS = listOf(
     NewLoc(44704, from = 26578, name = "Zul-andra teleport", options = listOf("Teleport", null, null, null, null), models = listOf(51232), interactive = true),
 )
 
-/** OSRS's spotanims 1044-1047 (Zulrah) and 665, 1040, 1042 (the swamp trident) at 2040-2046. */
+/** OSRS's spotanims 1044-1047 (Zulrah), 665, 1040, 1042 (the swamp trident) and 1043 (the toxic blowpipe's special) at 2040-2047. */
 val ZULRAH_SPOTS = listOf(
     NewSpot(2040, model = 51250, anim = 11313, ambient = 20, recolour = mapOf(22476 to 30608, 25511 to 30236)), // Zulrah's ranged orb
     NewSpot(2041, model = 51251, anim = 11314, ambient = 30, recolour = mapOf(22476 to 30608, 25511 to 30236)), // the toxic cloud orb
@@ -161,6 +165,7 @@ val ZULRAH_SPOTS = listOf(
     NewSpot(2044, model = 51253, anim = 11316, recolour = mapOf(43270 to 33558, 43038 to 33438)), // the swamp trident's cast
     NewSpot(2045, model = 51255, anim = 11318, recolour = mapOf(43270 to 33558, 43038 to 33438)), // its projectile
     NewSpot(2046, model = 51254, anim = 11317, recolour = mapOf(43051 to 33558, 43038 to 33438, 4 to 29985)), // its impact
+    NewSpot(2047, model = 51271, anim = 11321), // Toxic Siphon's projectile
 )
 
 /**

@@ -49407,6 +49407,7 @@
     "equip_audio": "2244",
     "equipment_slot": "3",
     "ge_buy_limit": "1000",
+    "requirements": "{4,40}",
     "shop_price": "624",
     "tradeable": "true",
     "weapon_interface": "18"
@@ -115629,7 +115630,7 @@
     "equip_audio": "2248",
     "has_special": "true",
     "lendable": "true",
-    "render_anim": "1928",
+    "render_anim": "1",
     "weapon_interface": "6"
   },
   {
@@ -122311,7 +122312,6 @@
     "durability": null,
     "equip_audio": "2244",
     "equipment_slot": "3",
-    "render_anim": "1381",
     "requirements": "{4,20}",
     "shop_price": "1000",
     "weapon_interface": "18"
@@ -122329,7 +122329,6 @@
     "durability": null,
     "equip_audio": "2244",
     "equipment_slot": "3",
-    "render_anim": "1381",
     "requirements": "{4,20}",
     "shop_price": "10000",
     "weapon_interface": "18"
@@ -122347,7 +122346,6 @@
     "durability": null,
     "equip_audio": "2244",
     "equipment_slot": "3",
-    "render_anim": "1381",
     "requirements": "{4,20}",
     "shop_price": "10000",
     "weapon_interface": "18"
@@ -122365,7 +122363,6 @@
     "durability": null,
     "equip_audio": "2244",
     "equipment_slot": "3",
-    "render_anim": "1381",
     "requirements": "{4,20}",
     "shop_price": "10000",
     "weapon_interface": "18"
@@ -122730,7 +122727,8 @@
     "durability": null,
     "equip_audio": "2248",
     "equipment_slot": "3",
-    "render_anim": "1928",
+    "has_special": "true",
+    "render_anim": "1",
     "requirements": "{0,60}",
     "shop_price": "100000",
     "weapon_interface": "6",
@@ -122759,12 +122757,15 @@
     "attack_audios": "2500,0,2517,0",
     "attack_speed": "4",
     "bonuses": "8,67,-2,0,0,0,1,0,0,0,0,66,0,0,0",
+    "defence_anim": "397",
     "destroy": "true",
     "destroy_message": "Drop",
     "durability": null,
     "equip_audio": "2248",
     "equipment_slot": "3",
-    "render_anim": "1928",
+    "has_special": "true",
+    "render_anim": "1",
+    "requirements": "{0,60}",
     "shop_price": "60000",
     "weapon_interface": "6"
   },
@@ -130283,6 +130284,7 @@
     "equip_audio": "2232",
     "equipment_slot": "3",
     "ge_buy_limit": "40",
+    "has_special": "true",
     "lendable": "true",
     "requirements": "{0,60}",
     "tradeable": "true",
@@ -130964,6 +130966,7 @@
     "defence_anim": "424",
     "equip_audio": "2244",
     "equipment_slot": "3",
+    "has_special": "true",
     "requirements": "{4,75}",
     "tradeable": "false",
     "two_handed": "true",
