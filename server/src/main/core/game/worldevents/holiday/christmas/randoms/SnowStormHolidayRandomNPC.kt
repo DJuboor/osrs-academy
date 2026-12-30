@@ -11,6 +11,7 @@ import org.rs09.consts.NPCs
 import org.rs09.consts.Sounds
 
 class SnowStormHolidayRandomNPC : HolidayRandomEventNPC(NPCs.SNOW_6740) {
+    override val comes get() = false // academy
     private lateinit var snowTwoNPC: NPC
     private lateinit var snowThreeNPC: NPC
     private lateinit var snowFourNPC: NPC

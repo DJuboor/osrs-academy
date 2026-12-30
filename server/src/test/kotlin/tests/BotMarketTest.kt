@@ -57,6 +57,34 @@ import java.io.File
         assertEquals(1, BotMarket.buyFrom(offer(Items.DRAGON_LONGSWORD_1305, 1, 1, true, uid = 4343)), "another account has its own cap")
     }
 
+    /** A host's margin: whatever the stock and the item's trade, bought at 20% over the guide or more, sold at 20% under it or less. */
+    @Test fun aHostsMarginKeepsTheBotsOffTheGuide() {
+        val items = listOf(Items.YEW_LOGS_1515, Items.SHARK_385, Items.NATURE_RUNE_561, Items.DRAGON_BONES_536, Items.RUNE_PLATEBODY_1127, Items.DRAGON_LONGSWORD_1305)
+        items.forEach { PriceIndex.allowItem(it) }
+        fun off(item: Int, stock: Int): Pair<Double, Double> {
+            val g = PriceIndex.getValue(item)
+            return BotMarket.sells(item, g, true, stock)!!.toDouble() / g to BotMarket.buys(item, g, true, stock)!!.toDouble() / g
+        }
+        assertEquals(true, items.any { off(it, 5_000).first < 1.19 }, "without one the book sells closer to the guide")
+        core.ServerConstants.GE_BOT_MARGIN = 20
+        try {
+            for (item in items) for (stock in listOf(0, 1, 50, 5_000, 200_000)) {
+                val (ask, bid) = off(item, stock)
+                val g = PriceIndex.getValue(item).toDouble()
+                assertEquals(true, ask >= 1.2 - 1 / g, "$item sold at $ask of its guide with $stock in stock")
+                assertEquals(true, bid <= 0.8, "$item bought at $bid of its guide with $stock in stock")
+            }
+            // the trades themselves, not only the quotes
+            val g = PriceIndex.getValue(Items.YEW_LOGS_1515)
+            val sale = offer(Items.YEW_LOGS_1515, 10, 1, true, uid = 4501)
+            assertEquals(10, BotMarket.buyFrom(sale))
+            assertEquals(10 * (g * 0.8).toInt(), sale.totalCoinExchange)
+            assertEquals(0, BotMarket.sellBook(offer(Items.YEW_LOGS_1515, 10, (g * 1.2).toInt() - 1, false, uid = 4502)), "sold under the margin")
+            val q = platform.bots.BotTrade.quote(Items.YEW_LOGS_1515)
+            assertEquals(true, q.sell >= g * 1.2 && q.buy <= g * 0.8, "a world bot's own trade: ${q.buy} and ${q.sell} about $g")
+        } finally { core.ServerConstants.GE_BOT_MARGIN = 0 }
+    }
+
     @Test fun aLoginsCharactersShareOneHourlyCap() {
         // one an hour of a dear rare, and a handful of a valuable, for the login, however many characters sell
         platform.market.LimitHolder.record(4402, 4401)

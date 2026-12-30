@@ -38,6 +38,9 @@ abstract class RandomEventNPC(id: Int) : NPC(id) {
     var initialized = false
     var finalized = false
     var ticksLeft = secondsToTicks(180)
+    /** academy: it comes to a player it can't walk to ([EventFollow]). The ones that only fight, and those rooted to their spot, don't. */
+    open val comes: Boolean get() = true
+    private val following = EventFollow(this)
     private val combatBracket = intArrayOf(10, 20, 40, 60, 90)
 
     open fun create(player: Player, loot: WeightBasedTable? = null, type: String = ""): RandomEventNPC {
@@ -45,7 +48,7 @@ abstract class RandomEventNPC(id: Int) : NPC(id) {
         if (event is MysteriousOldManNPC) event.type = type
         event.loot = loot
         event.player = player
-        event.spawnLocation = RegionManager.getSpawnLocation(player, this)
+        event.spawnLocation = EventFollow.beside(player, this) // academy: on the player's side of a fence
         setAttribute(event, "spawned-by-ame", true)
         return event
     }
@@ -81,15 +84,19 @@ abstract class RandomEventNPC(id: Int) : NPC(id) {
         if (!pulseManager.hasPulseRunning() && !finalized) {
             follow()
         }
-        if (!player.isActive || !player.location.withinDistance(location, 10)) {
+        if (!player.isActive || outrun()) {
             terminate()
         }
         if (!finalized && RandomEventPlaces.walkedInto(player)) { terminate(); return } // into a quest place or up to a bank, the event leaves
+        if (!finalized && initialized && comes) following.tick(player)
         if (ticksLeft <= 0 && initialized) {
             onTimeUp()
             initialized = false
         }
     }
+
+    /** academy: the player has left it behind for good. */
+    protected fun outrun(): Boolean = if (comes) following.outrun(player) else !player.location.withinDistance(location, EventFollow.RANGE)
 
     override fun init() {
         initialized = true

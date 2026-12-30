@@ -11,6 +11,7 @@ import core.tools.secondsToTicks
 import org.rs09.consts.NPCs
 
 class StrangePlantNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.STRANGE_PLANT_407) {
+    override val comes get() = false // academy
     private val strangePlantGrowAnim = Animation(348)
     private val strangePlantTransformAnim = Animation(351)
     private val strangePlantPickedAnim = Animation(350)

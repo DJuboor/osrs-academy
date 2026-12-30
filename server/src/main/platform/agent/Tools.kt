@@ -837,8 +837,10 @@ object Tools {
                 "skilling_like_slayer" to core.ServerConstants.SKILLING_LIKE_SLAYER,
                 "skilling_points_least" to core.ServerConstants.SKILLING_POINTS_LEAST, "skilling_points_easier" to core.ServerConstants.SKILLING_POINTS_EASIER,
                 "satchel_thieving" to core.ServerConstants.SATCHEL_THIEVING, "satchel_bonus_max" to core.ServerConstants.SATCHEL_BONUS_MAX,
+                "ge_bot_margin" to core.ServerConstants.GE_BOT_MARGIN,
                 "osrs_random_rewards" to core.ServerConstants.OSRS_RANDOM_REWARDS,
                 "osrs_loot_odds" to core.ServerConstants.OSRS_LOOT_ODDS,
+                "osrs_barrows_chest" to core.ServerConstants.OSRS_BARROWS_CHEST,
                 "hunter_osrs_pace" to core.ServerConstants.HUNTER_OSRS_PACE,
                 "tasks_in_person" to core.ServerConstants.TASKS_IN_PERSON, // the wiki's pages on gems, rings and helmets follow it
                 "item_values" to platform.market.Values.version, "alch_payout_cap" to platform.market.BotMarket.PAYOUT_CAP,
