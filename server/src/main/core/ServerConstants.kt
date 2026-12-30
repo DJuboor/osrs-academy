@@ -452,6 +452,11 @@ class ServerConstants {
          *  source engine's, whose creatures seldom make for a trap */
         @JvmField
         var HUNTER_OSRS_PACE = false
+        /** academy: whether every staff power is an administrator's alone (world.admin_only_powers; platform.live.AdminOnly): a
+         *  moderator has a crown and a player's rights, and players are shown no commands; off, moderators mute, ban and
+         *  teleport to players, and so does every character of a staff login */
+        @JvmField
+        var ADMIN_ONLY_POWERS = false
         /** academy: the staff portal's Player reports tab (world.player_reports): an administrator reads the world's bug
          *  reports and feature requests from its outbox and marks them handled (platform.live.PlayerReports), for a host
          *  whose reports stay on it (no reports_s3) */

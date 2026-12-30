@@ -405,7 +405,7 @@ public final class AcademyChat {
 	/** The commands matching a "/" input: the name being typed, or the command whose arguments are being typed. */
 	static java.util.List<String[]> matches(String input) {
 		java.util.List<String[]> out = new java.util.ArrayList<>();
-		if (!input.startsWith("/")) {
+		if (!input.startsWith("/") || AcademyStaff.hidden()) { // no list for a player where the commands are not shown
 			return out;
 		}
 		String typedText = input.substring(1).toLowerCase();
@@ -502,11 +502,14 @@ public final class AcademyChat {
 				break;
 			}
 		}
+		if (word.equals("help") && AcademyStaff.hidden()) {
+			known = null;
+		}
 		if (known == null && inClan.getAsBoolean()) {
 			return false;
 		}
 		if (known == null) {
-			say.accept("Unknown command: /" + word.replace('<', '(').replace('>', ')') + " (try /help)");
+			say.accept("Unknown command: /" + word.replace('<', '(').replace('>', ')') + (AcademyStaff.hidden() ? "" : " (try /help)"));
 		} else if (known[3].equals("c")) {
 			runClient(word, args);
 		} else if (word.equals("route") && (args.equalsIgnoreCase("clue") || args.equalsIgnoreCase("clue wild"))) {

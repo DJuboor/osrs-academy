@@ -267,7 +267,7 @@ object PacketProcessor {
                 // academy: "/copilot ..." (or "/mcp ...") said in chat is a co-pilot command, not chat
                 if (channel == null) Regex("^/(?:copilot|mcp)(?:\\s+([\\s\\S]*))?$", RegexOption.IGNORE_CASE).find(pkt.message.trim())?.let { return platform.agent.Copilot.command(pkt.player, it.groupValues[1]) }
                 // academy: and a player command said in chat (a client without the "/" list) runs, muted or not
-                if (channel == null && PlayerCommands.known(pkt.message)) return PlayerCommands.run(pkt.player, pkt.message)
+                if (channel == null && PlayerCommands.known(pkt.message, pkt.player)) return PlayerCommands.run(pkt.player, pkt.message)
                 // academy: a muted or flooding player's message goes nowhere; the rest is delivered through the chat filter (platform.live.Moderation)
                 @Suppress("NAME_SHADOWING") val pkt = pkt.copy(message = platform.live.Moderation.chat(pkt.player, pkt.message) ?: return)
                 if (pkt.player.details.isMuted)

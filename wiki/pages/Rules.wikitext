@@ -38,7 +38,7 @@ You must be 13 or older to play. One person may have several accounts.
 # Click '''Report Abuse''' under the chat box.
 # Type the player's name.
 # Choose the rule they broke.
-The world attaches what that player last said in public and clan chat, and any private messages they sent you, so there is nothing to copy down. Messages they sent to other players are not included. You can send one report a minute, and one an hour about the same player. Reports are read by the <!--worlds-->worlds' <!--/worlds--><!--one-world-->world's <!--/one-world-->moderators and stay on the game's own machine.
+The world attaches what that player last said in public and clan chat, and any private messages they sent you, so there is nothing to copy down. Messages they sent to other players are not included. You can send one report a minute, and one an hour about the same player. Reports are read by the <!--worlds-->worlds' <!--/worlds--><!--one-world-->world's <!--/one-world-->⟦when admin_only_powers⟧administrators⟦else⟧moderators⟦end⟧ and stay on the game's own machine.
 
 If someone is only annoying you, add them to your '''ignore list''': you will no longer see their chat or private messages.
 
@@ -46,10 +46,13 @@ If someone is only annoying you, add them to your '''ignore list''': you will no
 Slurs and strong language are starred out before anyone sees them, and a name containing one cannot be registered. Sending many messages in a few seconds drops the extra ones.
 
 == Moderators ==
-Moderators are players chosen by the <!--worlds-->worlds' <!--/worlds--><!--one-world-->world's <!--/one-world-->owner; a silver crown shows beside their name in chat, and a gold crown beside an administrator's. They can:
+Moderators are players chosen by the <!--worlds-->worlds' <!--/worlds--><!--one-world-->world's <!--/one-world-->owner; a silver crown shows beside their name in chat, and a gold crown beside an administrator's. ⟦when admin_only_powers⟧A moderator's crown gives no powers: they play as everyone does. Only an administrator can:
 * '''Mute''' a player: the player can still play, but not use public, clan or private chat until the mute ends.
 * '''Kick''' a player from the game.
-* '''Ban''' an account for a time; an administrator can ban one for good, and ban the address it plays from.
+* '''Ban''' an account, for a time or for good, or the address it plays from.⟦else⟧They can:
+* '''Mute''' a player: the player can still play, but not use public, clan or private chat until the mute ends.
+* '''Kick''' a player from the game.
+* '''Ban''' an account for a time; an administrator can ban one for good, and ban the address it plays from.⟦end⟧
 A banned account's login says it is banned and sends its player to the Account page of the website, which shows the ban's reason and when it ends<!--ai-->; a player's own AI is told both when it logs in<!--/ai-->. A mute or ban for a time ends by itself.
 
 == Gambling ==

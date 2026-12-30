@@ -89,7 +89,9 @@ object Staff {
     /** The portal's actions: the Player reports tab's too where world.player_reports is on, and the Players, Bot watch and Gold tabs' where world.staff_tools is. */
     val ACTIONS: Map<String, Action> get() = OWN + (if (ServerConstants.PLAYER_REPORTS) PlayerReports.ACTIONS else emptyMap()) + (if (StaffTools.on) StaffTools.ACTIONS else emptyMap())
     /** The least role each action needs. */
-    val MAY get() = ACTIONS.mapValues { it.value.need }
+    val MAY get() = ACTIONS.mapValues { need(it.value) }
+    /** The least role [a] needs here: an administrator where the staff powers are theirs alone ([AdminOnly]). */
+    private fun need(a: Action) = if (AdminOnly.on) maxOf(2, a.need) else a.need
     /** What an owner or administrator who must add a second step is still answered. */
     private val BEFORE = setOf("me", "totp_begin", "totp_confirm", "passkey_begin", "passkey_add")
     /** The actions that read and write only the accounts' database, or wait on the game thread themselves: never run on it. */
@@ -169,7 +171,7 @@ object Staff {
     }
 
     /** Whether [p] may go to a player by name: its account or its login is staff's, and a person is at the controls. */
-    fun mayTeleport(p: Player): Boolean = !p.isArtificial && !platform.agent.Copilot.driven(p.details) &&
+    fun mayTeleport(p: Player): Boolean = !AdminOnly.hidden(p) && !p.isArtificial && !platform.agent.Copilot.driven(p.details) &&
         (p.details.rank != Rights.REGULAR_PLAYER || p.getAttribute(CROWN, 0) > 0 && role(Characters.accountOf(p)) > 0)
 
     /** The games whose way out takes what a player carries, or that no one may join part way. */
@@ -413,11 +415,11 @@ object Staff {
     private fun controls(): Map<String, Any?> {
         fun text(s: String) = s.replace("<lt>", "<").replace("<gt>", ">").takeIf { it != "UNDOCUMENTED" }.orEmpty()
         return mapOf("ok" to true, "world" to GameWorld.settings?.worldId,
-            "playerCommands" to ServerConstants.PLAYER_COMMANDS, "open" to (GameWorld.settings?.isDevMode == true || ServerConstants.I_AM_A_CHEATER),
+            "playerCommands" to (ServerConstants.PLAYER_COMMANDS && !AdminOnly.on), "open" to (!AdminOnly.on && (GameWorld.settings?.isDevMode == true || ServerConstants.I_AM_A_CHEATER)),
             "commands" to CommandMapping.getCommands().sortedWith(compareBy({ it.privilege.ordinal }, { it.name })).map {
-                mapOf("name" to it.name, "who" to ROLES[it.privilege.ordinal], "staff" to it.staff, "usage" to text(it.usage), "what" to text(it.description)) },
+                mapOf("name" to it.name, "who" to ROLES[if (AdminOnly.on && it.name !in AdminOnly.PLAYERS) 2 else it.privilege.ordinal], "staff" to it.staff, "usage" to text(it.usage), "what" to text(it.description)) },
             "operator" to Moderation.OPERATOR.map { (a, o) -> mapOf("action" to a, "usage" to o.first, "what" to o.second) },
-            "portal" to ACTIONS.map { (a, x) -> mapOf("action" to a, "who" to ROLES[x.need], "what" to x.what) })
+            "portal" to ACTIONS.map { (a, x) -> mapOf("action" to a, "who" to ROLES[need(x)], "what" to x.what) })
     }
 
     /** The latest reports, newest first, each `open` until a [HANDLES] line about its player follows it in the log. */

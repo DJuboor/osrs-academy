@@ -69,6 +69,7 @@ defaults:
   osrs_barrows_chest: true           # the Barrows chest's runes and rarer loot by the combat levels killed, as in OSRS; nothing for killing nothing
   optional_random_events: true       # a random event that waits for you leaves after a minute if you ignore it, and can be dismissed; nobody is punished
   hunter_osrs_pace: true             # Hunter at the real game's pace: a set trap draws nearby creatures in, caught ones are back sooner, a deadfall stands beside other traps
+  admin_only_powers: true            # moderators have a crown and nothing else; commands, teleporting to a player and the staff portal are an administrator's, and players are shown no commands
   player_reports: true               # the staff portal's Player reports tab: the world's bug reports and ideas, kept on this host
   staff_tools: true                  # its Overview, Players, Bot watch and Gold tabs: who needs a look, account controls, likely bots flagged, whose wealth came from where
   new_account_posts: false           # true: each new account and character to a staff-only Discord channel, coloured by how many share its address

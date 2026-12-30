@@ -74,7 +74,7 @@ public class PlayerDetails {
 	 */
 	public Rights getRights() {
 		if (accountInfo.getRights() != 0 && platform.agent.Copilot.driven(this)) return Rights.REGULAR_PLAYER;
-		return Rights.values()[accountInfo.getRights()];
+		return Rights.values()[platform.live.AdminOnly.inForce(accountInfo.getRights())]; // a moderator's may be a crown alone
 	}
 
 	/** academy: the account's rank as shown (its crown), whoever drives it: [getRights] is what is in force. */
