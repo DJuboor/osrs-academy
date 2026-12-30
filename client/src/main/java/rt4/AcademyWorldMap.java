@@ -269,9 +269,12 @@ public final class AcademyWorldMap {
 	/** What the window has over its map now (the overview, the list of maps): nothing may be drawn there. */
 	public static List<Rectangle> covers() {
 		if (!open) {
-			return java.util.Collections.emptyList();
+			return clearAt == null ? java.util.Collections.emptyList() : java.util.Collections.singletonList(clearAt);
 		}
 		List<Rectangle> out = new ArrayList<>();
+		if (clearAt != null) {
+			out.add(clearAt);
+		}
 		if (overviewAt != null) {
 			out.add(overviewAt);
 		}
@@ -452,7 +455,7 @@ public final class AcademyWorldMap {
 
 	private static boolean onMap(int px, int py) {
 		return px >= mapX && py >= mapY && px < mapX + mapW && py < mapY + mapH && (overviewAt == null || !overviewAt.contains(px, py))
-			&& (listAt == null || !listAt.contains(px, py));
+			&& (listAt == null || !listAt.contains(px, py)) && (clearAt == null || !clearAt.contains(px, py));
 	}
 
 	private static int step() {
@@ -664,6 +667,9 @@ public final class AcademyWorldMap {
 		quiet = false;
 		if (!over()) {
 			globe();
+			if (!open && fullScreen()) {
+				fullScreenMenu();
+			}
 			return;
 		}
 		for (int i = MiniMenu.size - 1; i >= 1; i--) {
@@ -682,7 +688,77 @@ public final class AcademyWorldMap {
 		}
 		if (MiniMenu.size == 1 && VarpDomain.mouseButtons != 1 && onMap(px, py) && map != null) {
 			rightClick(px, py);
+		} else if (onMap(px, py) && map != null && onRouteEnd(px, py)) {
+			clearRow();
+			AcademyMenu.promote(MiniMenu.size - 2); // under what a left click there does
 		}
+	}
+
+	/** The full screen's: its button, and a right-click on the route's end. */
+	private static void fullScreenMenu() {
+		int px = Mouse.lastMouseX, py = Mouse.lastMouseY;
+		Rectangle on = clearAt == null ? null : WorldMap.academyViewArea();
+		if (on == null) {
+			return;
+		}
+		if (clearAt.contains(px, py)) {
+			clearRow();
+		} else if (on.contains(px, py) && onRouteEnd(px, py)) {
+			quiet = MiniMenu.size == 1;
+			clearRow();
+			if (!quiet) {
+				AcademyMenu.promote(MiniMenu.size - 2);
+			}
+		}
+	}
+
+	// ---- the route on show ----
+
+	private static final String CLEAR_ROUTE = "Clear route";
+	private static final int CLEAR_W = 82, CLEAR_H = 24;
+	private static java.util.function.Supplier<int[]> routeEnd;
+	private static Runnable clearRoute;
+	private static Rectangle clearAt; // the button, while a route is drawn on the map
+
+	/** Where the Route Planner's route ends (world tile {x, y, plane}; it gives null while there is none), and what takes it away. */
+	public static void route(java.util.function.Supplier<int[]> end, Runnable clear) {
+		routeEnd = end;
+		clearRoute = clear;
+	}
+
+	/** Has the world forget the route. */
+	public static void routeOff() {
+		AcademyChat.runCommand("/route off");
+	}
+
+	private static int[] routeEnd() {
+		return routeEnd == null ? null : routeEnd.get();
+	}
+
+	/** On the dot the route ends in. */
+	private static boolean onRouteEnd(int px, int py) {
+		int[] end = routeEnd();
+		Point p = end == null ? null : WorldMap.academyToCanvas(end[0], end[1], end[2]);
+		return p != null && Math.abs(px - p.x) <= 8 && Math.abs(py - p.y) <= 8;
+	}
+
+	private static void clearRow() {
+		row(CLEAR_ROUTE, null, clearRoute);
+	}
+
+	/** The button's place in the bottom left of a map's view; at its top where the overview is in the way. */
+	static Rectangle clearButton(Rectangle on, Rectangle overview) {
+		Rectangle at = new Rectangle(on.x + 5, on.y + on.height - CLEAR_H - 5, CLEAR_W, CLEAR_H);
+		if (overview != null && overview.intersects(at)) {
+			at.y = on.y + 5;
+		}
+		return at;
+	}
+
+	private static void drawClear() {
+		boolean lit = in(clearAt.x, clearAt.y, CLEAR_W, CLEAR_H);
+		button(clearAt.x, clearAt.y, CLEAR_W, CLEAR_H, lit);
+		Fonts.p12Full.renderCenter(JagString.of(CLEAR_ROUTE), clearAt.x + CLEAR_W / 2, clearAt.y + 16, lit ? WHITE : ORANGE, 0);
 	}
 
 	// the rows of a right-click on the map itself: a left click there is a drag's
@@ -714,12 +790,15 @@ public final class AcademyWorldMap {
 		if (at != null) {
 			row("Route here", null, () -> AcademyChat.runCommand("/route " + at[0] + " " + at[1] + " " + at[2]));
 		}
+		if (onRouteEnd(px, py)) {
+			clearRow();
+		}
 		quiet = !rows.isEmpty();
 	}
 
 	/** The menu has only a right-click's rows now, which no left click does and the line of what one does leaves out. */
 	static boolean quiet() {
-		return quiet && open && MiniMenu.size > 1 && MiniMenu.actions[MiniMenu.size - 1] == ACTION;
+		return quiet && (open || fullScreen()) && MiniMenu.size > 1 && MiniMenu.actions[MiniMenu.size - 1] == ACTION;
 	}
 
 	/** RuneLite's option for one of its points, which stands on this window too. */
@@ -859,7 +938,20 @@ public final class AcademyWorldMap {
 	}
 
 	public static void draw() {
-		if (!open || Fonts.p11Full == null || Fonts.p12Full == null || Fonts.b12Full == null || fullScreen()) {
+		clearAt = null;
+		if (Fonts.p11Full == null || Fonts.p12Full == null || Fonts.b12Full == null) {
+			return;
+		}
+		if (fullScreen()) {
+			Rectangle on = open || routeEnd() == null ? null : WorldMap.academyViewArea();
+			if (on != null) {
+				clearAt = clearButton(on, null);
+				clearAt.x = on.x + (on.width - CLEAR_W) / 2; // its key opens over the left of the map, its overview over the right
+				drawClear();
+			}
+			return;
+		}
+		if (!open) {
 			return;
 		}
 		place();
@@ -879,6 +971,9 @@ public final class AcademyWorldMap {
 		mapH = h - 3 * BORDER - BAR;
 		drawnLoop = client.loop;
 		map = place == null ? null : AcademyWorldMapData.get(place);
+		if (map != null && !list && routeEnd() != null) {
+			clearAt = clearButton(new Rectangle(mapX, mapY, mapW, mapH), overview ? overviewAt : null);
+		}
 		AcademyDraw.setClip(mapX, mapY, mapX + mapW, mapY + mapH);
 		if (map == null) {
 			loading();
@@ -896,6 +991,10 @@ public final class AcademyWorldMap {
 		overviewAt = null;
 		if (overview && map != null) {
 			drawOverview();
+		}
+		if (clearAt != null) {
+			drawClear();
+			hit(clearAt.x, clearAt.y, CLEAR_W, CLEAR_H, CLEAR_ROUTE, null, clearRoute);
 		}
 		int cx = x + w - BORDER - 29, cy = y + 9;
 		sprite(in(cx, cy, 26, 23) ? CLOSE_OVER : CLOSE, cx, cy);
