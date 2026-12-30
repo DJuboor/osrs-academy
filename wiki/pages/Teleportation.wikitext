@@ -8,7 +8,7 @@ The quickest to get:
 * The '''[[Construction cape]]''' and '''[[Max cape]]''', and a house with a portal nexus and jewellery box: see [[Optimal player-owned house]].
 
 == Rules for every teleport ==
-* '''Wilderness''': no teleport works above Wilderness level 20, except the [[Amulet of glory]], the [[Ring of slaying]] and the [[Gatherer's ring]], which work up to level 30.
+* '''Wilderness''': no teleport works above Wilderness level 20, except the [[Amulet of glory]], the [[Ring of slaying]], the [[Gatherer's ring]] and the Pharaoh's sceptre, which work up to level 30.
 * '''Teleblock''' stops every teleport, including home teleports.
 * Some places (minigames, cutscenes) forbid teleporting.
 * '''Quests''': a teleport that names a quest needs it finished.<!--worlds--> On Express every quest is done as you leave Tutorial Island.<!--/worlds-->

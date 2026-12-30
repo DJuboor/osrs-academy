@@ -7,7 +7,7 @@ The '''Barrows brothers''' are six brothers buried in the mounds of the [[Barrow
 |-
 | Ahrim the Blighted || Magic || 98 || 100 || 25 || 5 ticks || '''Blighted aura''': a spell that lands has a 25% chance to lower the target's Strength by 5.
 |-
-| Dharok the Wretched || Melee || 115 || 100 || 60 || 7 ticks || '''Wretched strength''': your melee max hit grows by 1% for every hitpoint you are below your Hitpoints level: at 1 hitpoint of 99, nearly twice as hard.
+| Dharok the Wretched || Melee || 115 || 100 || 60 || 7 ticks || '''Wretched strength''': your melee max hit grows with every hitpoint you are below your Hitpoints level: at 1 hitpoint of 99 nearly twice as hard, at 1 of 70 about half as hard again.
 |-
 | Guthan the Infested || Melee || 115 || 100 || 24 || 5 ticks || '''Infestation''': a hit has a 25% chance to heal you by its damage.
 |-

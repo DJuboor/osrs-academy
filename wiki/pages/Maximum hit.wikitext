@@ -14,7 +14,7 @@ A hit can never be bigger than the target's remaining [[Hitpoints]]: it is trimm
 # Add 8.
 # Multiply by a set bonus: full [[Void Knight equipment]] gives x1.1 (melee), x1.2 (ranged) or x1.3 (magic). Round down.
 # Multiply by (your equipment's attack bonus for that style + 64). For melee the bonus is the one your style uses: stab, slash or crush.
-# Melee only: x1.15 with a [[Salve amulet]] (x1.2 for the enchanted one) against undead, otherwise x1.1667 with a [[Black mask]] or slayer helmet against your current [[Slayer]] task.
+# Melee only: x1.1667 with a [[Salve amulet]] (x1.2 for the enchanted one) against undead, otherwise x1.1667 with a [[Black mask]] or slayer helmet against your current [[Slayer]] task.
 
 '''The defence roll''' (a player being attacked): Defence level plus prayer bonus, +3 on Defensive or Long range style (+1 on Controlled), +8, times (your defence bonus against that style + 64). Against magic, the level used is 70% of your Magic level plus 30% of your Defence level, +8.
 
@@ -37,7 +37,9 @@ So doubling your roll over theirs lands about 75% of swings, and having half of 
 
 '''Example.''' 70 Strength, Aggressive, Dragon scimitar (+66 strength): 81 x 130 / 640 + 0.5 = 16.95, so a max hit of '''16'''. With Piety: (86 + 3 + 8) x 130 / 640 + 0.5 = 20.2, max hit '''20'''.
 
-'''Dharok's''' set multiplies effective Strength by 1 + (Hitpoints lost / 100). At 99 Hitpoints with 1 left, that is x1.98. In Old School the bonus is scaled by your maximum Hitpoints; here it is a flat 1% per Hitpoint lost.
+'''Dharok's''' set multiplies effective Strength by 1 + (Hitpoints lost / 100) x (your Hitpoints level / 100), as in Old School. At 99 Hitpoints with 1 left, that is x1.97; at 70 with 1 left, x1.48.
+
+'''Silverlight''' and '''[[Darklight]]''' have x1.6 accuracy and damage against demons. The '''Gadderhammer''' hits [[Loar Shade|shades]] a quarter harder, or twice as hard one time in twenty.
 
 '''Monsters:''' floor(0.5 + (Strength + 9) x (strength bonus + 64) / 640).
 

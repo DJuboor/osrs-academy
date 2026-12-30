@@ -5,11 +5,11 @@ The '''toxic blowpipe''' is a two-handed ranged weapon that fires darts very fas
 {| class="wikitable"
 ! Ranged attack !! Ranged strength !! Attack speed !! Range !! Needs
 |-
-| +30 || +20, plus the loaded dart's || 3 ticks; 2 on Rapid || 5 tiles; 7 on Longrange || 75 Ranged
+| +30 || +20, plus the loaded dart's || 3 ticks, 2 on Rapid; a tick slower on a player || 5 tiles; 7 on Longrange || 75 Ranged
 |}
 * Two-handed: no shield with it. Weighs 0.5 kg. It cannot be traded.
 * The dart it fires is not worn: the blowpipe holds up to 16,383 darts of one kind and up to 16,383 scales. A [[Dragon dart|dragon dart]] adds +20 ranged strength. Arrows or bolts worn in the ammunition slot add nothing to its hits.
-* It has no special attack in this world.
+* '''Special attack, Toxic Siphon''' (50% of the bar): one dart with twice the accuracy and half as much damage again. It heals you by half of what it rolled, even if the target had less left.
 
 == Firing it ==
 * Each shot uses a dart and, two times in three, a scale. Ava's devices save darts as they do for thrown darts.

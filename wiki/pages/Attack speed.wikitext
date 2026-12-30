@@ -27,7 +27,7 @@
 | 9 || {{World|attack_seconds|9}} || the [[Dark bow]]
 |}
 
-Each item page also shows its own attack speed in the "In this world" box. Exceptions to the families above: the god staves, the [[Ancient staff]], the [[Dramen staff]] and the Slayer's staff are 4 ticks; [[Ahrim's staff]] and Zuriel's staff are 6; the Hunters' crossbow and [[Karil's crossbow]] are 4.
+Each item page also shows its own attack speed in the "In this world" box. Exceptions to the families above: the god staves, the [[Ancient staff]], the [[Dramen staff]] and the Slayer's staff are 4 ticks; [[Ahrim's staff]] is 6, Statius's warhammer 5; the Hunters' crossbow and [[Karil's crossbow]] are 4.
 
 == Why it matters ==
 * '''Damage over time''' is roughly (hit chance x max hit / 2) divided by the attack delay. Compare weapons that way, not by max hit alone.

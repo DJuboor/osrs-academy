@@ -55,7 +55,7 @@ Every 2 ticks each active prayer drains 0.6 / (drain rate × (1 + Prayer bonus /
 A weapon's speed is the number of game ticks between attacks (4 for most one-handed weapons, unarmed included). The Rapid style takes one tick off. This world runs a {{World|tick_ms}} ms tick, and players here attack {{World|player_attack_speed}} times as fast as the listed speed, so speed 4 is an attack every {{World|attack_seconds|4}} seconds. Damage over time is max hit divided by speed: see [[Melee weapons]].
 
 == Bonuses that change outside the item ==
-* Salve amulet: +15% melee accuracy and max hit against undead (salve amulet (e) +20%). On a Slayer task, the slayer helmet and black mask multiply melee accuracy and max hit.
+* Salve amulet: +16.7% melee accuracy and max hit against undead (salve amulet (e) +20%). On a Slayer task, the slayer helmet and black mask multiply melee accuracy and max hit.
 * The Dragonfire shield gains 1 to every defence bonus except Magic per 20 charges.
 * No skillcape changes a bonus: every skillcape gives +9 to each defence (the trimmed cape also +4 Prayer), and their functions (Boost, teleports, the Defence cape's ring of life effect, the Ranging cape's accumulator and the rest) are on [[Skillcape]].
 

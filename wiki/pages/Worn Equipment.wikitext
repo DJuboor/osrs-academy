@@ -107,7 +107,7 @@ The equipment screen (Equipment Stats on the Worn Equipment tab) is laid out as 
 * '''Attack bonuses:''' Stab, Slash, Crush, Magic, Range.
 * '''Defence bonuses:''' Stab, Slash, Crush, Magic, Range, and Summoning.
 * '''Other bonuses:''' Melee strength, Ranged strength, Magic damage, Prayer.
-* '''Target-specific:''' Undead (+15% with a [[salve amulet]], +20% with the salve amulet (e)) and Slayer (the [[black mask]] or slayer helmet bonus while on task).
+* '''Target-specific:''' Undead (+16.7% with a [[salve amulet]], +20% with the salve amulet (e)) and Slayer (the [[black mask]] or slayer helmet bonus while on task).
 * '''Weapon speed:''' Base and Actual, in seconds at this world's tick (Actual is a tick faster on a rapid style).
 The numbers update as you change equipment. What each bonus does is on [[Equipment bonuses]].
 
