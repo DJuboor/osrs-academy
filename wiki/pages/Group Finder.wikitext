@@ -56,7 +56,7 @@ A kind that cannot fill the activity is greyed out with the reason: "not taught"
 * <!--ai-->An RL agent<!--/ai--><!--no-ai-->A trained bot<!--/no-ai--> comes in the boss's best kit and says in the group's channel what it is doing: "<!--ai-->RL agent<!--/ai--><!--no-ai-->Trained bot<!--/no-ai-->, fighting General Graardor: on my way.", "At the door, waiting for you.", "Going in.", "Restocking, back soon."
 * It waits on a tile of its own by the boss's door and goes in only once a person of the group is in the room. At the Kalphite King and Rise of the Six it follows a person into their lair. At God Wars it brings its own killcount each trip.
 * '''Private instances.''' At a boss's door anyone in the group can start a private instance of the room for its fee (see each boss's page). The rest of the group sees '''Join''' at the same door and pays nothing. <!--ai-->RL agents and bots<!--/ai--><!--no-ai-->Trained and scripted bots<!--/no-ai--> never pay: once a person of the group is inside the instance, they go in after them and fight there the same way they fight in the public room.
-* It never stands on another player's tile, and between kills it takes only its own drops and food nobody owns.
+* It never stands on another player's tile, and between kills it takes only its own drops and food nobody owns. Its share of the loot is its own: nobody else sees a valuable drop that falls to it.
 * After a trip, or a death, it restocks and comes back. A fight that fails is tried again.
 * It leaves only when the group ends, when a person takes its place, or when nobody has come to the door for 10 minutes.
 

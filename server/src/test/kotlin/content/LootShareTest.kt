@@ -2,6 +2,7 @@ package content
 
 import MockSession
 import TestUtils
+import content.system.groupfinder.RlMembers
 import core.game.ge.GEDB
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.drop.NPCDropTables
@@ -81,6 +82,22 @@ class LootShareTest {
         val pile = GroundItemManager.getItems().filter { it.id == Items.RUNE_SCIMITAR_1333 && !it.isRemoved && it.location == AT }
         assertEquals(1, pile.size, "on the ground where it dropped")
         assertTrue(pile[0].droppedBy(a) || pile[0].droppedBy(b), "for one of the LootSharers")
+    }
+
+    @Test fun aHiredMembersValuableDropsStayItsOwnAndAPersonsOpenToAll() {
+        platform.market.Values.apply()
+        val person = TestUtils.getMockPlayer("ls_person", rights = Rights.REGULAR_PLAYER).also { made.add(it); it.location = AT }
+        val hired = TestUtils.getMockPlayer("ls_hired", rights = Rights.REGULAR_PLAYER).also { made.add(it); it.location = AT }
+        val group = content.system.groupfinder.GroupFinder.Group(9_001, content.system.groupfinder.Activities.get("graardor")!!, "ls_person", clan("ls_hired", ClanRank.NONE))
+        RlMembers.runs[hired.name] = RlMembers.Run(group, hired.name).also { it.player = hired }
+        try {
+            val npc = monster()
+            fun drop(to: Player, item: Item) = NPCDropTables(npc.definition).createDrop(item, to, npc, AT)
+            for (p in listOf(person, hired)) { drop(p, Item(Items.BANDOS_TASSETS_11726)); drop(p, Item(Items.COINS_995, 200_000)); drop(p, Item(Items.BRONZE_DAGGER_1205)) }
+            fun kept(p: Player) = GroundItemManager.getItems().filter { it.location == AT && it.droppedBy(p) && it.isRemainPrivate }.map { it.id }.toSet()
+            assertEquals(setOf(Items.BANDOS_TASSETS_11726, Items.COINS_995), kept(hired), "its valuable drops are never everyone's; a cheap one opens as any")
+            assertEquals(emptySet<Int>(), kept(person), "a person's drops open to all after their private time")
+        } finally { RlMembers.runs.remove(hired.name) }
     }
 
     @Test fun aSharedCoinPileGoesIntoTheLootersInventoryWhenTheirGoldAccumulatorIsOn() {

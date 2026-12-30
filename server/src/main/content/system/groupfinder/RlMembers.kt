@@ -500,6 +500,14 @@ object RlMembers {
         return out
     }
 
+    /** [looter]'s [drop] from a kill, as it lands: a member's own valuable one (Drops.VALUABLE; coins by their number) stays
+     *  the member's until it is gone. */
+    @JvmStatic fun keeps(drop: core.game.node.item.GroundItem?, looter: Player?) {
+        if (drop == null || looter == null || runs[looter.name]?.player !== looter) return
+        val worth = if (drop.id == org.rs09.consts.Items.COINS_995) drop.amount.toLong() else platform.scaling.Drops.worth(drop)
+        if (worth >= platform.scaling.Drops.VALUABLE) drop.isRemainPrivate = true
+    }
+
     /** One take from the floor (game thread), while [p] stands alive and idle in [a]'s room between kills (its boss down,
      *  [lull]), with a free slot: food and potions first, the nearest, then its own loot by value; true
      *  when it went for one. A scripted step between kills, around the policy's fight. */

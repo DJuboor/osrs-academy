@@ -140,6 +140,7 @@ public final class NPCDropTables {
 		if (!item.getDefinition().isStackable() && item.getAmount() > 1) {
 			for (int i = 0; i < item.getAmount(); i++) {
 				GroundItem one = GroundItemManager.create(new Item(item.getId()), l, player);
+				content.system.groupfinder.RlMembers.keeps(one, player); // academy
 				if (one != null) platform.agent.Fights.INSTANCE.dropped(player, one); // academy: a fight session told to loot it picks each up
 			}
 			return;
@@ -166,6 +167,7 @@ public final class NPCDropTables {
 				return;
 			}
 			GroundItem groundItem = GroundItemManager.create(item, l, looter);
+			content.system.groupfinder.RlMembers.keeps(groundItem, looter); // academy: a Group Finder boss member's own
 			if (groundItem != null && looter != null) platform.agent.Fights.INSTANCE.dropped(looter, groundItem); // academy: a rare drop a full pack can't take stops a fight session
 			if(player instanceof AIPlayer) {
 				AIRepository.addItem(groundItem);
