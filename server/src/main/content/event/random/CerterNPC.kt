@@ -10,11 +10,12 @@ import core.api.setAttribute
 import core.api.utils.WeightBasedTable
 
 class CerterNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.GILES_2538) {
+    override val waits get() = true // academy
     lateinit var phrases: Array<String>
 
     override fun tick() {
         sayLine(this, phrases, true, true)
-        if (ticksLeft == 2) {
+        if (ticksLeft == 2 && !quiet) {
             lock(player, 2)
         }
         super.tick()

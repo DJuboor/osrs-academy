@@ -78,6 +78,7 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # osrs_random_rewards: true: random events pay what they pay in OSRS, and come every one to two hours, not 30 to 90 minutes
                                # osrs_loot_odds: true: master farmers, heroes, rogues, H.A.M. members, gnomes and the Fishing Trawler have OSRS's loot odds
                                # osrs_barrows_chest: true: the Barrows chest's runes and rarer loot by the combat levels killed, as in OSRS; nothing for killing nothing
+                               # optional_random_events: true: a random event that waits for you leaves after a minute if you ignore it, and can be dismissed; nobody is punished
                                # player_reports: true: the staff portal's Player reports tab, for reports kept on the host (no reports_s3)
                                # staff_tools: true: its Overview, Players, Bot watch and Gold tabs: who needs a look, account controls, likely bots flagged for staff,
                                # each player's net worth and where it came from

@@ -443,6 +443,10 @@ class ServerConstants {
          *  nothing for a player who killed nothing; off, every roll from the whole table */
         @JvmField
         var OSRS_BARROWS_CHEST = false
+        /** academy: whether a random event that waits to be spoken to can be ignored, as in OSRS (world.optional_random_events;
+         *  content.event.random.OptionalEvents): it leaves after a minute, or when dismissed; off, it waits three and then punishes */
+        @JvmField
+        var OPTIONAL_RANDOM_EVENTS = false
         /** academy: whether Hunter goes at the real game's pace (world.hunter_osrs_pace; content.skill.hunter.HunterPace): a set trap
          *  looks for creatures and draws them in, caught ones are back sooner, and a deadfall stands beside other traps; off, the
          *  source engine's, whose creatures seldom make for a trap */

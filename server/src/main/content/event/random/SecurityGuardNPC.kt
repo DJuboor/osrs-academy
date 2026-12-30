@@ -22,6 +22,7 @@ import org.rs09.consts.NPCs
  * high Defence, max hit 2, immune to poison, a quarter of the usual xp. His lines are the OSRS wiki's transcript's.
  */
 class SecurityGuardNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.SECURITY_GUARD_4375) {
+    override val waits get() = true // academy
     /** Ticks he has gone unanswered. */
     private var ignored = 0
 
@@ -35,6 +36,7 @@ class SecurityGuardNPC(override var loot: WeightBasedTable? = null) : RandomEven
     }
 
     private fun call() {
+        if (quiet && ignored >= CALL_TICKS * (CALLS.size - 1)) return // academy: no last word, no attack
         if (ignored >= CALL_TICKS * CALLS.size) return attack(player)
         if (ignored % CALL_TICKS == 0) sendChat(CALLS[ignored / CALL_TICKS].replace("@name", player.username))
         ignored++
