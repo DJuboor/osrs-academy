@@ -1380,11 +1380,7 @@ impl Fight {
             if self.m.next_double() < chance(r.melee_accuracy(), def, 2.0) {
                 hit = self.r.random((r.melee_max(1.1) as f64 * 1.1) as i32 + 1);
             }
-            let mm = &mut self.mobs[k];
-            let left = -update(&mut mm.lv[DEF], -hit, 0);
-            if left > 0 {
-                update(&mut mm.lv[STR], -left, 0);
-            }
+            crate::formulas::warstrike(&mut self.mobs[k].lv, hit);
         }
         let worn = self.p.equip.map(|s| if s.n > 0 { s.id } else { 0 });
         // DualWield: a roll of each hand, two hitsplats in one battle state
@@ -1503,7 +1499,7 @@ impl Fight {
         if self.mobs[k].hp <= 0 || self.mobs[k].died >= 0 {
             return;
         }
-        let est = crate::formulas::bolt(h.bolt, h.est, self.mobs[k].hp, &mut self.p.hp, self.p.fixed[HP], self.cfg.bolt_effects, &mut self.r);
+        let est = crate::formulas::bolt(h.bolt, h.est, self.mobs[k].hp, self.p.dynamic[RNG], crate::formulas::pearl_share(self.mobs[k].id), &mut self.p.hp, self.p.fixed[HP], self.cfg.bolt_effects, &mut self.r);
         for &e in if h.n > 0 { &h.ests[..h.n as usize] } else { std::slice::from_ref(&est) } {
             let damage = e.min(self.mobs[k].hp).max(0);
             if let Some(t) = self.tape.as_deref_mut() {

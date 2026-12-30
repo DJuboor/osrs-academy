@@ -285,7 +285,7 @@ class KernelEpisodeGoldenTest {
         val ids = (kits.flatMap { k -> k.worn + k.main + k.special + listOfNotNull(k.ammo?.first) + k.packed.map { it.first } } + listOf(385, 3144, 391, 229) + potions).distinct().sorted()
         for (id in ids) out.append("I $id ${ItemDefinition.forId(id).getAlchemyValue(true)} ${platform.rl.Boss.guide(id)}\n")
         for (id in ids) if (content.item.KeptOnDeath.isAlwaysKept(id)) out.append("K $id\n") // kept on a death outside PvP, past the three
-        for (b in bosses) out.append("D ${b.key} ${"%.6f".format(platform.rl.Boss.dropValue(b.key))}\n") // its sum's last digits move with the table's order
+        for (b in bosses) out.append("D ${b.key} ${"%.9f".format(platform.rl.Boss.dropValue(b.key))}\n") // its sum's last digits move with the table's order
         for ((b, l) in platform.rl.Boss.LEGS) out.append("L $b ${l.inbound} ${l.out} ${l.bank} ${l.death} ${l.kits} ${l.spares}\n")
         for (b in bosses) out.append("G ${b.key} ${(b.kit.worn + b.kit.main + b.kit.special).toSet().joinToString(" ")}\n")
         // a trip's boss stands again after his last form's delay (NPC.finalizeDeath reads the definition it died in: the
@@ -307,7 +307,7 @@ class KernelEpisodeGoldenTest {
             return if (u == 995) 1L else if (d.isTradeable && d.value >= 1) d.value.toLong() else 0L
         }
         for (id in ids) out.append("V $id ${ItemDefinition.forId(id).getAlchemyValue(true)} ${league(id)}\n")
-        for (b in bosses) out.append("DV ${b.key} ${"%.6f".format((listOf(b.boss) + b.minions.take(b.kings - 1)).sumOf { id ->
+        for (b in bosses) out.append("DV ${b.key} ${"%.9f".format((listOf(b.boss) + b.minions.take(b.kings - 1)).sumOf { id ->
             val t = core.cache.def.impl.NPCDefinition.forId(id).dropTables.table
             fun worth(w: core.api.utils.WeightedItem) = (w.minAmt + w.maxAmt) / 2.0 * league(w.id)
             t.guaranteedItems.sumOf { worth(it) } + t.sumOf { it.weight / t.totalWeight * worth(it) }

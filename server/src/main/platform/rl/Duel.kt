@@ -1107,7 +1107,7 @@ object Duel {
      *  the rows read: a scripted side's dark bow shows as it did). */
     internal fun macroCost(id: Int?) = SPECIALS[id] ?: MORE_COSTS[id]
     /** The arms: every other special's cost by its weapons, as its handler drains it (kept out of [SPECIALS] too; Liquefy
-     *  drains none). The kernel's specials table (research/rl/kernel duel::engine::specials) holds the same. */
+     *  drains none away from water). The kernel's specials table (research/rl/kernel duel::engine::specials) holds the same. */
     private val MORE_COSTS: Map<Int, Int> = listOf(
         10 to listOf(805), // Chain-hit
         0 to listOf(11037), // Liquefy

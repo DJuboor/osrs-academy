@@ -25,9 +25,9 @@ class ItemDefTests {
         }
     }
 
-    @Test fun veracsFlailIsOneHanded() {
-        // RS: Verac's flail takes a shield or defender beside it; the config had it two-handed, every degrade too
+    @Test fun veracsFlailIsTwoHanded() {
+        // "a 2-handed weapon despite being wielded in only one hand" (the RuneScape wiki, November 2009; Jagex's item data of 2012; OSRS): no shield beside it, whatever its state
         for (id in listOf(4755, 4982, 4983, 4984, 4985, 4986))
-            Assertions.assertFalse(itemDefinition(id).getConfiguration(core.game.system.config.ItemConfigParser.TWO_HANDED, false), "${itemDefinition(id).name} ($id)")
+            Assertions.assertTrue(itemDefinition(id).getConfiguration(core.game.system.config.ItemConfigParser.TWO_HANDED, false), "${itemDefinition(id).name} ($id)")
     }
 }

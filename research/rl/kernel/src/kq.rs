@@ -15,7 +15,7 @@
 use crate::duel::P_PIETY;
 use crate::formulas::chance;
 use crate::path::{euclid, Ground};
-use crate::pvm::{Fight, General, Hit, Kit, Lair, Mob, Swing, BGS, DEFENDER, OVERHEADS};
+use crate::pvm::{Fight, General, Hit, Kit, Lair, Mob, Swing, BGS, OVERHEADS};
 
 pub const QUEEN: i32 = 1158;
 pub const RISEN: i32 = 1160;
@@ -28,9 +28,9 @@ const MAX_HIT: i32 = 31;
 pub static GENERAL: General = General { key: "kq", onehot: Some(4), styles: [true, true, true], meleeable: true, hp: 255, forms: 2, kings: 1, form_ids: [QUEEN, RISEN],
     chamber: (43, 35), start: (43, 11) };
 
-/// Boss.KALPHITE: Verac's with the rune defender, the melee kit's rest.
-pub static KIT: Kit = Kit { ranged: false, main: [FLAIL, DEFENDER, 0], special: [BGS, 0], spec_cost: 100, boost: P_PIETY, potions: [1, 1, 1, 5, 3, 2, 0, 0], foods: 10, combos: 3,
-    worn: [FLAIL, DEFENDER, 4976, 6585, 6570, 4988, 4994, 7462, 11732, 6737, 0, 0, 0, 0], ammo: (0, 0), packed: [(0, 0); 3], levels: [99; 7], second: [(0, 0); 2], switch: false, spell: 0 };
+/// Boss.KALPHITE: Verac's (its flail takes both hands), the melee kit's rest.
+pub static KIT: Kit = Kit { ranged: false, main: [FLAIL, 0, 0], special: [BGS, 0], spec_cost: 100, boost: P_PIETY, potions: [1, 1, 1, 5, 3, 2, 0, 0], foods: 10, combos: 3,
+    worn: [FLAIL, 4976, 6585, 6570, 4988, 4994, 7462, 11732, 6737, 0, 0, 0, 0, 0], ammo: (0, 0), packed: [(0, 0); 3], levels: [99; 7], second: [(0, 0); 2], switch: false, spell: 0 };
 
 /// the sources of info's damage by source (Boss.account's keys: the Queen's, a Guardian's)
 pub const SOURCES: [&str; 2] = ["kq", "kalphite_guardian"];

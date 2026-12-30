@@ -1646,12 +1646,7 @@ impl Fight {
             if self.m.next_double() < chance(r.melee_accuracy(), def, 2.0) {
                 hit = self.r.random((r.melee_max(1.1) as f64 * 1.1) as i32 + 1);
             }
-            // Warstrike's drain: Defence, then Strength, by the hit as rolled
-            let mm = &mut self.mobs[k];
-            let left = -update(&mut mm.lv[DEF], -hit, 0);
-            if left > 0 {
-                update(&mut mm.lv[STR], -left, 0);
-            }
+            crate::formulas::warstrike(&mut self.mobs[k].lv, hit);
         }
         let w = self.p.worn();
         // DualWield: a roll of each hand, two hitsplats in one battle state (its own swing handler: no Verac's roll)
@@ -2035,7 +2030,7 @@ impl Fight {
         let lair = self.lair;
         let mut h = h;
         if h.bolt > 0 {
-            let est = crate::formulas::bolt(h.bolt, h.est, self.mobs[k].hp, &mut self.p.hp, self.p.fixed[HP], self.cfg.bolt_effects, &mut self.r);
+            let est = crate::formulas::bolt(h.bolt, h.est, self.mobs[k].hp, self.p.dynamic[RNG], crate::formulas::pearl_share(self.mobs[k].id), &mut self.p.hp, self.p.fixed[HP], self.cfg.bolt_effects, &mut self.r);
             (h.est, h.ests[0], h.bolt) = (est, est, 0);
         }
         if h.style == 2 && h.by == 0 {

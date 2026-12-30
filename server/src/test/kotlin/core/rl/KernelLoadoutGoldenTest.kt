@@ -27,7 +27,7 @@ class KernelLoadoutGoldenTest {
         val GRAARDOR = listOf(
             k("1,70,1,80,82,44,1", "9185,1201,10828,1712,10499,2503,2497,7462,6328", "385x14", "0,0,3,1,2,1", ammo = "9242x150", familiar = "bunyip"),
             k("80,70,80,85,1,70,1", "4151,14671,10828,6585,6570,10551,1079,7462,11732,6737/14484", "385x10", "1,1,3,0,2,1", boosts = "26", familiar = "titan"),
-            k("72,70,75,78,1,43,1", "4755,4753,4757,4759,8850,1725,6568,7462,4131/1434", "373x12", "1,1,2,0,1,1", familiar = "unicorn"))
+            k("72,70,75,78,1,43,1", "4755,4753,4757,4759,1725,6568,7462,4131/1434", "373x12", "1,1,2,0,1,1", familiar = "unicorn"))
         /** a dark bow beside a dragon scimitar and a pack yak; a Saradomin godsword alone and a war tortoise; onyx bolts
          *  behind a dragonfire shield */
         val ZILYANA = listOf(

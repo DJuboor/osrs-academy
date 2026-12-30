@@ -512,6 +512,15 @@ impl Fight {
         0
     }
 
+    /// Takes back a healer's turn that has not come yet (its key names nobody any more).
+    fn unturn(&mut self, key: i32) {
+        for p in self.q.iter_mut() {
+            if matches!(p, Pulse::Turn(k) if *k == key) {
+                *p = Pulse::Turn(i32::MIN);
+            }
+        }
+    }
+
     /// The player's swing: a diamond bolt's pierce (BoltEffect.canFire: OSRS's 10% against a monster, as if rolled the
     /// bolt_effects dial's times) or the hit chance, the hit, the bolt spent; the hit on its way.
     fn player_swing(&mut self) -> bool {
@@ -559,6 +568,8 @@ impl Fight {
         }
         let delay = 1 + (euclid(self.p.w.at(), self.mobs[vk].w.at()) * 0.3).ceil() as i32;
         self.send(0, v, delay, est, 1);
+        // CombatPulse.setCombatFlags: a swing ends what its victim is about to do, a struck healer's turn on the player too
+        self.unturn(v);
         let _ = tick;
         true
     }

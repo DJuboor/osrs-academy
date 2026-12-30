@@ -10,6 +10,7 @@ import core.plugin.Initializable;
 import core.plugin.Plugin;
 import core.tools.RandomFunction;
 import core.game.node.entity.combat.RangeSwingHandler;
+import core.game.node.entity.combat.SwingHandlerFlag;
 import org.rs09.consts.Sounds;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
@@ -25,6 +26,11 @@ public final class PowershotSpecialHandler extends RangeSwingHandler implements 
 	 * The special energy required.
 	 */
 	private static final int SPECIAL_ENERGY = 35;
+
+	/** academy: its damage leaves prayer out, as OSRS's and the magic shortbow's. */
+	public PowershotSpecialHandler() {
+		super(SwingHandlerFlag.IGNORE_PRAYER_BOOSTS_DAMAGE);
+	}
 
 	/**
 	 * The graphic.

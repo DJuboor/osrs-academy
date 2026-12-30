@@ -56,11 +56,11 @@ public final class AncientMaceSpecialHandler extends MeleeSwingHandler implement
 		}
         state.setStyle(CombatStyle.MELEE);
 		int hit = 0;
-		if (isAccurateImpact(entity, victim, CombatStyle.MELEE, 1.1, 0.98)) {
+		if (isAccurateImpact(entity, victim, CombatStyle.MELEE)) {
 			hit = RandomFunction.random(calculateHit(entity, victim, 1) + 1);
-			if (entity.getSkills().getPrayerPoints() < entity.getSkills().getStaticLevel(5)) {
-				entity.getSkills().setPrayerPoints(entity.getSkills().getPrayerPoints() + hit);
-			}
+			// academy: OSRS's: above the Prayer level too, by this hit at most
+			double prayer = entity.getSkills().getPrayerPoints();
+			entity.getSkills().setPrayerPoints(Math.max(prayer, Math.min(prayer + hit, entity.getSkills().getStaticLevel(5) + hit)));
 			victim.getSkills().decrementPrayerPoints(hit);
 		}
 		state.setEstimatedHit(hit);

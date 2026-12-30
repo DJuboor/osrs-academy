@@ -9,6 +9,7 @@ import core.game.node.entity.combat.MeleeSwingHandler;
 import core.game.node.entity.impl.Animator.Priority;
 import core.game.node.entity.player.Player;
 import core.game.world.update.flag.context.Animation;
+import core.game.world.GameWorld;
 import core.game.world.update.flag.context.Graphics;
 import core.plugin.Plugin;
 import core.plugin.Initializable;
@@ -29,6 +30,14 @@ public final class SpearWallSpecialHandler extends MeleeSwingHandler implements 
 	 * The special energy required.
 	 */
 	private static final int SPECIAL_ENERGY = 50;
+
+	/** academy: the tick until which no melee hit hurts its wielder. */
+	private static final String IMMUNE = "spear-wall:immune";
+
+	/** academy: whether [player]'s Spear Wall still turns [style]'s hits aside. */
+	public static boolean turnsAside(Player player, CombatStyle style) {
+		return style == CombatStyle.MELEE && player.getAttribute(IMMUNE, 0) > GameWorld.getTicks();
+	}
 
 	/**
 	 * The attack animation.
@@ -70,6 +79,7 @@ public final class SpearWallSpecialHandler extends MeleeSwingHandler implements 
 		if (!((Player) entity).getSettings().drainSpecial(SPECIAL_ENERGY)) {
 			return -1;
 		}
+		entity.setAttribute(IMMUNE, GameWorld.getTicks() + 8);
 		boolean multi = entity.getProperties().isMultiZone();
 		if (!multi) {
 			return super.swing(entity, victim, state);
@@ -79,7 +89,7 @@ public final class SpearWallSpecialHandler extends MeleeSwingHandler implements 
 		int count = 0;
 		for (Entity e : list) {
 			BattleState s = targets[count++] = new BattleState(entity, e);
-			int hit = RandomFunction.random(calculateHit(entity, e, 1.0) + 1);
+			int hit = isAccurateImpact(entity, e, CombatStyle.MELEE) ? RandomFunction.random(calculateHit(entity, e, 1.0) + 1) : 0;
 			s.setStyle(CombatStyle.MELEE);
 			s.setEstimatedHit(hit);
 		}

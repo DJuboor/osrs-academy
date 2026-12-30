@@ -55,7 +55,7 @@ impl Fighter {
             nlog: 0, tally: [0; 8], incoming: [Swing::default(); INCOMING], nincoming: 0, hits: [0; 8], nhits: 0, seen: [0; 8], nseen: 0, steps: 0, ticks: 0, done: false, kit, loadout: None, skills: None, cols_at: 0, cols_for: 0,
             lay: layout(0).clone(), cnt: [0; NCLASS], free: 28, pmask: 0, pdef: 0.0, pmag: 0.0, wdef: 0.0, worn: 0, wstyle: 0, witems: 0, shown: 0, wcols: [0.0; 5], sb: [SetBonus::default(); 3], has_loads: 0, has_specs: 0, stale: true,
             scripted: -1, bot: None, spec_attr: 0, quests: 0, run: false, run_energy: 100.0, energy_on: false, agility: 1, origin: None, fence: None, bars: None, scene: (i32::MIN / 4, i32::MIN / 4), rebuild: false, ran: false, ancient: false, xp: [0.0; 7], armour_set: -1,
-            venged: false, venge_at: -1, venge_hid: -1, recoil: 40, ev_venge: [0; 4], bound: 0, bind_delay: 0, locked: 0, sol_until: 0, bleed: [(0, 0, 0, 0); 4], hot: (0, 0, 0),
+            venged: false, venge_at: -1, venge_hid: -1, recoil: 40, ev_venge: [0; 4], bound: 0, bind_delay: 0, locked: 0, sol_until: 0, wall_until: 0, severed: 0, slow: false, bleed: [(0, 0, 0, 0); 4], hot: (0, 0, 0),
             cboost: [0; 7], cdrain: [0; curses::NDRAINS], crenewed: [0; curses::NDRAINS], cursed_by: -1, tlv: [0; 3], clv: [0; 3] }
     }
 
@@ -157,6 +157,9 @@ impl Fighter {
             curses::off(self, p);
             self.prayed();
             return;
+        }
+        if self.severed > 0 && (PROTECT.contains(&p) || DEFLECT.contains(&p)) {
+            return; // SeverSpecialHandler.blocks
         }
         if p >= P_CURSES {
             curses::on(self, p);
@@ -1112,7 +1115,7 @@ impl Fight {
                 self.p[i].update_style();
                 return false;
             }
-            let speed = if magic { 5 } else { self.p[i].attack_speed };
+            let speed = if magic { 5 } else { self.p[i].attack_speed } + std::mem::take(&mut self.p[i].slow) as i32;
             self.p[i].next_attack = self.tick + self.attack_delay(speed);
             (self.p[i].screen, self.p[o].screen) = (false, false); // CombatPulse.setCombatFlags closes both players' windows
             if self.wild.is_some() {
@@ -1167,6 +1170,9 @@ impl Fight {
             } else if style == 0 {
                 h /= 2;
             }
+        }
+        if style == 0 && self.p[o].wall_until > self.tick {
+            h = 0; // SpearWallSpecialHandler.turnsAside
         }
         let shield = self.p[o].equip[5];
         if shield.n > 0 && shield.id == ELYSIAN && self.r.random(100) < 70 {
@@ -1335,6 +1341,9 @@ impl Fight {
                 return false;
             }
             self.p[i].spec_energy -= cost;
+            if sp == Some(Sp::SpearWall) {
+                self.p[i].wall_until = self.tick + 8; // SpearWallSpecialHandler: no melee hit hurts its wielder for 8 ticks
+            }
         }
         let effect = it(quiver.id).bolt;
         let mut bolt = if style == 1 && effect != specials::DIAMOND { effect } else { -1 };
@@ -1451,24 +1460,26 @@ impl Fight {
                         est[0] = self.r.random(top + 1);
                     }
                 }
-                // a Bandos godsword's Warstrike: the hit as rolled comes off the victim's Defence, then its Strength
+                // a Bandos godsword's Warstrike: the hit as rolled comes off the victim's Defence, then its Strength,
+                // prayer points, Attack, Magic and Ranged
                 Sp::Warstrike => {
                     if self.chance(i, 2.0) {
                         let top = (self.p[i].rolls().melee_max(1.1) as f64 * 1.1) as i32;
                         est[0] = self.r.random(top + 1);
                     }
                     let v = &mut self.p[o];
-                    let mut left = est[0] - v.dynamic[DEF];
-                    v.dynamic[DEF] = (v.dynamic[DEF] - est[0]).max(0);
-                    if left > 0 {
-                        let over = left - v.dynamic[STR];
-                        v.dynamic[STR] = (v.dynamic[STR] - left).max(0);
-                        left = over;
-                        if left > 0 {
-                            // the engine's own slip, kept: what is left goes onto the victim's prayer points with what it had
-                            let add = (v.prayer_points + left as f64) as i32;
-                            v.prayer_points += add as f64;
+                    let mut left = est[0];
+                    for s in [DEF, STR, PRAY, ATT, MAG, RNG] {
+                        if left <= 0 {
+                            break;
                         }
+                        let had = if s == PRAY { v.prayer_points.ceil() as i32 } else { v.dynamic[s] };
+                        if s == PRAY {
+                            v.prayer_points = (v.prayer_points - left as f64).max(0.0);
+                        } else {
+                            v.dynamic[s] = (had - left).max(0);
+                        }
+                        left -= had;
                     }
                 }
                 // a Saradomin godsword's Healing Blade
@@ -1482,7 +1493,7 @@ impl Fight {
                     }
                 }
                 // the whip's Energy Drain (ten of the victim's run energy to the attacker), the dragon scimitar's Sever
-                // (the victim's protection prayers off), the dragon mace's Shatter
+                // (the victim's protection prayers off, and not on again for 8 ticks), the dragon mace's Shatter
                 Sp::EnergyDrain | Sp::Sever | Sp::Shatter => {
                     if self.chance(i, 1.25) {
                         let top = self.p[i].rolls().melee_max(if s == Sp::Shatter { 1.5 } else { 1.0 });
@@ -1494,6 +1505,7 @@ impl Fight {
                                     self.p[o].toggle(pr);
                                 }
                             }
+                            self.p[o].severed = 8;
                         }
                     }
                     if s == Sp::EnergyDrain {
@@ -1517,7 +1529,7 @@ impl Fight {
                     let (m, least) = if quiver.id == 11212 { (1.5, 8) } else { (1.3, 5) };
                     max = self.p[i].rolls().ranged_max(m, false);
                     for e in est.iter_mut().take(shots as usize) {
-                        *e = least + if self.chance(i, 1.15) { self.r.random(max - least + 1) } else { 0 };
+                        *e = least + if self.chance(i, 1.0) { self.r.random(max - least + 1) } else { 0 };
                     }
                     two = shots == 2;
                     second = two; // its arrows spent once, in postSwing (D1 (a2): its swing spent them too)
@@ -2548,6 +2560,9 @@ impl Fight {
             crate::stealingcreation::sight(self);
         }
         self.tick += 1;
+        for p in self.p.iter_mut() {
+            p.severed = (p.severed - 1).max(0);
+        }
     }
 
     /// Player.tick: its step, its timers, its prayers' drain.

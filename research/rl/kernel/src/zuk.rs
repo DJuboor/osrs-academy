@@ -1795,7 +1795,8 @@ impl Fight {
                 return false;
             }
             let speed = self.p.pace(magic);
-            self.p.c.next_attack = self.tick + self.attack_delay(speed);
+            let slow = std::mem::take(&mut self.p.slow) as i32;
+            self.p.c.next_attack = self.tick + self.attack_delay(speed + slow);
             self.mobs[vk].combat_until = self.tick + 16;
         }
         self.mobs[vk].hp < 1 || self.p.hp < 1

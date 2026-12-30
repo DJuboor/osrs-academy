@@ -361,6 +361,9 @@ pub struct Player {
     /// the tick Power of Light ends, Excalibur's heal over time (0 none, 1 registered, 2 running; its next run; what is left)
     pub sol_until: i32,
     pub hot: (u8, i32, i32),
+    /// the tick Vesta's spear's Spear Wall ends; whether the swing just made was the rune claws' special, a tick slower
+    pub wall_until: i32,
+    pub slow: bool,
     /// its leeches' boosts in whole percent by skill, and its victim's Attack, Strength and Defence (Turmoil's)
     pub cboost: [i8; 7],
     pub foe: [i32; 3],
@@ -431,7 +434,7 @@ impl Player {
         Player { fixed: stats, dynamic: stats, hp: stats[HP], prayer_points: stats[PRAY] as f64, equip: [Slot::default(); 14], inv: [Slot::default(); 28], bonus: [0; 15], style: 0, bonus_type: 2, speed: 4,
             prayers: [0; 8], nprayers: 0, prayer_ticks: 0, next_eat: 0, next_consume: 0, next_drink: 0, w: Walker::new(32, 32), c: Combat::default(), current: 0, walk_on: false, walk_gen: 0, walk_to: (0, 0),
             walk_interact: None, walk_truncated: false, stall_at: None, stall: 0, restore: 0, spec_restore: 0, spec_energy: 100, spec_on: false, run: false, run_energy: 100.0, lock_until: 0, tab_slot: 0, pulse_style: 0, ran: false, dead: false,
-            spell: -1, magic_delay: 0, bind_delay: 0, xp: [0.0; 7], set: -1, curses: false, ancient: false, lunar: false, venged: false, venge_at: -1, recoil: 40, sol_until: 0, hot: (0, 0, 0),
+            spell: -1, magic_delay: 0, bind_delay: 0, xp: [0.0; 7], set: -1, curses: false, ancient: false, lunar: false, venged: false, venge_at: -1, recoil: 40, sol_until: 0, hot: (0, 0, 0), wall_until: 0, slow: false,
             cboost: [0; 7], foe: [0; 3], waited: (None, 0), stale: true, held: Held::default() }
     }
     pub fn weapon(&self) -> i32 {
@@ -880,7 +883,7 @@ impl Player {
         e += match self.style { AGGRESSIVE => 3.0, CONTROLLED => 1.0, _ => 0.0 };
         e += 8.0;
         if self.set == 1 {
-            e *= 1.0 + (self.fixed[HP] - self.hp) as f64 * 0.01; // Dharok's
+            e *= crate::formulas::dharok(self.fixed[HP] - self.hp, self.fixed[HP]);
         } else {
             let mut mult = 1.0;
             if self.void(11665) {
@@ -1067,6 +1070,9 @@ impl Player {
             } else if style == 0 {
                 h /= 2;
             }
+        }
+        if style == 0 && self.wall_until > tick {
+            h = 0;
         }
         h = crate::formulas::elysian(r, if self.equip[5].n > 0 { self.equip[5].id } else { 0 }, h);
         if self.on(5, &[DIVINE]) {
@@ -1625,27 +1631,25 @@ fn shoot<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, m
             11235 | 13405 | 14803..=14806 => {
                 let (by, least) = if q.id == 11212 { (1.5, 8) } else { (1.3, 5) };
                 let max = p.ranged_max(by, false, false);
-                let mut one = |p: &Player| least + if lands(p, &foes[k], 1, m, 1.15, 1.0) { r.random(max - least + 1) } else { 0 };
+                let mut one = |p: &Player| least + if lands(p, &foes[k], 1, m, 1.0, 1.0) { r.random(max - least + 1) } else { 0 };
                 let est = one(p);
                 shot.to[0] = Strike { key, est, second: if double { one(p) } else { -1 } };
                 shot.later = true;
             }
-            // Powershot, Soulshot: no accuracy roll; the Seercull's hit comes off an undrained Magic
+            // Powershot, Soulshot: no accuracy roll, no prayer in their strength; the Seercull's hit comes off an undrained Magic
             859 | 10284 | 6724 => {
                 let seercull = w.id == 6724;
-                let est = r.random(p.ranged_max(1.0, false, seercull) + 1);
+                let est = r.random(p.ranged_max(1.0, false, true) + 1);
                 if seercull && foes[k].soft().lv[MAG] >= data().npc(foes[k].id()).levels[MAG] {
                     foes[k].soft_mut().drain(MAG, est);
                 }
                 spend(p, r);
                 shot = Shot::one(1, key, est, if seercull { 1 } else { shot_delay });
             }
-            // Snipe: certain on one not fighting; the hit comes off an unboosted Defence
+            // Snipe: certain on one not fighting; the hit comes off its Defence
             8880 => {
                 let est = if !foes[k].fighting() || lands(p, &foes[k], 1, m, 1.0, 1.0) { r.random(p.ranged_max(1.0, false, false) + 1) } else { 0 };
-                if data().npc(foes[k].id()).levels[DEF] >= foes[k].soft().lv[DEF] {
-                    foes[k].soft_mut().drain(DEF, est);
-                }
+                foes[k].soft_mut().drain(DEF, est);
                 spend(p, r);
                 shot = Shot::one(1, key, est, 1);
             }
@@ -1727,11 +1731,8 @@ fn strike<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, 
             11696 | 13451 => {
                 one.est = roll(p, &foes[k], r, 2.0, 1.0, (p.melee_max(1.1) as f64 * 1.1) as i32);
                 let s = foes[k].soft_mut();
-                let left = one.est - s.lv[DEF];
-                s.drain(DEF, one.est);
-                if left > 0 {
-                    s.drain(STR, left);
-                }
+                crate::formulas::warstrike(&mut s.lv, one.est);
+                s.live = true;
             }
             11698 | 13452 => {
                 if lands(p, &foes[k], 0, m, 2.0, 1.0) {
@@ -1780,7 +1781,11 @@ fn strike<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, 
             4587 | 13477 => one.est = roll(p, &foes[k], r, 1.25, 1.0, p.melee_max(1.0)),
             1434 | 13479 => one.est = roll(p, &foes[k], r, 1.25, 1.0, p.melee_max(1.5)),
             1305 | 13475 => one.est = roll(p, &foes[k], r, 1.0, 1.0, p.melee_max(1.25)),
-            3101 => one.est = roll(p, &foes[k], r, 1.1, 0.98, p.melee_max(1.1)),
+            // Impale: its next swing a tick later
+            3101 => {
+                one.est = roll(p, &foes[k], r, 1.1, 0.98, p.melee_max(1.1));
+                p.slow = true;
+            }
             // Sweep: a second hit on one wider than a tile
             3204 => {
                 one.est = roll(p, &foes[k], r, 1.0, 1.0, p.melee_max(1.1));
@@ -1804,16 +1809,13 @@ fn strike<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, 
             8872 | 8874 | 8876 | 8878 => {
                 if !foes[k].fighting() || lands(p, &foes[k], 0, m, 1.0, 1.0) {
                     one.est = r.random(p.melee_max(1.0) + 1);
-                    if data().npc(foes[k].id()).levels[DEF] >= foes[k].soft().lv[DEF] {
-                        foes[k].soft_mut().drain(DEF, one.est);
-                    }
+                    foes[k].soft_mut().drain(DEF, one.est);
                 }
             }
             11061 => {
-                one.est = roll(p, &foes[k], r, 1.1, 0.98, p.melee_max(1.0));
-                if p.prayer_points < p.fixed[PRAY] as f64 {
-                    p.prayer_points += one.est as f64;
-                }
+                one.est = roll(p, &foes[k], r, 1.0, 1.0, p.melee_max(1.0));
+                // above its Prayer level too, by this hit at most
+                p.prayer_points = p.prayer_points.max((p.prayer_points + one.est as f64).min((p.fixed[PRAY] + one.est) as f64));
             }
             1249 | 1263 | 3176 | 5716 | 5730 | 11716 | 14662 => {
                 // Shove: no hit; its walk and fight stop, it is stunned for 5 ticks
@@ -1868,14 +1870,18 @@ fn strike<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, 
                     foes[k].soft_mut().drain(s, one.est / 10);
                 }
             }
-            // Powerstab: everyone beside the player with its target; Spear Wall: its target and nine about it, no accuracy roll
+            // Powerstab: everyone beside the player with its target; Spear Wall: its target and nine about it, no melee
+            // hit hurting its wielder for 8 ticks
             7158 | 13905 | 13907 => {
                 let wall = w != 7158;
                 let (at, most) = if wall { (foes[k].at(), 9) } else { (p.w.at(), 14) };
                 let top = p.melee_max(1.0);
+                if wall {
+                    p.wall_until = cx.tick + 8;
+                }
                 shot.n = 0;
                 for f in std::iter::once(k).chain(near(foes, k, at, 1).into_iter().take(most)) {
-                    let est = if wall || lands(p, &foes[f], 0, m, 1.0, 1.0) { r.random(top + 1) } else { 0 };
+                    let est = if lands(p, &foes[f], 0, m, 1.0, 1.0) { r.random(top + 1) } else { 0 };
                     shot.push(foes[f].key(), est);
                 }
             }
@@ -1931,10 +1937,11 @@ pub fn bolt<F: Foe>(p: &mut Player, foe: &mut F, shot: &Shot, est: i32, r: &mut 
     if !allows || !(shot.evoke || r.next_double() < fires(effect, dial)) {
         return (est, 0);
     }
+    use crate::formulas::{pearl_share, ranged_share};
     let power = if p.weapon() == ZCB { 1.1 } else { 1.0 };
-    let gem = |est: i32| if est > 29 { 21 } else { est };
     match effect {
-        OPAL | PEARL => (gem(est + (r.random2(3, 20) as f64 * power) as i32), 0),
+        OPAL => (est + ranged_share(p.dynamic[RNG], 1.0 / 10.0, power), 0),
+        PEARL => (est + ranged_share(p.dynamic[RNG], pearl_share(foe.id()), power), 0),
         EMERALD => {
             if foe.poisons() {
                 foe.soft_mut().envenom((40.0 * power) as i32);
@@ -1942,7 +1949,7 @@ pub fn bolt<F: Foe>(p: &mut Player, foe: &mut F, shot: &Shot, est: i32, r: &mut 
             (est, 0)
         }
         RUBY => (((foe.hp() as f64 * 0.20 * power) as i32).min((100.0 * power).round() as i32), own),
-        DRAGON => (est + (r.random2(17, 29) as f64 * power) as i32, 0),
+        DRAGON => (est + ranged_share(p.dynamic[RNG], 1.0 / 5.0, power), 0),
         ONYX => {
             let est = est + (est as f64 * 0.20 * power) as i32;
             p.heal((est as f64 * 0.25) as i32);

@@ -4,7 +4,7 @@
 //! ranged (the void kit's); familiars, slayer gear and skillcape perks, which no duel kit has, are left at their
 //! neutral values.
 
-use crate::data::{data, ATT, DEF, MAG, RNG, STR};
+use crate::data::{data, ATT, DEF, HP, MAG, PRAY, RNG, STR};
 
 pub const ACCURATE: i32 = 0;
 pub const AGGRESSIVE: i32 = 1;
@@ -26,13 +26,38 @@ pub struct Rolls<'a> {
     pub bonus_type: i32,
     /// prayers on, in the order they went on (the book sums their bonuses in it)
     pub prayers: &'a [u8],
-    /// the hitpoints a swing in Dharok's set is short of its most (a hundredth of its strength each), else 0
+    /// the hitpoints a swing in Dharok's set is short of its most (a hundredth of its strength each at 100 Hitpoints, less below), else 0
     pub dharok: i32,
     /// the void ranger set worn (RangeSwingHandler.getSetMultiplier: a tenth more ranged level, accuracy and strength)
     pub void_range: bool,
     /// the Ancient Curses' share of each skill's bonus (AncientCurses.skillBonus: Turmoil, its leeches' boosts, the drains
     /// on it), by data::ATT..MAG; zeros off the curses
     pub curse: [f64; 7],
+}
+
+/// MeleeSwingHandler's Dharok's set: the strength of one `lost` hitpoints short of its `max`.
+pub fn dharok(lost: i32, max: i32) -> f64 {
+    1.0 + lost as f64 / 100.0 * (max as f64 / 100.0)
+}
+
+/// Warstrike on a monster (WarstrikeSpecialHandler): the hit as rolled off its Defence, then Strength, prayer points,
+/// Attack, Magic and Ranged, each taking what the one before could not.
+pub fn warstrike(lv: &mut [i32; 7], hit: i32) {
+    let mut left = hit;
+    for s in [DEF, STR, PRAY, ATT, MAG, RNG] {
+        let took = left.min(lv[s]).max(0);
+        lv[s] -= took;
+        left -= took;
+    }
+}
+
+/// BoltEffect.ranged: `share` of the shooter's Ranged level `level` as it stands, rounded down.
+pub fn ranged_share(level: i32, share: f64, power: f64) -> i32 {
+    (level as f64 * share * power + 1e-9) as i32
+}
+/// BoltEffect's pearl on monster `id`: a twentieth of the Ranged level, a fifteenth on a fiery one.
+pub fn pearl_share(id: i32) -> f64 {
+    if data().npc(id).fiery { 1.0 / 15.0 } else { 1.0 / 20.0 }
 }
 
 impl Rolls<'_> {
@@ -63,7 +88,7 @@ impl Rolls<'_> {
         let mut e = self.boosted(STR);
         e += match self.style { AGGRESSIVE => 3.0, CONTROLLED => 1.0, _ => 0.0 };
         e += 8.0;
-        e *= 1.0 + self.dharok as f64 * 0.01;
+        e *= dharok(self.dharok, self.fixed[HP]);
         e = e.floor() * (self.bonus[11] + 64) as f64;
         ((0.5 + e / 640.0).floor() * modifier) as i32
     }
@@ -294,8 +319,8 @@ pub fn healing_blade(hit: i32, hp: &mut i32, max_hp: i32, prayer: &mut f64, max_
 }
 
 /// RangeSwingHandler.swing at a monster with `hp` left: one shot from a bow or crossbow (a diamond bolt's pierce rolled
-/// first, `dial` the world's bolt_effects), or a dark bow's two arrows (`double`; `special` Descent of Darkness: the
-/// accuracy at 1.15, dragon arrows at 1.5 and at least 8 each, others at 1.3 and 5), each capped at what is left: its
+/// first, `dial` the world's bolt_effects), or a dark bow's two arrows (`double`; `special` Descent of Darkness:
+/// dragon arrows at 1.5 and at least 8 each, others at 1.3 and 5), each capped at what is left: its
 /// hits, the second -1 for one arrow.
 #[allow(clippy::too_many_arguments)]
 pub fn shot(rolls: &Rolls, double: bool, quiver: i32, special: bool, hp: i32, def: i32, dial: f64, m: &mut crate::rng::JavaRandom, r: &mut crate::rng::JavaRandom) -> (i32, i32) {
@@ -304,7 +329,7 @@ pub fn shot(rolls: &Rolls, double: bool, quiver: i32, special: bool, hp: i32, de
     if special {
         let (modifier, least) = if quiver == crate::pvm::ARROWS { (1.5, 8) } else { (1.3, 5) };
         let max = rolls.ranged_max(modifier, false);
-        let mut arrow = || least + if m.next_double() < chance(acc, def, 1.15) { r.random(max - least + 1) } else { 0 };
+        let mut arrow = || least + if m.next_double() < chance(acc, def, 1.0) { r.random(max - least + 1) } else { 0 };
         est = arrow().min(hp);
         if double {
             second = arrow().min(hp);
@@ -359,10 +384,12 @@ pub fn bolt_of(ammo: i32) -> u8 {
 
 /// RangeSwingHandler.impact: the enchanted bolt `bolt` ([bolt_of]) of a hit of `est` as it lands on a monster with
 /// `target` hitpoints, the roll its chance against a monster as if made `dial` times: the hit it becomes, with what it
-/// does to the player (`hp`, its most `max_hp`): an opal's and a pearl's 3-20 more (a hit past 29 lands 21), a ruby's fifth
-/// of the target's hitpoints, at most 100, for a tenth of the player's, a dragonstone's 17-29 more, an onyx's fifth more and a
+/// does to the player (`hp`, its most `max_hp`): an opal's tenth of the player's Ranged level (`ranged`) more, a pearl's
+/// `pearl` of it ([pearl_share]), a ruby's fifth
+/// of the target's hitpoints, at most 100, for a tenth of the player's, a dragonstone's fifth of the Ranged level more, an onyx's fifth more and a
 /// quarter of it healed; a jade's, a topaz's and a sapphire's do nothing to a monster.
-pub fn bolt(bolt: u8, est: i32, target: i32, hp: &mut i32, max_hp: i32, dial: f64, r: &mut crate::rng::JavaRandom) -> i32 {
+#[allow(clippy::too_many_arguments)]
+pub fn bolt(bolt: u8, est: i32, target: i32, ranged: i32, pearl: f64, hp: &mut i32, max_hp: i32, dial: f64, r: &mut crate::rng::JavaRandom) -> i32 {
     const CHANCE: [f64; 10] = [5.0, 6.0, 6.0, 0.0, 0.0, 55.0, 6.0, 10.0, 6.0, 11.0];
     if bolt == 0 {
         return est;
@@ -376,12 +403,13 @@ pub fn bolt(bolt: u8, est: i32, target: i32, hp: &mut i32, max_hp: i32, dial: f6
         return est;
     }
     match k {
-        0 | 2 => { let e = est + r.random2(3, 20); if e > 29 { 21 } else { e } }
+        0 => est + ranged_share(ranged, 1.0 / 10.0, 1.0),
+        2 => est + ranged_share(ranged, pearl, 1.0),
         6 => {
             *hp -= blood;
             ((target as f64 * 0.20) as i32).min(100)
         }
-        8 => est + r.random2(17, 29),
+        8 => est + ranged_share(ranged, 1.0 / 5.0, 1.0),
         9 => {
             let e = est + (est as f64 * 0.20) as i32;
             *hp = (*hp + (e as f64 * 0.25) as i32).min(max_hp).max(*hp);
