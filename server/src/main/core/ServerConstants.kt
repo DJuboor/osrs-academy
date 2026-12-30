@@ -430,6 +430,10 @@ class ServerConstants {
          *  platform.market.BotMarket.caps). 0: their market makers quote as close to the guide as an item's trade allows */
         @JvmField
         var GE_BOT_MARGIN = 0
+        /** academy: whether the Void Knights sell Korasi's sword (world.korasi_sword; content.minigame.pestcontrol.KorasiReward):
+         *  one to a player, and Pest Control points held to 4,000, as in OSRS, not 500, as its price is past that */
+        @JvmField
+        var KORASI_SWORD = false
         /** academy: whether the random events pay what they pay in OSRS today, and come as seldom, every one to two hours
          *  (world.osrs_random_rewards; content.event.random.OsrsRewards); off, the tables they had, every 30 to 90 minutes */
         @JvmField

@@ -838,6 +838,7 @@ object Tools {
                 "skilling_points_least" to core.ServerConstants.SKILLING_POINTS_LEAST, "skilling_points_easier" to core.ServerConstants.SKILLING_POINTS_EASIER,
                 "satchel_thieving" to core.ServerConstants.SATCHEL_THIEVING, "satchel_bonus_max" to core.ServerConstants.SATCHEL_BONUS_MAX,
                 "ge_bot_margin" to core.ServerConstants.GE_BOT_MARGIN,
+                "korasi_sword" to core.ServerConstants.KORASI_SWORD, // the wiki's pages on Pest Control and the sword follow it
                 "osrs_random_rewards" to core.ServerConstants.OSRS_RANDOM_REWARDS,
                 "osrs_loot_odds" to core.ServerConstants.OSRS_LOOT_ODDS,
                 "osrs_barrows_chest" to core.ServerConstants.OSRS_BARROWS_CHEST,

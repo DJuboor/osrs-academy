@@ -66,6 +66,8 @@ Spend points with the Void Knights at the outpost (their Exchange option opens t
 
 One full Void set for one style (helm, top, robe, gloves) costs 850 points: {{World|minigame_wins|850|2}} Novice wins, {{World|minigame_wins|850|3}} Intermediate or {{World|minigame_wins|850|4}} Veteran. The Void items cannot be traded.
 
+⟦when korasi_sword⟧The Void Knights also give [[Korasi's sword]] for 850 points to a player with 78 Attack and Strength, at the foot of the same screen. It can't be traded and each player can have one; a lost one is replaced for 250,000 coins. You can hold up to 4,000 points.⟦else⟧You can hold up to 500 points.⟦end⟧
+
 === Experience per point ===
 The base XP per point is the whole part of (your level² ÷ 600) times 35 for Attack, Strength, Defence and Hitpoints, 32 for Ranged and Magic, or 18 for Prayer. Buying 10 points at once adds 1%, 100 points adds 10%. Bought experience is paid as listed: the world's experience rate doesn't multiply it, since the points already come at this world's rate, so you receive the figure on the reward screen. Examples of the base figure for a melee skill: level 30 gives 35 per point, level 50 gives 140, level 70 gives 280, level 99 gives 560. Because the level is squared, points are worth far more at high levels: save them if you are still training.
 

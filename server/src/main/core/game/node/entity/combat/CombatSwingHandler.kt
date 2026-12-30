@@ -342,7 +342,7 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
                     }
                     playGlobalAudio(entity.location, audio.id)
                 }
-            } else if (type == CombatStyle.MELEE) {
+            } else if (type == CombatStyle.MELEE && entity.equipment[EquipmentContainer.SLOT_WEAPON] == null) { // academy: a special attack's swing names no weapon, and plays its own sound
                 //plays a punching sound when no weapon is equipped
                 playGlobalAudio(entity.location, Sounds.HUMAN_ATTACK_2564)
             }

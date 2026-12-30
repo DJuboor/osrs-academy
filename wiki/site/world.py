@@ -61,6 +61,8 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             "satchel_thieving": True, "satchel_bonus_max": 15,
             # and the least percent the exchange's bots keep between the guide and their prices (ServerConstants.GE_BOT_MARGIN)
             "ge_bot_margin": 0,
+            # and Korasi's sword sold by the Void Knights, with 4,000 points held at most (ServerConstants.KORASI_SWORD)
+            "korasi_sword": False,
             # and random events, five marks' pockets and the Fishing Trawler paying as in OSRS (OSRS_RANDOM_REWARDS, OSRS_LOOT_ODDS)
             "osrs_random_rewards": False, "osrs_loot_odds": False,
             # and the Barrows chest by OSRS's reward potential (ServerConstants.OSRS_BARROWS_CHEST)

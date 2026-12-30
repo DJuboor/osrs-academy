@@ -196,6 +196,7 @@ object ServerConfigParser {
         ServerConstants.SATCHEL_THIEVING = data.getBoolean("world.satchel_thieving", true)
         ServerConstants.SATCHEL_BONUS_MAX = data.getLong("world.satchel_bonus_max", 15L).toInt().coerceIn(1, 100)
         ServerConstants.GE_BOT_MARGIN = data.getLong("world.ge_bot_margin", 0L).toInt().coerceIn(0, 25)
+        ServerConstants.KORASI_SWORD = data.getBoolean("world.korasi_sword", false)
         ServerConstants.OSRS_RANDOM_REWARDS = data.getBoolean("world.osrs_random_rewards", false)
         ServerConstants.OSRS_LOOT_ODDS = data.getBoolean("world.osrs_loot_odds", false)
         ServerConstants.OSRS_BARROWS_CHEST = data.getBoolean("world.osrs_barrows_chest", false)

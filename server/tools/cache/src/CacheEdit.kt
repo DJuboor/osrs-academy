@@ -72,6 +72,7 @@ fun main(args: Array<String>) {
     editInterfaces(root, dryRun)
     editInterfaceRows(root, dryRun)
     editContactWindow(root, dryRun)
+    editVoidRewards(root, dryRun)
     editTexts(root, dryRun)
     editDuelScreens(root, dryRun)
     editShopTabs(root, dryRun)
