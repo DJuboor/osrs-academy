@@ -38,8 +38,8 @@ import net.runelite.client.ui.overlay.components.LineComponent;
 /**
  * academy: 530's barrows overlay (interface 24) has the kill count and the drain heads but no brothers; this panel
  * shows the brothers and the kill count (varp 453 from bit 17), and 530's kill count is hidden while it does
- * (rt4.AcademyBarrowsOverlay), as RuneLite hides OSRS's widget (530's sat under the Status Bars). OSRS's reward potential is a sum of kills that this world's chest doesn't
- * use (no combat levels, no kill count): the server's RewardChest rolls once per brother killed plus one, each roll a
+ * (rt4.AcademyBarrowsOverlay), as RuneLite hides OSRS's widget (530's sat under the Status Bars). OSRS's reward potential, a sum of the levels killed, is the server's to use
+ * or not (its world.osrs_barrows_chest); without it the server's RewardChest rolls once per brother killed plus one, each roll a
  * brother's item at 1 in 450 - 58 per brother boosted by the world's drop dials (Drops.roll), so "Potential" here is the
  * chance of at least one barrows item. The world sends the dials in academy varp 3456 (BarrowsActivityPlugin).
  */
@@ -49,6 +49,10 @@ class BarrowsBrotherSlainOverlay extends OverlayPanel
 
 	/** the server's drop dials: the multiplier in hundredths in the low 16 bits, the cap (1 in N, 0 none) above. */
 	static final int DROP_DIALS_VARP = 3456;
+
+	/** the server's BarrowsActivityPlugin.POTENTIAL_VARP: OSRS's reward potential and one more, 0 where the chest doesn't use it. */
+	static final int POTENTIAL_VARP = 3590;
+	private static final double POTENTIAL_MAX = 1012;
 
 	private final Client client;
 
@@ -88,13 +92,29 @@ class BarrowsBrotherSlainOverlay extends OverlayPanel
 			.left("Kill Count")
 			.right(Integer.toString(killCount(varp)))
 			.build());
+		// where the chest goes by OSRS's reward potential, RuneLite's own line for it, and the chance of an item under its name
+		final int potential = client.getVarpValue(POTENTIAL_VARP);
+		if (potential > 0)
+		{
+			panelComponent.getChildren().add(LineComponent.builder()
+				.left("Potential")
+				.right(REWARD_POTENTIAL_FORMATTER.format(osrsPotential(potential)))
+				.rightColor(osrsPotential(potential) >= 1 ? Color.GREEN : potential == 1 ? Color.WHITE : Color.YELLOW)
+				.build());
+		}
 		panelComponent.getChildren().add(LineComponent.builder()
-			.left("Potential")
+			.left(potential > 0 ? "Item chance" : "Potential")
 			.right(REWARD_POTENTIAL_FORMATTER.format(rewardPotential(brothers, client.getVarpValue(DROP_DIALS_VARP))))
 			.rightColor(brothers == BarrowsBrothers.values().length ? Color.GREEN : brothers == 0 ? Color.WHITE : Color.YELLOW)
 			.build());
 
 		return super.render(graphics);
+	}
+
+	/** The share of OSRS's full reward potential, 0 to 1, from {@link #POTENTIAL_VARP}'s value. */
+	static double osrsPotential(int varp)
+	{
+		return Math.max(0, varp - 1) / POTENTIAL_MAX;
 	}
 
 	/** 530's kill count: varp 453 from bit 17 (the server's BarrowsActivityPlugin.sendConfiguration). */
