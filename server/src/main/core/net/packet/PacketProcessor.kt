@@ -879,6 +879,7 @@ object PacketProcessor {
         val wrapperChild = npc.getShownNPC(pkt.player)
         val option = wrapperChild.interaction[pkt.optIndex]
 
+        if (!heldByWindow(pkt.player) && content.event.random.OptionalEvents.talk(pkt.player, npc, pkt.optIndex)) return // academy: a random event that asks before it takes its player
         if (option == null) {
             if (content.event.random.OptionalEvents.dismiss(pkt.player, npc, pkt.optIndex)) return sendClearMinimap(pkt.player) // academy: a random event's Dismiss
             InteractPlugin.handleInvalidInteraction(pkt.player, npc, Option.NULL)

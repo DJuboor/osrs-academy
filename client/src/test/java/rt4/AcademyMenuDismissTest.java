@@ -20,6 +20,7 @@ public class AcademyMenuDismissTest {
 			assertEquals("Dismiss", AcademyMenu.npcOps(ops, 41)[AcademyMenu.DISMISS].toString());
 			assertEquals("Talk-to", AcademyMenu.npcOps(ops, 41)[0].toString());
 			assertNull(ops[AcademyMenu.DISMISS]); // the type's own options are shared
+			assertEquals("Talk-to", AcademyMenu.npcOps(new JagString[5], 41)[0].toString()); // Evil Bob
 			assertEquals("Dismiss", AcademyMenu.npcOps(null, 41)[AcademyMenu.DISMISS].toString());
 		} finally {
 			VarpDomain.varp[AcademyMenu.EVENT_VARP] = saved;

@@ -48,6 +48,7 @@ class BeekeeperNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC
     }
 
     fun accept() {
+        if (quiet && !OptionalEvents.mayTake(this)) return // academy
         RandomEventInstance.makeMandatory(player, RandomEvents.BEEKEEPER)
         kidnapPlayer(this, player, Beekeeper.enter(player)) { p, _ ->
             openDialogue(p, BeekeeperFieldDialogue(), Beekeeper.keeper(p) ?: NPC(NPCs.BEE_KEEPER_4416))

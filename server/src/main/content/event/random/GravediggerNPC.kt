@@ -19,8 +19,15 @@ import org.rs09.consts.NPCs
  * seven are had. Mandatory: logging out puts the player back where they were and logging in brings them back.
  */
 class GravediggerNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.LEO_3508) {
+    // academy: what it asks where random events can be refused ([OptionalEvents])
+    override val ask get() = EventAsk("Can you come and help me, @name? I've got a problem with some graves.", "Okay, I'll help with your graves.", "Sorry, I'm busy.", OptionalEvents.PLEAS)
+
     override fun init() {
         super.init()
+        if (!quiet) carryOff()
+    }
+
+    override fun carryOff() {
         sendChat("Hey, ${player.username}, come with me, I need a hand!") // https://www.youtube.com/watch?v=qkS-DqfrCDA
         RandomEventInstance.makeMandatory(player, RandomEvents.GRAVEDIGGER)
         val dest = enter(player)

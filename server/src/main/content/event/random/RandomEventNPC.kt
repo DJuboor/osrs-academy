@@ -43,7 +43,9 @@ abstract class RandomEventNPC(id: Int) : NPC(id) {
     open val comes: Boolean get() = true
     private val following = EventFollow(this)
     /** academy: it stands by its player until spoken to; the others fight, or carry the player off at once. */
-    open val waits: Boolean get() = false
+    open val waits: Boolean get() = ask != null
+    /** academy: for one that carries its player off: what it asks first where events can be refused, else it doesn't ask. */
+    open val ask: EventAsk? get() = null
     /** academy: ignored, it leaves after a minute with no harm done, and can be dismissed ([OptionalEvents]). */
     val quiet: Boolean get() = waits && ServerConstants.OPTIONAL_RANDOM_EVENTS
     /** academy: the ticks it stays unless it is answered. */
@@ -80,7 +82,11 @@ abstract class RandomEventNPC(id: Int) : NPC(id) {
         }), PulseType.STANDARD)
     }
 
+    /** academy: takes the player to its place, at once or once they have agreed. */
+    open fun carryOff() {}
+
     override fun tick() {
+        if (quiet && !finalized) ask?.let { a -> sayLine(this, a.calls.map { it.replace("@name", player.username) }.toTypedArray(), true, false) }
         super.tick()
         if(player.getAttribute<RandomEventNPC?>("re-npc", null) != this){
             terminate()
@@ -177,8 +183,10 @@ abstract class RandomEventNPC(id: Int) : NPC(id) {
             var playDwarfWhistle = true
             if (ticksLeft == stay && hasOpeningPhrase) {
                 sendChat(phrases[0])
+            } else if (ticksLeft <= 2 && quiet) {
+                if (ticksLeft == 2) sendChat(ask?.later ?: "Maybe later.") // academy: nobody is angry
+                return
             } else if (ticksLeft <= 2 && hasOverTimePhrase) {
-                if (quiet) return // academy: nobody is angry
                 sendChat(phrases[phrases.size - 1])
                 playDwarfWhistle = false
             } else {

@@ -444,7 +444,8 @@ class ServerConstants {
         @JvmField
         var OSRS_BARROWS_CHEST = false
         /** academy: whether a random event that waits to be spoken to can be ignored, as in OSRS (world.optional_random_events;
-         *  content.event.random.OptionalEvents): it leaves after a minute, or when dismissed; off, it waits three and then punishes */
+         *  content.event.random.OptionalEvents): it leaves after a minute, or when dismissed, and one that takes its player somewhere asks first; off, it waits three
+         *  minutes and then punishes, or takes its player at once */
         @JvmField
         var OPTIONAL_RANDOM_EVENTS = false
         /** academy: whether Hunter goes at the real game's pace (world.hunter_osrs_pace; content.skill.hunter.HunterPace): a set trap

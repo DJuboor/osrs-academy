@@ -19,8 +19,16 @@ import org.rs09.consts.NPCs
  * https://www.youtube.com/watch?v=dC6rlSnXEfw
  */
 class QuizMasterNPC(var type: String = "", override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.QUIZ_MASTER_2477) {
+    // academy: what it asks where random events can be refused ([OptionalEvents])
+    override val ask get() = EventAsk("It's your lucky day, @name! You've got a chance to win big prizes in my quiz show. Would you like to play?", "Yes please, I'm so excited!", "Quiz shows are stupid. Go away.",
+        listOf("Hey @name! It's your lucky day!", "Wakey-wakey, @name!", "You're in for a treat, @name!", "Come along with me, @name!"))
+
     override fun init() {
         super.init()
+        if (!quiet) carryOff()
+    }
+
+    override fun carryOff() {
         sendChat("Hey ${player.username}! It's your lucky day!")
         face(player)
         kidnapPlayer(this, player, Location(1952, 4764, 1)) { player, _ ->

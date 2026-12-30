@@ -32,8 +32,15 @@ import org.rs09.consts.Sounds
  * sound (the five pinball_pillar sounds, one a post, west to east), and the trolls' swat their troll_pinball sound.
  */
 class PinballNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.MYSTERIOUS_OLD_MAN_410) {
+    // academy: what it asks where random events can be refused ([OptionalEvents])
+    override val ask get() = EventAsk("Good afternoon, @name. Would you like to come and play a game of pinball?", "Yes, pinball is fun.", "No thanks.", OptionalEvents.CALLS)
+
     override fun init() {
         super.init()
+        if (!quiet) carryOff()
+    }
+
+    override fun carryOff() {
         sendChat("Good afternoon ${player.username}, care for a quick game?")
         RandomEventInstance.makeMandatory(player, RandomEvents.PINBALL)
         val dest = Pinball.enter(player)

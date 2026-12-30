@@ -531,13 +531,14 @@ public final class AcademyMenu {
 
 	/** The index of the player's own random event that can be dismissed (the server's OptionalEvents), and Dismiss's place. */
 	static final int EVENT_VARP = 3987, DISMISS = 4;
-	private static final JagString DISMISS_TEXT = JagString.of("Dismiss");
+	private static final JagString DISMISS_TEXT = JagString.of("Dismiss"), TALK_TEXT = JagString.of("Talk-to");
 
-	/** An NPC's options, with Dismiss on the player's own random event where the world lets them be ignored. */
+	/** An NPC's options, with Dismiss on the player's own random event where the world lets them be ignored, and Talk-to if it has no first option. */
 	public static JagString[] npcOps(JagString[] ops, int npcIndex) {
 		if (npcIndex == 0 || VarpDomain.varp[EVENT_VARP] != npcIndex || ops != null && ops[DISMISS] != null) return ops;
 		JagString[] with = ops == null ? new JagString[5] : ops.clone();
 		with[DISMISS] = DISMISS_TEXT;
+		if (with[0] == null) with[0] = TALK_TEXT;
 		return with;
 	}
 
