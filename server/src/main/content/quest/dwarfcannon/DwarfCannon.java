@@ -115,7 +115,7 @@ public class DwarfCannon extends Quest {
 		if (stage >= 100) {
 			val = 11;
 		} else if (stage > 0 && stage < 100) {
-                        val = getVarp(player, 0);
+                        val = Math.max(1, getVarp(player, 0)); // academy: never 0 once started: some of its steps are not saved, and the list read not started after a login
 		}
 		return new int[] { 0, val };
 	}
