@@ -20,6 +20,7 @@ import org.rs09.consts.NPCs
  * share of the loot; ignored, he shoots at them with his crossbow (3s and 4s).
  */
 class CapnHandNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.CAPN_HAND_2539) {
+    override val waits get() = true // academy
     private var attackDelay = 0
     private lateinit var phrases: Array<String>
 
@@ -36,7 +37,7 @@ class CapnHandNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(
 
     override fun tick() {
         sayLine(this, phrases, true, true)
-        if (ticksLeft <= 10) {
+        if (ticksLeft <= 10 && !quiet) {
             ticksLeft = 10
             if (attackDelay <= getWorldTicks()) this.attack(player)
         }

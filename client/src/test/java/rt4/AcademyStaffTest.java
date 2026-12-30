@@ -56,6 +56,51 @@ public class AcademyStaffTest {
 		}
 	}
 
+	/** Where the staff powers are the administrators' alone, no one else sees the row, the "/" list or /help, a moderator's crown or not. */
+	@Test
+	public void aLockedWorldShowsNoneOfItButToAnAdministrator() {
+		int size = MiniMenu.size, level = LoginManager.staffModLevel, was = VarpDomain.varp[AcademyStaff.LOCK_VARP];
+		java.util.function.Consumer<String> say = AcademyChat.say;
+		java.util.function.BooleanSupplier inClan = AcademyChat.inClan;
+		Player self = PlayerList.self;
+		Component[][] components = InterfaceList.components;
+		StringBuilder said = new StringBuilder();
+		try {
+			InterfaceList.components = new Component[0][];
+			AcademyChat.say = said::append;
+			AcademyChat.inClan = () -> false;
+			VarpDomain.varp[AcademyStaff.LOCK_VARP] = 1;
+			PlayerList.self = new Player();
+			PlayerList.self.nameKind = AcademyNameIcons.MOD;
+			for (int rank = 0; rank < 2; rank++) {
+				LoginManager.staffModLevel = rank;
+				row();
+				AcademyStaff.menu();
+				assertEquals("rank " + rank, 2, MiniMenu.size);
+				assertTrue(AcademyChat.matches("/").isEmpty());
+				said.setLength(0);
+				assertTrue(AcademyChat.runCommand("/help"));
+				assertEquals("Unknown command: /help", said.toString());
+			}
+			LoginManager.staffModLevel = 2;
+			row();
+			AcademyStaff.menu();
+			assertEquals(3, MiniMenu.size);
+			assertTrue(AcademyChat.matches("/").size() > 5);
+			VarpDomain.varp[AcademyStaff.LOCK_VARP] = 0;
+			LoginManager.staffModLevel = 0;
+			assertTrue("any other world lists them", AcademyChat.matches("/").size() > 5);
+		} finally {
+			MiniMenu.size = size;
+			LoginManager.staffModLevel = level;
+			VarpDomain.varp[AcademyStaff.LOCK_VARP] = was;
+			AcademyChat.say = say;
+			AcademyChat.inClan = inClan;
+			PlayerList.self = self;
+			InterfaceList.components = components;
+		}
+	}
+
 	private static void row() {
 		MiniMenu.size = 0;
 		AcademyMenu.addTop("Cancel", JagString.EMPTY, (short) 1005);

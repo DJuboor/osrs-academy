@@ -65,8 +65,12 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             "osrs_random_rewards": False, "osrs_loot_odds": False,
             # and the Barrows chest by OSRS's reward potential (ServerConstants.OSRS_BARROWS_CHEST)
             "osrs_barrows_chest": False,
+            # and random events that can be ignored or dismissed (ServerConstants.OPTIONAL_RANDOM_EVENTS)
+            "optional_random_events": False,
             # and Hunter at the real game's pace: a deadfall stands beside other traps (ServerConstants.HUNTER_OSRS_PACE)
-            "hunter_osrs_pace": False}
+            "hunter_osrs_pace": False,
+            # and whether moderators have no more than their crown (ServerConstants.ADMIN_ONLY_POWERS)
+            "admin_only_powers": False}
 TICK_MS = {6: 400, 7: 100}  # worldconf.TICK_MS by world id
 # where a world's preset differs from prod's Express on a dial in DEFAULTS: dev runs Research (presets.json)
 WORLD_DIALS = {7: {"skill_success_multiplier": 2.0, "slayer_points": 20.0, "farming_growth": 10.0, "skill_xp": {},

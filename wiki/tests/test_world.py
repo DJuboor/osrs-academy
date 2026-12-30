@@ -247,3 +247,10 @@ def test_a_deadfall_beside_other_traps_only_at_the_real_pace():
     on = world.merged({"world_id": 6, "hunter_osrs_pace": True})
     assert "beside other kinds of trap" in world.fill(line, on) and "⟦" not in world.fill(line, on)
     assert "no other trap of yours" in world.fill(line, world.DEFAULTS)
+
+
+def test_the_rules_say_what_a_moderator_may_only_where_they_may():
+    page = (Path(__file__).parents[1] / "pages" / "Rules.wikitext").read_text()
+    locked, usual = (world.fill(page, {**world.DEFAULTS, "admin_only_powers": on}) for on in (True, False))
+    assert "crown gives no powers" in locked and "They can:" not in locked and "⟦" not in locked
+    assert "They can:" in usual and "crown gives no powers" not in usual and "⟦" not in usual

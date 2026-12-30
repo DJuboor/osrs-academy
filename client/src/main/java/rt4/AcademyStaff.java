@@ -13,9 +13,17 @@ public final class AcademyStaff {
 	private static final String OP = "Teleport to";
 	private static final Pattern NAMED = Pattern.compile("(?:Add friend|Remove friend|Delete friend|Message|Add ignore|Remove ignore) (.+)");
 
+	/** 1 where the staff powers are the administrators' alone (the server's platform.live.AdminOnly). */
+	static final int LOCK_VARP = 3594;
+
+	/** Whether the staff's side of the client is kept from this player: they are no administrator, on such a world. */
+	static boolean hidden() {
+		return VarpDomain.varp[LOCK_VARP] == 1 && LoginManager.staffModLevel < 2;
+	}
+
 	/** AcademyMenu.apply, each frame while the menu is shut. */
 	static void menu() {
-		if (!crowned()) {
+		if (hidden() || !crowned()) {
 			return;
 		}
 		for (int i = MiniMenu.size - 1; i > 0; i--) {

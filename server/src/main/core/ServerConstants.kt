@@ -443,11 +443,21 @@ class ServerConstants {
          *  nothing for a player who killed nothing; off, every roll from the whole table */
         @JvmField
         var OSRS_BARROWS_CHEST = false
+        /** academy: whether a random event that waits to be spoken to can be ignored, as in OSRS (world.optional_random_events;
+         *  content.event.random.OptionalEvents): it leaves after a minute, or when dismissed, and one that takes its player somewhere asks first; off, it waits three
+         *  minutes and then punishes, or takes its player at once */
+        @JvmField
+        var OPTIONAL_RANDOM_EVENTS = false
         /** academy: whether Hunter goes at the real game's pace (world.hunter_osrs_pace; content.skill.hunter.HunterPace): a set trap
          *  looks for creatures and draws them in, caught ones are back sooner, and a deadfall stands beside other traps; off, the
          *  source engine's, whose creatures seldom make for a trap */
         @JvmField
         var HUNTER_OSRS_PACE = false
+        /** academy: whether every staff power is an administrator's alone (world.admin_only_powers; platform.live.AdminOnly): a
+         *  moderator has a crown and a player's rights, and players are shown no commands; off, moderators mute, ban and
+         *  teleport to players, and so does every character of a staff login */
+        @JvmField
+        var ADMIN_ONLY_POWERS = false
         /** academy: the staff portal's Player reports tab (world.player_reports): an administrator reads the world's bug
          *  reports and feature requests from its outbox and marks them handled (platform.live.PlayerReports), for a host
          *  whose reports stay on it (no reports_s3) */

@@ -16,8 +16,15 @@ import org.rs09.consts.NPCs
  */
 class MimeKidnap( type: String = "", override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.MYSTERIOUS_OLD_MAN_410) {
     val spawnInLocation =  Location(2008, 4764, 0)
+    // academy: what it asks where random events can be refused ([OptionalEvents])
+    override val ask get() = EventAsk("Hey, @name, would you like to come and perform in a mime show?", "Yeah, I'd love to do a mime show.", "Sorry, I'm busy.", OptionalEvents.CALLS)
+
     override fun init() {
         super.init()
+        if (!quiet) carryOff()
+    }
+
+    override fun carryOff() {
         face(player)
         sendChat("Aha, you are required ${player.username}!")
         kidnapPlayer(this, player,  spawnInLocation) { _, _ ->  }

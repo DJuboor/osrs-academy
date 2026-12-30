@@ -9,8 +9,15 @@ import core.game.world.map.Location
 import org.rs09.consts.NPCs
 
 class EvilBobNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.EVIL_BOB_2478) {
+    // academy: what it asks where random events can be refused ([OptionalEvents])
+    override val ask get() = EventAsk("Hey, @name, come with me if you like fishing! Or has this amulet of humanspeak broken again?", "Yes, that seems like a good idea.", "No, leave the cat alone.", OptionalEvents.MEOWS, title = "Follow the scary cat?", later = "Meeeeowby laaaater...")
+
     override fun init() {
         super.init()
+        if (!quiet) carryOff()
+    }
+
+    override fun carryOff() {
         sendChat("meow")
         face(player)
         kidnapPlayer(this, player, Location(3419, 4776, 0), "No... what? Nooooooooooooo!") { player, _ ->

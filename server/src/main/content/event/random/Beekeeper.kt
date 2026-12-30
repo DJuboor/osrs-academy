@@ -28,6 +28,7 @@ import org.rs09.consts.NPCs
  * ("Aarrhh! I'm covered in Bees!") and the bee keeper teleports them home with nothing.
  */
 class BeekeeperNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.BEE_KEEPER_4416) {
+    override val waits get() = true // academy
     private val phrases by lazy { arrayOf(
         "Hello, ${player.username}?",
         "Please help me, ${player.username}.",
@@ -47,6 +48,7 @@ class BeekeeperNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC
     }
 
     fun accept() {
+        if (quiet && !OptionalEvents.mayTake(this)) return // academy
         RandomEventInstance.makeMandatory(player, RandomEvents.BEEKEEPER)
         kidnapPlayer(this, player, Beekeeper.enter(player)) { p, _ ->
             openDialogue(p, BeekeeperFieldDialogue(), Beekeeper.keeper(p) ?: NPC(NPCs.BEE_KEEPER_4416))
