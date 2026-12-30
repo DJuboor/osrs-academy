@@ -73,6 +73,8 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             "optional_random_events": False,
             # and Hunter at the real game's pace: a deadfall stands beside other traps (ServerConstants.HUNTER_OSRS_PACE)
             "hunter_osrs_pace": False,
+            # and run energy at OSRS's rates (ServerConstants.OSRS_RUN_ENERGY)
+            "osrs_run_energy": False,
             # and whether moderators have no more than their crown (ServerConstants.ADMIN_ONLY_POWERS)
             "admin_only_powers": False}
 TICK_MS = {6: 400, 7: 100}  # worldconf.TICK_MS by world id

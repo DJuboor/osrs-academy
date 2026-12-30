@@ -4,6 +4,7 @@
 * '''Each obstacle''' pays its experience when you land. '''Finishing a lap''' with every obstacle done pays a bonus. Miss one and you lose the bonus only.
 * '''Falling''' costs about a twelfth of your hitpoints and pays nothing. The odds drop as you level, and the common courses' obstacles never fail from 71. The Agility Pyramid and Ape Atoll never fail from 75.
 * This world's success multiplier does not change Agility.
+* '''[[Run energy]]''' comes back faster with ⟦when osrs_run_energy⟧every tenth Agility level, and drains more slowly with every level⟦else⟧every Agility level⟦end⟧.
 
 == Courses ==
 {| class="wikitable"

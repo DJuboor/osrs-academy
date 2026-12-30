@@ -466,6 +466,11 @@ class ServerConstants {
          *  source engine's, whose creatures seldom make for a trap */
         @JvmField
         var HUNTER_OSRS_PACE = false
+        /** academy: whether run energy drains and comes back as in OSRS (world.osrs_run_energy;
+         *  core.game.node.entity.player.link.OsrsRunEnergy): Agility slows the drain and the refill is slower; off, the source
+         *  engine's, whose drain takes no notice of Agility */
+        @JvmField
+        var OSRS_RUN_ENERGY = false
         /** academy: whether every staff power is an administrator's alone (world.admin_only_powers; platform.live.AdminOnly): a
          *  moderator has a crown and a player's rights, and players are shown no commands; off, moderators mute, ban and
          *  teleport to players, and so does every character of a staff login */

@@ -257,6 +257,17 @@ def test_the_rules_say_what_a_moderator_may_only_where_they_may():
     assert "They can:" in usual and "crown gives no powers" not in usual and "⟦" not in usual
 
 
+def test_run_energy_is_told_at_the_worlds_own_rates():
+    page = (Path(__file__).parents[1] / "pages" / "Run energy.wikitext").read_text()
+    drain = lambda agility, kg: math.floor(60 + 67 * kg / 64) * (1 - agility / 300) / 100  # OsrsRunEnergy
+    for agility in (1, 30, 50, 70, 99):
+        row = next(l for l in page.splitlines() if l.startswith(f"| {agility} ||"))
+        for on, ticks in ((True, [100 / drain(agility, 0), 100 / drain(agility, 30), 10_000 / (agility // 10 + 15)]),
+                          (False, [100 / 0.55, 100 / (0.55 * 1.3), 100 * (175 - agility) / 60])):
+            dials = {**world.DEFAULTS, "osrs_run_energy": on}
+            assert world.fill(row, dials) == f"| {agility} || " + " || ".join(world.duration(dials, math.ceil(t)) for t in ticks)
+
+
 def test_every_switch_on_a_page_can_be_filled():
     """One without its ⟦else⟧ stops the wiki's build."""
     for page in sorted((Path(__file__).parents[1] / "pages").glob("**/*.wikitext")):

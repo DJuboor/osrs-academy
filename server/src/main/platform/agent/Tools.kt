@@ -846,6 +846,7 @@ object Tools {
                 "optional_random_events" to core.ServerConstants.OPTIONAL_RANDOM_EVENTS,
                 "level_up_sound_effect" to core.ServerConstants.LEVEL_UP_SOUND_EFFECT,
                 "hunter_osrs_pace" to core.ServerConstants.HUNTER_OSRS_PACE,
+                "osrs_run_energy" to core.ServerConstants.OSRS_RUN_ENERGY, // the wiki's Agility page follows it
                 "admin_only_powers" to core.ServerConstants.ADMIN_ONLY_POWERS, // the wiki's Rules page follows it
                 "tasks_in_person" to core.ServerConstants.TASKS_IN_PERSON, // the wiki's pages on gems, rings and helmets follow it
                 "item_values" to platform.market.Values.version, "alch_payout_cap" to platform.market.BotMarket.PAYOUT_CAP,

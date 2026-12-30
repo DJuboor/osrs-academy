@@ -3,6 +3,7 @@ package core.game.node.entity.impl;
 import content.skill.skillcapes.SkillcapePerks;
 import core.game.node.entity.Entity;
 import core.game.node.entity.player.Player;
+import core.game.node.entity.player.link.OsrsRunEnergy;
 import core.game.node.entity.skill.Skills;
 import core.game.node.item.Item;
 import core.game.node.item.GroundItem;
@@ -185,6 +186,7 @@ public final class WalkingQueue {
 		if (player.getSettings().getWeight() > 0.0) {
 			rate *= 1 + (player.getSettings().getWeight() / 100);
 		}
+		if (OsrsRunEnergy.getOn()) rate = OsrsRunEnergy.drain(player.getSkills().getLevel(Skills.AGILITY), player.getSettings().getWeight()); // academy
 		if (hasTimerActive(player, "hamstrung")) {
 			rate *= 4;
 		}
@@ -198,6 +200,7 @@ public final class WalkingQueue {
 	 */
 	private double getEnergyRestore(Player player) {
 		double rate = 100 / ((175 - (player.getSkills().getLevel(Skills.AGILITY))) / 0.6);
+		if (OsrsRunEnergy.getOn()) rate = OsrsRunEnergy.restore(player.getSkills().getLevel(Skills.AGILITY)); // academy
 		if (content.skill.skillcapes.SkillcapeFunctions.extraOn(player, Skills.AGILITY)) rate *= 1.3; // academy: the Agility cape, 30% faster
 		return rate;
 	}
