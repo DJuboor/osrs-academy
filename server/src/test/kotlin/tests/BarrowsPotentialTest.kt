@@ -27,7 +27,7 @@ class BarrowsPotentialTest {
     private val chest get() = Scenery(6775, Location.create(3551, 9695, 0))
 
     @BeforeEach fun switchOn() { ServerConstants.OSRS_BARROWS_CHEST = true }
-    @AfterEach fun switchOff() { ServerConstants.OSRS_BARROWS_CHEST = false }
+    @AfterEach fun switchOff() { ServerConstants.OSRS_BARROWS_CHEST = false; ServerConstants.AUTHENTIC_BARROWS_TOTEMS = false }
 
     private fun Player.kill(id: Int, times: Int = 1) = repeat(times) { barrows.death(NPC(id, spot), this) }
     private fun Player.brothers(vararg slain: Int) { for (i in slain) savedData.activityData.barrowBrothers[i] = true }
@@ -71,6 +71,29 @@ class BarrowsPotentialTest {
         repeat(1500) { p.all(); RewardChest.reward(p); p.inventory.toArray().filterNotNull().forEach { seen.add(it.id) }; p.empty() }
         assertTrue(Items.DEATH_RUNE_560 in seen && Tier90.TOTEM in seen)
         for (id in listOf(Items.BLOOD_RUNE_565, Items.BOLT_RACK_4740, Items.LOOP_HALF_OF_A_KEY_987, Items.TOOTH_HALF_OF_A_KEY_985, Items.DRAGON_MED_HELM_1149)) assertFalse(id in seen)
+    }
+
+    /** The share of [n] chests with [slain] killed that hold totems. */
+    private fun Player.withTotems(n: Int, vararg slain: Int): Double {
+        var with = 0
+        repeat(n) { brothers(*slain); RewardChest.reward(this); if (inventory.contains(Tier90.TOTEM, 1)) with++; empty() }
+        return with.toDouble() / n
+    }
+
+    @Test fun totemsAtRuneScape3sRateAreOneInTwentyLessTheBrothers() {
+        TestUtils.getMockPlayer("barrowstotems").use { p ->
+            assertEquals(0.437, p.withTotems(20_000, 0, 1, 2, 3, 4, 5), 0.02, "off, the table's share")
+        }
+        ServerConstants.AUTHENTIC_BARROWS_TOTEMS = true
+        for (osrs in listOf(true, false)) {
+            ServerConstants.OSRS_BARROWS_CHEST = osrs
+            TestUtils.getMockPlayer("barrowstotems1$osrs").use { p ->
+                assertEquals(1 - Math.pow(1 - 391.0 / 392 / 19, 2.0), p.withTotems(20_000, 2), 0.01)
+            }
+            TestUtils.getMockPlayer("barrowstotems6$osrs").use { p ->
+                assertEquals(0.4016, p.withTotems(20_000, 0, 1, 2, 3, 4, 5), 0.02)
+            }
+        }
     }
 
     @Test fun aChestWithNothingKilledIsEmptyAndStaysToBeLooted() = TestUtils.getMockPlayer("barrowsnothing").use { p ->

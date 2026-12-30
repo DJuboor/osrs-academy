@@ -410,6 +410,7 @@ class GrandExchange : StartupListener, Commands {
         platform.market.Values.ensureGuides()
         platform.market.Values.resetGuides()
         platform.market.ClosedEconomyValues.resetGuides() // academy: the guides of a closed economy's values
+        platform.market.TotemGuide.reset() // academy: the Barrows totem's, once (world.authentic_barrows_totems)
         platform.market.HolidayValues.resetGuides() // academy: and theirs
         platform.market.BotMarket.correctOutliers() // academy: guide prices far below their reference (cowhide: 1 gp)
         platform.market.BotMarket.dropUnsoldStock() // academy: once: stock that was never for sale, before all of it sells

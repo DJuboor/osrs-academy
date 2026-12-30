@@ -443,6 +443,11 @@ class ServerConstants {
          *  nothing for a player who killed nothing; off, every roll from the whole table */
         @JvmField
         var OSRS_BARROWS_CHEST = false
+        /** academy: whether Barrows totems are as in RuneScape 3 (world.authentic_barrows_totems): 1 in 20 less the brothers killed a
+         *  roll of the chest without a brother's piece (content.minigame.barrows.RewardChest), and their exchange guide set
+         *  once to 35,000 (platform.market.TotemGuide); off, about 1 in 13 however many fell, the guide as it is */
+        @JvmField
+        var AUTHENTIC_BARROWS_TOTEMS = false
         /** academy: whether a random event that waits to be spoken to can be ignored, as in OSRS (world.optional_random_events;
          *  content.event.random.OptionalEvents): it leaves after a minute, or when dismissed, and one that takes its player somewhere asks first; off, it waits three
          *  minutes and then punishes, or takes its player at once */

@@ -1,5 +1,6 @@
 package content.minigame.barrows
 
+import core.ServerConstants
 import core.api.announceIfRare
 import core.game.component.Component
 import core.game.container.access.InterfaceContainer
@@ -20,6 +21,7 @@ import core.api.utils.WeightedItem
  * @author Player Name
  */
 object RewardChest {
+    private const val TOTEM = content.item.tier90.Tier90.TOTEM
     private const val TOTEM_WEIGHT = 87.5
     private val REGULAR_DROPS = WeightBasedTable.create(
             WeightedItem(Items.COINS_995,               1,   777, 380.0),
@@ -32,7 +34,7 @@ object RewardChest {
             WeightedItem(Items.LOOP_HALF_OF_A_KEY_987,  1,   1,   3.0),
             WeightedItem(Items.DRAGON_MED_HELM_1149,    1,   1,   1.0),
             // academy: Rise of the Six's way in, 1-5 at 1 in 14 a roll (the wiki's: 7 x 1/14 with six brothers)
-            WeightedItem(content.item.tier90.Tier90.TOTEM,  1,   5,   TOTEM_WEIGHT)
+            WeightedItem(TOTEM,  1,   5,   TOTEM_WEIGHT)
     )
     private val AHRIM  = arrayOf(4708, 4710, 4712, 4714)
     private val DHAROK = arrayOf(4716, 4718, 4720, 4722)
@@ -42,11 +44,19 @@ object RewardChest {
     private val VERAC  = arrayOf(4753, 4755, 4757, 4759)
     private val BARROWS_DROP_IDS = arrayOf(AHRIM, DHAROK, GUTHAN, KARIL, TORAG, VERAC)
 
-    /** academy: a roll without a brother's piece by OSRS's reward potential; the totem, not OSRS's, keeps its share of the rolls. */
-    private fun osrsDrop(potential: Int): Item {
-        if (RandomFunction.RANDOM.nextDouble() * REGULAR_DROPS.totalWeight < TOTEM_WEIGHT)
-            return Item(content.item.tier90.Tier90.TOTEM, RandomFunction.random(1, 6))
-        return BarrowsPotential.roll(potential)
+    /**
+     * academy: a roll without a brother's piece. The totem, not OSRS's, comes first: at its share of the table, or at
+     * RuneScape 3's 1 in 20 less the brothers killed (ServerConstants.AUTHENTIC_BARROWS_TOTEMS). Then the loot, by OSRS's reward
+     * potential where the host has it ([potential] over 0), else from the table.
+     */
+    private fun drop(potential: Int, brothers: Int): Item {
+        val rs3 = ServerConstants.AUTHENTIC_BARROWS_TOTEMS
+        if (potential == 0 && !rs3) return REGULAR_DROPS.roll(null, 1)[0]
+        val totem = if (rs3) RandomFunction.random(20 - brothers) == 0
+            else RandomFunction.RANDOM.nextDouble() * REGULAR_DROPS.totalWeight < TOTEM_WEIGHT
+        if (totem) return Item(TOTEM, RandomFunction.random(1, 6))
+        if (potential > 0) return BarrowsPotential.roll(potential)
+        while (true) REGULAR_DROPS.roll(null, 1)[0].let { if (it.id != TOTEM) return it }
     }
 
     /**
@@ -75,7 +85,7 @@ object RewardChest {
                 barrowsRewardsIDs.removeAt(0)
             } else {
                 // Award a drop from the regular drop table
-                val drop = if (potential > 0) osrsDrop(potential) else REGULAR_DROPS.roll(null, 1)[0]
+                val drop = drop(potential, nKilled)
                 for (i in 0 until rewards.size) {
                     // If we have already awarded this item, just add to the previous quantity
                     if (rewards[i].id == drop.id) {

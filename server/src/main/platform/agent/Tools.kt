@@ -841,6 +841,7 @@ object Tools {
                 "osrs_random_rewards" to core.ServerConstants.OSRS_RANDOM_REWARDS,
                 "osrs_loot_odds" to core.ServerConstants.OSRS_LOOT_ODDS,
                 "osrs_barrows_chest" to core.ServerConstants.OSRS_BARROWS_CHEST,
+                "authentic_barrows_totems" to core.ServerConstants.AUTHENTIC_BARROWS_TOTEMS,
                 "optional_random_events" to core.ServerConstants.OPTIONAL_RANDOM_EVENTS,
                 "hunter_osrs_pace" to core.ServerConstants.HUNTER_OSRS_PACE,
                 "admin_only_powers" to core.ServerConstants.ADMIN_ONLY_POWERS, // the wiki's Rules page follows it
