@@ -7,6 +7,7 @@ import core.api.utils.WeightBasedTable
 import core.game.world.map.MapDistance
 
 class ZombieRENPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(419){
+    override val comes get() = false // academy
     val ids = (419..424).toList()
     override fun talkTo(npc: NPC) {}
     override fun init() {

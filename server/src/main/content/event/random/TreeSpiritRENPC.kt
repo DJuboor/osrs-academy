@@ -9,6 +9,7 @@ import core.game.world.map.MapDistance
 private val ids = (438..443).toList()
 
 class TreeSpiritRENPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(438){
+    override val comes get() = false // academy
     override fun talkTo(npc: NPC) {}
     override fun init() {
         super.init()

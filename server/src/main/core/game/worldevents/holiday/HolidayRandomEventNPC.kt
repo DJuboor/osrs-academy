@@ -1,12 +1,12 @@
 package core.game.worldevents.holiday
 
+import content.event.random.EventFollow
 import core.api.*
 import core.game.interaction.MovementPulse
 import core.game.node.entity.impl.PulseType
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
-import core.game.world.map.RegionManager
 import core.game.world.map.path.Pathfinder
 import core.tools.secondsToTicks
 import org.rs09.consts.Sounds
@@ -20,10 +20,14 @@ abstract class HolidayRandomEventNPC(id:Int) : NPC(id) {
     var timerPaused = false
     var ticksLeft = secondsToTicks(30)
 
+    /** academy: it comes to a player it can't walk to ([EventFollow]); not those that go their own way. */
+    open val comes: Boolean get() = true
+    private val following = EventFollow(this)
+
     open fun create(player: Player, type: String = ""): HolidayRandomEventNPC {
         val event = this::class.createInstance()
         event.player = player
-        event.spawnLocation = RegionManager.getSpawnLocation(player, this)
+        event.spawnLocation = EventFollow.beside(player, this) // academy: on the player's side of a fence
         return event
     }
 
@@ -57,10 +61,11 @@ abstract class HolidayRandomEventNPC(id:Int) : NPC(id) {
         if (!pulseManager.hasPulseRunning() && !finalized) {
             follow()
         }
-        if (!player.isActive || !player.location.withinDistance(location, 10)) {
+        if (!player.isActive || (if (comes) following.outrun(player) else !player.location.withinDistance(location, EventFollow.RANGE))) {
             terminate()
         }
         if (!finalized && content.minigame.Minigames.at(player)) { terminate(); return } // academy: a visitor leaves a player who goes into a minigame
+        if (!finalized && initialized && comes) following.tick(player)
         if (ticksLeft <= 0 && initialized) {
             terminate()
             initialized = false

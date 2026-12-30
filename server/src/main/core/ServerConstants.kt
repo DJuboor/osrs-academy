@@ -425,6 +425,11 @@ class ServerConstants {
          *  (world.satchel_bonus_max, 1 to 100; content.skill.Satchel.bonusChance) */
         @JvmField
         var SATCHEL_BONUS_MAX = 15
+        /** academy: the least, in percent of the guide, the world's bots keep between it and their exchange prices, either way:
+         *  they sell at that much over it or more, and buy at that much under it or less (world.ge_bot_margin, 0 to 25;
+         *  platform.market.BotMarket.caps). 0: their market makers quote as close to the guide as an item's trade allows */
+        @JvmField
+        var GE_BOT_MARGIN = 0
         /** academy: whether the random events pay what they pay in OSRS today, and come as seldom, every one to two hours
          *  (world.osrs_random_rewards; content.event.random.OsrsRewards); off, the tables they had, every 30 to 90 minutes */
         @JvmField
@@ -433,6 +438,11 @@ class ServerConstants {
          *  pockets (content.skill.thieving.OsrsPickpockets) and the Fishing Trawler's key halves and caskets; off, as it was */
         @JvmField
         var OSRS_LOOT_ODDS = false
+        /** academy: whether the Barrows chest goes by OSRS's reward potential (world.osrs_barrows_chest;
+         *  content.minigame.barrows.BarrowsPotential): its runes, bolt racks and rarer loot by the combat levels killed, and
+         *  nothing for a player who killed nothing; off, every roll from the whole table */
+        @JvmField
+        var OSRS_BARROWS_CHEST = false
         /** academy: whether Hunter goes at the real game's pace (world.hunter_osrs_pace; content.skill.hunter.HunterPace): a set trap
          *  looks for creatures and draws them in, caught ones are back sooner, and a deadfall stands beside other traps; off, the
          *  source engine's, whose creatures seldom make for a trap */

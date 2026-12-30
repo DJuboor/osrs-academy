@@ -49,6 +49,10 @@ object BotMarket {
     /** The most alchemy or a shop pays for one item (the preset's payout_cap, 0 none); the guide and player trades keep the market price. */
     @JvmStatic val PAYOUT_CAP get() = platform.scaling.Preset.long("payout_cap").toInt().takeIf { it > 0 } ?: Int.MAX_VALUE
     const val ASK = 1.25
+    /** The least the bots sell at and the most they buy at, as shares of the guide, on a world with a [ServerConstants.GE_BOT_MARGIN]: 1.2 and 0.8 at 20; none (0.0 and no limit) without. */
+    val LEAST_ASK get() = if (MARGIN > 0) (100 + MARGIN) / 100.0 else 0.0
+    val MOST_BID get() = if (MARGIN > 0) (100 - MARGIN) / 100.0 else Double.MAX_VALUE
+    private val MARGIN get() = core.ServerConstants.GE_BOT_MARGIN
     /** The bots don't trade what the guide puts over this: rares trade between players (a cracker's guide is 688M). */
     const val MAX_GUIDE = 1_000_000
     /** The discontinued rares (cracker, partyhats, santa hat, hallowe'en masks, pumpkin, easter egg, disk of returning, half full wine jug): never bought or sold by bots at any price. */
@@ -212,12 +216,13 @@ object BotMarket {
      * The bounds the book quotes within: it pays at most the backstop's cap that isn't the guide (the bid's share of a
      * shop's price: E5 holds at its prices too); it sells at
      * least what alchemy or a general store pays for one, a shop's price for a shop's good and an input's value chain
-     * floor (ValueChain: no recipe bought from the book sells back at a gain), and at most the backstop's ask.
+     * floor (ValueChain: no recipe bought from the book sells back at a gain), and at most the backstop's ask. A host's
+     * margin ([LEAST_ASK], [MOST_BID]) keeps both off the guide.
      */
     private fun caps(item: Int, g: Int, tradeable: Boolean?): MarketMaker.Caps {
         val shop = Classes.shopPrice[item]
-        val bidCap = shop?.let { (it * BID).toInt() } ?: Int.MAX_VALUE
-        val floor = maxOf(1, alchFloor(item), core.cache.def.impl.ItemDefinition.forId(item).getAlchemyValue(false), shop ?: 0, ValueChain.floor(item))
+        val bidCap = min(shop?.let { (it * BID).toInt() } ?: Int.MAX_VALUE, (g * MOST_BID).toInt())
+        val floor = maxOf(max(1, (g * LEAST_ASK).toInt()), alchFloor(item), core.cache.def.impl.ItemDefinition.forId(item).getAlchemyValue(false), shop ?: 0, ValueChain.floor(item))
         val cap = if (cls(item, g, tradeable) == Classes.Kind.NEVER) Int.MAX_VALUE else ask(item, g, tradeable)
         return MarketMaker.Caps(bidCap, floor, max(floor, cap))
     }
