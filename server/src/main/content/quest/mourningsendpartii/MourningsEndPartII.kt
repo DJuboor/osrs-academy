@@ -23,6 +23,7 @@ class MourningsEndPartII : Quest(Quests.MOURNINGS_END_PART_II, 92, 91, 2, VARP, 
     companion object {
         const val VARP = 574
         const val VARP_COMPLETE = 60
+        const val VARP_STARTED = 9   // the quest list shows less than this as not started
 
         const val STARTED = 5        // Arianwyn: get into the mourners' mine
         const val HAS_KEY = 10       // Essyllt gave the new key: find the dig team
@@ -137,6 +138,6 @@ class MourningsEndPartII : Quest(Quests.MOURNINGS_END_PART_II, 92, 91, 2, VARP, 
 
     override fun updateVarps(player: Player) {
         val stage = stage(player)
-        setVarp(player, VARP, if (stage >= COMPLETE) VARP_COMPLETE else stage, true)
+        setVarp(player, VARP, if (stage >= COMPLETE) VARP_COMPLETE else if (stage > 0) maxOf(stage, VARP_STARTED) else 0, true)
     }
 }

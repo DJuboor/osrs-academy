@@ -8,6 +8,7 @@ import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import content.skill.slayer.Buy
 import content.skill.slayer.Points
+import content.skill.slayer.RewardHomes
 import core.tools.RandomFunction
 
 /**
@@ -84,13 +85,20 @@ object GatherersOutfit {
 }
 
 object SkillingRewards {
-    private fun item(obj: Int, name: String, text: String, cost: Int, id: (Player) -> Int = { obj }) = Buy(obj, 1, name, text, cost) { p ->
+    private fun item(obj: Int, name: String, text: String, cost: Int, tasks: Int = 0, id: (Player) -> Int = { obj }) = Buy(obj, 1, name, text, cost) { p ->
+        val done = SkillingTasks.of(p).completed
         when {
+            done < tasks -> "You need to have finished $tasks skilling tasks for that; you have finished $done."
             !p.inventory.hasSpaceFor(Item(id(p))) -> "You don't have enough inventory space."
             !Points.SKILLING.spend(p, cost) -> ""
             else -> { p.inventory.add(Item(id(p))); content.system.CollectionLog.obtain(p, id(p)); null }
         }
     }
+
+    /** The satchel's price and the tasks it takes where each reward has one home (RewardHomes). */
+    const val SATCHEL_PRICE = 750
+    const val SATCHEL_TASKS = 30
+    private const val SATCHEL = "Banks your task's resources as you gather, with a chance of a bonus haul. Sets into the cape."
 
     private const val FULL_OUTFIT = "The full outfit gives 2.5%, and a 5% chance to count twice on any skilling task."
 
@@ -101,7 +109,8 @@ object SkillingRewards {
         item(SkillingItems.TOP, "Gatherer's top", "+0.8% Mining, Woodcutting, Fishing and Hunter XP. $FULL_OUTFIT", 250),
         item(SkillingItems.LEGS, "Gatherer's legs", "+0.6% Mining, Woodcutting, Fishing and Hunter XP. $FULL_OUTFIT", 200),
         item(SkillingItems.BOOTS, "Gatherer's boots", "+0.2% Mining, Woodcutting, Fishing and Hunter XP. $FULL_OUTFIT", 100),
-        item(Satchel.ID, "Skilling master's satchel", "Banks your task's resources as you gather, with a chance of a bonus haul. Sets into the cape.", 300),
+        if (RewardHomes.on) item(Satchel.ID, "Skilling master's satchel", "$SATCHEL Needs $SATCHEL_TASKS skilling tasks finished.", SATCHEL_PRICE, SATCHEL_TASKS)
+        else item(Satchel.ID, "Skilling master's satchel", SATCHEL, 300),
         item(SkillingRing.RINGS[0], "Gatherer's ring", "Teleports you to the Skilling master (8 charges).", 75),
     )
 

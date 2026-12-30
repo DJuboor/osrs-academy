@@ -139,6 +139,22 @@ def edits(a: str, b: str) -> int:
     return row[-1]
 
 
+def uncut(snippet: str) -> str:
+    """A search [snippet] without the halves of the world's texts it was cut from (world.WHEN, world.MARK): a whole one is filled in with
+    the page, and half of one would show its marks, or what the other setting says."""
+    s = re.sub(r"⟦[^⟦⟧]*⟧", lambda m: re.sub(r"</?b>", "", m.group(0)), snippet)
+    held: list[str] = []  # the whole ones, set aside while the halves go
+    keep = lambda m: held.append(m.group(0)) or f"\0{len(held) - 1}\0"
+    was = None
+    while s != was:
+        was, s = s, world.MARK.sub(keep, world.WHEN.sub(keep, s))
+    s = re.sub(r"^.*(?:⟦else⟧|⟦end⟧|^[^⟦⟧]*⟧)", "…", s, flags=re.S)
+    s = re.sub(r"⟦.*$", "…", s, flags=re.S)
+    while "\0" in s:
+        s = re.sub(r"\0(\d+)\0", lambda m: held[int(m.group(1))], s)
+    return s
+
+
 class Wiki:
     def __init__(self, db: Path):
         self.db = db
@@ -208,7 +224,7 @@ class Wiki:
         for match in (" ".join(f'"{w}"' for w in content), " OR ".join(f'"{w}"' for w in content)):
             rows = self.conn().execute(sql, (match, 3 * SEARCH_LIMIT)).fetchall()
             rows.sort(key=lambda r: r[2] * WEIGHT.get(kinds.get(r[0], ""), 1))  # a better score is further below zero
-            snip |= {t: s for t, s, _ in rows if t not in snip}
+            snip |= {t: uncut(s) for t, s, _ in rows if t not in snip}
             if len(snip) >= SEARCH_LIMIT:
                 break
         have, rest = set(words(q)), set(words(" ".join(content)))

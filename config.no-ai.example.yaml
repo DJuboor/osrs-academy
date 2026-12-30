@@ -62,13 +62,19 @@ defaults:
   # skilling_points_least: 10         # the least a skilling task pays at any level, before the preset's slayer_points (unset: 1)
   # skilling_points_easier: 5         # what a task swapped for an easier one pays, before slayer_points, whatever the least is (unset: 1)
   satchel_thieving: true             # the Skilling master's satchel banks what a Thieving task steals, as it does the other skills' resources
+  one_home_rewards: true             # each container and belt sold by one master, at OSRS's prices and levels: Slayer masters what helps a fight, the Skilling master what helps gathering
+  no_auto_loot: true                 # a kill's drops are picked up by hand, as in OSRS: the containers' top tiers do something else, and their owners can hand them back once
   satchel_bonus_max: 10              # its bonus haul's chance grows from 1% to this many percent with tasks in a row (unset: 15)
   # ge_bot_margin: 20                # the exchange's bots sell at least this many percent over an item's guide price and buy at least as much under it (unset: often only a few percent)
+  korasi_sword: true                 # the Void Knights sell Korasi's sword for 850 Pest Control points, one to a player; points are held to 4,000, as in OSRS, not 500
   osrs_random_rewards: true          # random events pay what they pay in OSRS, and come every one to two hours, not 30 to 90 minutes
-  osrs_loot_odds: true               # master farmers, heroes, rogues, H.A.M. members, gnomes and the Fishing Trawler have OSRS's loot odds
+  osrs_loot_odds: true               # master farmers, heroes, rogues, H.A.M. members, gnomes, the Fishing Trawler and the crystal chest have OSRS's loot odds
   osrs_barrows_chest: true           # the Barrows chest's runes and rarer loot by the combat levels killed, as in OSRS; nothing for killing nothing
+  authentic_barrows_totems: true     # Barrows totems at RuneScape 3's rate (1 in 14 a roll with six brothers, fewer with less), and their exchange guide set once to 35,000
   optional_random_events: true       # a random event asks before it takes you anywhere, leaves after a minute if you ignore it, and can be dismissed; nobody is punished
+  level_up_sound_effect: true        # a level up's jingle plays at the sound effects volume, so it is heard with the music off (unset: the music's, as in OSRS)
   hunter_osrs_pace: true             # Hunter at the real game's pace: a set trap draws nearby creatures in, caught ones are back sooner, a deadfall stands beside other traps
+  osrs_run_energy: true              # run energy as in OSRS: a slower refill, and Agility slows the drain too
   admin_only_powers: true            # moderators have a crown and nothing else; commands, teleporting to a player and the staff portal are an administrator's, and players are shown no commands
   player_reports: true               # the staff portal's Player reports tab: the world's bug reports and ideas, kept on this host
   staff_tools: true                  # its Overview, Players, Bot watch and Gold tabs: who needs a look, account controls, likely bots flagged, whose wealth came from where

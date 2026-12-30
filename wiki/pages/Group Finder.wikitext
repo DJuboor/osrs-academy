@@ -39,7 +39,7 @@ The group is a clan chat channel, Group 1, Group 2 and so on, with only its memb
 The loot rule is chosen at Create, and the leader can change it in the group's panel until its first kill.
 * '''Off''' (a group's listing shows it as FFA): drops go to whoever the game gives them to.
 * '''LootShare''': 2009's LootShare: each drop goes to one member, and the chances even out over time.
-* '''CoinShare''': drops worth 20,000 coins or more are sold, and the coins are split by each member's share of the fight (the damage you dealt plus half the damage you took). The price is what the [[Grand Exchange]]'s bots pay, less its tax. Your share lands on the ground where the drop fell, for you alone (a [[Slayer rewards|gold accumulator]] picks it up). A member with under 5% of the fight gets nothing. A LootShare drop lands on the ground for its winner too.
+* '''CoinShare''': drops worth 20,000 coins or more are sold, and the coins are split by each member's share of the fight (the damage you dealt plus half the damage you took). The price is what the [[Grand Exchange]]'s bots pay, less its tax. Your share lands on the ground where the drop fell, for you alone ⟦when no_auto_loot⟧⟦else⟧(a [[Slayer rewards|gold accumulator]] picks it up)⟦end⟧. A member with under 5% of the fight gets nothing. A LootShare drop lands on the ground for its winner too.
 Team skilling has no drops to share, so its rule reads "own". During the fight the Clan Chat tab shows each member's name icon and their share of the fight where the world number was.
 
 == Filling empty places ==

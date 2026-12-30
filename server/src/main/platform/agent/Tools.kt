@@ -836,14 +836,22 @@ object Tools {
                 "skilling_top_tiers" to core.ServerConstants.SKILLING_TOP_TIERS,
                 "skilling_like_slayer" to core.ServerConstants.SKILLING_LIKE_SLAYER,
                 "skilling_points_least" to core.ServerConstants.SKILLING_POINTS_LEAST, "skilling_points_easier" to core.ServerConstants.SKILLING_POINTS_EASIER,
+                "one_home_rewards" to core.ServerConstants.ONE_HOME_REWARDS, "no_auto_loot" to core.ServerConstants.NO_AUTO_LOOT,
                 "satchel_thieving" to core.ServerConstants.SATCHEL_THIEVING, "satchel_bonus_max" to core.ServerConstants.SATCHEL_BONUS_MAX,
                 "ge_bot_margin" to core.ServerConstants.GE_BOT_MARGIN,
+                "korasi_sword" to core.ServerConstants.KORASI_SWORD, // the wiki's pages on Pest Control and the sword follow it
                 "osrs_random_rewards" to core.ServerConstants.OSRS_RANDOM_REWARDS,
                 "osrs_loot_odds" to core.ServerConstants.OSRS_LOOT_ODDS,
                 "osrs_barrows_chest" to core.ServerConstants.OSRS_BARROWS_CHEST,
+                "authentic_barrows_totems" to core.ServerConstants.AUTHENTIC_BARROWS_TOTEMS,
                 "optional_random_events" to core.ServerConstants.OPTIONAL_RANDOM_EVENTS,
+                "level_up_sound_effect" to core.ServerConstants.LEVEL_UP_SOUND_EFFECT,
                 "hunter_osrs_pace" to core.ServerConstants.HUNTER_OSRS_PACE,
+                "osrs_run_energy" to core.ServerConstants.OSRS_RUN_ENERGY, // the wiki's Agility page follows it
                 "admin_only_powers" to core.ServerConstants.ADMIN_ONLY_POWERS, // the wiki's Rules page follows it
+                // the wiki's pages on random events, Zulrah, dungeons and what is different here follow these
+                "strange_box" to core.ServerConstants.STRANGE_BOX, "zulrah_exit_scroll" to core.ServerConstants.ZULRAH_EXIT_SCROLL,
+                "dg_start_one_set" to core.ServerConstants.DG_START_ONE_SET, "shop_prices_from_value" to core.ServerConstants.SHOP_PRICES_FROM_VALUE,
                 "tasks_in_person" to core.ServerConstants.TASKS_IN_PERSON, // the wiki's pages on gems, rings and helmets follow it
                 "item_values" to platform.market.Values.version, "alch_payout_cap" to platform.market.BotMarket.PAYOUT_CAP,
                 // the preset (data/academy/presets.json): every dial in force, those the config overrides, those not used yet

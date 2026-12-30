@@ -38,6 +38,7 @@ public final class AcademyComponentDraw {
 		AcademyLogout.drawn(component, x, y); // where the Logout tab is, for the World Switcher's scrollbar
 		AcademyQuickPrayers.drawn(component, x, y); // where the quick-prayer setup's Done is, for its hovered face
 		AcademyCollectBox.drawn(component, x, y); // where the collection box is, for its hovered buttons
+		AcademyLootingBag.drawn(component, x, y); // where the looting bag's Check is, for its scrolling grid
 		AcademyToolbelt.drawn(component, x, y); // where the toolbelt's panel and button are
 		AcademyPortalNexus.drawn(component, x, y); // where the Portal Nexus window is, for its hovers and lists
 		AcademyHouseViewer.drawn(component, x, y); // where the House Viewer is, for its drag and hovers

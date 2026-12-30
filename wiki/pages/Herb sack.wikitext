@@ -1,18 +1,18 @@
-The '''herb sack''' holds all your grimy herbs in one inventory slot. Later tiers also hold the other ingredients for potions, and pick up what your kills drop. You unlock it with [[Slayer rewards|Slayer]] or [[Skilling master|skilling]] points.
+The '''herb sack''' holds all your grimy herbs in one inventory slot. Later tiers also hold the other ingredients for potions, and ⟦when no_auto_loot⟧take the herbs you harvest from herb patches.⟦else⟧pick up what your kills drop.⟦end⟧ ⟦when one_home_rewards⟧You unlock it with [[Slayer rewards|Slayer points]]⟦else⟧You unlock it with [[Slayer rewards|Slayer]] or [[Skilling master|skilling]] points⟦end⟧.
 
 == Getting one ==
-Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). You can pay for each tier with Slayer points or skilling points. Buying the first tier puts the sack in your inventory. The sack is untradeable, and its tier belongs to your account.
+⟦when one_home_rewards⟧Unlock it in the Unlock tab of any [[Slayer master]]'s Rewards window (see [[Slayer rewards]]). Every tier costs Slayer points; the [[Skilling master]] doesn't sell it. Tiers you already had stay yours, whichever points paid for them.⟦else⟧Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). You can pay for each tier with Slayer points or skilling points.⟦end⟧ Buying the first tier puts the sack in your inventory. The sack is untradeable, and its tier belongs to your account.
 
 {| class="wikitable"
 ! Tier !! Points !! What it adds
 |-
-| Herb sack || 600 || Holds 30 of each grimy herb. Grimy herbs you pick up go into it.
+| Herb sack || ⟦when one_home_rewards⟧750⟦else⟧600⟦end⟧ || ⟦when one_home_rewards⟧Needs 58 [[Herblore]]. ⟦else⟧⟦end⟧Holds 30 of each grimy herb. Grimy herbs you pick up go into it.
 |-
-| Large herb sack || 300 || Holds 100 of each grimy herb.
+| Large herb sack || ⟦when one_home_rewards⟧500⟦else⟧300⟦end⟧ || Holds 100 of each grimy herb.
 |-
 | Herbalist's sack || 400 || Also holds 100 of each secondary ingredient (eye of newt, snape grass, limpwurt root, red spiders' eggs, and the rest), and secondaries you pick up go into it.
 |-
-| Gatherer's sack || 300 || Herbs and secondaries your kills drop go straight into it, without landing on the ground.
+| Gatherer's sack || 300 || ⟦when no_auto_loot⟧Grimy herbs you harvest from a herb patch go straight into it, with the sack in your inventory, so you can harvest with a full inventory. When it is full, the rest go to your inventory. Herbs and secondaries your kills drop land on the ground, and go in when you pick them up. If you had this tier before kills stopped looting for you, the Skilling master takes it back once for its full price: see [[Slayer rewards#Handing a reward back|Handing a reward back]].⟦else⟧Herbs and secondaries your kills drop go straight into it, without landing on the ground.⟦end⟧
 |}
 * '''Herbs''': the fourteen grimy Herblore herbs, guam to torstol. It does not take spirit weed or quest herbs.
 * '''Secondaries''': the second ingredient of every potion Herblore makes, other than the herbs themselves.
@@ -25,7 +25,7 @@ Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Re
 * While the sack is in your inventory, any herb or secondary it takes goes into it when you pick it up, as long as there is room.
 
 == Losing it ==
-The herb sack is not one of the items always kept on death. When you die somewhere that costs you items, the herbs in a sack you are carrying drop where you died. The sack itself is kept or lost under the normal rules. If you lose it, choose '''Reclaim''' on its cell in either master's Rewards window to get it back empty, at the tier you had. You must reclaim a lost sack before you can buy its next tier.
+The herb sack is not one of the items always kept on death. When you die somewhere that costs you items, the herbs in a sack you are carrying drop where you died. The sack itself is kept or lost under the normal rules. If you lose it, choose '''Reclaim''' on ⟦when one_home_rewards⟧its cell in a Slayer master's Rewards window⟦else⟧its cell in either master's Rewards window⟦end⟧ to get it back empty, at the tier you had. You must reclaim a lost sack before you can buy its next tier.
 
 == Dropping it in PvP ==
 Dropped in a player-versus-player zone, what it holds falls out beside it (yours alone at first, then anyone's). Dropped elsewhere, a death within the next 60 seconds still drops what it held.

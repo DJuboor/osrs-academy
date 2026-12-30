@@ -69,12 +69,17 @@ object RewardEffects {
      *  the Daemonheim aura's prayer ([DaemonheimTasks.buried]). */
     @JvmStatic fun buried(p: Player, bones: Int) {
         DaemonheimTasks.buried(p, bones in DRAGON)
+        if (restored(p, bones)) sendMessage(p, "Your necklace restores some of your prayer.")
+    }
+
+    /** The bone necklace's points for [amount] of [bones], buried or crushed (Collectors.collect); true if there were any. */
+    @JvmStatic fun restored(p: Player, bones: Int, amount: Int = 1): Boolean {
         val tier = when (worn(p, EquipmentSlot.NECK)) {
-            R.TWISTED_BIRD_SKULL_NECKLACE -> 1; R.SPLIT_DRAGONTOOTH_NECKLACE -> 2; R.DEMON_HORN_NECKLACE -> 3; else -> return
+            R.TWISTED_BIRD_SKULL_NECKLACE -> 1; R.SPLIT_DRAGONTOOTH_NECKLACE -> 2; R.DEMON_HORN_NECKLACE -> 3; else -> return false
         }
-        val points = when (bones) { in SMALL -> 1; in BIG -> 2; in DRAGON -> 3; else -> return }
-        if (points > tier) return
-        p.skills.incrementPrayerPoints(points.toDouble())
-        sendMessage(p, "Your necklace restores some of your prayer.")
+        val points = when (bones) { in SMALL -> 1; in BIG -> 2; in DRAGON -> 3; else -> return false }
+        if (points > tier) return false
+        p.skills.incrementPrayerPoints(points.toDouble() * amount)
+        return true
     }
 }

@@ -257,6 +257,17 @@ def test_the_rules_say_what_a_moderator_may_only_where_they_may():
     assert "They can:" in usual and "crown gives no powers" not in usual and "⟦" not in usual
 
 
+def test_run_energy_is_told_at_the_worlds_own_rates():
+    page = (Path(__file__).parents[1] / "pages" / "Run energy.wikitext").read_text()
+    drain = lambda agility, kg: math.floor(60 + 67 * kg / 64) * (1 - agility / 300) / 100  # OsrsRunEnergy
+    for agility in (1, 30, 50, 70, 99):
+        row = next(l for l in page.splitlines() if l.startswith(f"| {agility} ||"))
+        for on, ticks in ((True, [100 / drain(agility, 0), 100 / drain(agility, 30), 10_000 / (agility // 10 + 15)]),
+                          (False, [100 / 0.55, 100 / (0.55 * 1.3), 100 * (175 - agility) / 60])):
+            dials = {**world.DEFAULTS, "osrs_run_energy": on}
+            assert world.fill(row, dials) == f"| {agility} || " + " || ".join(world.duration(dials, math.ceil(t)) for t in ticks)
+
+
 def test_every_switch_on_a_page_can_be_filled():
     """One without its ⟦else⟧ stops the wiki's build."""
     for page in sorted((Path(__file__).parents[1] / "pages").glob("**/*.wikitext")):
@@ -264,3 +275,38 @@ def test_every_switch_on_a_page_can_be_filled():
             dials = {**world.DEFAULTS, **{k: on for k, v in world.DEFAULTS.items() if isinstance(v, bool)}}
             left = re.findall(r"⟦(?:when |else|end).{0,40}", world.fill(page.read_text(), dials))
             assert not left, f"{page.name}: {left}"
+
+
+def test_every_host_switch_is_told_of_in_the_wiki():
+    """A setting world_info reports from ServerConstants is a rule players meet: a default here, and a page that follows it."""
+    tools = (ROOT / "server/src/main/platform/agent/Tools.kt").read_text(encoding="utf-8")
+    info = tools[tools.index('Tool("world_info"'):tools.index('Tool("world_dials"')]
+    keys = set(re.findall(r'"(\w+)" to core\.ServerConstants\.\w+', info)) - {"hours_to_max", "skilling_points_easier"}  # not a page's
+    pages = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "wiki/pages").rglob("*.wikitext"))
+    code = (ROOT / "wiki/site/world.py").read_text(encoding="utf-8")
+    assert keys <= set(world.DEFAULTS), keys - set(world.DEFAULTS)
+    untold = {k for k in keys if f"⟦when {k}⟧" not in pages and f"|{k}" not in pages and f'd["{k}"]' not in code and f"d['{k}']" not in code}
+    assert not untold, untold
+    assert set(re.findall(r"⟦when (\w+)⟧", pages)) <= set(world.DEFAULTS)
+
+
+def test_every_reward_page_says_who_sells_it_and_what_it_does():
+    """Given one_home_rewards and no_auto_loot, Then each reward's page names its one home, OSRS's price and level and what
+    its top tier does now, and nothing of the other master's points or of looting by itself; without them, as before."""
+    pages = Path(__file__).parents[1] / "pages"
+    own = {**world.DEFAULTS, "one_home_rewards": True, "no_auto_loot": True}
+    read = lambda name, d: world.fill((pages / f"{name}.wikitext").read_text(), d)  # noqa: E731
+    slayer = ["Rune pouch", "Herb sack", "Looting bag", "Bonecrusher", "Charm collector"]
+    for name in slayer + ["Seed box", "Mining bag"]:
+        here, before = read(name, own), read(name, world.DEFAULTS)
+        assert ("Every tier costs Slayer points" if name in slayer else "Every tier costs skilling points") in here, name
+        assert "either master" not in here and "with Slayer points or skilling points" not in here, name
+        assert "with Slayer points or skilling points" in before and "either master" in before, name
+        assert "⟦" not in here + before, name
+    for name in ["Rune pouch", "Herb sack", "Mining bag"]:
+        assert "without landing on the ground" not in read(name, own) and "without landing on the ground" in read(name, world.DEFAULTS), name
+    assert "Needs 58 [[Herblore]]" in read("Herb sack", own) and "Needs 75 [[Crafting]]" in read("Rune pouch", own)
+    assert "Holds 84 items" in read("Looting bag", own) and "demon horn necklace" in read("Bonecrusher necklace", own)
+    assert "750 skilling points" in read("Skilling master's satchel", own) and "300 skilling points" in read("Skilling master's satchel", world.DEFAULTS)
+    assert "Handing a reward back" in read("Slayer rewards", own) and "10,700 points" in read("Slayer rewards", world.DEFAULTS)
+    assert "[[Mining bag]]" not in read("Slayer rewards", own) and "[[Rune pouch]] ||" not in read("Skilling master", own)

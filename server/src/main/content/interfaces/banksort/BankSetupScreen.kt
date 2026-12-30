@@ -33,6 +33,7 @@ object BankSetupScreen {
     private const val OP_2 = 196
     private const val OP_3 = 124
     private const val OP_4 = 199
+    private const val OP_5 = 234
     private const val NEW_TAB = 9
     val STYLES = listOf("Combat", "Skills", "Gear", "Value")
     private val GOLD = listOf("melee", "ranged", "magic")
@@ -172,6 +173,7 @@ object BankSetupScreen {
             OP_2 -> open(player, Mode.SETUP)
             OP_3 -> open(player, Mode.CLEAN)
             OP_4 -> undoSort(player)
+            OP_5 -> resetSort(player)
             else -> {}
         }
         when (view.mode) {
@@ -195,6 +197,12 @@ object BankSetupScreen {
         if (!BankSetups.undo(player)) return
         leave(player)
         say(player, "Back to how it was.")
+    }
+
+    private fun resetSort(player: Player) {
+        leave(player)
+        say(player, if (BankSetups.reset(player)) "Your bank's sorting is back to default. Right-click Sort (or hold it) to undo, until you log out."
+            else "Your bank's sorting is at its default already.")
     }
 
     /** An edit of the setup, which Undo takes back. */

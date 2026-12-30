@@ -380,6 +380,8 @@ val NEW_ANIMS = listOf(
     OsrsAnim(11163, osrs = 9845, frameset = 2743, base = 2453), // the POH fairy ring's: 16 frames on OSRS framebase 2112
     // the dragon pickaxe's special, Rock Knocker, on OSRS's player framebase 0; what is held turns about the right hand, whose label there is 27, by 530's own (its framebase 0's)
     OsrsAnim(11159, osrs = 7138, frameset = 2725, base = 2436, labels = mapOf(46 to listOf(196, 200, 27))),
+    // a butterfly or impling grabbed with bare hands (content.skill.hunter.BNetPulse): OSRS's hunting_impling_catch, on the same framebase
+    OsrsAnim(11164, osrs = 7171, frameset = 2744, base = 2454, labels = mapOf(46 to listOf(196, 200, 27))),
     // Nex, her blood reavers and her spot animations (content.boss.nex.NexIds mirrors these seq ids): OSRS seq, frames, framebase
     OsrsAnim(11200, osrs = 9177, frameset = 2800, base = 2500), // Nex ready
     OsrsAnim(11201, osrs = 9175, frameset = 2801, base = 2501), // Nex run
@@ -1463,7 +1465,7 @@ val IF_COMPARES = listOf(
  * strykewyrms in Slayer's monsters (1), their icons 601's (Strykewyrms601.kt), and the focus sight, hexcrest and full
  * slayer helmet in its equipment (0). OSRS's Zulrah items go beside their kind: the serpentine helm in Crafting's
  * armour (1), the toxic trident by its battlestaves (6), the toxic blowpipe in Fletching's bows (1). OSRS's eternal slayer ring goes in Crafting's
- * jewellery (5) after the ring of slaying, both at 75. The test
+ * jewellery (5) after the ring of slaying, both at 75. The implings caught bare-handed go in Hunter's (3). The test
  * (tests.SkillGuideTest) holds every added item a skill's table makes or catches to its guide.
  */
 val GUIDE_ROWS: List<GuideRow> get() = listOf(GuideRow(980, 2, 84, 16021, "Dragon bolt", "dragon bolts")) +
@@ -1508,7 +1510,13 @@ val GUIDE_ROWS: List<GuideRow> get() = listOf(GuideRow(980, 2, 84, 16021, "Drago
         GuideRow(1000, 5, 75, 14725, "Members: Gatherer's ring", "gatherer's rings", lead = "Members can now make ", tail = " from a gatherer's gem and a gold bar."),
         GuideRow(1000, 5, 75, 14733, "Members: Gatherer's ring (eternal)", "eternal gatherer's rings", lead = "Members can now make ", tail = " from a harvest gem and a gold bar."),
     ) +
+    BARE_HANDED_IMPLINGS.map { (level, jar, name) -> GuideRow(1006, 3, level, jar, "$name impling (bare-handed)", "${name.lowercase()} implings", lead = "You can now catch ", tail = " with your bare hands.") } +
+    GuideRow(1006, 3, 86, 13337, "Pirate impling (bare-handed)", "pirate implings", lead = "You can now catch ", tail = " with your bare hands (after Rocking Out).", note = " (after Rocking Out)") +
     POLYPORE_GUIDE_ROWS + C12_GUIDE_ROWS
+
+/** The implings in the Hunter guide's (1006) butterflies and implings (sub-menu 3) again, 10 levels on: caught with bare hands, as in OSRS (content.skill.hunter.ImplingNode). */
+private val BARE_HANDED_IMPLINGS = listOf(Triple(27, 11238, "Baby"), Triple(32, 11240, "Young"), Triple(38, 11242, "Gourmet"), Triple(46, 11244, "Earth"),
+    Triple(52, 11246, "Essence"), Triple(60, 11248, "Eclectic"), Triple(68, 11250, "Nature"), Triple(75, 11252, "Magpie"), Triple(84, 11254, "Ninja"), Triple(93, 11256, "Dragon"))
 
 private val TIER90_ATTACK = listOf(16300 to "Drygore rapier", 16301 to "Drygore longsword", 16302 to "Drygore mace",
     16303 to "Off-hand drygore rapier", 16304 to "Off-hand drygore longsword", 16305 to "Off-hand drygore mace")

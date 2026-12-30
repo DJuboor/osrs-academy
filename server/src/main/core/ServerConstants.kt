@@ -417,6 +417,15 @@ class ServerConstants {
          *  content.skill.LikeSlayer.easier): Turael's 1 unless set, whatever SKILLING_POINTS_LEAST is */
         @JvmField
         var SKILLING_POINTS_EASIER = 1
+        /** academy: whether each reward has one home and OSRS's price (world.one_home_rewards; content.skill.slayer.RewardHomes):
+         *  the Slayer masters sell what helps in a fight, the Skilling master what helps gathering; off, both sell every
+         *  container and belt for either points */
+        @JvmField
+        var ONE_HOME_REWARDS = false
+        /** academy: whether a kill's drops are picked up by hand (world.no_auto_loot; content.skill.slayer.RewardHomes): the
+         *  containers' top tiers and the Gold accumulator do something else than loot; off, they take drops by themselves */
+        @JvmField
+        var NO_AUTO_LOOT = false
         /** academy: whether the Skilling master's satchel banks what is stolen on a Thieving task, as it does the other skills'
          *  resources (world.satchel_thieving; content.skill.Satchel.stolen); off, it goes to the inventory */
         @JvmField
@@ -430,12 +439,16 @@ class ServerConstants {
          *  platform.market.BotMarket.caps). 0: their market makers quote as close to the guide as an item's trade allows */
         @JvmField
         var GE_BOT_MARGIN = 0
+        /** academy: whether the Void Knights sell Korasi's sword (world.korasi_sword; content.minigame.pestcontrol.KorasiReward):
+         *  one to a player, and Pest Control points held to 4,000, as in OSRS, not 500, as its price is past that */
+        @JvmField
+        var KORASI_SWORD = false
         /** academy: whether the random events pay what they pay in OSRS today, and come as seldom, every one to two hours
          *  (world.osrs_random_rewards; content.event.random.OsrsRewards); off, the tables they had, every 30 to 90 minutes */
         @JvmField
         var OSRS_RANDOM_REWARDS = false
-        /** academy: whether the loot that was far more generous than OSRS's has OSRS's odds (world.osrs_loot_odds): five marks'
-         *  pockets (content.skill.thieving.OsrsPickpockets) and the Fishing Trawler's key halves and caskets; off, as it was */
+        /** academy: whether the loot whose odds were far from OSRS's has OSRS's (world.osrs_loot_odds): five marks'
+         *  pockets (content.skill.thieving.OsrsPickpockets), the Fishing Trawler's key halves and caskets and the crystal chest; off, as it was */
         @JvmField
         var OSRS_LOOT_ODDS = false
         /** academy: whether the Barrows chest goes by OSRS's reward potential (world.osrs_barrows_chest;
@@ -443,16 +456,30 @@ class ServerConstants {
          *  nothing for a player who killed nothing; off, every roll from the whole table */
         @JvmField
         var OSRS_BARROWS_CHEST = false
+        /** academy: whether Barrows totems are as in RuneScape 3 (world.authentic_barrows_totems): 1 in 20 less the brothers killed a
+         *  roll of the chest without a brother's piece (content.minigame.barrows.RewardChest), and their exchange guide set
+         *  once to 35,000 (platform.market.TotemGuide); off, about 1 in 13 however many fell, the guide as it is */
+        @JvmField
+        var AUTHENTIC_BARROWS_TOTEMS = false
         /** academy: whether a random event that waits to be spoken to can be ignored, as in OSRS (world.optional_random_events;
          *  content.event.random.OptionalEvents): it leaves after a minute, or when dismissed, and one that takes its player somewhere asks first; off, it waits three
          *  minutes and then punishes, or takes its player at once */
         @JvmField
         var OPTIONAL_RANDOM_EVENTS = false
+        /** academy: whether a level up's jingle is a sound effect (world.level_up_sound_effect): heard at the player's sound effects
+         *  volume, the music on or off; off, at the music's, as in OSRS. Every other jingle stays the music's */
+        @JvmField
+        var LEVEL_UP_SOUND_EFFECT = false
         /** academy: whether Hunter goes at the real game's pace (world.hunter_osrs_pace; content.skill.hunter.HunterPace): a set trap
          *  looks for creatures and draws them in, caught ones are back sooner, and a deadfall stands beside other traps; off, the
          *  source engine's, whose creatures seldom make for a trap */
         @JvmField
         var HUNTER_OSRS_PACE = false
+        /** academy: whether run energy drains and comes back as in OSRS (world.osrs_run_energy;
+         *  core.game.node.entity.player.link.OsrsRunEnergy): Agility slows the drain and the refill is slower; off, the source
+         *  engine's, whose drain takes no notice of Agility */
+        @JvmField
+        var OSRS_RUN_ENERGY = false
         /** academy: whether every staff power is an administrator's alone (world.admin_only_powers; platform.live.AdminOnly): a
          *  moderator has a crown and a player's rights, and players are shown no commands; off, moderators mute, ban and
          *  teleport to players, and so does every character of a staff login */

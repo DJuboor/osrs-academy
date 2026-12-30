@@ -180,6 +180,7 @@ public final class AcademySettings {
 		slider("Audio", "Music volume", 0, 255, () -> Preferences.musicVolume, AcademySettings::setMusic).in("Volume"),
 		slider("Audio", "Sound effects volume", 0, 127, () -> Preferences.soundEffectVolume, v -> {
 			Preferences.soundEffectVolume = v;
+			AcademyJingle.soundEffectVolumeSet(v);
 			Preferences.write(GameShell.signLink);
 		}).in("Volume"),
 		slider("Audio", "Area sounds volume", 0, 127, () -> Preferences.ambientSoundsVolume, v -> {
@@ -263,7 +264,9 @@ public final class AcademySettings {
 		if (v == Preferences.musicVolume) {
 			return;
 		}
-		if (Preferences.musicVolume == 0 && MusicPlayer.groupId != -1) {
+		if (AcademyJingle.isEffect()) {
+			// the music follows once the level up's jingle is over (AcademyJingle.resume)
+		} else if (Preferences.musicVolume == 0 && MusicPlayer.groupId != -1) {
 			AcademyJingle.stop();
 			MidiPlayer.playImmediate(client.js5Archive6, MusicPlayer.groupId, v);
 			MidiPlayer.jingle = false;

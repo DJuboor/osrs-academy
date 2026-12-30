@@ -10,6 +10,17 @@ import net.runelite.client.ui.overlay.components.LineComponent;
 	tags = {"agility", "stamina", "restore"}, enabledByDefault = false)
 public class RunEnergyPlugin extends TickPanelPlugin
 {
+	/** 1 on a world with OSRS's run energy (the server's OsrsRunEnergy). */
+	static final int OSRS_VARP = 3595;
+
+	// OsrsRunEnergy.restore gives a tenth of the agility level, rounded down, plus 15 hundredths of a percent on each such tick.
+	static long osrsSeconds(int percent, int agility, int tickMs)
+	{
+		int units = agility / 10 + 15;
+		long ticks = ((100L - percent) * 100 + units - 1) / units;
+		return (ticks * tickMs + 999) / 1000;
+	}
+
 	// WalkingQueue.getEnergyRestore gives 60 / (175 - agility) percent on each non-running tick.
 	static long seconds(int percent, int agility, int tickMs)
 	{
@@ -24,7 +35,8 @@ public class RunEnergyPlugin extends TickPanelPlugin
 		{
 			return List.of();
 		}
-		long time = seconds(energy, client.getBoostedSkillLevel(Skill.AGILITY), rt4.GlobalJsonConfig.tickMs());
+		int agility = client.getBoostedSkillLevel(Skill.AGILITY), tickMs = rt4.GlobalJsonConfig.tickMs();
+		long time = client.getVarpValue(OSRS_VARP) == 1 ? osrsSeconds(energy, agility, tickMs) : seconds(energy, agility, tickMs);
 		return List.of(line("Run", energy + "%"), line("Walk to full", "~" + time + "s"));
 	}
 }

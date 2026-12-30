@@ -86,6 +86,11 @@ class SlayerRewards {
     val tools = LinkedHashSet<Int>()
     /** The stocked Slayer belt's consumables: bags of salt, ice coolers and fungicide (content.item.Toolbelt.STOCK). */
     val belt = TypedStore({ it in content.item.Toolbelt.STOCK }, { Int.MAX_VALUE }, { if (tiers[Gear.SLAYER_BELT.ordinal] >= 2) content.item.Toolbelt.STOCK_MAX else 0 })
+    /** The Master gardener's toolbelt's supercompost where the player supplies it (RewardHomes), in patches: two a bucket (content.item.Toolbelt). */
+    var compost = 0
+    /** What may still be handed back ([HandBack] names), and whether it has been written down. */
+    val handBack = LinkedHashSet<String>()
+    var handBackNoted = false
     /** Whether Task storage, since removed, has been refunded (TaskStorageRefund). */
     var storageRefunded = false
     /** A save from before Task storage was removed: its stored task and amount, read once by TaskStorageRefund, not saved. */
@@ -171,6 +176,9 @@ class SlayerRewardsSave : PersistPlayer {
             it["unlocks"] = JSONArray().also { a -> a.addAll(r.unlocks) }
             it["tools"] = JSONArray().also { a -> r.tools.forEach { t -> a.add(t.toString()) } }
             if (r.storageRefunded) it["storageRefunded"] = true
+            if (r.compost > 0) it["compost"] = r.compost.toString()
+            if (r.handBack.isNotEmpty()) it["handBack"] = JSONArray().also { a -> a.addAll(r.handBack) }
+            if (r.handBackNoted) it["handBackNoted"] = true
             it["pouch"] = r.pouch.toJson()
             it["seeds"] = r.seeds.toJson()
             it["herbs"] = r.herbs.toJson()
@@ -192,6 +200,9 @@ class SlayerRewardsSave : PersistPlayer {
         (json["unlocks"] as? JSONArray)?.forEach { r.unlocks.add(it.toString()) }
         (json["tools"] as? JSONArray)?.forEach { r.tools.add(it.toString().toInt()) }
         r.storageRefunded = json["storageRefunded"] == true
+        r.compost = json["compost"]?.toString()?.toInt() ?: 0
+        (json["handBack"] as? JSONArray)?.forEach { r.handBack.add(it.toString()) }
+        r.handBackNoted = json["handBackNoted"] == true
         r.legacyStoredTask = json["storedTask"]?.toString()
         r.legacyStoredAmount = json["storedAmount"]?.toString()?.toInt() ?: 0
         r.pouch.load(json["pouch"] as? JSONObject)

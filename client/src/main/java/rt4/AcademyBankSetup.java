@@ -17,8 +17,8 @@ import java.util.function.ToIntFunction;
  */
 final class AcademyBankSetup {
 	static final int SCREEN = 820, PATTERN = 821, BAR = 822, TABS = 823, GROUPS = 824, LAYOUTS = 825, STAR = 826, TURN = 827, CELLS = 828;
-	/** The world's: it knows all this, a setup is saved, the last sort can be undone. */
-	static final int VARP = 3511, KNOWN = 1, SAVED = 2, UNDO = 4;
+	/** The world's: it knows all this, a setup is saved, the last sort can be undone, Sort has the option that puts the bank back to default. */
+	static final int VARP = 3511, KNOWN = 1, SAVED = 2, UNDO = 4, RESETS = 8;
 	// BAR's slots
 	static final int AUTO = 4, MISSING = 5, CUSTOMISE = 6, SORT = 7, ON_TABS = 8, ON_LAYOUTS = 9, NEW_TAB = 10, UNDO_EDIT = 11, RESET = 12, DONE = 13, NOW = 14,
 		CLOSE = 15, TAKE_BACK = 20, UNMARK = 21, DESTROY = 22, CLEAN_DONE = 23, YES = 24, NO = 25, MARK_ALL = 30;

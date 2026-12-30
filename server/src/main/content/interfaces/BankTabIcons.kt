@@ -25,12 +25,16 @@ object BankTabIcons {
     const val FIRST_SLOT = BankPresets.PICK_ITEM - 1
     private const val KEY = "/save:academy:bank-tab-icons"
 
-    private fun chosen(player: Player): MutableSet<Int> =
+    /** Every icon chosen, by the player or a sort. */
+    fun chosen(player: Player): MutableSet<Int> =
         getAttribute(player, KEY, "").split(',').mapNotNull { it.toIntOrNull() }.toMutableSet()
 
     private fun keep(player: Player, ids: Set<Int>) {
         if (ids.isEmpty()) removeAttribute(player, KEY) else setAttribute(player, KEY, ids.joinToString(","))
     }
+
+    /** [ids] are the chosen icons from now on, and no others. */
+    fun choose(player: Player, ids: Set<Int>) { keep(player, ids); send(player) }
 
     /** The ids in bank tab [tab]'s slots, in order (a placeholder's too). */
     fun items(player: Player, tab: Int): List<Int> {

@@ -55,19 +55,28 @@ public final class AcademyDiary {
 	// faces composed here
 	private static final int FACE_TAB = 31620, FACE_TAB_ON = 31621, FACE_TAB_OVER = 31622;
 
-	/** Every quest in the quest list with its state by its colour there: 0 not started (red), 1 started (yellow), 2 done (green). */
-	public static java.util.Map<String, Integer> questStates() {
-		java.util.Map<String, Integer> out = new java.util.HashMap<>();
-		Component[] list = InterfaceList.components == null || QUESTS >= InterfaceList.components.length ? null : InterfaceList.components[QUESTS];
-		for (int i = 0; list != null && i < Math.min(list.length, Q_OLD); i++) {
-			Component c = list[i];
-			if (c != null && c.type == 4 && c.text != null && (c.overlayer & 0xffff) == Q_LIST) {
-				boolean red = (c.color >> 16 & 0xff) > 0x80, green = (c.color >> 8 & 0xff) > 0x80;
-				out.put(c.text.toString(), !green ? 0 : red ? 1 : 2);
-			}
+	/**
+	 * A quest's state as the quest list works it out, from the varps the world sent: 0 not started, 1 started, 2 done; -1 not
+	 * known. [script] is the list's own (4 free quests', 5 members') and [index] the quest's number in it; script 0 is
+	 * Learning the Ropes, whose row script 7 colours itself. The rows' colours don't tell it: they are red from when the list
+	 * opens until a varp comes while it is on screen, and white under the mouse. Client thread, outside any script.
+	 */
+	public static int questState(int script, int index) {
+		if (script == 0) {
+			return VarpDomain.activeVarps[TUTORIAL_VARP] >= TUTORIAL_DONE ? 2 : VarpDomain.activeVarps[TUTORIAL_VARP] > 0 ? 1 : 0;
 		}
-		return out;
+		if (ClientScriptList.get(script) == null) {
+			return -1;
+		}
+		HookRequest request = new HookRequest();
+		request.arguments = new Object[] {script, index};
+		ScriptRunner.intStack[0] = -1;
+		ScriptRunner.run(request);
+		int state = ScriptRunner.intStack[0]; // what the script returned
+		return state >= 0 && state <= 2 ? state : -1;
 	}
+
+	private static final int TUTORIAL_VARP = 281, TUTORIAL_DONE = 1000;
 
 	// 530's side panel area, laid out as OSRS's
 	static final int TW = 190, TH = 261, TAB_X = 4, TAB_STEP = 62, TAB_W = 58, TAB_H = 21, LIST_X = 3, LIST_Y = 44,

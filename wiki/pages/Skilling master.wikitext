@@ -1,4 +1,4 @@
-The '''Skilling master''' gives you gathering tasks, as a [[Slayer]] master gives you monsters. Finish them for skilling points, and spend the points on containers, the [[toolbelt]], the [[Gatherer's outfit]] and more. It is how you earn those rewards without fighting.
+The '''Skilling master''' gives you gathering tasks, as a [[Slayer]] master gives you monsters. Finish them for skilling points, ⟦when one_home_rewards⟧and spend the points on what helps you gather: the [[toolbelt]], [[seed box]], [[mining bag]], [[Skilling master's satchel|satchel]], [[Gatherer's outfit]] and more.⟦else⟧and spend the points on containers, the [[toolbelt]], the [[Gatherer's outfit]] and more. It is how you earn those rewards without fighting.⟦end⟧
 
 You find the Skilling master by the tree west of the pond in [[Falador Park]] {{Tile|2996|3368|0}}. The options are Talk-to, Assignment and Rewards.
 
@@ -160,7 +160,7 @@ A spent [[Rich pickings]] node or bumper haul also pays ⟦when skilling_points_
 |-
 | [[Gatherer's outfit]] (each piece) || 100 to 250 || +0.2% to +0.8% XP; 2.5% for all four || Mining, Woodcutting, Fishing and Hunter, on a task or not
 |-
-| [[Skilling master's satchel]] || 300 || banks what you gather, with a 1% to {{World|satchel_bonus_max}}% chance of one more || Mining, Woodcutting, Fishing⟦when satchel_thieving⟧, Farming and Thieving⟦else⟧ and Farming⟦end⟧
+| [[Skilling master's satchel]] || ⟦when one_home_rewards⟧750, after 30 tasks⟦else⟧300⟦end⟧ || banks what you gather, with a 1% to {{World|satchel_bonus_max}}% chance of one more || Mining, Woodcutting, Fishing⟦when satchel_thieving⟧, Farming and Thieving⟦else⟧ and Farming⟦end⟧
 |-
 | [[Rich pickings]] || 150 || 1 in 200 gathers brings ten more that are yours alone, or a bumper haul, and points || Mining, Woodcutting, Fishing, Hunter, Farming and Thieving
 |-
@@ -184,17 +184,19 @@ Both cost the same as at a Slayer master.
 ⟦when tasks_in_person⟧New tasks come only from him, in person or by NPC Contact: no gem, ring, satchel or cape gets one.⟦else⟧The satchel's (or cape's) Get new task offers the same cancel, for {{World|point_price|30}} points, when you still have a task.⟦end⟧
 
 === Unlock tab ===
-The containers and belts are shared with the Slayer masters: each has one tier, whichever points bought it. The prices are the same in skilling points.
+⟦when one_home_rewards⟧He sells the containers and belt for gathering, for skilling points only. The [[Slayer rewards|Slayer masters]] sell the rune pouch, herb sack, looting bag, bonecrusher, charm collector, Slayer belt and Gold accumulator, for Slayer points. What you owned before stays yours, whichever points paid for it. What each tier does is on the reward's own page.⟦else⟧The containers and belts are shared with the Slayer masters: each has one tier, whichever points bought it. The prices are the same in skilling points.⟦end⟧
 {| class="wikitable"
 ! Reward !! Tiers (points each)
-|-
-| [[Rune pouch]] || Rune pouch 600, Divine rune pouch 300, Rune collector 300
-|-
-| [[Herb sack]] || Herb sack 600, Large herb sack 300, Herbalist's sack 400, Gatherer's sack 300
 |-
 | [[Seed box]] || Seed box 600, Large seed box 300, Grand seed box 400, Master's seed box 300
 |-
 | [[Mining bag]] || Coal bag 600, Gem bag 300, Prospector's bag 300
+|-
+| [[Toolbelt]] || Toolbelt 400, Gardener's toolbelt 300, Master gardener's toolbelt 500⟦when one_home_rewards⟧⟦else⟧
+|-
+| [[Rune pouch]] || Rune pouch 600, Divine rune pouch 300, Rune collector 300
+|-
+| [[Herb sack]] || Herb sack 600, Large herb sack 300, Herbalist's sack 400, Gatherer's sack 300
 |-
 | [[Bonecrusher]] || Bonecrusher 600, Ash sanctifier 300, Bonecrusher necklace 400
 |-
@@ -202,19 +204,17 @@ The containers and belts are shared with the Slayer masters: each has one tier, 
 |-
 | [[Looting bag]] || Looting bag 200, Large looting bag 200, Scavenger's bag 300
 |-
-| [[Toolbelt]] || Toolbelt 400, Gardener's toolbelt 300, Master gardener's toolbelt 500
-|-
-| [[Toolbelt|Slayer belt]] || Slayer belt 300, Stocked Slayer belt 300
+| [[Toolbelt|Slayer belt]] || Slayer belt 300, Stocked Slayer belt 300⟦end⟧
 |-
 | [[Rich pickings]] || 150, once
 |-
 | Bird's eye || 100, once: a bird's nest from chopping on a Woodcutting task goes into your inventory instead of onto the ground, and a seed nest's seed goes into a carried [[Seed box]] with room for it (the empty nest to the inventory)
 |-
-| Green thumb || 120, once: ⟦when green_thumb_on_task⟧a patch planted while on a Farming task can't become diseased until it is cleared (harvested or dug up). Anything planted without one can⟦else⟧nothing you plant can become diseased, on a task or not, until the patch is cleared (harvested or dug up). It covers what you plant after buying it⟦end⟧
+| Green thumb || 120, once: ⟦when green_thumb_on_task⟧a patch planted while on a Farming task can't become diseased until it is cleared (harvested or dug up). Anything planted without one can⟦else⟧nothing you plant can become diseased, on a task or not, until the patch is cleared (harvested or dug up). It covers what you plant after buying it⟦end⟧⟦when one_home_rewards⟧⟦else⟧
 |-
-| Gold accumulator || 150, once: picks up gold automatically. The coins your kills drop go straight into your inventory when it has room for them, with no looting by hand. It is the [[Slayer rewards|Slayer masters']] unlock of the same name; buy it from either
+| Gold accumulator || 150, once: ⟦when no_auto_loot⟧while you wear a [[ring of wealth]], the coins your kills drop go straight into your inventory when it has room for them.⟦else⟧picks up gold automatically. The coins your kills drop go straight into your inventory when it has room for them, with no looting by hand.⟦end⟧ It is the [[Slayer rewards|Slayer masters']] unlock of the same name; buy it from either⟦end⟧
 |-
-| Ring bling || 300, once: learn to craft [[Gatherer's ring|gatherer's rings]] and [[Ring of slaying|rings of slaying]] (Crafting 75). It is the Slayer masters' unlock of the same name; buy it from either
+| Ring bling || ⟦when one_home_rewards⟧150, once: learn to craft [[Gatherer's ring|gatherer's rings]] (Crafting 75). A Slayer master teaches the [[ring of slaying]]⟦else⟧300, once: learn to craft [[Gatherer's ring|gatherer's rings]] and [[Ring of slaying|rings of slaying]] (Crafting 75). It is the Slayer masters' unlock of the same name; buy it from either⟦end⟧
 |-
 | Broader horizons || 250, once: the master may also give Agility, Firemaking, Cooking⟦when skilling_like_slayer⟧, Smithing, Herblore, Crafting and Fletching⟦else⟧ and Smithing⟦end⟧ tasks (table above). The satchel and Rich pickings don't apply to them
 |-
@@ -226,7 +226,9 @@ The containers and belts are shared with the Slayer masters: each has one tier, 
 === Choosing the skill ===
 "I'd like a task in a skill of my choosing." in his dialogue lists the skills you can get a task in; choosing one costs 25 points and gives a task in that skill⟦when skilling_like_slayer⟧, whichever skills your last tasks were in⟦else⟧⟦when skilling_top_tiers⟧, whichever skills your last tasks were in⟦else⟧⟦end⟧⟦end⟧. He refuses while you still have a task.
 
-A container you have lost can be reclaimed, empty, from its cell for free.
+A container you have lost can be reclaimed, empty, from its cell for free.⟦when no_auto_loot⟧
+
+He also takes back, once, a reward that used to loot your kills for you: see [[Slayer rewards#Handing a reward back|Handing a reward back]].⟦else⟧⟦end⟧
 
 The [[Tool Leprechaun]]s don't sell this gear.
 
@@ -244,7 +246,7 @@ The [[Tool Leprechaun]]s don't sell this gear.
 |-
 | [[Gatherer's outfit|Gatherer's boots]] || 100 || +0.2%; the whole outfit gives 2.5%, and a 5% chance for anything on your task to count twice
 |-
-| [[Skilling master's satchel]] || 300 || Sends your task's resources to the bank as you gather, with a chance of a bonus one
+| [[Skilling master's satchel]] || ⟦when one_home_rewards⟧750⟦else⟧300⟦end⟧ || ⟦when one_home_rewards⟧Needs 30 finished skilling tasks. ⟦else⟧⟦end⟧Sends your task's resources to the bank as you gather, with a chance of a bonus one
 |-
 | [[Gatherer's ring]] || {{World|point_price|75}} || Teleports you to the Skilling master, 8 times
 |}

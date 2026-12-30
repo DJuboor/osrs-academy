@@ -44,6 +44,7 @@ import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.Skill;
 import net.runelite.api.coords.WorldPoint;
+import net.runelite.api.events.ClientTick;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.StatChanged;
 import net.runelite.client.config.ConfigManager;
@@ -59,8 +60,8 @@ import net.runelite.client.util.ImageUtil;
 
 /**
  * academy: RuneLite's World Map, with this world's places (worldmap/points.json, each checked against the world's own
- * data) where RuneLite has OSRS's in its enums, and the player's own markers. A quest's state is its colour in the
- * quest list, as 530 has no quest table. No rooftop courses, Arceuus spells, scrolls, moorings or salvaging here.
+ * data) where RuneLite has OSRS's in its enums, and the player's own markers. A quest's state is what the
+ * quest list's own script makes of the varps, as 530 has no quest table. No rooftop courses, Arceuus spells, scrolls, moorings or salvaging here.
  */
 @PluginDescriptor(
 	name = "World Map",
@@ -142,6 +143,8 @@ public class WorldMapPlugin extends Plugin
 		String book;
 		/** Where it goes (transport). */
 		int[] to;
+		/** The quest list's script that knows its state, and its number there (quests; AcademyDiary.questState). */
+		int[] q;
 
 		WorldPoint at()
 		{
@@ -168,7 +171,7 @@ public class WorldMapPlugin extends Plugin
 	private int agilityLevel = 0;
 	private int woodcuttingLevel = 0;
 	/** The quest states the quest points were made from. */
-	private String questStates;
+	private volatile String questStates;
 
 	private static BufferedImage icon(String name, int size, int offset)
 	{
@@ -261,6 +264,16 @@ public class WorldMapPlugin extends Plugin
 		}
 	}
 
+	/** academy: made at once when the map opens or the settings change, not a game tick later. */
+	@Subscribe
+	public void onClientTick(ClientTick event)
+	{
+		if (questStates == null)
+		{
+			onGameTick(null);
+		}
+	}
+
 	private void updateAgilityIcons()
 	{
 		show(Type.AGILITY_SHORTCUT, "shortcut", config.agilityShortcutLevelIcon() || config.agilityShortcutTooltips(), (p, b) -> b
@@ -280,8 +293,7 @@ public class WorldMapPlugin extends Plugin
 		updateAgilityIcons();
 		show(Type.AGILITY_COURSE, "course", config.agilityCourseTooltip(), (p, b) -> b.image(BLANK_ICON));
 		updateRareTreeIcons();
-		questStates = null;
-		updateQuestStartPointIcons();
+		questStates = null; // made on the client thread, where the quest list's script can run
 		show(Type.FAIRY_RING, "fairy", config.fairyRingIcon() || config.fairyRingTooltips(), (p, b) -> b
 			.image(config.fairyRingIcon() ? FAIRY_TRAVEL_ICON : BLANK_ICON)
 			.tooltip(config.fairyRingTooltips() ? "Fairy Ring - " + p.tip : null));
@@ -356,16 +368,18 @@ public class WorldMapPlugin extends Plugin
 	private void updateQuestStartPointIcons()
 	{
 		Map<WorldPoint, List<Place>> starts = new LinkedHashMap<>(); // a place can start several
+		Map<Place, Integer> quests = new HashMap<>();
 		StringBuilder states = new StringBuilder();
-		Map<String, Integer> quests = config.questStartTooltips() ? rt4.AcademyDiary.questStates() : Map.of();
 		if (config.questStartTooltips())
 		{
 			for (Place p : places)
 			{
 				if (p.t.equals("quest"))
 				{
+					int state = rt4.AcademyDiary.questState(p.q[0], p.q[1]);
 					starts.computeIfAbsent(p.at(), k -> new ArrayList<>()).add(p);
-					states.append(quests.getOrDefault(p.tip, 0)).append(' ');
+					quests.put(p, state);
+					states.append(state).append(' ');
 				}
 			}
 		}
@@ -378,23 +392,42 @@ public class WorldMapPlugin extends Plugin
 		List<MapPoint> made = new ArrayList<>();
 		starts.forEach((at, here) ->
 		{
-			boolean started = false, open = false;
-			StringBuilder names = new StringBuilder();
-			for (Place q : here)
+			int[] state = here.stream().mapToInt(quests::get).toArray();
+			StringBuilder tip = new StringBuilder();
+			for (int i = 0; i < state.length; i++)
 			{
-				int state = quests.getOrDefault(q.tip, 0);
-				started |= state == 1;
-				open |= state == 0;
-				names.append(names.length() == 0 ? "" : "<br>").append(q.tip);
+				tip.append(i == 0 ? "" : "<br>").append(questTip(here.get(i).tip, state[i]));
 			}
 			made.add(MapPoint.builder()
 				.type(Type.QUEST)
 				.worldPoint(at)
-				.image(started ? STARTED_ICON : open ? NOT_STARTED_ICON : FINISHED_ICON)
-				.tooltip(names.toString())
+				.image(questIcon(state))
+				.tooltip(tip.toString())
 				.build());
 		});
 		worldMapPointManager.addAll(made);
+	}
+
+	/** RuneLite's words after a quest's name; none while its state is not known. */
+	static String questTip(String name, int state)
+	{
+		return name + (state == 2 ? " - Finished" : state == 1 ? " - Started" : state == 0 ? " - Not Started" : "");
+	}
+
+	/** The mark of a place where quests of these states start: done only when each is. */
+	static BufferedImage questIcon(int... states)
+	{
+		boolean started = false, open = false;
+		for (int state : states)
+		{
+			if (state < 0)
+			{
+				return BLANK_ICON;
+			}
+			started |= state == 1;
+			open |= state == 0;
+		}
+		return started ? STARTED_ICON : open ? NOT_STARTED_ICON : FINISHED_ICON;
 	}
 
 	private static Predicate<WorldMapPoint> isType(MapPoint.Type type)

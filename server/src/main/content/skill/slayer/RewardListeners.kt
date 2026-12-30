@@ -303,7 +303,7 @@ class SeedBoxInterfaceListener : InterfaceListener {
 /**
  * The herb sack's Check and Empty, and its pickups: a grimy herb (or from the third tier a secondary) picked up while
  * the sack is carried goes into it when it has room, as a seed picked up goes into a carried seed box. Its fourth tier
- * (the gatherer's sack) takes drops without picking up (GearPickup).
+ * (the gatherer's sack) takes drops without picking up (GearPickup), or where looting is by hand what is harvested ([harvested]).
  */
 object HerbSack {
     fun check(player: Player) {
@@ -330,6 +330,17 @@ object HerbSack {
     /** Whether [item], about to be picked up, goes into a carried herb sack (a grimy herb, or a secondary from its third tier). */
     fun sackTakes(player: Player, item: Item) =
         player.inventory.getAmount(RewardItems.HERB_SACK) > 0 && SlayerRewards.of(player).herbs.room(item.id) >= item.amount
+
+    /** The gatherer's sack's room for a grimy herb harvested, where looting is by hand (RewardHomes): 0 without it carried. */
+    @JvmStatic fun harvestRoom(player: Player, id: Int): Int =
+        if (RewardHomes.noAutoLoot && id in SlayerRewards.HERBS && GearTiers.tier(player, Gear.HERB_SACK) >= 4 && player.inventory.getAmount(RewardItems.HERB_SACK) > 0)
+            SlayerRewards.of(player).herbs.room(id) else 0
+
+    /** [n] of [id] just harvested from a patch: a gatherer's sack's herbs go in, as OSRS's open herb sack's do; how many are left. */
+    @JvmStatic fun harvested(player: Player, id: Int, n: Int): Int {
+        val room = harvestRoom(player, id)
+        return if (room <= 0 || n <= 0) n else n - SlayerRewards.of(player).herbs.add(id, minOf(n, room))
+    }
 
     /** Whether [item], about to be picked up, goes into a carried seed box (a seed it has room for). */
     fun boxTakes(player: Player, item: Item) = player.inventory.getAmount(RewardItems.SEED_BOX) > 0 &&

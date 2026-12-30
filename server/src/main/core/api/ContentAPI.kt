@@ -788,9 +788,11 @@ fun getWorldTicks(): Int {
  * Plays a jingle by id
  * @param player the player to play the jingle for
  * @param jingleId the jingle to play
+ * @param asEffect whether it goes by the player's sound effects volume rather than the music's
  */
-fun playJingle(player: Player, jingleId: Int) {
-    PacketRepository.send(MusicPacket::class.java, MusicContext(player, jingleId, true))
+@JvmOverloads
+fun playJingle(player: Player, jingleId: Int, asEffect: Boolean = false) {
+    PacketRepository.send(MusicPacket::class.java, MusicContext(player, jingleId, true, asEffect))
 }
 
 /**

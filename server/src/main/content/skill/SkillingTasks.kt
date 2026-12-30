@@ -11,6 +11,7 @@ import core.game.node.entity.skill.Skills
 import core.tools.RandomFunction
 import content.skill.slayer.OneOff
 import content.skill.slayer.Points
+import content.skill.slayer.RewardHomes
 import content.skill.slayer.SlayerRewards
 import content.skill.slayer.TaskBoard
 import org.json.simple.JSONArray
@@ -254,7 +255,7 @@ object SkillingBoard : TaskBoard {
  * The Skilling master's one-off unlocks, on the skilling mode's Unlock tab. [targets] are the assignments an unlock lets
  * the master give, as Slayer's Capability.tasks ([allows]).
  */
-enum class SkillingUnlock(override val label: String, override val icon: Int, private val line: String, override val cost: Int,
+enum class SkillingUnlock(override val label: String, override val icon: Int, private val line: String, private val price: Int,
     val targets: List<Target> = emptyList()) : OneOff {
     RICH_PICKINGS("Rich pickings", org.rs09.consts.Items.GOLD_ORE_444, "On-task gathers may bring a bountiful node, yours for 2 minutes, worth 10 gathers and a task's points.", 150),
     BIRDS_EYE("Bird's eye", org.rs09.consts.Items.BIRDS_NEST_5073, "Bird's nests from on-task chopping go into your inventory, or their seeds into a carried seed box.", SkillingPerks.BIRDS_EYE_COST),
@@ -269,13 +270,16 @@ enum class SkillingUnlock(override val label: String, override val icon: Int, pr
     ANCIENT_GROVES("Ancient groves", org.rs09.consts.Items.MAGIC_LOGS_1513, "The Skilling master may assign magic logs.", SkillingPerks.TOP_TIER_COST, listOf(Target.MAGIC_LOGS)),
     DEEP_WATERS("Deep waters", org.rs09.consts.Items.RAW_SHARK_383, "The Skilling master may assign sharks and monkfish.", SkillingPerks.TOP_TIER_COST, listOf(Target.SHARKS, Target.MONKFISH));
 
-    override val text: String get() = if (this == GREEN_THUMB) GreenThumb.says else if (this == BROADER_HORIZONS && LikeSlayer.on) WIDER else line
+    override val cost: Int get() = if (this == RING_BLING) Capability.RING_BLING.cost else price
+    override val text: String get() = if (this == GOLD_ACCUMULATOR) Capability.GOLD_ACCUMULATOR.text else if (homed) "Learn to craft gatherer's rings (75 Crafting)." else if (this == GREEN_THUMB) GreenThumb.says else if (this == BROADER_HORIZONS && LikeSlayer.on) WIDER else line
     /** The panel's two lines ([text] is the confirm box's). */
-    override val cell: String get() = if (this == GOLD_ACCUMULATOR) Capability.GOLD_ACCUMULATOR.cell else if (this == BROADER_HORIZONS && LikeSlayer.on) WIDER_CELL else CELLS[this] ?: text
+    override val cell: String get() = if (this == GOLD_ACCUMULATOR) Capability.GOLD_ACCUMULATOR.cell else if (this == BROADER_HORIZONS && LikeSlayer.on) WIDER_CELL else if (homed) text else CELLS[this] ?: text
+    /** Ring bling where each reward has one home (RewardHomes): the gatherer's rings alone, kept with the skilling unlocks. */
+    private val homed: Boolean get() = this == RING_BLING && RewardHomes.on
     override val gear: Boolean get() = false
     override val points: Points get() = Points.SKILLING
     override fun has(player: Player): Boolean =
-        slayers()?.has(player) ?: (name in SkillingTasks.of(player).unlocks)
+        if (homed) RewardHomes.knowsGatherers(player) else slayers()?.has(player) ?: (name in SkillingTasks.of(player).unlocks)
     /** The Slayer masters' unlock this one is, or null. */
     private fun slayers(): Capability? = when (this) {
         GOLD_ACCUMULATOR -> Capability.GOLD_ACCUMULATOR
@@ -286,12 +290,16 @@ enum class SkillingUnlock(override val label: String, override val icon: Int, pr
         has(player) -> "You have already unlocked $label."
         this == GOLD_ACCUMULATOR && !platform.scaling.Power.on -> "$label has no power in this world."
         !Points.SKILLING.spend(player, cost) -> ""
+        homed -> { SkillingTasks.of(player).unlocks.add(RewardHomes.GATHERERS); "You have unlocked $label." }
         this == RING_BLING -> { content.skill.slayer.SlayerManager.getInstance(player).flags.unlockRing(); "You have unlocked $label." }
         this == GOLD_ACCUMULATOR -> { SlayerRewards.of(player).unlocks.add(name); "You have unlocked $label." }
         else -> { SkillingTasks.of(player).unlocks.add(name); "You have unlocked $label." }
     }
 
     companion object {
+        /** What the Skilling master sells: not the Gold accumulator where each reward has one home, the Slayer masters'. */
+        fun sold(): List<SkillingUnlock> = values().filterNot { it == GOLD_ACCUMULATOR && RewardHomes.on }
+
         /** Broader horizons', with [LikeSlayer]'s skills. */
         private const val WIDER = "The master may assign Agility, Firemaking, Cooking, Smithing, Herblore, Crafting and Fletching. No satchel or Rich pickings."
         private const val WIDER_CELL = "Adds Agility and six skills that make things, Herblore to Smithing."
