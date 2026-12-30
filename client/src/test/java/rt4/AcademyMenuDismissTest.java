@@ -26,4 +26,33 @@ public class AcademyMenuDismissTest {
 			VarpDomain.varp[AcademyMenu.EVENT_VARP] = saved;
 		}
 	}
+
+	/** The menu as the client builds it over an npc: the tile it stands on, then its index (MiniMenu.addEntries). */
+	@Test
+	public void theMenuOverEvilBobHasBothForHisOwnPlayer() {
+		NpcType bob = new NpcType();
+		bob.name = JagString.of("Evil Bob");
+		bob.combatLevel = 0;
+		int saved = VarpDomain.varp[AcademyMenu.EVENT_VARP], size = MiniMenu.size;
+		try {
+			VarpDomain.varp[AcademyMenu.EVENT_VARP] = 1234;
+			assertEquals("[Dismiss, Talk-to, Examine]", over(bob, 52, 1234));
+			assertEquals("[Examine]", over(bob, 52, 1235)); // someone else's
+			assertEquals("[Examine]", over(bob, 1234, 52)); // a tile is no index
+		} finally {
+			VarpDomain.varp[AcademyMenu.EVENT_VARP] = saved;
+			MiniMenu.size = size;
+		}
+	}
+
+	private static String over(NpcType type, int tileX, int index) {
+		MiniMenu.size = 0;
+		MiniMenu.addNpcEntries(type, tileX, index, 50);
+		java.util.List<String> ops = new java.util.ArrayList<>();
+		for (int i = 0; i < MiniMenu.size; i++) {
+			assertEquals(index, MiniMenu.keys[i]);
+			ops.add(MiniMenu.ops[i].toString());
+		}
+		return ops.toString();
+	}
 }
