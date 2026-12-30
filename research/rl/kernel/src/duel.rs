@@ -754,6 +754,11 @@ pub struct Fighter {
     /// over time (the same states; its next run; what is left).
     pub locked: i32,
     pub sol_until: i32,
+    /// the tick Vesta's spear's Spear Wall ends; the ticks a Sever still keeps its protection prayers from coming on; whether
+    /// the swing just made was the rune claws' special, a tick slower
+    pub wall_until: i32,
+    pub severed: i32,
+    pub slow: bool,
     pub bleed: [(u8, i32, u8, i32); 4],
     pub hot: (u8, i32, i32),
     /// The Ancient Curses on it (AncientCurses.CurseState): its own leeches' boosts in whole percent by skill, the drains
@@ -902,6 +907,9 @@ impl<T: Copy, const N: usize> Line<T, N> {
     }
     pub fn iter(&self) -> std::slice::Iter<'_, T> {
         self.items[..self.len].iter()
+    }
+    pub fn iter_mut(&mut self) -> std::slice::IterMut<'_, T> {
+        self.items[..self.len].iter_mut()
     }
     /// Keeps the first n.
     pub fn truncate(&mut self, n: usize) {

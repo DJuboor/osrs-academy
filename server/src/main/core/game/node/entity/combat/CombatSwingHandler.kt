@@ -549,6 +549,7 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
             val player = victim.asPlayer()
             hit = content.item.tier90.StaffOfLight.shield(player, state.style, hit) // academy: Power of Light halves melee hits
             hit = content.minigame.dungeoneering.RewardEffects.soak(player, state.style, hit) // academy: the Dungeoneering reward shields
+            if (content.item.SpearWallSpecialHandler.turnsAside(player, state.style)) hit = 0 // academy: Vesta's spear
             val shield = player.equipment[EquipmentContainer.SLOT_SHIELD]
             if (shield != null && shield.id == 13742) {
                 if (RandomFunction.random(100) < 70) { // academy: 70% of hits, as the 2009 shield

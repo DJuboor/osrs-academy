@@ -233,9 +233,9 @@ public final class WildernessZone extends MapZone {
 		return true;
 	}
 
-	/** Whether the teleport of the jewellery called [name] works up to level 30: a glory's, a ring of slaying's and (academy) a gatherer's ring's. */
+	/** Whether the teleport of the jewellery called [name] works up to level 30: a glory's, a ring of slaying's and (academy) a gatherer's ring's and the Pharaoh's sceptre's. */
 	private static boolean reachesLevel30(String name) {
-		return name.contains("glory") || name.contains("slaying") || name.contains("Gatherer's ring");
+		return name.contains("glory") || name.contains("slaying") || name.contains("Gatherer's ring") || name.equals("Pharaoh's sceptre");
 	}
 
 	/**

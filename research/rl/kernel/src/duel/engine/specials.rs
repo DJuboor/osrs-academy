@@ -110,7 +110,7 @@ impl Sp {
             _ => 0,
         }
     }
-    /// What its handler drains (Liquefy drains none).
+    /// What its handler drains (Liquefy, which works under water alone, drains none in a duel).
     pub fn cost(self) -> i32 {
         match self {
             Chainhit => 10,
@@ -275,14 +275,12 @@ impl Fight {
         let melee = |f: &Fight, m: f64| f.p[i].rolls().melee_max(m);
         match sp {
             // the bone dagger's Backstab and the Dorgeshuun crossbow's Snipe: certain on a victim not attacking; the hit
-            // comes off its Defence while that is not boosted
+            // comes off its Defence
             Backstab | Snipe => {
                 if !self.p[o].attacking() || self.chance(i, 1.0) {
                     let top = if sp == Snipe { self.ranged_hit(i, 1.0, false) } else { melee(self, 1.0) };
                     out.est[0] = self.r.random(top + 1);
-                    if self.p[o].fixed[DEF] >= self.p[o].dynamic[DEF] {
-                        self.drain(o, DEF, out.est[0]);
-                    }
+                    self.drain(o, DEF, out.est[0]);
                 }
                 if sp == Snipe {
                     self.use_ammo(i, self.p[i].weapon(), quiver, 1);
@@ -296,6 +294,7 @@ impl Fight {
                     let top = melee(self, 1.1);
                     out.est[0] = self.r.random(top + 1);
                 }
+                self.p[i].slow = sp == Impale; // CombatPulse: its next swing a tick later
                 out.freeze = sp == IceCleave;
                 if sp == BloodSacrifice && out.est[0] > 0 {
                     self.q.push(Pulse::Mark(i as u8, o as u8, self.tick + 8));
@@ -323,23 +322,21 @@ impl Fight {
                 }
                 out.delay = shot;
             }
-            // the ancient mace's: prayer drained by the hit, and as much to the wielder below its own; protection prayers go through
+            // the ancient mace's: prayer drained by the hit, and as much to the wielder, above its own by this hit at most; protection prayers go through
             AncientMace => {
-                if self.chance_dm(i, 1.1, 0.98) {
+                if self.chance(i, 1.0) {
                     let top = melee(self, 1.0);
                     out.est[0] = self.r.random(top + 1);
                     let p = &mut self.p[i];
-                    if p.prayer_points < p.fixed[PRAY] as f64 {
-                        p.prayer_points += out.est[0] as f64;
-                    }
+                    p.prayer_points = p.prayer_points.max((p.prayer_points + out.est[0] as f64).min((p.fixed[PRAY] + out.est[0]) as f64));
                     let v = &mut self.p[o];
                     v.prayer_points = (v.prayer_points - out.est[0] as f64).max(0.0);
                 }
                 out.raw = true;
             }
-            // the magic longbow's and composite bow's Powershot: no accuracy roll
+            // the magic longbow's and composite bow's Powershot: no accuracy roll, no prayer in its strength
             Powershot => {
-                let top = self.ranged_hit(i, 1.0, false);
+                let top = self.ranged_hit(i, 1.0, true);
                 out.est[0] = self.r.random(top + 1);
                 self.use_ammo(i, self.p[i].weapon(), quiver, 1);
                 out.delay = shot;
@@ -509,12 +506,8 @@ impl Fight {
             return;
         }
         match effect {
-            OPAL | PEARL => {
-                *est += (self.r.random2(3, 20) as f64 * power) as i32;
-                if *est > 29 {
-                    *est = 21;
-                }
-            }
+            OPAL => *est += crate::formulas::ranged_share(self.p[by].dynamic[RNG], 1.0 / 10.0, power),
+            PEARL => *est += crate::formulas::ranged_share(self.p[by].dynamic[RNG], 1.0 / 20.0, power),
             JADE => {
                 let tick = self.tick;
                 let p = &mut self.p[v];
@@ -555,7 +548,7 @@ impl Fight {
                 *est = vp;
                 self.impact_manual(by, pp);
             }
-            DRAGON => *est += (self.r.random2(17, 29) as f64 * power) as i32,
+            DRAGON => *est += crate::formulas::ranged_share(self.p[by].dynamic[RNG], 1.0 / 5.0, power),
             ONYX => {
                 *est += (*est as f64 * 0.20 * power) as i32;
                 let p = &mut self.p[by];

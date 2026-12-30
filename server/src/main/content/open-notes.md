@@ -32,7 +32,7 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 - Disrupt's spots: 1729 on the wielder and 1730 on each target, as 2011-era servers (Matrix) cast them; both are 530's
   own. The chain's reach (three squares from the one before) is a guess: the wiki says only "the closest enemies".
   Going through protection prayers, the hit also skips the spirit shields' cuts (KorasiSword.getFormattedHit).
-- Speed 5 ticks: the 2010 wiki's speed 6, the dragon longsword's, though its trivia calls the speed high.
+- Speed 4 ticks: the 2010 wiki's speed 6 is a scimitar's on its scale, as its trivia says, and Jagex's 2011 file has 4.
 - The icon's zoom is 2050, not 634's 1744: 2050 draws it at the size of the wiki's October 2010 icon.
 
 ## skill/slayer: strykewyrms (desert, jungle, ice), the full slayer helmet

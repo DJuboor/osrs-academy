@@ -55,15 +55,9 @@ class Obj(val id: Int, val ops: List<Pair<Int, ByteArray>>) {
             out.write(to)
             out.modelId(to, value)
         }
-        if (look.wornDrop != 0) for (op in listOf(125, 126)) {
-            out.write(op)
-            out.write(byteArrayOf(0, look.wornDrop.toByte(), 0))
-        }
-        look.femaleShift?.let { (x, y, z) ->
-            out.write(126)
-            out.write(byteArrayOf(x.toByte(), y.toByte(), z.toByte()))
-        }
-        for ((op, payload) in ops) if (op !in LOOK && op !in WORN_MODELS && op !in 125..126) {
+        look.maleShift?.let { out.shift(125, it) }
+        look.femaleShift?.let { out.shift(126, it) }
+        for ((op, payload) in ops) if (op !in LOOK && op !in WORN_MODELS && op !in WORN_SHIFTS) {
             out.write(op)
             out.write(payload)
         }
@@ -122,6 +116,21 @@ class Obj(val id: Int, val ops: List<Pair<Int, ByteArray>>) {
             out.write(payload)
         }
         out.write(byteArrayOf(97, (note ushr 8).toByte(), note.toByte(), 0))
+        return out.toByteArray()
+    }
+
+    /** The woman's worn models' shift (opcode 126), or null for none. */
+    val femaleShift: Triple<Int, Int, Int>? get() = ops.firstOrNull { it.first == 126 }?.second?.let { (x, y, z) -> Triple(x.toInt(), y.toInt(), z.toInt()) }
+
+    /** The definition with [shift] as the woman's worn models' (opcode 126). */
+    fun withFemaleShift(shift: Triple<Int, Int, Int>): ByteArray {
+        val out = ByteArrayOutputStream()
+        for ((op, payload) in ops) if (op != 126) {
+            out.write(op)
+            out.write(payload)
+        }
+        out.shift(126, shift)
+        out.write(0)
         return out.toByteArray()
     }
 
@@ -268,10 +277,10 @@ class Obj(val id: Int, val ops: List<Pair<Int, ByteArray>>) {
         return out.toByteArray()
     }
 
-    /** The definition with [from]'s worn models added (male and female, their second and third, the heads): a new obj made wearable. */
+    /** The definition with [from]'s worn models added (male and female, their second and third, the heads) and their shifts: a new obj made wearable. */
     fun withWornModels(from: Obj): ByteArray {
         val out = ByteArrayOutputStream()
-        for ((op, payload) in ops + from.ops.filter { it.first in WORN_MODELS }) {
+        for ((op, payload) in ops + from.ops.filter { it.first in WORN_MODELS || it.first in WORN_SHIFTS }) {
             out.write(op)
             out.write(payload)
         }
@@ -282,3 +291,11 @@ class Obj(val id: Int, val ops: List<Pair<Int, ByteArray>>) {
 
 /** The worn models' opcodes: male and female, their second and third models, the head models; their [WIDE] twins. */
 private val WORN_MODELS = setOf(23, 24, 25, 26, 78, 79, 90, 91, 92, 93).let { it + it.map { op -> op + WIDE } }
+
+/** The worn models' shifts, male and female: x, y (down) and z. */
+private val WORN_SHIFTS = 125..126
+
+private fun ByteArrayOutputStream.shift(op: Int, by: Triple<Int, Int, Int>) {
+    write(op)
+    write(byteArrayOf(by.first.toByte(), by.second.toByte(), by.third.toByte()))
+}

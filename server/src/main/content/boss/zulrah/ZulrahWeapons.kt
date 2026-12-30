@@ -18,6 +18,8 @@ import core.game.node.entity.skill.Skills
 import core.game.system.config.ItemConfigParser
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
+import core.plugin.Initializable
+import core.plugin.Plugin
 import core.tools.RandomFunction
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -25,7 +27,8 @@ import kotlin.math.floor
 /**
  * The toxic blowpipe and the trident of the swamp in combat (Player.getSwingHandler asks [swingHandler] first).
  *
- * The blowpipe fires its loaded darts at the dart's range (5, 7 on longrange) every 3 ticks (2 on rapid, as darts):
+ * The blowpipe fires its loaded darts at the dart's range (5, 7 on longrange) every 3 ticks (2 on rapid, as darts), a tick slower on a
+ * player ([slower]):
  * a dart's ranged strength on top of the blowpipe's +20, each shot a dart (Ava's devices keep 4 in 5, as for any
  * dart) and two scales in three. 25% of hits envenom (all of them against a monster with a serpentine helm worn).
  *
@@ -40,6 +43,12 @@ object ZulrahWeapons {
         else -> null
     }
 
+    /** The ticks more between [handler]'s shots at [victim]: one for a blowpipe at a player, OSRS's 4 (3 on rapid). */
+    @JvmStatic fun slower(handler: CombatSwingHandler?, victim: Entity?): Int = if (handler is BlowpipeHandler && victim is Player) 1 else 0
+
+    /** Toxic Siphon's projectile (OSRS's spotanim 1043, new in server/tools/cache Zulrah.kt). */
+    private const val SIPHON = 2047
+
     /** A toxic weapon's venom: 25%, or every hit on a monster when a charged serpentine helm is worn. */
     fun toxicHit(player: Player, victim: Entity, state: BattleState) {
         if (state.estimatedHit <= 0) return
@@ -47,8 +56,44 @@ object ZulrahWeapons {
         if (helm || RandomFunction.random(4) == 0) Venom.apply(victim, player)
     }
 
-    object Blowpipe : RangeSwingHandler() {
-        private val SHOT = Animation(11319)
+    object Blowpipe : BlowpipeHandler()
+
+    /**
+     * The blowpipe's special, Toxic Siphon, for half the bar: a shot at twice the accuracy and half as much damage again,
+     * which heals the shooter half of what it rolled, whatever the victim had left.
+     */
+    @Initializable
+    class ToxicSiphon : BlowpipeHandler(), Plugin<Any> {
+        override fun newInstance(arg: Any?): Plugin<Any> {
+            CombatStyle.RANGE.swingHandler.register(ZulrahItems.BLOWPIPE, this)
+            return this
+        }
+
+        override fun fireEvent(identifier: String, vararg args: Any): Any = Unit
+
+        override fun pay(player: Player): Boolean = player.settings.drainSpecial(50)
+        override val accuracy get() = 2.0
+        override val damage get() = 1.5
+
+        override fun rolled(player: Player, hit: Int) {
+            if (hit > 1) player.skills.heal(hit / 2)
+        }
+
+        override fun visualize(entity: Entity, victim: Entity?, state: BattleState?) {
+            entity.animate(SHOT)
+            state?.ammunition?.projectile?.copy(entity, victim, 5.0)?.apply { projectileId = SIPHON }?.send()
+        }
+    }
+
+    open class BlowpipeHandler : RangeSwingHandler() {
+        protected val SHOT = Animation(11319)
+
+        /** What a shot costs past its dart and scales; false when it can't be paid. */
+        protected open fun pay(player: Player): Boolean = true
+        protected open val accuracy: Double get() = 1.0
+        protected open val damage: Double get() = 1.0
+        /** A shot that rolled [hit], before the victim's lifepoints cap it. */
+        protected open fun rolled(player: Player, hit: Int) = Unit
 
         override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
             if (entity is Player && !ready(entity)) return InteractionType.NO_INTERACT
@@ -71,17 +116,18 @@ object ZulrahWeapons {
 
         override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
             val player = entity as? Player ?: return -1
-            if (victim == null || state == null || !ready(player)) return -1
+            if (victim == null || state == null || !ready(player) || !pay(player)) return -1
             val dart = ZulrahItems.loadedDart(player)!!.first
             state.style = CombatStyle.RANGE
             state.weapon = Weapon(player.equipment[EquipmentContainer.SLOT_WEAPON])
             state.ammunition = Ammunition.get(dart)
             var hit = 0
-            if (isAccurateImpact(entity, victim, CombatStyle.RANGE)) {
-                val max = calculateHit(entity, victim, 1.0)
+            if (isAccurateImpact(entity, victim, CombatStyle.RANGE, accuracy, 1.0)) {
+                val max = calculateHit(entity, victim, damage)
                 state.maximumHit = max
                 hit = RandomFunction.random(max + 1)
             }
+            rolled(player, hit)
             state.estimatedHit = minOf(hit, victim.skills.lifepoints)
             return 1 + ceil(entity.location.getDistance(victim.location) * 0.3).toInt()
         }

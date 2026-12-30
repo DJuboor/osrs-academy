@@ -24,10 +24,7 @@ public enum BoltEffect {
 	OPAL(9236, 16032, 5, 5, Graphics.create(749), new Audio(2918)) {
 		@Override
 		public void impact(BattleState state) {
-			state.setEstimatedHit(state.getEstimatedHit() + (int) (RandomFunction.random(3, 20) * power(state)));
-			if (state.getEstimatedHit() > 29) {
-				state.setEstimatedHit(21);
-			}
+			state.setEstimatedHit(state.getEstimatedHit() + ranged(state, 1 / 10.0));
 			super.impact(state);
 		}
 
@@ -60,10 +57,7 @@ public enum BoltEffect {
 	PEARL(9238, 16034, 6, 6, Graphics.create(750), new Audio(2920)) {
 		@Override
 		public void impact(BattleState state) {
-			state.setEstimatedHit(state.getEstimatedHit() + (int) (RandomFunction.random(3, 20) * power(state)));
-			if (state.getEstimatedHit() > 29) {
-				state.setEstimatedHit(21);
-			}
+			state.setEstimatedHit(state.getEstimatedHit() + ranged(state, content.item.BaneWeapons.isFiery(state.getVictim()) ? 1 / 15.0 : 1 / 20.0));
 			super.impact(state);
 		}
 
@@ -137,7 +131,7 @@ public enum BoltEffect {
 	DRAGON(9244, 16040, 6, 6, new Graphics(756), new Audio(2915)) {
 		@Override
 		public void impact(BattleState state) {
-			state.setEstimatedHit(state.getEstimatedHit() + (int) (RandomFunction.random(17, 29) * power(state)));
+			state.setEstimatedHit(state.getEstimatedHit() + ranged(state, 1 / 5.0));
 			super.impact(state);
 		}
 
@@ -273,6 +267,11 @@ public enum BoltEffect {
 		if (!(state.getVictim() instanceof NPC)) return true;
 		if (!(state.getAttacker() instanceof Player) || ((NPC) state.getVictim()).getTask() == null) return true;
 		return state.getVictim().asNpc().getTask().levelReq <= state.getAttacker().asPlayer().getSkills().getLevel(Skills.SLAYER);
+	}
+
+	/** academy: a [share] of the shooter's Ranged level as it stands, rounded down: what OSRS's opal, pearl and dragonstone bolts add. */
+	private static int ranged(BattleState state, double share) {
+		return (int) (state.getAttacker().getSkills().getLevel(Skills.RANGE) * share * power(state) + 1e-9);
 	}
 
 	/** academy: the zaryte crossbow's wielder, as OSRS's: 1.1 (its bolt effects a tenth stronger), else 1. */

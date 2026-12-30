@@ -36,15 +36,26 @@ data class NewObj(val id: Int, val from: Int, val name: String, val options: Lis
     val stackable: Boolean = false)
 
 /**
- * An obj's look as OSRS's definition has it: inventory and worn models (-1 for none), the icon's zoom, rotation and offsets. [wornDrop]
- * moves the worn models down (opcodes 125 and 126): 530's player holds a shield lower than OSRS's (its rune defender's
- * worn model, the same model as OSRS's, sits 15 lower).
+ * An obj's look as OSRS's definition has it: inventory and worn models (-1 for none), the icon's zoom, rotation and offsets.
+ * [maleShift] and [femaleShift] move the worn models (opcodes 125 and 126: x, y down, z), for OSRS's are made for OSRS's
+ * player, whose hands are elsewhere: a weapon in OSRS's right hand is in the 530 man's moved by [OSRS_WEAPON_MAN] and in the
+ * 530 woman's by [OSRS_WEAPON_WOMAN] (the rune pickaxe, dragon scimitar and rune crossbow, which both games have), and
+ * a defender by the rune defender's 15 down on the man, whose hand is 11 lower than the woman's.
  */
-data class OsrsLook(val model: Int, val male: Int, val female: Int, val zoom: Int, val xan: Int, val yan: Int, val zan: Int, val xoff: Int, val yoff: Int, val wornDrop: Int = 0,
-    /** The female worn models' shift (opcode 126: x, y, z), as 530's weapons and shields have it: one model worn by both. */
+data class OsrsLook(val model: Int, val male: Int, val female: Int, val zoom: Int, val xan: Int, val yan: Int, val zan: Int, val xoff: Int, val yoff: Int,
+    val maleShift: Triple<Int, Int, Int>? = null,
+    /** The female worn models', where one model is worn by both as 530's weapons and shields are: the man's and [WOMAN_WEAPON] or [WOMAN_SHIELD]. */
     val femaleShift: Triple<Int, Int, Int>? = null,
     /** The head's models in dialogue (opcodes 90 and 91), -1 for none: headgear without them leaves a player who wears it faceless there. */
     val maleHead: Int = -1, val femaleHead: Int = maleHead)
+
+/** What takes an OSRS weapon from OSRS's hand to the 530 man's, and to the 530 woman's. */
+val OSRS_WEAPON_MAN = Triple(-2, 13, 0)
+val OSRS_WEAPON_WOMAN = Triple(1, 2, 6)
+
+/** Where Jagex's worn models sit past the man's on the 530 woman, whose one model is the man's: in the right hand and in the left. */
+val WOMAN_WEAPON = Triple(3, -11, 6)
+val WOMAN_SHIELD = Triple(-3, -11, 6)
 
 /**
  * A model from OSRS's cache (server/tools/cache/osrs/<[osrs]>.dat, archive 7 of an OSRS cache) put in the 530 cache at
@@ -367,6 +378,8 @@ val NEW_ANIMS = listOf(
     OsrsAnim(11161, osrs = 7302, frameset = 2741, base = 2451), // the lunar altar's glow: 16 frames on OSRS framebase 1652
     OsrsAnim(11162, osrs = 7303, frameset = 2742, base = 2452), // the altar of the occult's: 16 frames on OSRS framebase 1652
     OsrsAnim(11163, osrs = 9845, frameset = 2743, base = 2453), // the POH fairy ring's: 16 frames on OSRS framebase 2112
+    // the dragon pickaxe's special, Rock Knocker, on OSRS's player framebase 0; what is held turns about the right hand, whose label there is 27, by 530's own (its framebase 0's)
+    OsrsAnim(11159, osrs = 7138, frameset = 2725, base = 2436, labels = mapOf(46 to listOf(196, 200, 27))),
     // Nex, her blood reavers and her spot animations (content.boss.nex.NexIds mirrors these seq ids): OSRS seq, frames, framebase
     OsrsAnim(11200, osrs = 9177, frameset = 2800, base = 2500), // Nex ready
     OsrsAnim(11201, osrs = 9175, frameset = 2801, base = 2501), // Nex run
@@ -895,9 +908,9 @@ val NEW_OBJS = listOf(
         params = worn("Check", "Get new task", *wornHelmetTeleports()) + more(*helmetTeleports(), "Get new task", "Remove gem")),
     // OSRS's dragon and avernic defenders (content.item.Defenders): OSRS's models, view and price
     NewObj(14670, from = 8850, name = "Dragon defender", options = listOf(null, "Wield", null, null, "Drop"), wearable = true, value = 68007,
-        osrs = OsrsLook(45472, 45473, 45474, zoom = 589, xan = 498, yan = 256, zan = 2047, xoff = 8, yoff = 8, wornDrop = 15)),
+        osrs = OsrsLook(45472, 45473, 45474, zoom = 589, xan = 498, yan = 256, zan = 2047, xoff = 8, yoff = 8, maleShift = Triple(0, 15, 0), femaleShift = Triple(2, -2, 6))),
     NewObj(14671, from = 8850, name = "Avernic defender", options = listOf(null, "Wield", null, null, "Drop"), wearable = true, value = 2500000,
-        osrs = OsrsLook(45475, 45476, 45477, zoom = 717, xan = 498, yan = 256, zan = 2047, xoff = 8, yoff = 8, wornDrop = 15)),
+        osrs = OsrsLook(45475, 45476, 45477, zoom = 717, xan = 498, yan = 256, zan = 2047, xoff = 8, yoff = 8, maleShift = Triple(0, 15, 0), femaleShift = Triple(0, 0, 4))),
     // the looting bag open (content.system.CollectorItems), as OSRS's open bag
     NewObj(14672, from = 10831, name = "Looting bag", options = listOf("Close", "Check", "Deposit", null, "Destroy")), // the looting bag open, as OSRS's open bag
     // OSRS's prayer scrolls (content.skill.prayer.ScrollPrayers): Rigor's and Augury's, from Reggie for Fist of Guthix tokens; a plain scroll's look
@@ -905,7 +918,7 @@ val NEW_OBJS = listOf(
     NewObj(14941, from = 9721, name = "Arcane prayer scroll", options = listOf("Read", null, null, null, "Drop")),
     // OSRS's dragon pickaxe (content.item.DragonPickaxe): OSRS's models, view and price
     NewObj(14680, from = 1275, name = "Dragon pickaxe", options = listOf(null, "Wield", null, null, "Drop"), wearable = true, value = 97950, stockMarket = true,
-        osrs = OsrsLook(45478, 45479, 45479, zoom = 1070, xan = 224, yan = 1056, zan = 0, xoff = -2, yoff = -19)),
+        osrs = OsrsLook(45478, 45479, 45479, zoom = 1070, xan = 224, yan = 1056, zan = 0, xoff = -2, yoff = -19, maleShift = OSRS_WEAPON_MAN, femaleShift = OSRS_WEAPON_WOMAN)),
     // A fire cape used on the Max cape (content.skill.skillcapes.MaxCape): OSRS's Fire max cape and hood
     *fireMaxCapeObjs(14690, "Red").toTypedArray(),
     // the Max cape recoloured (content.skill.skillcapes.MaxCape.COLOURS)
@@ -1045,10 +1058,10 @@ val NEW_OBJS = listOf(
     NewObj(16009, from = 4708, name = "Virtus mask", options = listOf("Wear", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51009, 51010, 51011, zoom = 987, xan = 2047, yan = 2020, zan = 0, xoff = 0, yoff = 0, maleHead = 45485, femaleHead = 45486), value = 200000, stockMarket = true),
     NewObj(16010, from = 4712, name = "Virtus robe top", options = listOf("Wear", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51012, 51013, 51014, zoom = 1414, xan = 518, yan = 0, zan = 0, xoff = 0, yoff = -6), value = 600000, stockMarket = true),
     NewObj(16011, from = 4714, name = "Virtus robe bottom", options = listOf("Wear", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51015, 51016, 51017, zoom = 1842, xan = 435, yan = 0, zan = 0, xoff = 2, yoff = -11), value = 400000, stockMarket = true),
-    NewObj(16012, from = 9185, name = "Zaryte crossbow", options = listOf("Wield", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51018, 51019, 51020, zoom = 1184, xan = 240, yan = 110, zan = 0, xoff = -5, yoff = -53), recolour = mapOf(5409 to 115, 5404 to 107, 6449 to 10167, 7390 to 10171), value = 990000, stockMarket = true),
+    NewObj(16012, from = 9185, name = "Zaryte crossbow", options = listOf("Wield", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51018, 51019, 51020, zoom = 1184, xan = 240, yan = 110, zan = 0, xoff = -5, yoff = -53, maleShift = OSRS_WEAPON_MAN, femaleShift = OSRS_WEAPON_WOMAN), recolour = mapOf(5409 to 115, 5404 to 107, 6449 to 10167, 7390 to 10171), value = 990000, stockMarket = true),
     NewObj(16013, from = 2491, name = "Zaryte vambraces", options = listOf("Wear", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51021, 51022, 51023, zoom = 740, xan = 196, yan = 1784, zan = 0, xoff = 7, yoff = -33), recolour = mapOf(22156 to 54682, 912 to 55207, 22408 to 55207), value = 200000, stockMarket = true),
     NewObj(16014, from = 11702, name = "Ancient hilt", options = listOf(null, null, null, null, "Drop"), osrs = OsrsLook(51024, -1, -1, zoom = 789, xan = 498, yan = 263, zan = 0, xoff = -3, yoff = 0), value = 500000, stockMarket = true),
-    NewObj(16015, from = 11694, name = "Ancient godsword", options = listOf("Wield", "Dismantle", null, null, "Drop"), wearable = true, osrs = OsrsLook(51025, 51026, 51027, zoom = 1957, xan = 498, yan = 484, zan = 0, xoff = -1, yoff = -1), value = 1250000, stockMarket = true),
+    NewObj(16015, from = 11694, name = "Ancient godsword", options = listOf("Wield", "Dismantle", null, null, "Drop"), wearable = true, osrs = OsrsLook(51025, 51026, 51027, zoom = 1957, xan = 498, yan = 484, zan = 0, xoff = -1, yoff = -1, maleShift = OSRS_WEAPON_MAN, femaleShift = OSRS_WEAPON_WOMAN), value = 1250000, stockMarket = true),
     NewObj(16016, from = 7771, name = "Nexling", options = listOf(null, null, null, null, "Drop"), osrs = OsrsLook(51033, -1, -1, zoom = 2697, xan = 0, yan = 0, zan = 0, xoff = -3, yoff = -33), value = 1),
     // OSRS's Castle Wars halos, 75 tickets each at Lanthus (data/configs/shops.json); worn on the head, untradeable as OSRS's
     NewObj(16017, from = 1038, name = "Saradomin halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52700, 52701, 52702, zoom = 550, xan = 228, yan = 141, zan = 0, xoff = 3, yoff = 0, maleHead = 45487, femaleHead = 45488), recolour = mapOf(32704 to 41936), value = 150000),
@@ -1175,9 +1188,10 @@ private val SATCHEL_CAPE_PARAMS: Map<Int, Any> get() = worn("Check", "Get new ta
  * maps a slot to its new text, or to null to empty it. Slots not named keep what they had. [params] are set
  * (opcode 249), the obj's other params kept, and one mapped to null is removed: the academy client lists [worn] and [more]
  * params as right-click options. [stockMarket] flags the obj for the Grand Exchange search (opcode 65).
+ * [femaleShift] moves the woman's worn models (opcode 126: x, y down, z).
  */
 data class ObjEdit(val ids: List<Int>, val options: Map<Int, String?> = emptyMap(), val params: Map<Int, Any?> = emptyMap(), val name: String? = null,
-    val stockMarket: Boolean = false)
+    val stockMarket: Boolean = false, val femaleShift: Triple<Int, Int, Int>? = null)
 
 private val KINSHIP_WORN = arrayOf("Open party interface", "Teleport to Daemonheim", "Customise", "Quick-switch")
 
@@ -1232,6 +1246,11 @@ val OBJ_EDITS = listOf(
     // the firelighters, the heraldic and trimmed adamant, the soul tiara and others (tests.MarketAuditTest)
     ObjEdit(listOf(740, 5551, 7329, 7330, 7331, 8936, 8938, 10326, 10327, 10496, 10666, 10669, 10672, 10675, 10678, 10697, 10698,
         10709, 10710, 10711, 10712, 10713), stockMarket = true),
+    // held out of the woman's hand in 530's cache, put in it by Jagex later: the empty Pharaoh's sceptre (as the charged ones; by
+    // November 2011), the rune javelin(p++) (6 mistyped 66; as every other javelin) and Morrigan's corrupt javelins (by December 2010)
+    ObjEdit(listOf(9050), femaleShift = WOMAN_WEAPON),
+    ObjEdit(listOf(5653), femaleShift = Triple(3, -19, 6)),
+    ObjEdit(listOf(13953, 13954, 13955, 13956), femaleShift = Triple(3, -22, 6)),
 ) + CLUE_EDITS
 
 /** Children of one sub-menu: the academy client groups options named "group>child" under "group" (rt4.AcademySubmenu). */

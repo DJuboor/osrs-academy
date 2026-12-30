@@ -68,8 +68,9 @@ public final class WarstrikeSpecialHandler extends MeleeSwingHandler implements 
 		if (left > 0) {
 			left = -victim.getSkills().updateLevel(Skills.STRENGTH, -left, 0);
 			if (left > 0) {
-				left = (int) -(victim.getSkills().getPrayerPoints() + left);
+				int prayer = (int) Math.ceil(victim.getSkills().getPrayerPoints());
 				victim.getSkills().decrementPrayerPoints(left);
+				left -= prayer; // academy: what prayer couldn't take goes on to the next stat (the sum was negated, which gave the victim prayer)
 				if (left > 0) {
 					left = -victim.getSkills().updateLevel(Skills.ATTACK, -left, 0);
 					if (left > 0) {

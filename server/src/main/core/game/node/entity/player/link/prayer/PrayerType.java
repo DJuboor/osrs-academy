@@ -295,6 +295,7 @@ public enum PrayerType {
 			return false;
 		}
 
+		if (content.item.SeverSpecialHandler.blocks(player, this)) return false; // academy: the dragon scimitar's special
 		if (content.quest.kingsransom.KnightWaves.blocksPrayer(player)) return false; // academy: no prayer in the Knight Waves
 		if (content.minigame.duel.DuelArea.refuses(player, content.minigame.duel.DuelRule.NO_PRAYER, "Use of prayer has been turned off for this duel.")) return false; // academy: from the book, the orb or a client's own packet
 		if (content.skill.prayer.AncientCurses.isCursing(player) != curse) return false; // academy: only the open book's prayers

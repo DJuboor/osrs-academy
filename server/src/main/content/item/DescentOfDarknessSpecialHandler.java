@@ -101,13 +101,13 @@ public final class DescentOfDarknessSpecialHandler extends RangeSwingHandler imp
 		int max = calculateHit(entity, victim, mod);
 		state.setMaximumHit(max);
 		int hit = minDamage;
-		if (isAccurateImpact(entity, victim, CombatStyle.RANGE, 1.15, 1.0)) {
+		if (isAccurateImpact(entity, victim, CombatStyle.RANGE)) {
 			hit += RandomFunction.random(max - minDamage + 1);
 		}
 		state.setEstimatedHit(hit);
 		if (w.getType() == WeaponType.DOUBLE_SHOT) {
 			hit = minDamage;
-			if (isAccurateImpact(entity, victim, CombatStyle.RANGE, 1.15, 1.0)) {
+			if (isAccurateImpact(entity, victim, CombatStyle.RANGE)) {
 				hit += RandomFunction.random(max - minDamage + 1);
 			}
 			state.setSecondaryHit(hit);

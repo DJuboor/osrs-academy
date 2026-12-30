@@ -100,6 +100,8 @@ pub struct Npc {
     pub style: i32,
     /// a Fight Cave monster's top hit (the cave has its own table), 0 for any other
     pub max_hit: i32,
+    /// BaneWeapons.isFiery: enchanted pearl bolts do more to it
+    pub fiery: bool,
 }
 
 pub struct Data {
@@ -242,6 +244,8 @@ fn parse(text: &str) -> Data {
             }
             Some("npc") => {
                 let mut m = Npc { id: n(1), size: n(2), hp: n(3), speed: n(26), bonus_type: n(28), style: n(29), max_hit: n(30), ..Default::default() };
+                let name = t[31..].join(" ").to_lowercase();
+                m.fiery = matches!(&name[..], "fire elemental" | "fire giant" | "pyrefiend" | "king black dragon") || name.ends_with(" dragon");
                 for k in 0..7 {
                     m.levels[k] = n(4 + k);
                 }

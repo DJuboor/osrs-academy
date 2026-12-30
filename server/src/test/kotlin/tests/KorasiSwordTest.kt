@@ -26,6 +26,7 @@ class KorasiSwordTest {
         assertTrue(def.getConfiguration(ItemConfigParser.HAS_SPECIAL, false), "a special bar")
         // 2010's: +60 stab, +70 slash, -2 crush, +1 slash defence, +70 strength
         assertArrayEquals(intArrayOf(60, 70, -2, 0, 0, 0, 1, 0, 0, 0, 0, 70, 0, 0, 0), def.getConfiguration<IntArray>(ItemConfigParser.BONUS))
+        assertEquals(4, def.getConfiguration(ItemConfigParser.ATTACK_SPEED, 0), "a longsword that swings as fast as a scimitar")
         assertEquals(70001, def.maleWornModelId1)
     }
 
