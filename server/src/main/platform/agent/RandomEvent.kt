@@ -102,7 +102,7 @@ object RandomEvent {
             ?: return null
         val see = try { see(a, p, name) } catch (e: Exception) { emptyMap() }
         val npc = AntiMacro.getEventNpc(p)?.takeIf { it.isActive }
-        return linkedMapOf<String, Any?>("name" to name, "how" to (HOW[name] ?: "Talk to the event's character and follow what it says.")) +
+        return linkedMapOf<String, Any?>("name" to name, "how" to (if (npc != null && npc.quiet && npc.ask != null && holding(p) == null) "It asks you to come with it: Talk-to it and answer. Ignored, it leaves within a minute, with no harm done." else HOW[name] ?: "Talk to the event's character and follow what it says.")) +
             (if (npc != null) mapOf("npc" to mapOf("name" to npc.name, "x" to npc.location.x, "y" to npc.location.y)) else emptyMap()) +
             (if (see.isNotEmpty()) mapOf("see" to see) else emptyMap())
     }

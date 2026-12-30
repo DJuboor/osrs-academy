@@ -136,7 +136,7 @@ object Copilot {
 
     /** Co-pilot plays a character for its player: the world's owners and staff, and everyone where the world opens it (rule M7). */
     fun allowed(p: Player, forAll: Boolean = this.forAll): Boolean =
-        forAll || p.details.accountInfo.rights != 0 || platform.live.WorldPreset.ownerName(p.username) // the account's rights, not those in force: [driven]
+        forAll || platform.live.AdminOnly.inForce(p.details.accountInfo.rights) != 0 || platform.live.WorldPreset.ownerName(p.username) // the account's rights, not those in force: [driven]
 
     /** Whether an AI is driving this character: logged in by an agent with no client, or at a client while a co-pilot
      *  session has the controls. A staff character's rights are not in force then (PlayerDetails.getRights). */

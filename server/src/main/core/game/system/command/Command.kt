@@ -19,6 +19,10 @@ class Command(val name: String, val privilege: Privilege, val usage: String = "U
 
     fun attemptHandling(player: Player, args: Array<String>?){
         args ?: return
+        if (!platform.live.AdminOnly.mayRun(player, name)) { // academy: an administrator's alone here, on a dev world too
+            if (name == "bank") sendChat(player, SILLY)
+            return
+        }
         val hasRights = player.rights == Rights.ADMINISTRATOR || ((ServerConstants.PLAYER_COMMANDS || staff) && player.rights.ordinal >= privilege.ordinal) || also(player)
         val isDev = GameWorld.settings?.isDevMode == true
         val isCheater = ServerConstants.I_AM_A_CHEATER
@@ -28,10 +32,12 @@ class Command(val name: String, val privilege: Privilege, val usage: String = "U
             // Authentically, if you attempt to use a command you shouldn't have access to, the game is supposed to say the below line.
             // We do this for all our custom commands if they are enabled (in which case this will only trigger for commands above your privilege level),
             // otherwise we only do it for the one command we have evidence existed authentically, "bank" (https://www.reddit.com/r/2007scape/comments/3n1c4d/hey_everyone_i_just_tried_to_do_something_very/)
-            sendChat(player, "Hey, everyone, I just tried to do something very silly!")
+            sendChat(player, SILLY)
         }
     }
 }
+
+private const val SILLY = "Hey, everyone, I just tried to do something very silly!"
 
 object CommandMapping {
     private val mapping = hashMapOf<String, Command>()

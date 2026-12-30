@@ -9,13 +9,14 @@ import core.api.lock
 import core.api.utils.WeightBasedTable
 
 class SandwichLadyRENPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.SANDWICH_LADY_3117) {
+    override val waits get() = true // academy
     lateinit var phrases: Array<String>
     var assigned_item = 0
     val items = arrayOf(Items.BAGUETTE_6961, Items.TRIANGLE_SANDWICH_6962, Items.SQUARE_SANDWICH_6965, Items.ROLL_6963, Items.MEAT_PIE_2327, Items.KEBAB_1971, Items.CHOCOLATE_BAR_1973)
 
     override fun tick() {
         sayLine(this, phrases, true, true)
-        if (ticksLeft == 2) {
+        if (ticksLeft == 2 && !quiet) {
             lock(player, 2)
         }
         super.tick()

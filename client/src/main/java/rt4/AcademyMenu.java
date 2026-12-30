@@ -529,6 +529,19 @@ public final class AcademyMenu {
 		return true;
 	}
 
+	/** The index of the player's own random event that can be dismissed (the server's OptionalEvents), and Dismiss's place. */
+	static final int EVENT_VARP = 3987, DISMISS = 4;
+	private static final JagString DISMISS_TEXT = JagString.of("Dismiss"), TALK_TEXT = JagString.of("Talk-to");
+
+	/** An NPC's options, with Dismiss on the player's own random event where the world lets them be ignored, and Talk-to if it has no first option. */
+	public static JagString[] npcOps(JagString[] ops, int npcIndex) {
+		if (npcIndex == 0 || VarpDomain.varp[EVENT_VARP] != npcIndex || ops != null && ops[DISMISS] != null) return ops;
+		JagString[] with = ops == null ? new JagString[5] : ops.clone();
+		with[DISMISS] = DISMISS_TEXT;
+		if (with[0] == null) with[0] = TALK_TEXT;
+		return with;
+	}
+
 	/** The seed box's place in GearTiers.VARP (the server's Gear order) and the tier that adds a patch's Plant (SeedBoxPlanting.PLANT_TIER). */
 	private static final int SEED_BOX_GEAR = 2, SEED_BOX_PLANT_TIER = 3;
 

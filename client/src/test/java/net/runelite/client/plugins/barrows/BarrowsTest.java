@@ -41,6 +41,14 @@ public class BarrowsTest {
 	}
 
 	@Test
+	public void osrsPotentialIsTheVarpLessOneOverTheMost() {
+		assertEquals(0, BarrowsBrotherSlainOverlay.osrsPotential(0), 0);
+		assertEquals(0, BarrowsBrotherSlainOverlay.osrsPotential(1), 0);
+		assertEquals(668.0 / 1012, BarrowsBrotherSlainOverlay.osrsPotential(669), 1e-12);
+		assertEquals(1, BarrowsBrotherSlainOverlay.osrsPotential(1013), 0);
+	}
+
+	@Test
 	public void doorsAreVarp452sBits10To25() {
 		assertEquals(10, BarrowsPlugin.doorBit(6716));
 		assertEquals(25, BarrowsPlugin.doorBit(6731));

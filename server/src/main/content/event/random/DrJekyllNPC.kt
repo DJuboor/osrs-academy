@@ -19,6 +19,7 @@ import org.rs09.consts.NPCs
  * turns into Mr Hyde (level 14-159 by the player's combat level), who drops that potion, or sometimes an empty vial.
  */
 class DrJekyllNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.DR_JEKYLL_2540) {
+    override val waits get() = true // academy
     private var talked = false
 
     override fun init() {

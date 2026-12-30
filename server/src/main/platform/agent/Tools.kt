@@ -841,7 +841,9 @@ object Tools {
                 "osrs_random_rewards" to core.ServerConstants.OSRS_RANDOM_REWARDS,
                 "osrs_loot_odds" to core.ServerConstants.OSRS_LOOT_ODDS,
                 "osrs_barrows_chest" to core.ServerConstants.OSRS_BARROWS_CHEST,
+                "optional_random_events" to core.ServerConstants.OPTIONAL_RANDOM_EVENTS,
                 "hunter_osrs_pace" to core.ServerConstants.HUNTER_OSRS_PACE,
+                "admin_only_powers" to core.ServerConstants.ADMIN_ONLY_POWERS, // the wiki's Rules page follows it
                 "tasks_in_person" to core.ServerConstants.TASKS_IN_PERSON, // the wiki's pages on gems, rings and helmets follow it
                 "item_values" to platform.market.Values.version, "alch_payout_cap" to platform.market.BotMarket.PAYOUT_CAP,
                 // the preset (data/academy/presets.json): every dial in force, those the config overrides, those not used yet

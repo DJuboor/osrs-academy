@@ -55,16 +55,16 @@ object PlayerCommands {
     private fun words(line: String) = line.trim().removePrefix("/").trim().split(Regex("\\s+"))
     private fun name(line: String) = words(line)[0].lowercase().let { aliases[it] ?: it }
 
-    /** "/name ..." names a command of this set, an alias of one, or /help. */
-    fun known(line: String): Boolean = line.trim().startsWith("/") && !line.trim().startsWith("//") &&
-        name(line).let { it == "help" || it in entries }
+    /** "/name ..." names a command of this set, an alias of one, or /help ([player]: not where it is kept from them). */
+    fun known(line: String, player: Player? = null): Boolean = line.trim().startsWith("/") && !line.trim().startsWith("//") &&
+        name(line).let { it == "help" && !(player != null && platform.live.AdminOnly.hidden(player)) || it in entries }
 
     /** Runs "/name args": a command, /help, or "Unknown command" for any other name. */
     fun run(player: Player, line: String) {
         val words = words(line)
         val name = name(line)
         when {
-            name == "help" -> {
+            name == "help" && !platform.live.AdminOnly.hidden(player) -> {
                 entries.values.groupBy { it.group }.forEach { (group, cmds) ->
                     player.sendMessage("$group commands:")
                     cmds.forEach { player.sendMessage("<col=0000ff>${it.usage.replace('<', '(').replace('>', ')')}</col> - ${it.description}") }
@@ -77,5 +77,5 @@ object PlayerCommands {
     }
 
     fun unknown(player: Player, line: String) =
-        player.sendMessage("Unknown command: /${words(line)[0].lowercase().replace('<', '(').replace('>', ')')} (try /help)")
+        player.sendMessage("Unknown command: /${words(line)[0].lowercase().replace('<', '(').replace('>', ')')}${if (platform.live.AdminOnly.hidden(player)) "" else " (try /help)"}")
 }

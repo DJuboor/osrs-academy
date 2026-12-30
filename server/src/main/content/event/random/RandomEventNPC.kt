@@ -7,6 +7,7 @@ import core.api.poofClear
 import core.api.removeAttribute
 import core.api.sendMessage
 import core.api.setAttribute
+import core.ServerConstants
 import core.api.utils.WeightBasedTable
 import core.game.interaction.MovementPulse
 import core.game.node.entity.Entity
@@ -41,6 +42,14 @@ abstract class RandomEventNPC(id: Int) : NPC(id) {
     /** academy: it comes to a player it can't walk to ([EventFollow]). The ones that only fight, and those rooted to their spot, don't. */
     open val comes: Boolean get() = true
     private val following = EventFollow(this)
+    /** academy: it stands by its player until spoken to; the others fight, or carry the player off at once. */
+    open val waits: Boolean get() = ask != null
+    /** academy: for one that carries its player off: what it asks first where events can be refused, else it doesn't ask. */
+    open val ask: EventAsk? get() = null
+    /** academy: ignored, it leaves after a minute with no harm done, and can be dismissed ([OptionalEvents]). */
+    val quiet: Boolean get() = waits && ServerConstants.OPTIONAL_RANDOM_EVENTS
+    /** academy: the ticks it stays unless it is answered. */
+    val stay: Int get() = secondsToTicks(if (quiet) 60 else 180)
     private val combatBracket = intArrayOf(10, 20, 40, 60, 90)
 
     open fun create(player: Player, loot: WeightBasedTable? = null, type: String = ""): RandomEventNPC {
@@ -60,6 +69,7 @@ abstract class RandomEventNPC(id: Int) : NPC(id) {
             playGlobalAudio(this.location, Sounds.SMOKEPUFF_1930, ticksToCycles(1))
         }
         removeAttribute(player, "random:pause")
+        OptionalEvents.withdraw(this)
         finalized = true
     }
 
@@ -72,13 +82,17 @@ abstract class RandomEventNPC(id: Int) : NPC(id) {
         }), PulseType.STANDARD)
     }
 
+    /** academy: takes the player to its place, at once or once they have agreed. */
+    open fun carryOff() {}
+
     override fun tick() {
+        if (quiet && !finalized) ask?.let { a -> sayLine(this, a.calls.map { it.replace("@name", player.username) }.toTypedArray(), true, false) }
         super.tick()
         if(player.getAttribute<RandomEventNPC?>("re-npc", null) != this){
             terminate()
             return
         }
-        if (!player.getAttribute("random:pause", false)) {
+        if (!busy()) {
             ticksLeft--
         }
         if (!pulseManager.hasPulseRunning() && !finalized) {
@@ -90,7 +104,7 @@ abstract class RandomEventNPC(id: Int) : NPC(id) {
         if (!finalized && RandomEventPlaces.walkedInto(player)) { terminate(); return } // into a quest place or up to a bank, the event leaves
         if (!finalized && initialized && comes) following.tick(player)
         if (ticksLeft <= 0 && initialized) {
-            onTimeUp()
+            if (quiet) terminate() else onTimeUp()
             initialized = false
         }
     }
@@ -98,13 +112,18 @@ abstract class RandomEventNPC(id: Int) : NPC(id) {
     /** academy: the player has left it behind for good. */
     protected fun outrun(): Boolean = if (comes) following.outrun(player) else !player.location.withinDistance(location, EventFollow.RANGE)
 
+    /** academy: its minute stands still while the player is answering it, or fighting it. */
+    private fun busy(): Boolean = if (quiet) OptionalEvents.answering(player) || inCombat() else player.getAttribute("random:pause", false)
+
     override fun init() {
         initialized = true
+        if (quiet) ticksLeft = stay
         finalized = false
         spawnLocation ?: terminate()
         location = spawnLocation
         player.setAttribute("re-npc", this)
         super.init()
+        if (quiet) OptionalEvents.offer(this)
         super.aggressiveHandler = AggressiveHandler(this, object : AggressiveBehavior() {
             override fun canSelectTarget(entity: Entity, target: Entity): Boolean {
                 return target == player
@@ -159,11 +178,14 @@ abstract class RandomEventNPC(id: Int) : NPC(id) {
     }
 
     fun sayLine(npc: NPC, phrases: Array<String>, hasOpeningPhrase: Boolean, hasOverTimePhrase: Boolean) {
-        val inInteraction = getAttribute(player, "random:pause", false) //used by Certer
+        val inInteraction = busy() // used by Certer
         if ((ticksLeft % 20 == 0 || ticksLeft <= 2) && !inInteraction) { //speak every 20 ticks, or in the 2nd-to-last tick before attack/note-&-teleport
             var playDwarfWhistle = true
-            if (ticksLeft == secondsToTicks(180) && hasOpeningPhrase) {
+            if (ticksLeft == stay && hasOpeningPhrase) {
                 sendChat(phrases[0])
+            } else if (ticksLeft <= 2 && quiet) {
+                if (ticksLeft == 2) sendChat(ask?.later ?: "Maybe later.") // academy: nobody is angry
+                return
             } else if (ticksLeft <= 2 && hasOverTimePhrase) {
                 sendChat(phrases[phrases.size - 1])
                 playDwarfWhistle = false

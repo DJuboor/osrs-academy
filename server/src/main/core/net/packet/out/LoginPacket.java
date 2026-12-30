@@ -17,7 +17,7 @@ public final class LoginPacket implements OutgoingPacket<PlayerContext> {
 		Player p = context.getPlayer();
 		ByteBuffer buffer = ByteBuffer.allocate(9);
 		// academy: the account's own rights, also when its AI has the controls as it logs in (PlayerDetails.getRights): this is its person's client
-		int right = Math.min(2, context.getPlayer().getDetails().accountInfo.getRights());
+		int right = Math.min(2, platform.live.AdminOnly.inForce(context.getPlayer().getDetails().accountInfo.getRights()));
 		buffer.put((byte) (right));
 		buffer.put((byte) 0); // Something with client scripts, maybe login //
 		// screen?

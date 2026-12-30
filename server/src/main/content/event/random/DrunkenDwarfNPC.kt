@@ -9,6 +9,7 @@ import org.rs09.consts.NPCs
 import org.rs09.consts.Sounds
 
 class DrunkenDwarfNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.DRUNKEN_DWARF_956) {
+    override val waits get() = true // academy
     lateinit var phrases: Array<String>
     private var attackDelay = 0
 
@@ -25,7 +26,7 @@ class DrunkenDwarfNPC(override var loot: WeightBasedTable? = null) : RandomEvent
 
     override fun tick() {
         sayLine(this, phrases, true, true)
-        if (ticksLeft <= 10) {
+        if (ticksLeft <= 10 && !quiet) {
             ticksLeft = 10
             if (attackDelay <= getWorldTicks()) {
                 this.attack(player)
