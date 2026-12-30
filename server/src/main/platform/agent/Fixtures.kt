@@ -280,7 +280,7 @@ object Fixtures {
     /** Writes [guide] (a guide's JSON, as an object or its text) as [player]'s draft for [quest], or removes the draft when null; returns the slug. */
     fun guideDraft(player: String, quest: String, guide: Any?): String {
         check()
-        val slug = QuestHelper.named(quest).second
+        val slug = QuestHelper.named(quest).second.substringBefore('#') // a part is written with its whole guide
         if (slug.isEmpty()) throw ToolError("quest names the guide: a quest's or an activity's name")
         val f = QuestHelper.draftFile(player, slug)
         if (guide == null) { f.delete(); return slug }

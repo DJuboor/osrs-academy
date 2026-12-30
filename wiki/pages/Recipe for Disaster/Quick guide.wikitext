@@ -197,6 +197,182 @@ The steps follow the player's actual state: each applies when its condition hold
       {
         "item": "Orange slices",
         "id": 2112
+      },
+      {
+        "item": "Bronze axe",
+        "id": 1351,
+        "consumed": false,
+        "alt": [
+          {
+            "item": "Iron axe",
+            "id": 1349
+          },
+          {
+            "item": "Steel axe",
+            "id": 1353
+          },
+          {
+            "item": "Black axe",
+            "id": 1361
+          },
+          {
+            "item": "Mithril axe",
+            "id": 1355
+          },
+          {
+            "item": "Adamant axe",
+            "id": 1357
+          },
+          {
+            "item": "Rune axe",
+            "id": 1359
+          },
+          {
+            "item": "Dragon axe",
+            "id": 6739
+          }
+        ]
+      },
+      {
+        "item": "Raw chompy",
+        "id": 2876,
+        "note": "pluck a chompy bird; one may burn, so bring two"
+      },
+      {
+        "item": "Logs",
+        "id": 1511
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590,
+        "consumed": false
+      },
+      {
+        "item": "Ogre arrow",
+        "id": 2866,
+        "count": 10
+      },
+      {
+        "item": "Ogre bellows",
+        "id": 2871,
+        "consumed": false,
+        "alt": [
+          {
+            "item": "Ogre bellows (3)",
+            "id": 2872
+          },
+          {
+            "item": "Ogre bellows (2)",
+            "id": 2873
+          },
+          {
+            "item": "Ogre bellows (1)",
+            "id": 2874
+          }
+        ]
+      },
+      {
+        "item": "Dramen branch",
+        "id": 771,
+        "note": "cut from the dramen tree under Entrana",
+        "spent": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Cinnamon",
+                  "id": 7472
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Brulee",
+                  "id": 7475
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Brulee supreme",
+                  "id": 7476
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "item": "Machete",
+        "id": 975,
+        "consumed": false,
+        "alt": [
+          {
+            "item": "Opal machete",
+            "id": 6313
+          },
+          {
+            "item": "Jade machete",
+            "id": 6315
+          },
+          {
+            "item": "Red topaz machete",
+            "id": 6317
+          }
+        ],
+        "note": "to cut a way into the Kharazi Jungle",
+        "spent": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Vanilla pod",
+                  "id": 7465
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Brulee",
+                  "id": 7473
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Brulee",
+                  "id": 7474
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Brulee",
+                  "id": 7475
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Brulee supreme",
+                  "id": 7476
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 2416,
+        "note": "316 for the Mountain Dwarf, up to 2,100 for King Awowogei"
       }
     ],
     "recommended": [
@@ -260,6 +436,1758 @@ The steps follow the player's actual state: each applies when its condition hold
     "questPoints": 175,
     "notes": "Members. The Cook starts it after Cook's Assistant with Cooking 10. Once the dining room is frozen the eight council members can be freed in any order, each with its own requirements, which Aris checks when you inspect them: the Dwarf Fishing Contest; the Goblin generals Goblin Diplomacy; Evil Dave Cooking 25, Gertrude's Cat and Shadow of the Storm; Pirate Pete Cooking 31; the Lumbridge Guide Cooking 40 and eight quests; Skrach Cooking 41, Firemaking 20 and Big Chompy Bird Hunting; Sir Amik Lost City and Legend's Quest started; King Awowogei Monkey Madness, Cooking 70 and Agility 48. Each freed guest pays a quest point. The Culinaromancer's portal opens after all eight are free and needs 175 quest points, Desert Treasure and Horror from the Deep; prayer does not work in his dimension. A Fishbowl is glassblown with Crafting 42."
   },
+  "parts": [
+    {
+      "id": "start",
+      "name": "RFD: Another Cook's Quest",
+      "title": "Another Cook's Quest",
+      "started": {
+        "stage": [
+          10,
+          29
+        ]
+      },
+      "done": {
+        "stage": [
+          30,
+          100
+        ]
+      },
+      "requirements": {
+        "items": [
+          {
+            "item": "Eye of newt",
+            "id": 221
+          },
+          {
+            "item": "Fruit blast",
+            "id": 2084,
+            "alt": [
+              {
+                "item": "Fruit blast",
+                "id": 9514
+              }
+            ],
+            "note": "one you mix yourself",
+            "spent": {
+              "has": [
+                {
+                  "item": "Dirty blast",
+                  "id": 7497
+                }
+              ]
+            }
+          },
+          {
+            "item": "Ashes",
+            "id": 592,
+            "spent": {
+              "has": [
+                {
+                  "item": "Dirty blast",
+                  "id": 7497
+                }
+              ]
+            }
+          },
+          {
+            "item": "Rotten tomato",
+            "id": 2518
+          },
+          {
+            "item": "Greenman's ale",
+            "id": 1909
+          }
+        ],
+        "skills": {
+          "Cooking": 10
+        },
+        "quests": [
+          "Cook's Assistant"
+        ],
+        "notes": "The Cook takes the four ingredients, then the feast in the dining room begins the rest of the quest: eight guests to free, in any order, each a part of its own."
+      },
+      "steps": [
+        "start",
+        "cook-shopping",
+        "dirty-blast",
+        "cook-ingredients",
+        "feast",
+        "aris"
+      ]
+    },
+    {
+      "id": "dwarf",
+      "name": "RFD: Mountain Dwarf",
+      "title": "Freeing the Mountain Dwarf",
+      "started": {
+        "stage": 30,
+        "attribute": {
+          "rfd:dwarf": [
+            1,
+            99
+          ]
+        }
+      },
+      "done": {
+        "any": [
+          {
+            "attribute": {
+              "rfd:dwarf": 100
+            }
+          },
+          {
+            "stage": [
+              40,
+              100
+            ]
+          }
+        ]
+      },
+      "progress": "rfd:dwarf",
+      "requirements": {
+        "items": [
+          {
+            "item": "Coins",
+            "id": 995,
+            "count": 316,
+            "note": "200 for the secret, 12 for four ales, 4 to drop in them and 100 for the cake",
+            "until": 0
+          },
+          {
+            "item": "Egg",
+            "id": 1944
+          },
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          },
+          {
+            "item": "Bucket of milk",
+            "id": 1927
+          },
+          {
+            "item": "Bowl of water",
+            "id": 1921
+          },
+          {
+            "item": "Ice gloves",
+            "id": 1580,
+            "consumed": false,
+            "note": "from the Ice Queen under White Wolf Mountain"
+          }
+        ],
+        "quests": [
+          "RFD: Another Cook's Quest",
+          "Fishing Contest"
+        ],
+        "notes": "It takes 316 coins in all: 200 for the secret, 12 for four Asgarnian ales, 4 to drop in them and 100 for the cake."
+      },
+      "steps": [
+        "dwarf-inspect",
+        "dwarf-secret",
+        "dwarf-buy-ales",
+        "dwarf-gold-ale",
+        "dwarf-ales",
+        "dwarf-favour",
+        "dwarf-pay",
+        "dwarf-ingredients",
+        "dwarf-bake",
+        "dwarf-take-cake",
+        "hot-rock-cake",
+        "dwarf-feed"
+      ]
+    },
+    {
+      "id": "goblins",
+      "name": "RFD: Goblin generals",
+      "title": "Freeing the Goblin generals",
+      "started": {
+        "stage": 30,
+        "attribute": {
+          "rfd:goblins": [
+            1,
+            99
+          ]
+        }
+      },
+      "done": {
+        "any": [
+          {
+            "attribute": {
+              "rfd:goblins": 100
+            }
+          },
+          {
+            "stage": [
+              40,
+              100
+            ]
+          }
+        ]
+      },
+      "progress": "rfd:goblins",
+      "requirements": {
+        "items": [
+          {
+            "item": "Charcoal",
+            "id": 973
+          },
+          {
+            "item": "Orange slices",
+            "id": 2112,
+            "note": "a knife on an orange",
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Dyed orange",
+                      "id": 7514
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Slop of compromise",
+                      "id": 7511
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "item": "Blue dye",
+            "id": 1767,
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Dyed orange",
+                      "id": 7514
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Slop of compromise",
+                      "id": 7511
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "item": "Fishing bait",
+            "id": 313,
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Spicy maggots",
+                      "id": 7513
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Slop of compromise",
+                      "id": 7511
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "item": "Gnome spice",
+            "id": 2169,
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Spicy maggots",
+                      "id": 7513
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Slop of compromise",
+                      "id": 7511
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "item": "Bread",
+            "id": 2309,
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Soggy bread",
+                      "id": 7512
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Slop of compromise",
+                      "id": 7511
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "item": "Bucket of water",
+            "id": 1929,
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Soggy bread",
+                      "id": 7512
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Slop of compromise",
+                      "id": 7511
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "quests": [
+          "RFD: Another Cook's Quest",
+          "Goblin Diplomacy"
+        ]
+      },
+      "steps": [
+        "goblins-inspect",
+        "goblins-start",
+        "goblins-get-charcoal",
+        "goblins-charcoal",
+        "goblins-recipe",
+        "goblins-gather",
+        "goblins-dye",
+        "goblins-maggots",
+        "goblins-soggy",
+        "goblins-slop",
+        "goblins-lost-slop",
+        "goblins-feed"
+      ]
+    },
+    {
+      "id": "pete",
+      "name": "RFD: Pirate Pete",
+      "title": "Freeing Pirate Pete",
+      "started": {
+        "stage": 30,
+        "attribute": {
+          "rfd:pete": [
+            1,
+            99
+          ]
+        }
+      },
+      "done": {
+        "any": [
+          {
+            "attribute": {
+              "rfd:pete": 100
+            }
+          },
+          {
+            "stage": [
+              40,
+              100
+            ]
+          }
+        ]
+      },
+      "progress": "rfd:pete",
+      "requirements": {
+        "items": [
+          {
+            "item": "Fishbowl",
+            "id": 6667
+          },
+          {
+            "item": "Needle",
+            "id": 1733
+          },
+          {
+            "item": "Bronze wire",
+            "id": 1794,
+            "count": 3
+          },
+          {
+            "item": "Pestle and mortar",
+            "id": 233,
+            "consumed": false,
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Raw fishcake",
+                      "id": 7529
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Cooked fishcake",
+                      "id": 7530
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "item": "Raw cod",
+            "id": 341,
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Ground cod",
+                      "id": 7528
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Raw fishcake",
+                      "id": 7529
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Cooked fishcake",
+                      "id": 7530
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "item": "Knife",
+            "id": 946,
+            "consumed": false,
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Breadcrumbs",
+                      "id": 7515
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Raw fishcake",
+                      "id": 7529
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Cooked fishcake",
+                      "id": 7530
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "item": "Bread",
+            "id": 2309,
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Breadcrumbs",
+                      "id": 7515
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Raw fishcake",
+                      "id": 7529
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Cooked fishcake",
+                      "id": 7530
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "recommended": [
+          {
+            "item": "Shark",
+            "id": 385,
+            "count": 10,
+            "food": true,
+            "note": "or any food: the mudskippers and the crabs fight back"
+          }
+        ],
+        "skills": {
+          "Cooking": 31
+        },
+        "notes": "A Fishbowl is blown from molten glass with Crafting 42, or bought. Murphy takes no one diving with more than 27 kg, or with a pet.",
+        "quests": [
+          "RFD: Another Cook's Quest"
+        ]
+      },
+      "steps": [
+        "pete-inspect",
+        "pete-recipe",
+        "pete-murphy",
+        "pete-fishbowl",
+        "pete-gear",
+        "pete-bank",
+        "pete-pet",
+        "pete-cat",
+        "pete-dive",
+        "pete-kelp",
+        "pete-nung",
+        "pete-rocks",
+        "pete-cavern",
+        "pete-mudskippers",
+        "pete-cavern-exit",
+        "pete-cavern-leave",
+        "pete-hides",
+        "pete-surface",
+        "pete-wire-get",
+        "pete-wire",
+        "pete-pen",
+        "pete-crabs",
+        "pete-pen-leave",
+        "pete-grind-gather",
+        "pete-bread-gather",
+        "pete-grind-cod",
+        "pete-grind-kelp",
+        "pete-grind-crab",
+        "pete-crumbs",
+        "pete-ask-combine",
+        "pete-mix",
+        "pete-cook-fishcake",
+        "pete-feed"
+      ]
+    },
+    {
+      "id": "guide",
+      "name": "RFD: Lumbridge Guide",
+      "title": "Freeing the Lumbridge Guide",
+      "started": {
+        "stage": 30,
+        "attribute": {
+          "rfd:guide": [
+            1,
+            99
+          ]
+        }
+      },
+      "done": {
+        "any": [
+          {
+            "attribute": {
+              "rfd:guide": 100
+            }
+          },
+          {
+            "stage": [
+              40,
+              100
+            ]
+          }
+        ]
+      },
+      "progress": "rfd:guide",
+      "requirements": {
+        "items": [
+          {
+            "item": "Egg",
+            "id": 1944,
+            "spent": {
+              "attribute": {
+                "rfd:guide-egg": true
+              }
+            }
+          },
+          {
+            "item": "Bucket of milk",
+            "id": 1927,
+            "spent": {
+              "attribute": {
+                "rfd:guide-milk": true
+              }
+            }
+          },
+          {
+            "item": "Pot of flour",
+            "id": 1933,
+            "spent": {
+              "attribute": {
+                "rfd:guide-flour": true
+              }
+            }
+          },
+          {
+            "item": "Cake tin",
+            "id": 1887,
+            "consumed": false,
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Raw guide cake",
+                      "id": 7543
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Cake of guidance",
+                      "id": 7542
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "skills": {
+          "Cooking": 40
+        },
+        "quests": [
+          "RFD: Another Cook's Quest",
+          "Big Chompy Bird Hunting",
+          "Biohazard",
+          "Demon Slayer",
+          "Murder Mystery",
+          "Nature Spirit",
+          "Priest in Peril",
+          "Witch's House",
+          "The Restless Ghost"
+        ]
+      },
+      "steps": [
+        "guide-inspect",
+        "guide-meet",
+        "guide-gather",
+        "guide-egg",
+        "guide-milk",
+        "guide-flour",
+        "guide-lost",
+        "guide-tin",
+        "guide-mix",
+        "guide-bake",
+        "guide-feed"
+      ]
+    },
+    {
+      "id": "dave",
+      "name": "RFD: Evil Dave",
+      "title": "Freeing Evil Dave",
+      "started": {
+        "stage": 30,
+        "attribute": {
+          "rfd:dave": [
+            1,
+            99
+          ]
+        }
+      },
+      "done": {
+        "any": [
+          {
+            "attribute": {
+              "rfd:dave": 100
+            }
+          },
+          {
+            "stage": [
+              40,
+              100
+            ]
+          }
+        ]
+      },
+      "progress": "rfd:dave",
+      "requirements": {
+        "items": [
+          {
+            "item": "Stew",
+            "id": 2003,
+            "note": "bring a few: a dose too many can only be put right with a fresh one",
+            "spent": {
+              "has": [
+                {
+                  "item": "Spicy stew",
+                  "id": 7479
+                }
+              ]
+            }
+          }
+        ],
+        "recommended": [
+          {
+            "item": "Pet cat",
+            "id": 1561,
+            "consumed": false,
+            "alt": [
+              {
+                "item": "Pet cat",
+                "id": 1562
+              },
+              {
+                "item": "Pet cat",
+                "id": 1563
+              },
+              {
+                "item": "Pet cat",
+                "id": 1564
+              },
+              {
+                "item": "Pet cat",
+                "id": 1565
+              },
+              {
+                "item": "Pet cat",
+                "id": 1566
+              },
+              {
+                "item": "Pet kitten",
+                "id": 1555
+              },
+              {
+                "item": "Pet kitten",
+                "id": 1556
+              },
+              {
+                "item": "Pet kitten",
+                "id": 1557
+              },
+              {
+                "item": "Pet kitten",
+                "id": 1558
+              },
+              {
+                "item": "Pet kitten",
+                "id": 1559
+              },
+              {
+                "item": "Pet kitten",
+                "id": 1560
+              }
+            ],
+            "note": "following you, to catch Dave's hell-rats: an overgrown cat won't"
+          }
+        ],
+        "skills": {
+          "Cooking": 25
+        },
+        "quests": [
+          "RFD: Another Cook's Quest",
+          "Gertrude's Cat",
+          "Shadow of the Storm"
+        ],
+        "notes": "You need a cat or a kitten of your own following you: it catches the hell-rats that hold Doris's spices. A grown cat is far better at it than a kitten."
+      },
+      "steps": [
+        "dave-inspect",
+        "dave-start",
+        "dave-doris",
+        "dave-spices",
+        "dave-stew",
+        "dave-restew",
+        "dave-feed"
+      ]
+    },
+    {
+      "id": "skrach",
+      "name": "RFD: Skrach Uglogwee",
+      "title": "Freeing Skrach Uglogwee",
+      "started": {
+        "stage": 30,
+        "attribute": {
+          "rfd:skrach": [
+            1,
+            99
+          ]
+        }
+      },
+      "done": {
+        "any": [
+          {
+            "attribute": {
+              "rfd:skrach": 100
+            }
+          },
+          {
+            "stage": [
+              40,
+              100
+            ]
+          }
+        ]
+      },
+      "progress": "rfd:skrach",
+      "requirements": {
+        "items": [
+          {
+            "item": "Bronze axe",
+            "id": 1351,
+            "consumed": false,
+            "alt": [
+              {
+                "item": "Iron axe",
+                "id": 1349
+              },
+              {
+                "item": "Steel axe",
+                "id": 1353
+              },
+              {
+                "item": "Black axe",
+                "id": 1361
+              },
+              {
+                "item": "Mithril axe",
+                "id": 1355
+              },
+              {
+                "item": "Adamant axe",
+                "id": 1357
+              },
+              {
+                "item": "Rune axe",
+                "id": 1359
+              },
+              {
+                "item": "Dragon axe",
+                "id": 6739
+              }
+            ]
+          },
+          {
+            "item": "Raw chompy",
+            "id": 2876,
+            "note": "pluck a chompy bird; one may burn, so bring two"
+          },
+          {
+            "item": "Logs",
+            "id": 1511
+          },
+          {
+            "item": "Tinderbox",
+            "id": 590,
+            "consumed": false
+          },
+          {
+            "item": "Ogre bow",
+            "id": 2883,
+            "consumed": false,
+            "alt": [
+              {
+                "item": "Comp ogre bow",
+                "id": 4827
+              }
+            ]
+          },
+          {
+            "item": "Ogre arrow",
+            "id": 2866,
+            "count": 10
+          },
+          {
+            "item": "Ogre bellows",
+            "id": 2871,
+            "consumed": false,
+            "alt": [
+              {
+                "item": "Ogre bellows (3)",
+                "id": 2872
+              },
+              {
+                "item": "Ogre bellows (2)",
+                "id": 2873
+              },
+              {
+                "item": "Ogre bellows (1)",
+                "id": 2874
+              }
+            ]
+          },
+          {
+            "item": "Ball of wool",
+            "id": 1759,
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Balloon toad",
+                      "id": 7564
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Raw jubbly",
+                      "id": 7566
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Cooked jubbly",
+                      "id": 7568
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "item": "Bronze pickaxe",
+            "id": 1265,
+            "consumed": false,
+            "alt": [
+              {
+                "item": "Iron pickaxe",
+                "id": 1267
+              },
+              {
+                "item": "Steel pickaxe",
+                "id": 1269
+              },
+              {
+                "item": "Mithril pickaxe",
+                "id": 1273
+              },
+              {
+                "item": "Adamant pickaxe",
+                "id": 1271
+              },
+              {
+                "item": "Rune pickaxe",
+                "id": 1275
+              }
+            ],
+            "note": "to mine the Rock for the bait",
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Rock",
+                      "id": 1480
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Balloon toad",
+                      "id": 7564
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Raw jubbly",
+                      "id": 7566
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Cooked jubbly",
+                      "id": 7568
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "skills": {
+          "Cooking": 41,
+          "Firemaking": 20
+        },
+        "quests": [
+          "RFD: Another Cook's Quest",
+          "Big Chompy Bird Hunting"
+        ]
+      },
+      "steps": [
+        "skrach-inspect",
+        "skrach-start",
+        "skrach-coast",
+        "skrach-trim",
+        "skrach-hollow",
+        "skrach-arrow",
+        "skrach-chompy",
+        "skrach-told",
+        "skrach-toad-parts",
+        "skrach-balloon",
+        "skrach-hunt",
+        "skrach-roast",
+        "skrach-feed"
+      ]
+    },
+    {
+      "id": "amik",
+      "name": "RFD: Sir Amik Varze",
+      "title": "Freeing Sir Amik Varze",
+      "started": {
+        "stage": 30,
+        "attribute": {
+          "rfd:amik": [
+            1,
+            99
+          ]
+        }
+      },
+      "done": {
+        "any": [
+          {
+            "attribute": {
+              "rfd:amik": 100
+            }
+          },
+          {
+            "stage": [
+              40,
+              100
+            ]
+          }
+        ]
+      },
+      "progress": "rfd:amik",
+      "requirements": {
+        "items": [
+          {
+            "item": "Bucket of milk",
+            "id": 1927,
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Milky mixture",
+                      "id": 7471
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Cornflour mixture",
+                      "id": 7470
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee",
+                      "id": 7473
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee",
+                      "id": 7474
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee",
+                      "id": 7475
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee supreme",
+                      "id": 7476
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "item": "Pot of cream",
+            "id": 2130,
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Milky mixture",
+                      "id": 7471
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Cornflour mixture",
+                      "id": 7470
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee",
+                      "id": 7473
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee",
+                      "id": 7474
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee",
+                      "id": 7475
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee supreme",
+                      "id": 7476
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "item": "Pot of cornflour",
+            "id": 7468,
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Cornflour mixture",
+                      "id": 7470
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee",
+                      "id": 7473
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee",
+                      "id": 7474
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee",
+                      "id": 7475
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee supreme",
+                      "id": 7476
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "item": "Dramen branch",
+            "id": 771,
+            "note": "cut from the dramen tree under Entrana",
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Cinnamon",
+                      "id": 7472
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee",
+                      "id": 7475
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee supreme",
+                      "id": 7476
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "item": "Pestle and mortar",
+            "id": 233,
+            "consumed": false,
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Cinnamon",
+                      "id": 7472
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee",
+                      "id": 7475
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee supreme",
+                      "id": 7476
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "item": "Machete",
+            "id": 975,
+            "consumed": false,
+            "alt": [
+              {
+                "item": "Opal machete",
+                "id": 6313
+              },
+              {
+                "item": "Jade machete",
+                "id": 6315
+              },
+              {
+                "item": "Red topaz machete",
+                "id": 6317
+              }
+            ],
+            "note": "to cut a way into the Kharazi Jungle",
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Vanilla pod",
+                      "id": 7465
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee",
+                      "id": 7473
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee",
+                      "id": 7474
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee",
+                      "id": 7475
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Brulee supreme",
+                      "id": 7476
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "item": "Raw chicken",
+            "id": 2138,
+            "note": "for the Chicken Shrine: one for each visit to the lair"
+          },
+          {
+            "item": "Dramen staff",
+            "id": 772,
+            "consumed": false
+          },
+          {
+            "item": "Ice gloves",
+            "id": 1580,
+            "consumed": false,
+            "note": "without them K'klik's flame hits hard"
+          }
+        ],
+        "recommended": [
+          {
+            "item": "Anti-dragon shield",
+            "id": 1540,
+            "consumed": false,
+            "note": "for the lair's black dragons"
+          },
+          {
+            "item": "Shark",
+            "id": 385,
+            "count": 10,
+            "food": true,
+            "note": "or any food: the Evil Chicken and the lair's black dragons, level 227"
+          }
+        ],
+        "quests": [
+          "RFD: Another Cook's Quest",
+          "Lost City",
+          {
+            "quest": "Legend's Quest",
+            "started": true
+          }
+        ],
+        "notes": "Legends' Quest only has to be started."
+      },
+      "steps": [
+        "amik-inspect",
+        "amik-recipe",
+        "amik-wise",
+        "amik-gather",
+        "amik-milky",
+        "amik-cornflour",
+        "amik-vanilla-pod",
+        "amik-vanilla",
+        "amik-lair",
+        "amik-lair-kill",
+        "amik-lair-leave",
+        "amik-egg",
+        "amik-grind",
+        "amik-cinnamon",
+        "amik-flambe",
+        "amik-feed"
+      ]
+    },
+    {
+      "id": "awowogei",
+      "name": "RFD: King Awowogei",
+      "title": "Freeing King Awowogei",
+      "started": {
+        "stage": 30,
+        "attribute": {
+          "rfd:awowogei": [
+            1,
+            99
+          ]
+        }
+      },
+      "done": {
+        "any": [
+          {
+            "attribute": {
+              "rfd:awowogei": 100
+            }
+          },
+          {
+            "stage": [
+              40,
+              100
+            ]
+          }
+        ]
+      },
+      "progress": "rfd:awowogei",
+      "requirements": {
+        "items": [
+          {
+            "item": "M'speak amulet",
+            "id": 4021,
+            "consumed": false
+          },
+          {
+            "item": "Monkey greegree",
+            "id": 4031,
+            "consumed": false,
+            "alt": [
+              {
+                "item": "Monkey greegree",
+                "id": 4024
+              },
+              {
+                "item": "Monkey greegree",
+                "id": 4025
+              },
+              {
+                "item": "Monkey greegree",
+                "id": 4026
+              },
+              {
+                "item": "Monkey greegree",
+                "id": 4027
+              },
+              {
+                "item": "Monkey greegree",
+                "id": 4028
+              },
+              {
+                "item": "Monkey greegree",
+                "id": 4029
+              },
+              {
+                "item": "Monkey greegree",
+                "id": 4030
+              }
+            ],
+            "note": "any kind at first; a ninja and a gorilla greegree later, which Zooknock makes"
+          },
+          {
+            "item": "Rope",
+            "id": 954,
+            "consumed": false,
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Red banana",
+                      "id": 7572
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Sliced red banana",
+                      "id": 7574
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Raw stuffed snake",
+                      "id": 7577
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Stuffed snake",
+                      "id": 7579
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "item": "Knife",
+            "id": 946,
+            "consumed": false,
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Sliced red banana",
+                      "id": 7574
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Raw stuffed snake",
+                      "id": 7577
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Stuffed snake",
+                      "id": 7579
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "item": "Pestle and mortar",
+            "id": 233,
+            "consumed": false,
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Tchiki nut paste",
+                      "id": 7575
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Raw stuffed snake",
+                      "id": 7577
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Stuffed snake",
+                      "id": 7579
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "item": "Coins",
+            "id": 995,
+            "count": 2100,
+            "note": "a Monkey talisman (1,000) for each greegree you lack, a banana and monkey nuts",
+            "spent": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Raw stuffed snake",
+                      "id": 7577
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Stuffed snake",
+                      "id": 7579
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "recommended": [
+          {
+            "item": "Antipoison(4)",
+            "id": 2446,
+            "note": "for the Big Snakes in the pit on Crash Island"
+          },
+          {
+            "item": "Shark",
+            "id": 385,
+            "count": 10,
+            "food": true,
+            "note": "or any food: the Big Snakes, the monkeys you fight for their bones and the hot rocks"
+          }
+        ],
+        "skills": {
+          "Cooking": 70,
+          "Agility": 48
+        },
+        "quests": [
+          "RFD: Another Cook's Quest",
+          "Monkey Madness"
+        ],
+        "notes": "The nut bush needs a ninja greegree and the red banana tree a gorilla one. Zooknock makes each from its own monkey bones and a Monkey talisman, if you have none left from Monkey Madness."
+      },
+      "steps": [
+        "awowogei-inspect",
+        "awowogei-wear-amulet",
+        "awowogei-wield-greegree",
+        "awowogei-ask",
+        "awowogei-wise-monkeys",
+        "awowogei-buy",
+        "awowogei-show-banana",
+        "awowogei-show-nuts",
+        "awowogei-ninja-talisman",
+        "awowogei-ninja-bones",
+        "awowogei-ninja-zook-other",
+        "awowogei-ninja-zook-bones",
+        "awowogei-ninja-zook-talisman",
+        "awowogei-wield-ninja",
+        "awowogei-nuts",
+        "awowogei-bush",
+        "awowogei-cave-leave",
+        "awowogei-paste",
+        "awowogei-snake",
+        "awowogei-snakes",
+        "awowogei-pit-leave",
+        "awowogei-talisman",
+        "awowogei-guard-bones",
+        "awowogei-zook-other",
+        "awowogei-zook-bones",
+        "awowogei-zook-talisman",
+        "awowogei-wield-gorilla",
+        "awowogei-red-banana",
+        "awowogei-slice",
+        "awowogei-stuff",
+        "awowogei-roast",
+        "awowogei-rocks-leave",
+        "awowogei-amulet",
+        "awowogei-feed"
+      ]
+    },
+    {
+      "id": "final",
+      "name": "RFD: Culinaromancer",
+      "title": "Defeating the Culinaromancer",
+      "started": {
+        "stage": [
+          40,
+          99
+        ]
+      },
+      "done": {
+        "stage": 100
+      },
+      "requirements": {
+        "items": [
+          {
+            "item": "Ice gloves",
+            "id": 1580,
+            "consumed": false,
+            "note": "worn, or Flambeed knocks the weapon out of your hands"
+          }
+        ],
+        "recommended": [
+          {
+            "item": "Shark",
+            "id": 385,
+            "count": 10,
+            "food": true,
+            "note": "or any food: the five champions and the Culinaromancer, one after another"
+          }
+        ],
+        "quests": [
+          "RFD: Mountain Dwarf",
+          "RFD: Goblin generals",
+          "RFD: Pirate Pete",
+          "RFD: Lumbridge Guide",
+          "RFD: Evil Dave",
+          "RFD: Skrach Uglogwee",
+          "RFD: Sir Amik Varze",
+          "RFD: King Awowogei",
+          "Desert Treasure",
+          "Horror from the Deep"
+        ],
+        "questPoints": 175,
+        "notes": "Prayers don't work in the Culinaromancer's dimension, and items lost on death there are gone. The Gelatinnoth Mother can only be hurt by what her colour is weak to, so bring magic with air, water, fire and earth runes, or a ranged and a melee weapon."
+      },
+      "steps": [
+        "portal"
+      ]
+    }
+  ],
   "steps": [
     {
       "id": "hot-rock-cake",
@@ -7323,7 +9251,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "amik-vanilla-pod",
-      "text": "Search a Vanilla plant in the Kharazi Jungle (2816,2895) for a Vanilla pod.",
+      "text": "Search a Vanilla plant in the Kharazi Jungle (2816,2895) for a Vanilla pod. Dense jungle closes the way in: cut through it with a Machete.",
       "when": {
         "stage": 30,
         "attribute": {
@@ -7376,6 +9304,26 @@ The steps follow the player's actual state: each applies when its condition hold
               ]
             }
           }
+        }
+      ],
+      "items": [
+        {
+          "item": "Machete",
+          "id": 975,
+          "alt": [
+            {
+              "item": "Opal machete",
+              "id": 6313
+            },
+            {
+              "item": "Jade machete",
+              "id": 6315
+            },
+            {
+              "item": "Red topaz machete",
+              "id": 6317
+            }
+          ]
         }
       ]
     },
