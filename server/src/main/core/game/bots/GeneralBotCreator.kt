@@ -1,5 +1,6 @@
 package core.game.bots
 
+import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
@@ -28,6 +29,51 @@ internal class WalkProgress {
         previous = last
         last = at.transform(0, 0, 0)
         return reversals >= 6
+    }
+}
+
+/**
+ * A bot's fight that gets nowhere. A target past a wall or river is chased for ever when the way round is longer than the
+ * pathfinder looks: each step finds the way back again, and a script decides nothing while its fight runs. The fight is over
+ * once the bot has walked to and fro without a swing, or gone [LIMIT] ticks without one; a swing or another target starts
+ * the count again.
+ */
+internal class FightProgress {
+    private var victim: Entity? = null
+    private var nextAttack = 0
+    private var since = 0
+    private val walk = WalkProgress()
+
+    /** Asked once a tick. */
+    private fun stuck(bot: Player): Boolean {
+        val fight = bot.properties.combatPulse
+        val foe = if (fight.isAttacking) fight.getVictim() else null
+        if (foe == null || foe !== victim || fight.getNextAttack() != nextAttack) {
+            victim = foe
+            nextAttack = fight.getNextAttack()
+            since = getWorldTicks()
+            walk.reset()
+            return false
+        }
+        val ticks = getWorldTicks() - since
+        return walk.pacing(bot.location) && ticks >= PACING || ticks >= LIMIT
+    }
+
+    /** Ends [bot]'s fight when it gets nowhere, so that it decides again; true if it did. Asked once a tick. */
+    fun giveUp(bot: Player): Boolean {
+        if (!stuck(bot)) return false
+        platform.bots.BotLog.gaveUp(bot, "stopped fighting ${platform.bots.BotLog.describe(victim)}: no swing at it for ${getWorldTicks() - since} ticks")
+        victim = null
+        bot.properties.combatPulse.stop()
+        bot.walkingQueue.reset()
+        return true
+    }
+
+    companion object {
+        /** Ticks without a swing before walking to and fro counts: a moving target can turn a chase about for a moment. */
+        const val PACING = 20
+        /** A minute: the longest way round to a target that is reached at all takes under 50 ticks. */
+        const val LIMIT = 100
     }
 }
 
@@ -69,6 +115,7 @@ class GeneralBotCreator {
         }
         var randomDelay = 0
         private val progress = WalkProgress()
+        private val fight = FightProgress()
         private var lastBotLocation: Location? = null
         private var lastBotMoveTicks = 0
         override fun pulse(): Boolean {
@@ -105,6 +152,7 @@ class GeneralBotCreator {
                 lastBotLocation = null
                 progress.reset()
             }
+            if (!isPlayer) fight.giveUp(bot) // academy: a target it can't get to
 
             /*
              * Chatboxes and interfaces will cause the authentic interaction subsystem

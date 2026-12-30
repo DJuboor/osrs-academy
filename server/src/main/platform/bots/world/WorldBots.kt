@@ -275,6 +275,8 @@ object WorldBots : PopulationController("world") {
                 // Release the spot on the visitor's arrival, before the busy check.
                 if (home.bank.z > home.origin.z && bot.memory["w:leg"] == "back") rememberStairs(bot)
                 releaseSpot(bot)
+                // a fight keeps it busy, also one with a monster it can't get to
+                if ((bot.memory["w:trip"] as? Trip)?.skill == Skills.ATTACK) (bot.memory.getOrPut("w:fight") { core.game.bots.FightProgress() } as core.game.bots.FightProgress).giveUp(bot.player)
                 if (!bot.ready() || bot.busy()) return
                 val leaveAt = bot.memory.getOrPut("w:leaveAt") { bot.now + Random.nextInt(3000, 9000) } as Int
                 if (bot.now > leaveAt) { bot.retiring = true; return }
