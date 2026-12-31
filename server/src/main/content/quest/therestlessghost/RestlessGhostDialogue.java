@@ -40,7 +40,7 @@ public class RestlessGhostDialogue extends DialoguePlugin {
 	public boolean handle(int interfaceId, int buttonId) {
 		switch (stage) {
 		case 0:
-			if (!player.getEquipment().contains(552, 1)) {
+			if (!RestlessGhost.wearsGhostspeak(player)) {
 				interpreter.sendDialogues(npc, FacialExpression.HALF_GUILTY, "Wooo wooo wooooo!");
 				stage = 1;
 			} else {

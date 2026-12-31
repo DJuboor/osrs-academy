@@ -100,7 +100,7 @@ public final class OldCronDialogue extends DialoguePlugin {
 					stage = 3;
 					break;
 				}
-				if (!player.getInventory().containsItem(RestlessGhost.AMULET) && !player.getEquipment().containsItem(RestlessGhost.AMULET)) {
+				if (!RestlessGhost.carriesGhostspeak(player)) {
 					npc("You need to bring me a ghostspeak amulet.");
 					stage = 3;
 					break;
@@ -122,7 +122,7 @@ public final class OldCronDialogue extends DialoguePlugin {
 					stage++;
 					break;
 				}
-				if (!player.getInventory().containsItem(RestlessGhost.AMULET) && !player.getEquipment().containsItem(RestlessGhost.AMULET)) {
+				if (!RestlessGhost.carriesGhostspeak(player)) {
 					npc("I most certainly am, but you don't have an ghostspeak", "amulet.");
 					stage++;
 				} else {

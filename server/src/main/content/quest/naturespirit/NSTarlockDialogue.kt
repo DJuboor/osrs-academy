@@ -1,5 +1,6 @@
 package content.quest.naturespirit
 
+import content.quest.therestlessghost.RestlessGhost
 import core.api.*
 import core.game.dialogue.DialoguePlugin
 import core.game.dialogue.FacialExpression
@@ -27,7 +28,7 @@ class NSTarlockDialogue(player: Player? = null) : DialoguePlugin(player) {
         val quest = player.questRepository.getQuest(Quests.NATURE_SPIRIT)
         questStage = quest.getStage(player)
 
-        if(questStage > 10 && !inEquipment(player, Items.GHOSTSPEAK_AMULET_552)){
+        if(questStage > 10 && !RestlessGhost.wearsGhostspeak(player)){
             npcl(FacialExpression.HALF_GUILTY, "OooOOOOOOoooOoOOoOOOo")
             setQuest(15)
             return false
@@ -195,7 +196,7 @@ class NSTarlockDialogue(player: Player? = null) : DialoguePlugin(player) {
 
             //Initial dialogue
             1000 -> playerl(FacialExpression.HALF_ASKING, "Hello?").also { stage++ }
-            1001 -> if(inEquipment(player, Items.GHOSTSPEAK_AMULET_552)){
+            1001 -> if(RestlessGhost.wearsGhostspeak(player)){
                 npcl(FacialExpression.EXTREMELY_SHOCKED, "Oh, I understand you! At last, someone who doesn't just mumble. I understand what you're saying!").also { stage++ }
             } else npcl(FacialExpression.HALF_GUILTY, "OooOOoOOoOOOOo.")
 

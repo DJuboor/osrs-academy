@@ -1,5 +1,6 @@
 package content
 
+import MockSession
 import TestUtils
 import content.data.Quests
 import content.quest.ghostsahoy.*
@@ -30,6 +31,9 @@ class GhostsAhoyTest {
             QuestRepository.register(content.quest.priestinperil.PriestInPeril())
             QuestRepository.register(content.quest.therestlessghost.RestlessGhost())
             GhostsAhoyListeners().defineListeners()
+            // a dialogue can be registered once
+            for (d in listOf(content.quest.anma.OldCronDialogue(), content.quest.anma.AliceHusbandDialogue(),
+                content.quest.therestlessghost.RestlessGhostDialogue(), content.quest.naturespirit.NSTarlockDialogue())) d.init()
         }
     }
 
@@ -210,6 +214,8 @@ class GhostsAhoyTest {
             talk(p, NecrovarusGhostsDialogue(), NPCs.NECROVARUS_1684, Location(3660, 3517, 0), 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0)
             assertEquals(G.COMMANDED, G.stage(p))
             assertTrue(G.freePassage(p))
+            assertFalse(inEquipment(p, G.ENCHANTED_AMULET), "the enchantment works only once")
+            assertTrue(inEquipment(p, G.AMULET))
             val xp = p.skills.getExperience(Skills.PRAYER)
             talk(p, VelorinaGhostsDialogue(), NPCs.VELORINA_1683, Location(3678, 3511, 0), 0, 0, 0, 0, 0, 0, 0)
             assertTrue(isQuestComplete(p, Quests.GHOSTS_AHOY))
@@ -252,7 +258,6 @@ class GhostsAhoyTest {
     /** The Old crone is Animal Magnetism's too: at that quest's stages for her, its own dialogue speaks. */
     @Test
     fun the_old_crone_speaks_for_animal_magnetism_at_its_stages() {
-        content.quest.anma.OldCronDialogue().init()
         TestUtils.getMockPlayer("ahoy-crone").use { p ->
             val crone = core.game.node.entity.npc.NPC.create(org.rs09.consts.NPCs.OLD_CRONE_1695, core.game.world.map.Location.create(3461, 3558, 0))
             val talk = core.game.interaction.InteractionListeners.get(org.rs09.consts.NPCs.OLD_CRONE_1695, core.game.interaction.IntType.NPC.ordinal, "talk-to")!!
@@ -262,6 +267,83 @@ class GhostsAhoyTest {
             p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(content.data.Quests.ANIMAL_MAGNETISM), 16)
             talk.invoke(p, crone)
             org.junit.jupiter.api.Assertions.assertTrue(p.dialogueInterpreter.dialogue is content.quest.anma.OldCronDialogue)
+        }
+    }
+
+    @Test
+    fun a_joke_does_not_discharge_the_amulet() {
+        TestUtils.getMockPlayer("ahoy-joke").use { p ->
+            stage(p, G.ENCHANTED)
+            wear(p, G.ENCHANTED_AMULET)
+            talk(p, NecrovarusGhostsDialogue(), NPCs.NECROVARUS_1684, Location(3660, 3517, 0), 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+            assertEquals(G.ENCHANTED, G.stage(p))
+            assertTrue(inEquipment(p, G.ENCHANTED_AMULET))
+        }
+    }
+
+    /** All the text sent to [p] since the last call. */
+    private fun sent(p: Player): String {
+        core.net.packet.PacketWriteQueue.flush()
+        val session = p.details.session as MockSession
+        val out = session.receivedPackets.joinToString("\n") { String(it.payload, Charsets.ISO_8859_1) }
+        session.receivedPackets.clear()
+        return out
+    }
+
+    /** A kept copy of the crone's green amulet is still a ghostspeak amulet to the ghosts of the other quests. */
+    @Test
+    fun the_green_amulet_speaks_to_every_quests_ghosts() {
+        fun plugin(d: core.game.dialogue.DialoguePlugin): (Player) -> Unit = { p -> p.dialogueInterpreter.open(d.ids[0], npc(d.ids[0], p.location)) }
+        fun file(d: () -> core.game.dialogue.DialogueFile, id: Int): (Player) -> Unit = { p -> openDialogue(p, d(), npc(id, p.location)) }
+        val ghosts = mapOf<String, (Player) -> Unit>(
+            "Alice's husband" to plugin(content.quest.anma.AliceHusbandDialogue()),
+            "the restless ghost" to { p ->
+                plugin(content.quest.therestlessghost.RestlessGhostDialogue())(p)
+                dialogue(p, 0)
+            },
+            "Fenkenstrain's gardener" to file({ content.quest.creatureoffenkenstrain.GardenerGhostDialogueFile() }, NPCs.GARDENER_GHOST_1675),
+            "Klenter" to { p -> DialogueLabeller.open(p, content.quest.icthlarinslittlehelper.KlenterDialogue(), npc(NPCs.GARDENER_GHOST_1675, p.location)) },
+            "Filliman Tarlock" to { p ->
+                p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(Quests.NATURE_SPIRIT), 20)
+                plugin(content.quest.naturespirit.NSTarlockDialogue())(p)
+            },
+            "the Nature Spirit" to { p ->
+                p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(Quests.FAIRYTALE_I_GROWING_PAINS), content.quest.fairytale.FairytaleI.ENCHANT)
+                content.quest.fairytale.FairytaleListeners.talkToSpirit(p)
+            },
+        )
+        QuestRepository.register(content.quest.anma.AnimalMagnetism())
+        QuestRepository.register(content.quest.creatureoffenkenstrain.CreatureOfFenkenstrain())
+        QuestRepository.register(content.quest.naturespirit.NatureSpiritQuest())
+        QuestRepository.register(content.quest.fairytale.FairytaleI())
+        val wail = Regex("wooo|OooOOO|Ahhrs", RegexOption.IGNORE_CASE)
+        for ((i, ghost) in ghosts.entries.withIndex()) for (amulet in listOf(0, G.AMULET, G.ENCHANTED_AMULET)) {
+            TestUtils.getMockPlayer("ahoy-green$i-$amulet").use { p ->
+                p.location = Location(3240, 3190, 0)
+                if (amulet != 0) wear(p, amulet)
+                sent(p)
+                ghost.value(p)
+                TestUtils.advanceTicks(2, false)
+                val text = sent(p)
+                assertTrue(text.any { it.isLetter() } && p.dialogueInterpreter.dialogue != null || text.contains(wail), "${ghost.key} answers, amulet $amulet")
+                assertEquals(amulet == 0, text.contains(wail), "${ghost.key} wails, amulet $amulet: $text")
+            }
+        }
+    }
+
+    /** Animal Magnetism: the crone makes her second amulet from a green one too, worn or carried, and leaves it. */
+    @Test
+    fun the_crone_makes_alices_amulet_from_the_green_one() {
+        QuestRepository.register(content.quest.anma.AnimalMagnetism())
+        for (worn in listOf(null, true, false)) TestUtils.getMockPlayer("ahoy-anma-$worn").use { p ->
+            val quest = p.questRepository.getQuest(Quests.ANIMAL_MAGNETISM)
+            p.questRepository.setStageNonmonotonic(quest, 17)
+            if (worn == true) wear(p, G.ENCHANTED_AMULET) else if (worn == false) p.inventory.add(Item(G.ENCHANTED_AMULET))
+            p.dialogueInterpreter.open(NPCs.OLD_CRONE_1695, npc(NPCs.OLD_CRONE_1695, Location(3461, 3558, 0)))
+            dialogue(p, 0, 0, 0, 0, 0, 0)
+            assertEquals(if (worn == null) 17 else 18, quest.getStage(p))
+            assertEquals(worn != null, inInventory(p, 10500))
+            if (worn != null) assertTrue(G.has(p, G.ENCHANTED_AMULET))
         }
     }
 }

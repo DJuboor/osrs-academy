@@ -1,5 +1,6 @@
 package content.quest.fairytale
 
+import content.quest.therestlessghost.RestlessGhost
 import content.skill.farming.Farmers
 import core.api.*
 import core.game.dialogue.DialogueLabeller
@@ -38,7 +39,6 @@ class FairytaleListeners : InteractionListener {
         /** The grave behind Draynor Manor (gravestone 12125 at 3106,3384). */
         val GRAVE = arrayOf(Location.create(3106, 3383, 0), Location.create(3105, 3383, 0), Location.create(3107, 3383, 0),
             Location.create(3106, 3382, 0), Location.create(3105, 3382, 0), Location.create(3107, 3382, 0))
-        const val GHOSTSPEAK = 552
 
         // Fairytale II
         const val PICKPOCKET_GODFATHER = 4433
@@ -112,7 +112,7 @@ class FairytaleListeners : InteractionListener {
         }
 
         fun talkToSpirit(player: Player) {
-            if (!inEquipment(player, GHOSTSPEAK)) {
+            if (!RestlessGhost.wearsGhostspeak(player)) {
                 sendNPCDialogue(player, NPCs.NATURE_SPIRIT_1051, "Ahhrs Oooohh arhhhhAHhhh.")
                 return
             }
