@@ -8,10 +8,10 @@ import core.tools.Log
 import java.io.File
 
 /**
- * academy: the Barrows totem's exchange guide on a world older than its price. The remap once set it at 500,000 and since
- * 2026-12-16 at 50,000, which is the item's own value; [Values.resetGuides] resets only the items the remap moves from
- * their own value, so an older world kept 500,000. Where world.authentic_barrows_totems is on, the guide becomes [GUIDE], once:
- * a full chest gives 1.5 on average, so they stay well under its Barrows pieces. The version is remembered beside the exchange's database, and trade moves it from there as any other.
+ * academy: the Barrows totem's exchange guide on a world whose exchange still has it at 500,000: [Values.resetGuides] resets
+ * only the items the remap moves from their own value, and the totem's is its own, 50,000. Where
+ * world.authentic_barrows_totems is on, the guide becomes [GUIDE], once: a full chest gives 1.5 on average, so they stay well
+ * under its Barrows pieces. The version is remembered beside the exchange's database, and trade moves it from there as any other.
  */
 object TotemGuide {
     private const val VERSION = "1"
