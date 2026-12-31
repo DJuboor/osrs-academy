@@ -255,7 +255,7 @@ class NecrovarusGhostsDialogue : DialogueLabeller() {
             npc("... ghost who so wishes ... ")
             player("I think we're almost getting there...")
             npc("... pass into the next world.")
-            exec { player, _ -> G.setStage(player, G.COMMANDED) }
+            exec { player, _ -> G.setStage(player, G.COMMANDED); GhostsAhoyListeners.discharge(player) }
         label("joke")
             exec { player, npc -> GhostsAhoyListeners.amuletBeam(player, npc) }
             item(Item(G.ENCHANTED_AMULET), "A beam of intense green light radiates out from the amulet of ghostspeak, enveloping Necrovarus in its power. His eyes become softer, and appear to stare into nothingness.")

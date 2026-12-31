@@ -88,6 +88,12 @@ class GhostsAhoyListeners : InteractionListener {
             G.setStage(player, G.ENCHANTED)
         }
 
+        /** Necrovarus commanded: the enchantment works only once, so the amulet worn is a plain ghostspeak amulet again. */
+        fun discharge(player: Player) {
+            val slot = player.equipment.getSlot(Item(G.ENCHANTED_AMULET))
+            if (slot >= 0) player.equipment.replace(Item(G.AMULET), slot)
+        }
+
         /** The rowing boat between the docks and Dragontooth Island, behind interface 7's blackout. */
         fun sail(player: Player, out: Boolean) {
             closeDialogue(player)

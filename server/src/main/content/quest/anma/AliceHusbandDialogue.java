@@ -7,7 +7,7 @@ import core.game.node.entity.player.Player;
 import core.game.node.entity.player.link.quest.Quest;
 import core.game.node.item.Item;
 import content.quest.anma.AnmaCutscene;
-import org.rs09.consts.Items;
+import content.quest.therestlessghost.RestlessGhost;
 
 /**
  * Handles the husband of alice's npc dialogue.
@@ -49,7 +49,7 @@ public final class AliceHusbandDialogue extends DialoguePlugin {
 
 	@Override
 	public boolean open(Object... args) {
-		if (!player.getEquipment().containsAtLeastOneItem(Items.GHOSTSPEAK_AMULET_552)) {
+		if (!RestlessGhost.wearsGhostspeak(player)) {
 			npc("Wooo wooo wooooo!");
 			return true;
 		}
@@ -92,7 +92,7 @@ public final class AliceHusbandDialogue extends DialoguePlugin {
 
 	@Override
 	public boolean handle(int interfaceId, int buttonId) {
-		if (!player.getEquipment().containsAtLeastOneItem(Items.GHOSTSPEAK_AMULET_552)) {
+		if (!RestlessGhost.wearsGhostspeak(player)) {
 			end();
 			return true;
 		}

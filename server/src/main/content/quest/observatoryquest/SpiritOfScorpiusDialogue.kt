@@ -2,6 +2,7 @@ package content.quest.observatoryquest
 
 import content.data.Quests
 import content.quest.observatoryquest.ObservatoryQuest.Companion.attributeReceivedMould
+import content.quest.therestlessghost.RestlessGhost
 import core.api.*
 import core.game.dialogue.*
 import core.game.node.entity.player.Player
@@ -30,7 +31,7 @@ class SpiritOfScorpiusDialogueFile : DialogueLabeller() {
 
         exec { player, npc ->
             if (getQuestStage(player, Quests.OBSERVATORY_QUEST) == 100) {
-                if (!inEquipment(player, Items.GHOSTSPEAK_AMULET_552)) loadLabel(player, "noghostspeak")
+                if (!RestlessGhost.wearsGhostspeak(player)) loadLabel(player, "noghostspeak")
                 else loadLabel(player, "observatoryqueststage100")
             } else loadLabel(player, "observatoryquestincomplete")
         }

@@ -23,6 +23,7 @@ import content.quest.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.STA
 import content.quest.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.TINDERBOX
 import content.quest.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.WATERSKIN_4
 import content.quest.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.WILLOW_LOGS
+import content.quest.therestlessghost.RestlessGhost
 import content.skill.summoning.Pet
 import core.api.*
 import core.game.dialogue.ChatAnim
@@ -551,7 +552,7 @@ class SophanemBuyerDialogue(private val item: Int, private val price: Int, priva
 
 class KlenterDialogue : DialogueLabeller() {
     override fun addConversation() {
-        exec { player, _ -> if (!inEquipment(player, 552)) loadLabel(player, "woo") }
+        exec { player, _ -> if (!RestlessGhost.wearsGhostspeak(player)) loadLabel(player, "woo") }
         npc(ChatAnim.FURIOUS, "You! Thief! Grave robber! That's me you've got in that jar, you know. Some of me, anyway.")
         player(ChatAnim.WORRIED, "I don't remember taking it. I just woke up here.")
         npc(ChatAnim.ANGRY, "A likely story. I was High Priest of this city, and now I can't even get into my own afterlife. Put me back where you found me!")

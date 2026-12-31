@@ -1,6 +1,7 @@
 package content.quest.creatureoffenkenstrain
 
 import content.data.Quests
+import content.quest.therestlessghost.RestlessGhost
 import core.api.*
 import core.game.dialogue.*
 import core.game.node.entity.player.Player
@@ -36,7 +37,7 @@ class GardenerGhostDialogue (player: Player? = null) : DialoguePlugin(player) {
 
 class GardenerGhostDialogueFile : DialogueBuilderFile() {
     override fun create(b: DialogueBuilder) {
-        b.onPredicate { player -> !player.equipment.containsAtLeastOneItem(Items.GHOSTSPEAK_AMULET_552) }
+        b.onPredicate { player -> !RestlessGhost.wearsGhostspeak(player) }
                 .npcl("Wooo wooo wooooo.")
                 .end()
         b.onQuestStages(Quests.CREATURE_OF_FENKENSTRAIN, *(0..8).toIntArray(), 100)
