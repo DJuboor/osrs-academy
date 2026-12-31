@@ -69,6 +69,12 @@ class TheatreSpoilsTest {
         assertEquals(0, amountInInventory(p, Supplies.BANDAGES))
     }
 
+    @Test fun theWayOnIsNamedFromWhereThePlayerStands() {
+        val door = Location(159, 36)
+        for ((x, y, way) in listOf(Triple(156, 27, "north"), Triple(161, 27, "north"), Triple(150, 27, "north-east"), Triple(170, 36, "west"), Triple(159, 50, "south")))
+            assertEquals(way, Theatre.way(Location(x, y), door), "from $x $y")
+    }
+
     @Test fun theSkeletonHoldsOneDawnbringerAndTheDoorLeadsOn() = beaten("spoil-staff", Xarpus.PLACE, Mode.ENTRY) { p, r ->
         p.location = r.local(34, 40)
         for ((x, y) in listOf(35 to 45, 33 to 48)) assertTrue(Pathfinder.find(p, getScenery(r.local(x, y))!!).let { it.isSuccessful && !it.isMoveNear }, "$x $y\n" + TheatreRig.map(r, 20..48, 24..52))

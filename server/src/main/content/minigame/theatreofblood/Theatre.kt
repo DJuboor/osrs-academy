@@ -76,6 +76,10 @@ object Theatre {
         else -> 1.0
     }
 
+    /** Which of the eight ways [to] is nearest to from [from]. */
+    fun way(from: Location, to: Location) = listOf("east", "north-east", "north", "north-west", "west", "south-west", "south", "south-east")[
+        Math.floorMod(Math.round(Math.atan2((to.y - from.y).toDouble(), (to.x - from.x).toDouble()) / (Math.PI / 4)), 8)]
+
     @JvmStatic fun room(e: Entity): Room? = getAttribute<Room?>(e, ATTR_ROOM, null)
 
     /** [p]'s room as observe shows it, or null outside the raid. */
@@ -395,13 +399,12 @@ object Theatre {
             pointOn()
         }
 
-        /** An arrow over the way on, once it is there, and which way it is from [boss]. */
+        /** An arrow over the way on, once it is there, and which way it is from each player. */
         protected fun pointOn() {
             val to = exit ?: return
-            val way = Direction.getDirection(boss!!.centerLocation, to).name.lowercase().replace('_', '-')
             for (p in players) {
                 registerHintIcon(p, to, 100)
-                sendMessage(p, "The way on is open, to the $way${if (chest == null) "." else ", and by it a chest of supplies."}")
+                sendMessage(p, "The way on is open, to the ${way(p.location, to)}${if (chest == null) "." else ", and by it a chest of supplies."}")
             }
         }
 
