@@ -46,6 +46,7 @@ class TheatreSpoilsTest {
         assertEquals("3 points", shop.getBuyPrice(p, slot(Items.SARADOMIN_BREW4_6685)).let { "${it.amount} ${it.name}" })
         shop.buy(p, slot(Items.SARADOMIN_BREW4_6685), 5) // as many as the points pay for
         assertEquals(4, amountInInventory(p, Items.SARADOMIN_BREW4_6685)); assertEquals(1, r.raid.points[p])
+        platform.agent.Economy.shopView(p).let { assertEquals("Supplies", it["shop"]); assertEquals(1, it["points"], "an agent sees what is left") }
         r.raid.points[p] = 5
         repeat(2) { shop.buy(p, slot(Items.SUPER_ENERGY4_3016), 1) }
         assertEquals(1, amountInInventory(p, Items.SUPER_ENERGY4_3016)); assertEquals(4, r.raid.points[p])

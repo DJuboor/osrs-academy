@@ -293,7 +293,7 @@ object Economy {
         }
         val inv = p.inventory.toArray().filterNotNull().distinctBy { it.id }.map { it.name to it.id }
         val tabs = if (s.tabs.isEmpty()) emptyMap() else mapOf("tab" to Shop.TAB_NAMES[s.tabs.indexOf(s)], "tabs" to Shop.TAB_NAMES.filterIndexed { i, _ -> s.tabs[i] != null })
-        return mapOf("shop" to s.title, "general" to s.general) + tabs + mapOf("stock" to stock,
+        return mapOf("shop" to s.title, "general" to s.general) + (s.purse?.let { mapOf("points" to it.held(p)) } ?: emptyMap()) + tabs + mapOf("stock" to stock,
             "sellPrices" to inv.associate { (name, _) -> name to (p.inventory.toArray().indexOfFirst { it?.name == name }.let { slot -> s.getSellPrice(p, slot).second.amount }) })
     }
 

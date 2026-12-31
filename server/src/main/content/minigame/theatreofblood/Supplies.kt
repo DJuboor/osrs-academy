@@ -71,7 +71,7 @@ object Supplies {
 
         /** The stock [p] buys from, in the shops' window, its title their points. */
         private fun stock(p: Player) = stocks.getOrPut(p) {
-            Shop(title(p), STOCK.map { ShopItem(it.id, it.most, 0) }.toTypedArray(), forceShared = true, purse = object : Shop.Purse {
+            Shop("Supplies", STOCK.map { ShopItem(it.id, it.most, 0) }.toTypedArray(), forceShared = true, purse = object : Shop.Purse {
                 override fun price(item: Int) = STOCK.first { it.id == item }.points
                 override fun held(player: Player) = raid.points[player] ?: 0
                 override fun pay(player: Player, points: Int) { raid.points.merge(player, -points, Int::plus); setInterfaceText(player, title(player), Components.SHOP_TEMPLATE_620, 22) }
