@@ -174,7 +174,7 @@ class VerzikTest {
         assertTrue(f.over && f.tornadoes.isEmpty())
         repeat(16) { p.well(); go(1) }
         assertEquals(Verzik.WAY, getScenery(f.local(31, 36))?.id)
-        assertEquals("won: Enter the ${getScenery(f.local(31, 36))!!.name} to go on", f.observe(p)["fight"])
+        assertEquals("won: walk to wayOn and Enter the ${getScenery(f.local(31, 36))!!.name} to go on", f.observe(p)["fight"])
         val foot = InteractionListeners.getOverride(IntType.SCENERY.ordinal, Verzik.WAY, "enter")!!.invoke(p, getScenery(f.local(31, 36))!!)
         val way = Pathfinder.find(p.location, foot)
         assertTrue(way.isSuccessful && !way.isMoveNear, "to the treasure room\n${map(f)}")
