@@ -252,11 +252,12 @@ public final class AnimalMagnetism extends Quest {
 		if (getStage(player) >= 28 && getStage(player) != 100) {
 			return new int[] { 939, 150 };
 		}
-		int val = stage < 100 && stage > 0 ? 10 : stage >= 100 ? 240 : 0;
+		int val = getStage(player) >= 19 && getStage(player) < 28 ? 80 : stage < 100 && stage > 0 ? 10 : stage >= 100 ? 240 : 0;
 		return new int[] { 939, val };
 		// This config affects object bed in ava's room
 		// multiples of 10
 		// 0 - broken
+		// 80 - Alice's husband (5206) wears the crone-made amulet from here on
 		// 170 - still broken
 		// 180 - bed is made
 		// 240 - quest complete

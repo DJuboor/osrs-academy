@@ -32,6 +32,7 @@ import core.game.world.update.flag.context.Animation;
 import core.plugin.Plugin;
 import core.plugin.ClassScanner;
 import core.tools.RandomFunction;
+import org.rs09.consts.Sounds;
 
 import static core.api.ContentAPIKt.*;
 import content.data.Quests;
@@ -89,6 +90,7 @@ public final class AnimalMagnetismPlugin extends OptionHandler {
 			}
 			player.getSkills().addExperience(Skills.CRAFTING, 5, true);
 			player.getInventory().replace(AnimalMagnetism.POLISHED_BUTTONS, ((Item) node).getSlot());
+			playAudio(player, Sounds.ANMA_POLISH_BUTTONS_3281);
 			break;
 		}
 		return true;
@@ -147,6 +149,7 @@ public final class AnimalMagnetismPlugin extends OptionHandler {
 		public boolean handle(final NodeUsageEvent event) {
 			final Player player = event.getPlayer();
 			player.animate(ANIMATION);
+			playAudio(player, Sounds.ANMA_HAMMER_IRON_3280);
 			player.lock(ANIMATION.getDefinition().getDurationTicks());
 			GameWorld.getPulser().submit(new Pulse(ANIMATION.getDefinition().getDurationTicks(), player) {
 				@Override
@@ -158,6 +161,7 @@ public final class AnimalMagnetismPlugin extends OptionHandler {
 							player.getPacketDispatch().sendMessage("You think that facing North might work better.");
 						} else {
 							player.getInventory().replace(AnimalMagnetism.BAR_MAGNET, event.getUsedItem().getSlot());
+							playAudio(player, Sounds.ANMA_MAGNET_3282);
 							player.getPacketDispatch().sendMessage("You hammer the iron bar and create a magnet.");
 						}
 					}
@@ -179,6 +183,30 @@ public final class AnimalMagnetismPlugin extends OptionHandler {
 		 * The axe ids.
 		 */
 		private final int[] IDS = new int[] { 1355, 1357, 1359, 6739 };
+
+		/**
+		 * The blessed axe's own swings (human_woodcutting_blessed_axe and its miss): 5366 to 5369 are the axes that bounce off.
+		 */
+		private static final Animation BLESSED_AXE_CHOP = new Animation(5383, Priority.HIGH), BLESSED_AXE_MISS = new Animation(5384, Priority.HIGH);
+
+		/**
+		 * How long the blessed axe chops: three whole swings of its looping animation.
+		 */
+		private static final int CHOP_TICKS = 4;
+
+		/**
+		 * An axe swung at an undead tree and bouncing off it, with its sound on the swing's own tick.
+		 */
+		private static void bounce(final Player player, final Animation animation) {
+			GameWorld.getPulser().submit(new Pulse(2, player) {
+				@Override
+				public boolean pulse() {
+					player.animate(animation);
+					playAudio(player, Sounds.ANMA_AXE_BOUNCE_3274);
+					return true;
+				}
+			});
+		}
 
 		/**
 		 * Constructs a new {@code UndeadTreePlugin} {@code Object}.
@@ -206,7 +234,7 @@ public final class AnimalMagnetismPlugin extends OptionHandler {
 							return true;
 						}
 						final Animation animation = getAnimation(tool.getId());
-						player.animate(animation, 2);
+						bounce(player, animation);
 						if (quest.getStage(player) == 28) {
 							quest.setStage(player, 29);
 						}
@@ -221,15 +249,19 @@ public final class AnimalMagnetismPlugin extends OptionHandler {
 						player.getPacketDispatch().sendMessage("You need a blessed axe in order to do that.");
 						return true;
 					}
-					Animation animation = getAnimation(1355);
-					player.lock(animation.getDefinition().getDurationTicks());
-					if (RandomFunction.random(10) < 3) {
+					final boolean missed = RandomFunction.random(10) < 3;
+					final Animation animation = missed ? BLESSED_AXE_MISS : BLESSED_AXE_CHOP; // the chop makes its own sound
+					player.lock(2 + (missed ? animation.getDefinition().getDurationTicks() : CHOP_TICKS));
+					if (missed) {
 						player.sendMessage("You almost remove a suitable twig, but you don't quite manage it.");
 					} else {
 						player.getInventory().add(AnimalMagnetism.UNDEAD_TWIGS);
 						player.sendMessage("You cut some undead twigs.");
 					}
 					player.animate(animation, 2);
+					if (!missed) {
+						player.animate(new Animation(-1, Priority.HIGH), 2 + CHOP_TICKS); // it would go on for a fourth swing
+					}
 					return true;
 				}
 
@@ -244,7 +276,7 @@ public final class AnimalMagnetismPlugin extends OptionHandler {
 			final Player player = event.getPlayer();
 			final Animation animation = getAnimation(event.getUsedItem().getId());
 			final Quest quest = player.getQuestRepository().getQuest(Quests.ANIMAL_MAGNETISM);
-			player.animate(animation, 2);
+			bounce(player, animation);
 			if (quest.getStage(player) == 28) {
 				quest.setStage(player, 29);
 			}
@@ -275,9 +307,16 @@ public final class AnimalMagnetismPlugin extends OptionHandler {
 	public static final class ResearchNoteHandler extends ComponentPlugin {
 
 		/**
-		 * The button ids.
+		 * The layer of the notes each of the nine lights shows while it is green, from the left (480's anma_complete_a to c for
+		 * the second, fifth and ninth, anma_random_1 to 6 for the others).
 		 */
-		private final int[][] BUTTONS = new int[][] { { 40, 39, 6 }, { 42, 41, 3 }, { 44, 43, 7 }, { 46, 45, 8}, { 48, 47, 4 }, { 50, 49, 9 }, { 52, 51, 10 }, { 54, 53, 11 }, { 56, 55, 5 } };
+		private static final int[] NOTES = { 6, 3, 7, 8, 4, 9, 10, 11, 5 };
+
+		/**
+		 * The first light's components, each followed by the other eight lights': the layers of the green and of the red
+		 * light, one of which shows, and in them the buttons to click, the red one's (Select) before the green one's (De-select).
+		 */
+		private static final int GREEN_LAYER = 12, RED_LAYER = 21, FIRST_BUTTON = 39;
 
 		@Override
 		public Plugin<Object> newInstance(Object arg) throws Throwable {
@@ -287,21 +326,23 @@ public final class AnimalMagnetismPlugin extends OptionHandler {
 
 		@Override
 		public boolean handle(Player player, Component component, int opcode, int button, int slot, int itemId) {
-			if (player.getAttribute("note-disabled", false)) {
+			final int light = (button - FIRST_BUTTON) / 2;
+			if (button < FIRST_BUTTON || light >= NOTES.length || player.getAttribute("note-disabled", false)) {
 				return true;
 			}
-			final Object[] data = getIndex(button);
-			final boolean toggled = (boolean) data[1];
-			final int[] configs = getConfigs((int) data[0]);
+			final boolean green = (button - FIRST_BUTTON) % 2 == 0; // the red light clicked turns green
 			final Quest quest = player.getQuestRepository().getQuest(Quests.ANIMAL_MAGNETISM);
-			player.getPacketDispatch().sendInterfaceConfig(480, configs[0], !toggled);
-			player.getPacketDispatch().sendInterfaceConfig(480, (int) data[2], toggled);
+			playAudio(player, Sounds.ANMA_INTERFACE_BUTTON_3279);
+			player.getPacketDispatch().sendInterfaceConfig(480, GREEN_LAYER + light, !green);
+			player.getPacketDispatch().sendInterfaceConfig(480, RED_LAYER + light, green);
+			player.getPacketDispatch().sendInterfaceConfig(480, NOTES[light], !green);
 			if (quest.getStage(player) == 33) {
-				setNoteCache(player, (int) data[0], !toggled);
+				setNoteCache(player, light, green);
 				if (isTranslated(player)) {
 					if (player.getInventory().remove(AnimalMagnetism.RESEARCH_NOTES)) {
 						player.setAttribute("note-disabled", true);
 						player.getInventory().add(AnimalMagnetism.TRANSLATED_NOTES);
+						playAudio(player, Sounds.ANMA_PUZZLE_COMPLETE_3283);
 						player.getPacketDispatch().sendMessage("It suddenly all makes sense.");
 					}
 				}
@@ -352,38 +393,13 @@ public final class AnimalMagnetismPlugin extends OptionHandler {
 			Map<Integer, Boolean> cache = player.getAttribute("note-cache", null);
 			if (cache == null) {
 				cache = new HashMap<Integer, Boolean>();
-				for (int i = 0; i < BUTTONS.length; i++) {
+				for (int i = 0; i < NOTES.length; i++) {
 					cache.put(i, true);
 				}
 			}
 			return cache;
 		}
 
-
-		/**
-		 * Gets the hidden config ids.
-		 * @param index the index.
-		 * @return the configs.
-		 */
-		private int[] getConfigs(int index) {
-			return new int[] { 21 + index, 0 };
-		}
-
-		/**
-		 * Gets the index by the button id.
-		 * @param buttonId the buttonId.
-		 * @return the object data.
-		 */
-		private Object[] getIndex(int buttonId) {
-			for (int i = 0; i < BUTTONS.length; i++) {
-				for (int k = 0; k < BUTTONS[i].length - 1; k++) {
-					if (buttonId == BUTTONS[i][k]) {
-						return new Object[] { i, k == 0, BUTTONS[i][2] };
-					}
-				}
-			}
-			return new Object[] { 0, true };
-		}
 	}
 
 	/**
@@ -418,6 +434,7 @@ public final class AnimalMagnetismPlugin extends OptionHandler {
 			}
 			if (player.getInventory().remove(AnimalMagnetism.HARD_LEATHER, AnimalMagnetism.POLISHED_BUTTONS, AnimalMagnetism.PATTERN)) {
 				player.getInventory().add(AnimalMagnetism.CONTAINER);
+				playAudio(player, Sounds.ANMA_CRAFT_CONTAINER_3278);
 			}
 			return true;
 		}

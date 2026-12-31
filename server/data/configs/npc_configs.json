@@ -58043,7 +58043,7 @@
   },
   {
     "id": "5206",
-    "name": "Tree"
+    "name": "Alice's husband"
   },
   {
     "id": "5208",
@@ -58065,6 +58065,7 @@
     "attack_level": "1",
     "attack_speed": "4",
     "bonuses": "-15,-15,-15,0,0,-21,-21,-21,-21,-21,0,0,0,0,0",
+    "combat_audio": "369,371,370",
     "death_animation": "5851",
     "defence_animation": "5850",
     "defence_level": "1",

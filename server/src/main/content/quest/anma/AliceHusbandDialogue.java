@@ -3,9 +3,13 @@ package content.quest.anma;
 import content.data.Quests;
 import core.game.dialogue.DialoguePlugin;
 import core.game.dialogue.FacialExpression;
+import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.player.link.quest.Quest;
 import core.game.node.item.Item;
+import core.game.world.update.flag.context.Animation;
+import core.game.world.update.flag.context.Graphics;
+import org.rs09.consts.Sounds;
 import content.quest.anma.AnmaCutscene;
 import content.quest.therestlessghost.RestlessGhost;
 
@@ -49,6 +53,9 @@ public final class AliceHusbandDialogue extends DialoguePlugin {
 
 	@Override
 	public boolean open(Object... args) {
+		if (args.length > 0 && args[0] instanceof NPC) {
+			npc = (NPC) args[0];
+		}
 		if (!RestlessGhost.wearsGhostspeak(player)) {
 			npc("Wooo wooo wooooo!");
 			return true;
@@ -365,6 +372,10 @@ public final class AliceHusbandDialogue extends DialoguePlugin {
 				break;
 			case 7:
 				if (player.getInventory().remove(AnimalMagnetism.CRONE_AMULET)) {
+					if (npc != null) { // he puts it on (anma_wear_amulet, with the amulet as its graphic), and wears it from stage 19
+						npc.visualize(new Animation(5379), new Graphics(972));
+					}
+					core.api.ContentAPIKt.playAudio(player, Sounds.ANMA_ADORN_AMULET_3273);
 					quest.setStage(player, 19);
 					end();
 				}
@@ -421,7 +432,7 @@ public final class AliceHusbandDialogue extends DialoguePlugin {
 
 	@Override
 	public int[] getIds() {
-		return new int[] { 5202 };
+		return new int[] { 5202, 5203, 5206 }; // without the amulet, with it, and the npc that shows one or the other
 	}
 
 }
