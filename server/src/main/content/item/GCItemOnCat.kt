@@ -16,9 +16,8 @@ class GCItemOnCat : InteractionListener {
     override fun defineListeners() {
         val BEND_DOWN = 827
 
-        onUseWith(IntType.NPC, Items.BUCKET_OF_MILK_1927, NPCs.GERTRUDES_CAT_2997) { player, used, with ->
-            if(getQuestStage(player, Quests.GERTRUDES_CAT) == 20 && removeItem(player, used.asItem())){
-                addItem(player, Items.BUCKET_1925)
+        onUseWith(IntType.NPC, intArrayOf(Items.BUCKET_OF_MILK_1927, content.boss.early.MilkBucket.FILLED), NPCs.GERTRUDES_CAT_2997) { player, used, with ->
+            if(getQuestStage(player, Quests.GERTRUDES_CAT) == 20 && content.boss.early.MilkBucket.pour(player, used.asItem(), Items.BUCKET_OF_MILK_1927)){
                 animate(player, BEND_DOWN) //bend down
                 sendChat(with.asNpc(), "Mew!")
                 setQuestStage(player, Quests.GERTRUDES_CAT, 30)

@@ -16,7 +16,7 @@ import java.nio.file.Path
  * case per 32 rows up to index 639: [VARPS] carry rows 640 to 735 (the server's MusicPlayer.CONFIG_IDS, keep in step).
  */
 object DgMusic634 {
-    class Track(val song: Int, val name: String, val sort: String)
+    class Track(val song: Int, val name: String, val sort: String, val hint: String = HINT)
 
     /** The rows: each theme's ten battle tracks and its bosses' (634's order), then Born to Do This. */
     val TRACKS = listOf(
@@ -100,7 +100,11 @@ object DgMusic634 {
         Track(922, "Warped Gulega", "warped gulega"),
         Track(913, "Dreadnaught", "dreadnaught"),
         Track(937, "World-gorger Shukarhazh", "world-gorger shukarhazh"),
-        Track(803, "Born to Do This", "born to do this"),    )
+        Track(803, "Born to Do This", "born to do this"),
+        // not Daemonheim's: OSRS's songs of two early bosses (EarlyBosses.kt), in its last rows but one
+        Track(859, "Boss Moosic", "boss moosic", "while fighting Brutus."),
+        Track(893, "Scorpia Dances", "scorpia dances", "while fighting Scorpia."),
+    )
     const val FIRST = 647
     val LAST = FIRST + TRACKS.size - 1
     /** 530's last row, the bound scripts 828 and 832 loop to. */
@@ -162,9 +166,9 @@ fun editDgMusic(root: Path, dryRun: Boolean) {
         }
         val tracks = DgMusic634.TRACKS
         check(tracks.map { it.song }.toSet().size == tracks.size) { "a track listed twice" }
-        for (t in tracks) check(Pieces.exists(music.resolve("song/${t.song}.dat"))) { "track ${t.name}: song ${t.song} is not exported" }
+        for (t in tracks) check(Pieces.exists(music.resolve("song/${t.song}.dat")) || t.hint != DgMusic634.HINT) { "track ${t.name}: song ${t.song} is not exported" }
         for ((id, value) in listOf<Pair<Int, (DgMusic634.Track) -> Any>>(DgMusic634.NAMES to { it.name }, DgMusic634.SORTS to { it.sort },
-                DgMusic634.HINTS to { DgMusic634.HINT }, DgMusic634.SONG_IDS to { it.song })) {
+                DgMusic634.HINTS to { it.hint }, DgMusic634.SONG_IDS to { it.song })) {
             val have = read(DgMusic634.ENUMS, id ushr 8, id and 0xff)!!
             val e = Enum(have)
             check(Enum(have).encode().contentEquals(have)) { "enum $id: re-encoding changed it" }

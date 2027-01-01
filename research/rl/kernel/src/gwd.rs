@@ -1365,7 +1365,7 @@ impl Fight {
     fn melee_swing(&mut self, k: usize) -> bool {
         let m = self.mobs[k];
         let special = self.p.spec_on && self.p.equip[3].id == self.kit().special[0];
-        let def = m.defence(0, self.p.bonus_type);
+        let def = m.defence(0, if special { crate::formulas::special_against(self.p.equip[3].id) } else { self.p.bonus_type });
         if special && self.p.equip[3].id != BGS {
             return self.special_swing(k, self.p.equip[3].id, def);
         }

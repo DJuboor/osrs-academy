@@ -233,6 +233,7 @@ pub(crate) fn death_pulse(f: &mut Fight, v: usize) -> bool {
     (g.dying[v], g.shield[v]) = (-1, tick + 4);
     let s = side(v);
     restore(&mut f.p[v]);
+    f.p[v].hurt_by = -1;
     if r(f).over {
         return false;
     }

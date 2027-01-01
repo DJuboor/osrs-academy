@@ -1,0 +1,26 @@
+⟦when early_bosses⟧The '''Chaos Fanatic''' is a level 202 boss with 225 hitpoints west of the [[Lava Maze]], in level 41 [[Wilderness]].
+
+== Getting there ==
+Walk to 2979, 3846. With the Ancient spellbook, Ghorrock Teleport (96 Magic) lands on 2972, 3873, a short walk north of him. He attacks whoever comes near.
+
+== What to bring ==
+Only what you can afford to lose. Other players can attack you there, ordinary teleports don't work above level 20, and a death leaves no gravestone. His defence is weakest against [[Ranged]].
+
+== Attacks ==
+He attacks every 2 ticks ({{World|seconds|2}} seconds), faster than any other boss here. Turn on [[Protect from Magic]] before he sees you.
+{| class="wikitable"
+! Attack !! Max hit !! What to do
+|-
+| Red orbs || 21 || Protect from Magic stops them
+|-
+| Three green orbs || 31 || They burst where they land, one of them where you stood. No prayer stops them: walk away.
+|-
+| A single green orb || 0 || It takes off your weapon if your backpack has room. Keep it full.
+|}
+
+== Drops worth having ==
+{{Drop table|Chaos Fanatic|Odium shard 1|Malediction shard 1|Pet chaos elemental}}
+The shards make the [[Odium ward]] and the [[Malediction ward]].
+⟦else⟧'''Chaos Fanatic''' is a boss of Old School RuneScape. It isn't in this world.
+⟦end⟧
+[[Category:Academy pages]] [[Category:Bosses]]

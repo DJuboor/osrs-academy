@@ -857,7 +857,7 @@ public class NPC extends Entity {
 	 * @return The drop location.
 	 */
 	public Location getDropLocation() {
-		return getLocation();
+		return behavior.dropLocation(this); // academy
 	}
 
 	/**

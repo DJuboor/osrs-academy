@@ -29,6 +29,8 @@ public enum Pets {
 	CREEPING_HAND(16708, -1, -1, 9109, -1, -1, 0.0, 0), MINITRICE(16709, -1, -1, 9110, -1, -1, 0.0, 0),
 	BABY_BASILISK(16710, -1, -1, 9111, -1, -1, 0.0, 0), BABY_KURASK(16711, -1, -1, 9112, -1, -1, 0.0, 0),
 	ABYSSAL_MINION(16712, -1, -1, 9113, -1, -1, 0.0, 0),
+	SCORPIAS_OFFSPRING(16735, -1, -1, 9130, -1, -1, 0.0, 0), BEEF(16736, -1, -1, 9131, -1, -1, 0.0, 0),
+	CHAOS_ELEMENTAL_JR(16751, -1, -1, 9132, -1, -1, 0.0, 0), // academy: Scorpia's, Brutus's and the Chaos Fanatic's (content.boss.early), never grow
 	// academy: the Dungeoneering Rewards trader's (content.minigame.dungeoneering.Rewards), 634's npcs 13089 and 13090 (the cache tool's
 	// SNEAK_IDS); eats eyes of newt, grows 1-2% for each 3% of hunger (the wiki's Sneakerpeeper, 2011)
 	SNEAKERPEEPER(20313, 20314, -1, 11900, 11901, -1, 0.0125, 80, 221),

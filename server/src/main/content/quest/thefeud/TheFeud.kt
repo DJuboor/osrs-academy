@@ -15,7 +15,6 @@ import org.rs09.consts.Items
  * were checked against the map: every landing among them is a tile to stand on.
  * - Menaphite Leader 1900 (the cache's second leader, varbit 336) spawned at 3335,2955 beside 1899; no OSRS spawn
  *   for it.
- * - Mayor kept at academy's tile 3373,2972 (OSRS 3360,2970, where Sumona's multi 7784 now stands).
  * - Tough Guy spawn 3335,2957; champion 3355,3001.
  * - Bandit base 1879 stats (thug's copied); villager pickpocket after the quest: level 30, 30 XP, 5-25 coins, 40% +
  *   level/2.
@@ -81,8 +80,8 @@ class TheFeud : Quest(Quests.THE_FEUD, 60, 59, 1, VARP, VARBIT, 0, 1, VARBIT_COM
         const val VB_DRINK_FOUND = 321     // the barman named Traitorous Ali's table
         const val VB_MENABOSS = 322        // the Tough Guy has been called
         const val VB_BANDITBOSS = 323      // the champion has been called
-        const val VB_SAFE_DIGITS = 325     // dial positions entered so far
-        const val VB_SAFE_ON = 326         // a combination is being entered
+        const val VB_SAFE_DIGITS = 325     // numbers turned to so far (feud_safe_digit)
+        const val VB_SAFE_WRONG = 326      // 1 once one of them is wrong (feud_safe_correct)
         const val VB_HAG = 328             // 1 the hag asked for a snake, 2 for dung
         const val VB_BOSS_VIS = 335        // the Menaphite Leader at his tent (NPC 1899)
         const val VB_BOSS_VIS2 = 336       // the Menaphite Leader leaving (NPC 1900)

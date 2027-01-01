@@ -11693,7 +11693,7 @@
         "maxAmount": "1"
       }
     ],
-    "ids": "490,1959,1962,1963,1964,1965,1966,1967,1968,2015,2016,2017,2018,2019,6753,6754,6755,6756,6757,6758,6759,6760",
+    "ids": "490,1959,1962,1963,1964,1965,1966,1967,1968,6753,6754,6755,6756,6757,6758,6759,6760",
     "description": "",
     "main": [
       {
@@ -28309,30 +28309,6 @@
         "weight": "100.0",
         "id": "526",
         "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "100.0",
-        "id": "3032",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "100.0",
-        "id": "2428",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "100.0",
-        "id": "2432",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "100.0",
-        "id": "113",
-        "maxAmount": "1"
       }
     ],
     "charm": [],
@@ -28343,6 +28319,12 @@
         "minAmount": "1",
         "weight": "25.0",
         "id": "995",
+        "maxAmount": "1260"
+      },
+      {
+        "minAmount": "1",
+        "weight": "75.0",
+        "id": "0",
         "maxAmount": "1"
       }
     ]
@@ -66936,7 +66918,7 @@
       }
     ],
     "charm": [],
-    "ids": "138,139,195,196,237,247,269,274,275,477,478,643,753,792,862,997,1172,1447,1677,1678,1881,1926,1973,2236,3042,3043,3484,3662,4989,4990,4991,4992,5359,5364,5994,5995,6369,6388,6776,6780,6781,7837,7838,8435,8436",
+    "ids": "138,139,195,196,237,247,269,274,275,477,478,643,753,792,862,997,1172,1447,1677,1678,1879,1881,1903,1926,1973,2236,3042,3043,3484,3662,4989,4990,4991,4992,5359,5364,5994,5995,6369,6388,6776,6780,6781,7837,7838,8435,8436",
     "description": "",
     "main": []
   },
@@ -67092,6 +67074,1148 @@
         "minAmount": "1",
         "weight": "127.0",
         "id": "0",
+        "maxAmount": "1"
+      }
+    ]
+  },
+  {
+    "default": [
+      {
+        "minAmount": "1",
+        "weight": "100.0",
+        "id": "526",
+        "maxAmount": "1"
+      }
+    ],
+    "charm": [
+      {
+        "minAmount": "1",
+        "weight": "100.0",
+        "id": "12158",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "100.0",
+        "id": "12159",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "100.0",
+        "id": "12160",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "100.0",
+        "id": "12163",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "5600.0",
+        "id": "0",
+        "maxAmount": "1"
+      }
+    ],
+    "ids": "2015,2016,2017,2018,2019",
+    "description": "",
+    "main": []
+  },
+  {
+    "default": [
+      {
+        "minAmount": "1",
+        "weight": "100.0",
+        "id": "16750",
+        "maxAmount": "1"
+      }
+    ],
+    "charm": [],
+    "ids": "9120",
+    "description": "Obor",
+    "main": [
+      {
+        "minAmount": "1",
+        "weight": "5.0",
+        "id": "1153",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "4.0",
+        "id": "1203",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "3.0",
+        "id": "1191",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "2.0",
+        "id": "1295",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "3",
+        "weight": "6.0",
+        "id": "884",
+        "maxAmount": "3"
+      },
+      {
+        "minAmount": "15",
+        "weight": "3.0",
+        "id": "554",
+        "maxAmount": "15"
+      },
+      {
+        "minAmount": "7",
+        "weight": "3.0",
+        "id": "555",
+        "maxAmount": "7"
+      },
+      {
+        "minAmount": "2",
+        "weight": "3.0",
+        "id": "563",
+        "maxAmount": "2"
+      },
+      {
+        "minAmount": "10",
+        "weight": "2.0",
+        "id": "886",
+        "maxAmount": "10"
+      },
+      {
+        "minAmount": "3",
+        "weight": "2.0",
+        "id": "558",
+        "maxAmount": "3"
+      },
+      {
+        "minAmount": "2",
+        "weight": "2.0",
+        "id": "564",
+        "maxAmount": "2"
+      },
+      {
+        "minAmount": "2",
+        "weight": "1.0",
+        "id": "562",
+        "maxAmount": "2"
+      },
+      {
+        "minAmount": "2",
+        "weight": "1.0",
+        "id": "560",
+        "maxAmount": "2"
+      },
+      {
+        "minAmount": "1",
+        "weight": "7.0",
+        "id": "14424",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "18.0",
+        "id": "14430",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "38",
+        "weight": "14.0",
+        "id": "995",
+        "maxAmount": "38"
+      },
+      {
+        "minAmount": "52",
+        "weight": "10.0",
+        "id": "995",
+        "maxAmount": "52"
+      },
+      {
+        "minAmount": "15",
+        "weight": "8.0",
+        "id": "995",
+        "maxAmount": "15"
+      },
+      {
+        "minAmount": "8",
+        "weight": "6.0",
+        "id": "995",
+        "maxAmount": "8"
+      },
+      {
+        "minAmount": "88",
+        "weight": "2.0",
+        "id": "995",
+        "maxAmount": "88"
+      },
+      {
+        "minAmount": "1",
+        "weight": "11.0",
+        "id": "225",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "6.0",
+        "id": "1917",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "2.0",
+        "id": "1446",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "1.6544",
+        "id": "0",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "3.0",
+        "id": "14426",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "0.32",
+        "id": "10976",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "0.0256",
+        "id": "10977",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "6",
+        "weight": "2.0",
+        "id": "561",
+        "maxAmount": "6"
+      }
+    ],
+    "tertiary": [
+      {
+        "minAmount": "1",
+        "weight": "937500.0",
+        "id": "0",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "62500.0",
+        "id": "16720",
+        "maxAmount": "1"
+      }
+    ]
+  },
+  {
+    "default": [
+      {
+        "minAmount": "1",
+        "weight": "100.0",
+        "id": "16750",
+        "maxAmount": "1"
+      }
+    ],
+    "charm": [],
+    "ids": "9121",
+    "description": "Bryophyta",
+    "main": [
+      {
+        "minAmount": "1",
+        "weight": "5.0",
+        "id": "1179",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "2.0",
+        "id": "1389",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "2.0",
+        "id": "1141",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "2.0",
+        "id": "1285",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "2.0",
+        "id": "1243",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "1.0",
+        "id": "1193",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "3",
+        "weight": "4.0",
+        "id": "563",
+        "maxAmount": "3"
+      },
+      {
+        "minAmount": "18",
+        "weight": "3.0",
+        "id": "556",
+        "maxAmount": "18"
+      },
+      {
+        "minAmount": "27",
+        "weight": "3.0",
+        "id": "557",
+        "maxAmount": "27"
+      },
+      {
+        "minAmount": "7",
+        "weight": "3.0",
+        "id": "562",
+        "maxAmount": "7"
+      },
+      {
+        "minAmount": "6",
+        "weight": "3.0",
+        "id": "561",
+        "maxAmount": "6"
+      },
+      {
+        "minAmount": "3",
+        "weight": "2.0",
+        "id": "564",
+        "maxAmount": "3"
+      },
+      {
+        "minAmount": "15",
+        "weight": "2.0",
+        "id": "884",
+        "maxAmount": "15"
+      },
+      {
+        "minAmount": "30",
+        "weight": "1.0",
+        "id": "886",
+        "maxAmount": "30"
+      },
+      {
+        "minAmount": "3",
+        "weight": "1.0",
+        "id": "560",
+        "maxAmount": "3"
+      },
+      {
+        "minAmount": "1",
+        "weight": "1.0",
+        "id": "565",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "5.0",
+        "id": "14424",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "35.0",
+        "id": "14422",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "37",
+        "weight": "19.0",
+        "id": "995",
+        "maxAmount": "37"
+      },
+      {
+        "minAmount": "2",
+        "weight": "8.0",
+        "id": "995",
+        "maxAmount": "2"
+      },
+      {
+        "minAmount": "119",
+        "weight": "10.0",
+        "id": "995",
+        "maxAmount": "119"
+      },
+      {
+        "minAmount": "300",
+        "weight": "2.0",
+        "id": "995",
+        "maxAmount": "300"
+      },
+      {
+        "minAmount": "1",
+        "weight": "6.0",
+        "id": "2353",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "1.0",
+        "id": "453",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "1.0",
+        "id": "1969",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "4.0",
+        "id": "14426",
+        "maxAmount": "1"
+      }
+    ],
+    "tertiary": [
+      {
+        "minAmount": "1",
+        "weight": "934800.4987531172",
+        "id": "0",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "62500.0",
+        "id": "16722",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "2500.0",
+        "id": "10976",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "199.50124688279303",
+        "id": "10977",
+        "maxAmount": "1"
+      }
+    ]
+  },
+  {
+    "default": [
+      {
+        "minAmount": "1",
+        "weight": "100.0",
+        "id": "16749",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "100.0",
+        "id": "16746",
+        "maxAmount": "1"
+      }
+    ],
+    "charm": [],
+    "ids": "9123",
+    "description": "Brutus",
+    "main": [
+      {
+        "minAmount": "1",
+        "weight": "2.7",
+        "id": "16737",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "2.16",
+        "id": "16742",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "0.54",
+        "id": "16738",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "1.8666666666666665",
+        "id": "1153",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "1.8666666666666665",
+        "id": "1115",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "0.9333333333333332",
+        "id": "1067",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "0.9333333333333332",
+        "id": "1081",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "14",
+        "weight": "9.333333333333334",
+        "id": "884",
+        "maxAmount": "14"
+      },
+      {
+        "minAmount": "29",
+        "weight": "9.333333333333334",
+        "id": "556",
+        "maxAmount": "29"
+      },
+      {
+        "minAmount": "18",
+        "weight": "7.466666666666666",
+        "id": "558",
+        "maxAmount": "18"
+      },
+      {
+        "minAmount": "12",
+        "weight": "1.8666666666666665",
+        "id": "562",
+        "maxAmount": "12"
+      },
+      {
+        "minAmount": "3",
+        "weight": "9.333333333333334",
+        "id": "5318",
+        "maxAmount": "3"
+      },
+      {
+        "minAmount": "2",
+        "weight": "4.666666666666667",
+        "id": "5312",
+        "maxAmount": "2"
+      },
+      {
+        "minAmount": "3",
+        "weight": "9.333333333333334",
+        "id": "15785",
+        "maxAmount": "3"
+      },
+      {
+        "minAmount": "1",
+        "weight": "9.333333333333334",
+        "id": "1739",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "2",
+        "weight": "4.666666666666667",
+        "id": "1521",
+        "maxAmount": "2"
+      },
+      {
+        "minAmount": "2",
+        "weight": "4.666666666666667",
+        "id": "1511",
+        "maxAmount": "2"
+      }
+    ],
+    "tertiary": [
+      {
+        "minAmount": "1",
+        "weight": "974000.0",
+        "id": "0",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "25000.0",
+        "id": "1",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "1000.0",
+        "id": "16736",
+        "maxAmount": "1"
+      }
+    ]
+  },
+  {
+    "default": [
+      {
+        "minAmount": "1",
+        "weight": "100.0",
+        "id": "526",
+        "maxAmount": "1"
+      }
+    ],
+    "charm": [],
+    "ids": "9125",
+    "description": "Crazy archaeologist",
+    "main": [
+      {
+        "minAmount": "1",
+        "weight": "0.5",
+        "id": "16727",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "0.5",
+        "id": "16730",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "7.0",
+        "id": "1731",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "2",
+        "weight": "5.0",
+        "id": "9185",
+        "maxAmount": "2"
+      },
+      {
+        "minAmount": "1",
+        "weight": "4.0",
+        "id": "2501",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "10",
+        "weight": "4.0",
+        "id": "868",
+        "maxAmount": "10"
+      },
+      {
+        "minAmount": "30",
+        "weight": "4.0",
+        "id": "4698",
+        "maxAmount": "30"
+      },
+      {
+        "minAmount": "150",
+        "weight": "4.0",
+        "id": "2",
+        "maxAmount": "150"
+      },
+      {
+        "minAmount": "75",
+        "weight": "1.0",
+        "id": "11212",
+        "maxAmount": "75"
+      },
+      {
+        "minAmount": "1",
+        "weight": "8.0",
+        "id": "385",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "3",
+        "weight": "8.0",
+        "id": "6705",
+        "maxAmount": "3"
+      },
+      {
+        "minAmount": "1",
+        "weight": "8.0",
+        "id": "2434",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "8",
+        "weight": "4.0",
+        "id": "2298",
+        "maxAmount": "8"
+      },
+      {
+        "minAmount": "499",
+        "weight": "18.0",
+        "id": "995",
+        "maxAmount": "3998"
+      },
+      {
+        "minAmount": "4",
+        "weight": "8.0",
+        "id": "218",
+        "maxAmount": "4"
+      },
+      {
+        "minAmount": "10",
+        "weight": "6.0",
+        "id": "240",
+        "maxAmount": "10"
+      },
+      {
+        "minAmount": "40",
+        "weight": "6.0",
+        "id": "443",
+        "maxAmount": "40"
+      },
+      {
+        "minAmount": "1",
+        "weight": "4.0",
+        "id": "686",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "4.0",
+        "id": "991",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "12",
+        "weight": "4.0",
+        "id": "9194",
+        "maxAmount": "12"
+      },
+      {
+        "minAmount": "1",
+        "weight": "2.0",
+        "id": "10976",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "4.0",
+        "id": "31",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "4.0",
+        "id": "14426",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "10",
+        "weight": "5.0",
+        "id": "1750",
+        "maxAmount": "10"
+      },
+      {
+        "minAmount": "6",
+        "weight": "5.0",
+        "id": "1622",
+        "maxAmount": "6"
+      }
+    ],
+    "tertiary": [
+      {
+        "minAmount": "1",
+        "weight": "984375.0",
+        "id": "0",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "7812.5",
+        "id": "12070",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "7812.5",
+        "id": "16734",
+        "maxAmount": "1"
+      }
+    ]
+  },
+  {
+    "default": [
+      {
+        "minAmount": "1",
+        "weight": "100.0",
+        "id": "526",
+        "maxAmount": "1"
+      }
+    ],
+    "charm": [],
+    "ids": "9126",
+    "description": "Chaos Fanatic",
+    "main": [
+      {
+        "minAmount": "1",
+        "weight": "0.5",
+        "id": "16726",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "0.5",
+        "id": "16729",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "5",
+        "weight": "4.9609375",
+        "id": "1392",
+        "maxAmount": "5"
+      },
+      {
+        "minAmount": "1",
+        "weight": "4.9609375",
+        "id": "3387",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "4.9609375",
+        "id": "3389",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "3.96875",
+        "id": "1033",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "0.9921875",
+        "id": "4675",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "250",
+        "weight": "3.96875",
+        "id": "554",
+        "maxAmount": "250"
+      },
+      {
+        "minAmount": "30",
+        "weight": "3.96875",
+        "id": "4697",
+        "maxAmount": "30"
+      },
+      {
+        "minAmount": "175",
+        "weight": "3.96875",
+        "id": "562",
+        "maxAmount": "175"
+      },
+      {
+        "minAmount": "50",
+        "weight": "3.96875",
+        "id": "565",
+        "maxAmount": "50"
+      },
+      {
+        "minAmount": "3",
+        "weight": "7.9375",
+        "id": "7946",
+        "maxAmount": "3"
+      },
+      {
+        "minAmount": "1",
+        "weight": "7.9375",
+        "id": "385",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "7.9375",
+        "id": "2434",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "8",
+        "weight": "3.96875",
+        "id": "2298",
+        "maxAmount": "8"
+      },
+      {
+        "minAmount": "499",
+        "weight": "17.859375",
+        "id": "995",
+        "maxAmount": "3998"
+      },
+      {
+        "minAmount": "4",
+        "weight": "7.9375",
+        "id": "2486",
+        "maxAmount": "4"
+      },
+      {
+        "minAmount": "1",
+        "weight": "6.9453125",
+        "id": "2570",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "5.953125",
+        "id": "1452",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "10",
+        "weight": "5.953125",
+        "id": "246",
+        "maxAmount": "10"
+      },
+      {
+        "minAmount": "1",
+        "weight": "3.96875",
+        "id": "993",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "250",
+        "weight": "1.984375",
+        "id": "7937",
+        "maxAmount": "250"
+      },
+      {
+        "minAmount": "1",
+        "weight": "3.96875",
+        "id": "31",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "3.96875",
+        "id": "14426",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "6",
+        "weight": "4.9609375",
+        "id": "1622",
+        "maxAmount": "6"
+      }
+    ],
+    "tertiary": [
+      {
+        "minAmount": "1",
+        "weight": "991187.5",
+        "id": "0",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "7812.5",
+        "id": "12070",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "1000.0",
+        "id": "16751",
+        "maxAmount": "1"
+      }
+    ]
+  },
+  {
+    "default": [],
+    "charm": [],
+    "ids": "9127",
+    "description": "Scorpia",
+    "main": [
+      {
+        "minAmount": "1",
+        "weight": "0.5",
+        "id": "16728",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "0.5",
+        "id": "16731",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "5",
+        "weight": "6.803571428571429",
+        "id": "1392",
+        "maxAmount": "8"
+      },
+      {
+        "minAmount": "1",
+        "weight": "5.669642857142857",
+        "id": "1319",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "5.669642857142857",
+        "id": "1275",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "5.669642857142857",
+        "id": "1201",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "4.535714285714286",
+        "id": "1113",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "4.535714285714286",
+        "id": "1079",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "4.535714285714286",
+        "id": "1333",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "4.535714285714286",
+        "id": "1347",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "4.535714285714286",
+        "id": "1407",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "1.1339285714285714",
+        "id": "4091",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "1.1339285714285714",
+        "id": "4093",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "1.1339285714285714",
+        "id": "4587",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "1.1339285714285714",
+        "id": "7158",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "100",
+        "weight": "9.071428571428571",
+        "id": "560",
+        "maxAmount": "150"
+      },
+      {
+        "minAmount": "100",
+        "weight": "9.071428571428571",
+        "id": "565",
+        "maxAmount": "150"
+      },
+      {
+        "minAmount": "150",
+        "weight": "9.071428571428571",
+        "id": "562",
+        "maxAmount": "200"
+      },
+      {
+        "minAmount": "10",
+        "weight": "5.669642857142857",
+        "id": "214",
+        "maxAmount": "15"
+      },
+      {
+        "minAmount": "10",
+        "weight": "5.669642857142857",
+        "id": "218",
+        "maxAmount": "15"
+      },
+      {
+        "minAmount": "10",
+        "weight": "5.669642857142857",
+        "id": "220",
+        "maxAmount": "15"
+      },
+      {
+        "minAmount": "4",
+        "weight": "5.669642857142857",
+        "id": "3052",
+        "maxAmount": "7"
+      },
+      {
+        "minAmount": "15",
+        "weight": "6.803571428571429",
+        "id": "1620",
+        "maxAmount": "20"
+      },
+      {
+        "minAmount": "10",
+        "weight": "4.535714285714286",
+        "id": "1618",
+        "maxAmount": "15"
+      },
+      {
+        "minAmount": "3",
+        "weight": "4.535714285714286",
+        "id": "452",
+        "maxAmount": "3"
+      },
+      {
+        "minAmount": "6",
+        "weight": "2.267857142857143",
+        "id": "9194",
+        "maxAmount": "10"
+      },
+      {
+        "minAmount": "25002",
+        "weight": "7.9375",
+        "id": "995",
+        "maxAmount": "34962"
+      }
+    ],
+    "tertiary": [
+      {
+        "minAmount": "1",
+        "weight": "989503.9067344661",
+        "id": "0",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "10000.0",
+        "id": "12070",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "496.0932655339204",
+        "id": "16735",
         "maxAmount": "1"
       }
     ]

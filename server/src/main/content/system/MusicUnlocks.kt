@@ -69,7 +69,6 @@ object MusicUnlocks {
         12950 to intArrayOf(420), // The Lost Tribe: Dorgesh-Kaan mine
         12955 to intArrayOf(429), // Roots and Flutes
         13111 to intArrayOf(554), // Troubled Spirit: Spirit of Summer (Summer Bonde by the Wilderness wall)
-        13199 to intArrayOf(384), // Hypnotized: Icthlarin's Little Helper
         13209 to intArrayOf(600), // Method of Madness
         13462 to intArrayOf(533, 541), // Roll the Bones, The Enchanter: Mage Training Arena
         14132 to intArrayOf(646), // Night of the Vampyre: Meiyerditch

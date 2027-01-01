@@ -755,10 +755,14 @@ pub struct Fighter {
     pub locked: i32,
     pub sol_until: i32,
     /// the tick Vesta's spear's Spear Wall ends; the ticks a Sever still keeps its protection prayers from coming on; whether
-    /// the swing just made was the rune claws' special, a tick slower
+    /// the swing just made was the rune claws' special or the rune thrownaxe's, a tick slower
     pub wall_until: i32,
     pub severed: i32,
     pub slow: bool,
+    /// the defence bonus its special is rolled against, whatever its style's (MeleeSwingHandler.defenceStyle), -1 for its style's
+    pub against: i8,
+    /// the side whose damage it took last (ImpactHandler.lastHurtBy), -1 for none
+    pub hurt_by: i16,
     pub bleed: [(u8, i32, u8, i32); 4],
     pub hot: (u8, i32, i32),
     /// The Ancient Curses on it (AncientCurses.CurseState): its own leeches' boosts in whole percent by skill, the drains
@@ -875,9 +879,8 @@ pub struct Hit {
     /// a burst's or barrage's other targets in a multi-combat zone (a war's, a game's, the Fight Pit's), up to findMultihitTargets' eight, each with its hit (-1: a splash)
     pub aoe: [(u16, i32); 8],
     pub naoe: u8,
-    /// a rune thrownaxe's Chain-hit: 1 the swing's own pulse (its landing has no hitsplat, only Entity.onImpact), 2 the
-    /// pulse its impact submits (Entity.onImpact, then the hitsplat, a tick after)
-    pub chain: u8,
+    /// its hits are battle states of their own (the Saradomin sword's two), each followed by its own onImpact
+    pub split: bool,
     /// the enchanted bolt's effect as the shot lands (specials::OPAL..ONYX; -1 none), certain (the zaryte crossbow's special)
     pub bolt: i8,
     pub evoke: bool,

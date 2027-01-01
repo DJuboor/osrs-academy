@@ -30,7 +30,7 @@ const val BASES = 1
 const val SEQS = 20
 
 /**
- * Applies [EDITS], [LOC_LOOKS], [NEW_LOCS], [POH_LOCS], [STYLE_LOCS], [STYLE_TEMPLATES], [NPC_EDITS], [NEW_NPCS], [NEW_MODELS], [NEW_OBJS], [NEW_SEQS], [NEW_ANIMS] [LOC_REMOVALS], [LOC_ADDITIONS] (their map icons on the world map too) and [GUIDE_ROWS] to the cache in place: `cache-edit [--dry-run] [cache dir]` (default server/data/cache).
+ * Applies [EDITS], [LOC_LOOKS], [NEW_LOCS], [POH_LOCS], [STYLE_LOCS], [STYLE_TEMPLATES], [NPC_EDITS], [NPC_STANCES], [NEW_NPCS], [NEW_MODELS], [NEW_OBJS], [NEW_SEQS], [NEW_ANIMS] [LOC_REMOVALS], [LOC_ADDITIONS] (their map icons on the world map too) and [GUIDE_ROWS] to the cache in place: `cache-edit [--dry-run] [cache dir]` (default server/data/cache).
  * Prints each loc's options before and after; without --dry-run it rewrites the changed groups, and OpenRS2 bumps
  * their versions and CRCs and the archive's reference table, so clients redownload exactly those groups. A loc
  * already in its edited state, or a new obj already added and unchanged in [NEW_OBJS], is left
@@ -63,6 +63,7 @@ fun main(args: Array<String>) {
     editOsrsRegions(root, dryRun)
     editRs2013Squares(root, dryRun)
     editSynths(root, dryRun)
+    editEarlySounds(root, dryRun)
     editRs575(root, dryRun)
     editRs601(root, dryRun)
     editStillBridges(root, dryRun)
@@ -79,6 +80,7 @@ fun main(args: Array<String>) {
     editGuides(root, dryRun)
     editStaffRunes(root, dryRun)
     editDgMusic(root, dryRun)
+    editEarlyMusic(root, dryRun)
     editSpots(root, dryRun)
     editVarbits(root, dryRun)
     editQuestList(root, dryRun)
@@ -210,6 +212,12 @@ fun main(args: Array<String>) {
             println("npc $id ${npc.name}: ${npc.options} -> $after")
         }
 
+        for ((id, bas) in NPC_STANCES) {
+            val before = changedNpcs[id] ?: cache.read(NPCS, id ushr 7, id and 0x7f).bytes()
+            changedNpcs[id] = Npc.withStance(id, before, bas) ?: continue
+            println("npc $id ${Npc.decode(id, before).name}: stands and walks as BAS $bas")
+        }
+
         // New NPCs go on the end of the archive as new objs do (the server counts NPCs as (last group) x 128 + (its last
         // file + 1)), a gap held by an empty definition; one already there by the same name is rewritten only if changed.
         val npcIds = cache.ids(NPCS, 7)
@@ -221,7 +229,7 @@ fun main(args: Array<String>) {
                 println("npc $gap: empty, holding the place")
             }
             npcIds += npc.id
-            val bytes = Npc.lookalike(npc.id, npcBytes(npc.from), npc.name, npc.level, npc.scale, npc.recolour, npc.options, npc.look)
+            val bytes = Npc.lookalike(npc.id, npcBytes(npc.from), npc.name, npc.level, npc.scale, npc.recolour, npc.options, npc.look, npc.resize)
             check(Npc.decode(npc.id, bytes).name == npc.name) { "npc ${npc.id}: encoding" }
             if (!new) {
                 val have = npcBytes(npc.id)
@@ -299,7 +307,7 @@ fun main(args: Array<String>) {
             }
             objIds += obj.id
             val from = Obj.decode(obj.from, objBytes(obj.from))
-            var bytes = from.lookalike(obj.name, obj.options, obj.members)
+            var bytes = from.lookalike(obj.name, obj.options, obj.members, obj.ground)
             if (obj.wearable) bytes = Obj.decode(obj.id, bytes).withWornModels(from)
             if (obj.osrs != null) bytes = Obj.decode(obj.id, bytes).withOsrsLook(obj.osrs)
             if (obj.recolour.isNotEmpty()) bytes = Obj.decode(obj.id, bytes).withRecolour(obj.recolour)
@@ -367,7 +375,7 @@ fun main(args: Array<String>) {
                 Anim.unwrap(order.map { decoded.getValue(it) }, anim.halfTurns)
             }
             val frames = files.associateWith { Anim.encode(decoded.getValue(it), anim.base, types) }
-            val seq = Anim.seq(osrsSeq, anim.frameset)
+            val seq = Anim.seq(osrsSeq, anim.frameset, anim.sounds, anim.moves)
             fun same(archive: Int, group: Int, file: Int, bytes: ByteArray, what: String): Boolean {
                 if (!cache.exists(archive, group, file)) return false
                 check(cache.read(archive, group, file).bytes().contentEquals(bytes)) { "$what is already another" }

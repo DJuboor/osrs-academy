@@ -8,6 +8,7 @@ import core.game.node.entity.impl.Projectile;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.skill.Skills;
 import core.game.world.update.flag.context.Animation;
+import core.game.world.update.flag.context.Graphics;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
 import core.tools.RandomFunction;
@@ -30,10 +31,14 @@ public final class SnipeSpecialHandler extends RangeSwingHandler implements Plug
 	private static final int SPECIAL_ENERGY = 75;
 
 	/**
-	 * The attack animation. TODO: This is techically the wrong animation. The
-	 * real one is incredibly similiar but I can't find it anywhere.
+	 * The attack animation: academy: its own (was 4230, every crossbow's).
 	 */
-	private static final Animation ANIMATION = new Animation(4230, Priority.HIGH);
+	private static final Animation ANIMATION = new Animation(4199, Priority.HIGH);
+
+	/**
+	 * academy: the graphic on the bow as it fires.
+	 */
+	private static final Graphics GRAPHIC = new Graphics(705, 96);
 
 	@Override
 	public Object fireEvent(String identifier, Object... args) {
@@ -44,6 +49,12 @@ public final class SnipeSpecialHandler extends RangeSwingHandler implements Plug
 	public Plugin<Object> newInstance(Object arg) throws Throwable {
 		CombatStyle.RANGE.getSwingHandler().register(8880, this);
 		return this;
+	}
+
+	/** academy: its own sound alone, without the weapon's ordinary one on top. */
+	@Override
+	public boolean getOwnAudio() {
+		return true;
 	}
 
 	@Override
@@ -61,19 +72,19 @@ public final class SnipeSpecialHandler extends RangeSwingHandler implements Plug
 		}
         state.setStyle(CombatStyle.RANGE);
 		int hit = 0;
-		if (!victim.getProperties().getCombatPulse().isAttacking() || isAccurateImpact(entity, victim, CombatStyle.RANGE)) {
+		if (!victim.getImpactHandler().lastHurtBy(entity) /* academy: an "unsuspecting" target, as in OSRS */ || isAccurateImpact(entity, victim, CombatStyle.RANGE)) {
 			hit = RandomFunction.random(calculateHit(entity, victim, 1.0) + 1);
-			victim.getSkills().updateLevel(Skills.DEFENCE, -hit, 0);
+			if (victim.getSkills().getLevel(Skills.DEFENCE) >= victim.getSkills().getStaticLevel(Skills.DEFENCE)) // academy: only Defence nothing has lowered yet, as in OSRS
+				victim.getSkills().updateLevel(Skills.DEFENCE, -hit, 0);
 		}
-		Companion.useAmmo(entity, state, victim.getLocation());
 		state.setEstimatedHit(hit);
-		return 1;
+		return 1 + (int) Math.ceil(entity.getLocation().getDistance(victim.getLocation()) * 0.3); // academy: it hit before the bolt had left the bow
 	}
 
 	@Override
 	public void visualize(Entity entity, Entity victim, BattleState state) {
 		playGlobalAudio(entity.getLocation(), Sounds.DTTD_BONE_CROSSBOW_SA_1080);
-		entity.animate(ANIMATION);
+		entity.visualize(ANIMATION, GRAPHIC);
 		Projectile.create(entity, victim, 698, 36, 25, 35, 72).send();
 	}
 }

@@ -184,12 +184,12 @@ class SkippyBucketDialogue(override var stage: Int = 0, val questStage: Int = 0)
                 0 -> playerl(FacialExpression.HAPPY, "Hey, Skippy!").also{ stage++ }
                 1 -> npcl(FacialExpression.ANNOYED, "Egad! Don't you know not to shout around a guy with a hangover?").also { stage++ }
                 2 -> npcl(FacialExpression.HALF_GUILTY, "Ahhhhhg...No more shouting for me...").also { stage++ }
-                3 -> npcl(FacialExpression.ASKING, "What is it anyway?").also { stage = if (hasAnItem(player!!, Items.HANGOVER_CURE_1504).exists()) CURE else NO_CURE }
+                3 -> npcl(FacialExpression.ASKING, "What is it anyway?").also { stage = if (hasAnItem(player!!, Items.HANGOVER_CURE_1504).exists() || content.boss.early.MilkBucket.has(player!!, Items.HANGOVER_CURE_1504)) CURE else NO_CURE }
 
                 CURE -> playerl(FacialExpression.HAPPY, "Well Skippy, you will no doubt be glad to hear that I got you your hangover cure!").also { stage++ }
                 CURE + 1 ->npcl(FacialExpression.HAPPY, "Gimme!").also { stage++ }
                 CURE + 2 -> sendDialogue(player!!, "Skippy chugs the hangover cure... very impressive.").also {
-                    removeItem(player!!, Items.HANGOVER_CURE_1504)
+                    if (!removeItem(player!!, Items.HANGOVER_CURE_1504)) content.boss.early.MilkBucket.take(player!!, Items.HANGOVER_CURE_1504)
                     stage++
                     setVarbit(player!!, 1344, DONE_QUEST, true)
                 }

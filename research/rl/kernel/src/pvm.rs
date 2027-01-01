@@ -1631,7 +1631,7 @@ impl Fight {
         let kit = self.kit();
         let m = self.mobs[k];
         let special = self.p.spec_on && self.p.equip[3].id == kit.special[0];
-        let def = m.defence(self.p.bonus_type);
+        let def = m.defence(if special { crate::formulas::special_against(kit.special[0]) } else { self.p.bonus_type });
         let mut hit = 0;
         if special && kit.special[0] != BGS {
             return self.special_swing(k, kit.special[0], def);

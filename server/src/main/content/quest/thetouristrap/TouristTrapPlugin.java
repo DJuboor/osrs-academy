@@ -23,6 +23,7 @@ import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.player.link.quest.Quest;
 import core.game.node.item.Item;
+import core.game.node.scenery.Constructed;
 import core.game.node.scenery.Scenery;
 import core.game.node.scenery.SceneryBuilder;
 import core.game.system.task.Pulse;
@@ -131,6 +132,22 @@ public final class TouristTrapPlugin extends OptionHandler {
 		ClassScanner.definePlugin(new WinchCutscene());
 		ClassScanner.definePlugin(new CartDialogue());
 		return this;
+	}
+
+	/**
+	 * academy: draws a desert curtain open or shut, heard either way (curtain_open, 59); left alone it goes back after five minutes.
+	 * @param player the player.
+	 * @param curtain the curtain.
+	 * @param id its other form.
+	 */
+	private static void drawCurtain(Player player, Scenery curtain, int id) {
+		playAudio(player, 59);
+		final Scenery before = curtain instanceof Constructed ? ((Constructed) curtain).getReplaced() : null;
+		if (before != null && before.getId() == id) {
+			SceneryBuilder.replace(curtain, before);
+		} else {
+			SceneryBuilder.replace(curtain, curtain.transform(id), 500);
+		}
 	}
 
 	@Override
@@ -279,13 +296,13 @@ public final class TouristTrapPlugin extends OptionHandler {
 						handleAutowalkDoor(player, (Scenery) node);
 						break;
 					case 1528:
-						SceneryBuilder.replace((Scenery) node, ((Scenery) node).transform(1529));
+						drawCurtain(player, (Scenery) node, 1529);
 						break;
 				}
 				break;
 			case "close":
 				if (id == 1529) {
-					SceneryBuilder.replace((Scenery) node, ((Scenery) node).transform(1528));
+					drawCurtain(player, (Scenery) node, 1528);
 				}
 				break;
 			case "look-in":

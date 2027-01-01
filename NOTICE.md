@@ -94,7 +94,8 @@ The client jar bundles these files in binary form, so this notice ships with it.
 Bundled as files: JOGL and GlueGen (`client/lib/jogl-all*.jar`, `client/lib/gluegen-rt*.jar`; JogAmp, BSD 2-Clause with
 third-party notices inside the jars), Gson (`client/lib/gson.jar`; Google, Apache-2.0), ConstLib
 (`server/libs/repo/`; 2009scape's own). Fetched at build time and packed into the client jar: FlatLaf (Apache-2.0), Guava
-(Apache-2.0), javax.inject (Apache-2.0), SLF4J (MIT), Apache Commons Text and Lang (Apache-2.0). The server's
+(Apache-2.0), javax.inject (Apache-2.0), SLF4J (MIT), Apache Commons Text and Lang (Apache-2.0), JNA (Apache-2.0; its
+Windows x64 library alone). The server's
 dependencies are fetched by Maven (`server/pom.xml`), the wiki's and the agents' by uv (`pyproject.toml`), the map
 renderer's by npm (`web/map/renderer/package.json`).
 
@@ -110,10 +111,10 @@ is under it.
 | Path | What it is | Origin as recorded | Licence |
 |---|---|---|---|
 | `server/tools/cache/base/` (31 files) | The game cache, RuneScape build 530, as this tree's first commit had it; `server/data/cache` is built from it | Upstream 2009scape: first `ab4b0c12e` 2021-12-20 ceikry "Re-add cache via git LFS". Edited since by `server/tools/cache` (`just server cache-edit`) | Jagex game data; no licence stated |
-| `server/data/academy/sprites/item/` (15,892), `ui/` (3) | Every item icon, and three interface sprites (499, 818, 1407), as PNG | Exported from the cache: every item icon drawn the way the client does, and the sprite archive | Jagex game art; no licence stated |
+| `server/data/academy/sprites/item/` (15,935), `ui/` (3) | Every item icon, and three interface sprites (499, 818, 1407), as PNG | Exported from the cache: every item icon drawn the way the client does, and the sprite archive | Jagex game art; no licence stated |
 | `server/data/academy/sprites/task/` (20) | The League's task icons | Eight are Old School RuneScape's hiscore icons (sprites 4267, 4282, 4284, 4287, 5629, 5630, 5854, 5859), read from an OSRS cache, chosen as RuneLite's hiscore panel names them (`HiscoreSkill`, BSD 2-Clause); the rest are copies of the item and interface sprites above (items 2347, 4037, 4315, 4675, 6523, 6964, 11169, 12852, 13401, 14107, 16301; interface 901) | Jagex game art; no licence stated |
 | `server/data/academy/sprites/map/` (1,231) | The world map as images per map square | Drawn from the cache, as the minimap draws it | Jagex game art; no licence stated |
-| `server/tools/cache/osrs.zip` (5,081 pieces) | Old School RuneScape cache entries (items, objects, interfaces, models, and the map squares of the Ancient Prison, Zulrah's shrine and Zul-Andra with their loc and floor definitions) imported into the 530 cache | Where the files were taken from: not recorded | Jagex game data; no licence stated |
+| `server/tools/cache/osrs.zip` (6,051 pieces) | Old School RuneScape cache entries (items, objects, interfaces, models, animations, sounds, two songs, and the map squares of the Ancient Prison, Zulrah's shrine, Zul-Andra and the six early bosses' lairs with their loc and floor definitions) imported into the 530 cache | Where the files were taken from: not recorded | Jagex game data; no licence stated |
 | `server/tools/cache/models/` (159) | Models imported into the cache (cape emblem, minigame pieces and others) | Source of each model: unknown | unknown |
 | `server/tools/cache/rs575`, `rs601`, `rs634`, `rs699` (their archives: 22,710 pieces, 68,405, 3,214 and 5,149) | Entries of later RuneScape caches (definitions, models, animations, sprites, map squares, music) that the cache tool ports into the 530 cache: Soul Wars and the curses (build 575), Dungeoneering (601), Korasi's sword and Daemonheim's music with its instruments and samples (634), the Polypore Dungeon (699) and others | Exported by `server/tools/cache/rs575_cache.py`, `rs601_cache.py`, `rs634_music.py` and `rs699_cache.py` from OpenRS2's archive: caches 2269 (9 December 2009), 263 (14 April 2010), 283 (9 December 2010) and 1610 (21 January 2012), as each script and `server/tools/cache/src/Rs575.kt` state | Jagex game data; no licence stated |
 | `server/tools/cache/rs2013.zip` (2,065 pieces) and `rs2013/map/` (15) | Models, animations and interface entries of RuneScape's December 2013 cache (build 788): the Kalphite King, Rise of the Six, tier-90 gear | OpenRS2 cache 465 | Jagex game data; no licence stated |

@@ -95,13 +95,14 @@ open class MeleeSwingHandler (vararg flags: SwingHandlerFlag)
         }
         for (s in targets) {
             var hit = s!!.estimatedHit
+            val target = s.victim ?: victim // academy: each target takes its own hit (Powerstab's and Spear Wall's all landed on the first)
             if (hit > -1) {
-                victim!!.impactHandler.handleImpact(entity, hit, CombatStyle.MELEE, s)
-                content.minigame.dungeoneering.Supplies.iceDagger(entity, victim, hit) // academy: the icefiend's daggers
+                target!!.impactHandler.handleImpact(entity, hit, CombatStyle.MELEE, s)
+                content.minigame.dungeoneering.Supplies.iceDagger(entity, target, hit) // academy: the icefiend's daggers
             }
             hit = s.secondaryHit
             if (hit > -1) {
-                victim!!.impactHandler.handleImpact(entity, hit, CombatStyle.MELEE, s)
+                target!!.impactHandler.handleImpact(entity, hit, CombatStyle.MELEE, s)
             }
         }
     }
@@ -235,12 +236,18 @@ open class MeleeSwingHandler (vararg flags: SwingHandlerFlag)
         return 0
     }
 
+    /**
+     * academy: the defence bonus a swing is rolled against ([WeaponInterface.BONUS_STAB], slash or crush): the attacker's
+     * style's own, save for most of OSRS's special attacks, which always roll against one (Puncture against slash in any style).
+     */
+    protected open fun defenceStyle(attacker: Entity): Int = attacker.properties.attackStyle.bonusType
+
     override fun calculateDefence(victim: Entity?, attacker: Entity?): Int {
         //authentic formula, taken from OSRS wiki: https://oldschool.runescape.wiki/w/Damage_per_second/Melee#Step_five:_Calculate_the_Defence_roll
         victim ?: return 0
         attacker ?: return 0
 
-        val styleDefenceBonus = victim.properties.bonuses[attacker.properties.attackStyle.bonusType + 5] + 64 +
+        val styleDefenceBonus = victim.properties.bonuses[defenceStyle(attacker) + 5] + 64 +
             content.minigame.dungeoneering.DgFamiliars.defenceBonus(victim, CombatStyle.MELEE) // academy: a bloodrager's tier
         when (victim) {
             is Player -> {

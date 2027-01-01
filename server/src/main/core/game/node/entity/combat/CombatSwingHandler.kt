@@ -42,6 +42,9 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
      */
     private var specialHandlers: MutableMap<Int, CombatSwingHandler?>? = null
 
+    /** academy: whether a swing plays its own sound in place of the weapon's ordinary one: a special attack's. */
+    open val ownAudio: Boolean get() = false
+
     /**
      * Starts the combat swing.
      * @param entity The attacking entity.
@@ -328,6 +331,7 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
      */
     fun visualizeAudio(entity: Entity, victim: Entity, state: BattleState) {
         if (entity is Player) {
+            if (ownAudio) return // academy: a special attack's own sound, without the weapon's ordinary one on top of it
             val styleIndex = entity.settings.attackStyleIndex
             if (state.weapon != null && state.weapon.item != null) {
                 val weapon = state.weapon.item
@@ -340,7 +344,9 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
                     if (audio == null || audio.id == 0) {
                         audio = audios[0]
                     }
-                    playGlobalAudio(entity.location, audio.id)
+                    // academy: a dark bow down to its last arrow has a shot of its own sound
+                    val one = audio.id == Sounds.DARKBOW_DOUBLEFIRE_3731 && state.weapon.type != Weapon.WeaponType.DOUBLE_SHOT
+                    playGlobalAudio(entity.location, if (one) Sounds.DARKBOW_FIRE_3734 else audio.id)
                 }
             } else if (type == CombatStyle.MELEE && entity.equipment[EquipmentContainer.SLOT_WEAPON] == null) { // academy: a special attack's swing names no weapon, and plays its own sound
                 //plays a punching sound when no weapon is equipped

@@ -82,6 +82,11 @@ public final class DairyChurnPulse extends SkillPulse<Item> {
                 }
             }
         }
+		int uses = content.boss.early.MilkBucket.count(player, Items.BUCKET_OF_MILK_1927); // academy: a bottomless milk bucket's
+		if (!hasAnyInput && uses > 0) {
+			hasAnyInput = true;
+			node = BUCKET_OF_MILK;
+		}
 		if (!hasAnyInput) {
 			player.getPacketDispatch().sendMessage("You need a bucket of milk.");
 			return false;
@@ -90,8 +95,9 @@ public final class DairyChurnPulse extends SkillPulse<Item> {
 			player.getPacketDispatch().sendMessage("You need a cooking level of " + dairy.getLevel() + " to cook this.");
 			return false;
 		}
-		if (amount > player.getInventory().getAmount(node)) {
-			amount = player.getInventory().getAmount(node);
+		int carried = player.getInventory().getAmount(node) + (node.getId() == Items.BUCKET_OF_MILK_1927 ? Math.min(28, uses) : 0);
+		if (amount > carried) {
+			amount = carried;
 		}
 		if (amount < 1) {
 			return false;
@@ -108,8 +114,10 @@ public final class DairyChurnPulse extends SkillPulse<Item> {
 	@Override
 	public boolean reward() {
 		amount--;
+        boolean churned = false;
         for(Item input : dairy.getInputs()) {
             if (player.getInventory().remove(input)) {
+                churned = true;
                 // Since we've just removed the input, there's always enough room for the primary output
                 player.getInventory().add(dairy.getProduct());
                 // But if we were churning milk, we might need to drop the bucket on the floor if there isn't enough space
@@ -125,6 +133,13 @@ public final class DairyChurnPulse extends SkillPulse<Item> {
                 player.getSkills().addExperience(Skills.COOKING, dairy.getExperience(), true);
 				break;
             }
+        }
+        if (!churned) { // academy: a use of a bottomless milk bucket, which keeps its place in the pack
+            if (!content.boss.early.MilkBucket.take(player, Items.BUCKET_OF_MILK_1927)) return true;
+            if (!player.getInventory().add(dairy.getProduct())) GroundItemManager.create(dairy.getProduct(), player);
+            player.getPacketDispatch().sendMessage("You make a " + dairy.getProduct().getName().toLowerCase() + ".");
+            player.dispatch(new ResourceProducedEvent(dairy.getProduct().getId(), 1, node, Items.BUCKET_OF_MILK_1927));
+            player.getSkills().addExperience(Skills.COOKING, dairy.getExperience(), true);
         }
 
 		return amount < 1;

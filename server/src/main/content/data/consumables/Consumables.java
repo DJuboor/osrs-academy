@@ -57,6 +57,7 @@ public enum Consumables {
 	SHARK(new Food(new int[] {385}, new HealingEffect(20))),
 	SEA_TURTLE(new Food(new int[] {397}, new HealingEffect(21))),
 	MANTA_RAY(new Food(new int[] {391}, new HealingEffect(22))),
+	T_BONE_STEAK(new Food(new int[] {16747}, new MultiEffect(new HealingEffect(9), new SkillEffect(Skills.STRENGTH, 2, 0)))), // academy: Brutus's (content.boss.early)
 	CAVEFISH(new Food(new int[] {16526}, new MultiEffect(new HealingEffect(20), new content.area.livingrock.CavefishBoost()))),
 	ROCKTAIL(new Food(new int[] {16529}, new content.area.livingrock.RocktailHeal())),
 	KARAMBWANJI(new Food(new int[] {3151}, new HealingEffect(3))),

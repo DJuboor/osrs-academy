@@ -70,6 +70,11 @@ class ZaffPlugin : OptionHandler() {
         override fun open(vararg args: Any): Boolean {
             npc = args[0] as NPC
             quest = player.questRepository.getQuest(Quests.WHAT_LIES_BELOW)
+            if (args.size < 2 && inInventory(player, content.boss.early.EarlyBosses.BRYOPHYTAS_ESSENCE)) { // academy: Bryophyta's staff, as OSRS's Zaff makes it
+                options("Can you make me a staff?", "Talk about something else.")
+                stage = 3000
+                return true
+            }
             interpreter.sendDialogues(
                 npc,
                 core.game.dialogue.FacialExpression.HALF_GUILTY,
@@ -81,7 +86,32 @@ class ZaffPlugin : OptionHandler() {
         }
 
         override fun handle(interfaceId: Int, buttonId: Int): Boolean {
+            val staff = content.boss.early.EarlyBosses.STAFF_UNCHARGED
+            val essence = content.boss.early.EarlyBosses.BRYOPHYTAS_ESSENCE
+            val calm = core.game.dialogue.FacialExpression.NEUTRAL
             when (stage) {
+                3000 -> if (buttonId == 1) { playerl(calm, "Can you make me a staff?"); stage = 3001 } else open(npc, true)
+                3001 -> { npcl(calm, "Make you a staff? With what?"); stage++ }
+                3002 -> { playerl(calm, "I found this magical essence when I was out on my adventures. I'd like to attach it to a battlestaff, but I'm not sure how to do that myself."); stage++ }
+                3003 -> { npcl(calm, "Let me see this essence."); stage++ }
+                3004 -> { sendItemDialogue(player, essence, "You show Zaff Bryophyta's essence."); stage++ }
+                3005 -> { npcl(calm, "Interesting, very interesting. This would indeed make a very nice staff."); stage++ }
+                3006 -> { npcl(calm, "You could make it yourself if you wanted. Just attach the essence to a battlestaff."); stage++ }
+                3007 -> { npcl(calm, "Nevertheless, I'm happy to do it for you if you like."); stage++ }
+                3008 -> { npcl(calm, "I'll attach it to a battlestaff for you if you are willing to pay me 50,000 coins. How does that sound?"); stage++ }
+                3009 -> { interpreter.sendOptions("Allow Zaff to create Bryophyta's staff for you?", "Yes, please. (Costs 50,000 coins and Bryophyta's essence)", "No, thanks."); stage++ }
+                3010 -> if (buttonId == 1) { playerl(calm, "Yes, please."); stage = 3011 } else { playerl(calm, "No, thanks."); stage = 3020 }
+                3011 -> if (!inInventory(player, Items.COINS_995, content.boss.early.GiantItems.ZAFFS_FEE)) { playerl(calm, "Oh, I don't have enough coins. I'll come back later."); stage = 3021 }
+                    else if (removeItem(player, essence) && removeItem(player, Item(Items.COINS_995, content.boss.early.GiantItems.ZAFFS_FEE))) {
+                        addItemOrDrop(player, staff)
+                        interpreter.sendDoubleItemMessage(essence, Items.COINS_995, "You hand over Bryophyta's essence and 50,000 coins to Zaff.")
+                        stage++
+                    } else end()
+                3012 -> { npcl(calm, "Thank you, here you go. I'm not sure what it does, but it feels pretty magical."); stage++ }
+                3013 -> { sendItemDialogue(player, staff, "Zaff hands you the new staff."); stage++ }
+                3014 -> { playerl(calm, "Thanks!"); stage = 3021 }
+                3020 -> { npcl(calm, "I'll be here if you change your mind."); stage++ }
+                3021 -> end()
                 0 -> {
                     if (quest!!.getStage(player) == 60) {
                         interpreter.sendOptions(

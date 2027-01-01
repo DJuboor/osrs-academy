@@ -52,7 +52,7 @@ class KernelDrawnGoldenTest {
 
     /** Every special: specials_kits.txt's loadouts, the arms open, each loadout in two pairs (the file, then the file
      *  turned by one: each against the one before and the one after it). */
-    @Test fun theSpecialsTicksAreTheGoldenFiles() = fights("specials_kits.txt", "duel_specials.txt", "ks", '&', ARMS_STEPS, arms = true, turned = true, draws = 6L) // draws that pick every special
+    @Test fun theSpecialsTicksAreTheGoldenFiles() = fights("specials_kits.txt", "duel_specials.txt", "ks", '&', ARMS_STEPS, arms = true, turned = true, draws = 7L) // draws that pick every special
 
     /** The kernel's item lines for specials_kits.txt's pieces and ammunition (data.rs takes the ones its tables lack). */
     @Test fun theSpecialsItemsAreTheGoldenFile() {

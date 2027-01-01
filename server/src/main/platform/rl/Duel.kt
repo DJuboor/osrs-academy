@@ -769,6 +769,7 @@ object Duel {
     fun clear(p: Player) {
         p.properties.combatPulse.stop()
         p.impactHandler.impactQueue.clear()
+        p.impactHandler.playerImpactLog.clear() // nobody has hurt it yet in this fight (Backstab and Snipe ask)
         p.fullRestore()
         p.removeAttribute(DEAD)
         p.equipment.clear()

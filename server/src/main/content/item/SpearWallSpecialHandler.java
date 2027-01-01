@@ -103,12 +103,26 @@ public final class SpearWallSpecialHandler extends MeleeSwingHandler implements 
 		entity.visualize(ANIMATION, GRAPHIC);
 	}
 
+	/** academy: each target's hit by that target's own prayers and hitpoints (all went by the first one's). */
+	@Override
+	public void adjustBattleState(Entity entity, Entity victim, BattleState state) {
+		if (state.getTargets() != null) {
+			for (BattleState s : state.getTargets()) {
+				if (s != null) {
+					super.adjustBattleState(entity, s.getVictim(), s);
+				}
+			}
+			return;
+		}
+		super.adjustBattleState(entity, victim, state);
+	}
+
 	@Override
 	public void visualizeImpact(Entity entity, Entity victim, BattleState state) {
 		if (state != null && state.getTargets() != null) {
 			for (BattleState s : state.getTargets()) {
 				if (s != null) {
-					s.getVictim().animate(victim.getProperties().getDefenceAnimation());
+					s.getVictim().animate(s.getVictim().getProperties().getDefenceAnimation());
 				}
 
 			}

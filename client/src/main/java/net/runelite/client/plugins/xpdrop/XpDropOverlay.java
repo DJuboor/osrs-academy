@@ -25,8 +25,8 @@ import net.runelite.client.util.QuantityFormatter;
  *
  * While the XP button (rt4.AcademyXpOrb) shows, OSRS's XP counter sits left of it, as on OSRS's minimap (the wiki's "XP
  * Drops, Jad Pet & Slayer (1).png"): a 112 x 29 box, its right edge 2 left of the button and its top 15 above the
- * button's, with the Stats tab's icon and the total XP. The drops line up with the button's left and rise to the
- * counter's foot.
+ * button's, with the Stats tab's icon and the total XP. The drops end ORB_GAP left of the button, clear of the orbs'
+ * number plates they rise past (the prayer orb's reaches furthest left), and rise to the counter's foot.
  */
 class XpDropOverlay extends Overlay
 {
@@ -35,6 +35,7 @@ class XpDropOverlay extends Overlay
 	private static final int RESIZABLE_MINIMAP = 220; // resizable's minimap and orbs at the canvas's top right
 	// OSRS's counter: its box, its two borders and stone, and where it sits against the XP button
 	static final int COUNTER_W = 112, COUNTER_H = 29, COUNTER_GAP = 2, COUNTER_ABOVE = 15;
+	static final int ORB_GAP = 10; // between a drop's amount and the XP button
 	private static final Color COUNTER_EDGE = new Color(0x383023), COUNTER_RIM = new Color(0x5a5245), COUNTER_FILL = new Color(0x2b251f);
 	private static BufferedImage statsIcon; // OSRS's Stats tab icon (sprites/academy/xp_counter_icon.png)
 	private static boolean statsIconRead;
@@ -79,12 +80,13 @@ class XpDropOverlay extends Overlay
 		int[] counter = null;
 		if (orb != null)
 		{
-			right = orb[0] - COUNTER_GAP;
+			right = orb[0] - ORB_GAP;
 			if (config.showCounter())
 			{
 				int boxY = Math.max(0, orb[1] - COUNTER_ABOVE);
-				drawCounter(graphics, right - COUNTER_W, boxY);
-				counter = new int[]{right - COUNTER_W, boxY, COUNTER_W, COUNTER_H};
+				int boxX = orb[0] - COUNTER_GAP - COUNTER_W;
+				drawCounter(graphics, boxX, boxY);
+				counter = new int[]{boxX, boxY, COUNTER_W, COUNTER_H};
 				graphics.setFont(FontManager.getRunescapeBoldFont());
 				base = boxY + COUNTER_H + fm.getAscent() - END_Y; // the drop's top reaches the counter's foot as it goes
 			}

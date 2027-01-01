@@ -36,6 +36,7 @@ object RewardRunes {
     /** [rune]s the wielded nature or law staff holds for a spell. */
     @JvmStatic fun stored(p: Player, rune: Int): Int {
         val staff = p.equipment[EquipmentSlot.WEAPON.ordinal]?.id ?: return 0
+        if (staff == content.boss.early.EarlyBosses.STAFF) return content.boss.early.GiantItems.stored(p, rune)
         return if (STAFF_RUNES[staff] == rune) staffHolds(p, staff) else 0
     }
 
@@ -45,6 +46,7 @@ object RewardRunes {
     @JvmStatic @JvmOverloads fun take(p: Player, rune: Int, n: Int, save: Double? = null): Int {
         val have = stored(p, rune)
         if (have <= 0) return 0
+        if (p.equipment[EquipmentSlot.WEAPON.ordinal].id == content.boss.early.EarlyBosses.STAFF) return content.boss.early.GiantItems.take(p, n)
         val given = minOf(n, have)
         if ((save ?: RandomFunction.RANDOM.nextDouble()) >= 0.1) setAttribute(p, staffKey(p.equipment[EquipmentSlot.WEAPON.ordinal].id), have - given)
         return given

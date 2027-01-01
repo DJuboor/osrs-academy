@@ -234,6 +234,9 @@ class RatcatchersListeners : InteractionListener {
         /** The music scroll's tune, page by page (interface 283): D, G, E, F#, high D, B, C#, A. */
         val TUNE = intArrayOf(0, 3, 1, 2, 0, 5, 6, 4)
         val TUNE_HIGH = booleanArrayOf(false, false, false, false, true, false, false, false)
+        /** Each note's sound, low and an octave up (Jagex's charmflute_ names); the last two holes have no higher one. */
+        val NOTE_LOW = intArrayOf(1836, 1837, 1838, 1841, 1831, 1832, 1821, 1822)
+        val NOTE_HIGH = intArrayOf(1824, 1825, 1826, 1829, 1819, 1820, -1, -1)
         const val ATTR_PAGE = "ratcatchers:flute-page"
         const val ATTR_NOTES = "ratcatchers:flute-notes"
 
@@ -438,7 +441,14 @@ class RatcatchersFlute : InterfaceListener {
             val n = notes(player)
             when (button) {
                 12 -> { n[page + 8] = if (n[page + 8] == 1) 0 else 1; showPage(player) }
-                in 13..20 -> { n[page] = button - 13; showPage(player) }
+                in 13..20 -> {
+                    val note = button - 13
+                    n[page] = note
+                    showPage(player)
+                    val high = n[page + 8] == 1
+                    if (high && RatcatchersListeners.NOTE_HIGH[note] < 0) sendMessage(player, "I just can't hit that high note.")
+                    playAudio(player, if (high && RatcatchersListeners.NOTE_HIGH[note] >= 0) RatcatchersListeners.NOTE_HIGH[note] else RatcatchersListeners.NOTE_LOW[note])
+                }
                 25 -> { setAttribute(player, ATTR_PAGE, (page + 1).coerceAtMost(7)); showPage(player) }
                 26 -> { setAttribute(player, ATTR_PAGE, (page - 1).coerceAtLeast(0)); showPage(player) }
                 21 -> { closeInterface(player); play(player, n) }
@@ -454,6 +464,12 @@ class RatcatchersFlute : InterfaceListener {
             if (TUNE_HIGH[p]) (n[p] == 0 && n[p + 8] == 1) || (n[p] == 7 && n[p + 8] != 1) else n[p] == TUNE[p] && n[p + 8] != 1
         }
         animate(player, 2903)
+        // the tune, a page a tick (a high note the flute hasn't is silent)
+        for (page in 0 until 8) {
+            val sound = if (n[page] < 0) -1 else (if (n[page + 8] == 1) RatcatchersListeners.NOTE_HIGH else RatcatchersListeners.NOTE_LOW)[n[page]]
+            if (sound < 0) continue
+            if (page == 0) playAudio(player, sound) else runWorldTask(page) { if (player.isActive) playAudio(player, sound) }
+        }
         when {
             !right -> sendMessage(player, "You play a tune on the snake charm, but nothing happens.")
             R.stage(player) == R.HAVE_TUNE && portSarimDocks(player) -> RcScenes.charm(player)

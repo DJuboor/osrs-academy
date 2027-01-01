@@ -118,7 +118,8 @@ class ItemOptionsTest {
             OPERATED.keys + content.minigame.dungeoneering.Dg.obj(content.minigame.dungeoneering.Dungeon.RING_OF_KINSHIP) +
             content.minigame.dungeoneering.KinshipClasses.Kin.values().map { it.ring } +
             content.item.tier90.Tier90.DEGRADABLE.toList() + content.skill.slayer.SuperiorItems.ETERNAL_RING + // worn Check; the eternal ring's places
-            content.skill.SkillingRing.RINGS.toList() + content.skill.SkillingRing.ETERNAL // the gatherer's ring (SkillingRingTest)
+            content.skill.SkillingRing.RINGS.toList() + content.skill.SkillingRing.ETERNAL + // the gatherer's ring (SkillingRingTest)
+            (16724..16725) + 16734 + (16738..16741) + 16744 + 16745 // the early bosses' (EarlyBossesTest): a staff's Check, a Fedora's Tip, slippers' Swap, a cowbell's Ring
         for ((id, def) in ItemDefinition.getDefinitions()) {
             val keys = def.clientScriptData?.keys ?: continue
             if (id in edited) continue

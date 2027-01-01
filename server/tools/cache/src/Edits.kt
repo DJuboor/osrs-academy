@@ -33,7 +33,9 @@ data class NewObj(val id: Int, val from: Int, val name: String, val options: Lis
     /** Stackable (opcode 11), with these objs as its looks for a stack of 2, 3, 4 and 5 (opcodes 100-103), as 530's bolts. */
     val stack: List<Int> = emptyList(),
     /** Stackable (opcode 11) with no stack looks of its own, as a rune or a coin is. */
-    val stackable: Boolean = false)
+    val stackable: Boolean = false,
+    /** Its options on the ground (slots 0-4; 2 is Take unless given). */
+    val ground: Map<Int, String> = emptyMap())
 
 /**
  * An obj's look as OSRS's definition has it: inventory and worn models (-1 for none), the icon's zoom, rotation and offsets.
@@ -331,7 +333,7 @@ val NEW_MODELS = listOf(
     NewModel(52700, 28844), NewModel(52701, 27630), NewModel(52702, 28833), // Saradomin halo
     NewModel(52703, 28838), NewModel(52704, 27643), NewModel(52705, 28832), // Zamorak halo
     NewModel(52706, 28837), NewModel(52707, 27642), NewModel(52708, 28831), // Guthix halo
-) + ZULRAH_MODELS + QUESTING_MODELS + NewModel(52850, 46615) + TIER90_MODELS + KING_MODELS + SIX_MODELS + FX_MODELS + KORASI_MODELS + INFERNO_MODELS // Zulrah (Zulrah.kt), the Questing Reward Shop's and the speedy home teleport's (below), the tier-90 rewards' (Tier90.kt), the Kalphite King's (KalphiteKing.kt) , Rise of the Six's (RiseOfTheSix.kt) and their 2013 attack effects' (Effects2013.kt), Korasi's sword's (Korasi634.kt), the Inferno's (Inferno.kt)
+) + ZULRAH_MODELS + QUESTING_MODELS + NewModel(52850, 46615) + TIER90_MODELS + KING_MODELS + SIX_MODELS + FX_MODELS + KORASI_MODELS + INFERNO_MODELS + EARLY_MODELS // Zulrah (Zulrah.kt), the Questing Reward Shop's and the speedy home teleport's (below), the tier-90 rewards' (Tier90.kt), the Kalphite King's (KalphiteKing.kt) , Rise of the Six's (RiseOfTheSix.kt) and their 2013 attack effects' (Effects2013.kt), Korasi's sword's (Korasi634.kt), the Inferno's (Inferno.kt)
 
 /**
  * A new seq (animation) at [id], past the cache's last: seq [from] with the obj it puts in the player's hands (its
@@ -358,7 +360,11 @@ data class OsrsAnim(val seq: Int, val osrs: Int, val frameset: Int, val base: In
     /** Framebase transforms given other labels (Anim.base): an origin on a label of OSRS's rig that 530's lacks. */
     val labels: Map<Int, List<Int>> = emptyMap(),
     /** Its files' folder under tools/cache/osrs, when not seq[osrs] (RuneScape 2013's, rs2013/, written in OSRS's layout). */
-    val dir: String? = null)
+    val dir: String? = null,
+    /** Keep its frames' sounds (OSRS's opcode 14) as 530's (13), each at its own id or the one given here; null drops them. */
+    val sounds: Map<Int, Int>? = null,
+    /** Played while walking or running (Anim.seq): a charge OSRS glides by exact move, which 530's npcs haven't. */
+    val moves: Boolean = false)
 
 /**
  * RuneScape 2013's seqs [ids] (OpenRS2's cache 465, build 788), on one framebase of theirs, as seqs [first] on, frame
@@ -411,7 +417,7 @@ val NEW_ANIMS = listOf(
     OsrsAnim(11225, osrs = 8991, frameset = 2825, base = 2525), // blood siphon spot
     OsrsAnim(11226, osrs = 7615, frameset = 2826, base = 2526), // shadow shot
     OsrsAnim(11227, osrs = 9176, frameset = 2827, base = 2527), // nexling run
-) + ZULRAH_ANIMS + OSRS_LOC_ANIMS + SPEEDY_ANIMS + TIER90_ANIMS + KING_ANIMS + FX_ANIMS + INFERNO_ANIMS // Zulrah (Zulrah.kt), the OSRS map ports' locs (OsrsMap.kt), the tier-90 rewards' (Tier90.kt), the Kalphite King's (KalphiteKing.kt), the two bosses' 2013 attack effects (Effects2013.kt)
+) + ZULRAH_ANIMS + OSRS_LOC_ANIMS + SPEEDY_ANIMS + TIER90_ANIMS + KING_ANIMS + FX_ANIMS + INFERNO_ANIMS + EARLY_ANIMS // Zulrah (Zulrah.kt), the OSRS map ports' locs (OsrsMap.kt), the tier-90 rewards' (Tier90.kt), the Kalphite King's (KalphiteKing.kt), the two bosses' 2013 attack effects (Effects2013.kt)
 
 /**
  * A new loc (scenery) at [id], past the cache's last: loc [from]'s definition (its sound, flags and the like) with
@@ -529,7 +535,7 @@ val NEW_LOCS = listOf(
     // Stealing Creation's fog bank (content.minigame.stealingcreation.StealingCreationLayout.FOG_LOC): the template's cloud
     // (39601: no name, no option, not clickable) named Fog with Enter, as 2009's
     NewLoc(44200, from = 39601, name = "Fog", options = listOf("Enter", null, null, null, null), models = listOf(43033), size = 4, anim = 10599, interactive = true),
-) + ZULRAH_LOCS + KING_LOCS + SIX_LOCS // Zulrah (Zulrah.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt)
+) + ZULRAH_LOCS + KING_LOCS + SIX_LOCS + EARLY_LOCS // Zulrah (Zulrah.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt)
 private val PET_HOUSE get() = listOf("View", "Store", null, "Upgrade", "Remove")
 private val SPACE get() = listOf<String?>(null, null, null, null, "Build")
 private val BENCH get() = listOf<String?>("Sit-on", null, null, null, "Remove")
@@ -755,7 +761,7 @@ val LOC_REMOVALS = listOf(
     // the Grand Exchange counter's runs before the clerks (map plane 1, the bridge-flagged ground floor): GE_CLERKS_DESK in their place
     LocRemoval(1, 3163..3166, 3487..3487, setOf(GE_DESK)),
     LocRemoval(1, 3163..3166, 3492..3492, setOf(GE_DESK)),
-) + ZULRAH_LOC_REMOVALS + RS2013_LOC_REMOVALS + COURT_LOC_REMOVALS // Zulrah (Zulrah.kt), 2013's pieces (Rs2013Map.kt), 634's courtroom (Drops2011.kt)
+) + ZULRAH_LOC_REMOVALS + RS2013_LOC_REMOVALS + COURT_LOC_REMOVALS + EARLY_LOC_REMOVALS // Zulrah (Zulrah.kt), 2013's pieces (Rs2013Map.kt), 634's courtroom (Drops2011.kt)
 
 /** Locs put into the map (archive 5, Map.kt): [id] at world tile [x], [y] on [plane], [type] and [rotation] as a map packs them. */
 data class LocAddition(val id: Int, val plane: Int, val x: Int, val y: Int, val type: Int = 10, val rotation: Int = 0)
@@ -781,7 +787,7 @@ val LOC_ADDITIONS = listOf(
     LocAddition(GE_CLERKS_DESK, 1, 3164, 3492, type = 0, rotation = 3),
     LocAddition(GE_CLERKS_DESK, 1, 3165, 3492, type = 0, rotation = 3),
     LocAddition(GE_CLERKS_DESK, 1, 3166, 3492, type = 1, rotation = 3),
-) + (KING_LOC_ADDITIONS + SIX_LOC_ADDITIONS).filter { it.id !in RS2013_REPLACED } + RS2013_LOC_ADDITIONS + COURT_LOC_ADDITIONS // the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt), less what 2013's pieces replace, and those (Rs2013Map.kt); 634's courtroom (Drops2011.kt)
+) + (KING_LOC_ADDITIONS + SIX_LOC_ADDITIONS).filter { it.id !in RS2013_REPLACED } + RS2013_LOC_ADDITIONS + COURT_LOC_ADDITIONS + EARLY_LOC_ADDITIONS // the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt), less what 2013's pieces replace, and those (Rs2013Map.kt); 634's courtroom (Drops2011.kt)
 
 val NPC_EDITS = listOf(
     // the Tool Leprechauns (content.skill.farming.TL_IDS): the base cache gives them a Rewards option they don't have
@@ -789,6 +795,17 @@ val NPC_EDITS = listOf(
     // every Slayer master (content.skill.slayer.Master): OSRS's Assignment, the dialogue's "I need another
     // assignment." straight away (content.skill.slayer.SlayerItems); their Rewards stays
     NpcEdit(ids = listOf(8273, 8274, 1597, 1598, 7780, 8275), option = "Assignment"),
+)
+
+/**
+ * The way some people stand and walk (opcode 127, a BAS), by NPC id: 530 keeps it on the shell that shows them (8271, 8276
+ * and 8460, 7710), and placed by themselves, as the spawns have them, they had none and slid about in one pose. The shells
+ * can't be placed instead: 8271 and 7710 hide their man at stages the quests need him.
+ */
+val NPC_STANCES = mapOf(
+    400 to 4,    // Radimus Erkle
+    669 to 108,  // Hazelmere: the gnomes' own
+    7672 to 721, // Flaygian Screwte
 )
 
 /** [NPC_EDITS] for the npcs the 575 and 601 ports add, applied as the port writes them: the Smuggler's Bind (2013's Bound items setup, content.minigame.dungeoneering.BindSetup). */
@@ -803,7 +820,9 @@ data class NewNpc(val id: Int, val from: Int, val name: String, val level: Int, 
     /** Its options (slots 1-5, null empty) in place of [from]'s. */
     val options: List<String?>? = null,
     /** Its own models, size and animations ([NpcLook]); [scale] is then a percent of full size, not of [from]'s. */
-    val look: NpcLook? = null)
+    val look: NpcLook? = null,
+    /** Its width and height (opcodes 97 and 98, 128 is full size) in place of [scale]. */
+    val resize: Pair<Int, Int>? = null)
 
 /**
  * OSRS's superior slayer monsters (content.skill.slayer.Superiors, whose ids and levels these mirror): each base monster 25-40%
@@ -859,7 +878,7 @@ val NEW_NPCS = listOf(
     NewNpc(8728, from = 2743, name = "Ket-Zek", level = 360, scale = 100, recolour = mapOf(0 to 22, 906 to 928, 911 to 933, 916 to 938, 921 to 943, 926 to 948, 931 to 953, 936 to 958, 956 to 978, 5064 to 5086, 6088 to 6110, 6098 to 6120, 58767 to 58789, 58772 to 58794)),
     // Eliza, who runs the Questing Reward Shop in Varrock Square on the main world and Questing (content.minigame.questing.QuestingShop), as OSRS's
     NewNpc(8729, from = 4, name = "Eliza", level = 0, scale = 100, recolour = emptyMap(), options = listOf("Talk-to", "Trade", null, null, null)),
-) + ZULRAH_NPCS + KING_NPCS + SIX_NPCS + INFERNO_NPCS // Zulrah (Zulrah.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt)
+) + ZULRAH_NPCS + KING_NPCS + SIX_NPCS + INFERNO_NPCS + EARLY_NPCS // Zulrah (Zulrah.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt)
 
 /**
  * The Skilling master's cape: its own models (45713-45715) in earth brown with leaf-green trim, the crossed tools' heads
@@ -880,7 +899,8 @@ private val SKILLING_CAPE_LOOK = OsrsLook(45713, 45714, 45715, zoom = 2128, xan 
  */
 val NOTED = listOf(14680, 14713, 14714, 14715, 14716) + // dragon pickaxe, overloads
     listOf(15701, 15702, 15704, 15706, 15707, 15708) + (15710..15718) + // Zulrah's drops and what they make, the anti-venoms
-    (16006..16015) + (16300..16311) + listOf(16314, 16316, 16329) // Nex's, the level 90 gear, staff of light
+    (16006..16015) + (16300..16311) + listOf(16314, 16316, 16329) + // Nex's, the level 90 gear, staff of light
+    EARLY_NOTED
 const val FIRST_NOTE = 15727
 
 /** Mirrors content.skill.slayer.RewardItems and content.system.CollectorItems; SlayerRewardsTest and CollectorsTest fail if they drift apart. */
@@ -1069,7 +1089,7 @@ val NEW_OBJS = listOf(
     NewObj(16017, from = 1038, name = "Saradomin halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52700, 52701, 52702, zoom = 550, xan = 228, yan = 141, zan = 0, xoff = 3, yoff = 0, maleHead = 45487, femaleHead = 45488), recolour = mapOf(32704 to 41936), value = 150000),
     NewObj(16018, from = 1038, name = "Zamorak halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52703, 52704, 52705, zoom = 528, xan = 327, yan = 213, zan = 0, xoff = 3, yoff = 12, maleHead = 45489, femaleHead = 45490), value = 150000),
     NewObj(16019, from = 1038, name = "Guthix halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52706, 52707, 52708, zoom = 528, xan = 294, yan = 123, zan = 0, xoff = 0, yoff = 20, maleHead = 45491, femaleHead = 45492), value = 150000),
-) + ZULRAH_OBJS + DRAGON_BOLT_OBJS + QUESTING_OBJS + TIER90_OBJS + KORASI_OBJS + INFERNO_OBJS // Zulrah (Zulrah.kt), dragon bolts and the Questing Reward Shop's (below), the tier-90 rewards (Tier90.kt), Korasi's sword (Korasi634.kt), the Inferno's (Inferno.kt)
+) + ZULRAH_OBJS + DRAGON_BOLT_OBJS + QUESTING_OBJS + TIER90_OBJS + KORASI_OBJS + INFERNO_OBJS + EARLY_OBJS // Zulrah (Zulrah.kt), dragon bolts and the Questing Reward Shop's (below), the tier-90 rewards (Tier90.kt), Korasi's sword (Korasi634.kt), the Inferno's (Inferno.kt)
 
 /**
  * The Questing Reward Shop's rewards (content.minigame.questing.QuestingShop and QuestingItems mirror the ids), objs 16200-16222:
@@ -1512,7 +1532,7 @@ val GUIDE_ROWS: List<GuideRow> get() = listOf(GuideRow(980, 2, 84, 16021, "Drago
     ) +
     BARE_HANDED_IMPLINGS.map { (level, jar, name) -> GuideRow(1006, 3, level, jar, "$name impling (bare-handed)", "${name.lowercase()} implings", lead = "You can now catch ", tail = " with your bare hands.") } +
     GuideRow(1006, 3, 86, 13337, "Pirate impling (bare-handed)", "pirate implings", lead = "You can now catch ", tail = " with your bare hands (after Rocking Out).", note = " (after Rocking Out)") +
-    POLYPORE_GUIDE_ROWS + C12_GUIDE_ROWS
+    POLYPORE_GUIDE_ROWS + C12_GUIDE_ROWS + EARLY_GUIDE_ROWS
 
 /** The implings in the Hunter guide's (1006) butterflies and implings (sub-menu 3) again, 10 levels on: caught with bare hands, as in OSRS (content.skill.hunter.ImplingNode). */
 private val BARE_HANDED_IMPLINGS = listOf(Triple(27, 11238, "Baby"), Triple(32, 11240, "Young"), Triple(38, 11242, "Gourmet"), Triple(46, 11244, "Earth"),
@@ -1694,7 +1714,7 @@ val NEW_BAS = listOf(
     NewBas(1500, stand = 11200, walk = 11201),
     NewBas(1501, stand = 11217, walk = 11215),
     NewBas(1502, stand = 11200, walk = 11227),
-) + ZULRAH_BAS + KING_BAS + SIX_BAS + INFERNO_BAS // Zulrah (Zulrah.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt)
+) + ZULRAH_BAS + KING_BAS + SIX_BAS + INFERNO_BAS + EARLY_BAS // Zulrah (Zulrah.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt)
 
 val NEW_SPOTS = listOf(
     // Nex's spot animations that 530 has no form of (content.boss.nex.NexIds); her smoke, blood and ice spells use 530's Ancient Magicks graphics
@@ -1709,7 +1729,7 @@ val NEW_SPOTS = listOf(
     NewSpot(2108, model = 51076, anim = 11224, ambient = 60, contrast = 60), // OSRS spot 2017, summon
     NewSpot(2109, model = 52850, anim = 11349), // OSRS spot 2268, the speedy home teleport's (SPEEDY_ANIMS)
     NewSpot(2110, model = 52850, anim = 11351), // OSRS spot 2271, its arrival
-) + ZULRAH_SPOTS + TIER90_SPOTS + KING_SPOTS + SIX_SPOTS + FX_SPOTS + INFERNO_SPOTS + BLINK_SPOTS + KALGER_SPOTS // Zulrah (Zulrah.kt), the staff of light's (Tier90.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt), their 2013 attack effects (Effects2013.kt), Blink's and Kal'Ger's (Rs601.kt)
+) + ZULRAH_SPOTS + TIER90_SPOTS + KING_SPOTS + SIX_SPOTS + FX_SPOTS + INFERNO_SPOTS + BLINK_SPOTS + KALGER_SPOTS + EARLY_SPOTS // Zulrah (Zulrah.kt), the staff of light's (Tier90.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt), their 2013 attack effects (Effects2013.kt), Blink's and Kal'Ger's (Rs601.kt)
 
 /**
  * Varbits past 530's last (5825), applied by CacheEdit's editVarbits: archive 22, 1024 to a group, each bits

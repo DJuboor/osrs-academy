@@ -5,6 +5,7 @@ import static org.junit.Assert.assertEquals;
 import com.google.gson.Gson;
 import java.util.Collections;
 import java.util.Set;
+import net.runelite.api.Experience;
 import net.runelite.api.Skill;
 import org.junit.Test;
 import rt4.AcademyPhonePanel;
@@ -45,6 +46,17 @@ public class BankedXpTest
 		BankedXp b = banked(99, 0, Collections.singleton(1));
 		assertEquals(3 * 25, b.total(), 0);
 		assertEquals(0, b.secondaries().size());
+	}
+
+	@Test
+	public void aTypedTargetCountsFromWhatTheBankReaches()
+	{
+		int end = Experience.getXpForLevel(60) + 1000;
+		assertEquals("Level 61 requires: " + BankedCalculatorPanel.XP_FORMAT_COMMA.format(Experience.getXpForLevel(61) - end) + "xp", BankedCalculatorPanel.goal("", end));
+		assertEquals("Level 70 requires: " + BankedCalculatorPanel.XP_FORMAT_COMMA.format(Experience.getXpForLevel(70) - end) + "xp", BankedCalculatorPanel.goal("70", end));
+		assertEquals("Your bank reaches level 60", BankedCalculatorPanel.goal("60", end));
+		assertEquals(BankedCalculatorPanel.goal("126", end), BankedCalculatorPanel.goal("99999999999", end));
+		assertEquals(" ", BankedCalculatorPanel.goal("", Experience.MAX_SKILL_XP));
 	}
 
 	private static AcademyPhonePanel.Row row(BankedExperiencePhone phone, String text)

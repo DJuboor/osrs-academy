@@ -1,6 +1,7 @@
 package content.item;
 
 import core.game.node.entity.Entity;
+import core.game.node.entity.combat.equipment.WeaponInterface;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.CombatStyle;
 import core.game.node.entity.combat.MeleeSwingHandler;
@@ -48,6 +49,12 @@ public final class SliceAndDiceSpecialHandler extends MeleeSwingHandler implemen
 		CombatStyle.MELEE.getSwingHandler().register(14484, this);
 		CombatStyle.MELEE.getSwingHandler().register(14486, this);
 		return this;
+	}
+
+	/** academy: rolled against the target's slash defence in any style, as in OSRS. */
+	@Override
+	protected int defenceStyle(Entity attacker) {
+		return WeaponInterface.BONUS_SLASH;
 	}
 
 	@Override

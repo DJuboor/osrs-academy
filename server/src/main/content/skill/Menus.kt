@@ -70,9 +70,11 @@ object Menus {
     /** A dairy churn: cream, butter and cheese, each from any of the dairy before it (the first carried is its recipe's). */
     @JvmStatic fun churning(player: Player) {
         val products = DairyProduct.values().toList()
-        fun input(p: DairyProduct): Item = p.inputs.firstOrNull { inInventory(player, it.id) } ?: p.inputs.firstOrNull { Batching.held(player, it.id) > 0 } ?: p.inputs[0]
+        val uses = minOf(28, content.boss.early.MilkBucket.count(player, Items.BUCKET_OF_MILK_1927)) // academy: a bottomless milk bucket's, a pack's worth at a time
+        fun input(p: DairyProduct): Item = p.inputs.firstOrNull { inInventory(player, it.id) } ?: p.inputs.firstOrNull { Batching.held(player, it.id) > 0 }
+            ?: Item(content.boss.early.MilkBucket.FILLED).takeIf { uses > 0 } ?: p.inputs[0]
         MakeX.open(player, MakeX.Menu(products.map { it.product },
-            all = { i -> products[i].inputs.sumOf { Batching.held(player, it.id) } },
+            all = { i -> products[i].inputs.sumOf { Batching.held(player, it.id) } + uses },
             make = { i, n -> player.pulseManager.run(DairyChurnPulse(player, Item(Items.BUCKET_OF_MILK_1927), products[i], n)) },
             recipes = products.map { MakeX.Recipe(Skills.COOKING, it.level, listOf(Item(input(it).id))) }))
     }

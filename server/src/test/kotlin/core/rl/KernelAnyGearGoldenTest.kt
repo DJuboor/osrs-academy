@@ -56,7 +56,8 @@ class KernelAnyGearGoldenTest {
     /** gear_kits.txt: [LOADOUTS] loadouts at 99s, a piece drawn for each slot from every item it takes (no shield beside a
      *  two-handed weapon), a ranged weapon's ammunition from its own list. */
     private fun kits(): List<String> {
-        val bySlot = equippable().groupBy { Duel.slot(it) }
+        // the early bosses' (objs 16720-16751) are in the table, not in the draw: the fights stay those the kernel was held to
+        val bySlot = equippable().filter { it !in 16720..16751 }.groupBy { Duel.slot(it) }
         val rng = java.util.Random(1213L)
         return List(LOADOUTS) {
             val set = ArrayList<Int>()

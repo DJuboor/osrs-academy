@@ -18,8 +18,8 @@ if [ -z "${FAST:-}" ]; then
   [ -n "${CLIENT_BUILT:-}" ] || (cd ../client && mvn -q -B -o -DskipTests package || mvn -q -B -DskipTests package)
   client=../client/target/client-1.0.0-classes.jar
   (cd ../client && mvn -q -B dependency:build-classpath -Dmdep.includeScope=runtime -Dmdep.outputFile="$OLDPWD/target/libs.txt" >/dev/null)
-  # the client's libraries without the desktop's own (OpenGL, the Swing look, compile-time and test jars)
-  libs=$(tr ':' '\n' < target/libs.txt | grep -v -E '/(flatlaf|lombok|gluegen|jogl|junit|hamcrest)[^/]*$' | paste -sd: -)
+  # the client's libraries without the desktop's own (OpenGL, the Swing look, Windows' calls, compile-time and test jars)
+  libs=$(tr ':' '\n' < target/libs.txt | grep -v -E '/(flatlaf|lombok|gluegen|jogl|jna|junit|hamcrest)[^/]*$' | paste -sd: -)
   rm -rf target/awt target/gen-src && mkdir -p target/awt target/tmp
   # the RuneScape fonts as the desktop draws them, for the AWT to draw text with (no window: headless)
   java -Djava.awt.headless=true -Djava.io.tmpdir="$PWD/target/tmp" -cp target/tools FontAtlas "$client" target/gen-src/academy/awt/FontData.java
@@ -32,7 +32,7 @@ javac -source 8 -target 8 -Xlint:-options -nowarn -encoding UTF-8 -bootclasspath
   -cp "target/patched:$teavm:target/client.jar:$(cat target/libs.txt)" -sourcepath jre -d target/web $(find jre src -name '*.java')
 for d in java javax; do mv "target/web/$d" target/jre/; done
 all=$(tr ':' '\n' < target/libs.txt | grep -v -E '/(lombok|junit|hamcrest|error_prone|checker-qual|jsr305|j2objc|listenablefuture)[^/]*$')
-libs=$(echo "$all" | grep -v -E '/(flatlaf|gluegen|jogl)[^/]*$')
+libs=$(echo "$all" | grep -v -E '/(flatlaf|gluegen|jogl|jna)[^/]*$')
 java -Xmx2g -cp "target/tools:$teavm" Port "$lib" target/ported.jar "$(echo "$all" | paste -sd: -)" \
   target/jre,target/awt target/client.jar target/web $libs
 if [ tools/patch.py -nt target/patched ]; then # none yet, or of older patches

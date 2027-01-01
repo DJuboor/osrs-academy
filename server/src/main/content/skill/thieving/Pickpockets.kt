@@ -141,7 +141,7 @@ enum class Pickpockets(val ids: IntArray, val requiredLevel: Int, val low: Doubl
     FREMENNIK_CITIZEN(intArrayOf(1305, 1306, 1308, 1309, 1310, 1311, 1312, 1313, 1314, 2462), 45, 65.0, 240.0, 65.0, 2, 2, 5, WeightBasedTable.create(
        WeightedItem(Items.COINS_995,40,40,1.0,true)
     )),
-    BEARDED_BANDIT(intArrayOf(1880, 6174, 6388), 45, 50.0, 240.0, 65.0, 5,5,5, WeightBasedTable.create( // academy: 6388 is Pollnivneach's bearded bandit (The Feud); 1881 (no beard) is POLLNIVNIAN_BANDIT
+    BEARDED_BANDIT(intArrayOf(6174, 6388), 45, 50.0, 240.0, 65.0, 5,5,5, WeightBasedTable.create( // academy: 6388 is Pollnivneach's bearded bandit (The Feud); 1880 and 1881 (no beard) are POLLNIVNIAN_BANDIT
        WeightedItem(Items.ANTIPOISON4_2446,1,1,1.0),
        WeightedItem(Items.LOCKPICK_1523,1,1,2.0),
        WeightedItem(Items.COINS_995,1,1,4.0)
@@ -154,7 +154,7 @@ enum class Pickpockets(val ids: IntArray, val requiredLevel: Int, val low: Doubl
     KNIGHT_OF_ADROUGNE(intArrayOf(23, 26), 55, 50.0, 240.0, 84.3, 3,3,5, WeightBasedTable.create(
         WeightedItem(Items.COINS_995,50,50,1.0,true)
     )),
-    POLLNIVNIAN_BANDIT(intArrayOf(NPCs.BANDIT_1881), 55, 50.0, 240.0, 84.3, 5,5,5, WeightBasedTable.create( // academy: 2009's Pollnivnian bandit (no beard)
+    POLLNIVNIAN_BANDIT(intArrayOf(NPCs.BANDIT_1881, NPCs.BANDIT_1880), 55, 50.0, 240.0, 84.3, 5,5,5, WeightBasedTable.create( // academy: 2009's Pollnivnian bandit (no beard)
         WeightedItem(Items.COINS_995,50,50,1.0,true)
     )),
     YANILLE_WATCHMAN(intArrayOf(34), 65, 50.0, 240.0, 137.5, 3,3,5, WeightBasedTable.create(

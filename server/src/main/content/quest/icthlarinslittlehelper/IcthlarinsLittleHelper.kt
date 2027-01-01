@@ -1,7 +1,8 @@
 package content.quest.icthlarinslittlehelper
 
 import content.data.Quests
-import content.skill.summoning.Pet
+import content.quest.ratcatchers.Ratcatchers
+import content.skill.summoning.Pets
 import core.api.*
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
@@ -16,9 +17,9 @@ import org.rs09.consts.Components
  * breaking the spell. Between them you undo it: the Sphinx's riddle, the High Priest, the jar put back, the embalmer
  * and the carpenter, the Possessed Priest.
  *
- * Built by the content README's method for a quest with no 2004 script: steps, stage numbers and option labels are the OSRS
- * quest helper's (the stage is the cache's own varbit 418, complete at 26); ids and tiles are this world's cache and
- * map; the walkthrough is the 2009 wiki snapshot's. Dialogue is written from those, not copied from the game.
+ * The stage is the cache's own varbit 418 (complete at 26). Every conversation is the wikis' transcripts word for word
+ * ([IcthlarinTalk]); ids, animations, sounds and tiles are this world's cache, where all of the quest's own still are;
+ * what happens when is the live Old School game's, by its wiki, its quest helper and recordings of it.
  */
 @Initializable
 class IcthlarinsLittleHelper : Quest(Quests.ICTHLARINS_LITTLE_HELPER, 78, 77, 2, VARP, VARBIT, 0, 1, VARBIT_COMPLETE) {
@@ -34,9 +35,9 @@ class IcthlarinsLittleHelper : Quest(Quests.ICTHLARINS_LITTLE_HELPER, 78, 77, 2,
         const val VB_JAR = 397
         /** 1 hides a jar from the floor of the west chamber, in the order of [JARS]. */
         val VB_JAR_TAKEN = intArrayOf(404, 406, 407, 405)
-        /** 0 shows the High Priest in his temple; 1 while he is at the ceremony in the pyramid. */
+        /** 0 shows the High Priest in his temple; 1 from when the holy symbol is made until the ceremony is over. */
         const val VB_PRIEST_AWAY = 408
-        /** 0 shows the Wanderer at her tent; 2 and 3 show her in the east chamber. */
+        /** 0 shows the Wanderer at her tent (2 and 3 would show her in the east chamber: the scene brings its own). */
         const val VB_WANDERER = 415
         /** The 25 tiles of the door puzzle, row by row from the top left: 0 is the gold side. */
         const val VB_TILE = 420
@@ -82,6 +83,14 @@ class IcthlarinsLittleHelper : Quest(Quests.ICTHLARINS_LITTLE_HELPER, 78, 77, 2,
         const val ATTR_SOLUTION_START = "/save:icthlarin:tiles-start" // the same when the door was first looked at, for its reset
         const val ATTR_ANSWER = "/save:icthlarin:answer"           // the tiles still to turn in words, for the quick guide
         const val ATTR_SPHINX_CAT = "/save:icthlarin:sphinx-cat"   // the pet item the Sphinx is keeping after a wrong answer
+        const val ATTR_LOST_CAT = "/save:icthlarin:lost-cat"       // a wrong answer cost the player a cat
+        const val ATTR_MET_SPHINX = "/save:icthlarin:met-sphinx"
+        const val ATTR_BEGGED_SPHINX = "/save:icthlarin:begged-sphinx" // told of the first flashback, riddle not answered yet
+        const val ATTR_BEEN_IN = "/save:icthlarin:been-in"         // the cat has opened the door before
+        const val ATTR_COINS = "/save:icthlarin:coins"             // the pyramid's chest has been emptied
+        const val ATTR_TREASURE = "/save:icthlarin:treasure"       // finds in the sarcophagi so far
+        const val ATTR_KLENTER_GONE = "/save:icthlarin:klenter-gone" // Klenter has said his thanks
+        const val ATTR_STORY = "/save:icthlarin:story"             // how much of the story the cat has told, 0 to 2
         const val ATTR_CAT_SCENE = "/save:icthlarin:cat-scene"     // the cat has told its story
 
         const val CATSPEAK_AMULET = 4677
@@ -106,11 +115,12 @@ class IcthlarinsLittleHelper : Quest(Quests.ICTHLARINS_LITTLE_HELPER, 78, 77, 2,
         fun underway(player: Player) = stage(player) in STARTED until COMPLETE
 
         /** A kitten, cat, overgrown, wily, lazy or hell cat walking behind the player. */
-        fun hasCat(player: Player): Boolean {
-            val pet = player.familiarManager.familiar as? Pet ?: return false
-            val name = pet.name.lowercase()
-            return "cat" in name || "kitten" in name
-        }
+        fun catFollows(player: Player): Boolean = Ratcatchers.cat(player) != null
+        /** One at the player's heels or in the backpack: either will do for the Sphinx and the pyramid's door. */
+        fun hasCat(player: Player): Boolean = catFollows(player) || Ratcatchers.catItem(player) != null
+        /** That cat as an NPC, for its head in a conversation. */
+        fun catNpc(player: Player): Int = Ratcatchers.cat(player)?.id
+            ?: Ratcatchers.catItem(player)?.let { Pets.forId(it)?.getNpcId(it) } ?: 768
 
         /** Your jar's item, or 0 before the Wanderer has chosen one. */
         fun jar(player: Player): Int = getVarbit(player, VB_JAR).let { if (it in 1..4) JARS[it - 1] else 0 }
@@ -135,128 +145,149 @@ class IcthlarinsLittleHelper : Quest(Quests.ICTHLARINS_LITTLE_HELPER, 78, 77, 2,
             limitScrolling(player, ln, true)
             return
         }
-        if (stage == STARTED) {
-            line(player, "The Wanderer will show me a way into !!Sophanem?? if I", ln++)
-            line(player, "bring her a !!tinderbox?? and a !!full waterskin??.", ln++)
-        } else {
-            line(player, "I gave the Wanderer a tinderbox and a waterskin. The", ln++, true)
-            line(player, "next thing I knew I was in Sophanem, hours later.", ln++, true)
-            ln++
-        }
-        if (stage == HYPNOTISED) {
-            line(player, "I should enter the !!rock?? north-east of her tent.", ln++)
-        }
+        // The journal of the live Old School game, as far as it is on record (up to the ceremony's preparations); the
+        // rest follows its wording.
+        fun part(done: Boolean, vararg text: String) { text.forEach { line(player, it, ln++, done) } }
+        part(stage >= AWOKE,
+            "I spoke to a !!Wanderer?? in her camp north of the locked down",
+            "city of !!Sophanem??, but she didn't take kindly to the presence",
+            "of my !!Cat??. In return for me putting it away, she promised to",
+            "tell me about a !!Secret Passage?? into the city.")
+        if (stage < AWOKE) part(false, "", "She asked me to bring her a full !!Waterskin?? and a !!Tinderbox??.")
         if (stage == AWOKE) {
-            line(player, "I woke outside the !!pyramid?? in the south of Sophanem with", ln++)
-            line(player, "a !!canopic jar?? I cannot put down. Perhaps touching the", ln++)
-            line(player, "pyramid's !!door?? will help me remember.", ln++)
+            part(false,
+                "I woke up outside a !!Pyramid?? in the city of !!Sophanem?? with a",
+                "strange !!Burial Jar?? in my possession. I have no memory of how",
+                "I obtained it or how I got there, but a nearby !!Ghost?? seems",
+                "very angry with me. The last thing I remember was speaking to")
+            if (getAttribute(player, ATTR_MET_SPHINX, false)) part(false,
+                "the !!Wanderer?? outside the city. Along with my !!Cat??, I spoke to",
+                "the !!Sphinx??, a strange cat-like creature living in the city. She",
+                "suggested I look around for something that could remind me",
+                "what happened.")
+            else part(false,
+                "the !!Wanderer?? outside the city. I need to try and work out what",
+                "happened to me.")
         }
+        if (stage > AWOKE) part(true,
+            "I woke up outside a Pyramid in the city of Sophanem with a",
+            "strange Burial Jar in my possession. I had no memory of how I",
+            "obtained it or how I got there, but a nearby Ghost seemed",
+            "very angry with me. The last thing I remembered was speaking",
+            "to the Wanderer outside the city.")
         if (stage == FLASHBACK_1) {
-            line(player, "I remember going into the pyramid. I should follow the", ln++)
-            line(player, "passage to the !!pit??, jump it, and open the !!west door?? by", ln++)
-            line(player, "turning all its tiles to their gold side.", ln++)
+            part(false, "I touched the door to the !!Pyramid??, and I experienced a")
+            if (PyramidMemory.inMemory(player)) part(false, "!!Flashback??. Hopefully this can help me work out what", "happened.")
+            else part(false, "!!Flashback??. I should touch the door again to try and work out", "what happened.")
         }
-        if (stage > FLASHBACK_1) {
-            line(player, "I remembered breaking into the pyramid's burial chamber.", ln++, true)
-            ln++
-        }
-        if (stage == SEE_SPHINX) {
-            line(player, "I should ask the !!Sphinx?? in Sophanem for help. She will", ln++)
-            line(player, "only deal with me if my !!cat?? is with me.", ln++)
-        }
-        if (stage > SEE_SPHINX) {
-            line(player, "I answered the Sphinx's riddle and she gave me a token.", ln++, true)
-            ln++
-        }
-        if (stage == SEE_PRIEST) {
-            line(player, "I should take the !!Sphinx's token?? to the !!High Priest?? in", ln++)
-            line(player, "the temple in the south-west of Sophanem.", ln++)
-        }
-        if (stage in RETURN_JAR..GUARDIAN_DEAD) {
-            line(player, "The High Priest says the jar holds part of !!Klenter??, the", ln++)
-            line(player, "last high priest, and must go back to the !!burial chamber??.", ln++)
-            when (stage) {
-                RETURN_JAR -> {
-                    line(player, "I should go into the pyramid with my !!cat?? and cross", ln++)
-                    line(player, "the !!pit??.", ln++)
-                }
-                FLASHBACK_2 -> line(player, "I remember the !!west chamber??: my jar is in it.", ln++)
-                GUARDIAN -> line(player, "The jar's !!guardian?? stands in my way.", ln++)
+        if (stage == SEE_SPHINX) part(false,
+            "I touched the door to the !!Pyramid??, and I experienced a",
+            "!!Flashback?? of me going inside to steal something. It seems I",
+            "was hypnotised to do so, likely by the !!Wanderer??. I should",
+            "discuss this with the !!Sphinx??.")
+        if (stage > SEE_SPHINX) part(true,
+            "I touched the door to the Pyramid, and I experienced a",
+            "Flashback of me going inside to steal something. It seems I",
+            "was hypnotised to do so, likely by the Wanderer.")
+        if (stage == SEE_PRIEST) part(false,
+            "Along with my !!Cat??, I spoke to the !!Sphinx??, a strange cat-like",
+            "creature living in !!Sophanem??. She told me that the !!Pyramid?? is",
+            "the resting place for !!Klenter??, a former !!High Priest of Icthlarin??,",
+            "and that it is his ghost which is now angry with me. She also",
+            "suggested that the !!Burial Jar?? I woke up with is likely the thing I",
+            "stole from within. To put things right, she suggested I speak",
+            "with the new !!High Priest of Icthlarin?? in the south west corner",
+            "of the city. To get him to talk to me, I'll need to give him a",
+            "!!Token?? from the !!Sphinx??.")
+        if (stage > SEE_PRIEST) part(true,
+            "Along with my Cat, I spoke to the Sphinx, a strange cat-like",
+            "creature living in Sophanem. She told me that the Pyramid was",
+            "the resting place for Klenter, a former High Priest of Icthlarin,",
+            "and that it was his ghost which was angry with me. She also",
+            "suggested that the Burial Jar I woke up with was likely the",
+            "thing I stole from within.")
+        if (stage == RETURN_JAR) part(false,
+            "Following advice from the !!Sphinx??, I spoke with the new !!High??",
+            "!!Priest of Icthlarin?? in !!Sophanem??. He told me I could put things",
+            "right by returning the !!Burial Jar?? I stole to the !!Pyramid??. He also",
+            "told me that I'd need my !!Cat?? with me to enter the !!Pyramid?? due",
+            "to them being guardians against the !!Devourer??, the !!Menaphite??",
+            "!!Goddess of Destruction??.")
+        if (stage > RETURN_JAR) part(true,
+            "Following advice from the Sphinx, I spoke with the new High",
+            "Priest of Icthlarin in Sophanem. He told me I could put things",
+            "right by returning the Burial Jar I stole to the Pyramid. He also",
+            "told me that I'd need my Cat with me to enter the Pyramid, due",
+            "to them being guardians against the Devourer, the Menaphite",
+            "Goddess of Destruction.")
+        if (stage in FLASHBACK_2..GUARDIAN_DEAD) part(false,
+            "When I entered the !!Pyramid??, I experienced another !!Flashback??.",
+            "Perhaps this will give me more information on how I stole the",
+            "!!Burial Jar??.")
+        if (stage in FLASHBACK_2_OVER..DOOR_OPEN) part(false,
+            "When I entered the !!Pyramid??, I experienced another !!Flashback??",
+            "of me stealing the !!Burial Jar?? from a room within. I need to go",
+            "back to that room and drop the !!Burial Jar?? where it belongs.")
+        if (stage > DOOR_OPEN) part(true,
+            "When I entered the Pyramid, I experienced another Flashback",
+            "of me stealing the Burial Jar from a room within. I returned to",
+            "that room and put the Burial Jar back.")
+        if (stage == JAR_RETURNED) part(false, "I should let the !!High Priest?? know that it's done.")
+        if (stage == PREPARE) {
+            part(false,
+                "I returned to the !!High Priest??, and he asked me to help prepare",
+                "for a !!Ceremony?? to reconsecrate the !!Pyramid??. To do so, he",
+                "suggested I speak with the !!Embalmer?? and the !!Carpenter?? within",
+                "the city.", "")
+            when {
+                embalmerDone(player) -> part(true, "I gave the Embalmer some Salt, some Tree Sap and some Linen", "for the Ceremony.")
+                !getAttribute(player, ATTR_MET_EMBALMER, false) -> part(false, "I need to speak to the !!Embalmer?? and see what he needs.")
                 else -> {
-                    line(player, "The guardian is dead. I should take the !!jar?? and", ln++)
-                    line(player, "jump back over the !!pit??.", ln++)
+                    part(false, "The !!Embalmer?? needs these for the !!Ceremony??:")
+                    line(player, "Some !!Salt??", ln++, getAttribute(player, ATTR_SALT, false))
+                    line(player, "Some !!Tree Sap??", ln++, getAttribute(player, ATTR_SAP, false))
+                    line(player, "Some !!Linen??", ln++, getAttribute(player, ATTR_LINEN, false))
                 }
             }
-        }
-        if (stage == FLASHBACK_2_OVER) {
-            line(player, "I remembered taking the jar. I should put it back: the", ln++)
-            line(player, "!!west door's?? tiles need turning to gold again.", ln++)
-        }
-        if (stage == DOOR_OPEN) {
-            line(player, "The west door is open. I should !!drop the jar?? in the", ln++)
-            line(player, "chamber, where it stood.", ln++)
-        }
-        if (stage > DOOR_OPEN) {
-            line(player, "I put the canopic jar back in the burial chamber.", ln++, true)
             ln++
+            when {
+                getAttribute(player, ATTR_LOGS, false) && embalmerDone(player) -> part(false, "The !!Carpenter?? should have finished the !!Holy Symbol??.")
+                getAttribute(player, ATTR_LOGS, false) -> part(false, "The !!Carpenter?? is working on a !!Holy Symbol??.")
+                getAttribute(player, ATTR_MET_CARPENTER, false) -> part(false, "The !!Carpenter?? needs some !!Willow Logs?? for a !!Holy Symbol??.")
+                else -> part(false, "I need to speak to the !!Carpenter?? and see what he needs.")
+            }
         }
-        if (stage == JAR_RETURNED) {
-            line(player, "I should tell the !!High Priest??.", ln++)
-        }
-        if (stage == PREPARE) {
-            line(player, "The High Priest wants Klenter's burial finished. I should", ln++)
-            line(player, "help the !!Embalmer?? south of the temple, who needs:", ln++)
-            line(player, "!!Linen?? (Raetul sells it in the east of the city)", ln++, getAttribute(player, ATTR_LINEN, false))
-            line(player, "!!Salt?? (a bag, or dry lake water in the sun trap)", ln++, getAttribute(player, ATTR_SALT, false))
-            line(player, "A !!bucket of sap??", ln++, getAttribute(player, ATTR_SAP, false))
-            line(player, "and the !!Carpenter?? in the east of the city, who needs:", ln++)
-            line(player, "!!Willow logs??", ln++, getAttribute(player, ATTR_LOGS, false))
-        }
-        if (stage > PREPARE) {
-            line(player, "The Embalmer and the Carpenter have what they need,", ln++, true)
-            line(player, "and the Carpenter gave me a holy symbol.", ln++, true)
-            ln++
-        }
-        if (stage == HAVE_SYMBOL) {
-            line(player, "I should take the !!holy symbol?? and my !!cat?? over the pit", ln++)
-            line(player, "to the !!east chamber?? of the pyramid.", ln++)
-        }
-        if (stage == FLASHBACK_3) {
-            line(player, "I remember carrying an !!unholy symbol?? in here. I used it", ln++)
-            line(player, "on a !!sarcophagus??...", ln++)
-        }
-        if (stage == DEFILED) {
-            line(player, "I remember what I did. I should !!leave the chamber??.", ln++)
-        }
-        if (stage == FLASHBACK_3_OVER) {
-            line(player, "I should not have done that! I must cross the !!pit?? again", ln++)
-            line(player, "and reach the !!east chamber?? before the ceremony.", ln++)
-        }
-        if (stage in POSSESSED until PRIEST_DEAD) {
-            line(player, "The Wanderer is !!Amascut??, the Devourer. She has taken", ln++)
-            line(player, "one of the priests: I must defeat the !!Possessed Priest??.", ln++)
-        }
-        if (stage >= PRIEST_DEAD) {
-            line(player, "I defeated the Possessed Priest and saved the ceremony.", ln++, true)
-            ln++
-        }
-        if (stage == PRIEST_DEAD) {
-            line(player, "I should talk to the !!High Priest?? in the chamber.", ln++)
-        }
-        if (stage == LEAVE_CHAMBER) {
-            line(player, "I should !!leave the chamber??.", ln++)
-        }
-        if (stage == FLASHBACK_4) {
-            line(player, "One memory is left: someone met me on my way out of", ln++)
-            line(player, "the pyramid. I should go to the !!ladder??.", ln++)
-        }
-        if (stage == FREED) {
-            line(player, "Icthlarin broke the Devourer's hold on me. I should see", ln++)
-            line(player, "the !!High Priest?? in his temple.", ln++)
-        }
+        if (stage > PREPARE) part(true,
+            "I returned to the High Priest, and he asked me to help prepare",
+            "for a Ceremony to reconsecrate the Pyramid. I helped the",
+            "Embalmer, and the Carpenter made me a Holy Symbol.")
+        if (stage == HAVE_SYMBOL) part(false,
+            "The !!High Priest?? will be down in the !!Pyramid?? by now. I should",
+            "take my !!Cat?? and the !!Holy Symbol?? to him.")
+        if (stage in FLASHBACK_3..DEFILED) part(false,
+            "On my way to the !!Ceremony??, I experienced another !!Flashback??.",
+            "I need to find out what else I did in the !!Pyramid??.")
+        if (stage > DEFILED) part(true,
+            "On my way to the Ceremony, I experienced another Flashback",
+            "of me hiding an Unholy Symbol in the eastern chamber.")
+        if (stage == FLASHBACK_3_OVER) part(false,
+            "The !!Wanderer?? is going to attack the !!Ceremony??! I need to warn",
+            "the !!High Priest?? in the eastern chamber.")
+        if (stage in POSSESSED until PRIEST_DEAD) part(false,
+            "The !!Wanderer?? is really the !!Devourer??! She has possessed one",
+            "of the priests. I must defeat the !!Possessed Priest??.")
+        if (stage >= PRIEST_DEAD) part(true,
+            "The Wanderer was really the Devourer. She possessed one of",
+            "the priests, but I defeated him and the Ceremony was saved.")
+        if (stage == PRIEST_DEAD) part(false, "I should speak to the !!High Priest?? in the eastern chamber.")
+        if (stage in LEAVE_CHAMBER..FLASHBACK_4) part(false, "The !!High Priest?? asked me to join him back up in the city.")
+        if (stage == FREED) part(false,
+            "In one last !!Flashback??, !!Icthlarin?? freed me from the !!Devourer??'s",
+            "control. I should speak to the !!High Priest?? in !!Sophanem??.")
         if (stage >= COMPLETE) {
-            line(player, "The High Priest thanked me and gave me a catspeak", ln++, true)
-            line(player, "amulet. Sophanem is open to me.", ln++, true)
+            part(true,
+                "In one last Flashback, Icthlarin freed me from the Devourer's",
+                "control. The High Priest thanked me for all I'd done.")
             ln++
             line(player, "!!QUEST COMPLETE!", ln++)
         }
@@ -278,6 +309,8 @@ class IcthlarinsLittleHelper : Quest(Quests.ICTHLARINS_LITTLE_HELPER, 78, 77, 2,
         rewardXP(player, Skills.AGILITY, 4000.0)
         rewardXP(player, Skills.WOODCUTTING, 4000.0)
         addItemOrDrop(player, CATSPEAK_AMULET)
+        // nothing of the quest's is any use now
+        for (id in JARS + intArrayOf(HOLY_SYMBOL, UNHOLY_SYMBOL, SPHINX_TOKEN)) while (removeItem(player, id)) { /* every copy */ }
     }
 
     /** Quest.start would set stage 10; this quest's stages are its varbit's values, so it starts at 1. */
@@ -287,21 +320,17 @@ class IcthlarinsLittleHelper : Quest(Quests.ICTHLARINS_LITTLE_HELPER, 78, 77, 2,
 
     /**
      * What the cache draws from: the stage (the ceremony's High Priest at 19 to 24, its priests to 25, Icthlarin at
-     * 24), the rock's Enter option once hypnotised, the High Priest away from his temple during the ceremony, the
-     * Wanderer in the east chamber while she shows herself and gone from her tent afterwards, Klenter's ghost while
-     * his remains are astray, and your jar missing from the chamber floor while you carry it.
+     * 24), the rock's Enter option once hypnotised, the High Priest away from his temple for the ceremony, the
+     * Wanderer gone from her tent once she has shown herself, Klenter's ghost until he has said his thanks, and your
+     * jar missing from the chamber floor while you carry it.
      */
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         setVarbit(player, VARBIT, if (stage >= COMPLETE) VARBIT_COMPLETE else stage, true)
         setVarbit(player, VB_ROCK, if (stage >= HYPNOTISED) 1 else 0, true)
-        setVarbit(player, VB_PRIEST_AWAY, if (stage in FLASHBACK_3_OVER..FLASHBACK_4) 1 else 0, true)
-        setVarbit(player, VB_WANDERER, when {
-            stage == FLASHBACK_3_OVER || stage == POSSESSED -> 2
-            stage > POSSESSED -> 1
-            else -> 0
-        }, true)
-        setVarbit(player, VB_KLENTER, if (stage in AWOKE until JAR_RETURNED) 1 else 0, true)
+        setVarbit(player, VB_PRIEST_AWAY, if (stage in HAVE_SYMBOL..FLASHBACK_4) 1 else 0, true)
+        setVarbit(player, VB_WANDERER, if (stage >= FLASHBACK_3_OVER) 1 else 0, true)
+        setVarbit(player, VB_KLENTER, if (stage >= AWOKE && !getAttribute(player, ATTR_KLENTER_GONE, false)) 1 else 0, true)
         val mine = getVarbit(player, VB_JAR)
         val carried = stage in AWOKE..DOOR_OPEN && (stage !in FLASHBACK_2..GUARDIAN_DEAD || getAttribute(player, ATTR_JAR_HELD, false))
         for (i in VB_JAR_TAKEN.indices) setVarbit(player, VB_JAR_TAKEN[i], if (carried && mine == i + 1) 1 else 0, true)

@@ -21,6 +21,7 @@ import static core.api.ContentAPIKt.hasRequirement;
 import static core.api.ContentAPIKt.playAudio;
 
 import java.awt.*;
+import java.util.function.IntUnaryOperator;
 
 /**
  * Handles door actions.
@@ -101,6 +102,20 @@ public final class DoorActionHandler {
 	}
 
 	public static boolean handleAutowalkDoorWithLocation(final Entity entity, final Scenery object, final Location endLocation) {
+		return walkThrough(entity, object, endLocation, id -> id, true);
+	}
+
+	/**
+	 * academy: walks through a door that shuts again behind whoever goes through it, as [handleAutowalkDoorWithLocation] does, for a
+	 * door with an open form of its own: a door whose model has the wall round it in it would else swing the wall as well.
+	 * @param entity who goes through.
+	 * @param object the door.
+	 * @param endLocation where to.
+	 * @param openId the id of a shut leaf's open form, by the shut leaf's id.
+	 * @param shutSound whether the door is heard to shut.
+	 * @return {@code False} if the door is in use.
+	 */
+	public static boolean walkThrough(final Entity entity, final Scenery object, final Location endLocation, final IntUnaryOperator openId, final boolean shutSound) {
 		if (object.getCharge() == IN_USE_CHARGE) {
 			return false;
 		}
@@ -119,7 +134,7 @@ public final class DoorActionHandler {
 				playAudio(entity.asPlayer(), Sounds.GATE_CLOSE_66, 60);
 			} else {
 				playAudio(entity.asPlayer(), Sounds.DOOR_OPEN_62);
-				playAudio(entity.asPlayer(), 60, 60);
+				if (shutSound) playAudio(entity.asPlayer(), 60, 60);
 			}
 			entity.asPlayer().logoutListeners.put("autowalk", player -> {
 				player.setLocation(loc);
@@ -131,7 +146,7 @@ public final class DoorActionHandler {
 			@Override
 			public boolean pulse() {
 				if (!opened) {
-					open(object, second, object.getId(), second == null ? -1 : second.getId(), false, 2, false);
+					open(object, second, openId.applyAsInt(object.getId()), second == null ? -1 : openId.applyAsInt(second.getId()), false, 2, false);
 					entity.getWalkingQueue().reset();
 					entity.getWalkingQueue().addPath(endLocation.getX(), endLocation.getY());
 					opened = true;

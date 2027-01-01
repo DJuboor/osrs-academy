@@ -213,7 +213,6 @@ class ZaryteCrossbowSpecial : RangeSwingHandler(), Plugin<Any> {
             state.maximumHit = -1 // missed: no effect
             state.estimatedHit = 0
         }
-        useAmmo(player, state, victim.location)
         return 1 + Math.ceil(player.location.getDistance(victim.location) * 0.3).toInt()
     }
 

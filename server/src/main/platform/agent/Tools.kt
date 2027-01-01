@@ -846,6 +846,7 @@ object Tools {
                 "osrs_run_energy" to core.ServerConstants.OSRS_RUN_ENERGY, "dg_start_one_set" to core.ServerConstants.DG_START_ONE_SET, "shop_prices_from_value" to core.ServerConstants.SHOP_PRICES_FROM_VALUE,
                 "tasks_in_person" to core.ServerConstants.TASKS_IN_PERSON, // the wiki's pages on gems, rings and helmets follow it
                 "item_values" to platform.market.Values.version, "alch_payout_cap" to platform.market.BotMarket.PAYOUT_CAP,
+                "early_bosses" to core.ServerConstants.EARLY_BOSSES, // the wiki's pages on the six bosses follow it
                 // the preset (data/academy/presets.json): every dial in force, those the config overrides, those not used yet
                 "preset" to platform.scaling.Preset.name, "dials" to platform.scaling.Preset.dials, "overrides" to platform.scaling.Preset.overrides, "planned" to platform.scaling.Preset.planned, "preset_source" to platform.scaling.Preset.source,
                 "pace" to platform.scaling.Scaling.let { s -> mapOf("levelling" to s.levelling, "playing" to s.playing, "per_action" to s.perAction) })

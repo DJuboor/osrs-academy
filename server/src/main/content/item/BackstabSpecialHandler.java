@@ -60,9 +60,10 @@ public final class BackstabSpecialHandler extends MeleeSwingHandler implements P
 		}
         state.setStyle(CombatStyle.MELEE);
 		int hit = 0;
-		if (!victim.getProperties().getCombatPulse().isAttacking() || isAccurateImpact(entity, victim, CombatStyle.MELEE)) {
+		if (!victim.getImpactHandler().lastHurtBy(entity) /* academy: an "unsuspecting" target, as in OSRS */ || isAccurateImpact(entity, victim, CombatStyle.MELEE)) {
 			hit = RandomFunction.random(calculateHit(entity, victim, 1.0) + 1);
-			victim.getSkills().updateLevel(Skills.DEFENCE, -hit, 0);
+			if (victim.getSkills().getLevel(Skills.DEFENCE) >= victim.getSkills().getStaticLevel(Skills.DEFENCE)) // academy: only Defence nothing has lowered yet, as in OSRS
+				victim.getSkills().updateLevel(Skills.DEFENCE, -hit, 0);
 		}
 		state.setEstimatedHit(hit);
 		return 1;

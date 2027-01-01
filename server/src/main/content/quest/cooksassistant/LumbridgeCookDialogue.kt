@@ -155,10 +155,10 @@ class LumbridgeCookDialogue (player: Player? = null) : DialoguePlugin(player){
             }
 
             100 ->
-                if (!player.getAttribute("cooks_assistant:milk_submitted", false) && player.inventory.contains(MILK, 1)) {
+                if (!player.getAttribute("cooks_assistant:milk_submitted", false) && content.boss.early.MilkBucket.has(player, MILK)) {
                     player.setAttribute("/save:cooks_assistant:milk_submitted", true).also {
                         player(FacialExpression.HAPPY, "Here's a bucket of milk.")
-                        player.inventory.remove(Item(MILK))
+                        if (!player.inventory.remove(Item(MILK))) content.boss.early.MilkBucket.take(player, MILK)
                         gave = true
                         stage = 100
                     }

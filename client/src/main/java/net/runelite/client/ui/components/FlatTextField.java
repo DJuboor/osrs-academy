@@ -28,11 +28,14 @@ package net.runelite.client.ui.components;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.event.ActionListener;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import javax.swing.text.Document;
 import lombok.Getter;
@@ -92,6 +95,41 @@ public class FlatTextField extends JPanel
 			{
 				setBackground(backgroundColor);
 			}
+		});
+	}
+
+	/**
+	 * academy: a click into the box, and Enter, select its number, so what is typed next takes its place: 70 typed at the
+	 * end of 51 was 5170, level 126.
+	 */
+	public void selectOnEntry()
+	{
+		final boolean[] entered = {false};
+		textField.addFocusListener(new FocusAdapter()
+		{
+			@Override
+			public void focusGained(FocusEvent e)
+			{
+				entered[0] = true;
+				textField.selectAll();
+			}
+		});
+		textField.addMouseListener(new MouseAdapter()
+		{
+			@Override
+			public void mouseReleased(MouseEvent e)
+			{
+				if (entered[0]) // the hand moved a little during the click
+				{
+					textField.selectAll();
+				}
+				entered[0] = false;
+			}
+		});
+		textField.addActionListener(e ->
+		{
+			entered[0] = true;
+			SwingUtilities.invokeLater(textField::selectAll); // after the others have put the number in
 		});
 	}
 
