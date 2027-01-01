@@ -5,7 +5,8 @@ import core.game.node.item.Item
 
 class NPCDropTable : WeightBasedTable() {
     private val charmDrops = WeightBasedTable()
-    private val tertiaryDrops = WeightBasedTable()
+    /** academy: read by the game feed for a tertiary drop's chance (pets, the cowbell amulet). */
+    val tertiaryDrops = WeightBasedTable()
 
     fun addToCharms(element: WeightedItem): Boolean {
         return charmDrops.add(element)

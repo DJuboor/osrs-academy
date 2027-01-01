@@ -1,5 +1,6 @@
 package tests
 
+import MockSession
 import TestUtils
 import core.api.getAttribute
 import core.api.openDialogue
@@ -177,6 +178,39 @@ class NexTest {
         player.equipment.replace(Item(NexIds.TORVA_HELM), 0)
         player.equipment.replace(Item(4675), 3)
         assertEquals(2, Prison.zarosianWorn(player))
+    }
+
+    @Test fun nexsHitsCryOnlyWhenTheyHurt() {
+        TestUtils.getMockPlayer("nex-sounds").use { p ->
+            p.location = Location.create(2925, 5203, 0)
+            p.properties.isRetaliating = false
+            for (i in 0..23) p.skills.setStaticLevel(i, 99)
+            TestUtils.advanceTicks(2, false)
+            fun sounds(): List<Int> {
+                core.net.packet.PacketWriteQueue.flush()
+                val got = (p.session as MockSession).receivedPackets
+                return got.map { it.payload }.filter { it.size == 6 && (it[0].toInt() and 0xff) == 172 }.map { ((it[1].toInt() and 0xff) shl 8) or (it[2].toInt() and 0xff) }.also { got.clear() }
+            }
+            sounds(); repeat(8) { core.api.playHurtAudio(p) }
+            val cries = sounds().toSet()
+            assertTrue(cries.isNotEmpty())
+            val nex = NPC(NexIds.NEX, p.location.transform(1, 0, 0))
+            for (style in core.game.node.entity.combat.CombatStyle.values()) for (delay in 0..2) {
+                fun hit(max: Int): Pair<Int, List<Int>> {
+                    p.skills.lifepoints = 99; sounds()
+                    val d = NexFight.hit(nex, p, max, style, 0.0, delay, accuracy = false)
+                    TestUtils.advanceTicks(delay + 1, false)
+                    return d to sounds()
+                }
+                hit(0).let { (d, heard) -> assertEquals(0, d); assertTrue(heard.none { it in cries }, "$style $delay: $heard") }
+                repeat(5) { hit(40).let { (d, heard) -> assertEquals(if (d > 0) 1 else 0, heard.count { it in cries }, "$style $delay, $d: $heard") } }
+            }
+            // and her swing itself leaves the combat's own cry out
+            nex.init()
+            val state = BattleState(nex, p)
+            try { content.boss.nex.NexSwing.swing(nex, p, state) } finally { nex.clear() }
+            assertEquals(0, state.estimatedHit)
+        }
     }
 
     @Test fun aTeamFightsNexTogether() {

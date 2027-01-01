@@ -89,7 +89,15 @@ Off-hand drygore *
 Malevolent *
 Merciless kiteshield
 Vengeful kiteshield
+# the early game's and the Wilderness's bosses
+Hill giant club
+Bryophyta's essence
+Odium shard *
+Malediction shard *
 # pets
+Beef
+Scorpia's offspring
+Pet chaos elemental
 Nexling
 Pet snakeling
 Phoenix eggling
@@ -123,6 +131,11 @@ Void ranger helm
 Void melee helm
 
 [notable]
+Mooleta
+Bottomless milk bucket (empty)
+Cow slippers
+Cowbell amulet
+Fedora
 Godsword shard *
 Kbd heads
 Kq head

@@ -171,11 +171,12 @@ class GameFeed : LoginListener, LogoutListener, TickListener {
             try { RareDropTable::class.java.getDeclaredField("TABLE").apply { isAccessible = true }.get(null) as? WeightBasedTable } catch (_: Throwable) { null }
         }
 
-        /** The chance that a kill of [npc] drops [item]: on its own table, else through the rare drop table; over
+        /** The chance that a kill of [npc] drops [item]: on its own table or its tertiary one, else through the rare drop table; over
          *  [rolls] rolls (a superior's three). 0 when its table does not say (a drop its code adds). */
         @JvmStatic fun killChance(npc: NPC?, item: Int, rolls: Int = 1): Double {
             val table = try { npc?.definition?.dropTables?.table } catch (_: Exception) { null } ?: return 0.0
             var p = share(table, item)
+            if (p <= 0.0) p = share(table.tertiaryDrops, item)
             if (p <= 0.0) {
                 val rare = rareTable
                 val slot = share(table, WeightBasedTable.SLOT_RDT)

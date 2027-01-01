@@ -67642,7 +67642,7 @@
     "tertiary": [
       {
         "minAmount": "1",
-        "weight": "974000.0",
+        "weight": "947333.3333333334",
         "id": "0",
         "maxAmount": "1"
       },
@@ -67656,6 +67656,12 @@
         "minAmount": "1",
         "weight": "1000.0",
         "id": "16736",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "26666.666666666668",
+        "id": "16744",
         "maxAmount": "1"
       }
     ]

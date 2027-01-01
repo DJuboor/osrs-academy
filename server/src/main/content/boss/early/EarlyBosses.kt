@@ -2,11 +2,13 @@ package content.boss.early
 
 import content.boss.BossHits
 import core.ServerConstants
+import core.api.playHurtAudio
 import core.api.getSlayerTask
 import core.api.utils.PlayerCamera
 import core.api.runWorldTask
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
+import core.game.node.entity.combat.ArmourBlockAudio
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.InteractionType
 import core.game.node.entity.combat.MagicSwingHandler
@@ -92,10 +94,20 @@ object EarlyBosses {
         return if (protects(p, style)) (hit * through).toInt() else hit
     }
 
-    /** Lands [hit] on [p] in [delay] ticks, if both still stand and [still] holds then. */
+    /**
+     * Lands [hit] on [p] in [delay] ticks, if both still stand and [still] holds then, with the sound of it: a cry for a
+     * hit that hurts, the block of what is worn for a melee or ranged one of nothing (CombatPulse's own, which these skip).
+     */
     fun land(npc: NPC, p: Player, style: CombatStyle?, hit: Int, delay: Int, max: Int, still: () -> Boolean = { true }) {
-        runWorldTask(delay) { if (p.isActive && p.skills.lifepoints > 0 && still()) BossHits.strike(npc, p, style, hit, 0, max) }
+        runWorldTask(delay) {
+            if (!p.isActive || p.skills.lifepoints <= 0 || !still()) return@runWorldTask
+            if (hit > 0) playHurtAudio(p) else if (style == CombatStyle.MELEE || style == CombatStyle.RANGE) ArmourBlockAudio.play(p)
+            BossHits.strike(npc, p, style, hit, 0, max)
+        }
     }
+
+    /** The Prayer experience of the bones that can't be picked up, buried where they lie or crushed; 0 for any others. */
+    @JvmStatic fun bonesXp(id: Int): Double = when (id) { GIANT_BONES -> 150.0; BULL_BONES -> 40.0; else -> 0.0 }
 
     /** OSRS's combat shake, for a tick. */
     fun shake(p: Player) {
@@ -135,7 +147,7 @@ abstract class BossSwing : MagicSwingHandler() {
         val npc = entity as? NPC ?: return -1
         val p = victim as? Player ?: return -1
         attack(npc, p)
-        state?.estimatedHit = -1
+        state?.estimatedHit = 0 // [land] does the hits and their sounds; anything but 0 here cries out at every swing
         return 1
     }
 

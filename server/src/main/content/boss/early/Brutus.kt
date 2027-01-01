@@ -2,6 +2,7 @@ package content.boss.early
 
 import content.boss.early.EarlyBosses.anim
 import content.boss.early.EarlyBosses.beside
+import content.boss.early.EarlyBosses.distance
 import content.boss.early.EarlyBosses.land
 import content.boss.early.EarlyBosses.nearest
 import content.boss.early.EarlyBosses.oneIn
@@ -26,6 +27,7 @@ import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.build.DynamicRegion
+import core.game.world.map.path.Path
 import core.game.world.map.path.Pathfinder
 import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneBorders
@@ -41,7 +43,7 @@ import kotlin.math.sign
 
 /**
  * Brutus, the bull of Lumbridge's cow field, as OSRS's. His pen's gate lets him out into a private copy of the field,
- * which the south-west gate leaves; he comes back [RETURNS] ticks after each death ([RINGS] with the cowbell amulet rung),
+ * which the south-west gate leaves, and so does running up to it or out of the fence; he comes back [RETURNS] ticks after each death ([RINGS] with the cowbell amulet rung),
  * and a death there loses nothing. Two blows, a special, two blows: the special is a charge or three stomps in turn, the
  * first of them by chance. Nobody's prayer helps against either; both can be stepped out of.
  */
@@ -51,7 +53,9 @@ object Brutus {
     const val SPECIAL_MAX = 19
     const val WINDUP = 4
     const val STOMP_APART = 8
-    const val OUT_OF_REACH = 21
+    /** Ticks out of his reach before he charges through what is between, or goes round it (OSRS's 15). */
+    const val OUT_OF_REACH = 15
+    private const val ROUND = 30
     private const val RUSH = 14726
     private const val WINDED = 14727
     private const val BLOW = 14730
@@ -78,7 +82,7 @@ object Brutus {
             if (busy) return
             last = GameWorld.ticks
             if (turn++ % 5 != 2) { blow(npc, p); return }
-            val rush = charges && room(npc.location, direction(npc.location, p.location)) >= LEAST
+            val rush = charges && rush(npc.location, direction(npc.location, p.location), 4) >= LEAST
             charges = !rush
             if (rush) charge(npc, p) else stomp(npc, p, 3)
         }
@@ -86,28 +90,48 @@ object Brutus {
         /** Out of his reach too long: he charges, or gets his breath and walks round. */
         fun tick(npc: NPC, p: Player) {
             if (busy || !alive(npc)) return
-            if (beside(npc, p)) { last = max(last, GameWorld.ticks - OUT_OF_REACH + 1); return }
+            if (beside(npc, p)) { last = GameWorld.ticks; return }
             if (GameWorld.ticks - last < OUT_OF_REACH) return
             last = GameWorld.ticks
-            if (room(npc.location, direction(npc.location, p.location)) >= LEAST) { charges = false; charge(npc, p); return }
+            if (distance(npc, p) <= 1) { stomp(npc, p, 1); return } // at a corner, or something low between: OSRS's since March 2026
+            if (rush(npc.location, direction(npc.location, p.location), 4) >= LEAST) { charges = false; charge(npc, p); return }
             sendChat(npc, "*huff*")
             npc.animate(anim(WINDED))
             hold(npc)
-            Pathfinder.find(npc, p.location, true, Pathfinder.SMART).walk(npc)
-            submitWhile(npc, 10) { !npc.walkingQueue.isMoving && !npc.walkingQueue.hasPath() }
+            round(npc, p)
         }
 
-        private fun submitWhile(npc: NPC, most: Int, done: () -> Boolean) {
-            val till = GameWorld.ticks + most
-            GameWorld.Pulser.submit(object : Pulse(2) {
+        /** Walks round what is between them, after [p] as they move, till he reaches them or has gone [ROUND] ticks. */
+        private fun round(npc: NPC, p: Player) {
+            val till = GameWorld.ticks + ROUND
+            var after: Location? = null
+            fun step(): Boolean {
+                if (beside(npc, p) || GameWorld.ticks >= till) return false
+                if (after != p.location) {
+                    after = p.location
+                    val way = way(npc, p) ?: return false
+                    npc.unlock() // a path isn't walked by one locked
+                    way.walk(npc)
+                    npc.lock(60)
+                }
+                return npc.walkingQueue.isMoving || npc.walkingQueue.hasPath()
+            }
+            step()
+            GameWorld.Pulser.submit(object : Pulse(1) {
                 override fun pulse(): Boolean {
-                    setDelay(1)
                     if (!alive(npc)) return true
-                    if (GameWorld.ticks < till && !done()) return false
+                    if (step()) return false
                     free(npc, 0)
                     return true
                 }
             })
+        }
+
+        /** The shortest way round to a tile he can hit [p] from, his whole body clear of everything: null when there is none. */
+        private fun way(npc: NPC, p: Player): Path? {
+            val by = npc.size()
+            val spots = (0 until by).flatMap { i -> listOf(-by to -i, 1 to -i, -i to -by, -i to 1) }.map { (x, y) -> p.location.transform(x, y, 0) }
+            return spots.map { Pathfinder.find(npc, it, false, Pathfinder.SMART) }.filter { it.isSuccessful && !it.isMoveNear }.minByOrNull { it.points.size }
         }
 
         private fun hold(npc: NPC) {
@@ -137,10 +161,10 @@ object Brutus {
             npc.animate(anim(BLOW))
             val hit = roll(npc, p, CombatStyle.MELEE, MELEE)
             p.animate(p.properties.defenceAnimation)
-            land(npc, p, CombatStyle.MELEE, hit, 1, MELEE)
+            land(npc, p, CombatStyle.MELEE, hit, 1, MELEE) { alive(npc) }
         }
 
-        private fun hurt(npc: NPC, p: Player) = land(npc, p, null, special(p), 1, SPECIAL_MAX)
+        private fun hurt(npc: NPC, p: Player) = land(npc, p, null, special(p), 1, SPECIAL_MAX) { alive(npc) }
 
         fun charge(npc: NPC, p: Player) {
             val (dx, dy) = direction(npc.location, p.location)
@@ -151,7 +175,7 @@ object Brutus {
             face(npc, dx, dy)
             later(npc, WINDUP) {
                 val from = npc.location
-                val tiles = min(if (oneIn(4)) 5 else 4, room(from, dx to dy))
+                val tiles = rush(from, dx to dy, if (oneIn(4)) 5 else 4)
                 if (tiles > 0) {
                     val to = from.transform(dx * tiles, dy * tiles, 0)
                     if (inLane(from, to, p.location)) hurt(npc, p)
@@ -176,7 +200,7 @@ object Brutus {
                 for (t in tiles) Graphics.send(Graphics(STOMP_TILE), t)
                 if (p.location in tiles || p.location in beneath(npc.location, cx, cy)) hurt(npc, p)
                 later(npc, 2) { npc.face(p) }
-                later(npc, STOMP_APART - WINDUP) { if (left > 1) stomp(npc, p, left - 1) else free(npc, 0) }
+                later(npc, STOMP_APART - WINDUP) { if (left > 1 && distance(npc, p) <= 1) stomp(npc, p, left - 1) else free(npc, 0) } // no stamping at one who walked away
             }
         }
     }
@@ -209,6 +233,11 @@ object Brutus {
         }
         return FAR
     }
+
+    /** How far he charges from [sw], [most] at most: as far as [room] lets him, but never to end on top of scenery, where he would be stuck. */
+    fun rush(sw: Location, dir: Pair<Int, Int>, most: Int): Int = (min(most, room(sw, dir)) downTo 1).firstOrNull { n ->
+        (0..LAST).all { x -> (0..LAST).all { y -> !RegionManager.isClipped(sw.transform(dir.first * n + x, dir.second * n + y, 0)) } }
+    } ?: 0
 
     /** Whether [at] lies in the way of a charge [from] to [to]; the tiles he starts on don't count. */
     fun inLane(from: Location, to: Location, at: Location): Boolean =
@@ -254,8 +283,12 @@ object Brutus {
     const val DEATHS = "/save:academy:brutus:deaths"
     const val BEST = "/save:academy:brutus:best"
     /** What each gate of the field is in a private copy of it: the south-west one leaves, the pen's does nothing. */
-    val GATES = mapOf(15514 to 59625, 15516 to 59626, 59622 to 59627, 59623 to 59628)
-    private val GATE_TILES = listOf(3253 to 3266, 3253 to 3267, 3262 to 3294, 3263 to 3294)
+    private val GATE_TILES = mapOf((3253 to 3266) to (15514 to 59625), (3253 to 3267) to (15516 to 59626), (3262 to 3294) to (59622 to 59627), (3263 to 3294) to (59623 to 59628))
+    /** The south-west gate's two halves standing open. */
+    private val OPENED = intArrayOf(15515, 15517)
+    private const val MOST_TILES = 2000
+    /** Ticks out of the copy before the fight is over, whatever took them away. */
+    private const val GONE = 2
     /** What Cow31337Killer wore: rune boots, platebody and plateskirt, Klank's gauntlets, Dharok's helm and greataxe. */
     private val OUTFIT = listOf(setOf(4131), setOf(1127), setOf(1093), setOf(1495), setOf(4716, 4880, 4881, 4882, 4883), setOf(4718, 4886, 4887, 4888, 4889))
 
@@ -267,16 +300,59 @@ object Brutus {
         private var came = 0
         private var due = -1
         private var rung = false
+        /** On their way out, in the dark: he is gone already. */
+        var leaving = false; private set
+        private var away = 0
+        /** They stood by the gate when he came: they aren't running from him till they have left it once. */
+        private var byGate = false
+        /** Every tile inside the fence, its gates shut, as this copy has them. */
+        private val fenced: Set<Location> by lazy {
+            val seen = hashSetOf(at(INSIDE)); val queue = ArrayDeque(seen)
+            while (queue.isNotEmpty() && seen.size < MOST_TILES) {
+                val t = queue.removeFirst()
+                for (d in core.game.world.map.Direction.values()) if (d.stepX == 0 || d.stepY == 0) {
+                    val n = t.transform(d.stepX, d.stepY, 0)
+                    if (n !in seen && d.canMove(n)) { seen.add(n); queue.add(n) }
+                }
+            }
+            seen
+        }
+
+        /** Right inside the south-west gate. */
+        fun nearGate(l: Location): Boolean { val x = l.x - base.x + WEST; val y = l.y - base.y + SOUTH; return x in 3253..3254 && y in 3265..3268 }
+
+        /** Whether [l] is in the field: anywhere inside the fence, or on something that stands there. */
+        fun inside(l: Location): Boolean = l in fenced || RegionManager.isClipped(l)
+
+        /** Brutus and his blows stop now, whatever the way out. */
+        fun leave() {
+            leaving = true
+            due = -1
+            boss?.let { if (it.isActive) it.clear() }
+            boss = null
+        }
+
+        /** Over for one who ran from him to the gate, or stands outside the fence; and for one gone from the copy any way at all. */
+        private fun left(): Boolean {
+            if (!has(player)) { if (++away >= GONE) end(); return true }
+            away = 0
+            if (leaving || player.skills.lifepoints <= 0) return true
+            val gate = nearGate(player.location)
+            if (!gate) byGate = false
+            if (!inside(player.location) || gate && !byGate && boss != null) { Brutus.leave(player); return true }
+            return false
+        }
 
         fun at(l: Location): Location = base.transform(l.x - WEST, l.y - SOUTH, 0)
         fun has(e: Entity): Boolean = e.location.regionId in regions
-        fun here(): Boolean = !over && player.isActive && has(player)
+        fun here(): Boolean = !over && !leaving && player.isActive && has(player)
         /** He is down and on his way back. */
         fun waiting(): Boolean = due >= 0
 
         fun arrive() {
-            if (over) return
+            if (over || leaving) return
             due = -1; rung = false
+            byGate = nearGate(player.location)
             val n = NPC.create(EarlyBosses.BRUTUS, at(SPAWN))
             n.isRespawn = false
             setAttribute(n, FIELD, this)
@@ -296,6 +372,7 @@ object Brutus {
         }
 
         fun tick() {
+            if (left()) return
             if (due in 0..GameWorld.ticks) { arrive(); return }
             boss?.let { if (here()) mind.tick(it, player) }
         }
@@ -360,11 +437,7 @@ object Brutus {
             for (r in copy) { FieldZone.registerRegion(r.id); r.setMusicId(SONG) }
             for (n in Repository.npcs.toTypedArray()) if (n.location.regionId in ids) { n.isRespawn = false; n.clear(); Repository.npcs.remove(n); Repository.removeRenderableNPC(n) }
             val field = Field(p, copy.minByOrNull { it.x * 4096 + it.y }!!.baseLocation, ids)
-            for ((x, y) in GATE_TILES) {
-                val at = field.at(Location.create(x, y, 0))
-                val gate = GATES.keys.firstNotNullOfOrNull { RegionManager.getObject(at.x, at.y, 0, it, 0) } ?: continue
-                SceneryBuilder.replace(gate, gate.transform(GATES.getValue(gate.id)))
-            }
+            gates(field)
             setAttribute(p, FIELD, field)
             registerLogoutListener(p, LOGOUT) { it.location = OUTSIDE; Field.of(it)?.end() }
             p.properties.isSafeZone = true
@@ -380,9 +453,26 @@ object Brutus {
         }
     }
 
+    /** The copy's gates, each its own kind and shut, however the world's stood when it was made: one left open there was copied open, with no way out. */
+    private fun gates(field: Field) {
+        for (x in 3251..3253) for (y in 3265..3268) {
+            val at = field.at(Location.create(x, y, 0))
+            for (open in OPENED) RegionManager.getObject(at.x, at.y, 0, open, 0)?.let { SceneryBuilder.remove(it) }
+        }
+        for ((tile, kinds) in GATE_TILES) {
+            val at = field.at(Location.create(tile.first, tile.second, 0))
+            val shut = RegionManager.getObject(at.x, at.y, 0, kinds.first, 0)
+            if (shut != null) SceneryBuilder.replace(shut, shut.transform(kinds.second))
+            else SceneryBuilder.add(Scenery(kinds.second, at, 0, if (tile.second < 3290) 0 else 1))
+        }
+    }
+
     fun leave(p: Player) {
-        if (Field.of(p) == null) return
-        Lair.fade(p) { teleport(p, OUTSIDE) }
+        val field = Field.of(p) ?: return
+        if (field.leaving || field.over || p.skills.lifepoints <= 0) return
+        field.leave()
+        p.walkingQueue.reset()
+        Lair.fade(p) { if (field.has(p)) teleport(p, OUTSIDE) else field.end() }
     }
 
     /** A time in ticks, as OSRS's precise ones: 0:52.20. */
@@ -423,8 +513,12 @@ class BrutusBehavior : NPCBehavior(EarlyBosses.BRUTUS) {
     override fun getSwingHandlerOverride(self: NPC, original: CombatSwingHandler): CombatSwingHandler = Brutus.Swing
     override fun canSelectTarget(self: NPC, target: Entity): Boolean = target is Player
     /** His drops lie on his tile nearest the player. */
-    override fun dropLocation(self: NPC): Location = Brutus.Field.of(self)?.takeIf { it.here() }?.let { nearest(self, it.player.location) } ?: self.location
-    override fun onDropTableRolled(self: NPC, killer: Entity, drops: ArrayList<Item>) = EarlyPets.claim(killer as? Player, drops)
+    override fun dropLocation(self: NPC): Location = Brutus.Field.of(self)?.takeIf { it.here() }?.let { f -> nearest(self, f.player.location).let { if (f.nearGate(it)) f.player.location else it } } ?: self.location
+    override fun onDropTableRolled(self: NPC, killer: Entity, drops: ArrayList<Item>) {
+        val p = killer as? Player
+        EarlyPets.claim(p, drops)
+        if (p != null && drops.any { it.id == Cowbell.EMPTY }) setAttribute(p, Cowbell.GIVEN, true)
+    }
     override fun onDeathStarted(self: NPC, killer: Entity) { Brutus.Field.of(self)?.killed(self) }
     override fun onDeathFinished(self: NPC, killer: Entity) { Brutus.Field.of(self)?.gone() }
 }
@@ -442,8 +536,7 @@ class BrutusListener : InteractionListener {
             true
         }
         on(intArrayOf(59625, 59626), IntType.SCENERY, "leave") { p, _ ->
-            sendDialogueOptions(p, "Are you sure you want to leave?", "Yes.", "No.")
-            addDialogueAction(p) { pl, button -> if (button == 2) Brutus.leave(pl) }
+            Brutus.leave(p) // OSRS asks first; here his blows closed the question before it was answered
             true
         }
         on(intArrayOf(59625, 59626), IntType.SCENERY, "quick-escape") { p, _ -> Brutus.leave(p); true }

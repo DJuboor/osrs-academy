@@ -137148,6 +137148,7 @@
     "magic_animation": "14730",
     "defence_animation": "14733",
     "death_animation": "14731",
+    "combat_audio": "0,371,0",
     "respawn_delay": "0",
     "slayer_exp": "116",
     "safespot": null,

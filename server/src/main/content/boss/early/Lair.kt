@@ -116,6 +116,8 @@ enum class Lair(val title: String, val boss: Int, val counter: BossKillCounter, 
                     if (i.definition.isStackable || i.amount == 1) drop(i) else repeat(i.amount) { drop(Item(i.id, 1)) }
                 }
                 content.system.CollectionLog.obtain(player, items, true)
+                for (i in items) announceIfRare(player, i)
+                content.boss.UniqueDrop.got(player, items)
                 SceneryBuilder.replace(chest, chest.transform(lair.chestOpen), OPEN)
             }
         }
@@ -252,9 +254,10 @@ class LairListener : InteractionListener {
             true
         }
         on(intArrayOf(EarlyBosses.GIANT_BONES, EarlyBosses.BULL_BONES), IntType.GROUNDITEM, "take") { p, _ -> sendMessage(p, "I don't think those will fit in my backpack..."); true }
-        on(EarlyBosses.GIANT_BONES, IntType.GROUNDITEM, "bury") { p, node ->
+        on(intArrayOf(EarlyBosses.GIANT_BONES, EarlyBosses.BULL_BONES), IntType.GROUNDITEM, "bury") { p, node ->
             val bones = node as? GroundItem ?: return@on true
-            if (getAttribute(p, BURY_ASKED, false)) { bury(p, bones); return@on true }
+            // his blows would close the question before it was answered
+            if (getAttribute(p, BURY_ASKED, false) || Brutus.Field.of(p)?.boss != null) { bury(p, bones); return@on true }
             sendDialogueOptions(p, "Bury the bones? (This grants Prayer XP)", "Yes.", "Yes, and don't ask again.", "No.")
             addDialogueAction(p) { pl, button ->
                 if (button == 3) setAttribute(pl, BURY_ASKED, true)
@@ -288,12 +291,11 @@ class LairListener : InteractionListener {
         runWorldTask(1) {
             if (!p.isActive || bones !in GroundItemManager.getItems()) return@runWorldTask
             GroundItemManager.destroy(bones)
-            rewardXP(p, Skills.PRAYER, if (bones.id == EarlyBosses.BULL_BONES) 40.0 else BONES_XP)
+            rewardXP(p, Skills.PRAYER, EarlyBosses.bonesXp(bones.id))
         }
     }
 
     companion object {
         const val BURY_ASKED = "/save:academy:giant-bones:asked"
-        const val BONES_XP = 150.0
     }
 }
