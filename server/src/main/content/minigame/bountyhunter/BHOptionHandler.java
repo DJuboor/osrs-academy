@@ -64,6 +64,10 @@ public final class BHOptionHandler extends OptionHandler {
 			GameWorld.getPulser().submit(new Pulse(1) {
 				@Override
 				public boolean pulse() {
+					if (core.game.node.entity.combat.DeathTask.isDead(player)) { // academy: killed on the way out: what they lose lies in the crater, not at the entrance
+						return true;
+					}
+					player.getImpactHandler().setDisabledTicks(5); // academy: a hit still in the air stays behind
 					player.getProperties().setTeleportLocation(activity.getType().getExitLocation());
 					return true;
 				}

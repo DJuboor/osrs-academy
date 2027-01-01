@@ -57,7 +57,7 @@ object WgsTalk : WgsHooks {
     @JvmStatic
     fun answer(player: Player, npc: NPC): Boolean {
         val s = stage(player)
-        val id = npc.id
+        val id = if (npc.id in W.AT_THE_CHASM) npc.getShownNPC(player).id else npc.id
         val key: String = when (id) {
             W.RADIMUS -> when {
                 s == 0 && WhileGuthixSleeps().hasRequirements(player) -> "RS:Something Fishy"
@@ -166,13 +166,13 @@ object WgsTalk : WgsHooks {
         in W.SILIF -> silif(p, s)
         W.ELITE_KNIGHT_LADDER -> if (s == Q.CATACOMBS) "$SQ/Talking to the Elite Black Knight by the ladder" else null
         W.MOVARIO -> when {
-            s != Q.FIND_ENTRANCE -> null
+            !WgsChasm.atTheChasm(p) -> null
             wearingSquall(p) -> if (Q.flag(p, "movario") == 0) "$CH/Talking to Movario in disguise" else "$CH/Talking to Movario in disguise/Talking to him again in disguise"
             Q.flag(p, "movario") == 0 -> "$CH/Talking to Movario in disguise/Talking to him undisguised"
             else -> "$CH/Talking to Movario in disguise/Talking to him again undisguised"
         }
-        W.DARVE -> if (s == Q.FIND_ENTRANCE) "$CH/Talking to Darve" else null
-        W.CAVE_GOBLIN -> if (s == Q.FIND_ENTRANCE) "$CH/Talking to a cave goblin" else null
+        W.DARVE -> if (WgsChasm.atTheChasm(p)) "$CH/Talking to Darve" else null
+        W.CAVE_GOBLIN -> if (WgsChasm.atTheChasm(p)) "$CH/Talking to a cave goblin" else null
         W.MOVARIO_STONE -> if (s == Q.STONE_OF_JAS) "RS:The mysterious stone/After defeating the Balance Elemental and searching the mysterious stone/Talking to Movario, if the above conversation was interrupted" else null
         W.DARVE_STONE -> if (s == Q.STONE_OF_JAS) "RS:The mysterious stone/After defeating the Balance Elemental and searching the mysterious stone/Talking to Darve, if the above conversation was interrupted" else null
         W.SUROK_CAUGHT -> if (s >= Q.COMPLETE) "$POST/Talking to Surok" else null

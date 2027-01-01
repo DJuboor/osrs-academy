@@ -74,7 +74,7 @@ public final class CrystalChestPlugin extends UseWithHandler {
 			return true;
 		}
 		if (player.getInventory().remove(KEY)) {
-			Reward reward = Reward.getReward(player);
+			Reward reward = Reward.getReward();
 			platform.market.CoinFlow.loot(player, "chests", java.util.Arrays.asList(reward.getItems())); // academy: coins into the people
 			for (Item i : reward.getItems()) {
 				player.getInventory().add(i, player);
@@ -86,57 +86,71 @@ public final class CrystalChestPlugin extends UseWithHandler {
 	}
 
 	/**
-	 * Represents a crystal ches reward.
+	 * What the chest holds, one of these a key, and always the dragonstone (the OSRS wiki's Crystal chest).
 	 * @author 'Vexia
 	 */
 	public enum Reward {
-		FIRST(39.69, new Item(1631, 1), new Item(1969, 1), new Item(995, 2000)), SECOND(16.72, new Item(1631, 1)), THIRD(10.57, new Item(1631, 1), new Item(371, 5), new Item(995, 1000)), FOURTH(7.73, new Item(1631, 1), new Item(556, 50), new Item(555, 50), new Item(557, 50), new Item(554, 50), new Item(559, 50), new Item(558, 50), new Item(565, 10), new Item(9075, 10), new Item(566, 10)), FIFTH(6.55, new Item(1631, 1), new Item(454, 100)), SIXTH(4.23, new Item(1631, 1), new Item(1603, 2), new Item(1601, 2)), SEVENTH(3.67, new Item(1631, 1), new Item(985, 1), new Item(995, 750)), EIGHT(3.51, new Item(1631, 1), new Item(2363, 3)), NINTH(3.26, new Item(1631, 1), new Item(987, 1), new Item(995, 750)), TENTH(2.75, new Item(1631, 1), new Item(441, 150)), ELEVENTH(1.06, new Item(1631, 1), new Item(1183, 1)), TWELFTH(0.26, new Item(1631, 1), new Item(1079, 1)), // FOR
-		// MALES!
-		TWELFTH_FEMALE(0.26, new Item(1631, 1), new Item(1093, 1)); // FOR
-		// SHEMALES(Female)
+		SPINACH_ROLL(34, new Item(1969, 1), new Item(995, 2000)),
+		DRAGONSTONE_ONLY(17),
+		SWORDFISH(8, new Item(371, 5), new Item(995, 1000)),
+		RUNES(12, new Item(556, 50), new Item(555, 50), new Item(557, 50), new Item(554, 50), new Item(559, 50), new Item(558, 50), new Item(562, 10), new Item(560, 10), new Item(564, 10), new Item(561, 10), new Item(563, 10)),
+		COAL(10, new Item(454, 100)),
+		GEMS(12, new Item(1603, 2), new Item(1601, 2)),
+		TOOTH_HALF(5, new Item(985, 1), new Item(995, 750)),
+		RUNITE_BARS(12, new Item(2363, 3)),
+		LOOP_HALF(5, new Item(987, 1), new Item(995, 750)),
+		IRON_ORE(10, new Item(441, 150)),
+		ADAMANT_SQ_SHIELD(2, new Item(1183, 1)),
+		RUNE_PLATELEGS(0.5, new Item(1079, 1)),
+		RUNE_PLATESKIRT(0.5, new Item(1093, 1));
 
 		/**
-		 * Represents the item rewards.
+		 * Represents the item rewards, the dragonstone first.
 		 */
 		private final Item[] items;
 
 		/**
-		 * Represents the chance of getting the item.
+		 * Represents the chance of getting the reward, as a share of all of them (academy: OSRS's, out of 128).
 		 */
 		private final double chance;
 
 		/**
 		 * Constructs a new {@code CrystalChestPlugin} {@code Object}.
 		 * @param chance the chance.
-		 * @param items the item.
+		 * @param extra what comes with the dragonstone.
 		 */
-		Reward(double chance, Item... items) {
+		Reward(double chance, Item... extra) {
 			this.chance = chance;
-			this.items = items;
+			this.items = new Item[extra.length + 1];
+			this.items[0] = new Item(1631, 1);
+			System.arraycopy(extra, 0, this.items, 1, extra.length);
 		}
 
 		/**
-		 * Gets the reward.
-		 * @param player the player.
+		 * Rolls a reward.
 		 * @return the reward.
 		 */
-		public static Reward getReward(final Player player) {
-			int totalChance = 0;
+		public static Reward getReward() {
+			double totalChance = 0;
 			for (Reward r : values()) {
-				if (r == Reward.TWELFTH_FEMALE && !player.getAppearance().isMale()) {
-					continue;
-				}
 				totalChance += r.getChance();
 			}
-			final int random = RandomFunction.random(totalChance);
-			int total = 0;
+			return at(RandomFunction.randomDouble(totalChance));
+		}
+
+		/**
+		 * Gets the reward a roll lands on. Whole numbers cut the rune legs' small chances to nothing.
+		 * @param roll the roll, from 0 up to the sum of the chances.
+		 * @return the reward.
+		 */
+		static Reward at(double roll) {
 			for (Reward r : values()) {
-				total += r.getChance();
-				if (random < total) {
+				roll -= r.getChance();
+				if (roll < 0) {
 					return r;
 				}
 			}
-			return null;
+			return DRAGONSTONE_ONLY;
 		}
 
 		/**

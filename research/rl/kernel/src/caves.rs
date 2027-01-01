@@ -615,13 +615,25 @@ impl Fight {
         0
     }
 
+    /// Takes back a healer's turn that has not come yet (its key names nobody any more).
+    fn unturn(&mut self, key: i32) {
+        for p in self.q.iter_mut() {
+            if matches!(p, Pulse::Turn(k) if *k == key) {
+                *p = Pulse::Turn(i32::MIN);
+            }
+        }
+    }
+
     /// The player's swing (loadout::swing), on its way until it lands.
     fn player_swing(&mut self) -> bool {
         let Some(vk) = self.mob(self.p.c.victim) else { return false };
         let weapon = self.p.equip[3].id;
         let cx = loadout::Around { tick: self.tick, ground: ground(), bolt_effects: self.cfg.bolt_effects, rune_saving: self.cfg.rune_saving, xp: self.cfg.xp };
         let Some(shot) = loadout::swing(&mut self.p, &mut self.mobs[..self.nmobs], vk, &mut self.r, &mut self.m, &cx) else { return false };
-        self.throw(shot, self.mobs[vk].key, weapon);
+        let key = self.mobs[vk].key;
+        self.throw(shot, key, weapon);
+        // CombatPulse.setCombatFlags: a swing ends what its victim is about to do, a struck healer's turn on the player too
+        self.unturn(key);
         true
     }
 
@@ -858,6 +870,7 @@ impl Fight {
         }
         let est = est.min(self.mobs[k].hp);
         self.mobs[k].hp -= est;
+        self.mobs[k].soft.hurt |= est > 0;
         let key = self.mobs[k].key;
         if let Some(t) = self.tape.as_deref_mut() {
             t.hit(key as usize, est.max(0), if est >= 0 { 1 } else { -1 });
@@ -1133,7 +1146,8 @@ impl Fight {
                 return false;
             }
             let pace = self.p.pace(magic);
-            self.p.c.next_attack = self.tick + self.attack_delay(pace);
+            let slow = std::mem::take(&mut self.p.slow) as i32;
+            self.p.c.next_attack = self.tick + self.attack_delay(pace + slow);
         }
         self.mob(v).map_or(true, |k| self.mobs[k].hp < 1)
     }

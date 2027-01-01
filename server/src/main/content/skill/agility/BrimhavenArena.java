@@ -146,6 +146,7 @@ public final class BrimhavenArena extends MapZone implements Plugin<Object> {
                 player.setAttribute("brim-tagcount", tags);
                 setVarp(player, 309, 4);
                 if (tags > 1) {
+                    content.skill.SkillingTasks.gathered(player, content.skill.Kind.TAG, content.skill.Laps.ARENA, 1); // academy: the Skilling master's task
                     int amount = platform.scaling.Scaling.minigamePoints(1); // academy: x the preset's minigame_points
                     if (!player.getInventory().add(new Item(TICKET.getId(), amount))) {
                         GroundItemManager.create(new GroundItem(new Item(TICKET.getId(), amount), player.getLocation(), player));

@@ -627,13 +627,13 @@ fn the_bots_kits_rolls_are_the_engines() {
         a.armour_set = a.wears_set(0);
         let (ra, rb) = (a.rolls(), b.rolls());
         let ranged = data().item(a.weapon()).ammo_slot >= 0;
-        let flat = { let mut r = a.rolls(); r.prayers = &[]; r };
+        let arrow = a.equip[data().item(a.weapon()).ammo_slot.max(0) as usize];
         let mut got = vec![
             a.style, a.bonus_type, a.attack_speed,
             ra.melee_accuracy(), rb.defence(a.bonus_type), ra.melee_max(1.0), ra.melee_max(1.25), (ra.melee_max(1.1) as f64 * 1.1) as i32, ra.melee_max(1.1),
             ra.ranged_accuracy(), rb.defence(a.bonus_type),
         ];
-        got.extend(if ranged { [ra.ranged_max(1.0, false), ra.ranged_max(1.3, false), ra.ranged_max(1.5, false), flat.ranged_max(1.0, false)] } else { [0; 4] });
+        got.extend(if ranged { [ra.ranged_max(1.0, false), ra.ranged_max(1.3, false), ra.ranged_max(1.5, false), ra.special_arrow_max(data().item(arrow.id).bonus[14])] } else { [0; 4] });
         got.extend([ra.magic_accuracy(), rb.magic_defence()]);
         got.extend(data().casts.iter().map(|c| rs_kernel::formulas::magic_max(c.base)));
         assert_eq!(want, got, "scripted_formulas.txt line {}: {line}", n + 1);

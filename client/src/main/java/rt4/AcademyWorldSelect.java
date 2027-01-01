@@ -17,8 +17,8 @@ import java.util.Map;
  *
  * Our pill is OSRS's longer: its gold or coloured end with the number in black, the flag, then the black well, longer
  * to hold the world's activity, its players and the star. The colours are OSRS's world types: members gold (free silver),
- * the speedrun world's teal for the quest speedrun world, the beta worlds' purple for the test worlds (Beta and the
- * unlisted dev world). The star is OSRS's members star in the pill's end: gold for a favourite, silver for any other,
+ * the speedrun world's teal for the quest speedrun world, the beta worlds' purple for an
+ * unlisted world (dev). The star is OSRS's members star in the pill's end: gold for a favourite, silver for any other,
  * a click on it makes one, the World Hopper's favourites (AcademyLogout's). Every world is hosted in the US: OSRS's
  * US flag.
  *
@@ -89,7 +89,7 @@ public final class AcademyWorldSelect {
 		if (w.questing()) {
 			return SPEEDRUN;
 		}
-		if (w.unlisted() || "beta".equalsIgnoreCase(w.name)) {
+		if (w.unlisted()) {
 			return BETA;
 		}
 		return w.members() ? MEMBERS : FREE;

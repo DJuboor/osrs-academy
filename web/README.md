@@ -72,7 +72,7 @@ The URL holds the view, 25 rows a page, everyone together by default (`who=all`;
 - **A player's page**: every skill with its rank, account value with its most valuable stacks, what it wears and its bank's best,
   boss kills, the collection log and the quest speedruns; for a character on the speedrun boards only, those alone.
 - Which boards a world keeps is its `boards` in the config (`deploy/config.py`): the rankings on Normal and Express, the
-  speedruns on Quest, none on Beta.
+  speedruns on Quest.
 
 </details>
 
@@ -83,7 +83,7 @@ The URL holds the view, 25 rows a page, everyone together by default (`who=all`;
   (walking, animating, facing, fighting, overhead icons and chat, projectiles), the world map inset and the counts. A followed
   character shows its skills, worn items and pack in the game's own panels; skills only when its bank is private, and never the
   bank. Roofs are never drawn.
-- **The feed**: `/api/map/worlds` (the config's `map` worlds: Express, Normal, Quest; never Beta or the dev world),
+- **The feed**: `/api/map/worlds` (the config's `map` worlds: Express, Normal, Quest; never the dev world),
   `/api/map/players?world=&box=&after=&since=&follow=&roster=` (the area in view after the last frame played) and
   `/api/map/player?world=&name=`.
 - **Links into it**: `follow=<name>`; `tile=x,y,plane`, the wiki's map pins; `replay=<id>&world=`, a kept replay in the feed's
@@ -129,7 +129,7 @@ The URL holds the view, 25 rows a page, everyone together by default (`who=all`;
 ```yaml
 web:
   port: 7850
-  worlds: [normal, express, quest, beta]  # the worlds listed (default: these four, where the config names them)
+  worlds: [normal, express, quest]  # the worlds listed (default: these three, where the config names them)
   wiki_url: https://wiki.example  # the wiki's public address; the MCP page is <wiki_url>/w/Connect_your_AI
   repo: ""                      # the public repository
   repo_name: osrs-academy       # its name: the folder a clone makes, in the pages' commands

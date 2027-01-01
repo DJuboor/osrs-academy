@@ -1,12 +1,12 @@
 package core.game.world.update
 
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.info.Rights
 import core.game.system.communication.CommunicationInfo
 import core.net.packet.PacketRepository
 import core.net.packet.context.GameMessageContext
 import core.net.packet.out.GameMessage
 import core.tools.StringUtils
+import platform.live.AdminOnly
 
 /**
  * academy: the public chat a player's own chat filter would not show is not sent to it. A 530 client takes every public
@@ -37,7 +37,7 @@ object ChatFilter {
     fun hides(observer: Player, speaker: Player): Boolean {
         val chat = speaker.updateMasks.chat ?: return false
         if (observer.session?.clientInfo?.capabilities?.indexOf(CAPABILITY) ?: -1 < 0) return false
-        if ((chat.chatIcon == 1 || chat.chatIcon == 2) && speaker.details.rank != Rights.REGULAR_PLAYER) return false // not a crown that is only shown (platform.live.Staff.crown)
+        if ((chat.chatIcon == 1 || chat.chatIcon == 2) && AdminOnly.inForce(speaker.details.rank.ordinal) > 0) return false // not a crown that is only shown (Staff.crown, AdminOnly)
         return ignores(observer, speaker) || !shows(observer, speaker)
     }
 

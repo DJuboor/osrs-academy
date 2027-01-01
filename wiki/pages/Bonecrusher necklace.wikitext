@@ -1,4 +1,4 @@
-The '''bonecrusher necklace''' is a [[bonecrusher]] you can wear, and it restores Prayer points as it crushes. It is the bonecrusher's third tier, for 400 Slayer or skilling points in a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). Your bonecrusher itself becomes the necklace and keeps its name and options.
+The '''bonecrusher necklace''' is a [[bonecrusher]] you can wear, and it restores Prayer points as it crushes. It is the bonecrusher's third tier, for 400 Slayer points and a [[demon horn necklace]] in a [[Slayer master]]'s Rewards window (see [[Slayer rewards]]). You need 90 [[Prayer]] and the first two tiers to buy it. The demon horn necklace has to be in your inventory and is used up; the rewards trader in Daemonheim sells it for 35,000 tokens (see [[Dungeoneering/Rewards]]). Your bonecrusher itself becomes the necklace and keeps its name and options.
 
 == What it does ==
 * It crushes your kills' bones and scatters demons' ashes, as the bonecrusher and the ash sanctifier do, whether it is worn or carried.
@@ -17,6 +17,6 @@ The '''bonecrusher necklace''' is a [[bonecrusher]] you can wear, and it restore
 |}
 
 == Stats ==
-Worn in the amulet slot: +2 to each defence bonus (stab, slash, crush, magic, ranged and summoning) and +8 Prayer. It has no requirements to wear.
+Worn in the amulet slot: +2 to each defence bonus (stab, slash, crush, magic, ranged and summoning) and +8 Prayer. It has no requirements to wear once you have bought it.
 
 [[Category:Academy pages]] [[Category:Containers]] [[Category:Prayer]]

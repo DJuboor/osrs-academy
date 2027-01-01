@@ -89,6 +89,7 @@ object CoinShare {
                 // unless the member's Gold accumulator takes it
                 val where = if (content.skill.slayer.Capability.coins(m, coins)) { platform.live.EconomyWatch.found(m, coins); "in your inventory" } else {
                     val pile = GroundItemManager.create(coins, at, m)
+                    content.system.groupfinder.RlMembers.keeps(pile, m)
                     if (m is AIPlayer) AIRepository.addItem(pile)
                     "on the ground where it dropped"
                 }

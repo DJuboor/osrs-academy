@@ -41,12 +41,48 @@
   },
   {
    "tab": "Bosses",
+   "name": "Brutus",
+   "counters": [
+    "BRUTUS"
+   ],
+   "items": [
+    16736,
+    16737,
+    16742,
+    16738
+   ]
+  },
+  {
+   "tab": "Bosses",
+   "name": "Bryophyta",
+   "counters": [
+    "BRYOPHYTA"
+   ],
+   "items": [
+    16723,
+    16722
+   ]
+  },
+  {
+   "tab": "Bosses",
    "name": "Chaos Elemental",
    "counters": [
     "CHAOS_ELEMENTAL"
    ],
    "items": [
     7158
+   ]
+  },
+  {
+   "tab": "Bosses",
+   "name": "Chaos Fanatic",
+   "counters": [
+    "CHAOS_FANATIC"
+   ],
+   "items": [
+    16751,
+    16726,
+    16729
    ]
   },
   {
@@ -77,6 +113,18 @@
     11133,
     13754,
     13734
+   ]
+  },
+  {
+   "tab": "Bosses",
+   "name": "Crazy Archaeologist",
+   "counters": [
+    "CRAZY_ARCHAEOLOGIST"
+   ],
+   "items": [
+    16727,
+    16730,
+    16734
    ]
   },
   {
@@ -214,6 +262,17 @@
   },
   {
    "tab": "Bosses",
+   "name": "Obor",
+   "counters": [
+    "OBOR"
+   ],
+   "items": [
+    16721,
+    16720
+   ]
+  },
+  {
+   "tab": "Bosses",
    "name": "Phoenix",
    "counters": [
     "PHOENIX"
@@ -222,6 +281,19 @@
     14616,
     14627,
     14626
+   ]
+  },
+  {
+   "tab": "Bosses",
+   "name": "Scorpia",
+   "counters": [
+    "SCORPIA"
+   ],
+   "items": [
+    16735,
+    16728,
+    16731,
+    7158
    ]
   },
   {

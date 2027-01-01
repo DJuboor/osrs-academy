@@ -9,8 +9,15 @@ import core.game.world.map.Location
 import org.rs09.consts.NPCs
 
 class PiousPeteNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.PRIEST_3206) {
+    // academy: what it asks where random events can be refused ([OptionalEvents])
+    override val ask get() = EventAsk("Hello, @name! Could you come and help me with some candles?", "Okay, I'll help with your candles.", "Sorry, I'm busy.", OptionalEvents.PLEAS)
+
     override fun init() {
         super.init()
+        if (!quiet) carryOff()
+    }
+
+    override fun carryOff() {
         // Supposed to be "I'm sorry to drag you away from your tasks, but I need a little help with something." but it's too goddamn long.
         sendChat("${player.username}! I need a little help with something.")
         face(player)

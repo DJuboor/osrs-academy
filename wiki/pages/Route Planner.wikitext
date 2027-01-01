@@ -5,6 +5,7 @@ The '''Route Planner''' draws the way to anywhere on the map: '''Shift + click''
 * It counts the teleports of the spellbook you have open that you hold the runes for, and the doors, ladders and boats on the way.
 * It keeps out of the [[Wilderness]] unless you hold '''Alt''' as well.
 * Right-click the floating world map for '''Route here'''.
+* '''Clear route''' at the bottom of the world map takes the route away. So does a right-click on the spot it ends at.
 {| class="wikitable"
 ! Command !! Does
 |-

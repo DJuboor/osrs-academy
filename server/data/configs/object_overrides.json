@@ -28,9 +28,9 @@
     "comment": "Prison Pete Random",
     "mode": "add",
     "id": "36788",
-    "location": "2094, 4465, 0",
+    "location": "2090, 4460, 0",
     "type": "10",
-    "direction": "w"
+    "direction": "e"
   },
   {
     "comment": "Green Portal",
@@ -395,5 +395,122 @@
     "id": "8967",
     "location": "2545, 10141, 0",
     "type": "10"
+  },
+  {
+    "comment": "Recipe for Disaster: a frozen guest's seat (DiningRoom.syncGuests)",
+    "mode": "remove",
+    "id": "12330",
+    "location": "1862, 5321, 0"
+  },
+  {
+    "mode": "add",
+    "id": "12329",
+    "location": "1862, 5321, 0",
+    "type": "10",
+    "direction": "s"
+  },
+  {
+    "comment": "Recipe for Disaster: a frozen guest's seat (DiningRoom.syncGuests)",
+    "mode": "remove",
+    "id": "12332",
+    "location": "1862, 5325, 0"
+  },
+  {
+    "mode": "add",
+    "id": "12331",
+    "location": "1862, 5325, 0",
+    "type": "10",
+    "direction": "e"
+  },
+  {
+    "comment": "Recipe for Disaster: a frozen guest's seat (DiningRoom.syncGuests)",
+    "mode": "remove",
+    "id": "12334",
+    "location": "1862, 5327, 0"
+  },
+  {
+    "mode": "add",
+    "id": "12333",
+    "location": "1862, 5327, 0",
+    "type": "10",
+    "direction": "w"
+  },
+  {
+    "comment": "Recipe for Disaster: a frozen guest's seat (DiningRoom.syncGuests)",
+    "mode": "remove",
+    "id": "12337",
+    "location": "1862, 5323, 0"
+  },
+  {
+    "mode": "add",
+    "id": "12336",
+    "location": "1862, 5323, 0",
+    "type": "10",
+    "direction": "s"
+  },
+  {
+    "comment": "Recipe for Disaster: a frozen guest's seat (DiningRoom.syncGuests)",
+    "mode": "remove",
+    "id": "12339",
+    "location": "1865, 5325, 0"
+  },
+  {
+    "mode": "add",
+    "id": "12338",
+    "location": "1865, 5325, 0",
+    "type": "10",
+    "direction": "n"
+  },
+  {
+    "comment": "Recipe for Disaster: a frozen guest's seat (DiningRoom.syncGuests)",
+    "mode": "remove",
+    "id": "12341",
+    "location": "1865, 5323, 0"
+  },
+  {
+    "mode": "add",
+    "id": "12340",
+    "location": "1865, 5323, 0",
+    "type": "10",
+    "direction": "n"
+  },
+  {
+    "comment": "Recipe for Disaster: a frozen guest's seat (DiningRoom.syncGuests)",
+    "mode": "remove",
+    "id": "12343",
+    "location": "1863, 5328, 0"
+  },
+  {
+    "mode": "add",
+    "id": "12342",
+    "location": "1863, 5328, 0",
+    "type": "10",
+    "direction": "w"
+  },
+  {
+    "comment": "Recipe for Disaster: a frozen guest's seat (DiningRoom.syncGuests)",
+    "mode": "remove",
+    "id": "12345",
+    "location": "1865, 5321, 0"
+  },
+  {
+    "mode": "add",
+    "id": "12344",
+    "location": "1865, 5321, 0",
+    "type": "10",
+    "direction": "n"
+  },
+  {
+    "comment": "Recipe for Disaster: a frozen guest's seat (DiningRoom.syncGuests)",
+    "mode": "remove",
+    "id": "12347",
+    "location": "1865, 5319, 0"
+  },
+  {
+    "mode": "add",
+    "id": "12346",
+    "location": "1865, 5319, 0",
+    "type": "10",
+    "direction": "n"
   }
 ]

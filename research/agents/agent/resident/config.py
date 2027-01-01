@@ -11,9 +11,8 @@ import yaml
 
 from agent.cfg import _substitute, cfg_get
 
-# the agent layer's port per world (7790 + world id): dev is world 7, the bench; express is world 6, the human world;
-# beta is Beta, world 9 (no residents)
-WORLD_PORTS = {"dev": 7797, "express": 7796, "beta": 7799}
+# the agent layer's port per world (7790 + world id): dev is world 7, the bench; express is world 6, the human world
+WORLD_PORTS = {"dev": 7797, "express": 7796}
 
 
 def world_url(world: str) -> str:

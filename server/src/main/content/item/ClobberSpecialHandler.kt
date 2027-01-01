@@ -34,6 +34,9 @@ class ClobberSpecialHandler : MeleeSwingHandler(), Plugin<Any> {
         return this
     }
 
+    /** academy: its own sound alone, without the weapon's ordinary one on top. */
+    override val ownAudio get() = true
+
     override fun fireEvent(identifier: String, vararg args: Any): Any {
         return if (ServerConstants.DRAGON_AXE_USE_OSRS_SPEC && identifier == "instant_spec") true else Unit
     }

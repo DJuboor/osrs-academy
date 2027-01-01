@@ -692,6 +692,7 @@ public class Player extends Entity {
 			content.minigame.fistofguthix.FogShop.wearOutGauntlets(this); // academy: Fist of Guthix gauntlets lose their charge on a death that counts
 			final Container[] c = DeathTask.getContainers(this, content.item.PvpRules.pvpDeath(this, killer)); // academy: under the PvP rule nothing is always kept
 			for (Item item : c[1].toArray()) if (item != null && !dropsOnDeath(item, killer)) c[1].remove(item); // academy: a bot drops only what it may lose
+			if (isArtificial()) for (int i = 0; i < c[1].capacity(); i++) if (c[1].get(i) != null) c[1].replace(platform.bots.minigames.BotLoot.dropped(c[1].get(i)), i); // academy: and not its whole supply of runes
 
 			for (Item i : getEquipment().toArray()) {
 				if (i == null) continue;

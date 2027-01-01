@@ -49,6 +49,13 @@ object BotLoot {
     @JvmStatic
     fun itemsAt(at: Location): List<GroundItem> = RegionManager.getRegionChunk(at).items.filter { it.location == at }
 
+    /** The most of one kind of rune or ammunition a dead bot leaves: it carries thousands, so as never to run out. */
+    const val MOST = 100
+
+    /** [item] as it falls from a dead bot. */
+    @JvmStatic
+    fun dropped(item: Item): Item = if (item.definition.isStackable && item.amount > MOST) Item(item.id, MOST, item.charge) else item
+
     private var swept = -1
 
     /**

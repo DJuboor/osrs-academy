@@ -2397,7 +2397,11 @@ public class Protocol {
 			if (id == 65535) {
 				id = -1;
 			}
-			MusicPlayer.playJingle(volume, id);
+			if (volume == MusicPlayer.AS_EFFECT) { // academy
+				MusicPlayer.playEffectJingle(id);
+			} else {
+				MusicPlayer.playJingle(volume, id);
+			}
 			opcode = -1;
 			return true;
 		} else {
@@ -2741,7 +2745,6 @@ public class Protocol {
 		AcademySettings.click(); // academy: All Settings' clicks, drags and wheel
 		AcademyXpSetup.click(); // academy: Configure XP Drops' clicks
 		AcademyChat.click(); // academy: the "/" command list's rows
-		AcademyTests.click(); // academy: Beta's test box and Tests window
 		AcademyQuestingOrb.click(); // academy: the Questing world's Speedrun orb
 		AcademyWatchStrip.click(); // academy: the watch's strip on the chatbox
 		AcademyFleet.click(); // academy: the Fleet view's sizes, and a tile's character watched

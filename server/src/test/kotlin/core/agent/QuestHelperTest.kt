@@ -445,6 +445,103 @@ class QuestHelperTest {
         }
     }
 
+    /** Recipe for Disaster's own guide, as [player]'s draft: its parts are read from the page the wiki serves. */
+    private fun withRecipeForDisaster(player: String, body: () -> Unit) {
+        val draft = File(ServerConstants.DATA_PATH, "academy/quest-helper/drafts/$player/recipe-for-disaster.json")
+        draft.parentFile.mkdirs()
+        draft.writeText(File("../wiki/pages/Recipe for Disaster/Quick guide.wikitext").readText().substringAfter("<questhelper>").substringBefore("</questhelper>"))
+        try { body() } finally { draft.delete() }
+    }
+    private fun stage(p: core.game.node.entity.player.Player, q: content.data.Quests, stage: Int) = p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(q), stage)
+    private fun rfdRows(p: core.game.node.entity.player.Player) = (QuestHelper.list(p, parts = true)["quests"] as List<*>).map { it as Map<*, *> }.filter { it["of"] == "Recipe for Disaster" }
+    private fun names(h: Map<String, Any?>, key: String) = ((h["requirements"] as Map<*, *>)[key] as List<*>).map { (it as Map<*, *>)["item"] ?: it["quest"] }
+
+    /** A quest whose guide is in parts is listed part by part, each with its own state, for the client; the tool's list keeps the quest. */
+    @Test fun aQuestInPartsIsListedPartByPart() {
+        TestUtils.getMockPlayer("qhparts").use { p ->
+            withRecipeForDisaster("qhparts") {
+                fun states() = rfdRows(p).map { it["state"] }
+                assertEquals("RFD: Another Cook's Quest", rfdRows(p).first()["quest"])
+                assertEquals((1..10).toList(), rfdRows(p).map { it["n"] })
+                assertEquals(List(10) { "not started" }, states())
+                assertEquals(false, (QuestHelper.list(p, parts = true)["quests"] as List<*>).any { (it as Map<*, *>)["quest"] == "Recipe for Disaster" })
+                assertEquals(true, (QuestHelper.list(p)["quests"] as List<*>).any { (it as Map<*, *>)["quest"] == "Recipe for Disaster" })
+                stage(p, content.data.Quests.RECIPE_FOR_DISASTER, 10)
+                assertEquals(listOf("in progress") + List(9) { "not started" }, states())
+                stage(p, content.data.Quests.RECIPE_FOR_DISASTER, 30)
+                p.setAttribute("rfd:dwarf", 100); p.setAttribute("rfd:goblins", 3)
+                assertEquals(listOf("done", "done", "in progress") + List(7) { "not started" }, states())
+                stage(p, content.data.Quests.RECIPE_FOR_DISASTER, 40)
+                assertEquals(List(9) { "done" } + "in progress", states())
+            }
+        }
+    }
+
+    /** A part answers with its own steps and requirements, whatever else of the quest is under way; the quest's name still answers for all of it. */
+    @Test fun aPartHasItsOwnStepsAndRequirements() {
+        TestUtils.getMockPlayer("qhpart").use { p ->
+            withRecipeForDisaster("qhpart") {
+                fun step(h: Map<String, Any?>) = (h["step"] as? Map<*, *>)?.get("id")
+                val shut = QuestHelper.helper(p, "RFD: Goblin generals")
+                assertEquals(null, step(shut))
+                assertEquals(true, "opens once" in shut["note"].toString())
+                stage(p, content.data.Quests.RECIPE_FOR_DISASTER, 30)
+                p.setAttribute("rfd:dwarf", 1)
+                assertEquals("dwarf-secret", step(QuestHelper.helper(p, "RFD: Mountain Dwarf")))
+                var g = QuestHelper.helper(p, "rfd: goblin generals")
+                assertEquals(listOf("RFD: Goblin generals", "Recipe for Disaster", "not started", "goblins-inspect"), listOf(g["quest"], g["of"], g["state"], step(g)))
+                assertEquals(1, (g["step"] as Map<*, *>)["n"])
+                assertEquals(listOf("RFD: Another Cook's Quest", "Goblin Diplomacy"), names(g, "quests"))
+                assertEquals("done", (((g["requirements"] as Map<*, *>)["quests"] as List<*>).first() as Map<*, *>)["state"])
+                assertEquals(listOf("Charcoal", "Orange slices", "Blue dye", "Fishing bait", "Gnome spice", "Bread", "Bucket of water"), names(g, "items"))
+                // the charcoal is handed over, and the dye is spent once the slices are dyed
+                p.setAttribute("rfd:goblins", 3); p.setAttribute("rfd:goblins-recipe", true)
+                p.inventory.add(Item(7514))
+                g = QuestHelper.helper(p, "RFD: Goblin generals")
+                assertEquals(listOf("Fishing bait", "Gnome spice", "Bread", "Bucket of water"), names(g, "items"))
+                assertEquals("in progress", g["state"])
+                assertEquals(true, (g["remaining"] as List<*>).none { "Obli" in it.toString() })
+                assertEquals("Recipe for Disaster", QuestHelper.helper(p, "Recipe for Disaster")["quest"])
+                p.setAttribute("rfd:goblins", 100)
+                assertEquals(listOf("done", null), QuestHelper.helper(p, "RFD: Goblin generals").let { listOf(it["state"], step(it)) })
+                // Legends' Quest only has to be started
+                val legends = { ((QuestHelper.helper(p, "RFD: Sir Amik Varze")["requirements"] as Map<*, *>)["quests"] as List<*>).last() as Map<*, *> }
+                assertEquals(listOf("started", false), listOf(legends()["need"], legends()["ok"]))
+                stage(p, content.data.Quests.LEGENDS_QUEST, 1)
+                assertEquals(true, legends()["ok"])
+            }
+        }
+    }
+
+    /** What each guest's part says it needs is what the game asks for: one with just those levels is let in, and one short of any of it is not. */
+    @Test fun aGuestsPartNamesTheSkillsAndQuestsTheGameAsksFor() {
+        withRecipeForDisaster("qhguests") {
+            for (guest in content.quest.recipefordisaster.Guest.values()) TestUtils.getMockPlayer("qhguests").use { p ->
+                val name = QuestHelper.guide("recipe-for-disaster#${guest.key}", "qhguests")!!["name"].toString()
+                fun refused() = content.quest.recipefordisaster.InspectGuestDialogue.missingRequirement(p, guest) != null
+                fun level(skill: Int, level: Int) { p.skills.setStaticLevel(skill, level); p.skills.setLevel(skill, level) }
+                for (s in core.game.node.entity.skill.Skills.SKILL_NAME.indices) level(s, 99)
+                for (q in core.game.node.entity.player.link.quest.QuestRepository.getQuests().values) p.questRepository.setStageNonmonotonic(q, 100)
+                p.questRepository.incrementPoints(300)
+                val req = QuestHelper.helper(p, name)["requirements"] as Map<*, *>
+                for (s in req["skills"] as List<*>) { s as Map<*, *>
+                    val skill = core.game.node.entity.skill.Skills.SKILL_NAME.indexOfFirst { it.equals(s["skill"].toString(), true) }
+                    level(skill, (s["level"] as Number).toInt() - 1)
+                    assertEquals(true, refused(), "$name: one short of $s")
+                    level(skill, (s["level"] as Number).toInt())
+                    assertEquals(false, refused(), "$name: $s")
+                }
+                for (r in (req["quests"] as List<*>).map { it as Map<*, *> }.filter { !it["quest"].toString().startsWith("RFD: ") }) {
+                    val q = QuestHelper.quest(r["quest"].toString())
+                    stage(p, q, 0)
+                    assertEquals(true, refused(), "$name: without $q")
+                    stage(p, q, if (r["need"] == "started") 1 else 100)
+                    assertEquals(false, refused(), "$name: with $q")
+                }
+            }
+        }
+    }
+
     /** An item the quest picks for this player and keeps as an id is named in the step's items. */
     @Test fun aStepNamesAnItemKeptAsAnId() {
         TestUtils.getMockPlayer("qhitem").use { p ->

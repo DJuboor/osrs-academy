@@ -110,7 +110,7 @@ impl Sp {
             _ => 0,
         }
     }
-    /// What its handler drains (Liquefy drains none).
+    /// What its handler drains (Liquefy, which works under water alone, drains none in a duel).
     pub fn cost(self) -> i32 {
         match self {
             Chainhit => 10,
@@ -123,6 +123,16 @@ impl Sp {
             Powerstab | IceCleave | Disrupt => 60,
             Backstab | Snipe | Evoke => 75,
             Excalibur | AncientMace | Warstrike | Rampage | Clobber | Seercull | Lightning | PowerOfLight => 100,
+        }
+    }
+    /// The defence bonus its melee roll is made against whatever its wielder's style (MeleeSwingHandler.defenceStyle): 0
+    /// stab, 1 slash, 2 crush; -1 for the style's own.
+    pub fn against(self) -> i8 {
+        match self {
+            Puncture | Cleave | EnergyDrain | Sever | Sweep | Judgement | Warstrike | HealingBlade | IceCleave | SliceAndDice | Lightning => 1,
+            Shatter | AncientMace => 2,
+            Weaken => 0,
+            _ => -1,
         }
     }
     /// Its handler's swing goes out on the bar's click (fireEvent("instant_spec")): the granite maul's, and the three
@@ -181,6 +191,8 @@ pub(in crate::duel) struct Out {
     /// the shot's bolt effect at its landing (-1: none), certain where it can work (the zaryte crossbow's special)
     pub bolt: i8,
     pub evoke: bool,
+    /// its two hits are battle states of their own, the second magic's (the Saradomin sword's)
+    pub split: bool,
 }
 
 impl Fight {
@@ -190,7 +202,7 @@ impl Fight {
         let (a, v) = (self.p[i].rolls(), self.p[t].rolls());
         let (acc, def) = match self.p[i].cstyle {
             1 => (a.ranged_accuracy(), v.defence(a.bonus_type)),
-            _ => (a.melee_accuracy(), v.defence(a.bonus_type)),
+            _ => (a.melee_accuracy(), v.defence(self.p[i].against())),
         };
         if defence_mod == 1.0 {
             return self.m.next_double() < chance(acc, def, accuracy_mod);
@@ -199,14 +211,10 @@ impl Fight {
         self.m.next_double() < if at > d { 1.0 - (d + 2.0) / (2.0 * (at + 1.0)) } else { at / (2.0 * (d + 1.0)) }
     }
 
-    /// RangeSwingHandler.calculateHit for side i's swing: a thrown weapon's leaves the arrow slot's ranged strength out;
-    /// `no_prayer`: a handler that ignores the prayers' damage boost.
-    pub(super) fn ranged_hit(&self, i: usize, modifier: f64, no_prayer: bool) -> i32 {
+    /// RangeSwingHandler.calculateHit for side i's swing: a thrown weapon's leaves the arrow slot's ranged strength out.
+    pub(super) fn ranged_hit(&self, i: usize, modifier: f64) -> i32 {
         let p = &self.p[i];
         let mut r = p.rolls();
-        if no_prayer {
-            (r.prayers, r.curse) = (&[], [0.0; 7]);
-        }
         if it(p.weapon()).ammo_slot == 3 && p.equip[13].n > 0 {
             r.bonus[14] -= it(p.equip[13].id).bonus[14];
         }
@@ -270,32 +278,32 @@ impl Fight {
     pub(super) fn special(&mut self, i: usize, o: usize, sp: Sp, quiver: Slot) -> Out {
         // the style each handler's state carries: the Seercull's none (3), which no prayer cuts
         let pstyle = if sp == Seercull { 3 } else { sp.style() as usize };
-        let mut out = Out { est: [0; 4], n: 1, two: false, max: 0, delay: 1, pstyle, raw: false, disrupt: false, freeze: false, bolt: -1, evoke: false };
+        let mut out = Out { est: [0; 4], n: 1, two: false, max: 0, delay: 1, pstyle, raw: false, disrupt: false, freeze: false, bolt: -1, evoke: false, split: false };
         let shot = 1 + (self.dist_of(i, o) * 0.3).ceil() as i32;
         let melee = |f: &Fight, m: f64| f.p[i].rolls().melee_max(m);
         match sp {
-            // the bone dagger's Backstab and the Dorgeshuun crossbow's Snipe: certain on a victim not attacking; the hit
-            // comes off its Defence while that is not boosted
+            // the bone dagger's Backstab and the Dorgeshuun crossbow's Snipe: certain on a victim this side was
+            // not the last to hurt; the hit comes off Defence not lowered yet
             Backstab | Snipe => {
-                if !self.p[o].attacking() || self.chance(i, 1.0) {
-                    let top = if sp == Snipe { self.ranged_hit(i, 1.0, false) } else { melee(self, 1.0) };
+                if self.p[o].hurt_by != i as i16 || self.chance(i, 1.0) {
+                    let top = if sp == Snipe { self.ranged_hit(i, 1.0) } else { melee(self, 1.0) };
                     out.est[0] = self.r.random(top + 1);
-                    if self.p[o].fixed[DEF] >= self.p[o].dynamic[DEF] {
+                    if self.p[o].dynamic[DEF] >= self.p[o].fixed[DEF] {
                         self.drain(o, DEF, out.est[0]);
                     }
                 }
                 if sp == Snipe {
-                    self.use_ammo(i, self.p[i].weapon(), quiver, 1);
+                    out.delay = shot;
                 }
             }
             // the dragon halberd's Sweep (one target: a player is one tile), the rune claws' Impale, the Zamorak godsword's
             // Ice Cleave, the ancient godsword's Blood Sacrifice
             Sweep | Impale | IceCleave | BloodSacrifice => {
-                let (am, dm) = match sp { Sweep => (1.0, 1.0), Impale => (1.1, 0.98), _ => (2.0, 1.0) };
-                if self.chance_dm(i, am, dm) {
+                if self.chance(i, if matches!(sp, Sweep | Impale) { 1.0 } else { 2.0 }) {
                     let top = melee(self, 1.1);
                     out.est[0] = self.r.random(top + 1);
                 }
+                self.p[i].slow = sp == Impale; // CombatPulse: its next swing a tick later
                 out.freeze = sp == IceCleave;
                 if sp == BloodSacrifice && out.est[0] > 0 {
                     self.q.push(Pulse::Mark(i as u8, o as u8, self.tick + 8));
@@ -312,36 +320,32 @@ impl Fight {
             }
             // Morrigan's javelin's Phantom Strike: the hit bleeds again, 5 every 3 ticks, as much as it was
             PhantomStrike => {
-                out.max = self.ranged_hit(i, 1.0, false);
+                out.max = self.ranged_hit(i, 1.0);
                 if self.chance(i, 1.0) {
                     out.est[0] = self.r.random(out.max + 1);
                 }
-                self.use_ammo(i, self.p[i].weapon(), quiver, 1);
                 let v = &mut self.p[o];
                 if let Some(b) = v.bleed.iter_mut().find(|b| b.0 == 0) {
                     *b = (1, out.est[0], i as u8, 0);
                 }
                 out.delay = shot;
             }
-            // the ancient mace's: prayer drained by the hit, and as much to the wielder below its own; protection prayers go through
+            // the ancient mace's: prayer drained by the hit, and as much to the wielder, above its own by this hit at most; protection prayers go through
             AncientMace => {
-                if self.chance_dm(i, 1.1, 0.98) {
+                if self.chance(i, 1.0) {
                     let top = melee(self, 1.0);
                     out.est[0] = self.r.random(top + 1);
                     let p = &mut self.p[i];
-                    if p.prayer_points < p.fixed[PRAY] as f64 {
-                        p.prayer_points += out.est[0] as f64;
-                    }
+                    p.prayer_points = p.prayer_points.max((p.prayer_points + out.est[0] as f64).min((p.fixed[PRAY] + out.est[0]) as f64));
                     let v = &mut self.p[o];
                     v.prayer_points = (v.prayer_points - out.est[0] as f64).max(0.0);
                 }
                 out.raw = true;
             }
-            // the magic longbow's and composite bow's Powershot: no accuracy roll
+            // the magic longbow's and composite bow's Powershot: no accuracy roll, no prayer in its strength
             Powershot => {
-                let top = self.ranged_hit(i, 1.0, false);
+                let top = self.p[i].rolls().special_arrow_max(it(quiver.id).bonus[14]);
                 out.est[0] = self.r.random(top + 1);
-                self.use_ammo(i, self.p[i].weapon(), quiver, 1);
                 out.delay = shot;
             }
             // Vesta's longsword's Feint: a fifth of the max at least, against a quarter of the defence
@@ -372,13 +376,12 @@ impl Fight {
             // Morrigan's throwing axe's Hamstring: a fifth of the max at least (the victim's run drain, four times over
             // for 100 ticks, is nothing to a duel's walkers)
             Hamstring => {
-                out.max = self.ranged_hit(i, 1.2, false);
+                out.max = self.ranged_hit(i, 1.2);
                 if self.chance(i, 1.0) {
-                    let least = self.ranged_hit(i, 0.2, false);
-                    let top = self.ranged_hit(i, 1.0, false);
+                    let least = self.ranged_hit(i, 0.2);
+                    let top = self.ranged_hit(i, 1.0);
                     out.est[0] = least + self.r.random(top + 1);
                 }
-                self.use_ammo(i, self.p[i].weapon(), quiver, 1);
                 out.delay = shot;
             }
             // the dragon axe's Clobber (the engine's own): the hit comes off the victim's Defence and Magic, landed or not
@@ -393,12 +396,11 @@ impl Fight {
             // the Seercull's Soulshot: no accuracy roll, no prayer in its strength; the hit comes off the victim's Magic
             // while that is not drained
             Seercull => {
-                let top = self.ranged_hit(i, 1.0, true);
+                let top = self.p[i].rolls().special_arrow_max(it(quiver.id).bonus[14]);
                 out.est[0] = self.r.random(top + 1);
                 if self.p[o].dynamic[MAG] >= self.p[o].fixed[MAG] {
                     self.drain(o, MAG, out.est[0]);
                 }
-                self.use_ammo(i, self.p[i].weapon(), quiver, 1);
             }
             // Darklight's Weaken: a twentieth (and one) off the victim's Defence, Attack and Strength
             Weaken => {
@@ -411,16 +413,18 @@ impl Fight {
                     }
                 }
             }
-            // the Saradomin sword's Saradomin's Lightning: a melee hit and 1-16 more, both formatted as magic's
+            // the Saradomin sword's Saradomin's Lightning: a melee hit and 1-16 of magic, none through Protect from Magic
             Lightning => {
-                if self.chance_dm(i, 1.10, 1.0) {
+                if self.chance(i, 1.0) {
                     let top = melee(self, 1.1);
                     out.est[0] = self.r.random(top + 1);
                     out.est[1] = 1 + self.r.random(16);
+                    if self.p[o].praying(PROTECT[2]) {
+                        out.est[1] = 0;
+                    }
                 }
                 out.n = 2;
-                out.two = true;
-                out.pstyle = 2;
+                out.split = true;
             }
             // Korasi's sword's Disrupt: half to one and a half of the max, never missing, through protection prayers
             Disrupt => {
@@ -430,12 +434,12 @@ impl Fight {
                 out.raw = true;
                 out.disrupt = true;
             }
-            // the Barrelchest anchor's Sunder: a tenth of the hit off one of Attack, Defence, Ranged and Magic
+            // the Barrelchest anchor's Sunder: a tenth of the hit off Defence, or with that at 1 Attack, then Ranged, then Magic
             Sunder => {
                 if self.chance_dm(i, 2.0, 1.0) {
                     out.max = melee(self, 1.1);
                     out.est[0] = self.r.random(out.max + 1);
-                    let skill = [ATT, DEF, RNG, MAG][self.r.random(4) as usize];
+                    let skill = [DEF, ATT, RNG, MAG].into_iter().find(|&s| self.p[o].dynamic[s] > 1).unwrap_or(MAG);
                     let drain = out.est[0] / 10;
                     if drain > 0 {
                         self.drain(o, skill, drain);
@@ -446,13 +450,12 @@ impl Fight {
             Evoke => {
                 let effect = it(quiver.id).bolt;
                 if self.chance_dm(i, 2.0, 1.0) {
-                    let top = self.ranged_hit(i, 1.0, false);
+                    let top = self.ranged_hit(i, 1.0);
                     out.max = if effect == DIAMOND { (top as f64 * (1.15 * 1.1)) as i32 } else { top };
                     out.est[0] = self.r.random(out.max + 1);
                     out.bolt = if effect == DIAMOND { -1 } else { effect };
                 }
                 out.evoke = true;
-                self.use_ammo(i, self.p[i].weapon(), quiver, 1);
                 out.delay = shot;
             }
             // the Ivandis flail's: an ordinary roll (its hold is on the Vyrewatch alone)
@@ -509,12 +512,8 @@ impl Fight {
             return;
         }
         match effect {
-            OPAL | PEARL => {
-                *est += (self.r.random2(3, 20) as f64 * power) as i32;
-                if *est > 29 {
-                    *est = 21;
-                }
-            }
+            OPAL => *est += crate::formulas::ranged_share(self.p[by].dynamic[RNG], 1.0 / 10.0, power),
+            PEARL => *est += crate::formulas::ranged_share(self.p[by].dynamic[RNG], 1.0 / 20.0, power),
             JADE => {
                 let tick = self.tick;
                 let p = &mut self.p[v];
@@ -555,7 +554,7 @@ impl Fight {
                 *est = vp;
                 self.impact_manual(by, pp);
             }
-            DRAGON => *est += (self.r.random2(17, 29) as f64 * power) as i32,
+            DRAGON => *est += crate::formulas::ranged_share(self.p[by].dynamic[RNG], 1.0 / 5.0, power),
             ONYX => {
                 *est += (*est as f64 * 0.20 * power) as i32;
                 let p = &mut self.p[by];

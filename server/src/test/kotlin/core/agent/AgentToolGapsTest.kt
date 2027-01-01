@@ -639,7 +639,7 @@ class AgentToolGapsTest {
                     TestUtils.advanceTicks(content.minigame.theatreofblood.Maiden.BLOOD_TICKS + 1, false)
                     val floor = rows(call("observe", "gapmaiden")["theatre"] as Map<String, Any?>, "bloodOnFloor")
                     assertTrue(floor.containsAll(danger["tiles"] as List<Map<String, Any?>>), "$floor")
-                    p.properties.teleportLocation = f.maiden.location.transform(12, 2, 0)
+                    p.properties.teleportLocation = f.maiden.location.transform(16, 2, 0) // every gate within the 15 tiles a spell reaches
                     TestUtils.advanceTicks(2, false)
                     f.call()
                     val far = f.matomenos.maxByOrNull { it.location.getDistance(p.location) }!!

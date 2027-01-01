@@ -164,6 +164,8 @@ class CombatPulse(
                 speed--
             }
             if (magic && blitz) speed--
+            speed += content.boss.zulrah.ZulrahWeapons.slower(handler, victim) // academy: the toxic blowpipe is a tick slower on a player
+            if (handler is content.item.ImpaleSpecialHandler || handler is content.item.ChainhitSpecialHandler) speed++ // academy: the rune claws' and rune thrownaxe's specials, as OSRS's
             if (!magic && hasTimerActive<Miasmic>(entity)) {
                 speed = (speed * 1.5).toInt()
             }

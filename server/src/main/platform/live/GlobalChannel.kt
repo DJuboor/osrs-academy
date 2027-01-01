@@ -14,12 +14,16 @@ import proto.management.RequestClanInfo
 /**
  * The Global clan channel, 2009scape's default clan: everyone online is put in it at login, on every world of the account
  * group at once (platform.accounts.GroupEvents carries its lines and its members), unless they are in a channel of their
- * own or left it and joined no other ([LEFT]). A character an AI logged in (the Ladder's bots, the Discord player) is not
- * put in: it is for people. It is a room of strangers: no team, no war and no shared loot comes of it.
+ * own or left it and joined no other ([LEFT]). A character its player's own AI logged in is put in too, with the AI's icon
+ * beside its name; the world's own (the Ladder's bots, the Discord player) are not: it is for people. It is a room of
+ * strangers: no team, no war and no shared loot comes of it.
  */
 object GlobalChannel {
     /** Set by leaving Global with the clan tab's button, cleared by joining any channel. */
     const val LEFT = "/save:academy:global-left"
+
+    /** Set as a login asks for the player's channel, gone once they are in one: Global then says nothing, the welcome did. */
+    const val JOINING = "academy:login-join"
 
     /** The channel's owner, one name for the whole group (world.default_clan, else the world's own), as names are keyed. */
     val owner: String get() = key(ServerConstants.DEFAULT_CLAN.ifBlank { ServerConstants.SERVER_NAME })
@@ -37,7 +41,7 @@ object GlobalChannel {
         if (!on()) return last.ifEmpty { null }
         val global = last.isEmpty() || isIt(last) || key(last) == key(ServerConstants.SERVER_NAME)
         if (!global) return last
-        if (p.session is platform.agent.AgentSession) return null
+        if (p.session is platform.agent.AgentSession && platform.agent.Agents.get(p.username)?.playersOwn != true) return null
         if (last.isNotEmpty()) return owner
         return owner.takeIf { !p.isArtificial && p.getAttribute("tutorial:complete", false) && !p.getAttribute(LEFT, false) }
     }

@@ -7,9 +7,9 @@ flags as there). This is the website's second lock on the same door: every snaps
 a world on an older build shows nobody there."""
 
 # (x0, y0, x1, y1) inclusive, any floor: the Wilderness above ground, its dungeon under Edgeville, and regions 12192,
-# 12193 and 11937 (the deep Wilderness dungeons), as WildernessZone's INSTANCE lists them.
+# 12193, 11937 (the deep Wilderness dungeons) and 12961 (Scorpia's cave), as WildernessZone's INSTANCE lists them.
 BORDERS = ((2944, 3525, 3400, 3975), (3070, 9924, 3135, 10002))
-REGIONS = (12192, 12193, 11937)
+REGIONS = (12192, 12193, 11937, 12961)
 
 
 def wild(x, y) -> bool:

@@ -7,6 +7,7 @@ import core.game.node.entity.npc.NPC
 import org.rs09.consts.NPCs
 
 class RickTurpentineNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.RICK_TURPENTINE_2476) {
+    override val waits get() = true // academy
     private var attackDelay = 0
 
     override fun init() {
@@ -15,7 +16,7 @@ class RickTurpentineNPC(override var loot: WeightBasedTable? = null) : RandomEve
     }
 
     override fun tick() {
-        if (ticksLeft <= 10) {
+        if (ticksLeft <= 10 && !quiet) {
             ticksLeft = 10
             if (attackDelay <= getWorldTicks())
                 this.attack(player)

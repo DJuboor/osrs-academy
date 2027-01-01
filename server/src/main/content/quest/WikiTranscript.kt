@@ -2,6 +2,7 @@ package content.quest
 
 import core.ServerConstants
 import core.api.sendDialogue
+import core.api.sendItemDialogue
 import core.api.sendMessage
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FacialExpression
@@ -10,7 +11,7 @@ import java.io.File
 
 /**
  * One item of the transcript. [kind]: L a line ([a] the speaker, [b] the words), R an overhead line ([a] the speaker),
- * G a game message, B a message box, S an option menu ([b] its title), O an option ([a] its condition, [b] its label),
+ * G a game message, B a message box ([a] its picture's file name), S an option menu ([b] its title), O an option ([a] its condition, [b] its label),
  * A an action ("end", or a note such as "receives=rat pole"), C a condition, Q a stage direction, M anything else.
  */
 class TItem(val depth: Int, val kind: Char, val a: String, val b: String)
@@ -68,7 +69,7 @@ abstract class WikiTranscript(private val fileName: String) {
                 current.add(when (parts[0].lowercase()) {
                     "tselect" -> TItem(depth, 'S', "", last)
                     "topt" -> TItem(depth, 'O', parts.firstOrNull { it.startsWith("cond=") }?.substring(5) ?: "", parts.drop(1).firstOrNull { !it.contains("=") }?.let(::clean) ?: last)
-                    "tbox" -> TItem(depth, 'B', "", last)
+                    "tbox" -> TItem(depth, 'B', parts.firstOrNull { it.startsWith("pic=") }?.substring(4) ?: "", last)
                     // "opens=Quest Overview" with options under it is the accept menu (as a stage direction the talk
                     // ended on its first option and the quest could not be started)
                     "tact" -> if (last.startsWith("opens=")) TItem(depth, 'S', "", last.removePrefix("opens=")) else TItem(depth, 'A', "", last)
@@ -96,6 +97,8 @@ interface TranscriptHooks {
     /** An option was picked: return what to do instead of its transcript body, or null to play the body. */
     fun chosen(player: Player, key: String, label: String): (() -> Unit)? = null
     fun ended(player: Player, key: String) {}
+    /** The item a message box with a picture shows ([pic], its file name on the wiki); 0 for a plain box. */
+    fun boxItem(player: Player, key: String, pic: String): Int = 0
     /** An overhead line: who says it. */
     fun overhead(player: Player, name: String, text: String) {}
 }
@@ -163,7 +166,11 @@ class TranscriptDialogue(val book: WikiTranscript, val key: String, val hooks: T
                 }
                 'R' -> { pc++; hooks.event(this, item.b); hooks.overhead(p, item.a, words(p, item.b)) }
                 'G' -> { pc++; hooks.event(this, item.b); sendMessage(p, words(p, item.b)) }
-                'B' -> { pc++; hooks.event(this, item.b); sendDialogue(p, words(p, item.b)); return }
+                'B' -> { pc++; hooks.event(this, item.b)
+                    val shown = if (item.a.isEmpty()) 0 else hooks.boxItem(p, key, item.a)
+                    if (shown > 0) sendItemDialogue(p, shown, words(p, item.b)) else sendDialogue(p, words(p, item.b))
+                    return
+                }
                 'Q' -> { pc++; hooks.event(this, item.b) }
                 'M' -> pc++
                 'C' -> {

@@ -43,6 +43,18 @@ public final class PowershotSpecialHandler extends RangeSwingHandler implements 
 		return this;
 	}
 
+	/** academy: OSRS's own formula for it (RangeSwingHandler.specialArrowHit). */
+	@Override
+	public int calculateHit(Entity entity, Entity victim, double modifier) {
+		return Companion.specialArrowHit(entity, modifier);
+	}
+
+	/** academy: its own sound alone, without the weapon's ordinary one on top. */
+	@Override
+	public boolean getOwnAudio() {
+		return true;
+	}
+
 	@Override
 	public int swing(Entity entity, Entity victim, BattleState state) {
 		Player p = (Player) entity;
@@ -58,7 +70,6 @@ public final class PowershotSpecialHandler extends RangeSwingHandler implements 
         state.setStyle(CombatStyle.RANGE);
 		int hit = RandomFunction.random(calculateHit(entity, victim, 1.0) + 1);
 		state.setEstimatedHit(hit);
-		Companion.useAmmo(entity, state, victim.getLocation());
 		return 1 + (int) Math.ceil(entity.getLocation().getDistance(victim.getLocation()) * 0.3);
 	}
 
@@ -67,6 +78,6 @@ public final class PowershotSpecialHandler extends RangeSwingHandler implements 
 		playGlobalAudio(entity.getLocation(), Sounds.POWERSHOT_2536);
 		entity.visualize(state.getRangeWeapon().getAnimation(), GRAPHIC);
 		int speed = (int) (46 + (entity.getLocation().getDistance(victim.getLocation()) * 5));
-		Projectile.create(entity, victim, 249, 40, 36, 45, speed, 5, 11).send();
+		Projectile.create(entity, victim, 249, 40, 36, 41, speed, 15, 11).send();
 	}
 }

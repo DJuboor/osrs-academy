@@ -25,6 +25,25 @@ public class RestlessGhost extends Quest {
 	public static final Item AMULET = new Item(552);
 
 	/**
+	 * The amulet the old crone enchants in Ghosts Ahoy: green, and still a ghostspeak amulet.
+	 */
+	public static final Item ENCHANTED_AMULET = new Item(4250);
+
+	/**
+	 * If the player wears a ghostspeak amulet, plain or enchanted.
+	 */
+	public static boolean wearsGhostspeak(Player player) {
+		return player.getEquipment().containsAtLeastOneItem(AMULET) || player.getEquipment().containsAtLeastOneItem(ENCHANTED_AMULET);
+	}
+
+	/**
+	 * If the player wears or carries a ghostspeak amulet, plain or enchanted.
+	 */
+	public static boolean carriesGhostspeak(Player player) {
+		return wearsGhostspeak(player) || player.getInventory().containsAtLeastOneItem(AMULET) || player.getInventory().containsAtLeastOneItem(ENCHANTED_AMULET);
+	}
+
+	/**
 	 * Constructs a new {@Code RestlessGhost} {@Code Object}
 	 */
 	public RestlessGhost() {

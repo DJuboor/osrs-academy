@@ -80,9 +80,11 @@ class QuestPlayerMovesTest {
     fun charming_the_desert_snake() {
         TestUtils.getMockPlayer("moves-snake").use { p ->
             p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(Quests.THE_FEUD), TheFeud.TRAITOR_FOUND)
-            p.inventory.add(Item(TheFeud.SNAKE_CHARM), Item(TheFeud.SNAKE_BASKET))
-            InteractionListeners.get(TheFeud.SNAKE_CHARM, 1874, IntType.NPC.ordinal)!!.invoke(p, Item(TheFeud.SNAKE_CHARM), NPC(1874))
-            moves(p, 1877, "charming the snake")
+            // with no basket along it always dances (with one, a snake may not have it: PollnivneachTest)
+            p.inventory.add(Item(TheFeud.SNAKE_CHARM))
+            p.location = Location(3340, 2960, 0)
+            InteractionListeners.get(TheFeud.SNAKE_CHARM, 1874, IntType.NPC.ordinal)!!.invoke(p, Item(TheFeud.SNAKE_CHARM), NPC(1874, Location(3341, 2960, 0)))
+            moves(p, 1878, "charming the snake")
         }
     }
 }

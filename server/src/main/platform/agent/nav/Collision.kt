@@ -202,10 +202,11 @@ class Collision internal constructor(internal val planes: Array<ShortArray?>) {
             // edge, and each player's safe path differs: a player's own plans walk that player's path a tile at a time,
             // and the "manual" crossing in data/academy/crossings.json is what a plan without a player names
             NeverWalked("Underground Pass grid of stones", 2468, 9673, 2475, 9682, 0) { content.quest.undergroundpass.UndergroundPassGrid.pathFor(it) },
-            // the pyramid under Sophanem (Icthlarin's Little Helper): the east hall's hidden pits, with the one safe line
-            // through them (the wall crushers are not listed: they alternate sides of a two-tile passage, and marking
-            // them would close it to a planner that cannot cut corners)
-            NeverWalked("Sophanem pyramid trapped hall", 3308, 9173, 3311, 9178, 0) { content.quest.icthlarinslittlehelper.PyramidZone.SAFE },
+            // the pyramid under Sophanem (Icthlarin's Little Helper): the hidden pits of its first corridor and of the one
+            // to the chest, with the tiles round them (they alternate sides of a two-tile passage, as the wall crushers
+            // do, so the way through turns corners and is stepped diagonally; the crushers only strike who stops on them)
+            NeverWalked("Sophanem pyramid first corridor", 3296, 9170, 3309, 9171, 0, slide = true) { content.quest.icthlarinslittlehelper.PyramidZone.SAFE },
+            NeverWalked("Sophanem pyramid chest corridor", 3303, 9188, 3310, 9189, 0, slide = true) { content.quest.icthlarinslittlehelper.PyramidZone.SAFE },
             // the trapped level of the tunnels under Sophanem (Contact!): crushers, spikes, wall traps and sand pits
             // all over it, with the one line from the bank's ladder to the cavern's (its three traps hurt unless
             // searched first, which the quest guide's steps say)

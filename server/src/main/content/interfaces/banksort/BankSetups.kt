@@ -61,6 +61,17 @@ class BankState {
 
     fun nextKey(): Int = ++last
 
+    /** A setup brought back from outside this state: no new tab takes the number of one of its own. */
+    fun met(setup: Setup) { last = maxOf(last, (setup.autoTabs.tabs + setup.ownTabs.tabs).maxOfOrNull { it.key } ?: 0) }
+
+    /** As for a player who never sorted, but for what Clean up bank can give back. */
+    fun forget() {
+        setup = null; saved = null; pattern = null
+        autoLinks.fill(0); ownLinks.fill(0)
+        icons = emptySet()
+        history.clear()
+    }
+
     /** Where the last sort put item [id] itself. */
     fun find(id: Int): Pair<Shelf, Spot>? = pattern?.firstNotNullOfOrNull { s -> s.spots.find { it.id == id && it.real }?.let { s to it } }
 
@@ -110,7 +121,7 @@ object BankSetups {
     const val STEPS = 40
     /** The hidden text that says where the sorted items stand. */
     const val PATTERN = 821
-    /** Bit 0: this world has the setup screen; bit 1: a setup is saved; bit 2: the last sort can be undone. */
+    /** Bit 0: this world has the setup screen; bit 1: a setup is saved; bit 2: the last sort can be undone; bit 3: it can put the bank back to the default. */
     const val VARP = 3511
     private const val ROW = 10
     private const val KEY = "academy:bank-setup"
@@ -135,7 +146,7 @@ object BankSetups {
     fun show(player: Player) {
         val state = sorted(player)?.takeIf { !GroupStorage.shown(player) }
         sendString(player, state?.let { text(player, it) }.orEmpty(), BANK, PATTERN)
-        setVarp(player, VARP, 1 or (if (known(player)?.saved != null) 2 else 0) or (if (undoable(player)) 4 else 0))
+        setVarp(player, VARP, 1 or (if (known(player)?.saved != null) 2 else 0) or (if (undoable(player)) 4 else 0) or 8)
     }
 
     /** The pattern's shelves as the bank has them: each with its tab, the untabbed items last. */
@@ -334,7 +345,8 @@ object BankSetups {
 
     // ---- undoing it
 
-    private fun before(player: Player, state: BankState): String = JSONObject().also { json ->
+    /** The bank and what it stands by, as text; [all]: with what only [reset] takes away, the tab icons the player chose and a setup never sorted by. */
+    private fun before(player: Player, state: BankState, all: Boolean = false): String = JSONObject().also { json ->
         val bank = player.bank
         json["items"] = JSONArray().apply { for (slot in 0 until bank.itemCount()) add(bank.get(slot).idHash) }
         json["sizes"] = JSONArray().apply { for (t in 1..TABS) add(bank.getItemsInTab(t)) }
@@ -344,6 +356,10 @@ object BankSetups {
         state.saved?.let { json["setup"] = write(it) }
         state.pattern?.let { json["pattern"] = write(it) }
         json["icons"] = JSONArray().apply { addAll(state.icons) }
+        if (all) {
+            json["chosenIcons"] = JSONArray().apply { addAll((BankTabIcons.chosen(player) - state.icons).sorted()) }
+            state.setup?.takeIf { it !== state.saved }?.let { json["unsaved"] = write(it) }
+        }
     }.toJSONString()
 
     fun undoable(player: Player) = player.getAttribute<String?>(BEFORE, null) != null
@@ -376,15 +392,42 @@ object BankSetups {
         }
         state.pattern = (was["pattern"] as? JSONArray)?.let(::shelves)
         (was["setup"] as? JSONObject)?.let(::setup)?.let { back ->
-            if (write(state.setup!!) != write(back)) keep(state)
+            if (state.setup?.let(::write) != write(back)) keep(state)
             state.setup = back; state.saved = back
+            state.met(back)
         }
+        (was["unsaved"] as? JSONObject)?.let(::setup)?.let { state.setup = it; state.met(it) }
+        if ("chosenIcons" in was) BankTabIcons.choose(player, ints("chosenIcons").toSet())
         state.icons = BankTabIcons.suggest(player, state.icons, ints("icons").associateBy { icon -> (1..TABS).find { icon in BankTabIcons.items(player, it) } ?: 0 }.minus(0))
         send(player)
         return true
     }
 
     private fun id(hash: Int) = hash shr 16 and 0xFFFF
+
+    /**
+     * The bank as if the player had never changed how it is sorted: no setup, no tabs, no tab icons or tab for new items of their choosing, and
+     * everything in one list in the order the Sort button gives without a setup. [undo] takes it back. False when it was so already.
+     */
+    fun reset(player: Player): Boolean {
+        val state = of(player)
+        val bank = player.bank
+        bank.tidy()
+        val was = before(player, state, true)
+        val count = bank.itemCount()
+        if (!bank.rearrange(IntArray(count) { it }, IntArray(0), 0, 0)) {
+            log(BankSetups::class.java, Log.ERR, "${player.name}'s bank could not take its default order")
+            return false
+        }
+        BankSort.sort(player, 0, count)
+        state.forget()
+        BankTabIcons.choose(player, emptySet())
+        bank.refresh()
+        val changed = before(player, state, true) != was
+        if (changed) player.setAttribute(BEFORE, was) // else the last sort can still be undone
+        send(player)
+        return changed
+    }
 
     // ---- what is banked later
 

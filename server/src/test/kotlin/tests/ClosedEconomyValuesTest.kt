@@ -1,10 +1,12 @@
 package tests
 
 import TestUtils
+import com.moandjiezana.toml.Toml
 import content.data.ChargedItem
 import content.item.BarrowsEquipment
 import content.item.PoisonedWeaponListeners
 import content.skill.cooking.CalquatDecant
+import content.skill.fletching.LogCraftInfo
 import core.ServerConstants
 import core.cache.def.impl.ItemDefinition
 import core.game.ge.GEDB
@@ -12,6 +14,7 @@ import core.game.ge.GrandExchangeOffer
 import core.game.ge.OfferState
 import core.game.ge.PriceIndex
 import core.game.shops.Shops
+import core.game.system.config.ServerConfigParser
 import core.plugin.ClassScanner
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -23,7 +26,10 @@ import platform.clock.GameClock
 import platform.market.BotMarket
 import platform.market.BuyLimit
 import platform.market.ClosedEconomyValues
+import platform.market.Recipes
+import platform.market.ValueChain
 import platform.market.Values
+import platform.scaling.Preset
 import java.io.File
 
 /**
@@ -146,6 +152,21 @@ import java.io.File
         for (id in listOf(Items.NEEDLE_1733, Items.TINDERBOX_590, Items.CHISEL_1755, Items.HAMMER_2347, Items.SHEARS_1735))
             assertEquals(1, ItemDefinition.forId(id).value, name(id))
         assertEquals(5, ItemDefinition.forId(Items.VIAL_229).value)
+    }
+
+    @Test fun arrowShaftsPriceNoLogUp() {
+        // 30 to 90 shafts a log: the value chain holds a log's guide at what they pay, so shafts of 5 lifted willow, maple and more
+        try {
+            Preset.apply(Toml().read("[world]\npreset = \"authentic\"\nge_bot_bid = 0.8"))
+            val shaft = maxOf(PriceIndex.getValue(Items.ARROW_SHAFT_52), ValueChain.floor(Items.ARROW_SHAFT_52))
+            assertEquals(1, shaft, "an arrow shaft")
+            // what the log's shafts pay, less the fletcher's margin, is within its value
+            for (l in LogCraftInfo.values().filter { it.finishedItemId == Items.ARROW_SHAFT_52 }) {
+                val value = ItemDefinition.forId(l.logItemId).value
+                val margin = ValueChain.margin(Recipes.all.first { it.inputs[0].id == l.logItemId && it.outputs[0].id == l.finishedItemId })
+                assertTrue(l.amount * shaft - margin <= value, "${name(l.logItemId)} is worth $value, its ${l.amount} shafts ${l.amount * shaft}")
+            }
+        } finally { Preset.apply(ServerConfigParser.tomlData!!) }
     }
 
     private fun offer(item: Int, amount: Int, sell: Boolean, uid: Int, price: Int) = GrandExchangeOffer().also {

@@ -28,6 +28,7 @@ import org.rs09.consts.NPCs
  * ("Aarrhh! I'm covered in Bees!") and the bee keeper teleports them home with nothing.
  */
 class BeekeeperNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.BEE_KEEPER_4416) {
+    override val waits get() = true // academy
     private val phrases by lazy { arrayOf(
         "Hello, ${player.username}?",
         "Please help me, ${player.username}.",
@@ -47,6 +48,7 @@ class BeekeeperNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC
     }
 
     fun accept() {
+        if (quiet && !OptionalEvents.mayTake(this)) return // academy
         RandomEventInstance.makeMandatory(player, RandomEvents.BEEKEEPER)
         kidnapPlayer(this, player, Beekeeper.enter(player)) { p, _ ->
             openDialogue(p, BeekeeperFieldDialogue(), Beekeeper.keeper(p) ?: NPC(NPCs.BEE_KEEPER_4416))
@@ -207,7 +209,8 @@ object Beekeeper {
         returnPlayer(player)
         val flax = RandomFunction.random(1, 28)
         addItemOrDrop(player, 1780, flax) // noted flax
-        sendMessage(player, "The bee keeper gives you $flax flax for your help.")
+        addItemOrDrop(player, org.rs09.consts.Items.LAMP_2528)
+        sendMessage(player, "The bee keeper gives you $flax flax and a lamp for your help.")
     }
 
     /** The sixth wrong hive: the bees sting; the bee keeper teleports the player home with nothing. */

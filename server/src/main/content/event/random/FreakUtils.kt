@@ -44,8 +44,8 @@ object FreakUtils{
             (!hasTop) -> addItemOrDrop(player, Items.LEDERHOSEN_TOP_6180, 1)
             (!hasShort) -> addItemOrDrop(player, Items.LEDERHOSEN_SHORTS_6181, 1)
             else ->{
-                sendNPCDialogue(player, freakNpc, "You get some money for your help, many thanks!")
-                platform.market.CoinFlow.pay(player, "random_events", 500)
+                sendNPCDialogue(player, freakNpc, "You get a lamp for your help, many thanks!")
+                OsrsRewards.outfitComplete(player)
             }
         }
     }

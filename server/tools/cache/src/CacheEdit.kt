@@ -30,7 +30,7 @@ const val BASES = 1
 const val SEQS = 20
 
 /**
- * Applies [EDITS], [LOC_LOOKS], [NEW_LOCS], [POH_LOCS], [STYLE_LOCS], [STYLE_TEMPLATES], [NPC_EDITS], [NEW_NPCS], [NEW_MODELS], [NEW_OBJS], [NEW_SEQS], [NEW_ANIMS] [LOC_REMOVALS], [LOC_ADDITIONS] (their map icons on the world map too) and [GUIDE_ROWS] to the cache in place: `cache-edit [--dry-run] [cache dir]` (default server/data/cache).
+ * Applies [EDITS], [LOC_LOOKS], [NEW_LOCS], [POH_LOCS], [STYLE_LOCS], [STYLE_TEMPLATES], [NPC_EDITS], [NPC_STANCES], [NEW_NPCS], [NEW_MODELS], [NEW_OBJS], [NEW_SEQS], [NEW_ANIMS] [LOC_REMOVALS], [LOC_ADDITIONS] (their map icons on the world map too) and [GUIDE_ROWS] to the cache in place: `cache-edit [--dry-run] [cache dir]` (default server/data/cache).
  * Prints each loc's options before and after; without --dry-run it rewrites the changed groups, and OpenRS2 bumps
  * their versions and CRCs and the archive's reference table, so clients redownload exactly those groups. A loc
  * already in its edited state, or a new obj already added and unchanged in [NEW_OBJS], is left
@@ -64,6 +64,7 @@ fun main(args: Array<String>) {
     editRs2013Squares(root, dryRun)
     editSynths(root, dryRun)
     editTobSynths(root, dryRun)
+    editEarlySounds(root, dryRun)
     editRs575(root, dryRun)
     editRs601(root, dryRun)
     editStillBridges(root, dryRun)
@@ -73,12 +74,14 @@ fun main(args: Array<String>) {
     editInterfaces(root, dryRun)
     editInterfaceRows(root, dryRun)
     editContactWindow(root, dryRun)
+    editVoidRewards(root, dryRun)
     editTexts(root, dryRun)
     editDuelScreens(root, dryRun)
     editShopTabs(root, dryRun)
     editGuides(root, dryRun)
     editStaffRunes(root, dryRun)
     editDgMusic(root, dryRun)
+    editEarlyMusic(root, dryRun)
     editSpots(root, dryRun)
     editVarbits(root, dryRun)
     editQuestList(root, dryRun)
@@ -210,6 +213,12 @@ fun main(args: Array<String>) {
             println("npc $id ${npc.name}: ${npc.options} -> $after")
         }
 
+        for ((id, bas) in NPC_STANCES) {
+            val before = changedNpcs[id] ?: cache.read(NPCS, id ushr 7, id and 0x7f).bytes()
+            changedNpcs[id] = Npc.withStance(id, before, bas) ?: continue
+            println("npc $id ${Npc.decode(id, before).name}: stands and walks as BAS $bas")
+        }
+
         // New NPCs go on the end of the archive as new objs do (the server counts NPCs as (last group) x 128 + (its last
         // file + 1)), a gap held by an empty definition; one already there by the same name is rewritten only if changed.
         val npcIds = cache.ids(NPCS, 7)
@@ -221,7 +230,7 @@ fun main(args: Array<String>) {
                 println("npc $gap: empty, holding the place")
             }
             npcIds += npc.id
-            val bytes = Npc.lookalike(npc.id, npcBytes(npc.from), npc.name, npc.level, npc.scale, npc.recolour, npc.options, npc.look)
+            val bytes = Npc.lookalike(npc.id, npcBytes(npc.from), npc.name, npc.level, npc.scale, npc.recolour, npc.options, npc.look, npc.resize)
             check(Npc.decode(npc.id, bytes).name == npc.name) { "npc ${npc.id}: encoding" }
             if (!new) {
                 val have = npcBytes(npc.id)
@@ -299,7 +308,7 @@ fun main(args: Array<String>) {
             }
             objIds += obj.id
             val from = Obj.decode(obj.from, objBytes(obj.from))
-            var bytes = from.lookalike(obj.name, obj.options, obj.members)
+            var bytes = from.lookalike(obj.name, obj.options, obj.members, obj.ground)
             if (obj.wearable) bytes = Obj.decode(obj.id, bytes).withWornModels(from)
             if (obj.osrs != null) bytes = Obj.decode(obj.id, bytes).withOsrsLook(obj.osrs)
             if (obj.recolour.isNotEmpty()) bytes = Obj.decode(obj.id, bytes).withRecolour(obj.recolour)
@@ -367,7 +376,7 @@ fun main(args: Array<String>) {
                 Anim.unwrap(order.map { decoded.getValue(it) }, anim.halfTurns)
             }
             val frames = files.associateWith { Anim.encode(decoded.getValue(it), anim.base, types) }
-            val seq = Anim.seq(osrsSeq, anim.frameset)
+            val seq = Anim.seq(osrsSeq, anim.frameset, anim.sounds, anim.moves)
             fun same(archive: Int, group: Int, file: Int, bytes: ByteArray, what: String): Boolean {
                 if (!cache.exists(archive, group, file)) return false
                 check(cache.read(archive, group, file).bytes().contentEquals(bytes)) { "$what is already another" }
@@ -421,19 +430,21 @@ fun editObjs(root: java.nio.file.Path, dryRun: Boolean) {
             val params: Map<Int, Any> = (obj.params + edit.params).mapNotNull { (k, v) -> v?.let { k to it } }.toMap()
             val name = edit.name ?: obj.name
             val flag = edit.stockMarket && obj.ops.none { it.first == 65 }
-            if (after == obj.options && params == obj.params && name == obj.name && !flag) {
+            val moved = edit.femaleShift != null && edit.femaleShift != obj.femaleShift
+            if (after == obj.options && params == obj.params && name == obj.name && !flag && !moved) {
                 println("obj $id ${obj.name}: ${obj.options} (unchanged)")
                 continue
             }
             var bytes = Obj.decode(id, obj.withOptions(after)).withParams(params)
             if (name != obj.name) bytes = Obj.decode(id, bytes).withName(name!!)
             if (flag) bytes = Obj.decode(id, bytes).withStockMarket()
+            if (moved) bytes = Obj.decode(id, bytes).withFemaleShift(edit.femaleShift!!)
             val check = Obj.decode(id, bytes)
             check(check.options == after && check.params == params && check.name == name) { "obj $id: re-encoding" }
-            fun rest(o: Obj) = o.rest().filter { !it.startsWith("249:") && !it.startsWith("2:") && !it.startsWith("65:") }
-            check(rest(check) == rest(obj)) { "obj $id: re-encoding changed more than its name, options, params and exchange flag" }
+            fun rest(o: Obj) = o.rest().filter { !it.startsWith("249:") && !it.startsWith("2:") && !it.startsWith("65:") && !(moved && it.startsWith("126:")) }
+            check(rest(check) == rest(obj)) { "obj $id: re-encoding changed more than its name, options, params, exchange flag and woman's shift" }
             changed[id] = bytes
-            println("obj $id ${obj.name}: ${obj.options} -> $after" + (if (params != obj.params) ", params ${edit.params}" else "") + (if (name != obj.name) ", named $name" else "") + if (flag) ", on the exchange" else "")
+            println("obj $id ${obj.name}: ${obj.options} -> $after" + (if (params != obj.params) ", params ${edit.params}" else "") + (if (name != obj.name) ", named $name" else "") + (if (flag) ", on the exchange" else "") + if (moved) ", the woman's moved ${obj.femaleShift} -> ${edit.femaleShift}" else "")
         }
         if (dryRun || changed.isEmpty()) {
             println(if (dryRun) "dry run: ${changed.size} objs would change" else "no objs to change")

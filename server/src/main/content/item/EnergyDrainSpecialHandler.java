@@ -1,6 +1,7 @@
 package content.item;
 
 import core.game.node.entity.Entity;
+import core.game.node.entity.combat.equipment.WeaponInterface;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.CombatStyle;
 import core.game.node.entity.combat.MeleeSwingHandler;
@@ -50,6 +51,12 @@ public final class EnergyDrainSpecialHandler extends MeleeSwingHandler implement
 		return this;
 	}
 
+	/** academy: rolled against the target's slash defence in any style, as in OSRS. */
+	@Override
+	protected int defenceStyle(Entity attacker) {
+		return WeaponInterface.BONUS_SLASH;
+	}
+
 	@Override
 	public int swing(Entity entity, Entity victim, BattleState state) {
 		if (!((Player) entity).getSettings().drainSpecial(SPECIAL_ENERGY)) {
@@ -59,10 +66,12 @@ public final class EnergyDrainSpecialHandler extends MeleeSwingHandler implement
 		int hit = 0;
 		if (isAccurateImpact(entity, victim, CombatStyle.MELEE, 1.25, 1.0)) {
 			hit = RandomFunction.random(calculateHit(entity, victim, 1) + 1);
-		}
-		if (victim instanceof Player) {
-			((Player) victim).getSettings().updateRunEnergy(10);
-			((Player) entity).getSettings().updateRunEnergy(-10);
+			if (victim instanceof Player) { // academy: a tenth of what the target has left, and only when it lands (was 10%, landed or not)
+				double energy = ((Player) victim).getSettings().getRunEnergy() * 0.1;
+				((Player) victim).getSettings().updateRunEnergy(energy);
+				((Player) entity).getSettings().updateRunEnergy(-energy);
+				((Player) victim).getPacketDispatch().sendMessage("You feel drained!");
+			}
 		}
 		state.setEstimatedHit(hit);
 		return 1;

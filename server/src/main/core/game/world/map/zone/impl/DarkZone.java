@@ -19,6 +19,7 @@ import core.game.world.map.zone.RegionZone;
 import core.game.world.map.zone.ZoneBorders;
 import kotlin.Unit;
 import org.jetbrains.annotations.NotNull;
+import org.rs09.consts.Components;
 import core.api.Event;
 import core.game.world.GameWorld;
 
@@ -75,10 +76,47 @@ public final class DarkZone extends MapZone implements EventHook<UseWithEvent>{
 	};
 
 	/**
+	 * The places this zone covers.
+	 */
+	private final ZoneBorders[] borders;
+
+	/**
+	 * Whether the place has some light of its own: no insects, and never darker than an oil lamp makes a dark place.
+	 */
+	private final boolean dim;
+
+	/**
 	 * Constructs a new {@code DarkZone} {@code Object}.
 	 */
 	public DarkZone() {
-		super("Dark zone", true);
+		this("Dark zone", false, BORDERS);
+	}
+
+	private DarkZone(String name, boolean dim, ZoneBorders... borders) {
+		super(name, true);
+		this.dim = dim;
+		this.borders = borders;
+	}
+
+	/**
+	 * The Tears of Guthix cave: the light creatures and the tears light it a little, so it needs no light source.
+	 */
+	public static DarkZone tearsOfGuthix() {
+		return new DarkZone("Chasm of Tears", true, ZoneBorders.forRegion(12948));
+	}
+
+	/**
+	 * The overlay a player with this light source (or none) sees here; -1 for none.
+	 */
+	private int overlayFor(LightSource source) {
+		if (dim && (source == null || source.getInterfaceId() != -1)) {
+			return Components.DARKNESS_LIGHT_97;
+		}
+		return source == null ? DARKNESS_OVERLAY.getId() : source.getInterfaceId();
+	}
+
+	private static Component component(int id) {
+		return id == DARKNESS_OVERLAY.getId() ? DARKNESS_OVERLAY : new Component(id);
 	}
 
 	/**
@@ -87,7 +125,6 @@ public final class DarkZone extends MapZone implements EventHook<UseWithEvent>{
 	public static final ZoneBorders[] BORDERS = {
 		new ZoneBorders(1728, 5120, 1791, 5247),
 		ZoneBorders.forRegion(12693),
-		ZoneBorders.forRegion(12948),
 		ZoneBorders.forRegion(12949),
 		ZoneBorders.forRegion(13200), // academy: the tunnels under Sophanem (Contact!)
 		ZoneBorders.forRegion(12944), // academy: the cavern beyond them
@@ -110,7 +147,7 @@ public final class DarkZone extends MapZone implements EventHook<UseWithEvent>{
 
 	@Override
 	public void configure() {
-		for (ZoneBorders b : BORDERS) {
+		for (ZoneBorders b : borders) {
 			register(b);
 		}
 	}
@@ -129,7 +166,7 @@ public final class DarkZone extends MapZone implements EventHook<UseWithEvent>{
 
 	@Override
 	public boolean interact(Entity e, Node target, Option option) {
-		if (target instanceof Item) {
+		if (!dim && target instanceof Item) {
 			Item item = (Item) target;
 			LightSource s = LightSource.forProductId(item.getId());
 			if (s != null) {
@@ -155,10 +192,8 @@ public final class DarkZone extends MapZone implements EventHook<UseWithEvent>{
 			if(SkillcapePerks.isActive(SkillcapePerks.CONSTANT_GLOW,player)){
 				return true;
 			}
-			if (source == null) {
-				player.getInterfaceManager().openOverlay(DARKNESS_OVERLAY);
-			} else if (source.getInterfaceId() > 0) {
-				player.getInterfaceManager().openOverlay(new Component(source.getInterfaceId()));
+			if (overlayFor(source) > 0) {
+				player.getInterfaceManager().openOverlay(component(overlayFor(source)));
 			}
 		}
 		e.hook(Event.getUsedWith(), this);
@@ -191,7 +226,7 @@ public final class DarkZone extends MapZone implements EventHook<UseWithEvent>{
 		if (player.getInterfaceManager().getOverlay() != null) {
 			overlay = player.getInterfaceManager().getOverlay().getId();
 		}
-		if (source == null) {
+		if (source == null && !dim) {
 			if (overlay != DARKNESS_OVERLAY.getId()) {
 				player.getInterfaceManager().openOverlay(DARKNESS_OVERLAY);
 			}
@@ -201,12 +236,13 @@ public final class DarkZone extends MapZone implements EventHook<UseWithEvent>{
 		if (pulse != null) {
 			pulse.stop();
 		}
-		if (source.getInterfaceId() != overlay) {
-			if (source.getInterfaceId() == -1) {
+		int shown = overlayFor(source);
+		if (shown != overlay) {
+			if (shown == -1) {
 				player.getInterfaceManager().closeOverlay();
 				return;
 			}
-			player.getInterfaceManager().openOverlay(new Component(source.getInterfaceId()));
+			player.getInterfaceManager().openOverlay(new Component(shown));
 		}
 	}
 

@@ -20,7 +20,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-VERSION = "2026-12-24.1"
+VERSION = "2027-01-01.1"
 ASK, BID = 1.25, 0.8  # GE bots on shop items: over the shop's sell price, under its buy price
 OSRS_MIN_VOLUME = 100  # trades a day: a thin OSRS market's price is noise (Cider(m4): 425,000 gp, 0 traded)
 OSRS_NAMED_VOLUME = 10  # for the name fallback: the rares the cache edits add trade thinly (Ancient hilt: 15 a day at 22.6M)
@@ -39,6 +39,7 @@ SET = {
     16315: 5_000,  # chitin scraps: 20 mend a drygore, under Bob's cheapest drygore mend (150,000)
     16316: 500_000,  # reinforcing plate: what Saro sells them for
     15718: 35_000,  # jar of swamp: OSRS's 35,634 (18 a day), past OSRS_MAX_RATIO of its value 1, so the bots would not buy it
+    16738: 3_386,  # cow slippers: OSRS's price; its four kinds share one name, so the match by name passes them by
     6581: 2_700_000,  # onyx amulet: the unstrung one's; at the engine's 201,000 the bots sold it, one enchantment from a 2.7M fury
 }
 # A product made from its parts at no cost but a level: worth at most its parts, where the sources priced it far over them.
@@ -46,7 +47,10 @@ SET = {
 # 6.8M against parts of 818k, so the bots' bid for it paid 2.4M over what the parts cost from them
 # Zulrah's: the toxic blowpipe (empty) chiselled from a tanzanite fang, the uncharged toxic trident a magic fang on a mystic
 # water staff (content.boss.zulrah.ZulrahItems), OSRS's 8.03M against 7.88M and 2.57M against 2.51M
-TIED = {13736: [13754, 13734], 15702: [15701], 15706: [15704, 1403]}
+# The early bosses' (content.boss.early): Bryophyta's staff (uncharged) an essence on a battlestaff, the malediction and odium
+# wards their three shards at the Volcanic Forge
+TIED = {13736: [13754, 13734], 15702: [15701], 15706: [15704, 1403],
+        16724: [16723, 1391], 16732: [16729, 16730, 16731], 16733: [16726, 16727, 16728]}
 # A calquat keg of ale, by its fullest form (the 3, 2 and 1 pint ones are the ids 2, 4 and 6 under it) and the pint it pours
 # (content.skill.cooking.CalquatDecant): worth its pints and the empty keg they leave. No exchange traded one often enough to
 # price it, and at the engine's 1 coin the bots sold four pints of mature Axeman's folly for less than one; at its pints alone,

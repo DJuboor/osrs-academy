@@ -114,6 +114,44 @@ public class SceneGraphFloorTest {
 		assertFalse(SceneGraph.isFloor(scenery(1, -20, WALKED_ON)));
 	}
 
+	/** The Mime's spotlights: in HD whoever stands in one was hidden by it, drawn before them as a floor. */
+	@Test
+	public void inHdALightOneStandsInIsNoFloor() {
+		boolean hd = GlRenderer.enabled;
+		try {
+			Scenery light = scenery(3, -785, WALKED_ON);
+			light.floor = 2; // SceneGraph.floor's answer for a tall see-through loc
+			GlRenderer.enabled = true;
+			assertTrue(SceneGraph.isStoodIn(light));
+			assertFalse(SceneGraph.isFloor(light));
+			GlRenderer.enabled = false;
+			assertFalse("standard mode draws it as before", SceneGraph.isStoodIn(light));
+			assertTrue(SceneGraph.isFloor(light));
+		} finally {
+			GlRenderer.enabled = hd;
+		}
+	}
+
+	@Test
+	public void onlyATallMostlySeeThroughModelIsALightToStandIn() {
+		assertTrue("a spotlight", LocType.isTallAndSeeThrough(model(-785, -16, -112, 0)));
+		assertFalse("a see-through floor", LocType.isTallAndSeeThrough(model(-40, -16, -112, 0)));
+		assertFalse("a cliff", LocType.isTallAndSeeThrough(model(-423, 0, 0, 0)));
+	}
+
+	/** A model that rises to [top], a face to each of [alpha]. */
+	private static RawModel model(int top, int... alpha) {
+		RawModel m = new RawModel(2, alpha.length, 0);
+		m.vertexCount = 2;
+		m.triangleCount = alpha.length;
+		m.vertexY[1] = top;
+		m.triangleAlpha = new byte[alpha.length];
+		for (int i = 0; i < alpha.length; i++) {
+			m.triangleAlpha[i] = (byte) alpha[i];
+		}
+		return m;
+	}
+
 	/** Brimhaven Dungeon's stairs down from its upper floor: their tiles are marked to be drawn with the ground's (0x8). */
 	@Test
 	public void underThePlayersFloorACaveIsDrawnAndAboveItNot() {

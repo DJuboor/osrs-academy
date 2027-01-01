@@ -1,6 +1,7 @@
 package content.item;
 
 import core.game.node.entity.Entity;
+import core.game.node.entity.combat.equipment.WeaponInterface;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.CombatStyle;
 import core.game.node.entity.combat.MeleeSwingHandler;
@@ -50,6 +51,12 @@ public final class HealingBladeSpecialHandler extends MeleeSwingHandler implemen
 		return this;
 	}
 
+	/** academy: rolled against the target's slash defence in any style, as in OSRS. */
+	@Override
+	protected int defenceStyle(Entity attacker) {
+		return WeaponInterface.BONUS_SLASH;
+	}
+
 	@Override
 	public int swing(Entity entity, Entity victim, BattleState state) {
 		if (!((Player) entity).getSettings().drainSpecial(SPECIAL_ENERGY)) {
@@ -76,7 +83,7 @@ public final class HealingBladeSpecialHandler extends MeleeSwingHandler implemen
 
 	@Override
 	public void visualize(Entity entity, Entity victim, BattleState state) {
-		playGlobalAudio(entity.getLocation(), Sounds.GODWARS_SARADOMIN_SPECIAL_3857);
+		playGlobalAudio(entity.getLocation(), Sounds.GODWARS_GODSWORD_SPECIAL_ATTACK_3865);
 		entity.visualize(ANIMATION, GRAPHIC);
 	}
 

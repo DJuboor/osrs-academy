@@ -8,7 +8,6 @@ import core.game.node.item.Item;
 import core.game.system.task.Pulse;
 import core.game.world.GameWorld;
 import core.plugin.Initializable;
-import core.game.world.map.RegionManager;
 
 /**
  * Handles the SilkMerchantPlugin dialogue.
@@ -188,13 +187,6 @@ public class SilkMerchantPlugin extends DialoguePlugin {
 		npc = (NPC) args[0];
 		if (player.getSavedData().getGlobalData().getSilkSteal() > platform.clock.GameClock.millis()) { // academy: game clock
 			end();
-			for (NPC npc : RegionManager.getLocalNPCs(player.getLocation(), 8)) {
-				if (!npc.getProperties().getCombatPulse().isAttacking() && npc.getId() == 32) {
-					npc.sendChat("Hey! Get your hands off there!");
-					npc.getProperties().getCombatPulse().attack(player);
-					break;
-				}
-			}
 			GameWorld.getPulser().submit(new Pulse(1) {
 				int count = 0;
 
@@ -204,6 +196,7 @@ public class SilkMerchantPlugin extends DialoguePlugin {
 						npc.sendChat("You're the one who stole something from me!");
 					if (count == 2) {
 						npc.sendChat("Guards guards!");
+						content.skill.thieving.StallGuards.called(npc, player); // academy: after his call, and only one who can see the thief
 						return true;
 					}
 					count++;

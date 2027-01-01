@@ -60,6 +60,7 @@ class ApeAtollBehavior : NPCBehavior(*APE_ATOLL_IDS) {
 class JailGuardBehavior : NPCBehavior(1431, 1432) {
     /** A steady beat: pause three ticks at an end of the corridor, then pace to the other, so a prisoner can time the dash. */
     override fun tick(self: NPC): Boolean {
+        self.properties.isNPCWalkable = true // the corridor is a tile wide: they pass each other, or both stand there for good (NPC.isBlockedAt)
         if (self.walkingQueue.isMoving || self.inCombat()) return true
         if (onDuty != self.id) {
             val post = GUARDROOM.getValue(self.id)

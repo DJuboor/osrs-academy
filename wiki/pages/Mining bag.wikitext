@@ -1,7 +1,7 @@
-The '''mining bag''' holds coal, and later uncut gems, in one inventory slot. Coal you mine goes into it first, and furnaces use it straight from the bag, so you never have to take it out. You unlock it with [[Slayer rewards|Slayer]] or [[Skilling master|skilling]] points.
+The '''mining bag''' holds coal, and later uncut gems, in one inventory slot. Coal you mine goes into it first, and furnaces use it straight from the bag, so you never have to take it out. You unlock it with [[Skilling master|skilling points]].
 
 == Getting one ==
-Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). You can pay for each tier with Slayer points or skilling points. Buying the first tier puts the bag in your inventory. The bag is untradeable, and its tier belongs to your account.
+Unlock it in the Unlock tab of the [[Skilling master]]'s Rewards window, in [[Falador Park]]. Every tier costs skilling points; the Slayer masters don't sell it. Tiers you already had stay yours, whichever points paid for them. Buying the first tier puts the bag in your inventory. The bag is untradeable, and its tier belongs to your account.
 
 {| class="wikitable"
 ! Tier !! Points !! What it adds
@@ -10,7 +10,7 @@ Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Re
 |-
 | Gem bag || 300 || Also holds 60 of each uncut gem: opal, jade, red topaz, sapphire, emerald, ruby, diamond, dragonstone and onyx. Gems you mine go into it.
 |-
-| Prospector's bag || 300 || Coal and uncut gems your kills drop go straight into it, without landing on the ground.
+| Prospector's bag || 300 || ⟦when no_auto_loot⟧Coal and uncut gems you pick up from the ground go into it, your kills' drops among them. They land on the ground first: nothing is looted for you. If you had this tier before kills stopped looting for you, the Skilling master takes it back once for its full price: see [[Slayer rewards#Handing a reward back|Handing a reward back]].⟦else⟧Coal and uncut gems your kills drop go straight into it, without landing on the ground.⟦end⟧
 |}
 
 == Options ==
@@ -22,7 +22,7 @@ Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Re
 * Furnaces and Superheat Item take the coal a bar needs from your inventory first, then from a carried bag.
 
 == Losing it ==
-The mining bag is not one of the items always kept on death. When you die somewhere that costs you items, the coal and gems in a bag you are carrying drop where you died. The bag itself is kept or lost under the normal rules. If you lose it, choose '''Reclaim''' on its cell in either master's Rewards window to get it back empty, at the tier you had. You must reclaim a lost bag before you can buy its next tier.
+The mining bag is not one of the items always kept on death. When you die somewhere that costs you items, the coal and gems in a bag you are carrying drop where you died. The bag itself is kept or lost under the normal rules. If you lose it, choose '''Reclaim''' on its cell in the Skilling master's Rewards window to get it back empty, at the tier you had. You must reclaim a lost bag before you can buy its next tier.
 
 == Dropping it in PvP ==
 Dropped in a player-versus-player zone, what it holds falls out beside it (yours alone at first, then anyone's). Dropped elsewhere, a death within the next 60 seconds still drops what it held.

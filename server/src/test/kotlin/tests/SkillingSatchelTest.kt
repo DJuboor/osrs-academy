@@ -51,8 +51,37 @@ class SkillingSatchelTest {
         Assertions.assertEquals(0, player.bank.getAmount(coal))
     }
 
+    @Test fun aTaskThiefsHaulIsBankedAndAnotherMarksIsNot() {
+        SkillingTasks.assign(player, Target.GUARDS)
+        val guard = Target.GUARDS.ids[0]
+        Assertions.assertFalse(Satchel.stolen(player, Kind.PICKPOCKET, guard, Item(995, 30)), "no satchel yet")
+        player.inventory.add(Item(Satchel.ID))
+        Assertions.assertTrue(Satchel.stolen(player, Kind.PICKPOCKET, guard, Item(995, 30)))
+        Assertions.assertEquals(30, player.bank.getAmount(995), "coins have no bonus haul")
+        Assertions.assertFalse(Satchel.stolen(player, Kind.PICKPOCKET, Target.PALADINS.ids[0], Item(995, 80)), "not the task's mark")
+        Assertions.assertFalse(Satchel.stolen(player, Kind.STALL, guard, Item(1891)), "nor its kind of theft")
+    }
+
     @Test fun bonusHaulChanceGrowsWithTheStreakUpTo15Percent() {
         Assertions.assertEquals(listOf(0.01, 0.06, 0.15, 0.15), listOf(0, 10, 28, 500).map { Satchel.bonusChance(it) }.map { Math.round(it * 1000) / 1000.0 })
+    }
+
+    @Test fun aHostSetsTheBonusHaulsTopChance() {
+        val was = core.ServerConstants.SATCHEL_BONUS_MAX
+        try {
+            core.ServerConstants.SATCHEL_BONUS_MAX = 10
+            Assertions.assertEquals(listOf(0.01, 0.06, 0.095, 0.1, 0.1), listOf(0, 10, 17, 18, 500).map { Satchel.bonusChance(it) }.map { Math.round(it * 1000) / 1000.0 })
+        } finally { core.ServerConstants.SATCHEL_BONUS_MAX = was }
+    }
+
+    @Test fun aHostLeavesATaskThiefsHaulInTheBackpack() {
+        SkillingTasks.assign(player, Target.GUARDS)
+        player.inventory.add(Item(Satchel.ID))
+        try {
+            core.ServerConstants.SATCHEL_THIEVING = false
+            Assertions.assertFalse(Satchel.stolen(player, Kind.PICKPOCKET, Target.GUARDS.ids[0], Item(995, 30)))
+            Assertions.assertEquals(0, player.bank.getAmount(995))
+        } finally { core.ServerConstants.SATCHEL_THIEVING = true }
     }
 
     @Test fun satchelSetIntoTheCapeGivesItsPerksAndRemoveGivesItBack() {
@@ -133,7 +162,7 @@ class SkillingSatchelTest {
         Assertions.assertFalse(RichPickings.holds(vein), "spent")
         Assertions.assertFalse(vein.isActive, "gone")
         Assertions.assertEquals(50 - RichPickings.YIELD, state.amount, "each gather counted")
-        Assertions.assertEquals(RichPickings.points(), state.points - points, "a task's worth of points")
+        Assertions.assertEquals(RichPickings.points(player, Kind.MINE), state.points - points, "a task's worth of points")
     }
 
     @Test fun aBumperGivesThreeMoreCatchesOrThefts() {
@@ -142,7 +171,7 @@ class SkillingSatchelTest {
         Assertions.assertEquals(0, RichPickings.extra(player, Kind.STALL), "a hunting bumper isn't a theft's")
         val points = state.points
         Assertions.assertEquals(RichPickings.BUMPER_EXTRA, RichPickings.extra(player, Kind.HUNT))
-        Assertions.assertEquals(RichPickings.points(), state.points - points, "a task's base points")
+        Assertions.assertEquals(RichPickings.points(player, Kind.HUNT), state.points - points, "a task's base points")
         Assertions.assertEquals(0, RichPickings.extra(player, Kind.HUNT), "once")
     }
 

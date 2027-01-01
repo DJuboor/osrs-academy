@@ -14,4 +14,13 @@ public class RunEnergyPluginTest
 		assertEquals(51, RunEnergyPlugin.seconds(0, 99, 400));
 		assertEquals(2, RunEnergyPlugin.seconds(99, 1, 400));
 	}
+
+	@Test
+	public void countsWithOsrsRatesWhereTheWorldHasThem()
+	{
+		assertEquals(0, RunEnergyPlugin.osrsSeconds(100, 1, 600));
+		assertEquals(401, RunEnergyPlugin.osrsSeconds(0, 1, 600)); // the wiki's 6:40, in whole ticks
+		assertEquals(300, RunEnergyPlugin.osrsSeconds(0, 50, 600));
+		assertEquals(251, RunEnergyPlugin.osrsSeconds(0, 99, 600)); // 4:10
+	}
 }

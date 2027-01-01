@@ -39,6 +39,23 @@ public class RoutePlannerTest
 		assertNull(RoutePlannerPlugin.ahead(r, new WorldPoint(3111, 3208, 0)));
 	}
 
+	/** Forty east, forty north: one who cuts the corner is drawn a line on, not one back to the corner. */
+	@Test public void aCutCornerIsBehind()
+	{
+		RoutePlannerPlugin.Route r = new RoutePlannerPlugin.Route();
+		r.dest = new int[] {3140, 3240, 0};
+		r.path = List.of(new int[] {3100, 3200, 0, 1}, new int[] {3140, 3200, 0, 0}, new int[] {3140, 3240, 0, 0});
+		r.stops = List.of(stop(null));
+		for (int[] at : new int[][] {{3110, 3200}, {3130, 3201}, {3136, 3203}})
+		{
+			r = RoutePlannerPlugin.ahead(r, new WorldPoint(at[0], at[1], 0));
+			assertEquals("the corner is ahead at " + at[0], 3, r.path.size());
+		}
+		r = RoutePlannerPlugin.ahead(r, new WorldPoint(3138, 3206, 0));
+		assertEquals(2, r.path.size());
+		assertArrayEquals(new int[] {3140, 3240, 0, 0}, r.path.get(1));
+	}
+
 	@Test public void anotherFloorIsNotOnTheLine()
 	{
 		RoutePlannerPlugin.Route r = route();

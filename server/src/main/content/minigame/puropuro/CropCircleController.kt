@@ -7,7 +7,7 @@ import core.game.node.scenery.Scenery
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.TeleportManager.TeleportType
 
-class CropCircleController : TickListener, InteractionListener, LoginListener {
+class CropCircleController : TickListener, InteractionListener {
     override fun tick () {
         if (getWorldTicks() < nextCircle)
             return
@@ -18,7 +18,6 @@ class CropCircleController : TickListener, InteractionListener, LoginListener {
 
         sendNews("A crop circle has appeared near $name.")
         nextCircle = getWorldTicks() + 1500
-        currentLocName = name
     }
 
     override fun defineListeners() {
@@ -37,10 +36,6 @@ class CropCircleController : TickListener, InteractionListener, LoginListener {
             teleport (player, exit, TeleportType.PURO_PURO)
             return@on true
         }
-    }
-
-    override fun login (player: Player) {
-        sendMessage (player, "A crop circle is active near $currentLocName.")
     }
 
     private fun constructCircle (location: Location) {
@@ -75,7 +70,6 @@ class CropCircleController : TickListener, InteractionListener, LoginListener {
     }
 
     companion object {
-        var currentLocName = ""
         val exitLocation = "/save:puro-exit"
         val possibleLocations = arrayOf (
             Pair ("Doric's Hut",        Location.create(2953, 3444, 0)),

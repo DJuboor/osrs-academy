@@ -180,7 +180,9 @@ public final class LoginConfiguration {
         if (player.isArtificial()) {
             return;
         }
-        player.getPacketDispatch().sendMessage("Welcome to " + ServerConstants.SERVER_NAME + ".");
+        // academy: Global's own two lines are not said at a login (GlobalChannel.JOINING): this one says how to talk there
+        boolean global = platform.live.GlobalChannel.isIt(platform.live.GlobalChannel.INSTANCE.atLogin(player));
+        player.getPacketDispatch().sendMessage("Welcome to " + ServerConstants.SERVER_NAME + "." + (global ? " Start a line with / to talk in Global." : ""));
         if (player.getDetails().isMuted()) {
             player.getPacketDispatch().sendMessage("You are muted.");
             player.getPacketDispatch().sendMessage("To prevent further mutes please read the rules.");

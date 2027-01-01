@@ -16,6 +16,8 @@ import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
+import core.game.world.map.Region
+import core.game.world.map.RegionManager
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -145,6 +147,87 @@ class RecipeForDisasterTest {
         }
     }
 
+    /** world.rfd_chest_needs_quest: neither quest points nor the Cook's part open the chest; the frozen feast does. */
+    @Test
+    fun the_chest_waits_for_the_frozen_feast_where_the_world_says_so() {
+        val was = core.ServerConstants.RFD_CHEST_NEEDS_QUEST
+        content.area.lumbridge.CulinoChestListener().defineListeners()
+        fun click(p: Player, option: String): Boolean {
+            p.interfaceManager.close()
+            setAttribute(p, "interact:option", option)
+            val id = org.rs09.consts.Scenery.CHEST_12309
+            InteractionListeners.get(id, IntType.SCENERY.ordinal, option)!!.invoke(p, Scenery(id, p.location)) // as once the walk there ends
+            return p.interfaceManager.isOpened
+        }
+        val options = listOf("bank", "buy-items", "buy-food")
+        try {
+            core.ServerConstants.RFD_CHEST_NEEDS_QUEST = true
+            TestUtils.getMockPlayer("rfd-chest-osrs").use { p ->
+                p.questRepository.incrementPoints(200)
+                for (stage in listOf(0, RecipeForDisaster.STARTED, RecipeForDisaster.COOK_DONE)) {
+                    if (stage > 0) stage(p, stage)
+                    setVarbit(p, RecipeForDisaster.VARBIT, 5) // what a login showed them before the setting
+                    p.questRepository.syncronizeTab(p)
+                    CulinomancerShop().login(p)
+                    assertEquals(0, CulinomancerShop.tier(p), "stage $stage")
+                    assertTrue(getVarbit(p, RecipeForDisaster.VARBIT) < 3, "no chest in the cellar at stage $stage")
+                    for (o in options) assertFalse(click(p, o), "$o at stage $stage")
+                }
+                stage(p, RecipeForDisaster.FROZEN); p.questRepository.syncronizeTab(p)
+                assertEquals(1, CulinomancerShop.tier(p))
+                assertEquals(3, getVarbit(p, RecipeForDisaster.VARBIT))
+                for (o in options) assertTrue(click(p, o), "$o once the feast has frozen")
+            }
+            core.ServerConstants.RFD_CHEST_NEEDS_QUEST = false
+            TestUtils.getMockPlayer("rfd-chest-off").use { p -> assertTrue(click(p, "bank"), "anyone's bank with the setting off") }
+        } finally { core.ServerConstants.RFD_CHEST_NEEDS_QUEST = was }
+    }
+
+    private val gloves = (Items.GLOVES_7453..Items.GLOVES_7462).toList()
+
+    /** What the chest asks [p] for one of each pair, as the shop's Value option tells it. */
+    private fun glovePrices(p: Player): List<Int> {
+        val shop = CulinomancerShop.getShop(p, false)
+        p.setAttribute("shop-cont", shop.getContainer(p))
+        return gloves.indices.map { shop.getBuyPrice(p, it).amount }
+    }
+
+    private fun finished(p: Player) {
+        stage(p, RecipeForDisaster.COMPLETE)
+        for (g in Guest.values()) g.setStage(p, RecipeForDisaster.FREED)
+    }
+
+    @Test
+    fun the_chests_gloves_cost_what_they_cost_in_osrs() {
+        TestUtils.getMockPlayer("rfd-gloves-osrs").use { p ->
+            finished(p)
+            val osrs = listOf(65, 130, 325, 650, 1300, 1950, 3250, 6500, 130000, 130000)
+            assertEquals(osrs, glovePrices(p))
+            val shop = CulinomancerShop.getShop(p, false)
+            p.inventory.add(Item(Items.COINS_995, 1_000_000))
+            shop.buy(p, 9, 2)
+            assertEquals(2, p.inventory.getAmount(Items.GLOVES_7462))
+            assertEquals(1_000_000 - 2 * 130_000, p.inventory.getAmount(Items.COINS_995), "each pair at the one price, bought together")
+            assertEquals(osrs, glovePrices(p), "and the next costs no more")
+            assertEquals(35, shop.getBuyPrice(p, 10).amount, "the kitchen weapons keep their own prices")
+        }
+    }
+
+    @Test
+    fun each_pair_of_gloves_is_sold_only_from_its_own_tier() {
+        for (freed in 0..8) TestUtils.getMockPlayer("rfd-gloves-$freed").use { p ->
+            stage(p, RecipeForDisaster.COOK_DONE)
+            for (g in Guest.values().take(freed)) g.setStage(p, RecipeForDisaster.FREED)
+            val stock = CulinomancerShop.getShop(p, false).getContainer(p)
+            assertEquals(gloves.take(freed + 1), gloves.filterIndexed { i, _ -> stock[i].amount > 0 }, "$freed guests freed")
+        }
+        TestUtils.getMockPlayer("rfd-gloves-all").use { p ->
+            finished(p)
+            val stock = CulinomancerShop.getShop(p, false).getContainer(p)
+            assertTrue(gloves.indices.all { stock[it].amount > 0 })
+        }
+    }
+
     @Test
     fun the_castle_doors_lead_into_the_frozen_room_and_its_doors_lead_back() {
         TestUtils.getMockPlayer("rfd-doors").use { p ->
@@ -156,6 +239,40 @@ class RecipeForDisasterTest {
             InteractionListeners.run(12352, IntType.SCENERY, "pass-through", p, Scenery(12352, Location(1867, 5324, 0)))
             TestUtils.advanceTicks(3, false)
             assertEquals(DiningRoom.HALL, p.location)
+        }
+    }
+
+    /** The seats as [p] sees them: each guest's objects at the tiles the map places them on. */
+    private fun seen(p: Player, x: Int, y: Int) = RegionManager.getObject(x, y, 0)?.let { it.getChild(p).id }
+
+    @Test
+    fun a_freed_guest_leaves_an_empty_chair_and_the_others_stay_frozen() {
+        // guest to its figure, its tile, and what is there once it is gone (the generals' own places show nothing)
+        val chair = 12318; val bench = 12319
+        val seats = listOf(
+            Triple(Guest.DWARF, 12330, COPY_DWARF to chair), Triple(Guest.GOBLINS, 12332, Location(1862, 5325, 0) to 12331),
+            Triple(Guest.GOBLINS, 12334, COPY_GOBLIN to 12333), Triple(Guest.GOBLINS, 12312, Location(1862, 5326, 0) to chair),
+            Triple(Guest.PETE, 12337, COPY_PETE to chair), Triple(Guest.GUIDE, 12339, COPY_GUIDE to chair), Triple(Guest.DAVE, 12341, COPY_DAVE to chair),
+            Triple(Guest.SKRACH, 12343, COPY_SKRACH to bench), Triple(Guest.AMIK, 12345, COPY_AMIK to chair), Triple(Guest.AWOWOGEI, 12347, COPY_AWOWOGEI to chair)
+        )
+        Region.load(RegionManager.forId(7507))
+        TestUtils.getMockPlayer("rfd-seats").use { p ->
+            TestUtils.getMockPlayer("rfd-seats-other").use { other ->
+                for (q in listOf(p, other)) { stage(q, RecipeForDisaster.FROZEN); q.questRepository.syncronizeTab(q) }
+                fun check(why: String) {
+                    for ((guest, figure, seat) in seats) {
+                        val (at, empty) = seat
+                        assertEquals(if (guest.freed(p)) empty else figure, seen(p, at.x, at.y), "$why: $guest at $at")
+                        assertEquals(figure, seen(other, at.x, at.y), "another player still sees $guest at $at ($why)")
+                    }
+                }
+                check("nobody freed")
+                for (guest in Guest.values()) { RecipeForDisaster.freeGuest(p, guest, null); check("$guest freed") }
+                // a save from before the seats had varbits: the login's quest sync sets them from the guests already freed
+                for (guest in Guest.values()) setVarbit(p, guest.seatVarbit, 1, true)
+                p.questRepository.syncronizeTab(p)
+                check("after a login")
+            }
         }
     }
 

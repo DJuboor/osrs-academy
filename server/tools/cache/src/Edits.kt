@@ -33,18 +33,31 @@ data class NewObj(val id: Int, val from: Int, val name: String, val options: Lis
     /** Stackable (opcode 11), with these objs as its looks for a stack of 2, 3, 4 and 5 (opcodes 100-103), as 530's bolts. */
     val stack: List<Int> = emptyList(),
     /** Stackable (opcode 11) with no stack looks of its own, as a rune or a coin is. */
-    val stackable: Boolean = false)
+    val stackable: Boolean = false,
+    /** Its options on the ground (slots 0-4; 2 is Take unless given). */
+    val ground: Map<Int, String> = emptyMap())
 
 /**
- * An obj's look as OSRS's definition has it: inventory and worn models (-1 for none), the icon's zoom, rotation and offsets. [wornDrop]
- * moves the worn models down (opcodes 125 and 126): 530's player holds a shield lower than OSRS's (its rune defender's
- * worn model, the same model as OSRS's, sits 15 lower).
+ * An obj's look as OSRS's definition has it: inventory and worn models (-1 for none), the icon's zoom, rotation and offsets.
+ * [maleShift] and [femaleShift] move the worn models (opcodes 125 and 126: x, y down, z), for OSRS's are made for OSRS's
+ * player, whose hands are elsewhere: a weapon in OSRS's right hand is in the 530 man's moved by [OSRS_WEAPON_MAN] and in the
+ * 530 woman's by [OSRS_WEAPON_WOMAN] (the rune pickaxe, dragon scimitar and rune crossbow, which both games have), and
+ * a defender by the rune defender's 15 down on the man, whose hand is 11 lower than the woman's.
  */
-data class OsrsLook(val model: Int, val male: Int, val female: Int, val zoom: Int, val xan: Int, val yan: Int, val zan: Int, val xoff: Int, val yoff: Int, val wornDrop: Int = 0,
-    /** The female worn models' shift (opcode 126: x, y, z), as 530's weapons and shields have it: one model worn by both. */
+data class OsrsLook(val model: Int, val male: Int, val female: Int, val zoom: Int, val xan: Int, val yan: Int, val zan: Int, val xoff: Int, val yoff: Int,
+    val maleShift: Triple<Int, Int, Int>? = null,
+    /** The female worn models', where one model is worn by both as 530's weapons and shields are: the man's and [WOMAN_WEAPON] or [WOMAN_SHIELD]. */
     val femaleShift: Triple<Int, Int, Int>? = null,
     /** The head's models in dialogue (opcodes 90 and 91), -1 for none: headgear without them leaves a player who wears it faceless there. */
     val maleHead: Int = -1, val femaleHead: Int = maleHead)
+
+/** What takes an OSRS weapon from OSRS's hand to the 530 man's, and to the 530 woman's. */
+val OSRS_WEAPON_MAN = Triple(-2, 13, 0)
+val OSRS_WEAPON_WOMAN = Triple(1, 2, 6)
+
+/** Where Jagex's worn models sit past the man's on the 530 woman, whose one model is the man's: in the right hand and in the left. */
+val WOMAN_WEAPON = Triple(3, -11, 6)
+val WOMAN_SHIELD = Triple(-3, -11, 6)
 
 /**
  * A model from OSRS's cache (server/tools/cache/osrs/<[osrs]>.dat, archive 7 of an OSRS cache) put in the 530 cache at
@@ -106,10 +119,12 @@ val NEW_MODELS = listOf(
     NewModel(45478, 28315),                     // dragon pickaxe, inventory (content.item.DragonPickaxe)
     NewModel(45479, 28288),                     // dragon pickaxe, worn, both (label 50 as 530's rune pickaxe's)
     // the heads of these in dialogue (OsrsLook's maleHead and femaleHead)
-    NewModel(45480, 29626),                     // max hood, dialogue head (male)
-    NewModel(45481, 29628),                     // max hood, dialogue head (female)
-    NewModel(45482, 32812),                     // fire max hood, dialogue head (male)
-    NewModel(45483, 32813),                     // fire max hood, dialogue head (female)
+    // the max and Adventurer's hoods in dialogue: OSRS's hoods round the skillcape hoods' faces (models 39617 and 39037), as OSRS's own
+    // heads have a small face built in and the jaws here are made for the larger one
+    NewModel(45480, file = "max_hood_head_man.dat"), // max hood, dialogue head (male)
+    NewModel(45481, file = "max_hood_head_woman.dat"), // max hood, dialogue head (female)
+    NewModel(45482, file = "fire_max_hood_head_man.dat"), // fire max hood, dialogue head (male)
+    NewModel(45483, file = "fire_max_hood_head_woman.dat"), // fire max hood, dialogue head (female)
     NewModel(45484, 49461),                     // Torva full helm, dialogue head, both
     NewModel(45485, 47651),                     // Virtus mask, dialogue head (male)
     NewModel(45486, 47652),                     // Virtus mask, dialogue head (female)
@@ -119,12 +134,12 @@ val NEW_MODELS = listOf(
     NewModel(45490, 28834),                     // Zamorak halo, dialogue head (female)
     NewModel(45491, 28846),                     // Guthix halo, dialogue head (male)
     NewModel(45492, 28836),                     // Guthix halo, dialogue head (female)
-    NewModel(45493, 46564),                     // Adventurer's hood (t1), dialogue head (male)
-    NewModel(45494, 46566),                     // Adventurer's hood (t1), dialogue head (female)
-    NewModel(45495, 46562),                     // Adventurer's hood (t2), dialogue head (male)
-    NewModel(45496, 46565),                     // Adventurer's hood (t2), dialogue head (female)
-    NewModel(45497, 46563),                     // Adventurer's hood (t3), dialogue head (male)
-    NewModel(45498, 46567),                     // Adventurer's hood (t3), dialogue head (female)
+    NewModel(45493, file = "adventurers_hood_1_head_man.dat"), // Adventurer's hood (t1), dialogue head (male)
+    NewModel(45494, file = "adventurers_hood_1_head_woman.dat"), // Adventurer's hood (t1), dialogue head (female)
+    NewModel(45495, file = "adventurers_hood_2_head_man.dat"), // Adventurer's hood (t2), dialogue head (male)
+    NewModel(45496, file = "adventurers_hood_2_head_woman.dat"), // Adventurer's hood (t2), dialogue head (female)
+    NewModel(45497, file = "adventurers_hood_3_head_man.dat"), // Adventurer's hood (t3), dialogue head (male)
+    NewModel(45498, file = "adventurers_hood_3_head_woman.dat"), // Adventurer's hood (t3), dialogue head (female)
     // OSRS's Max cape and hood and its Fire max cape and hood (content.skill.skillcapes.MaxCape)
     NewModel(45690, 29630),                     // max cape, inventory
     NewModel(45691, 29616),                     // max cape, worn (male)
@@ -320,7 +335,8 @@ val NEW_MODELS = listOf(
     NewModel(52700, 28844), NewModel(52701, 27630), NewModel(52702, 28833), // Saradomin halo
     NewModel(52703, 28838), NewModel(52704, 27643), NewModel(52705, 28832), // Zamorak halo
     NewModel(52706, 28837), NewModel(52707, 27642), NewModel(52708, 28831), // Guthix halo
-) + ZULRAH_MODELS + QUESTING_MODELS + NewModel(52850, 46615) + TIER90_MODELS + KING_MODELS + SIX_MODELS + FX_MODELS + KORASI_MODELS + INFERNO_MODELS + TOB_MODELS // Zulrah (Zulrah.kt), the Questing Reward Shop's and the speedy home teleport's (below), the tier-90 rewards' (Tier90.kt), the Kalphite King's (KalphiteKing.kt) , Rise of the Six's (RiseOfTheSix.kt) and their 2013 attack effects' (Effects2013.kt), Korasi's sword's (Korasi634.kt), the Inferno's (Inferno.kt)
+    NewModel(164074, 39031), NewModel(164075, 39033), NewModel(164076, 39028), // the scroll boxes, easy to hard
+) + ZULRAH_MODELS + QUESTING_MODELS + NewModel(52850, 46615) + TIER90_MODELS + KING_MODELS + SIX_MODELS + FX_MODELS + KORASI_MODELS + INFERNO_MODELS + EARLY_MODELS + TOB_MODELS // Zulrah (Zulrah.kt), the Questing Reward Shop's and the speedy home teleport's (below), the tier-90 rewards' (Tier90.kt), the Kalphite King's (KalphiteKing.kt) , Rise of the Six's (RiseOfTheSix.kt) and their 2013 attack effects' (Effects2013.kt), Korasi's sword's (Korasi634.kt), the Inferno's (Inferno.kt)
 
 /**
  * A new seq (animation) at [id], past the cache's last: seq [from] with the obj it puts in the player's hands (its
@@ -347,7 +363,11 @@ data class OsrsAnim(val seq: Int, val osrs: Int, val frameset: Int, val base: In
     /** Framebase transforms given other labels (Anim.base): an origin on a label of OSRS's rig that 530's lacks. */
     val labels: Map<Int, List<Int>> = emptyMap(),
     /** Its files' folder under tools/cache/osrs, when not seq[osrs] (RuneScape 2013's, rs2013/, written in OSRS's layout). */
-    val dir: String? = null)
+    val dir: String? = null,
+    /** Keep its frames' sounds (OSRS's opcode 14) as 530's (13), each at its own id or the one given here; null drops them. */
+    val sounds: Map<Int, Int>? = null,
+    /** Played while walking or running (Anim.seq): a charge OSRS glides by exact move, which 530's npcs haven't. */
+    val moves: Boolean = false)
 
 /**
  * RuneScape 2013's seqs [ids] (OpenRS2's cache 465, build 788), on one framebase of theirs, as seqs [first] on, frame
@@ -367,6 +387,10 @@ val NEW_ANIMS = listOf(
     OsrsAnim(11161, osrs = 7302, frameset = 2741, base = 2451), // the lunar altar's glow: 16 frames on OSRS framebase 1652
     OsrsAnim(11162, osrs = 7303, frameset = 2742, base = 2452), // the altar of the occult's: 16 frames on OSRS framebase 1652
     OsrsAnim(11163, osrs = 9845, frameset = 2743, base = 2453), // the POH fairy ring's: 16 frames on OSRS framebase 2112
+    // the dragon pickaxe's special, Rock Knocker, on OSRS's player framebase 0; what is held turns about the right hand, whose label there is 27, by 530's own (its framebase 0's)
+    OsrsAnim(11159, osrs = 7138, frameset = 2725, base = 2436, labels = mapOf(46 to listOf(196, 200, 27))),
+    // a butterfly or impling grabbed with bare hands (content.skill.hunter.BNetPulse): OSRS's hunting_impling_catch, on the same framebase
+    OsrsAnim(11164, osrs = 7171, frameset = 2744, base = 2454, labels = mapOf(46 to listOf(196, 200, 27))),
     // Nex, her blood reavers and her spot animations (content.boss.nex.NexIds mirrors these seq ids): OSRS seq, frames, framebase
     OsrsAnim(11200, osrs = 9177, frameset = 2800, base = 2500), // Nex ready
     OsrsAnim(11201, osrs = 9175, frameset = 2801, base = 2501), // Nex run
@@ -396,7 +420,7 @@ val NEW_ANIMS = listOf(
     OsrsAnim(11225, osrs = 8991, frameset = 2825, base = 2525), // blood siphon spot
     OsrsAnim(11226, osrs = 7615, frameset = 2826, base = 2526), // shadow shot
     OsrsAnim(11227, osrs = 9176, frameset = 2827, base = 2527), // nexling run
-) + ZULRAH_ANIMS + OSRS_LOC_ANIMS + SPEEDY_ANIMS + TIER90_ANIMS + KING_ANIMS + FX_ANIMS + INFERNO_ANIMS + TOB_ANIMS // Zulrah (Zulrah.kt), the OSRS map ports' locs (OsrsMap.kt), the tier-90 rewards' (Tier90.kt), the Kalphite King's (KalphiteKing.kt), the two bosses' 2013 attack effects (Effects2013.kt)
+) + ZULRAH_ANIMS + OSRS_LOC_ANIMS + SPEEDY_ANIMS + TIER90_ANIMS + KING_ANIMS + FX_ANIMS + INFERNO_ANIMS + EARLY_ANIMS + TOB_ANIMS // Zulrah (Zulrah.kt), the OSRS map ports' locs (OsrsMap.kt), the tier-90 rewards' (Tier90.kt), the Kalphite King's (KalphiteKing.kt), the two bosses' 2013 attack effects (Effects2013.kt)
 
 /**
  * A new loc (scenery) at [id], past the cache's last: loc [from]'s definition (its sound, flags and the like) with
@@ -515,7 +539,7 @@ val NEW_LOCS = listOf(
     // Stealing Creation's fog bank (content.minigame.stealingcreation.StealingCreationLayout.FOG_LOC): the template's cloud
     // (39601: no name, no option, not clickable) named Fog with Enter, as 2009's
     NewLoc(44200, from = 39601, name = "Fog", options = listOf("Enter", null, null, null, null), models = listOf(43033), size = 4, anim = 10599, interactive = true),
-) + ZULRAH_LOCS + KING_LOCS + SIX_LOCS // Zulrah (Zulrah.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt)
+) + ZULRAH_LOCS + KING_LOCS + SIX_LOCS + EARLY_LOCS // Zulrah (Zulrah.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt)
 private val PET_HOUSE get() = listOf("View", "Store", null, "Upgrade", "Remove")
 private val SPACE get() = listOf<String?>(null, null, null, null, "Build")
 private val BENCH get() = listOf<String?>("Sit-on", null, null, null, "Remove")
@@ -741,7 +765,7 @@ val LOC_REMOVALS = listOf(
     // the Grand Exchange counter's runs before the clerks (map plane 1, the bridge-flagged ground floor): GE_CLERKS_DESK in their place
     LocRemoval(1, 3163..3166, 3487..3487, setOf(GE_DESK)),
     LocRemoval(1, 3163..3166, 3492..3492, setOf(GE_DESK)),
-) + ZULRAH_LOC_REMOVALS + RS2013_LOC_REMOVALS + COURT_LOC_REMOVALS // Zulrah (Zulrah.kt), 2013's pieces (Rs2013Map.kt), 634's courtroom (Drops2011.kt)
+) + ZULRAH_LOC_REMOVALS + RS2013_LOC_REMOVALS + COURT_LOC_REMOVALS + EARLY_LOC_REMOVALS // Zulrah (Zulrah.kt), 2013's pieces (Rs2013Map.kt), 634's courtroom (Drops2011.kt)
 
 /** Locs put into the map (archive 5, Map.kt): [id] at world tile [x], [y] on [plane], [type] and [rotation] as a map packs them. */
 data class LocAddition(val id: Int, val plane: Int, val x: Int, val y: Int, val type: Int = 10, val rotation: Int = 0)
@@ -767,7 +791,7 @@ val LOC_ADDITIONS = listOf(
     LocAddition(GE_CLERKS_DESK, 1, 3164, 3492, type = 0, rotation = 3),
     LocAddition(GE_CLERKS_DESK, 1, 3165, 3492, type = 0, rotation = 3),
     LocAddition(GE_CLERKS_DESK, 1, 3166, 3492, type = 1, rotation = 3),
-) + (KING_LOC_ADDITIONS + SIX_LOC_ADDITIONS).filter { it.id !in RS2013_REPLACED } + RS2013_LOC_ADDITIONS + COURT_LOC_ADDITIONS // the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt), less what 2013's pieces replace, and those (Rs2013Map.kt); 634's courtroom (Drops2011.kt)
+) + (KING_LOC_ADDITIONS + SIX_LOC_ADDITIONS).filter { it.id !in RS2013_REPLACED } + RS2013_LOC_ADDITIONS + COURT_LOC_ADDITIONS + EARLY_LOC_ADDITIONS // the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt), less what 2013's pieces replace, and those (Rs2013Map.kt); 634's courtroom (Drops2011.kt)
 
 val NPC_EDITS = listOf(
     // the Tool Leprechauns (content.skill.farming.TL_IDS): the base cache gives them a Rewards option they don't have
@@ -775,6 +799,17 @@ val NPC_EDITS = listOf(
     // every Slayer master (content.skill.slayer.Master): OSRS's Assignment, the dialogue's "I need another
     // assignment." straight away (content.skill.slayer.SlayerItems); their Rewards stays
     NpcEdit(ids = listOf(8273, 8274, 1597, 1598, 7780, 8275), option = "Assignment"),
+)
+
+/**
+ * The way some people stand and walk (opcode 127, a BAS), by NPC id: 530 keeps it on the shell that shows them (8271, 8276
+ * and 8460, 7710), and placed by themselves, as the spawns have them, they had none and slid about in one pose. The shells
+ * can't be placed instead: 8271 and 7710 hide their man at stages the quests need him.
+ */
+val NPC_STANCES = mapOf(
+    400 to 4,    // Radimus Erkle
+    669 to 108,  // Hazelmere: the gnomes' own
+    7672 to 721, // Flaygian Screwte
 )
 
 /** [NPC_EDITS] for the npcs the 575 and 601 ports add, applied as the port writes them: the Smuggler's Bind (2013's Bound items setup, content.minigame.dungeoneering.BindSetup). */
@@ -789,7 +824,9 @@ data class NewNpc(val id: Int, val from: Int, val name: String, val level: Int, 
     /** Its options (slots 1-5, null empty) in place of [from]'s. */
     val options: List<String?>? = null,
     /** Its own models, size and animations ([NpcLook]); [scale] is then a percent of full size, not of [from]'s. */
-    val look: NpcLook? = null)
+    val look: NpcLook? = null,
+    /** Its width and height (opcodes 97 and 98, 128 is full size) in place of [scale]. */
+    val resize: Pair<Int, Int>? = null)
 
 /**
  * OSRS's superior slayer monsters (content.skill.slayer.Superiors, whose ids and levels these mirror): each base monster 25-40%
@@ -845,7 +882,7 @@ val NEW_NPCS = listOf(
     NewNpc(8728, from = 2743, name = "Ket-Zek", level = 360, scale = 100, recolour = mapOf(0 to 22, 906 to 928, 911 to 933, 916 to 938, 921 to 943, 926 to 948, 931 to 953, 936 to 958, 956 to 978, 5064 to 5086, 6088 to 6110, 6098 to 6120, 58767 to 58789, 58772 to 58794)),
     // Eliza, who runs the Questing Reward Shop in Varrock Square on the main world and Questing (content.minigame.questing.QuestingShop), as OSRS's
     NewNpc(8729, from = 4, name = "Eliza", level = 0, scale = 100, recolour = emptyMap(), options = listOf("Talk-to", "Trade", null, null, null)),
-) + ZULRAH_NPCS + KING_NPCS + SIX_NPCS + INFERNO_NPCS + TOB_NPCS // Zulrah (Zulrah.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt)
+) + ZULRAH_NPCS + KING_NPCS + SIX_NPCS + INFERNO_NPCS + EARLY_NPCS + TOB_NPCS // Zulrah (Zulrah.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt)
 
 /**
  * The Skilling master's cape: its own models (45713-45715) in earth brown with leaf-green trim, the crossed tools' heads
@@ -866,7 +903,8 @@ private val SKILLING_CAPE_LOOK = OsrsLook(45713, 45714, 45715, zoom = 2128, xan 
  */
 val NOTED = listOf(14680, 14713, 14714, 14715, 14716) + // dragon pickaxe, overloads
     listOf(15701, 15702, 15704, 15706, 15707, 15708) + (15710..15718) + // Zulrah's drops and what they make, the anti-venoms
-    (16006..16015) + (16300..16311) + listOf(16314, 16316, 16329) // Nex's, the level 90 gear, staff of light
+    (16006..16015) + (16300..16311) + listOf(16314, 16316, 16329) + // Nex's, the level 90 gear, staff of light
+    EARLY_NOTED
 const val FIRST_NOTE = 15727
 
 /** Mirrors content.skill.slayer.RewardItems and content.system.CollectorItems; SlayerRewardsTest and CollectorsTest fail if they drift apart. */
@@ -896,9 +934,9 @@ val NEW_OBJS = listOf(
         params = worn("Check", "Get new task", *wornHelmetTeleports()) + more(*helmetTeleports(), "Get new task", "Remove gem")),
     // OSRS's dragon and avernic defenders (content.item.Defenders): OSRS's models, view and price
     NewObj(14670, from = 8850, name = "Dragon defender", options = listOf(null, "Wield", null, null, "Drop"), wearable = true, value = 68007,
-        osrs = OsrsLook(45472, 45473, 45474, zoom = 589, xan = 498, yan = 256, zan = 2047, xoff = 8, yoff = 8, wornDrop = 15)),
+        osrs = OsrsLook(45472, 45473, 45474, zoom = 589, xan = 498, yan = 256, zan = 2047, xoff = 8, yoff = 8, maleShift = Triple(0, 15, 0), femaleShift = Triple(2, -2, 6))),
     NewObj(14671, from = 8850, name = "Avernic defender", options = listOf(null, "Wield", null, null, "Drop"), wearable = true, value = 2500000,
-        osrs = OsrsLook(45475, 45476, 45477, zoom = 717, xan = 498, yan = 256, zan = 2047, xoff = 8, yoff = 8, wornDrop = 15)),
+        osrs = OsrsLook(45475, 45476, 45477, zoom = 717, xan = 498, yan = 256, zan = 2047, xoff = 8, yoff = 8, maleShift = Triple(0, 15, 0), femaleShift = Triple(0, 0, 4))),
     // the looting bag open (content.system.CollectorItems), as OSRS's open bag
     NewObj(14672, from = 10831, name = "Looting bag", options = listOf("Close", "Check", "Deposit", null, "Destroy")), // the looting bag open, as OSRS's open bag
     // OSRS's prayer scrolls (content.skill.prayer.ScrollPrayers): Rigor's and Augury's, from Reggie for Fist of Guthix tokens; a plain scroll's look
@@ -906,7 +944,7 @@ val NEW_OBJS = listOf(
     NewObj(14941, from = 9721, name = "Arcane prayer scroll", options = listOf("Read", null, null, null, "Drop")),
     // OSRS's dragon pickaxe (content.item.DragonPickaxe): OSRS's models, view and price
     NewObj(14680, from = 1275, name = "Dragon pickaxe", options = listOf(null, "Wield", null, null, "Drop"), wearable = true, value = 97950, stockMarket = true,
-        osrs = OsrsLook(45478, 45479, 45479, zoom = 1070, xan = 224, yan = 1056, zan = 0, xoff = -2, yoff = -19)),
+        osrs = OsrsLook(45478, 45479, 45479, zoom = 1070, xan = 224, yan = 1056, zan = 0, xoff = -2, yoff = -19, maleShift = OSRS_WEAPON_MAN, femaleShift = OSRS_WEAPON_WOMAN)),
     // A fire cape used on the Max cape (content.skill.skillcapes.MaxCape): OSRS's Fire max cape and hood
     *fireMaxCapeObjs(14690, "Red").toTypedArray(),
     // the Max cape recoloured (content.skill.skillcapes.MaxCape.COLOURS)
@@ -1046,16 +1084,21 @@ val NEW_OBJS = listOf(
     NewObj(16009, from = 4708, name = "Virtus mask", options = listOf("Wear", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51009, 51010, 51011, zoom = 987, xan = 2047, yan = 2020, zan = 0, xoff = 0, yoff = 0, maleHead = 45485, femaleHead = 45486), value = 200000, stockMarket = true),
     NewObj(16010, from = 4712, name = "Virtus robe top", options = listOf("Wear", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51012, 51013, 51014, zoom = 1414, xan = 518, yan = 0, zan = 0, xoff = 0, yoff = -6), value = 600000, stockMarket = true),
     NewObj(16011, from = 4714, name = "Virtus robe bottom", options = listOf("Wear", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51015, 51016, 51017, zoom = 1842, xan = 435, yan = 0, zan = 0, xoff = 2, yoff = -11), value = 400000, stockMarket = true),
-    NewObj(16012, from = 9185, name = "Zaryte crossbow", options = listOf("Wield", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51018, 51019, 51020, zoom = 1184, xan = 240, yan = 110, zan = 0, xoff = -5, yoff = -53), recolour = mapOf(5409 to 115, 5404 to 107, 6449 to 10167, 7390 to 10171), value = 990000, stockMarket = true),
+    NewObj(16012, from = 9185, name = "Zaryte crossbow", options = listOf("Wield", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51018, 51019, 51020, zoom = 1184, xan = 240, yan = 110, zan = 0, xoff = -5, yoff = -53, maleShift = OSRS_WEAPON_MAN, femaleShift = OSRS_WEAPON_WOMAN), recolour = mapOf(5409 to 115, 5404 to 107, 6449 to 10167, 7390 to 10171), value = 990000, stockMarket = true),
     NewObj(16013, from = 2491, name = "Zaryte vambraces", options = listOf("Wear", null, null, null, "Drop"), wearable = true, osrs = OsrsLook(51021, 51022, 51023, zoom = 740, xan = 196, yan = 1784, zan = 0, xoff = 7, yoff = -33), recolour = mapOf(22156 to 54682, 912 to 55207, 22408 to 55207), value = 200000, stockMarket = true),
     NewObj(16014, from = 11702, name = "Ancient hilt", options = listOf(null, null, null, null, "Drop"), osrs = OsrsLook(51024, -1, -1, zoom = 789, xan = 498, yan = 263, zan = 0, xoff = -3, yoff = 0), value = 500000, stockMarket = true),
-    NewObj(16015, from = 11694, name = "Ancient godsword", options = listOf("Wield", "Dismantle", null, null, "Drop"), wearable = true, osrs = OsrsLook(51025, 51026, 51027, zoom = 1957, xan = 498, yan = 484, zan = 0, xoff = -1, yoff = -1), value = 1250000, stockMarket = true),
+    NewObj(16015, from = 11694, name = "Ancient godsword", options = listOf("Wield", "Dismantle", null, null, "Drop"), wearable = true, osrs = OsrsLook(51025, 51026, 51027, zoom = 1957, xan = 498, yan = 484, zan = 0, xoff = -1, yoff = -1, maleShift = OSRS_WEAPON_MAN, femaleShift = OSRS_WEAPON_WOMAN), value = 1250000, stockMarket = true),
     NewObj(16016, from = 7771, name = "Nexling", options = listOf(null, null, null, null, "Drop"), osrs = OsrsLook(51033, -1, -1, zoom = 2697, xan = 0, yan = 0, zan = 0, xoff = -3, yoff = -33), value = 1),
     // OSRS's Castle Wars halos, 75 tickets each at Lanthus (data/configs/shops.json); worn on the head, untradeable as OSRS's
     NewObj(16017, from = 1038, name = "Saradomin halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52700, 52701, 52702, zoom = 550, xan = 228, yan = 141, zan = 0, xoff = 3, yoff = 0, maleHead = 45487, femaleHead = 45488), recolour = mapOf(32704 to 41936), value = 150000),
     NewObj(16018, from = 1038, name = "Zamorak halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52703, 52704, 52705, zoom = 528, xan = 327, yan = 213, zan = 0, xoff = 3, yoff = 12, maleHead = 45489, femaleHead = 45490), value = 150000),
     NewObj(16019, from = 1038, name = "Guthix halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52706, 52707, 52708, zoom = 528, xan = 294, yan = 123, zan = 0, xoff = 0, yoff = 20, maleHead = 45491, femaleHead = 45492), value = 150000),
-) + ZULRAH_OBJS + DRAGON_BOLT_OBJS + QUESTING_OBJS + TIER90_OBJS + KORASI_OBJS + INFERNO_OBJS + TOB_OBJS // Zulrah (Zulrah.kt), dragon bolts and the Questing Reward Shop's (below), the tier-90 rewards (Tier90.kt), Korasi's sword (Korasi634.kt), the Inferno's (Inferno.kt)
+    // OSRS's scroll boxes (content.clue.ScrollBoxes): its objs 24362, 24363 and 24364
+    *arrayOf("easy", "medium", "hard").mapIndexed { i, level ->
+        NewObj(16752 + i, from = 314, name = "Scroll box ($level)", options = listOf("Open", null, null, null, "Drop"), value = 50, stackable = true,
+            osrs = OsrsLook(164074 + i, -1, -1, zoom = 770, xan = 236, yan = 1697, zan = 0, xoff = 1, yoff = -6))
+    }.toTypedArray(),
+) + ZULRAH_OBJS + DRAGON_BOLT_OBJS + QUESTING_OBJS + TIER90_OBJS + KORASI_OBJS + INFERNO_OBJS + EARLY_OBJS + TOB_OBJS // Zulrah (Zulrah.kt), dragon bolts and the Questing Reward Shop's (below), the tier-90 rewards (Tier90.kt), Korasi's sword (Korasi634.kt), the Inferno's (Inferno.kt)
 
 /**
  * The Questing Reward Shop's rewards (content.minigame.questing.QuestingShop and QuestingItems mirror the ids), objs 16200-16222:
@@ -1176,9 +1219,10 @@ private val SATCHEL_CAPE_PARAMS: Map<Int, Any> get() = worn("Check", "Get new ta
  * maps a slot to its new text, or to null to empty it. Slots not named keep what they had. [params] are set
  * (opcode 249), the obj's other params kept, and one mapped to null is removed: the academy client lists [worn] and [more]
  * params as right-click options. [stockMarket] flags the obj for the Grand Exchange search (opcode 65).
+ * [femaleShift] moves the woman's worn models (opcode 126: x, y down, z).
  */
 data class ObjEdit(val ids: List<Int>, val options: Map<Int, String?> = emptyMap(), val params: Map<Int, Any?> = emptyMap(), val name: String? = null,
-    val stockMarket: Boolean = false)
+    val stockMarket: Boolean = false, val femaleShift: Triple<Int, Int, Int>? = null)
 
 private val KINSHIP_WORN = arrayOf("Open party interface", "Teleport to Daemonheim", "Customise", "Quick-switch")
 
@@ -1233,6 +1277,11 @@ val OBJ_EDITS = listOf(
     // the firelighters, the heraldic and trimmed adamant, the soul tiara and others (tests.MarketAuditTest)
     ObjEdit(listOf(740, 5551, 7329, 7330, 7331, 8936, 8938, 10326, 10327, 10496, 10666, 10669, 10672, 10675, 10678, 10697, 10698,
         10709, 10710, 10711, 10712, 10713), stockMarket = true),
+    // held out of the woman's hand in 530's cache, put in it by Jagex later: the empty Pharaoh's sceptre (as the charged ones; by
+    // November 2011), the rune javelin(p++) (6 mistyped 66; as every other javelin) and Morrigan's corrupt javelins (by December 2010)
+    ObjEdit(listOf(9050), femaleShift = WOMAN_WEAPON),
+    ObjEdit(listOf(5653), femaleShift = Triple(3, -19, 6)),
+    ObjEdit(listOf(13953, 13954, 13955, 13956), femaleShift = Triple(3, -22, 6)),
 ) + CLUE_EDITS
 
 /** Children of one sub-menu: the academy client groups options named "group>child" under "group" (rt4.AcademySubmenu). */
@@ -1445,7 +1494,7 @@ val IF_COMPARES = listOf(
  * strykewyrms in Slayer's monsters (1), their icons 601's (Strykewyrms601.kt), and the focus sight, hexcrest and full
  * slayer helmet in its equipment (0). OSRS's Zulrah items go beside their kind: the serpentine helm in Crafting's
  * armour (1), the toxic trident by its battlestaves (6), the toxic blowpipe in Fletching's bows (1). OSRS's eternal slayer ring goes in Crafting's
- * jewellery (5) after the ring of slaying, both at 75. The test
+ * jewellery (5) after the ring of slaying, both at 75. The implings caught bare-handed go in Hunter's (3). The test
  * (tests.SkillGuideTest) holds every added item a skill's table makes or catches to its guide.
  */
 val GUIDE_ROWS: List<GuideRow> get() = listOf(GuideRow(980, 2, 84, 16021, "Dragon bolt", "dragon bolts")) +
@@ -1490,7 +1539,13 @@ val GUIDE_ROWS: List<GuideRow> get() = listOf(GuideRow(980, 2, 84, 16021, "Drago
         GuideRow(1000, 5, 75, 14725, "Members: Gatherer's ring", "gatherer's rings", lead = "Members can now make ", tail = " from a gatherer's gem and a gold bar."),
         GuideRow(1000, 5, 75, 14733, "Members: Gatherer's ring (eternal)", "eternal gatherer's rings", lead = "Members can now make ", tail = " from a harvest gem and a gold bar."),
     ) +
-    POLYPORE_GUIDE_ROWS + C12_GUIDE_ROWS
+    BARE_HANDED_IMPLINGS.map { (level, jar, name) -> GuideRow(1006, 3, level, jar, "$name impling (bare-handed)", "${name.lowercase()} implings", lead = "You can now catch ", tail = " with your bare hands.") } +
+    GuideRow(1006, 3, 86, 13337, "Pirate impling (bare-handed)", "pirate implings", lead = "You can now catch ", tail = " with your bare hands (after Rocking Out).", note = " (after Rocking Out)") +
+    POLYPORE_GUIDE_ROWS + C12_GUIDE_ROWS + EARLY_GUIDE_ROWS
+
+/** The implings in the Hunter guide's (1006) butterflies and implings (sub-menu 3) again, 10 levels on: caught with bare hands, as in OSRS (content.skill.hunter.ImplingNode). */
+private val BARE_HANDED_IMPLINGS = listOf(Triple(27, 11238, "Baby"), Triple(32, 11240, "Young"), Triple(38, 11242, "Gourmet"), Triple(46, 11244, "Earth"),
+    Triple(52, 11246, "Essence"), Triple(60, 11248, "Eclectic"), Triple(68, 11250, "Nature"), Triple(75, 11252, "Magpie"), Triple(84, 11254, "Ninja"), Triple(93, 11256, "Dragon"))
 
 private val TIER90_ATTACK = listOf(16300 to "Drygore rapier", 16301 to "Drygore longsword", 16302 to "Drygore mace",
     16303 to "Off-hand drygore rapier", 16304 to "Off-hand drygore longsword", 16305 to "Off-hand drygore mace")
@@ -1668,7 +1723,7 @@ val NEW_BAS = listOf(
     NewBas(1500, stand = 11200, walk = 11201),
     NewBas(1501, stand = 11217, walk = 11215),
     NewBas(1502, stand = 11200, walk = 11227),
-) + ZULRAH_BAS + KING_BAS + SIX_BAS + INFERNO_BAS + TOB_BAS // Zulrah (Zulrah.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt)
+) + ZULRAH_BAS + KING_BAS + SIX_BAS + INFERNO_BAS + EARLY_BAS + TOB_BAS // Zulrah (Zulrah.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt)
 
 val NEW_SPOTS = listOf(
     // Nex's spot animations that 530 has no form of (content.boss.nex.NexIds); her smoke, blood and ice spells use 530's Ancient Magicks graphics
@@ -1683,7 +1738,7 @@ val NEW_SPOTS = listOf(
     NewSpot(2108, model = 51076, anim = 11224, ambient = 60, contrast = 60), // OSRS spot 2017, summon
     NewSpot(2109, model = 52850, anim = 11349), // OSRS spot 2268, the speedy home teleport's (SPEEDY_ANIMS)
     NewSpot(2110, model = 52850, anim = 11351), // OSRS spot 2271, its arrival
-) + ZULRAH_SPOTS + TIER90_SPOTS + KING_SPOTS + SIX_SPOTS + FX_SPOTS + INFERNO_SPOTS + TOB_SPOTS + BLINK_SPOTS + KALGER_SPOTS // Zulrah (Zulrah.kt), the staff of light's (Tier90.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt), their 2013 attack effects (Effects2013.kt), Blink's and Kal'Ger's (Rs601.kt)
+) + ZULRAH_SPOTS + TIER90_SPOTS + KING_SPOTS + SIX_SPOTS + FX_SPOTS + INFERNO_SPOTS + BLINK_SPOTS + KALGER_SPOTS + EARLY_SPOTS + TOB_SPOTS // Zulrah (Zulrah.kt), the staff of light's (Tier90.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt), their 2013 attack effects (Effects2013.kt), Blink's and Kal'Ger's (Rs601.kt)
 
 /**
  * Varbits past 530's last (5825), applied by CacheEdit's editVarbits: archive 22, 1024 to a group, each bits

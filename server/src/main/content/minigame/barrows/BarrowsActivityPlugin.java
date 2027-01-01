@@ -212,6 +212,7 @@ public final class BarrowsActivityPlugin extends ActivityPlugin {
 				shuffleCatacombs(player);
 				player.getSavedData().getActivityData().setBarrowTunnelIndex(RandomFunction.random(6));
 				player.getSavedData().getActivityData().setBarrowKills(0);
+				BarrowsPotential.reset(player); // academy
 				PacketRepository.send(CameraViewPacket.class, new CameraContext(player, CameraType.RESET, 0, 0, 0, 0, 0));
 			}
 		}
@@ -252,6 +253,7 @@ public final class BarrowsActivityPlugin extends ActivityPlugin {
 		}
 		if (player != null && e instanceof NPC) {
 			player.getSavedData().getActivityData().setBarrowKills(player.getSavedData().getActivityData().getBarrowKills() + 1);
+			BarrowsPotential.killed(player, (NPC) e); // academy
 			sendConfiguration(player);
 		}
 		return false;
@@ -336,6 +338,10 @@ public final class BarrowsActivityPlugin extends ActivityPlugin {
 					player.getPacketDispatch().sendMessage("The chest is empty.");
 					return true;
 				}
+				if (BarrowsPotential.of(player) == 0) { // academy: as in OSRS, nothing for who killed nothing
+					player.getPacketDispatch().sendMessage("The chest is empty.");
+					return true;
+				}
 				player.setAttribute("/save:barrow:looted",true);
 				content.quest.templeatsenntisten.TempleListeners.barrowsChest(player); // academy: The Temple at Senntisten's icon
 				RewardChest.reward(player);
@@ -368,10 +374,14 @@ public final class BarrowsActivityPlugin extends ActivityPlugin {
 		int multiplier = (int) Math.min(0xFFFF, Math.round(platform.scaling.Drops.INSTANCE.getMultiplier() * 100));
 		int cap = (int) Math.min(0x7FFF, platform.scaling.Drops.INSTANCE.getCap());
 		setVarp(player, DROP_DIALS_VARP, cap << 16 | multiplier);
+		setVarp(player, POTENTIAL_VARP, BarrowsPotential.of(player) + 1);
 	}
 
 	/** academy: this client's BarrowsBrotherSlainOverlay.DROP_DIALS_VARP. */
 	static final int DROP_DIALS_VARP = 3456;
+
+	/** academy: this client's BarrowsBrotherSlainOverlay.POTENTIAL_VARP: OSRS's reward potential and one more, 0 where the chest doesn't use it. */
+	static final int POTENTIAL_VARP = 3590;
 
 	@Override
 	public boolean actionButton(Player player, int interfaceId, int buttonId, int slot, int itemId, int opcode) {

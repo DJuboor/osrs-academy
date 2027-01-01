@@ -30,7 +30,9 @@ import java.nio.file.Path
  */
 data class OsrsRegion(val region: Int, val firstLoc: Int, val firstModel: Int, val maxLocs: Int = 100, val locs: Map<Int, Int> = emptyMap(), val ids: Map<Int, Int> = emptyMap(), val from: Int = region,
     val environment: Int? = null, val planes: Set<Int>? = null, val extra: Set<Int> = emptySet(), val shows: Map<Int, Int> = emptyMap(), val square: Map<Int, Int> = emptyMap(), val rects: List<Pair<IntRange, IntRange>>? = null,
-    val add: List<MapLoc> = emptyList(), val view: Boolean = false, val bare: IntRange? = null)
+    val add: List<MapLoc> = emptyList(), val view: Boolean = false, val bare: IntRange? = null,
+    /** Keep its locs' own sounds (a fire's crackle): OSRS's ambient sounds as 530's, each of which 530 must have. */
+    val sounds: Boolean = false)
 
 val OSRS_REGIONS = listOf(
     // the Ancient Prison (content.boss.nex): OSRS's own, in place of the Corporeal Beast's cave; its ancient barrier and
@@ -46,7 +48,7 @@ val OSRS_REGIONS = listOf(
     // (ZulAndra.BOAT, CHEST) on OSRS's tiles.
     OsrsRegion(8751, firstLoc = 46400, firstModel = 52400, locs = mapOf(10068 to 44700, 10661 to 44702), environment = 8752), // the swamp's to the north
     OsrsRegion(8495, firstLoc = 46500, firstModel = 52500, environment = 8752), // 8496, the coast to its north, has none
-) + INFERNO_REGIONS + TOB_REGIONS // the Inferno and Mor Ul Rek (Inferno.kt), the Theatre of Blood (TheatreOfBlood.kt)
+) + INFERNO_REGIONS + TOB_REGIONS + EARLY_REGIONS // the Inferno and Mor Ul Rek (Inferno.kt), the Theatre of Blood (TheatreOfBlood.kt), the early bosses' lairs (EarlyBosses.kt)
 
 
 /** Zul-Andra's squares, which the world map lacks too ([editWorldMapSquares]). */
@@ -185,7 +187,7 @@ object OsrsMap {
      * area, category, multiloc and params dropped. With [out] null it only walks the stream, collecting multiloc
      * children into [children].
      */
-    fun translate(osrs: ByteArray, model: (Int) -> Int, out: ByteArrayOutputStream?, children: MutableList<Int>? = null, anim: (Int) -> Int = { it }): ByteArray? {
+    fun translate(osrs: ByteArray, model: (Int) -> Int, out: ByteArrayOutputStream?, children: MutableList<Int>? = null, anim: (Int) -> Int = { it }, sounds: Boolean = false): ByteArray? {
         var o = 0
         fun u8() = osrs[o++].toInt() and 0xff
         fun u16() = (u8() shl 8) or u8()
@@ -221,8 +223,10 @@ object OsrsMap {
                 42, 61, 82 -> u16()
                 89, 90, 94 -> {}
                 91, 95, 96 -> u8()
-                78 -> { u16(); u8(); u8() }
-                79 -> { u16(); u16(); u8(); u8(); repeat(u8()) { u16() } }
+                // its sound and reach (OSRS's third number, whether it is heard through walls, 530 hasn't), or the sounds it plays now and then
+                78 -> { val id = u16(); val reach = u8(); u8(); if (sounds) { w(78); w16(id); w(reach) } }
+                79 -> { val least = u16(); val most = u16(); val reach = u8(); u8(); val ids = List(u8()) { u16() }
+                    if (sounds) { w(79); w16(least); w16(most); w(reach, ids.size); ids.forEach(::w16) } }
                 93 -> { u8(); u16(); u8(); u16() }
                 77, 92 -> { u16(); u16(); if (op == 92) u16(); val n = u8(); repeat(n + 1) { u16().let { if (it != 0xffff) children?.add(it) } } }
                 97, 98 -> { u16(); u16(); if (op == 98) s24(); val n = u8(); repeat(n + 1) { s24().let { if (it >= 0) children?.add(it) } } }
@@ -413,7 +417,7 @@ fun editOsrsRegions(root: Path, dryRun: Boolean) {
             for (osrs in ported.filter { it !in port.locs }) {
                 val id = locIds.getValue(osrs)
                 val b = OsrsMap.translate(file("loc/${shown(osrs)}.dat"), modelIds::getValue, ByteArrayOutputStream(),
-                    anim = { seqs[it] ?: error("OSRS loc $osrs: its seq $it is in neither OSRS_LOC_ANIMS nor NEW_ANIMS") })!!
+                    anim = { seqs[it] ?: error("OSRS loc $osrs: its seq $it is in neither OSRS_LOC_ANIMS nor NEW_ANIMS") }, sounds = port.sounds)!!
                     .let { d -> port.square[osrs]?.let { n -> d.copyOf(d.size - 1) + byteArrayOf(14, n.toByte(), 15, n.toByte(), 0) } ?: d }
                 if (cache.readOrNull(LOCS, id ushr 8, id and 0xff)?.contentEquals(b) == true) continue
                 changed++
@@ -456,7 +460,9 @@ fun editOsrsRegions(root: Path, dryRun: Boolean) {
                 // a merge: this cache's tiles and locs outside the rectangles, OSRS's inside, its environment kept
                 val old = cache.mapOrNull("m${rx}_$ry", SymmetricKey.ZERO)!!
                 val ours = Landscape.decode(old, trailing = true)
-                val tail = old.copyOfRange(Landscape.encode(ours).size, old.size)
+                // a square without an environment of its own takes the port's, as a whole one does
+                val tail = old.copyOfRange(Landscape.encode(ours).size, old.size).let { t -> if (t.isNotEmpty() || port.environment == null) t else
+                    OsrsMap.environment(cache.mapOrNull("m${port.environment shr 8}_${port.environment and 0xff}", SymmetricKey.ZERO)!!) }
                 val merged = List(ours.size) { i -> if (inRects(i shr 6 and 63, i and 63)) osrsTiles[i] else ours[i] }
                 newMap = Landscape.encode(merged) + tail
                 locs = MapLocs.decode(oldLocs!!).filter { !inRects(it.x, it.y) } + osrsLocs

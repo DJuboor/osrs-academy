@@ -19,6 +19,8 @@ public final class AcademyJingle {
 	private static Js5 archive;
 	private static int group = -1;
 	private static int volume;
+	/** Whether the jingle asked for or playing is a sound effect ([playAsEffect]): the music's volume has no say in it. */
+	private static boolean effect;
 	private static Song song;
 	private static SoundBank bank;
 
@@ -47,6 +49,7 @@ public final class AcademyJingle {
 
 	/** Plays jingle [jingleGroup] of [js5] at [vol]: the music pauses where it is until it is over. */
 	public static void play(Js5 js5, int jingleGroup, int vol) {
+		effect = false;
 		archive = js5;
 		group = jingleGroup;
 		volume = vol;
@@ -60,6 +63,38 @@ public final class AcademyJingle {
 			pausedGroup = MusicPlayer.groupId;
 			MIXER.removeSubStream(music);
 			paused = true;
+		}
+	}
+
+	/** The same for a jingle that is a sound effect: as loud as the sound effects are set, the music on or off. */
+	public static void playAsEffect(Js5 js5, int jingleGroup, int soundEffectVolume) {
+		play(js5, jingleGroup, effectVolume(soundEffectVolume));
+		effect = true;
+	}
+
+	/** The sound effects' volume (0 to 127) on the music's scale (0 to 255), which a jingle's stream has. */
+	static int effectVolume(int soundEffectVolume) {
+		return soundEffectVolume * 255 / 127;
+	}
+
+	/** Whether a sound effect's jingle holds the music: a music volume set meanwhile counts once it is over ([resume]). */
+	public static boolean isEffect() {
+		return effect;
+	}
+
+	/** The sound effects' volume was set: a sound effect's jingle follows it, and at 0 ends (the music then resumes). */
+	public static void soundEffectVolumeSet(int soundEffectVolume) {
+		if (!effect) {
+			return;
+		}
+		volume = effectVolume(soundEffectVolume);
+		if (volume == 0) {
+			group = -1;
+			song = null;
+			bank = null;
+			JINGLE.reset();
+		} else {
+			JINGLE.setVolume(volume);
 		}
 	}
 
@@ -130,6 +165,7 @@ public final class AcademyJingle {
 	}
 
 	private static void unpause() {
+		effect = false;
 		if (paused && music != null) {
 			MIXER.addSubStream(music);
 		}

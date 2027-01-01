@@ -141,7 +141,7 @@ enum class Pickpockets(val ids: IntArray, val requiredLevel: Int, val low: Doubl
     FREMENNIK_CITIZEN(intArrayOf(1305, 1306, 1308, 1309, 1310, 1311, 1312, 1313, 1314, 2462), 45, 65.0, 240.0, 65.0, 2, 2, 5, WeightBasedTable.create(
        WeightedItem(Items.COINS_995,40,40,1.0,true)
     )),
-    BEARDED_BANDIT(intArrayOf(1880, 6174, 6388), 45, 50.0, 240.0, 65.0, 5,5,5, WeightBasedTable.create( // academy: 6388 is Pollnivneach's bearded bandit (The Feud); 1881 (no beard) is POLLNIVNIAN_BANDIT
+    BEARDED_BANDIT(intArrayOf(6174, 6388), 45, 50.0, 240.0, 65.0, 5,5,5, WeightBasedTable.create( // academy: 6388 is Pollnivneach's bearded bandit (The Feud); 1880 and 1881 (no beard) are POLLNIVNIAN_BANDIT
        WeightedItem(Items.ANTIPOISON4_2446,1,1,1.0),
        WeightedItem(Items.LOCKPICK_1523,1,1,2.0),
        WeightedItem(Items.COINS_995,1,1,4.0)
@@ -154,7 +154,7 @@ enum class Pickpockets(val ids: IntArray, val requiredLevel: Int, val low: Doubl
     KNIGHT_OF_ADROUGNE(intArrayOf(23, 26), 55, 50.0, 240.0, 84.3, 3,3,5, WeightBasedTable.create(
         WeightedItem(Items.COINS_995,50,50,1.0,true)
     )),
-    POLLNIVNIAN_BANDIT(intArrayOf(NPCs.BANDIT_1881), 55, 50.0, 240.0, 84.3, 5,5,5, WeightBasedTable.create( // academy: 2009's Pollnivnian bandit (no beard)
+    POLLNIVNIAN_BANDIT(intArrayOf(NPCs.BANDIT_1881, NPCs.BANDIT_1880), 55, 50.0, 240.0, 84.3, 5,5,5, WeightBasedTable.create( // academy: 2009's Pollnivnian bandit (no beard)
         WeightedItem(Items.COINS_995,50,50,1.0,true)
     )),
     YANILLE_WATCHMAN(intArrayOf(34), 65, 50.0, 240.0, 137.5, 3,3,5, WeightBasedTable.create(
@@ -181,7 +181,7 @@ enum class Pickpockets(val ids: IntArray, val requiredLevel: Int, val low: Doubl
         WeightedItem(Items.SWAMP_TOAD_2150,1,1,8.0),
         WeightedItem(Items.KING_WORM_2162,1,1,9.0)
     ).insertMediumClue(29.0 / 149)), // OSRS's 1 in 150
-    HERO(intArrayOf(21), 80, 6.0, 100.0,273.3, 6,6,4, WeightBasedTable.create(
+    HERO(intArrayOf(21), 80, 6.0, 100.0,273.3, 4,4,6, WeightBasedTable.create(
         WeightedItem(Items.COINS_995,200,300,1.5),
         WeightedItem(Items.DEATH_RUNE_560,2,2,1.0),
         WeightedItem(Items.BLOOD_RUNE_565,1,1,0.5),
@@ -218,6 +218,13 @@ enum class Pickpockets(val ids: IntArray, val requiredLevel: Int, val low: Doubl
         }
     }
 
+
+    /** academy: how long a caught thief stands stunned, in ticks: OSRS's 4.8 seconds for most, 4 for H.A.M. members, 6 for heroes and elves. */
+    val caught: Int get() = when (this) {
+        MALE_HAM_MEMBER, FEMALE_HAM_MEMBER -> 7
+        HERO, ELF -> 10
+        else -> 8
+    }
 
     fun getSuccessChance(player: Player): Double{
         return RandomFunction.getSkillSuccessChance(low,high,player.skills.getLevel(Skills.THIEVING))

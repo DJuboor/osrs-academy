@@ -193,6 +193,7 @@ class TrollStrongholdListener: InteractionListener {
                             }
                         }
                         // Keep counting, if more than 100 ticks, end this pulse as a failsafe.
+                        count++
                         if (count > 100) {
                             npc.startDeath(null)
                             npc.setWalks(true)

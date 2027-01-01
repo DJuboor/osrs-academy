@@ -180,11 +180,18 @@ public final class ActivityData {
 	 * @param pestPoints the pest points to increase with.
 	 */
 	public void increasePestPoints(int pestPoints) {
-		if (pestPoints + this.pestPoints > 500) {
-			this.pestPoints = 500;
-		} else {
-			this.pestPoints += pestPoints;
+		int most = maxPestPoints();
+		if (this.pestPoints < most) { // academy: never less than they have, should the most be lowered again
+			this.pestPoints = Math.min(most, this.pestPoints + pestPoints);
 		}
+	}
+
+	/**
+	 * academy: the most Pest Control points a player holds: OSRS's 4,000, as Korasi's sword costs more than 530's 500.
+	 * @return the most points.
+	 */
+	public static int maxPestPoints() {
+		return 4000;
 	}
 
 	/**

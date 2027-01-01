@@ -1,0 +1,8 @@
+The '''Bottomless milk bucket''' holds up to 10,000 buckets of one kind of milk.
+
+'''Getting one''': kill [[Brutus]], who drops it in about 1 of 38 kills. It can't be traded.
+* '''Fill''' it from a dairy cow or from buckets of milk in your backpack, noted ones too.
+* Quests, cats and the dairy churn take milk from it as they would from a bucket.
+* '''Empty''' throws all of the milk away.
+
+[[Category:Academy pages]] [[Category:Items]]

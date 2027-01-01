@@ -379,6 +379,11 @@ class ServerConstants {
          *  nothing bought from the bots or a coin shop turns into more coins than it cost, made into anything else or not */
         @JvmField
         var CLOSED_ECONOMY_VALUES = false
+        /** academy: whether run energy drains and comes back as in OSRS (world.osrs_run_energy;
+         *  core.game.node.entity.player.link.OsrsRunEnergy): Agility slows the drain and the refill is slower; off, the source
+         *  engine's, whose drain takes no notice of Agility. A setting because the Bench's fights and their kernel go by the source's */
+        @JvmField
+        var OSRS_RUN_ENERGY = false
         /** academy: a Dungeoneering floor's start room holds one set for the whole party and a pack no arms or armour
          *  (world.dg_start_one_set; content.minigame.dungeoneering.StartRoom.party): off, the tables' two random pieces a
          *  member and the pack's tier-1 gear as well */
@@ -396,6 +401,53 @@ class ServerConstants {
          *  content.area.desert.DesertZone): off, a player in armour drinks as seldom as one in ordinary clothes */
         @JvmField
         var DESERT_ARMOUR_HEAT = true
+        /** academy: whether a skilling task pays by the player's level in its skill, as the Slayer master of that level pays
+         *  (world.skilling_points_by_level; content.skill.SkillingTasks.base); off, 10 points at every level */
+        @JvmField
+        var SKILLING_POINTS_BY_LEVEL = false
+        /** academy: whether the Skilling master gives a skill's three highest tasks the player can do, seldom the same skill
+         *  or task twice in a row (world.skilling_top_tiers; content.skill.TopTiers); off, any task, weighted towards their level */
+        @JvmField
+        var SKILLING_TOP_TIERS = false
+        /** academy: whether the Skilling master's tasks are as rewarding and as mixed as a Slayer master's (world.skilling_like_slayer;
+         *  content.skill.LikeSlayer): many more of them, in every skill's eight highest, about as long as each other, up to 15 points
+         *  by the level and a tenth of their XP again on finishing. It takes the place of SKILLING_TOP_TIERS and SKILLING_POINTS_BY_LEVEL */
+        @JvmField
+        var SKILLING_LIKE_SLAYER = false
+        /** academy: the least a skilling task pays at any level, before the preset's slayer_points and the streak's bonus
+         *  (world.skilling_points_least; content.skill.SkillingTasks.base) */
+        @JvmField
+        var SKILLING_POINTS_LEAST = 1
+        /** academy: what a task swapped for an easier one pays, before the same two (world.skilling_points_easier;
+         *  content.skill.LikeSlayer.easier): Turael's 1 unless set, whatever SKILLING_POINTS_LEAST is */
+        @JvmField
+        var SKILLING_POINTS_EASIER = 1
+        /** academy: whether a kill's drops are picked up by hand (world.no_auto_loot; content.skill.slayer.RewardHomes): the
+         *  containers' top tiers and the Gold accumulator do something else than loot; off, they take drops by themselves */
+        @JvmField
+        var NO_AUTO_LOOT = false
+        /** academy: whether the Skilling master's satchel banks what is stolen on a Thieving task, as it does the other skills'
+         *  resources (world.satchel_thieving; content.skill.Satchel.stolen); off, it goes to the inventory */
+        @JvmField
+        var SATCHEL_THIEVING = true
+        /** academy: the most, in percent, the satchel's bonus haul chance grows to, 0.5 a task in a row from 1
+         *  (world.satchel_bonus_max, 1 to 100; content.skill.Satchel.bonusChance) */
+        @JvmField
+        var SATCHEL_BONUS_MAX = 15
+        /** academy: the least, in percent of the guide, the world's bots keep between it and their exchange prices, either way:
+         *  they sell at that much over it or more, and buy at that much under it or less (world.ge_bot_margin, 0 to 25;
+         *  platform.market.BotMarket.caps). 0: their market makers quote as close to the guide as an item's trade allows */
+        @JvmField
+        var GE_BOT_MARGIN = 0
+        /** academy: whether the Culinaromancer's Chest waits for Recipe for Disaster's frozen feast, as in OSRS: no shop and no
+         *  bank before (world.rfd_chest_needs_quest); off, its bank is anyone's and 18 quest points open each tier without the quest */
+        @JvmField
+        var RFD_CHEST_NEEDS_QUEST = false
+        /** academy: whether every staff power is an administrator's alone (world.admin_only_powers; platform.live.AdminOnly): a
+         *  moderator has a crown and a player's rights, and players are shown no commands; off, moderators mute, ban and
+         *  teleport to players, and so does every character of a staff login */
+        @JvmField
+        var ADMIN_ONLY_POWERS = false
         /** academy: the staff portal's Player reports tab (world.player_reports): an administrator reads the world's bug
          *  reports and feature requests from its outbox and marks them handled (platform.live.PlayerReports), for a host
          *  whose reports stay on it (no reports_s3) */

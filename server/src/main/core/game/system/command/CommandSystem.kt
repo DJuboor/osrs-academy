@@ -18,6 +18,10 @@ class CommandSystem {
         val arguments = message.split(" ").toTypedArray()
         val command = CommandMapping.get(arguments[0])
 
+        if (command == null && platform.live.AdminOnly.hidden(player)) { // academy: no word on which commands exist
+            if (arguments[0] == "reset") player.zoneMonitor.parseCommand(player, arguments[0], arguments) // the Telekinetic Theatre's own, a player's
+            return true
+        }
         if(command == null) {
             for (set in CommandSet.values()) {
                 if (set.interpret(player, arguments[0], *arguments)) {

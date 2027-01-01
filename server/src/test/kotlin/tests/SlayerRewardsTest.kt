@@ -8,6 +8,7 @@ import core.api.getVarp
 import core.cache.def.impl.ItemDefinition
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
+import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import content.skill.slayer.RewardItemListener
 import content.skill.slayer.RewardItems
@@ -84,7 +85,8 @@ class SlayerRewardsTest {
         player.bank.add(Item(RewardItems.RUNE_POUCH))
         player.bank.takeItem(0, 1)
         Assertions.assertEquals(0, player.bank.get(0)?.amount, "the placeholder")
-        SlayerManager.getInstance(player).slayerPoints = 300
+        SlayerManager.getInstance(player).slayerPoints = 500
+        player.skills.setStaticLevel(Skills.CRAFTING, 75)
         GearTiers.unlock(player, Gear.RUNE_POUCH)
         val pouches = RewardItems.POUCHES.sumOf { player.inventory.getAmount(it) + player.bank.getAmount(it) }
         Assertions.assertEquals(1, pouches, "one pouch after the upgrade")
@@ -119,21 +121,21 @@ class SlayerRewardsTest {
         Assertions.assertTrue(rewards.seeds.contents.isEmpty())
     }
 
-    @Test fun tiersCostSlayerOrSkillingPointsAndUnlockForBoth() {
-        Assertions.assertEquals(listOf(600, 300, 300), Gear.RUNE_POUCH.tiers.map { it.cost })
+    @Test fun theRunePouchesTiersCostSlayerPointsAndTheDivineOneALevel() {
+        Assertions.assertEquals(listOf(750, 500, 300), Gear.RUNE_POUCH.tiers.map { it.cost })
         val slayer = SlayerManager.getInstance(player)
-        slayer.slayerPoints = 899
+        slayer.slayerPoints = 1_249
+        player.skills.setStaticLevel(Skills.CRAFTING, 75)
         Assertions.assertEquals("You unlock the rune pouch.", GearTiers.unlock(player, Gear.RUNE_POUCH))
         Assertions.assertTrue(player.inventory.containsItem(Item(RewardItems.RUNE_POUCH)))
         Assertions.assertEquals("", GearTiers.unlock(player, Gear.RUNE_POUCH), "a point short")
         Assertions.assertFalse(rewards.enhancedPouch)
-        content.skill.SkillingTasks.of(player).points = 300
-        GearTiers.unlock(player, Gear.RUNE_POUCH, content.skill.slayer.Points.SKILLING) // the Skilling master's route
-        Assertions.assertTrue(rewards.enhancedPouch, "unlocked for both routes")
-        Assertions.assertEquals(0, content.skill.SkillingTasks.of(player).points)
+        slayer.slayerPoints = 500
+        GearTiers.unlock(player, Gear.RUNE_POUCH)
+        Assertions.assertTrue(rewards.enhancedPouch)
+        Assertions.assertEquals(0, slayer.slayerPoints)
         Assertions.assertTrue(player.inventory.containsItem(Item(RewardItems.ENHANCED_RUNE_POUCH)), "the pouch is made divine")
         Assertions.assertFalse(player.inventory.containsItem(Item(RewardItems.RUNE_POUCH)))
-        Assertions.assertEquals(299, slayer.slayerPoints)
         Assertions.assertEquals(2 or (0 shl 3), getVarp(player, GearTiers.VARP) and 0b111111, "the client's tier varp")
     }
 
@@ -425,7 +427,7 @@ class SlayerRewardsTest {
         W.click(player, W.OP1, W.BUY + 1) // Value spends nothing
         Assertions.assertEquals(625, slayer.slayerPoints)
 
-        // Unlock asks first: Ring bling (the first entry) for 300
+        // Unlock asks first: Ring bling (the first entry) for 150
         W.click(player, W.OP1, W.ENTRY)
         Assertions.assertEquals(W.HANDLED or W.BUY_TAB or W.CONFIRMING, getVarp(player, W.VARP))
         Assertions.assertFalse(slayer.flags.isRingUnlocked())
@@ -434,9 +436,9 @@ class SlayerRewardsTest {
         W.click(player, W.OP1, W.ENTRY)
         W.click(player, W.OP1, W.CONFIRM)
         Assertions.assertTrue(slayer.flags.isRingUnlocked())
-        Assertions.assertEquals(325, slayer.slayerPoints)
+        Assertions.assertEquals(475, slayer.slayerPoints)
         W.click(player, W.OP1, W.CONFIRM) // nothing left to confirm
-        Assertions.assertEquals(325, slayer.slayerPoints)
+        Assertions.assertEquals(475, slayer.slayerPoints)
     }
 
     @Test fun aMonsterThatHidesAsAnotherCountsForItsTaskWhenItDies() {
@@ -537,12 +539,14 @@ class SlayerRewardsTest {
         }
     }
 
-    @Test fun unlockEntriesListGearThenCapabilitiesAndTheSkillingModeTheSameGear() {
+    @Test fun unlockEntriesListGearThenCapabilitiesEachInItsOwnMastersWindow() {
         val entries = W.entries(skilling = false)
         Assertions.assertTrue(entries.size <= W.ENTRIES)
         Assertions.assertEquals(listOf(Capability.RING_BLING, Capability.MALEVOLENT_MASQUERADE), entries.take(2).map { it.capability })
-        Assertions.assertEquals(Gear.values().toList(), entries.drop(2).take(Gear.values().size).map { it.gear })
-        Assertions.assertEquals(Gear.values().toList(), W.entries(skilling = true).mapNotNull { it.gear })
+        val skillings = listOf(Gear.SEED_BOX, Gear.MINING_BAG, Gear.TOOLBELT)
+        val slayers = Gear.values().toList() - skillings
+        Assertions.assertEquals(slayers, entries.drop(2).take(slayers.size).map { it.gear })
+        Assertions.assertEquals(skillings, W.entries(skilling = true).mapNotNull { it.gear })
         GearTiers.setTier(player, Gear.SEED_BOX, 2)
         player.inventory.add(Item(RewardItems.SEED_BOX))
         val data = W.entryData(player, content.skill.slayer.SlayerRewardsInterface.Entry(gear = Gear.SEED_BOX)).split("|")
@@ -616,17 +620,12 @@ class SlayerRewardsTest {
         Assertions.assertEquals(0, player.inventory.getAmount(Items.COINS_995), "a full inventory")
     }
 
-    @Test fun eitherMasterSellsTheGoldAccumulatorAndItIsOneUnlock() {
-        val skilling = content.skill.SkillingUnlock.GOLD_ACCUMULATOR
+    @Test fun onlyTheSlayerMastersSellTheGoldAccumulator() {
         Assertions.assertTrue(W.entries(false).any { it.capability == Capability.GOLD_ACCUMULATOR }, "the Slayer master's window")
-        Assertions.assertTrue(W.entries(true).any { it.capability == skilling }, "the Skilling master's window")
-        // When it is bought with skilling points
-        content.skill.SkillingTasks.of(player).points = skilling.cost
-        Assertions.assertEquals("You have unlocked Gold accumulator.", skilling.buy(player))
-        // Then the points are spent and both windows show it unlocked
-        Assertions.assertEquals(0, content.skill.SkillingTasks.of(player).points)
-        Assertions.assertTrue(Capability.GOLD_ACCUMULATOR.has(player) && skilling.has(player))
-        Assertions.assertEquals("You have already unlocked Gold accumulator.", Capability.GOLD_ACCUMULATOR.buy(player))
+        Assertions.assertTrue(W.entries(true).none { it.capability == content.skill.SkillingUnlock.GOLD_ACCUMULATOR }, "the Skilling master's window")
+        SlayerManager.getInstance(player).slayerPoints = Capability.GOLD_ACCUMULATOR.cost
+        Assertions.assertEquals("You have unlocked Gold accumulator.", Capability.GOLD_ACCUMULATOR.buy(player))
+        Assertions.assertTrue(Capability.GOLD_ACCUMULATOR.has(player))
     }
 
     @Test fun blockSlotsScaleWithQuestPointsUpToEightAtTheMax() {

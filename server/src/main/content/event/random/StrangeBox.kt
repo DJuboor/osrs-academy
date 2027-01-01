@@ -56,22 +56,15 @@ object StrangeBox {
     private val BUTTONS = intArrayOf(8, 9, 10)
     private val ANSWERS = intArrayOf(11, 12, 13)
     private const val CLOSE = 14
-    /** The six spinning-box models (components 1-6); one is shown per puzzle. */
-    private val MODEL_COMPONENTS = intArrayOf(1, 2, 3, 4, 5, 6)
     private const val ATTR = "strangebox:puzzle"
 
-    /**
-     * Faces of each box model: shape to number. The cache gives the box six models but not what is drawn on them;
-     * this table is the 2009 description (three shapes, each holding a number) laid on each model, unverified by eye.
-     */
-    private val FACES = arrayOf(
-        linkedMapOf("Circle" to 1, "Square" to 2, "Triangle" to 3),
-        linkedMapOf("Circle" to 4, "Square" to 5, "Triangle" to 6),
-        linkedMapOf("Circle" to 7, "Square" to 8, "Triangle" to 9),
-        linkedMapOf("Star" to 1, "Pentagon" to 5, "Triangle" to 3),
-        linkedMapOf("Star" to 2, "Pentagon" to 4, "Circle" to 6),
-        linkedMapOf("Star" to 7, "Pentagon" to 9, "Square" to 8)
-    )
+    /** The box's three shapes, each a model with its panels on two opposite sides of the box. */
+    val SHAPES = linkedMapOf("Circle" to 3676, "Square" to 3677, "Half moon" to 3678, "Star" to 3679, "Triangle" to 3680)
+    /** The first of a number's three models: on the front of the box, on its side and on its top. */
+    private const val DIGITS = 11028
+
+    /** The box's turn with a shape (each made for the front) on its front, its side and its top. The numbers, made for their sides, turn with the front. */
+    private val SPINS = intArrayOf(1133, 1132, 1134)
 
     /** Coins, an uncut gem, a cosmic talisman or a half key: the Security Guard's and Cap'n Hand's as well. */
     val PRIZES = arrayOf(
@@ -103,32 +96,37 @@ object StrangeBox {
         }
     }
 
-    private class Puzzle(val model: Int, val target: String, val options: List<String>, val answer: Int)
+    /** A box: [sides] has its three shapes, each with the number on it. */
+    class Puzzle(val sides: List<Pair<String, Int>>, val question: String, val options: List<String>, val answer: Int)
 
-    private fun newPuzzle(): Puzzle {
-        val model = FACES.indices.random()
-        val faces = FACES[model].entries.toList()
-        val pick = faces.random()
+    fun newPuzzle(): Puzzle {
+        val sides = SHAPES.keys.shuffled().take(3).zip((0..9).shuffled())
+        val (shape, number) = sides.random()
         val askShape = listOf(true, false).random()
-        val options = if (askShape) faces.map { it.key }.shuffled() else faces.map { it.value.toString() }.shuffled()
-        val right = if (askShape) pick.key else pick.value.toString()
-        val target = if (askShape) "Which shape has the number ${pick.value}?" else "Which number is in the ${pick.key.lowercase()}?"
-        return Puzzle(model, target, options, options.indexOf(right))
+        val options = if (askShape) sides.map { it.first } else sides.map { it.second.toString() }
+        val question = if (askShape) "Which shape has the number $number?" else "Which number is in the ${shape.lowercase()}?"
+        return Puzzle(sides, question, options, options.indexOf(if (askShape) shape else number.toString()))
     }
 
     fun open(player: Player) {
         val puzzle = newPuzzle()
         setAttribute(player, ATTR, puzzle)
         openInterface(player, IFACE)
-        for ((i, c) in MODEL_COMPONENTS.withIndex()) setComponentVisibility(player, IFACE, c, i != puzzle.model)
-        setInterfaceText(player, puzzle.target, IFACE, QUESTION)
+        for ((side, s) in puzzle.sides.withIndex()) {
+            val shape = 1 + side; val number = 4 + side // the components, all in one place
+            player.packetDispatch.sendModelOnInterface(SHAPES.getValue(s.first), IFACE, shape, 0)
+            animateInterface(player, IFACE, shape, SPINS[side])
+            player.packetDispatch.sendModelOnInterface(DIGITS + 3 * s.second + side, IFACE, number, 0)
+            animateInterface(player, IFACE, number, SPINS[0])
+        }
+        setInterfaceText(player, puzzle.question, IFACE, QUESTION)
         for ((i, c) in ANSWERS.withIndex()) setInterfaceText(player, puzzle.options[i], IFACE, c)
     }
 
     /** With world.strange_box off, a box held from before: it goes, and its prize comes as for a right answer, with no puzzle. */
     fun openWithoutPuzzle(player: Player) {
         if (!removeItem(player, Items.STRANGE_BOX_3062)) return
-        val prize = LOOT.roll(player).firstOrNull() ?: return sendMessage(player, "The box falls apart in your hands.")
+        val prize = OsrsRewards.table(LOOT)!!.roll(player).firstOrNull() ?: return sendMessage(player, "The box falls apart in your hands.")
         addItemOrDrop(player, prize.id, prize.amount)
         sendItemDialogue(player, prize.id, "The box falls open, leaving you with ${if (prize.id == Items.COINS_995) "${prize.amount} coins" else "a ${getItemName(prize.id).lowercase()}"}.")
     }
@@ -139,7 +137,7 @@ object StrangeBox {
         closeInterface(player)
         if (!removeItem(player, Items.STRANGE_BOX_3062)) return
         if (button == puzzle.answer) {
-            val prize = LOOT.roll(player).firstOrNull()
+            val prize = OsrsRewards.table(LOOT)!!.roll(player).firstOrNull()
             if (prize != null) {
                 addItemOrDrop(player, prize.id, prize.amount)
                 sendItemDialogue(player, prize.id, "Correct! The box disappears, leaving you with ${if (prize.id == Items.COINS_995) "${prize.amount} coins" else "a ${getItemName(prize.id).lowercase()}"}.")

@@ -33,7 +33,11 @@ import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
+import core.game.world.map.Direction
+import core.game.world.update.flag.EntityFlag
 import core.game.world.update.flag.context.Animation
+import core.game.world.update.flag.context.ForceMoveCtx
+import org.rs09.consts.Sounds
 
 class DttdListeners : InteractionListener, LoginListener {
     override fun login(player: Player) {
@@ -64,6 +68,7 @@ class DttdListeners : InteractionListener, LoginListener {
             }
             lock(player, 3)
             animate(player, Animation(PICK_ANIM))
+            playAudio(player, Sounds.PICK_LOCK_2407)
             sendMessage(player, "You attempt to pick the lock on the trapdoor.")
             runTask(player, 2) {
                 sendMessage(player, "You pick the lock on the trapdoor.")
@@ -102,11 +107,7 @@ class DttdListeners : InteractionListener, LoginListener {
                 openDialogue(player, DttdObjectTalk(player.username, "no_agility"), DttdZanik.current(player) ?: NPC(Z, player.location))
                 return@on true
             }
-            val c = node.location
-            val to = if (player.location.y <= c.y) Location.create(c.x, c.y + 1, c.z) else Location.create(c.x, c.y - 1, c.z)
-            lock(player, 3)
-            animate(player, Animation(SQUEEZE_ANIM))
-            runTask(player, 2) { teleport(player, to) }
+            crack(player, node as Scenery)
             return@on true
         }
         on(GUARDS, IntType.NPC, "talk-to") { player, node ->
@@ -211,6 +212,20 @@ class DttdListeners : InteractionListener, LoginListener {
         runTask(player, 1) { if (to != null) teleport(player, to) else DttdMill.enter(player) }
     }
 
+    /** The crack is in the wall on one side of its tile: through it to the tile on the other side. */
+    private fun crack(player: Player, node: Scenery) {
+        val inner = node.location
+        val outer = inner.transform(0, if (node.rotation == 1) 1 else -1, 0) // 1 the north wall, 3 the south
+        val from = player.location
+        val to = if (from == inner) outer else inner
+        lock(player, 5)
+        animate(player, Animation(CRACK_ANIM))
+        playAudio(player, Sounds.SQUEEZE_THRU_CRACK_2491)
+        // the body leans into the gap for 60 cycles and is through at 95
+        player.updateMasks.register(EntityFlag.ForceMove, ForceMoveCtx(from, to, 60, 35, if (to.y > from.y) Direction.NORTH else Direction.SOUTH))
+        runTask(player, 3) { teleport(player, to) }
+    }
+
     private fun squeeze(player: Player, to: Location) {
         lock(player, 3)
         animate(player, Animation(SQUEEZE_ANIM))
@@ -241,6 +256,7 @@ class DttdListeners : InteractionListener, LoginListener {
         val CITY_DOOR_INSIDE: Location = Location.create(2747, 5374, 0)
         const val PICK_ANIM = 2244
         const val SQUEEZE_ANIM = 2589
+        const val CRACK_ANIM = 4192 // dttd_player_through_crack
 
         /** The doors from the mines into Dorgesh-Kaan (The Lost Tribe's handler asks here first). */
         @JvmStatic fun cityDoor(player: Player): Boolean {
@@ -266,19 +282,14 @@ object DttdTears {
         setAttribute(player, TearsOfGuthixMinigame.attributeTicksRemaining, 1000)
     }
 
+    fun collecting(player: Player): Boolean = vb(player, VB_COLLECTING_TEARS) == 1
+
     /** The minigame's tick (TearsOfGuthixMinigame asks): true when this collection is Zanik's and is done. */
     @JvmStatic fun collected(player: Player): Boolean {
-        if (vb(player, VB_COLLECTING_TEARS) != 1) return false
+        if (!collecting(player)) return false
         if (getAttribute(player, TearsOfGuthixMinigame.attributeTearsCollected, 0) < 20) return false
         setVb(player, VB_COLLECTING_TEARS, 0)
-        removeAttribute(player, TearsOfGuthixMinigame.attributeTicksRemaining)
-        removeAttribute(player, TearsOfGuthixMinigame.attributeTearsCollected)
-        removeAttribute(player, TearsOfGuthixMinigame.attributeIsCollecting)
-        if (player.interfaceManager.singleTab?.id == 4) player.interfaceManager.closeSingleTab()
-        player.interfaceManager.restoreTabs()
-        removeItem(player, Item(4704), Container.EQUIPMENT)
-        player.appearance.setAnimations()
-        player.appearance.sync()
+        TearsOfGuthixMinigame.cleanUp(player)
         DttdCutscenes.revival(player)
         return true
     }
@@ -319,7 +330,7 @@ class DttdObjectTalk(val n: String, val start: String) : DialogueLabeller() {
             item(Item(ZANIK_BODY), "But you notice that the mark on her forehead is glowing brightly.")
             player(ChatAnim.THINKING, "Juna told Zanik that when the mark glowed again she should go to see her.")
             player(ChatAnim.SAD, "Perhaps I should take Zanik's body to Juna. I can't leave her here anyway!")
-            exec { player, _ -> if (freeSlots(player) < 1) loadLabel(player, "corpse_full") }
+            exec { player, _ -> if (freeSlots(player) < 1) loadLabel(player, "corpse_full") else { animate(player, Animation(827)); playAudio(player, Sounds.PICK_UP_ZANIKS_BODY_1092) } }
             item(Item(ZANIK_BODY), "You pick up Zanik's body.")
             exec { player, _ -> addItem(player, ZANIK_BODY); setVb(player, VB_CORPSE, 0) }
         label("corpse_full")
@@ -374,18 +385,47 @@ class DttdObjectTalk(val n: String, val start: String) : DialogueLabeller() {
     companion object {
         /** Zanik climbs into the crate and you pick it up. */
         fun intoCrate(player: Player) {
-            val zanik = DttdZanik.current(player)
-            if (zanik != null) {
-                zanik.transform(DttdZanik.FOLLOWER_CRATE)
-                zanik.waiting = true
+            val zanik = DttdZanik.current(player) ?: return
+            val at = EMPTY_CRATES.sortedBy { it.getDistance(player.location) }.firstOrNull { getScenery(it)?.id == DttdListeners.EMPTY_CRATE }
+            zanik.scripted = true
+            player.lock(30)
+            if (at != null) {
+                replaceScenery(getScenery(at)!!, OPEN_CRATE, -1) // the same crate, one she can step into
+                forceWalk(zanik, at, "smart")
             }
-            lock(player, 3)
-            runTask(player, 2) {
-                DttdZanik.leave(player, toCellar = false)
-                if (!equipSlot(player, ZANIK_CRATE)) addItemOrDrop(player, ZANIK_CRATE)
-                DttdZanik.watchCrate(player)
-            }
+            core.game.world.GameWorld.Pulser.submit(object : core.game.system.task.Pulse(1) {
+                var waited = 0
+                var t = 0
+                override fun pulse(): Boolean {
+                    if (!player.isActive) { shut(); return true }
+                    if (t == 0 && at != null && zanik.location != at) {
+                        if (++waited == 8) zanik.properties.teleportLocation = at
+                        return false
+                    }
+                    when (++t) {
+                        1 -> { zanik.transform(DttdZanik.FOLLOWER_CRATE); zanik.faceLocation(zanik.location.transform(0, -1, 0)) }
+                        2 -> { visualize(zanik, JUMP_ANIM, LID_GFX); playGlobalAudio(zanik.location, Sounds.ZANIK_GETS_IN_CRATE_1094) }
+                        7 -> { // she is in and the lid is on
+                            shut()
+                            player.unlock()
+                            DttdZanik.leave(player, toCellar = false)
+                            if (!equipSlot(player, ZANIK_CRATE)) addItemOrDrop(player, ZANIK_CRATE)
+                            DttdZanik.watchCrate(player)
+                            return true
+                        }
+                    }
+                    return false
+                }
+
+                private fun shut() { if (at != null) getScenery(at)?.takeIf { it.id == OPEN_CRATE }?.let { replaceScenery(it, DttdListeners.EMPTY_CRATE, -1) } }
+            })
         }
+
+        private const val OPEN_CRATE = 15705 // dttd_machine_crate_open_with_lid_noblockwalk
+        private const val JUMP_ANIM = 4204 // dttd_zanik_jump_into_box
+        private const val LID_GFX = 693 // dttd_zanik_arm_puts_lid_on_box
+        /** The empty crates outside the water mill. */
+        private val EMPTY_CRATES = arrayOf(Location.create(3227, 3280, 0), Location.create(3228, 3280, 0), Location.create(3228, 3279, 0), Location.create(3229, 3279, 0))
 
         private fun equipSlot(player: Player, id: Int): Boolean {
             if (player.equipment[3] != null || player.equipment[5] != null) return false

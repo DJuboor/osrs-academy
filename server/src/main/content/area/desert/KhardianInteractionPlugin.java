@@ -17,6 +17,8 @@ import core.game.world.update.flag.context.Animation;
 import core.plugin.Plugin;
 import core.tools.RandomFunction;
 
+import static core.api.ContentAPIKt.playAudio;
+
 /**
  * Represents the khardian node interaction plugin.
  * @author 'Vexia
@@ -34,6 +36,11 @@ public final class KhardianInteractionPlugin extends OptionHandler {
 	 * Represents the animation of cutting a cactus.
 	 */
 	private static final Animation ANIMATION = new Animation(911);
+
+	/** academy: the same with a weapon (human_axe_hack); the sounds of the cut and of water going into the skin. */
+	private static final Animation WEAPON_ANIMATION = new Animation(395);
+	private static final int CUT_SOUND = 2500;
+	private static final int WATER_SOUND = 2401;
 
 	/**
 	 * Represents the dry cactus object id.
@@ -74,13 +81,15 @@ public final class KhardianInteractionPlugin extends OptionHandler {
 				final Item remove = getWaterSkin(player);
 				if (remove != null && player.getInventory().remove(remove)) {
 					player.getInventory().add(new Item(remove.getId() - 2));
+					playAudio(player, WATER_SOUND);
 					player.getPacketDispatch().sendMessage("You top up your skin with water from the cactus.");
 				} else {
 					player.getPacketDispatch().sendMessage("You have no empty waterskins to put the water in.");
 				}
 			}
 			player.lock(3);
-			player.animate(ANIMATION);
+			player.animate(player.getInventory().containsItem(KNIFE) ? ANIMATION : WEAPON_ANIMATION);
+			playAudio(player, CUT_SOUND);
 			if (!failed) {
 				player.getSkills().addExperience(Skills.WOODCUTTING, 10, true);
 			}

@@ -44,13 +44,13 @@ object PlayerReports {
     fun open(): File = ReportOutbox.dir
     fun handled(): File = File(ReportOutbox.dir.absoluteFile.parentFile, "reports-handled")
 
-    /** The report zips of [dir]: never a part being written (".id.zip.part") or Beta's test results. */
+    /** The report zips of [dir]: never a part being written (".id.zip.part"). */
     private fun zips(dir: File): List<File> =
-        dir.listFiles { f -> f.isFile && f.name.endsWith(".zip") && !f.name.startsWith(".") && !f.name.startsWith("test-") && ID.matches(f.name.removeSuffix(".zip")) }?.toList() ?: emptyList()
+        dir.listFiles { f -> f.isFile && f.name.endsWith(".zip") && !f.name.startsWith(".") && ID.matches(f.name.removeSuffix(".zip")) }?.toList() ?: emptyList()
 
     /** Report [id]'s zip and whether it is handled; refused when there is none. */
     private fun find(id: String): Pair<File, Boolean> {
-        if (!ID.matches(id) || id.startsWith("test-")) throw Moderation.Refused("No report \"$id\".")
+        if (!ID.matches(id)) throw Moderation.Refused("No report \"$id\".")
         File(open(), "$id.zip").takeIf { it.isFile }?.let { return it to false }
         File(handled(), "$id.zip").takeIf { it.isFile }?.let { return it to true }
         throw Moderation.Refused("No report \"$id\": it may have been marked handled or open again by someone else.")
@@ -69,7 +69,7 @@ object PlayerReports {
         val r = try { report(files(zip)) } catch (e: Moderation.Refused) { mapOf("text" to e.message) }
         val text = r["text"]?.toString().orEmpty()
         return linkedMapOf("id" to id, "kind" to (r["kind"]?.toString() ?: "bug"), "player" to (r["player"]?.toString() ?: ""),
-            "source" to r["source"]?.toString(), "time" to (r["time"]?.toString() ?: ""),
+            "source" to r["source"]?.toString(), "bot" to (r["bot"] as? Map<*, *>)?.get("name")?.toString(), "time" to (r["time"]?.toString() ?: ""),
             "text" to if (text.length > PREVIEW) text.take(PREVIEW) + "..." else text, "bytes" to zip.length(), "handled" to done)
     }
 
@@ -113,7 +113,7 @@ object PlayerReports {
         val to = if (reopen) open() else handled()
         to.mkdirs()
         Files.move(zip.toPath(), File(to, zip.name).toPath(), StandardCopyOption.ATOMIC_MOVE)
-        val player = (report(files(File(to, zip.name)))["player"]?.toString() ?: "").ifEmpty { "login screen" }
+        val player = report(files(File(to, zip.name))).let { r -> (r["player"]?.toString() ?: "").ifEmpty { if (r["source"] == "bot") "not recorded" else "login screen" } }
         Moderation.record(by, "bugreport", player, 0, (if (reopen) "opened again " else "handled ") + id)
         return mapOf("ok" to true, "message" to if (reopen) "Report $id is open again." else "Report $id is marked handled.")
     }

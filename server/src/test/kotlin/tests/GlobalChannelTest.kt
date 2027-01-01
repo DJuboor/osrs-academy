@@ -61,6 +61,30 @@ class GlobalChannelTest {
         assertNull(ClanRepository.get("gcgone"))
     }
 
+    /** The events' own thread goes through the names online while the game's logs players in and out. */
+    @Test fun theNamesOnlineCanBeReadWhileSomeoneLogsIn() {
+        person("gcfirst").use { person("gcsecond").use {
+            val names = core.game.world.repository.Repository.playerNames.keys.iterator()
+            names.next()
+            person("gcthird").use { while (names.hasNext()) names.next() }
+        } }
+    }
+
+    /** A login says how to talk in Global in its welcome, and the channel adds nothing; joined by hand, it says its two lines. */
+    @Test fun aLoginHearsOfGlobalInTheWelcomeOnly() {
+        fun said(p: core.game.node.entity.player.Player): String { core.net.packet.PacketWriteQueue.flush(); return (p.details.session as MockSession).getPacketsWithOpcode(70).joinToString("\n") { String(it, Charsets.ISO_8859_1) } }
+        person("gcwelcome").use { p ->
+            p.setAttribute("tutorial:complete", true)
+            core.game.node.entity.player.info.login.LoginConfiguration.welcome(p)
+            p.setAttribute(GlobalChannel.JOINING, true)
+            join("gcwelcome", GlobalChannel.owner)
+            assertSame(global, p.communication.clan)
+            assertTrue("Start a line with / to talk in Global." in said(p)); assertFalse("Now talking" in said(p))
+            leave("gcwelcome", GlobalChannel.owner); join("gcwelcome", GlobalChannel.owner)
+            assertTrue("Now talking in clan channel" in said(p))
+        }
+    }
+
     /** An event that fails is said in the log, and those after it are handled. */
     @Test fun aFaultyEventIsLoggedAndTheNextOneHandled() {
         person("gcfault").use { p ->
@@ -95,10 +119,19 @@ class GlobalChannelTest {
             p.details.session = platform.agent.AgentSession("gcagent")
             for (last in listOf("", ServerConstants.SERVER_NAME.lowercase(), GlobalChannel.owner)) {
                 p.communication.currentClan = last
-                assertNull(GlobalChannel.atLogin(p), "a character an AI logged in, last in '$last'")
+                assertNull(GlobalChannel.atLogin(p), "a character of the world's own, last in '$last'")
             }
             p.communication.currentClan = "gcowner"
             assertEquals("gcowner", GlobalChannel.atLogin(p), "a channel of its own stays")
+        }
+        person("gcownai").use { p ->
+            p.details.session = platform.agent.AgentSession("gcownai")
+            val agent = platform.agent.Agent("gcownai").also { it.playersOwn = true; platform.agent.Agents.online[it.name] = it }
+            try {
+                assertEquals("test_academy", GlobalChannel.atLogin(p), "its player's own AI logged it in")
+                p.setAttribute(GlobalChannel.LEFT, true)
+                assertNull(GlobalChannel.atLogin(p), "its player left Global")
+            } finally { platform.agent.Agents.online.remove(agent.name) }
         }
         TestUtils.getMockPlayer("gcbot", isBot = true).use { assertNull(GlobalChannel.atLogin(it), "no bot") }
     }

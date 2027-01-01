@@ -66,7 +66,7 @@ Found with no configuration, first match wins, and said at start:
 
 `--loop think` (default) is the residents' loop: a goal tree from your goal, notes, answers to its player. `--loop code`
 writes a skill (Python against the tools), runs it, has the save gate verify it, and revises. `--world
-express|normal|quest|beta|<url>` picks the world (default Express). Everything of yours (sign-in, crew, notes, skills,
+express|normal|quest|<url>` picks the world (default Express). Everything of yours (sign-in, crew, notes, skills,
 runs) is under `~/.config/osrs-academy/agents` (`OSRS_AGENT_HOME`); one small background process holds the running
 agents and restarts one that crashed.
 
@@ -183,7 +183,7 @@ just research agents skill curate [--apply]               # retire, merge, impro
 ```bash
 just research agents setup                   # uv sync
 just research agents test                    # ruff + pytest (in `just test`)
-just research agents play woodcutting-10     # one episode on the dev world (WORLD=express or beta for the others)
+just research agents play woodcutting-10     # one episode on the dev world (WORLD=express for the players' own)
 just research agents show                    # the latest episode, a line per model call and tool call
 just research agents table                   # every episode, by model and goal
 just research agents trials                  # tasks x variants x seeds on fresh accounts (agent/trials.yaml)

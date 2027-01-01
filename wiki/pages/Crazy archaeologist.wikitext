@@ -1,0 +1,25 @@
+The '''Crazy archaeologist''' is Bellock, a level 204 boss with 225 hitpoints in the ruins south of the [[Graveyard of Shadows]], in level 23 [[Wilderness]].
+
+== Getting there ==
+From [[Edgeville]], cross the Wilderness Ditch and walk north-west to the ruins at 2977, 3703. He attacks whoever comes near.
+
+== What to bring ==
+Only what you can afford to lose. Other players can attack you there, and a death leaves no gravestone. His defence is very high against Magic and Ranged and low against stabbing and slashing, so bring a good melee weapon.
+
+== Attacks ==
+He attacks every 3 ticks ({{World|seconds|3}} seconds).
+{| class="wikitable"
+! Attack !! Max hit !! What to do
+|-
+| Book || 14 || [[Protect from Missiles]] stops it
+|-
+| Punch, beside him || 14 || [[Protect from Melee]] stops it
+|-
+| "Rain of knowledge!" || 24 || Three books burst where they land, and two more after them. No prayer stops it: walk away from your tile.
+|}
+
+== Drops worth having ==
+{{Drop table|Crazy archaeologist|Odium shard 2|Malediction shard 2|Fedora}}
+The shards make the [[Odium ward]] and the [[Malediction ward]].
+
+[[Category:Academy pages]] [[Category:Bosses]]

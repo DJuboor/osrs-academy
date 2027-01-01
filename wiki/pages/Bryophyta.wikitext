@@ -1,0 +1,31 @@
+'''Bryophyta''', the Moss Giantess, is a level 128 boss with 115 hitpoints under the [[Varrock Sewers]]. She fights you alone, in your own copy of her lair.
+
+== Getting in ==
+Kill [[moss giant]]s for a '''mossy key''': 1 in 150, 1 in 100 in the [[Wilderness]], or 1 in 75 on a moss giant [[Slayer]] task.
+# In the Varrock Sewers, go to the moss giants. Bring a [[knife]] or a slashing weapon for the webs.
+# Gate at 3174, 9900: option '''Open''', with the key in your backpack the first time. The key stays yours, and the gate opens without one from then on.
+
+Bring an axe or [[secateurs]], and something against poison.
+
+== Attacks ==
+She attacks every 6 ticks ({{World|seconds|6}} seconds).
+{| class="wikitable"
+! Attack !! Max hit !! What to do
+|-
+| Sword, beside her || 16 || [[Protect from Melee]] stops it. It can poison you for 8.
+|-
+| Earth Blast || 10 || [[Protect from Magic]] stops it
+|}
+
+== Growthlings ==
+Below three quarters of her hitpoints she may raise three '''growthlings'''. Nothing but poison hurts her while one is alive. Only an axe or secateurs kills them: wield one and attack, or use one on them. If you have none, '''Take-axe''' from the logs in the east of her lair.
+
+== The chest ==
+Her best loot is in the chest in the east of her lair: after a kill, '''Open''' it with a mossy key, which it uses up. '''Bryophyta's essence''', for [[Bryophyta's staff]], is 1 in 118 chests. Bryophyta herself drops a mossy key 1 in 16 kills.
+
+She stays dead until you click the chest, so click it again, with or without a key, to fight her again.
+
+== Dying ==
+Your grave stands outside the gate. Anything left on the lair's floor when you leave is gone.
+
+[[Category:Academy pages]] [[Category:Bosses]]

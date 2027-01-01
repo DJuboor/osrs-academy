@@ -73,15 +73,7 @@ public final class HunterNPC extends AbstractNPC {
 
 	@Override
 	protected Location getMovementDestination() {
-		if (trap.getHooks().size() == 0 || RandomFunction.random(170) > 5) {
-			return super.getMovementDestination();
-		}
-		TrapHook hook = trap.getHooks().get(RandomFunction.random(trap.getHooks().size()));
-		if (hook == null || !type.canCatch(hook.getWrapper(), this)) {
-			return super.getMovementDestination();
-		}
-		Location destination = hook.getChanceLocation();
-		return destination != null && destination.getDistance(getLocation()) <= 24 ? destination : super.getMovementDestination();
+		return super.getMovementDestination(); // academy: the trap draws it (HunterPace)
 	}
 
 	@Override

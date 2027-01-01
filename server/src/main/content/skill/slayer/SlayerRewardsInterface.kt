@@ -29,6 +29,18 @@ enum class Points(val label: String) {
         SKILLING -> content.skill.SkillingTasks.of(player).points
     }
 
+    /** Whether [n] more points stay under the most a player can hold. */
+    fun fits(player: Player, n: Int): Boolean = balance(player) + n <= content.skill.SkillingTasks.MAX_POINTS
+
+    /** Pays [n] points back (HandBack). */
+    fun give(player: Player, n: Int) = when (this) {
+        SLAYER -> SlayerManager.getInstance(player).slayerPoints = balance(player) + n
+        SKILLING -> {
+            content.skill.SkillingTasks.of(player).points = balance(player) + n
+            content.skill.SkillingTaskVarps.send(player)
+        }
+    }
+
     /** Spends [cost] points, or says how many are needed; true if spent. */
     fun spend(player: Player, cost: Int): Boolean {
         val have = balance(player)
@@ -174,15 +186,15 @@ object SlayerRewardsInterface {
      */
     fun shown(player: Player): List<Entry> = when {
         tab(player) != EXTEND_TAB -> entries(skilling(player))
-        skilling(player) -> content.skill.SkillingExtend.values().map { Entry(capability = it, extend = true) }
+        skilling(player) -> content.skill.SkillingExtend.shown().map { Entry(capability = it, extend = true) }
         else -> emptyList()
     }
 
     /** Unlock's entries: Gear first (the gear unlocks, then the tiered gear), then Capabilities; the skilling mode's own one-offs after the same gear. */
     fun entries(skilling: Boolean): List<Entry> {
-        val ones: List<OneOff> = if (skilling) content.skill.SkillingUnlock.values().toList() else Capability.values().toList()
+        val ones: List<OneOff> = if (skilling) content.skill.SkillingUnlock.sold() else Capability.values().toList()
         val caps = ones.map { Entry(capability = it) }
-        return caps.filter { it.inGear } + Gear.values().map { Entry(gear = it) } + caps.filterNot { it.inGear }
+        return caps.filter { it.inGear } + Gear.values().filter { RewardHomes.sells(if (skilling) Points.SKILLING else Points.SLAYER, it) }.map { Entry(gear = it) } + caps.filterNot { it.inGear }
     }
 
     private fun price(tier: Tier) = "${tier.cost.fmt()} points"

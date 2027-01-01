@@ -54,6 +54,11 @@ public final class CowMilkingPlugin extends OptionHandler {
 	 */
 	public boolean milk(final Player player, final Scenery object) {
 		if (!player.getInventory().contains(1925, 1) && !player.getInventory().contains(3727, 1)) {
+			if (content.boss.early.MilkBucket.canMilk(player)) { bottomless(player, 2); return true; } // academy: Brutus's bottomless bucket
+			if (content.boss.early.MilkBucket.isFull(player)) {
+				player.getPacketDispatch().sendMessage("Your bottomless milk bucket, surprisingly, is full.");
+				return true;
+			}
 			player.getDialogueInterpreter().open(3807, true, true);
 			return true;
 		}
@@ -72,6 +77,10 @@ public final class CowMilkingPlugin extends OptionHandler {
 					playAudio(player, Sounds.MILK_COW_372);
 					return false;
 				}
+				if (content.boss.early.MilkBucket.canMilk(player)) { // academy: then the bottomless one
+					bottomless(player, content.boss.early.MilkBucket.milkingTicks(player));
+					return false;
+				}
 				return true;
 			}
 
@@ -82,6 +91,32 @@ public final class CowMilkingPlugin extends OptionHandler {
 			}
 		});
 		return true;
+	}
+
+	/** academy: milks into a bottomless milk bucket, a use in [first] ticks and then every seven (six with the cowbell amulet), till it is full. */
+	private static void bottomless(final Player player, int first) {
+		player.animate(ANIMATION);
+		playAudio(player, Sounds.MILK_COW_372);
+		player.getPulseManager().run(new Pulse(first, player) {
+			@Override
+			public boolean pulse() {
+				if (!content.boss.early.MilkBucket.milk(player)) return true;
+				if (!content.boss.early.MilkBucket.canMilk(player)) {
+					player.getPacketDispatch().sendMessage("Your bottomless milk bucket, surprisingly, is full.");
+					return true;
+				}
+				setDelay(content.boss.early.MilkBucket.milkingTicks(player));
+				player.animate(ANIMATION);
+				playAudio(player, Sounds.MILK_COW_372);
+				return false;
+			}
+
+			@Override
+			public void stop() {
+				super.stop();
+				player.animate(new Animation(-1));
+			}
+		});
 	}
 
 	@Override
@@ -103,7 +138,7 @@ public final class CowMilkingPlugin extends OptionHandler {
 		 * Constructs a new {@code BucketHandler} {@code Object}
 		 */
 		public BucketHandler() {
-			super(1925);
+			super(1925, content.boss.early.MilkBucket.EMPTY, content.boss.early.MilkBucket.FILLED);
 		}
 
 		@Override

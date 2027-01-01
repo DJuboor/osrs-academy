@@ -8,6 +8,7 @@ import content.minigame.dungeoneering.Rewards
 import content.minigame.fistofguthix.FistOfGuthix
 import content.minigame.fistofguthix.FogShop
 import content.minigame.mta.MTAShop
+import content.minigame.pestcontrol.KorasiReward
 import content.minigame.pestcontrol.PCRewardInterface
 import content.minigame.questing.QuestingWindow
 import content.minigame.soulwars.SoulWars
@@ -23,6 +24,7 @@ import content.skill.slayer.Gear
 import content.skill.slayer.GearTiers
 import content.skill.slayer.OneOff
 import content.skill.slayer.Points
+import content.skill.slayer.RewardHomes
 import content.skill.slayer.SlayerRewardsInterface
 import core.api.amountInInventory
 import core.api.getItemName
@@ -51,8 +53,9 @@ object RewardWindows {
     private const val AGILITY_ARENA = 6
     private val PIZAZZ = listOf("Telekinetic", "Alchemist", "Enchantment", "Graveyard")
     private val WINDOWS = mapOf(
-        PEST_CONTROL to Window("Void Knights' rewards", { "${it.savedData.activityData.pestPoints} Pest Control points" }, 96) { _ ->
+        PEST_CONTROL to Window("Void Knights' rewards", { "${it.savedData.activityData.pestPoints} Pest Control points" }, 96) { p ->
             PCRewardInterface.Reward.values().map { r ->
+                if (r == PCRewardInterface.Reward.KORASIS_SWORD) return@map Row(r.getName(), if (KorasiReward.bought(p)) KorasiReward.price(p) else "${r.points} points", r.childs[1], owned = KorasiReward.has(p))
                 // experience and charms sell in three sizes, a button each after the header
                 val b = r.childs
                 val price = if (b.size < 4) "${r.points} points" else r.getPoints(1).let { "$it point${if (it == 1) "" else "s"}" } + "; ${r.getPoints(2)} at button ${b[2]}, ${r.getPoints(3)} at ${b[3]}"
@@ -143,7 +146,7 @@ object RewardWindows {
 
     /** What the masters' window sells on [tab]: its unlocks (the Extend tab's own there), the Buy tab's goods and what a task's end costs. */
     private fun master(p: Player, skilling: Boolean, tab: Int): List<Row> {
-        val entries = if (tab == SI.EXTEND_TAB) (if (skilling) SkillingExtend.values().map { SlayerRewardsInterface.Entry(capability = it, extend = true) } else emptyList()) else SI.entries(skilling)
+        val entries = if (tab == SI.EXTEND_TAB) (if (skilling) SkillingExtend.shown().map { SlayerRewardsInterface.Entry(capability = it, extend = true) } else emptyList()) else SI.entries(skilling)
         val buys = if (skilling) content.skill.SkillingRewards.BUY_LIST else SI.BUY_LIST
         return entries.mapIndexed { i, e -> row(p, e, SI.ENTRY + i) } +
             buys.mapIndexed { i, b -> Row(b.name, "${b.cost} points (option 1 buys)", SI.BUY + i, what = b.description) } +
@@ -159,7 +162,7 @@ object RewardWindows {
     fun unlocked(p: Player): List<String> = (oneOffs().filter { it.has(p) }.map { it.label } +
         Gear.values().filter { GearTiers.tier(p, it) > 0 }.map { it.tiers[GearTiers.tier(p, it) - 1].name }).distinct()
 
-    private fun oneOffs(): List<OneOff> = Capability.values().toList<OneOff>() + SkillingUnlock.values() + SkillingExtend.values()
+    private fun oneOffs(): List<OneOff> = Capability.values().toList<OneOff>() + SkillingUnlock.values() + SkillingExtend.shown()
 
     /** A fixture: [name] unlocked as its master sells it, the points for it given first. */
     fun give(p: Player, name: String): String {
@@ -174,10 +177,11 @@ object RewardWindows {
         val g = Gear.values().firstOrNull { g -> g.tiers.any { Tools.nameKey(it.name) == key } }
             ?: throw ToolError("no unlock \"$name\"${Names.near(name, oneOffs().map { it.label } + Gear.values().flatMap { g -> g.tiers.map { it.name } })}")
         val want = g.tiers.indexOfFirst { Tools.nameKey(it.name) == key } + 1
+        val points = RewardHomes.home(g) ?: Points.SKILLING
         while (GearTiers.tier(p, g) < want) {
             val t = GearTiers.tier(p, g)
-            Points.SKILLING.spend(p, -g.tiers[t].cost)
-            val said = GearTiers.unlock(p, g, Points.SKILLING)
+            points.spend(p, -g.tiers[t].cost)
+            val said = GearTiers.unlock(p, g, points)
             if (GearTiers.tier(p, g) == t) throw ToolError(said)
         }
         return g.tiers[want - 1].name
@@ -202,6 +206,7 @@ object RewardWindows {
             // a tier of a gear that is not the next one
             Gear.values().firstOrNull { g -> g.tiers.any { Tools.nameKey(it.name) == key } }?.let { g ->
                 val t = GearTiers.tier(p, g)
+                if (!RewardHomes.sells(points(skilling), g)) throw ToolError("$name is sold for ${RewardHomes.pointsLabel(g)} points, by the other master")
                 throw ToolError(if (g.tiers.indexOfFirst { Tools.nameKey(it.name) == key } < t) "$name is yours already" else "$name comes after ${g.tiers[t].name}: buy that first")
             }
             throw ToolError("no reward \"$name\"${Names.near(name, list(p, skilling).map { it["name"].toString() })}")

@@ -26,6 +26,7 @@ class KorasiSwordTest {
         assertTrue(def.getConfiguration(ItemConfigParser.HAS_SPECIAL, false), "a special bar")
         // 2010's: +60 stab, +70 slash, -2 crush, +1 slash defence, +70 strength
         assertArrayEquals(intArrayOf(60, 70, -2, 0, 0, 0, 1, 0, 0, 0, 0, 70, 0, 0, 0), def.getConfiguration<IntArray>(ItemConfigParser.BONUS))
+        assertEquals(4, def.getConfiguration(ItemConfigParser.ATTACK_SPEED, 0), "a longsword that swings as fast as a scimitar")
         assertEquals(70001, def.maleWornModelId1)
     }
 
@@ -33,6 +34,35 @@ class KorasiSwordTest {
         val hits = (1..4000).map { KorasiSword.disrupt(20) }
         assertEquals(10, hits.minOrNull())
         assertEquals(30, hits.maxOrNull())
+    }
+
+    @Test fun inMultiCombatItHasNoLeastHit() {
+        val hits = (1..4000).map { KorasiSword.disruptMulti(20) }
+        assertEquals(0, hits.minOrNull())
+        assertEquals(30, hits.maxOrNull())
+    }
+
+    @Test fun disruptTrainsMagicAndHitpointsAndNoMelee() {
+        TestUtils.getMockPlayer("korasi_xp").use { p ->
+            arm(p)
+            val npc = NPC.create(NPCs.GREATER_DEMON_83, p.location.transform(1, 0, 0)).also { it.init() }
+            try {
+                val handler = KorasiSword()
+                val state = BattleState(p, npc)
+                handler.swing(p, npc, state)
+                handler.adjustBattleState(p, npc, state)
+                val before = (0..23).map { p.skills.getExperience(it) }
+                handler.addExperience(p, npc, state)
+                val gained = (0..23).filter { p.skills.getExperience(it) > before[it] }
+                assertEquals(setOf(Skills.HITPOINTS, Skills.MAGIC), gained.toSet())
+                val hit = state.targets[0].estimatedHit
+                val magic = p.skills.getExperience(Skills.MAGIC) - before[Skills.MAGIC]
+                val hitpoints = p.skills.getExperience(Skills.HITPOINTS) - before[Skills.HITPOINTS]
+                assertEquals(2.0 / 1.33, magic / hitpoints, 0.05, "2 Magic and 1.33 Hitpoints a point of $hit")
+            } finally {
+                npc.clear()
+            }
+        }
     }
 
     @Test fun disruptTakesSixtyPercentAndStrikesOneTargetOutsideMulti() {
@@ -64,6 +94,7 @@ class KorasiSwordTest {
                 KorasiSword().swing(p, npcs[0], state)
                 assertEquals(npcs.take(3), state.targets.map { it.victim }, "the nearest to the one before, three in all")
                 val first = state.targets[0].estimatedHit
+                assertTrue(first >= 0)
                 assertEquals(listOf(first, first / 2, first / 4), state.targets.map { it.estimatedHit })
             } finally {
                 npcs.forEach { it.clear() }

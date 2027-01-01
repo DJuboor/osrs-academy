@@ -41,7 +41,7 @@ class UpdatesTest {
             Updates.arrived(p, start + 5 * day + hour)
             assertEquals(listOf("ship 6", "ship 5", "ship 4", "ship 3"), fresh())
             left(start + 5 * day + 2 * hour)
-            Updates.arrived(p, start + 5 * day + 2 * hour + 60_000)
+            assertFalse(Updates.arrived(p, start + 5 * day + 2 * hour + 60_000), "no visit began, so no tip")
             assertEquals(4, fresh().size, "a lost connection is the same visit")
             left(start + 5 * day + 3 * hour)
             Updates.arrived(p, start + 6 * day + hour)

@@ -413,6 +413,15 @@ public final class BountyHunterActivity extends ActivityPlugin {
 		player.getAppearance().sync();
 	}
 
+	/** academy: where [type]'s players may arrive in it. */
+	public static java.util.List<Location> arrivals(CraterType type) {
+		java.util.List<Location> all = new java.util.ArrayList<>();
+		for (Point offset : EXIT_OFFSETS) {
+			all.add(Location.create(type.getZone().getSouthWestX() + offset.getX(), type.getZone().getSouthWestY() + offset.getY(), 0));
+		}
+		return all;
+	}
+
 	/**
 	 * Enters the bounty hunter crater.
 	 * @param player The player.

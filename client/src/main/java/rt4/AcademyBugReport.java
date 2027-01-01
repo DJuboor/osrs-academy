@@ -89,7 +89,11 @@ public final class AcademyBugReport {
 		}
 		String name = p.username.toString(), player = PlayerList.self.username.toString();
 		String path = String.join(" / ", trails.getOrDefault(p, new Trail()).steps);
-		AcademyPrompt.open("Report Bug · " + name + " (Enter sends, Esc cancels)", "", 1500, answer -> {
+		// the screen as it was at the click, for the staff who read the report: taken before the box is over it
+		botScreen = null;
+		botPrompt = () -> AcademyPrompt.open("Report Bug · " + name + " (Enter sends it with your screen, Esc cancels)", "", 1500, answer -> {
+			Shot shot = botScreen;
+			botScreen = null;
 			if (answer.trim().isEmpty()) return;
 			Map<String, String> data = new LinkedHashMap<>();
 			data.put("player", player);
@@ -99,6 +103,10 @@ public final class AcademyBugReport {
 			String url = GlobalJsonConfig.agentUrl() + "/api/bugreport";
 			new Thread(() -> {
 				try {
+					if (shot != null) data.put("screen", Base64.getEncoder().encodeToString(png(shot.px, shot.w, shot.h)));
+				} catch (Exception | OutOfMemoryError ex) { // the report goes without its picture
+				}
+				try {
 					String error = post(url, new Gson().toJson(data).getBytes(StandardCharsets.UTF_8))[0];
 					if (error != null) AcademyRuneLite.clientThreadLater(() -> message(error));
 				} catch (Exception ex) {
@@ -106,6 +114,22 @@ public final class AcademyBugReport {
 				}
 			}, "bot-report").start();
 		}, null);
+	}
+
+	/** A bot report's box, waiting for the frame that goes with it, and that frame. */
+	private static Runnable botPrompt;
+	private static Shot botScreen;
+
+	/** A frame as it was shown. */
+	static final class Shot {
+		final int[] px;
+		final int w, h;
+
+		Shot(int[] px, int w, int h) {
+			this.px = px;
+			this.w = w;
+			this.h = h;
+		}
 	}
 
 	private AcademyBugReport() {
@@ -218,28 +242,26 @@ public final class AcademyBugReport {
 
 	/** Called by the render loop once a frame is complete, before it is shown (as AcademyDriver's test shot). */
 	public static void framePresented() {
+		if (botPrompt != null) {
+			Shot shot = shot();
+			if (shot != null) {
+				botScreen = shot;
+				Runnable open = botPrompt;
+				botPrompt = null;
+				open.run();
+			}
+		}
 		if (!frameWanted) { // the login screen's frame too: a report from there goes unsigned (send)
 			return;
 		}
-		frameWanted = false;
-		if (GlRenderer.enabled) {
-			GlRenderer.readPixels();
-			frameW = GlRenderer.shotWidth;
-			frameH = GlRenderer.shotHeight;
-			frame = flip(GlRenderer.pixelData, frameW, frameH);
-		} else {
-			FrameBuffer fb = SoftwareRaster.frameBuffer;
-			if (fb == null) { // GL before its first frame was read back
-				frameWanted = true;
-				return;
-			}
-			frameW = Math.min(GameShell.canvasWidth, fb.width);
-			frameH = Math.min(GameShell.canvasHeight, fb.height);
-			frame = new int[frameW * frameH];
-			for (int y = 0; y < frameH; y++) {
-				System.arraycopy(fb.pixels, y * fb.width, frame, y * frameW, frameW);
-			}
+		Shot shot = shot();
+		if (shot == null) { // GL before its first frame was read back: the next one
+			return;
 		}
+		frameWanted = false;
+		frame = shot.px;
+		frameW = shot.w;
+		frameH = shot.h;
 		if (textWaiting != null) {
 			String text = textWaiting, kind = kindWaiting;
 			BiConsumer<Boolean, String> done = doneWaiting;
@@ -250,6 +272,24 @@ public final class AcademyBugReport {
 		} else if (panel == null) {
 			AcademyPrompt.open("Report a bug: what went wrong? (Enter sends, Esc cancels)", "", TEXT_MAX, t -> send(BUG, t, null), null);
 		} // else the panel's Submit sends it
+	}
+
+	/** The frame just finished, or null when there is none yet. */
+	private static Shot shot() {
+		if (GlRenderer.enabled) {
+			GlRenderer.readPixels();
+			return new Shot(flip(GlRenderer.pixelData, GlRenderer.shotWidth, GlRenderer.shotHeight), GlRenderer.shotWidth, GlRenderer.shotHeight);
+		}
+		FrameBuffer fb = SoftwareRaster.frameBuffer;
+		if (fb == null) {
+			return null;
+		}
+		int w = Math.min(GameShell.canvasWidth, fb.width), h = Math.min(GameShell.canvasHeight, fb.height);
+		int[] px = new int[w * h];
+		for (int y = 0; y < h; y++) {
+			System.arraycopy(fb.pixels, y * fb.width, px, y * w, w);
+		}
+		return new Shot(px, w, h);
 	}
 
 	/** What the client can say: all of it in the game; at the login screen, whose game state is not all there, less. */
@@ -286,12 +326,6 @@ public final class AcademyBugReport {
 			return;
 		}
 		Map<String, Object> view = gatherOrLess();
-		java.util.List<String> screens = null;
-		if (AcademyTests.onBeta) { // Beta: the test and its step, and the client's last screens (AcademyTests)
-			view.put("test", AcademyTests.testView());
-			screens = AcademyTests.screens();
-		}
-		java.util.List<String> ring = screens;
 		String log = LOG.tail();
 		int[] px = frame;
 		int w = frameW, h = frameH;
@@ -303,7 +337,7 @@ public final class AcademyBugReport {
 			try {
 				// at the login screen (no player, no session key) the report goes unsigned to the title route
 				String url = GlobalJsonConfig.agentUrl() + (player == null ? "/api/bugreport/title" : "/api/bugreport");
-				String[] r = post(url, body(kind, player, text, view, log, px, w, h, ring), noun);
+				String[] r = post(url, body(kind, player, text, view, log, px, w, h), noun);
 				said = r[0]; // null: the world says it in chat, with the report's id
 				id = r[1];
 			} catch (Exception e) {
@@ -379,11 +413,6 @@ public final class AcademyBugReport {
 
 	/** The request's JSON: the kind, the text, the frame as a PNG (base64), the client's output and what it knows. */
 	static byte[] body(String kind, String player, String text, Map<String, Object> client, String log, int[] px, int w, int h) throws java.io.IOException {
-		return body(kind, player, text, client, log, px, w, h, null);
-	}
-
-	/** As above, with Beta's ring of the last screens (base64 PNGs) when there is one. */
-	static byte[] body(String kind, String player, String text, Map<String, Object> client, String log, int[] px, int w, int h, List<String> screens) throws java.io.IOException {
 		Map<String, Object> m = new LinkedHashMap<>();
 		m.put("player", player);
 		m.put("kind", FEATURE.equals(kind) ? FEATURE : BUG);
@@ -391,9 +420,6 @@ public final class AcademyBugReport {
 		m.put("screen", Base64.getEncoder().encodeToString(png(px, w, h, player == null ? TITLE_PNG_MAX : PNG_MAX)));
 		m.put("log", log);
 		m.put("client", client);
-		if (screens != null && !screens.isEmpty()) {
-			m.put("screens", screens);
-		}
 		return new Gson().toJson(m).getBytes(StandardCharsets.UTF_8);
 	}
 

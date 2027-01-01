@@ -23,6 +23,7 @@ import core.net.packet.out.ContainerPacket
 import core.tools.RandomFunction
 import content.skill.slayer.Gear
 import content.skill.slayer.GearTiers
+import content.skill.slayer.RewardHomes
 import platform.scaling.Power
 import content.skill.slayer.TypedStore
 import org.json.simple.JSONArray
@@ -74,10 +75,14 @@ class Collectors(private val player: Player) {
     val coal = TypedStore({ it == Items.COAL_453 }, { 1 }, { coalCapacity() })
     val gems = TypedStore({ gemBag && it in GEMS }, { GEMS.size }, { GEM_MAX })
     val charms = TypedStore({ it in CHARM_XP }, { CHARM_XP.size }, { if (tier(Gear.CHARM_COLLECTOR) >= 3) CHARMS_LARGE else CHARMS_MAX })
-    /** The looting bag's: [LOOT_SLOTS] items, twice as many from its second tier ([lootSlots]). */
-    val loot = Container(LOOT_SLOTS * 2)
+    /** The looting bag's: [LOOT_SLOTS] items, twice as many from its second tier, and three times from its third where that doesn't loot (RewardHomes). */
+    val loot = Container(LOOT_SLOTS * 3)
 
-    fun lootSlots() = if (tier(Gear.LOOTING_BAG) >= 2) LOOT_SLOTS * 2 else LOOT_SLOTS
+    fun lootSlots() = when (tier(Gear.LOOTING_BAG)) {
+        0, 1 -> LOOT_SLOTS
+        2 -> LOOT_SLOTS * 2
+        else -> if (RewardHomes.noAutoLoot) LOOT_SLOTS * 3 else LOOT_SLOTS * 2
+    }
 
     /** What the bonecrusher does at its upgrade: the bones, and demons' ashes once upgraded. */
     fun crushes() = if (ashes) "crushes the bones of the monsters you kill and scatters the ashes of the demons" else "crushes the bones of the monsters you kill"
@@ -174,12 +179,13 @@ class Collectors(private val player: Player) {
             GearTiers.tier(player, Gear.CHARM_COLLECTOR) >= (if (dropped) 2 else 1) && (Power.on || !dropped) &&
             (Power.on && of(player).charmXp && of(player).convertCharms || of(player).charms.room(item.id) >= item.amount)
 
-        /** Whether [item], about to be picked up (PickupHandler), goes into a collector: a carried charm collector or an open looting bag. */
+        /** Whether [item], about to be picked up (PickupHandler), goes into a collector: a carried charm collector, a prospector's bag or an open looting bag. */
         @JvmStatic fun takes(player: Player, item: Item): Boolean =
-            magnet(player, item, dropped = false) || LootingBag.takes(player, item)
+            magnet(player, item, dropped = false) || MiningBag.picksUp(player, item) || LootingBag.takes(player, item)
 
         /** Puts [item] in the collector [takes] said would take it; true. */
-        @JvmStatic fun store(player: Player, item: Item): Boolean = collectCharm(player, item, dropped = false) || Collectors.of(player).loot.add(item)
+        @JvmStatic fun store(player: Player, item: Item): Boolean = collectCharm(player, item, dropped = false) ||
+            MiningBag.picksUp(player, item) && MiningBag.collect(player, item.id, item.amount) == 0 || Collectors.of(player).loot.add(item)
 
         /**
          * A drop from [npc]'s table for its killer [player] (NPCDropTables.createDrop): bones go to a carried
@@ -194,7 +200,7 @@ class Collectors(private val player: Player) {
                     rewardXP(player, Skills.PRAYER, bones.experience * item.amount)
                     if (GearTiers.tier(player, Gear.BONECRUSHER) >= 3) { // the bonecrusher necklace's: Prayer points too
                         player.skills.incrementPrayerPoints(prayerRestored(bones.experience) * item.amount.toDouble())
-                    }
+                    } else content.minigame.dungeoneering.RewardEffects.restored(player, item.id, item.amount) // a Dungeoneering bone necklace, worn
                     return true
                 }
                 val ashXp = if (c.ashes && item.id == Items.ASHES_592) DEMON_ASHES_XP[npc.name.lowercase()] else null
@@ -211,6 +217,10 @@ class Collectors(private val player: Player) {
 /** The mining bag's coal and gems: mined ones go in first, and furnaces and Superheat Item draw coal from it. */
 object MiningBag {
     fun carried(player: Player) = Collectors.carries(player, CollectorItems.MINING_BAG)
+
+    /** Whether the prospector's bag takes [item], about to be picked up: where looting is by hand (RewardHomes), coal and gems it has room for. */
+    fun picksUp(player: Player, item: Item): Boolean = RewardHomes.noAutoLoot && GearTiers.tier(player, Gear.MINING_BAG) >= 3 && carried(player) &&
+        Collectors.of(player).let { it.coal.room(item.id) >= item.amount || it.gems.room(item.id) >= item.amount }
 
     /** Puts up to [n] of a mined [id] in a carried bag (OSRS's open coal and gem bags); returns how many are left over. */
     @JvmStatic fun collect(player: Player, id: Int, n: Int): Int {
@@ -303,7 +313,7 @@ object LootingBag {
         sendMessage(player, if (opened) "You open the looting bag: items you pick up in the Wilderness will go into it." else "You close the looting bag.")
     }
 
-    /** Whether [item] fits the bag at its tier's 28 or 56 slots: a stack it already holds, or a free slot under the tier's count. */
+    /** Whether [item] fits the bag at its tier's 28, 56 or 84 slots: a stack it already holds, or a free slot under the tier's count. */
     private fun fits(player: Player, item: Item): Boolean {
         val loot = Collectors.of(player).loot
         val room = loot.getAmount(item.id) > 0 && item.definition.isStackable || loot.itemCount() < Collectors.of(player).lootSlots()
@@ -457,7 +467,7 @@ object LootingBag {
 
 /**
  * OSRS's looting bag Check (its interface 81), which the academy client draws on 530's unused 769 (the client's
- * AcademyLootingBag) in the inventory's place: the bag's slots under its title, its tier's 28 or 56 (a grid that scrolls
+ * AcademyLootingBag) in the inventory's place: the bag's slots under its title, its tier's 28, 56 or 84 (a grid that scrolls
  * past 28), and their value under them. The world sends the contents as one container ([KEY]) of the tier's slots
  * ([cells]) and the value line as the text [VALUE].
  */
@@ -465,7 +475,7 @@ object LootingBagInterface {
     const val IFACE = 769
     const val CLOSE = 10
     const val VALUE = 11
-    const val CELL = 12 // 12..67: the bag's slot n
+    const val CELL = 12 // 12..95: the bag's slot n
     const val KEY = 769
     private const val OPEN = "academy:looting-bag-open"
 
@@ -482,7 +492,7 @@ object LootingBagInterface {
 
     fun valueText(player: Player) = "Value: ${"%,d".format(LootingBag.value(player))} coins"
 
-    /** What Check shows: the bag's slots at its tier, 28 or 56. */
+    /** What Check shows: the bag's slots at its tier, 28, 56 or 84. */
     fun cells(player: Player): Array<Item?> = Collectors.of(player).let { it.loot.toArray().copyOf(it.lootSlots()) }
 
     /** Sends the contents and their value while the window is up. */

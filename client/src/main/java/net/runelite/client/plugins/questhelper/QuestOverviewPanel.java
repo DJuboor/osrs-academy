@@ -325,7 +325,9 @@ class QuestOverviewPanel extends JPanel
 		}
 		for (Map<String, Object> q : (List<Map<String, Object>>) req.getOrDefault("quests", List.of()))
 		{
-			out.add(new Row("Finished " + q.get("quest"), "done".equals(q.get("state")) ? PASS : FAIL, null, false));
+			boolean started = "started".equals(q.get("need")); // it only has to be under way
+			out.add(new Row((started ? "Started " : "Finished ") + q.get("quest"), started ? Boolean.TRUE.equals(q.get("ok")) ? PASS : FAIL
+				: "done".equals(q.get("state")) ? PASS : FAIL, null, false));
 		}
 		for (Map<String, Object> s : (List<Map<String, Object>>) req.getOrDefault("skills", List.of()))
 		{

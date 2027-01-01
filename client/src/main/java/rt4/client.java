@@ -866,7 +866,6 @@ public final class client extends GameShell {
 		AcademyDriver.framePresented(); // academy: a test shot copies the finished frame here
 		AcademyPicture.framePresented(); // academy: the camera's picture of the bank
 		AcademyBugReport.framePresented(); // academy: and a bug report its frame
-		AcademyTests.framePresented(); // academy: and Beta its ring of screens and a result's screenshot
 		if (GlRenderer.enabled && gameState != 0) {
 			GlRenderer.swapBuffers();
 			AcademyHd.drawn(); // academy: HD has started well once it has drawn for a while

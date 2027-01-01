@@ -1,0 +1,8 @@
+The '''Cowbell amulet''' is a bell on a string that calls [[Brutus]] and teleports you to Lumbridge's cows.
+
+'''Getting one''': talk to Gillie Groats, by the cows north of [[Lumbridge]], once you have beaten Brutus. She gives you another if you lose it.
+* '''Ring''' it in the fight with Brutus and he comes back sooner.
+* '''Charge''' it with air runes, up to 1,000. Each one is a '''teleport''' to Lumbridge's cows. '''Uncharge''' gives the runes back.
+* Milking a dairy cow into a [[Bottomless milk bucket]] goes a little faster with it on.
+
+[[Category:Academy pages]] [[Category:Items]]

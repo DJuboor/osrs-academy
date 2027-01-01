@@ -220,7 +220,7 @@ public final class ConsumableStats
 		if (heal != 0)
 		{
 			final int hp = l.boosted(HITPOINTS), max = l.real(HITPOINTS);
-			final int cap = ItemStatChanges.overheals(itemId) ? max + heal : max;
+			final int cap = max + ItemStatChanges.overheal(itemId, heal);
 			final int after = hp > cap ? hp : Math.min(hp + heal, cap);
 			stats.put(HITPOINTS.getName(), new int[]{hp, after, heal, hp + heal > after ? 1 : 0});
 		}
@@ -314,6 +314,7 @@ public final class ConsumableStats
 
 	static
 	{
+		add(new Change[]{boost(STRENGTH, 2, 0)}, 16747); // T_BONE_STEAK
 		add(new Change[]{boost(FARMING, 3, 0)}, 7178, 7180); // GARDEN_PIE
 		add(new Change[]{boost(FISHING, 3, 0)}, 7188, 7190); // FISH_PIE
 		add(new Change[]{boost(FISHING, 5, 0)}, 7198, 7200); // ADMIRAL_PIE

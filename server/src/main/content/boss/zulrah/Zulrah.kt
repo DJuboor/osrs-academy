@@ -1,5 +1,6 @@
 package content.boss.zulrah
 
+import content.skill.summoning.Familiar
 import core.api.clearLogoutListener
 import core.api.getAttribute
 import core.api.addScenery
@@ -407,8 +408,9 @@ object Zulrah {
     }
 
     object ShrineZone : MapZone("zulrah's shrine", true, ZoneRestriction.RANDOM_EVENTS, ZoneRestriction.CANNON) {
-        // A snakeling hitting the player must not lock their next attack to that snake.
+        // A snakeling hitting the player must not lock their next attack to that snake. The player's familiar fights as they do.
         override fun ignoreMultiBoundaries(attacker: Entity, victim: Entity): Boolean {
+            if (attacker is Familiar) return attacker.owner !== victim && ignoreMultiBoundaries(attacker.owner, victim)
             val player = attacker as? Player ?: victim as? Player ?: return false
             val other = if (player === attacker) victim else attacker
             val f = fight(player) ?: return false
@@ -447,7 +449,7 @@ object Zulrah {
 
         override fun canBeAttackedBy(self: NPC, attacker: Entity, style: CombatStyle, shouldSendMessage: Boolean): Boolean {
             val f = fight(self) ?: return false
-            if (attacker !== f.player) {
+            if (attacker !== f.player && (attacker as? Familiar)?.owner !== f.player) {
                 if (attacker is Player && shouldSendMessage) sendMessage(attacker, "This isn't your fight.")
                 return false
             }

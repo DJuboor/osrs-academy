@@ -1,10 +1,10 @@
 '''Thieving''' is the skill of picking pockets, robbing market stalls and opening locked chests and doors. It pays in coins, seeds and gems as you go. To level it, follow [[Thieving training]].
 
 == How it works ==
-* '''Pickpocket''' a person with their right-click option. A success takes 2 [[tick]]s. A failure hurts and stuns you, usually for 5.
+* '''Pickpocket''' a person with their right-click option. A success takes 2 [[tick]]s. A failure hurts and stuns you, usually for 8.
 * Your chance grows with your level. This world multiplies it by {{World|skill_success_multiplier}}. The table below shows the level each person stops catching you.
 * You can't pickpocket in combat, or with a full backpack.
-* '''Steal from a stall''' and it stays empty for a while. Stealing never fails, but now and then a guard within 8 tiles sees you and attacks.
+* '''Steal from a stall''' and it stays empty for a while. A guard within 5 tiles who can see you shouts, stops that theft and comes to attack you. You can try again while he walks over. Stand where a wall or the stall itself hides you and nobody comes. Guards watch every stall. In Ardougne, knights watch silk, fur, silver, spice and gems, paladins watch silver, spice and gems, and heroes watch only gems.
 * '''Chests and doors''' marked "Pick-lock" or "Search for traps" give experience too. A [[lockpick]] is needed for the hardest.
 
 == Pickpocketing ==
@@ -35,9 +35,9 @@
 |-
 | [[Paladin]] || 70 || {{XP here|151.75}} || {{World|food_safe|70|50|150}} || 3 || 80 coins and 2 chaos runes || East Ardougne
 |-
-| [[Gnome]] || 75 || {{XP here|198.5}} || {{World|food_safe|75|8|120}} || 1 || 300 coins, or gold ore, a fire orb and the like || the Tree Gnome Stronghold
+| [[Gnome]] || 75 || {{XP here|198.5}} || {{World|food_safe|75|8|120}} || 1 || 300 coins, or arrow shafts, a swamp toad, gold ore, a fire orb and the like || the Tree Gnome Stronghold
 |-
-| [[Hero]] || 80 || {{XP here|273.3}} || {{World|food_safe|80|6|100}} || 6 || 200 to 300 coins, or death runes, a blood rune, a diamond || East Ardougne
+| [[Hero]] || 80 || {{XP here|273.3}} || {{World|food_safe|80|6|100}} || 4 || 200 to 300 coins, or death runes, a blood rune, a diamond || East Ardougne
 |-
 | [[Elf]] || 85 || {{XP here|353.3}} || {{World|food_safe|85|6|90}} || 5 || 280 to 350 coins, or death and nature runes, a diamond || Lletya
 |}
@@ -103,7 +103,7 @@ Dorgesh-Kaan's chests need a lockpick. A slip leaves the lock shut, so try again
 * [[Thieving cape]] (99): 10% more successes, and teleports to Ardougne market and the [[Rogues' Den]].
 * [[Rogue equipment]] from the [[Rogues' Den]]: may double what you pick, and always does with all five pieces.
 * [[Gatherer's outfit]]: on a [[Skilling master]] task, the full set makes anything count twice 5% of the time.
-* [[Seed box]], fourth tier: seeds go straight in.
+* [[Seed box]], fourth tier: seeds you pickpocket go straight in.
 
 == Other ways to train ==
 * [[Pyramid Plunder]] in Sophanem, from 21.

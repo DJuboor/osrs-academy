@@ -32,6 +32,7 @@ public final class ZoneMonitor {
 	 * @author Player Name
 	 */
 	static final Set<Integer> MID_WILDY_TELEPORT_JEWELLERY = Set.of(
+		Items.PHARAOHS_SCEPTRE_9044, // academy: any charge asks with the full one (content.minigame.pyramidplunder.PharaohSceptre)
 		Items.AMULET_OF_GLORY_1704,
 		Items.AMULET_OF_GLORY1_1706,
 		Items.AMULET_OF_GLORY2_1708,

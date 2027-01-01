@@ -26,9 +26,9 @@ import org.rs09.consts.Components
  *   - Store guards 4301-4305, plus 4306 at the door; mill guard 4336.
  *   - Mill dwarf 4316, members 4318/4320 (morph NPCs 4315/4317/4319 at varbit 7-9).
  * - **Stats and animations:**
- *   - Sigmund's stats (47/47/50, 60 HP) and the mill guards' (22s, 31 HP, from H.A.M. Guard 1712) are guesses.
- *   - Animations: bolt projectile 27, death 836, smash 401, pick-lock 2244, squeeze 2589, ladder 827/828.
- *   - The glow graphic 1035 is borrowed from the Tears' glow.
+ *   - Zanik's damage in the mill, her own hitpoints there, and when a guard turns on her are guesses.
+ *   - Animations: smash 401, pick-lock 2244, tunnel squeeze 2589, ladder 827/828. The quest's own animations, graphics,
+ *     sounds and jingles are by Jagex's names for them (dttd_...), which OSRS's cache holds under the same ids.
  * - **Places:**
  *   - City door destination is 2747,5374 and the bone door goes back to 3317,9603, both from the shortest-path
  *     transports in `server/data/academy/transports.json`.

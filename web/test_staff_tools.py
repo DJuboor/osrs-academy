@@ -59,7 +59,7 @@ def test_only_a_page_about_one_world_shows_the_world_switch_and_no_list_drops_do
     assert "for (const select of document.querySelectorAll('#staff-in select'))" in js and "select.hidden = true" in js
 
 
-def test_the_portal_opens_on_who_needs_a_look_where_the_world_says():
+def test_the_portal_opens_on_its_players():
     js = (HERE / "static" / "site.js").read_text()
-    assert "show(me.twofactor.required ? 'security' : may('attention') ? 'attention' : 'visitors')" in js
+    assert "show(me.twofactor.required ? 'security' : 'visitors')" in js
     assert PAGE.index('data-tab="attention"') < PAGE.index('data-tab="visitors"')

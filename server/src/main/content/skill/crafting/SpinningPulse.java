@@ -90,8 +90,9 @@ public final class SpinningPulse extends SkillPulse<Item> {
         if (player.getInventory().remove(new Item(type.getNeed(), 1))) {
             final Item item = new Item(type.getProduct(), 1);
             player.getInventory().add(item);
-            platform.scaling.Batching.process(player, java.util.Collections.singletonList(new Item(type.getNeed(), 1)), item.getId(), 1); // academy: a batch an action from a batch of wool or flax
+            int sets = 1 + platform.scaling.Batching.process(player, java.util.Collections.singletonList(new Item(type.getNeed(), 1)), item.getId(), 1); // academy: a batch an action from a batch of wool or flax
             player.getSkills().addExperience(Skills.CRAFTING, type.getExp(), true);
+            content.skill.SkillingTasks.gathered(player, content.skill.Kind.MAKE, item.getId(), sets, null, type.getExp()); // academy: the Skilling master's task
 
             // Seers achievement diary
             if (player.getLocation().getRegionId() == 10806

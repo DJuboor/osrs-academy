@@ -788,9 +788,11 @@ fun getWorldTicks(): Int {
  * Plays a jingle by id
  * @param player the player to play the jingle for
  * @param jingleId the jingle to play
+ * @param asEffect whether it goes by the player's sound effects volume rather than the music's
  */
-fun playJingle(player: Player, jingleId: Int) {
-    PacketRepository.send(MusicPacket::class.java, MusicContext(player, jingleId, true))
+@JvmOverloads
+fun playJingle(player: Player, jingleId: Int, asEffect: Boolean = false) {
+    PacketRepository.send(MusicPacket::class.java, MusicContext(player, jingleId, true, asEffect))
 }
 
 /**
@@ -3317,7 +3319,7 @@ fun stun(entity: Entity, ticks: Int, sendMessage: Boolean) {
     entity.pulseManager.clear()
     entity.locks.lockMovement(ticks)
     entity.clocks[Clocks.STUN] = getWorldTicks() + ticks
-    entity.graphics(Graphics(80, 96))
+    entity.graphics(stunBirds(ticks))
     if (entity is Player) {
         playAudio(entity.asPlayer(), Sounds.STUNNED_2727)
         entity.animate(Animation(424, Animator.Priority.VERY_HIGH))
@@ -3325,6 +3327,15 @@ fun stun(entity: Entity, ticks: Int, sendMessage: Boolean) {
             sendMessage(entity, "You have been stunned!")
         }
     }
+}
+
+/** academy: the birds round a stunned head, one graphic for each length of stun (in 20 ms client cycles): the one that ends nearest to the stun's own end. */
+private val STUN_BIRDS = mapOf(348 to 64, 254 to 128, 245 to 224, 981 to 300, 80 to 384)
+
+/** academy: 245 is the one made for a caught thief, drawn at 124; the others keep 96, the dragon spear's. */
+fun stunBirds(ticks: Int): Graphics {
+    val id = STUN_BIRDS.minByOrNull { (_, cycles) -> kotlin.math.abs(cycles - ticks * 30) }!!.key
+    return Graphics(id, if (id == 245) 124 else 96)
 }
 
 fun isStunned(entity: Entity) : Boolean {

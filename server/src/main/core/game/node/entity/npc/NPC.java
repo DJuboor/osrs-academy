@@ -674,7 +674,7 @@ public class NPC extends Entity {
 		if (getAttribute("disable:drop", false)) {
 			return;
 		}
-		if (killer instanceof Player && p != null && p.getIronmanManager().isIronman() && getImpactHandler().getPlayerImpactLog().size() > 1
+		if (!behavior.getLootsEachPlayer() && killer instanceof Player && p != null && p.getIronmanManager().isIronman() && getImpactHandler().getPlayerImpactLog().size() > 1
 			&& !content.system.groupironman.GroupIronman.onlyGroup(p, getImpactHandler().getPlayerImpactLog().keySet())) { // academy: damage from groupmates alone keeps a Group Iron Man's drop
 			return;
 		}
@@ -857,7 +857,7 @@ public class NPC extends Entity {
 	 * @return The drop location.
 	 */
 	public Location getDropLocation() {
-		return getLocation();
+		return behavior.dropLocation(this); // academy
 	}
 
 	/**

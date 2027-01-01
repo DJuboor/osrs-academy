@@ -11,7 +11,6 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
-import core.game.node.scenery.Scenery
 import core.game.system.task.Pulse
 import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
@@ -39,9 +38,7 @@ object LivingRock {
     const val ROPE_UP = 62005
     const val PULLEY_LIFT = 62006
 
-    /** The rope down, placed by the server: 575's tile (3012,9831) is solid rock in 530's map (open floor starts at
-     *  x 3014), so it hangs on the first open tile beside that rock face and the landing is the next one east. */
-    val ROPE_DOWN_AT: Location = Location.create(3014, 9831, 0)
+    /** The open floor in front of the rope down. */
     val MINE_LANDING: Location = Location.create(3015, 9831, 0)
     val CAVERN_LANDING: Location = Location.create(3651, 5122, 0)
 
@@ -101,7 +98,6 @@ object LivingRock {
 
 class LivingRockListeners : InteractionListener, StartupListener {
     override fun startup() {
-        addLastingScenery(Scenery(LivingRock.ROPE_DOWN, LivingRock.ROPE_DOWN_AT, 22, 0))
         for (at in LivingRock.DEPOSITS) submitWorldPulse(object : Pulse(LivingRock.standing()) {
             override fun pulse(): Boolean {
                 val deposit = getScenery(at)

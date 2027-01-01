@@ -19,7 +19,7 @@ A member who is still on the island can go on inviting until the group has five.
 |-
 | Pick up drops || each other's || no
 |-
-| Loot from a monster || when only your group damaged it || no
+| Loot from a monster || when only your group damaged it || no (except [[Nex]] and the [[Kalphite King]])
 |-
 | Assist || yes || no
 |-

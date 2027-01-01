@@ -1,6 +1,8 @@
 package rt4;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -82,6 +84,35 @@ public class AcademyOverlayFitTest {
 			AcademyXpOrb.counter = null;
 			InterfaceList.components = saved;
 			InterfaceList.topLevelInterface = savedTop;
+		}
+	}
+
+	@Test
+	public void onlyTheMinimapsRoundMapAndItsPartsTakeTheClicksOfTheirLayer() {
+		Component[][] saved = InterfaceList.components;
+		try {
+			InterfaceList.components = new Component[747][];
+			Component under = part(746, 2, -1, 0, 840, 0, 160, 158), layer = part(746, 7, -1, 0, 780, 0, 220, 186);
+			Component map = part(746, 8, layer.id, 5, 56, 0, 164, 164), orb = part(746, 9, layer.id, 5, 11, 38, 57, 34);
+			Component other = part(746, 3, -1, 0, 0, 0, 100, 100);
+			InterfaceList.components[746] = new Component[] {null, null, under, other, null, null, null, layer, map, orb};
+			under.noClickThrough = layer.noClickThrough = other.noClickThrough = true;
+
+			for (Component c : new Component[] {under, layer}) {
+				assertTrue(AcademyOverlayFit.takesClick(c, c.x, c.y, 918, 82)); // the middle of the map
+				assertTrue(AcademyOverlayFit.takesClick(c, c.x, c.y, 918, 2)); // its top
+				assertFalse(AcademyOverlayFit.takesClick(c, c.x, c.y, 997, 3)); // the corner outside the ring
+				assertFalse(AcademyOverlayFit.takesClick(c, c.x, c.y, 845, 160));
+			}
+			assertTrue(AcademyOverlayFit.takesClick(layer, layer.x, layer.y, 795, 50)); // an orb
+			assertFalse(AcademyOverlayFit.takesClick(layer, layer.x, layer.y, 785, 180));
+			orb.hidden = true;
+			assertFalse(AcademyOverlayFit.takesClick(layer, layer.x, layer.y, 795, 50));
+			assertTrue(AcademyOverlayFit.takesClick(other, 0, 0, 1, 1)); // any other layer takes them all
+			other.noClickThrough = false;
+			assertFalse(AcademyOverlayFit.takesClick(other, 0, 0, 1, 1));
+		} finally {
+			InterfaceList.components = saved;
 		}
 	}
 

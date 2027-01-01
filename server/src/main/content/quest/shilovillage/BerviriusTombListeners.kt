@@ -12,7 +12,6 @@ import core.game.dialogue.DialogueLabeller
 import core.game.dialogue.DialogueOption
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
-import core.game.interaction.QueueStrength
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -59,8 +58,8 @@ class BerviriusTombListeners : InteractionListener {
                     label("yes")
                     line("You contort your body and prepare to squirm worm like into the", "hole.")
                     exec { player, _ ->
-                        // success chance is from current rs3 wiki
-                        val successChance = RandomFunction.getSkillSuccessChance(40.0, 98.0, getDynLevel(player, Skills.AGILITY))
+                        // Jagex's own rates, from the OSRS wiki's "Well stacked rocks"
+                        val successChance = RandomFunction.getSkillSuccessChance(115.0, 250.0, getDynLevel(player, Skills.AGILITY))
                         if (RandomFunction.random(0.0, 100.0) < successChance) {
                             succeedEntry(player)
                         } else {
@@ -162,8 +161,8 @@ class BerviriusTombListeners : InteractionListener {
         // rocks to get out of the tomb
         on(Scenery.CLIMBING_ROCKS_2236, IntType.SCENERY, "climb") { player, _ ->
             sendMessage(player, "You attempt to climb the granite rock.")
-            // success chance is from current rs3 wiki
-            val successChance = RandomFunction.getSkillSuccessChance(40.0, 98.0, getDynLevel(player, Skills.AGILITY))
+            // Jagex's own rates, from the OSRS wiki's "Climbing rocks (Tomb of Bervirius)"
+            val successChance = RandomFunction.getSkillSuccessChance(70.0, 250.0, getDynLevel(player, Skills.AGILITY))
             if (RandomFunction.random(0.0, 100.0) < successChance) {
                 succeedExit(player)
             } else failExit(player)
@@ -172,110 +171,54 @@ class BerviriusTombListeners : InteractionListener {
     }
 
     // if you fail the agility check getting into Bervi's tomb
-    private fun failEntry(player: Player) {
-        forceMove(player, player.location, Location(2762, 2990, 0), 0, 30, anim = Animations.HUMAN_BURYING_BONES_827)
-        queueScript(player, 1) { stage ->
-            when (stage) {
-                0 -> {
-                    animate(player, HUMAN_BEND_FORWARD)
-                    sendMessage(player, "You manage to get yourself stuck.")
-                    return@queueScript delayScript(player, Animation(HUMAN_BEND_FORWARD).duration)
-                }
-
-                1 -> {
-                    animate(player, HUMAN_DROWN)
-                    sendMessage(player, "You have to wrench yourself free to get out.")
-                    return@queueScript delayScript(player, Animation(HUMAN_DROWN).duration)
-                }
-
-                2 -> {
-                    forceWalk(player, Location(2762, 2989, 0), "get_fucked")
-                    sendMessage(player, "You manage to pull yourself out, but are hurt in the process")
-                    return@queueScript delayScript(player, 1)
-                }
-
-                3 -> {
-                    sendMessage(player, "Maybe you'll have better luck next time?")
-                    impact(player, RandomFunction.random(0, 3))
-                    impact(player, RandomFunction.random(0, 3))
-                    return@queueScript stopExecuting(player)
-                }
-            }
-            return@queueScript stopExecuting(player)
+    private fun failEntry(player: Player) = squeeze(player, "You manage to get yourself stuck.") {
+        animate(player, HUMAN_DROWN)
+        sendMessage(player, "You have to wrench yourself free to get out.")
+        TombRocks.after(player, Animation(HUMAN_DROWN).duration) {
+            player.unlock()
+            forceWalk(player, Location(2762, 2989, 0), "")
+            sendMessage(player, "You manage to pull yourself out, but are hurt in the process")
+            sendMessage(player, "Maybe you'll have better luck next time?")
+            impact(player, RandomFunction.random(0, 3))
+            impact(player, RandomFunction.random(0, 3))
         }
     }
 
     // if you succeed the agility check getting into Bervi's tomb
-    private fun succeedEntry(player: Player) {
-        val qStage = getQuestStage(player, Quests.SHILO_VILLAGE)
-        forceMove(player, player.location, Location(2762, 2990, 0), 0, 30, anim = Animations.HUMAN_BURYING_BONES_827)
-        queueScript(player, 1) { stage ->
-            when (stage) {
-                0 -> {
-                    animate(player, HUMAN_BEND_FORWARD)
-                    sendMessage(player, "You struggle through the narrow crevice in the rocks.")
-                    return@queueScript delayScript(player, Animation(HUMAN_BEND_FORWARD).duration)
-                }
+    private fun succeedEntry(player: Player) = squeeze(player, "You struggle through the narrow crevice in the rocks.") {
+        sendMessage(player, "And drop to your feet into a narrow underground corridor.")
+        teleport(player, Location(2760, 9388, 0))
+        if (getQuestStage(player, Quests.SHILO_VILLAGE) == ShiloVillage.SHILO_LEAVE_CAVERN) setQuestStage(player, Quests.SHILO_VILLAGE, ShiloVillage.SHILO_ENTER_BERVI)
+    }
 
-                1 -> {
-                    sendMessage(player, "And drop to your feet into a narrow underground corridor.")
-                    teleport(player, Location(2760, 9388, 0))
-                    if (qStage == ShiloVillage.SHILO_LEAVE_CAVERN) setQuestStage(player, Quests.SHILO_VILLAGE, ShiloVillage.SHILO_ENTER_BERVI)
-                    return@queueScript stopExecuting(player)
-                }
+    // into the crevice, and once bent down in it, [then]
+    private fun squeeze(player: Player, message: String, then: () -> Unit) {
+        forceMove(player, player.location, Location(2762, 2990, 0), 0, 30, anim = Animations.HUMAN_BURYING_BONES_827) {
+            TombRocks.after(player, 1) {
+                animate(player, HUMAN_BEND_FORWARD)
+                sendMessage(player, message)
+                TombRocks.after(player, Animation(HUMAN_BEND_FORWARD).duration, then)
             }
-            return@queueScript stopExecuting(player)
         }
     }
+
+    private val halfway = Location(2767, 9375, 0)
 
     // if you fail the agility check getting out of Bervi's tomb
-    private fun failExit(player: Player) {
-        queueScript(player, 0) { stage ->
-            when (stage) {
-                0 -> {
-                    forceMove(player, player.location, Location(2767, 9375, 0), 0, 60, anim = HUMAN_CLIMB_UP)
-                    return@queueScript delayScript(player, 2)
-                }
-
-                1 -> {
-                    forceMove(player, player.location, Location(2765, 9375, 0), 0, 60, Direction.EAST, HUMAN_SLIDE_DOWN)
-                    sendMessage(player, "You fall!")
-                    sendChat(player, "Arrggghhhhhh!")
-                    impact(player, RandomFunction.random(1, 11))
-                    return@queueScript delayScript(player, 2)
-                }
-
-                2 -> {
-                    animate(player, -1)
-                    return@queueScript stopExecuting(player)
-                }
-            }
-            return@queueScript stopExecuting(player)
-        }
-    }
+    private fun failExit(player: Player) = TombRocks.climb(player,
+        TombRocks.Leg(halfway, HUMAN_CLIMB_UP),
+        TombRocks.Leg(Location(2765, 9375, 0), HUMAN_SLIDE_DOWN, Direction.EAST) {
+            sendMessage(player, "You fall!")
+            sendChat(player, "Arrggghhhhhh!")
+            impact(player, RandomFunction.random(1, 11))
+        }) { animate(player, -1) }
 
     // if you succeed the agility check getting out of Bervi's tomb
-    private fun succeedExit(player: Player) {
-        queueScript(player, 0) { stage ->
-            when (stage) {
-                0 -> {
-                    forceMove(player, player.location, Location(2767, 9375, 0), 0, 60, anim = HUMAN_CLIMB_UP)
-                    return@queueScript delayScript(player, 2)
-                }
-
-                1 -> {
-                    forceMove(player, player.location, Location(2769, 9375, 0), 0, 60, anim = HUMAN_CLIMB_UP)
-                    return@queueScript delayScript(player, 2)
-                }
-
-                2 -> {
-                    teleport(player, Location(2765, 2976, 0))
-                    animate(player, -1)
-                    sendMessage(player, "You manage to climb back out again!")
-                    return@queueScript stopExecuting(player)
-                }
-            }
-            return@queueScript stopExecuting(player)
-        }
+    private fun succeedExit(player: Player) = TombRocks.climb(player,
+        TombRocks.Leg(halfway, HUMAN_CLIMB_UP),
+        TombRocks.Leg(Location(2769, 9375, 0), HUMAN_CLIMB_UP)) {
+        teleport(player, Location(2765, 2976, 0))
+        animate(player, -1)
+        sendMessage(player, "You manage to climb back out again!")
     }
 }

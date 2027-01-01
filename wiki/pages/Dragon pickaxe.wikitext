@@ -19,4 +19,6 @@ Needs Attack 60. It fights as a rune pickaxe does (same attack speed and styles)
 |}
 All other bonuses are 0.
 
+Its special attack, '''Rock Knocker''', takes the whole special bar and raises your Mining to 3 above your own level. It fires when you click the bar, with no target.
+
 [[Category:Academy pages]]

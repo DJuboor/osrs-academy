@@ -34,14 +34,11 @@ REFERENCES: dict[str, dict[str, Any]] = json.loads((Path(__file__).with_name("re
     "quests"
 ]
 log = logging.getLogger("questcheck")
-# worlds with the setup fixture: the bench, and world 8 where new content is tried before prod
-WORLDS = {w: world_url(w) for w in ("dev", "beta")}
+# the worlds with the setup fixture
+WORLDS = {w: world_url(w) for w in ("dev",)}
 WORLD = "dev"
 THINKING = bool(cfg_get("llm", "thinking"))  # --thinking / --no-thinking: the thinking-on A/B's arms (A3)
-OLD_NAMES = {
-    "dev": ("scratch", "rs09dev"),
-    "beta": ("next", "rs09next"),
-}  # the worlds' earlier names, which older runs/ tags carry
+OLD_NAMES = {"dev": ("scratch", "rs09dev")}  # the worlds' earlier names, which older runs/ tags carry
 WORLD_URL = WORLDS[WORLD]
 WIKI_URL = str(cfg_get("worlds", "wiki_url")).rstrip("/")
 # 2009's free-to-play quests, run first because most players and guides start there

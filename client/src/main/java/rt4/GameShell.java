@@ -705,6 +705,7 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			topMargin = 0;
 			instance = this;
 			AcademyBrand.windowClass(); // academy: before the first window
+			AcademyShortcut.start(); // academy: on Windows the window is the Start menu entry's, so it can be pinned
 			frame = new Frame();
 			frame.setTitle("Jagex");
 			frame.setResizable(true);

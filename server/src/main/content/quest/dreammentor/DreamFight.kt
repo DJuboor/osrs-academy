@@ -201,7 +201,7 @@ object DreamFightZone : MapZone("dream mentor dream", true, ZoneRestriction.RAND
         return super.enter(e)
     }
 
-    override fun locationUpdate(e: Entity, last: Location) {
+    override fun locationUpdate(e: Entity, last: Location?) {
         if (e is Player && e.skills.prayerPoints > 0) noPrayer(e)
     }
 

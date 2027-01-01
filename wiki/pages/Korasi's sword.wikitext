@@ -1,16 +1,16 @@
 '''Korasi's sword''' is the sword of Commander Korasi, a Void Knight. It is a one-handed sword that needs 78 Attack and 78 Strength to wield. It can't be traded or alchemised.
 
-'''How to get it''': you can't. In 2010's RuneScape it was the reward of The Void Stares Back, a quest that isn't in this world.
+'''How to get it''': buy it from the Void Knights at the [[Pest Control|Void Knights' Outpost]] for 850 Pest Control points, as much as a full [[Void knight equipment|Void Knight set]]. You need 78 Attack and Strength to buy it. Each player can have one. If you lose it, the Void Knights give you another for 250,000 coins. In 2010's RuneScape it was the reward of The Void Stares Back, a quest that isn't in this world.
 
 {| class="wikitable"
 ! Stab !! Slash !! Crush !! Slash defence !! Strength !! Speed (ticks)
 |-
-| +60 || +70 || −2 || +1 || +70 || 5
+| +60 || +70 || −2 || +1 || +70 || 4
 |}
 
 It fights with a longsword's styles: chop, slash, lunge and block.
 
 == Disrupt ==
-The sword's special attack, '''Disrupt''', uses 60% of the special attack bar. It is a magic hit that never misses, and protection prayers don't reduce it. It deals between half and one and a half times your maximum melee hit.
+The sword's special attack, '''Disrupt''', uses 60% of the special attack bar. It is a magic hit that never misses, and protection prayers don't reduce it. It deals between half and one and a half times your maximum melee hit, and gives Magic experience instead of melee experience.
 
-In a multi-combat area, the hit jumps to two more targets, each one the nearest within three squares of the one before. The second target takes half of the first hit and the third takes a quarter. Any monster in reach can be hit, including ones that aren't fighting you.
+In a multi-combat area there is no minimum hit, so it can hit anything up to one and a half times your maximum. It also jumps to two more targets, each one the nearest within three squares and in sight of the one before. The second target takes half of the first hit and the third takes a quarter. Any monster in reach can be hit, including ones that aren't fighting you.

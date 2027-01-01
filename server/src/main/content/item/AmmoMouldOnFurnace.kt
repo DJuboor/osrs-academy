@@ -73,8 +73,9 @@ class AmmoMouldOnFurnace : InteractionListener {
                     platform.scaling.Batching.ready(player, Item(Items.STEEL_BAR_2353)) // a bar from noted ones
                     if (removeItem(player, Items.STEEL_BAR_2353)) {
                         addItem(player, Items.CANNONBALL_2, 4)
-                        platform.scaling.Batching.process(player, listOf(Item(Items.STEEL_BAR_2353)), Items.CANNONBALL_2, 4) // a batch an action from a batch of bars
+                        val sets = 1 + platform.scaling.Batching.process(player, listOf(Item(Items.STEEL_BAR_2353)), Items.CANNONBALL_2, 4) // a batch an action from a batch of bars
                         rewardXP(player, Skills.SMITHING, 25.6)
+                        content.skill.SkillingTasks.gathered(player, content.skill.Kind.SMITH, Items.CANNONBALL_2, 4 * sets, null, 25.6 / 4) // academy: the Skilling master's task
                     }
                     animate(player, 827)
                 }

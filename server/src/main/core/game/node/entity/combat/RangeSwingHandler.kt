@@ -339,6 +339,19 @@ open class RangeSwingHandler (vararg flags: SwingHandlerFlag) : CombatSwingHandl
 
     companion object {
         /**
+         * academy: the max hit of the specials with a formula of their own in OSRS (Snapshot, Powershot, Soulshot and
+         * Chainhit): the Ranged level as it stands and 10, by the ranged strength of what is fired alone. No prayer, style,
+         * void, slayer helmet or other worn strength counts.
+         */
+        @JvmStatic
+        fun specialArrowHit(entity: Entity?, modifier: Double): Int {
+            val player = entity as? Player ?: return 0
+            val slot = RangeWeapon.get(player.equipment.getNew(EquipmentContainer.SLOT_WEAPON).id)?.ammunitionSlot ?: return 0
+            val strength = player.equipment[slot]?.definition?.getConfiguration<IntArray>(ItemConfigParser.BONUS)?.get(14) ?: 0
+            return (floor(0.5 + (player.skills.getLevel(Skills.RANGE) + 10) * (strength + 64) / 640.0) * modifier).toInt()
+        }
+
+        /**
          * Checks if the entity has the ammunition needed to proceed.
          * @param e The entity.
          * @param state The battle state.

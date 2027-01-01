@@ -2,6 +2,7 @@
 
 import importlib.util
 import math
+import re
 from pathlib import Path
 
 import pytest
@@ -169,6 +170,38 @@ def test_slayer_masters_pay_and_points_buy_by_the_worlds_dials():
     assert [world.fill(prices, d) for d in (authentic, classic, express)] == ["30 100 75 35 400"] * 3
 
 
+def test_a_skilling_task_pays_by_level_where_the_host_says_so():
+    """Given 2009's Slayer points, Then a skilling task pays 10 at every level, and with skilling_points_by_level 1, 2, 4,
+    10 or 12 by level, 5 times that every 10th; Express pays 400 at every level."""
+    row = "⟦skilling_points(19)⟧ ⟦skilling_points(20)⟧ ⟦skilling_points(40)⟧ ⟦skilling_points(70)⟧ ⟦skilling_points(85)⟧ ⟦skilling_points(99,5)⟧"
+    slow = {**world.DEFAULTS, "slayer_points": 1}
+    assert world.fill(row, slow) == "10 10 10 10 10 50"
+    assert world.fill(row, {**slow, "skilling_points_by_level": True}) == "1 2 4 10 12 60"
+    assert world.fill(row, {**slow, "skilling_like_slayer": True}) == "1 2 4 10 12 75", "and Duradel's 15 from 95 on"
+    assert world.merged({"world_id": 6, "skilling_like_slayer": True})["skilling_points_by_level"], "which covers the older switch"
+    assert world.fill(row, world.DEFAULTS) == "400 400 400 400 400 2,000"
+    least = {**world.DEFAULTS, "skilling_like_slayer": True, "skilling_points_least": 10}
+    assert world.fill(row, least) == "400 400 400 400 480 3,000", "and a host's least at the levels under it"
+    assert world.fill("⟦easier_points()⟧", least) == "40" and world.fill("⟦easier_points()⟧", {**least, "skilling_points_easier": 5}) == "200"
+
+
+def test_the_exchange_page_names_a_hosts_margin():
+    """Given no setting, Then the page says the bots sell what they bought a little over the guide; with ge_bot_margin 20, 20%."""
+    page = (Path(__file__).parents[1] / "pages" / "Grand Exchange.wikitext").read_text()
+    row = next(line for line in page.splitlines() if "Boss and rare drops whose guide" in line)
+    assert "a little over the guide" in world.fill(row, world.DEFAULTS) and "Never close to the guide" not in world.fill(page, world.DEFAULTS)
+    assert "20% or more over the guide" in world.fill(page.replace("{{World|ge_bot_margin}}", "⟦ge_bot_margin()⟧"), {**world.DEFAULTS, "ge_bot_margin": 20})
+
+
+def test_the_satchels_bonus_haul_tops_out_where_the_host_says():
+    """Given no setting, Then the bonus haul's chance ends at 15% after 28 tasks in a row; with satchel_bonus_max 10, at
+    10% after 18; and a page names Thieving only where satchel_thieving is on."""
+    row = "⟦satchel_bonus_max()⟧% ⟦satchel_bonus_streak()⟧"
+    assert world.fill(row, world.DEFAULTS) == "15% 28"
+    assert world.fill(row, {**world.DEFAULTS, "satchel_bonus_max": 10}) == "10% 18"
+    assert world.fill("⟦when satchel_thieving⟧yes⟦else⟧no⟦end⟧", {**world.DEFAULTS, "satchel_thieving": False}) == "no"
+
+
 def test_a_coin_drop_comes_coin_drops_times_as_many():
     """Given a kill that always drops 30 coins, Then it is worth 300 at prod's x10 and 30 where coins aren't scaled."""
     table = (0, 0, 1, 0, 0, 30, 1, 4, 0)
@@ -204,4 +237,78 @@ def test_a_page_says_one_thing_with_a_dial_on_and_another_with_it_off():
     text = "⟦when quests_complete⟧Done, ⟦quest_xp_here(100)⟧ xp.⟦else⟧Do it first.⟦end⟧"
     assert world.fill(text, {**world.DEFAULTS, "quests_complete": True}) == "Done, 100 xp."
     assert world.fill(text, {**world.DEFAULTS, "quests_complete": False}) == "Do it first."
+    inside = "⟦when quests_complete⟧a⟦else⟧b⟦when skilling_top_tiers⟧c⟦else⟧d⟦end⟧⟦end⟧"
+    dials = [(True, False), (False, True), (False, False)]
+    assert [world.fill(inside, {**world.DEFAULTS, "quests_complete": q, "skilling_top_tiers": t}) for q, t in dials] == ["a", "bc", "bd"]
     assert world.fill("⟦when no_such_dial⟧a⟦else⟧b⟦end⟧", world.DEFAULTS).startswith("⟦when")  # and the build stops on it
+
+
+def test_the_rules_say_what_a_moderator_may_only_where_they_may():
+    page = (Path(__file__).parents[1] / "pages" / "Rules.wikitext").read_text()
+    locked, usual = (world.fill(page, {**world.DEFAULTS, "admin_only_powers": on}) for on in (True, False))
+    assert "crown gives no powers" in locked and "They can:" not in locked and "⟦" not in locked
+    assert "They can:" in usual and "crown gives no powers" not in usual and "⟦" not in usual
+
+
+def test_run_energy_is_told_at_the_worlds_own_rates():
+    page = (Path(__file__).parents[1] / "pages" / "Run energy.wikitext").read_text()
+    drain = lambda agility, kg: math.floor(60 + 67 * kg / 64) * (1 - agility / 300) / 100  # OsrsRunEnergy
+    for agility in (1, 30, 50, 70, 99):
+        row = next(l for l in page.splitlines() if l.startswith(f"| {agility} ||"))
+        for on, ticks in ((True, [100 / drain(agility, 0), 100 / drain(agility, 30), 10_000 / (agility // 10 + 15)]),
+                          (False, [100 / 0.55, 100 / (0.55 * 1.3), 100 * (175 - agility) / 60])):
+            dials = {**world.DEFAULTS, "osrs_run_energy": on}
+            assert world.fill(row, dials) == f"| {agility} || " + " || ".join(world.duration(dials, math.ceil(t)) for t in ticks)
+
+
+def test_the_culinaromancers_gloves_are_told_at_osrs_prices():
+    pages = Path(__file__).parents[1] / "pages"
+    prices = [f"{v * 130 // 100:,}" for v in [50, 100, 250, 500, 1000, 1500, 2500, 5000, 100000, 100000]]
+    rows = [l for l in (pages / "Culinaromancer's gloves.wikitext").read_text().splitlines() if l.startswith("| [[")]
+    assert [r.rsplit(" || ", 1)[1] for r in rows] == prices
+    best = (pages / "Culinaromancer's gloves 10.wikitext").read_text()
+    assert f"|store= {prices[-1]}\n" in best and f"for {prices[-1]} [[coins]]" in best
+
+
+def test_every_switch_on_a_page_can_be_filled():
+    """One without its ⟦else⟧ stops the wiki's build."""
+    for page in sorted((Path(__file__).parents[1] / "pages").glob("**/*.wikitext")):
+        for on in (True, False):
+            dials = {**world.DEFAULTS, **{k: on for k, v in world.DEFAULTS.items() if isinstance(v, bool)}}
+            left = re.findall(r"⟦(?:when |else|end).{0,40}", world.fill(page.read_text(), dials))
+            assert not left, f"{page.name}: {left}"
+
+
+def test_every_host_switch_is_told_of_in_the_wiki():
+    """A setting world_info reports from ServerConstants is a rule players meet: a default here, and a page that follows it."""
+    tools = (ROOT / "server/src/main/platform/agent/Tools.kt").read_text(encoding="utf-8")
+    info = tools[tools.index('Tool("world_info"'):tools.index('Tool("world_dials"')]
+    keys = set(re.findall(r'"(\w+)" to core\.ServerConstants\.\w+', info)) - {"hours_to_max", "skilling_points_easier"}  # not a page's
+    pages = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "wiki/pages").rglob("*.wikitext"))
+    code = (ROOT / "wiki/site/world.py").read_text(encoding="utf-8")
+    assert keys <= set(world.DEFAULTS), keys - set(world.DEFAULTS)
+    untold = {k for k in keys if f"⟦when {k}⟧" not in pages and f"|{k}" not in pages and f'd["{k}"]' not in code and f"d['{k}']" not in code}
+    assert not untold, untold
+    assert set(re.findall(r"⟦when (\w+)⟧", pages)) <= set(world.DEFAULTS)
+
+
+def test_every_reward_page_says_who_sells_it_and_what_it_does():
+    """Each reward's page names its one home, OSRS's price and level and what
+    its top tier does, and nothing of the other master's points; with no_auto_loot, nothing of looting by itself."""
+    pages = Path(__file__).parents[1] / "pages"
+    own = {**world.DEFAULTS, "no_auto_loot": True}
+    read = lambda name, d: world.fill((pages / f"{name}.wikitext").read_text(), d)  # noqa: E731
+    slayer = ["Rune pouch", "Herb sack", "Looting bag", "Bonecrusher", "Charm collector"]
+    for name in slayer + ["Seed box", "Mining bag"]:
+        here, before = read(name, own), read(name, world.DEFAULTS)
+        assert ("Every tier costs Slayer points" if name in slayer else "Every tier costs skilling points") in here, name
+        assert "either master" not in here and "with Slayer points or skilling points" not in here, name
+        assert "either master" not in before and "with Slayer points or skilling points" not in before, name
+        assert "⟦" not in here + before, name
+    for name in ["Rune pouch", "Herb sack", "Mining bag"]:
+        assert "without landing on the ground" not in read(name, own) and "without landing on the ground" in read(name, world.DEFAULTS), name
+    assert "Needs 58 [[Herblore]]" in read("Herb sack", own) and "Needs 75 [[Crafting]]" in read("Rune pouch", own)
+    assert "Holds 84 items" in read("Looting bag", own) and "demon horn necklace" in read("Bonecrusher necklace", own)
+    assert "750 skilling points" in read("Skilling master's satchel", own)
+    assert "Handing a reward back" in read("Slayer rewards", own)
+    assert "[[Mining bag]]" not in read("Slayer rewards", own) and "[[Rune pouch]] ||" not in read("Skilling master", own)

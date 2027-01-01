@@ -27,7 +27,14 @@ object NaturalHistory {
     private const val QUESTION = 28
     private val ANSWERS = intArrayOf(29, 30, 31)
     private val WRONG = intArrayOf(21, 22, 23)
-    private val MODELS = 2..20
+    /**
+     * The screen's picture of each display case, by component: 530 leaves the components empty (model -1) and keeps the
+     * cases, animal and all, as models 25547-25566, which nothing else uses. The sea slugs' case is in four parts, each
+     * the size of its component's box.
+     */
+    private val MODELS = mapOf(2 to 25547, 3 to 25548, 4 to 25550, 5 to 25551, 6 to 25552, 7 to 25554, 8 to 25557, 9 to 25555,
+        10 to 25560, 11 to 25558, 12 to 25559, 13 to 25739, 14 to 25741, 15 to 25740, 16 to 25561, 17 to 25562, 18 to 25563,
+        19 to 25564, 20 to 25565)
     private const val ATTR_OPEN = "vm:quiz:open"
     private const val ATTR_QUESTION = "vm:quiz:question"
 
@@ -60,7 +67,10 @@ object NaturalHistory {
 
     fun draw(player: Player) {
         val d = MuseumData.QUIZ.firstOrNull { it.key == getAttribute(player, ATTR_OPEN, "") } ?: return
-        for (c in MODELS) setComponentVisibility(player, IFACE, c, c !in d.models)
+        for ((c, model) in MODELS) {
+            setComponentVisibility(player, IFACE, c, c !in d.models)
+            if (c in d.models) player.packetDispatch.sendModelOnInterface(model, IFACE, c, 0)
+        }
         for (c in WRONG) setComponentVisibility(player, IFACE, c, true)
         setInterfaceText(player, d.number.toString(), IFACE, NUMBER)
         if (done(player, d)) {

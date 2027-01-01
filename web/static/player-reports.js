@@ -7,6 +7,8 @@
     const size = n => n >= 1 << 20 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
     const when = s => s ? String(s).slice(0, 16).replace('T', ' ') : '';
     const kindName = k => k === 'feature' ? 'Feature request' : 'Bug report';
+    // a bot's report (source "bot"): older ones did not keep who sent them
+    const from = r => r.player || (r.source === 'bot' ? 'not recorded' : 'login screen');
     const why = d => d.why || ({ role: 'Only an administrator or owner reads player reports.', session: 'Your sign-in has ended: sign in again.',
         limit: 'Too many requests: wait a minute.', unavailable: 'The world is not answering.', code: 'Reload the page for your two-factor code.' })[d.error] || 'That did not work.';
     const IMAGES = ['image/jpeg', 'image/png'];
@@ -27,8 +29,8 @@
         for (const r of rows) {
             const tr = el('tr');
             const b = el('button', 'Open', 'btn'); b.type = 'button'; b.dataset.open = r.id;
-            const k = el('td', kindName(r.kind) + (r.handled ? ' (handled)' : ''));
-            tr.append(el('td', when(r.time)), k, el('td', r.player || 'login screen'), el('td', r.text), el('td', size(r.bytes)));
+            const k = el('td', (r.source === 'bot' ? 'Bot report' + (r.bot ? ': ' + r.bot : '') : kindName(r.kind)) + (r.handled ? ' (handled)' : ''));
+            tr.append(el('td', when(r.time)), k, el('td', from(r)), el('td', r.text), el('td', size(r.bytes)));
             const last = el('td'); last.append(b); tr.append(last);
             body.append(tr);
         }
@@ -43,6 +45,26 @@
         draw();
     }
 
+    // what the bot was doing and the clues to why (server platform.bots.BotLog.summary)
+    function bot(b) {
+        const box = q('#pr-bot');
+        box.textContent = ''; box.hidden = !b;
+        if (!b) return;
+        const row = (k, v) => { if (v) box.append(el('p', `${k}: ${v}`)); };
+        box.append(el('h3', 'The bot'));
+        row('Name', b.name);
+        row('Runs', [b.kind, b.runs].filter(Boolean).join(', '));
+        row('Doing', b.doing);
+        row('Going to', b.goal);
+        row('Fighting', b.fighting);
+        row('Where', [b.at, b.place].filter(Boolean).join(', '));
+        const clues = Array.isArray(b.clues) ? b.clues : b.clues ? [b.clues] : [];
+        box.append(el('h3', 'Clues'));
+        const ul = el('ul');
+        for (const c of clues.length ? clues : ['Nothing stands out: see bot-history.txt below.']) ul.append(el('li', String(c)));
+        box.append(ul);
+    }
+
     async function open(id) {
         say('Opening ' + id + '...');
         const d = await post('bugreport', { target: id });
@@ -50,9 +72,10 @@
         say('');
         current = d;
         const r = d.report || {};
-        q('#pr-title').textContent = `${kindName(r.kind)} from ${r.player || 'the login screen'}, ${when(r.time)} UTC (${d.id})`;
+        q('#pr-title').textContent = `${r.source === 'bot' ? 'Bot report' : kindName(r.kind)}, from: ${from(r)}, ${when(r.time)} UTC (${d.id})`;
         q('#pr-done').textContent = d.handled ? 'Open again' : 'Mark handled';
         q('#pr-text').textContent = r.text || '';
+        bot(r.source === 'bot' ? r.bot : null);
         const screens = q('#pr-screens'), files = q('#pr-files');
         screens.textContent = ''; files.textContent = '';
         for (const f of d.files) {

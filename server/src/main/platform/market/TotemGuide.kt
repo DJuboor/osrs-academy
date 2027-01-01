@@ -1,0 +1,32 @@
+package platform.market
+
+import content.item.tier90.Tier90
+import core.ServerConstants
+import core.api.log
+import core.game.ge.GEDB
+import core.tools.Log
+import java.io.File
+
+/**
+ * academy: the Barrows totem's exchange guide on a world whose exchange still has it at 500,000: [Values.resetGuides] resets
+ * only the items the remap moves from their own value, and the totem's is its own, 50,000. The
+ * guide becomes [GUIDE], once: a full chest gives 1.5 on average, so they stay well
+ * under its Barrows pieces. The version is remembered beside the exchange's database, and trade moves it from there as any other.
+ */
+object TotemGuide {
+    private const val VERSION = "1"
+    const val GUIDE = 35_000
+
+    @JvmStatic fun reset() {
+        val mark = File(ServerConstants.GRAND_EXCHANGE_DATA_PATH ?: return, "barrows-totem-guide-version")
+        if (mark.exists() && mark.readText().trim() == VERSION) return
+        GEDB.run { conn ->
+            conn.prepareStatement("UPDATE price_index SET value = ?, total_value = ?, unique_trades = ${Values.GUIDE_WEIGHT} WHERE item_id = ?").apply {
+                setInt(1, GUIDE); setLong(2, GUIDE.toLong() * Values.GUIDE_WEIGHT); setInt(3, Tier90.TOTEM); executeUpdate()
+            }
+        }
+        mark.parentFile?.mkdirs()
+        mark.writeText(VERSION)
+        log(TotemGuide::class.java, Log.INFO, "GE guide price of the Barrows totem set to $GUIDE")
+    }
+}

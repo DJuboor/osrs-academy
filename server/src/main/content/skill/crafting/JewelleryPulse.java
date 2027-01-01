@@ -71,8 +71,9 @@ public final class JewelleryPulse extends SkillPulse<Item> {
 		if (player.getInventory().remove(getItems())) {
 			final Item item = new Item(type.getSendItem());
 		    player.getInventory().add(item);
-			platform.scaling.Batching.process(player, getItems(), item.getId(), item.getAmount()); // academy: a batch an action from a batch of sets
+			int sets = 1 + platform.scaling.Batching.process(player, getItems(), item.getId(), item.getAmount()); // academy: a batch an action from a batch of sets
 			player.getSkills().addExperience(Skills.CRAFTING, type.getExperience(), true);
+			content.skill.SkillingTasks.gathered(player, content.skill.Kind.MAKE, item.getId(), sets, null, type.getExperience()); // academy: the Skilling master's task
 		}
 		amount--;
 		return amount < 1;

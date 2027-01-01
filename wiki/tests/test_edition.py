@@ -15,7 +15,7 @@ FILES = {
             "<!--seasons-->See [[Holiday Events]].<!--/seasons-->\nThe end.",
     "Worlds": "Five of them.", "Worlds.one-world": "OSRS Academy has one.",
     "Holiday Events.seasons": "Three a year.",
-    "Beta": "A test world.",
+    "World presets": "Their rates.",
     "Playing": "Get osrs-academy-mac.zip. [[Category:Academy pages]]",
 }
 
@@ -25,14 +25,14 @@ def test_without_a_setting_the_pages_are_as_written():
     p = edition.pages(FILES, False, False, "")
     # Then the other editions' files and spans are gone and the rest stands
     assert p["Tick"] == "A tick is 600 ms. Express is faster.\nThe end."
-    assert p["Worlds"] == "Five of them." and p["Beta"] == "A test world." and "Holiday Events" not in p and "Holiday events" not in p
+    assert p["Worlds"] == "Five of them." and p["World presets"] == "Their rates." and "Holiday Events" not in p and "Holiday events" not in p
     assert p["Playing"] == FILES["Playing"]
 
 
 def test_a_server_with_one_world_reads_of_that_world_alone():
     p = edition.pages(FILES, True, False, "")
     assert p["Tick"] == "A tick is 600 ms. There is one world.\nThe end." and p["Worlds"] == "OSRS Academy has one."
-    assert p["Beta"] == "#REDIRECT [[Worlds]]"  # a link to another world's page goes to this one's
+    assert p["World presets"] == "#REDIRECT [[Worlds]]"  # a link to another world's page goes to this one's
 
 
 def test_the_holidays_bring_their_pages_and_lines():

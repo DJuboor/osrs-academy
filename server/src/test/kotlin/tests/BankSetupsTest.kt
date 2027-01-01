@@ -6,6 +6,7 @@ import MockSession
 import TestUtils
 import content.interfaces.BankPresets
 import content.interfaces.BankSort
+import content.interfaces.BankTabIcons
 import content.interfaces.PotionStore
 import content.interfaces.banksort.BankPlan
 import content.interfaces.banksort.BankSetupScreen
@@ -403,7 +404,7 @@ class BankSetupsTest {
         val (a, b) = player("banksetupnone") to player("banksetupplain")
         for (p in listOf(a, b)) fill(p, listOf(385, 1163, 995, 4151).map { Item(it, 3) }, listOf(1965, 556, 1127).map { Item(it) })
         assertEquals("" to "", screen(a) to pattern(a))
-        assertEquals(1, getVarp(a, 3511))
+        assertEquals(1, getVarp(a, 3511) and 7)
         click(a, SORT, 0, 1); assertTrue(screen(a).startsWith("setup~0~"))
         click(a, BAR, 15); assertEquals("", screen(a))
         click(a, SORT); BankSort.click(b)
@@ -546,6 +547,69 @@ class BankSetupsTest {
         stands(p, tabs, shown, "undone")
         click(p, SORT, 0, 1); assertFalse(state(p).setup!!.auto); click(p, BAR, 6); click(p, BAR, 11)
         assertTrue(state(p).setup!!.auto, "the setup it was tried with is one Undo away")
+    }
+
+    private fun reset(p: Player) = InterfaceListeners.run(p, Component(762), 234, BankSetups.SORT, 0, -1)
+
+    @Test fun aResetBankIsAsOnePlayersNeverChangedAndUndoTakesItBack() {
+        val p = player("banksetupreset")
+        var tried = 0
+        for (seed in 1..200) {
+            val rnd = Random(seed)
+            randomBank(p, rnd)
+            p.bank.tidy()
+            if (p.bank.toArray().filterNotNull().any { item -> List(40) { BankSort.key(item.id, p).level }.toSet().size > 1 }) continue // a food that heals at random: Sort has no one place for it
+            tried++
+            // sorted by a setup, sorted and undone, looked at only, or none at all
+            val how = rnd.nextInt(4)
+            if (how < 3) { click(p, SORT, 0, 1); click(p, BAR, rnd.nextInt(4)); if (rnd.nextBoolean()) click(p, BAR, 4) }
+            if (how < 2) click(p, BAR, 7)
+            if (how == 0 && rnd.nextBoolean()) { click(p, SORT, 0, 1); click(p, BAR, 12) } // and changed on the screen since
+            if (how == 1) click(p, SORT, 0, 3)
+            for (t in 1..8) if (rnd.nextInt(3) == 0) BankTabIcons.items(p, t).randomOrNull(rnd)?.let { BankTabIcons.pick(p, t, BankPresets.PICK_ITEM + it) }
+            BankSetupScreen.leave(p)
+            fun now() = listOf(p.bank.toArray().filterNotNull().map { "${it.id} ${it.charge} ${it.amount}" }, p.bank.tabStartSlot.toList(), p.bank.markedTab, p.bank.isMarkChosen, pattern(p),
+                (1..8).map { BankTabIcons.icon(p, it) }, state(p).icons intersect BankTabIcons.chosen(p), state(p).links.toList(), state(p).setup?.let { BankSetups.write(it).toString() }, state(p).saved?.let { BankSetups.write(it).toString() })
+            val before = now()
+            val held = contents(p)
+            reset(p)
+            assertEquals(held, contents(p), "seed $seed")
+            assertNull(broken(p), "seed $seed")
+            assertEquals(p.bank.itemCount(), ids(p, 0).size, "seed $seed: no tabs")
+            assertEquals("", pattern(p)); assertEquals("", screen(p))
+            assertNull(state(p).setup); assertNull(state(p).saved)
+            assertEquals(0, p.bank.markedTab); assertFalse(p.bank.isMarkChosen)
+            assertNull(p.getAttribute<String?>("/save:academy:bank-tab-icons", null))
+            assertTrue(JSONObject().also { BankSetupsSave().savePlayer(p, it) }.isEmpty(), "nothing is left in the save")
+            assertEquals(8 or 1, getVarp(p, 3511) and 11, "seed $seed: Sort goes by no setup")
+            val reset = ids(p, 0)
+            click(p, SORT); assertEquals(reset, ids(p, 0), "seed $seed: in the order Sort gives")
+            reset(p) // nothing to do: the undo stays
+            assertEquals(reset, ids(p, 0))
+            assertTrue(BankSetups.undoable(p))
+            click(p, SORT, 0, 3)
+            assertEquals(before, now(), "seed $seed, $how: undone")
+            assertNull(broken(p), "seed $seed: undone")
+        }
+        assertTrue(tried > 150, "$tried banks")
+    }
+
+    @Test fun afterAResetTheBankTakesDepositsAndSetupsAsANewOne() {
+        val p = sorted("banksetupresetnew", listOf(385, 379), listOf(4151, 1163, 1127), listOf(995, 556, 560))
+        click(p, BAR, 6); click(p, BAR, 10); drag(p, GROUPS, number(p, "food"), TABS, 1); click(p, BAR, 7)
+        val made = state(p).setup!!.ownTabs.tabs.map { it.key } + state(p).setup!!.autoTabs.tabs.map { it.key }
+        reset(p)
+        deposit(p, 1511); assertEquals(1, tab(p, 1511), "the bank's own tab for new items, as at first")
+        assertNull(broken(p))
+        p.removeAttribute("academy:bank-setup") // as on another server, which is told nothing of a player without a setup
+        click(p, SORT, 0, 3)
+        assertNull(broken(p))
+        val setup = state(p).setup!!
+        assertEquals(made.toSet(), (setup.ownTabs.tabs + setup.autoTabs.tabs).map { it.key }.toSet())
+        assertTrue(state(p).nextKey() > made.max(), "no two tabs of one number")
+        reset(p)
+        click(p, SORT, 0, 1); assertTrue(screen(p).startsWith("setup~0~")); assertFalse(state(p).setup!!.edited)
+        click(p, BAR, 7); assertNull(broken(p) ?: unlike(p))
     }
 
     @Test fun anItemThatChangedWhileItWasOutHasItsCellBack() {

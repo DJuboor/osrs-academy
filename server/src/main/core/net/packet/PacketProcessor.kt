@@ -127,7 +127,7 @@ object PacketProcessor {
 
     private fun process(pkt: Packet) {
         platform.agent.Copilot.seen(pkt) // academy: a human's own click or walk pauses a co-pilot agent playing their character
-        platform.beta.Recorder.seen(pkt) // academy: on Beta, the player's actions for a test's or a report's recording
+        platform.live.Recorder.seen(pkt) // academy: the player's last actions, for a bug report they file
         platform.live.BotWatch.seen(pkt) // academy: the staff's Bot watch (world.staff_tools)
         when (pkt) {
             is Packet.ItemAction -> processItemAction(pkt)
@@ -267,7 +267,7 @@ object PacketProcessor {
                 // academy: "/copilot ..." (or "/mcp ...") said in chat is a co-pilot command, not chat
                 if (channel == null) Regex("^/(?:copilot|mcp)(?:\\s+([\\s\\S]*))?$", RegexOption.IGNORE_CASE).find(pkt.message.trim())?.let { return platform.agent.Copilot.command(pkt.player, it.groupValues[1]) }
                 // academy: and a player command said in chat (a client without the "/" list) runs, muted or not
-                if (channel == null && PlayerCommands.known(pkt.message)) return PlayerCommands.run(pkt.player, pkt.message)
+                if (channel == null && PlayerCommands.known(pkt.message, pkt.player)) return PlayerCommands.run(pkt.player, pkt.message)
                 // academy: a muted or flooding player's message goes nowhere; the rest is delivered through the chat filter (platform.live.Moderation)
                 @Suppress("NAME_SHADOWING") val pkt = pkt.copy(message = platform.live.Moderation.chat(pkt.player, pkt.message) ?: return)
                 if (pkt.player.details.isMuted)
@@ -879,7 +879,9 @@ object PacketProcessor {
         val wrapperChild = npc.getShownNPC(pkt.player)
         val option = wrapperChild.interaction[pkt.optIndex]
 
+        if (!heldByWindow(pkt.player) && content.event.random.OptionalEvents.talk(pkt.player, npc, pkt.optIndex)) return // academy: a random event that asks before it takes its player
         if (option == null) {
+            if (content.event.random.OptionalEvents.dismiss(pkt.player, npc, pkt.optIndex)) return sendClearMinimap(pkt.player) // academy: a random event's Dismiss
             InteractPlugin.handleInvalidInteraction(pkt.player, npc, Option.NULL)
             return sendClearMinimap(pkt.player)
         }

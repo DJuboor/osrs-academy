@@ -59,7 +59,7 @@ object RichPickings {
     private const val BUMPER = "academy:rich-pickings-bumper"
     internal const val LOGOUT = "academy:rich-pickings"
 
-    class Bounty(val owner: Player, var left: Int, val until: Int)
+    class Bounty(val owner: Player, val kind: Kind, var left: Int, val until: Int)
 
     private val bounties = HashMap<Node, Bounty>()
 
@@ -91,7 +91,7 @@ object RichPickings {
      */
     @JvmStatic @JvmOverloads
     fun roll(player: Player, kind: Kind, node: Node?, oneIn: Int = SPAWN_CHANCE): Node? {
-        if (kind == Kind.CRAFT || kind in Kind.HORIZONS || !SkillingUnlock.RICH_PICKINGS.has(player)) return null
+        if (kind == Kind.CRAFT || kind == Kind.GROW || kind in Kind.HORIZONS || !SkillingUnlock.RICH_PICKINGS.has(player)) return null
         if ((node != null && of(node) != null) || active(player) != null) return null
         if (!RandomFunction.roll(oneIn)) return null
         val spawned = when (kind) {
@@ -162,7 +162,7 @@ object RichPickings {
         val h = node.sizeY
         val tile = around(player.location).firstOrNull { free(it, w, h) } ?: return null
         val copy = SceneryBuilder.add(Scenery(node.id, tile, node.type, node.rotation))
-        track(player, copy, if (kind == Kind.MINE) "A glittering vein" else "An ancient tree")
+        track(player, copy, kind, if (kind == Kind.MINE) "A glittering vein" else "An ancient tree")
         return copy
     }
 
@@ -181,7 +181,7 @@ object RichPickings {
         copy.init()
         copy.removeAttribute("fishing:spot") // a golden shoal stays put (FishingNPC moves only a known spot)
         copy.setAttribute("disable:drop", true)
-        track(player, copy, if (kind == Kind.FISH) "A golden shoal" else "A rich mark")
+        track(player, copy, kind, if (kind == Kind.FISH) "A golden shoal" else "A rich mark")
         return copy
     }
 
@@ -193,8 +193,8 @@ object RichPickings {
     }
 
     /** Registers a bountiful node, glinting until it is spent or [expired]. */
-    private fun track(player: Player, node: Node, name: String) {
-        bounties[node] = Bounty(player, YIELD, GameWorld.ticks + LIFE_TICKS)
+    private fun track(player: Player, node: Node, kind: Kind, name: String) {
+        bounties[node] = Bounty(player, kind, YIELD, GameWorld.ticks + LIFE_TICKS)
         registerLogoutListener(player, LOGOUT) { release(it) } // left in place: logout iterates the listeners
         sendMessage(player, "<col=ffaa00>Rich pickings! $name appears beside you. It's yours for 2 minutes.</col>")
         GameWorld.Pulser.submit(object : Pulse(1) {
@@ -231,7 +231,7 @@ object RichPickings {
         val b = of(node) ?: return false
         if (--b.left > 0) return true
         remove(node)
-        reward(player)
+        reward(player, b.kind)
         return true
     }
 
@@ -247,7 +247,7 @@ object RichPickings {
         if (player.getAttribute(BUMPER, "") != kind.name) return 0
         player.removeAttribute(BUMPER)
         sendMessage(player, "<col=ffaa00>A bumper haul!</col>")
-        reward(player)
+        reward(player, kind)
         return if (kind == Kind.HARVEST) maxOf(HARVEST_BONUS_MIN, yielded * HARVEST_BONUS_PERCENT / 100) else BUMPER_EXTRA
     }
 
@@ -262,18 +262,19 @@ object RichPickings {
         rewardXP(player, kind.skill, xp * extra)
     }
 
-    /** The points a spent bountiful node or used bumper pays: a task's base 10, scaled by the preset as a task's are (SkillingTasks.complete). */
-    fun points(): Int {
+    /** The points a spent bountiful node or used bumper pays: a task's base points in [kind]'s skill, scaled by the preset as a task's are (SkillingTasks.complete). */
+    fun points(player: Player, kind: Kind): Int {
         val scale = platform.scaling.Scaling.slayerPoints
-        return if (scale > 1) (SkillingTasks.points(1) * scale).toInt() else SkillingTasks.points(1)
+        val base = SkillingTasks.base(player.skills.getStaticLevel(kind.skill))
+        return if (scale > 1) (base * scale).toInt() else base
     }
 
-    fun reward(player: Player) {
+    fun reward(player: Player, kind: Kind) {
         val s = SkillingTasks.of(player)
-        val points = points()
+        val points = points(player, kind)
         s.points = minOf(SkillingTasks.MAX_POINTS, s.points + points)
         SkillingTaskVarps.send(player)
-        sendMessage(player, "You receive $points skilling points for your rich pickings; you have ${s.points}.")
+        sendMessage(player, "You receive $points skilling ${if (points == 1) "point" else "points"} for your rich pickings; you have ${s.points}.")
         SkillingRing.rollGem(player)
     }
 

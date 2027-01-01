@@ -79,9 +79,23 @@ class ZanikDialogue(val n: String) : DialogueLabeller() {
             exec { player, _ -> DeathToTheDorgeshuun.setStage(player, HAM); DttdZanik.summonForStage(player) }
         label("caught")
             npc(ChatAnim.OLD_DISTRESSED, Z, "$n! Wake up!")
+            exec { player, _ -> loadLabel(player, "caught" + (1..5).random()) }
+        label("caught1")
             player(ChatAnim.SLEEPING, "Bwuh?")
+            goto("let_out")
+        label("caught2")
+            player(ChatAnim.SAD, "Ow...")
+            goto("let_out")
+        label("caught3")
+            player(ChatAnim.ASKING, "What happened?")
+            goto("let_out")
+        label("caught4")
             player(ChatAnim.SAD, "Uuuurgh...")
+            goto("let_out")
+        label("caught5")
             player(ChatAnim.ASKING, "Where am I?")
+            goto("let_out")
+        label("let_out")
             npc(ChatAnim.OLD_NORMAL, Z, "The guards caught you but I managed to slip away. Here, I'll let you out!")
             npc(ChatAnim.OLD_HAPPY, Z, "Let's go!")
 
@@ -325,17 +339,12 @@ class ZanikDialogue(val n: String) : DialogueLabeller() {
             player("No, there's a guard patrolling the corridor.")
             npc(ChatAnim.OLD_NORMAL, Z, "I'll take care of him! Just tell me when his back is to us...")
             options(
-                DialogueOption("now", "Now!"),
+                DialogueOption("now", "Now!", skipPlayer = true), // on the click: he turns while a "Now!" of your own waits to be read
                 DialogueOption("back", "Isn't shooting people in the back wrong?"),
                 DialogueOption("onehit", "How did you kill that guard in one hit?")
             )
         label("now")
-            exec { player, _ -> loadLabel(player, if (DttdStoreroom.shootPatrol(player)) "now_hit" else "now_miss") }
-        label("now_hit")
-            npc(ChatAnim.OLD_HAPPY, Z, "We got him, $n!")
-        label("now_miss")
-            npc(ChatAnim.OLD_DISTRESSED, Z, "Noo! He's seen us!")
-            exec { player, _ -> DttdStoreroom.caught(player) }
+            exec { player, _ -> DttdStoreroom.now(player) }
         label("store_g4")
             player("There are two more guards but I don't know how to get behind them.")
             exec { player, _ -> if (DttdStoreroom.nearEastGuard(player)) loadLabel(player, "store_g4_east") }
@@ -431,8 +440,10 @@ class ZanikDialogue(val n: String) : DialogueLabeller() {
         label("smash")
             npc(ChatAnim.OLD_NORMAL, Z, "Quick, $n, let's smash that drilling machine before Sigmund returns! Then we can return to Dorgesh- Kaan for a hero's welcome!")
         label("reenter")
-            exec { player, _ -> if (DeathToTheDorgeshuun.stage(player) >= DeathToTheDorgeshuun.TUNNEL) loadLabel(player, "reenter_done") }
+            exec { player, _ -> if (DeathToTheDorgeshuun.stage(player) >= DeathToTheDorgeshuun.TUNNEL) loadLabel(player, "reenter_done") else if (DeathToTheDorgeshuun.stage(player) == DeathToTheDorgeshuun.MACHINE) loadLabel(player, "reenter_smash") }
             npc(ChatAnim.OLD_HAPPY, Z, "$n! Thank goodness you're all right! Now let's finish off Sigmund and his cronies before they flood the city!")
+        label("reenter_smash")
+            npc(ChatAnim.OLD_NORMAL, Z, "Where did you go? We need to smash this machine and then get back to Dorgesh-Kaan!")
         label("reenter_done")
             npc(ChatAnim.OLD_NORMAL, Z, "Where did you go? We should follow the tunnel south to Dorgesh-Kaan!")
         label("smashed")
@@ -871,6 +882,7 @@ class DttdTalk(val n: String, val start: String) : DialogueLabeller() {
             item(core.game.node.item.Item(ZANIK_BODY), "You lay Zanik's corpse in front of Juna.")
             exec { player, _ -> DttdZanik.layBody(player) }
             npc(ChatAnim.OLD_NORMAL, "This is indeed strange. I must commune with mighty Guthix and the forces of destiny.")
+            exec { player, _ -> playAudio(player, 1091) } // juna_meditates
             line("Juna meditates for a few moments.")
             npc(ChatAnim.OLD_NORMAL, "Zanik's death was premature. The gods will allow it to be reversed.")
             player(ChatAnim.AMAZED, "You can just bring her back to life?!")

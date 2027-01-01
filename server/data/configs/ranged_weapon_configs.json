@@ -1454,7 +1454,7 @@
     "ammo_slot": "3",
     "weapon_type": "3",
     "animation": "10501",
-    "drop_ammo": "true",
+    "drop_ammo": "false",
     "ammunition": "13953"
   },
   {
@@ -1463,7 +1463,7 @@
     "ammo_slot": "3",
     "weapon_type": "3",
     "animation": "10501",
-    "drop_ammo": "true",
+    "drop_ammo": "false",
     "ammunition": "13954"
   },
   {
@@ -1472,7 +1472,7 @@
     "ammo_slot": "3",
     "weapon_type": "3",
     "animation": "10501",
-    "drop_ammo": "true",
+    "drop_ammo": "false",
     "ammunition": "13955"
   },
   {
@@ -1481,7 +1481,7 @@
     "ammo_slot": "3",
     "weapon_type": "3",
     "animation": "10501",
-    "drop_ammo": "true",
+    "drop_ammo": "false",
     "ammunition": "13956"
   },
   {

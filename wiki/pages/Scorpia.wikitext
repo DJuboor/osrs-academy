@@ -1,0 +1,18 @@
+'''Scorpia''' is the queen of the scorpions, a level 225 boss with 200 hitpoints in a cave under the [[Scorpion Pit]], in level 54 [[Wilderness]].
+
+== Getting there ==
+The pit is around 3232, 3943, in level 53 Wilderness. It has three cavern mouths (3231, 3936, then 3231, 3951 and 3241, 3949): '''Enter''' any of them. Leave by a crevice in the cave's wall.
+
+== What to bring ==
+Only what you can afford to lose: the cave is Wilderness and a multi-combat area, ordinary teleports don't work, and a death leaves no gravestone. Bring [[super antipoison]]s. Her defence is weakest against [[Magic]].
+
+== Attacks ==
+She attacks every 4 ticks ({{World|seconds|4}} seconds), only beside you, for up to 16. [[Protect from Melee]] stops it, but each blow then takes 2 [[Prayer]] points. One blow in four poisons you for 20.
+* '''Her offspring''' spit from all round the cave for up to 2, and can poison you for 6.
+* '''Two guardians''' come when she is down to half her hitpoints, and heal her while they stand near her. Kill them or lead her away from them.
+
+== Drops worth having ==
+{{Drop table|Scorpia|Odium shard 3|Malediction shard 3|Dragon 2h sword|Dragon scimitar|Scorpia's offspring}}
+The shards make the [[Odium ward]] and the [[Malediction ward]].
+
+[[Category:Academy pages]] [[Category:Bosses]]

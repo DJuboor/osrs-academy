@@ -50,7 +50,6 @@ public final class HamstringSpecialHandler extends RangeSwingHandler implements 
             hit = minDamage + RandomFunction.random(calculateHit(entity, victim, 1.0) + 1);
         }
         state.setEstimatedHit(hit);
-        Companion.useAmmo(entity, state, victim.getLocation());
         ContentAPIKt.registerTimer(victim, new RSTimer(100, "hamstrung", true, false, new TimerFlag[] { TimerFlag.ClearOnDeath } ) {
             @Override
             public void onRegister(Entity entity) {

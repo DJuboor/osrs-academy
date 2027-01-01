@@ -139,7 +139,7 @@ class SkillingUnlocksTest {
         state.amount = 1
         SkillingTasks.gathered(player, Kind.CUT, Items.LOGS_1511, 1)
         val dial = platform.scaling.Scaling.slayerPoints
-        val base = (SkillingTasks.points(1) * SkillingPerks.EXTEND_FACTOR).roundToInt()
+        val base = (SkillingTasks.points(1, 1) * SkillingPerks.EXTEND_FACTOR).roundToInt()
         Assertions.assertEquals(if (dial > 1) (base * dial).toInt() else base, state.points)
     }
 }

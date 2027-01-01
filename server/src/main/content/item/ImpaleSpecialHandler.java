@@ -6,7 +6,6 @@ import core.game.node.entity.combat.CombatStyle;
 import core.game.node.entity.combat.MeleeSwingHandler;
 import core.game.node.entity.impl.Animator.Priority;
 import core.game.node.entity.player.Player;
-import core.game.node.entity.player.info.Rights;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
 import core.plugin.Plugin;
@@ -58,7 +57,7 @@ public final class ImpaleSpecialHandler extends MeleeSwingHandler implements Plu
 		}
         state.setStyle(CombatStyle.MELEE);
 		int hit = 0;
-		if (isAccurateImpact(entity, victim, CombatStyle.MELEE, 1.1, 0.98)) {
+		if (isAccurateImpact(entity, victim, CombatStyle.MELEE) /* academy: no accuracy of its own in OSRS */) {
 			hit = RandomFunction.random(calculateHit(entity, victim, 1.1) + 1);
 		}
 		state.setEstimatedHit(hit);
@@ -68,10 +67,6 @@ public final class ImpaleSpecialHandler extends MeleeSwingHandler implements Plu
 	@Override
 	public void visualize(Entity entity, Entity victim, BattleState state) {
 		playGlobalAudio(entity.getLocation(), Sounds.IMPALE_2534);
-		if (((Player) entity).getDetails().getRights() == Rights.ADMINISTRATOR) {
-			entity.animate(Animation.create(2068));
-			return;
-		}
 		entity.visualize(ANIMATION, GRAPHIC);
 	}
 }

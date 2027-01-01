@@ -56,6 +56,50 @@ class SkillingMasterTest {
         Assertions.assertTrue(SkillingTasks.weight(player, Target.GOLD_ORE) > SkillingTasks.weight(player, Target.COPPER_ORE), "near its level weighs more")
     }
 
+    private fun topTiers(test: () -> Unit) {
+        core.ServerConstants.SKILLING_TOP_TIERS = true
+        try { test() } finally { core.ServerConstants.SKILLING_TOP_TIERS = false }
+    }
+
+    /** With the host's switch he gives each skill as often, from its three highest tiers, and seldom repeats himself. */
+    @Test fun givesTheTopTiersWithoutRunsOfASkillOrATaskWithTheHostsSwitch() = topTiers {
+        for (skill in Kind.values().map { it.skill }.distinct()) player.skills.setStaticLevel(skill, 99)
+        val tiers = Target.values().filter { SkillingTasks.canAssign(player, it) }.groupBy { it.kind.skill }
+            .mapValues { (_, t) -> t.map { it.level }.distinct().sortedDescending() }
+        val given = List(20_000) { state.amount = 0; SkillingTasks.newTask(player); state.task!! }
+        val share = given.groupingBy { tiers[it.kind.skill]!!.indexOf(it.level) }.eachCount().toSortedMap().mapValues { it.value / 20_000.0 }
+        Assertions.assertEquals(setOf(0, 1, 2), share.keys, "a skill's three highest tiers only")
+        for ((tier, about) in listOf(0.5, 0.3, 0.2).withIndex()) Assertions.assertEquals(about, share[tier]!!, 0.04, "tier $tier of $share")
+        for ((skill, n) in given.groupingBy { it.kind.skill }.eachCount()) Assertions.assertEquals(1.0 / tiers.size, n / 20_000.0, 0.02, Skills.SKILL_NAME[skill])
+        val skills = given.map { it.kind.skill }
+        Assertions.assertTrue(skills.zipWithNext().count { (a, b) -> a == b } < 20_000 * 0.05, "a skill twice in a row is rare")
+        Assertions.assertTrue(skills.windowed(3).none { it.distinct().size == 1 }, "and never three times")
+        Assertions.assertTrue(given.zipWithNext().none { (a, b) -> a == b }, "never the same task again at once")
+        for ((_, own) in given.groupBy { it.kind.skill }) Assertions.assertTrue(own.windowed(3).none { it.distinct().size == 1 }, "nor three times running in its skill")
+    }
+
+    /** The skill a player pays for comes however often it is chosen, and leaves the master's own choice of skills alone. */
+    @Test fun aSkillPaidForIsNotHeldBackWithTheHostsSwitch() = topTiers {
+        for (skill in Kind.values().map { it.skill }.distinct()) player.skills.setStaticLevel(skill, 99)
+        state.points = 1000
+        state.recentSkills.addAll(listOf(Skills.FISHING, Skills.FISHING))
+        val chosen = List(20) { state.amount = 0; content.skill.SkillingPerks.pickSkill(player, Skills.FISHING); state.active!! }
+        Assertions.assertTrue(chosen.all { it.kind == Kind.FISH })
+        Assertions.assertTrue(chosen.zipWithNext().none { (a, b) -> a == b }, "though not the same fish again at once")
+        Assertions.assertEquals(listOf(Skills.FISHING, Skills.FISHING), state.recentSkills)
+    }
+
+    @Test fun onlyWhatIsHeldBackIsStillGivenAndTheSaveRemembersTheLastTasks() = topTiers {
+        state.blockedSkills.addAll(Kind.values().map { it.skill }.distinct() - Skills.WOODCUTTING)
+        repeat(4) { state.amount = 0; SkillingTasks.newTask(player); Assertions.assertEquals(Target.LOGS, state.active) }
+        val save = org.json.simple.JSONObject()
+        content.skill.SkillingSave().savePlayer(player, save)
+        player.removeAttribute("academy:skilling")
+        content.skill.SkillingSave().parsePlayer(player, org.json.simple.parser.JSONParser().parse(save.toJSONString()) as org.json.simple.JSONObject)
+        Assertions.assertEquals(listOf(Skills.WOODCUTTING, Skills.WOODCUTTING), state.recentSkills)
+        Assertions.assertEquals(mapOf(Skills.WOODCUTTING to listOf(Target.LOGS, Target.LOGS)), state.recentTasks)
+    }
+
     @Test fun progressCountsOnlyItsOwnGathers() {
         SkillingTasks.assign(player, Target.IRON_ORE)
         state.amount = 10
@@ -68,8 +112,11 @@ class SkillingMasterTest {
     }
 
     @Test fun completionPaysPointsWithSlayersStreakShape() {
-        Assertions.assertEquals(listOf(10, 50, 150, 250, 500, 10), listOf(1, 10, 50, 100, 1000, 11).map { SkillingTasks.points(it) })
         val dial = platform.scaling.Scaling.slayerPoints
+        for (level in listOf(1, 45, 99)) {
+            val base = SkillingTasks.base(level)
+            Assertions.assertEquals(listOf(1, 5, 15, 25, 50, 1).map { it * base }, listOf(1, 10, 50, 100, 1000, 11).map { SkillingTasks.points(it, level) })
+        }
         fun paid(n: Int) = if (dial > 1) (n * dial).toInt() else n
         state.streak = 9
         SkillingTasks.assign(player, Target.LOGS)
@@ -77,7 +124,33 @@ class SkillingMasterTest {
         SkillingTasks.gathered(player, Kind.CUT, Target.LOGS.ids[0], 2)
         Assertions.assertNull(SkillingTasks.describe(player), "done")
         Assertions.assertEquals(10 to 1, state.streak to state.completed)
-        Assertions.assertEquals(paid(50), state.points, "the 10th in a row")
+        Assertions.assertEquals(paid(5 * SkillingTasks.base(1)), state.points, "the 10th in a row")
+    }
+
+    /** With the host's switch, points follow the level in the task's skill as its size does: the Slayer master's of that range, 1 for Turael's. */
+    @Test fun aTaskPaysByTheLevelInItsSkillWithTheHostsSwitch() {
+        val levels = listOf(1, 19, 20, 39, 40, 69, 70, 84, 85, 99)
+        Assertions.assertTrue(levels.all { SkillingTasks.base(it) == 10 }, "off: the same at every level")
+        val dial = maxOf(1.0, platform.scaling.Scaling.slayerPoints)
+        fun finish(target: Target) {
+            SkillingTasks.assign(player, target)
+            state.amount = 1
+            SkillingTasks.gathered(player, target.kind, target.ids[0], 1)
+        }
+        try {
+            core.ServerConstants.SKILLING_POINTS_BY_LEVEL = true
+            Assertions.assertEquals(listOf(1, 1, 2, 2, 4, 4, 10, 10, 12, 12), levels.map { SkillingTasks.base(it) })
+            Assertions.assertEquals(listOf(4, 20, 60, 100, 200), listOf(1, 10, 50, 100, 1000).map { SkillingTasks.points(it, 45) }, "the streaks' shape")
+            player.skills.setStaticLevel(Skills.WOODCUTTING, 75)
+            Assertions.assertEquals((10 * dial).toInt(), content.skill.RichPickings.points(player, Kind.CUT), "a Rich pickings tree pays a task's")
+            Assertions.assertEquals((1 * dial).toInt(), content.skill.RichPickings.points(player, Kind.MINE), "each by its own skill")
+            finish(Target.LOGS)
+            Assertions.assertEquals((10 * dial).toInt(), state.points)
+            finish(Target.COPPER_ORE)
+            Assertions.assertEquals((10 * dial).toInt() + (1 * dial).toInt(), state.points)
+        } finally {
+            core.ServerConstants.SKILLING_POINTS_BY_LEVEL = false
+        }
     }
 
     @Test fun cancellingKeepsTheStreak() {
@@ -97,7 +170,7 @@ class SkillingMasterTest {
         SkillingTasks.gathered(player, Kind.CUT, Target.LOGS.ids[0], 1)
         core.net.packet.PacketWriteQueue.flush()
         val text = session.receivedPackets.joinToString("\n") { String(it.payload, Charsets.ISO_8859_1) }
-        val paid = SkillingTasks.points(1).let { if (platform.scaling.Scaling.slayerPoints > 1) (it * platform.scaling.Scaling.slayerPoints).toInt() else it }
+        val paid = SkillingTasks.points(1, 1).let { if (platform.scaling.Scaling.slayerPoints > 1) (it * platform.scaling.Scaling.slayerPoints).toInt() else it }
         Assertions.assertTrue("You've completed 1 skilling tasks in a row and received $paid points, with a total of ${40 + paid}" in text, text)
         Assertions.assertTrue("You have completed 1 skilling tasks in total. Return to the Skilling master." in text, text)
         Assertions.assertFalse(Regex("<col=[^>]*>You( have|'ve) completed").containsMatchIn(text), "plain, as SlayerManager's: $text")
@@ -117,7 +190,13 @@ class SkillingMasterTest {
         Assertions.assertEquals(1234 to 7, (points and 0x1FFFF) to (points shr 17 and 0x3FFF))
         content.skill.SkillingBoard.cancel(player)
         Assertions.assertEquals(0, core.api.getVarp(player, SkillingTaskVarps.TASK), "no task")
-        Assertions.assertTrue(Target.values().size < 255, "the target has eight bits")
+        Assertions.assertTrue(Target.values().size < 1 shl 11, "the target has eleven bits: eight, and three above the belt")
+        for (t in listOf(Target.COPPER_ORE, Target.values()[254], Target.values()[255], Target.values().last())) {
+            SkillingTasks.assign(player, t)
+            val varp = SkillingTaskVarps.task(player)
+            Assertions.assertTrue(varp > 0)
+            Assertions.assertEquals(t.ordinal + 1, varp and 0xFF or (varp shr 26 and 7 shl 8), "$t")
+        }
     }
 
     @Test fun checkIsTheEnchantedGemsLine() {
@@ -282,14 +361,14 @@ class SkillingMasterTest {
         Assertions.assertEquals(600, state.points, "once")
     }
 
-    @Test fun aTierBoughtWithSkillingPointsIsSlayersTier() {
+    @Test fun theToolbeltIsBoughtWithSkillingPointsAlone() {
         state.points = Gear.TOOLBELT.tiers[0].cost
         Assertions.assertEquals("You unlock the toolbelt.", GearTiers.unlock(player, Gear.TOOLBELT, Points.SKILLING))
         Assertions.assertEquals(0, state.points)
         Assertions.assertEquals(1, GearTiers.tier(player, Gear.TOOLBELT))
         SlayerManager.getInstance(player).slayerPoints = Gear.TOOLBELT.tiers[1].cost
-        GearTiers.unlock(player, Gear.TOOLBELT, Points.SLAYER)
-        Assertions.assertEquals(2, GearTiers.tier(player, Gear.TOOLBELT), "the next tier follows on, bought with Slayer points")
+        Assertions.assertEquals("The toolbelt is bought with skilling points.", GearTiers.unlock(player, Gear.TOOLBELT, Points.SLAYER))
+        Assertions.assertEquals(1, GearTiers.tier(player, Gear.TOOLBELT))
         Assertions.assertEquals("", GearTiers.unlock(player, Gear.TOOLBELT, Points.SKILLING), "no skilling points left")
     }
 

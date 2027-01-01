@@ -47,7 +47,7 @@ private fun Int.fmt() = "%,d".format(this)
  * ([takesNothing], Container.virtualTake). Nothing on the belt is lost on death.
  *
  * Toolbelt tiers: 1 [GENERAL] tools (gathering, crafting, fishing, hunter) and Stealing Creation's [REWARD_TOOLS]; 2 also [FARMING] tools (farm without
- * carrying them); 3 endless water and supercompost ([tend]: a patch planted is composted and watered). Slayer belt tiers: 1 [SLAYER] tools and the bonecrusher; 2 also the
+ * carrying them); 3 endless water and supercompost ([tend]: a patch planted is composted and watered; with the player's own supercompost). Slayer belt tiers: 1 [SLAYER] tools and the bonecrusher; 2 also the
  * [STOCK] consumables, [STOCK_MAX] of each, which the finishing-blow unlocks take from it (Capability.finish).
  */
 object Toolbelt {
@@ -74,6 +74,36 @@ object Toolbelt {
     val SLAYER: Set<Int> = setOf(Items.ROCK_HAMMER_4162, content.system.CollectorItems.BONECRUSHER) + SPRAYS
     val STOCK: Set<Int> = setOf(Items.BAG_OF_SALT_4161, Items.ICE_COOLER_6696, Items.FUNGICIDE_7432)
     const val STOCK_MAX = 1_000
+
+    /** The supercompost the Master gardener's toolbelt stores, loose or noted. */
+    val COMPOST = intArrayOf(Items.SUPERCOMPOST_6034, Items.SUPERCOMPOST_6035)
+    const val COMPOST_MAX = 1_000
+    /** How many patches a bucket on the belt treats, as OSRS's bottomless compost bucket's two. */
+    const val PATCHES_A_BUCKET = 2
+
+    /** The buckets on [player]'s belt; one that has treated a patch still counts. */
+    fun buckets(player: Player): Int = (SlayerRewards.of(player).compost + PATCHES_A_BUCKET - 1) / PATCHES_A_BUCKET
+
+    private fun depositCompost(player: Player, id: Int): String? {
+        if (tier(player) < 3) return "The Master gardener's toolbelt holds that."
+        val n = minOf(player.inventory.getAmount(id), COMPOST_MAX - buckets(player))
+        if (n <= 0) return "Your toolbelt can't hold any more supercompost."
+        if (!player.inventory.remove(Item(id, n))) return ""
+        SlayerRewards.of(player).compost += n * PATCHES_A_BUCKET
+        return null
+    }
+
+    /** Full buckets off the belt, as many as there's room for; a half-used one stays. */
+    private fun withdrawCompost(player: Player): String? {
+        val r = SlayerRewards.of(player)
+        val full = r.compost / PATCHES_A_BUCKET
+        if (full <= 0) return if (r.compost > 0) "The last bucket is half used; it treats one more patch." else "Your toolbelt has no supercompost."
+        val n = minOf(full, player.inventory.freeSlots())
+        if (n <= 0) return "You don't have enough inventory space."
+        if (!player.inventory.add(Item(Items.SUPERCOMPOST_6034, n))) return ""
+        r.compost -= n * PATCHES_A_BUCKET
+        return null
+    }
 
     /**
      * Stealing Creation's reward tools, sacred clay and volatile clay, each form beside the belt's own tool of its kind
@@ -154,6 +184,7 @@ object Toolbelt {
     /** Puts [item] from the inventory on a belt; returns the message, or null when it went on. */
     fun deposit(player: Player, item: Item): String? {
         val r = SlayerRewards.of(player)
+        if (item.id in COMPOST) return depositCompost(player, item.id)
         if (item.id in STOCK) {
             if (slayerTier(player) < 2) return "The stocked Slayer belt holds those."
             val n = minOf(player.inventory.getAmount(item.id), r.belt.room(item.id))
@@ -208,7 +239,7 @@ object Toolbelt {
         val best = ids.filter { id -> graded(id).let { g -> g == null || ids.none { it in g.ids && g.ids.indexOf(it) > g.ids.indexOf(id) } } }
             .filter { id -> id !in REWARD_TOOLS || ids.first { StealingCreationRewards.formOf(it) == StealingCreationRewards.formOf(id) } == id }
         return best.count { id ->
-            (accepts(player, id) && id !in SlayerRewards.of(player).tools || id in STOCK && slayerTier(player) >= 2) && deposit(player, Item(id)) == null
+            (id in COMPOST && tier(player) >= 3 || accepts(player, id) && id !in SlayerRewards.of(player).tools || id in STOCK && slayerTier(player) >= 2) && deposit(player, Item(id)) == null
         }
     }
 
@@ -228,6 +259,7 @@ object Toolbelt {
     /** Takes [id] off a belt into the inventory (a consumable's whole stack, as far as there's room); the message, or null. */
     fun withdraw(player: Player, id: Int): String? {
         val r = SlayerRewards.of(player)
+        if (id == Items.SUPERCOMPOST_6034) return withdrawCompost(player)
         if (id in STOCK) {
             val n = r.belt.amount(id)
             if (n <= 0) return "Your Slayer belt has none of those."
@@ -250,7 +282,10 @@ object Toolbelt {
      */
     @JvmStatic fun tend(player: Player, p: Patch) {
         if (!platform.scaling.Power.on || tier(player) < 3 || p.plantable == Plantable.SCARECROW) return
-        if (p.compost == CompostType.NONE) {
+        val r = SlayerRewards.of(player)
+        if (p.compost == CompostType.NONE && r.compost <= 0) sendMessage(player, "Your toolbelt has no supercompost for this patch.")
+        else if (p.compost == CompostType.NONE) {
+            if (--r.compost == 0) sendMessage(player, "Your toolbelt has used the last of its supercompost.")
             p.compost = CompostType.SUPERCOMPOST
             rewardXP(player, Skills.FARMING, 26.0)
         }
@@ -327,7 +362,10 @@ object ToolbeltInterface {
             "Farming tools" to (listOf(Items.RAKE_5341, Items.SPADE_952, Items.SEED_DIBBER_5343).map { tool(it, t >= 2) } +
                 listOf(tool(best(listOf(Items.SECATEURS_5329, Items.MAGIC_SECATEURS_7409), Items.SECATEURS_5329), t >= 2), tool(Items.GARDENING_TROWEL_5325, t >= 2),
                     tool(best(Toolbelt.WATERING_CANS, Items.WATERING_CAN8_5340), t >= 2)) +
-                listOf(Items.WATERING_CAN8_5340, Items.SUPERCOMPOST_6034).map { Slot(it, if (t >= 3) 1 else 0, t >= 3, endless = true) }),
+                listOf(Items.WATERING_CAN8_5340, Items.SUPERCOMPOST_6034).map {
+                    if (it == Items.SUPERCOMPOST_6034) Slot(it, Toolbelt.buckets(player), t >= 3)
+                    else Slot(it, if (t >= 3) 1 else 0, t >= 3, endless = true)
+                }),
             "Slayer belt" to (listOf(tool(Items.ROCK_HAMMER_4162, s >= 1), tool(best(Toolbelt.SPRAYS.reversed(), Items.FUNGICIDE_SPRAY_10_7421), s >= 1),
                 tool(content.system.CollectorItems.BONECRUSHER, s >= 1)) +
                 Toolbelt.STOCK.map { Slot(it, r.belt.amount(it), s >= 2) }),
@@ -365,16 +403,16 @@ object ToolbeltInterface {
         for (gear in listOf(Gear.TOOLBELT, Gear.SLAYER_BELT)) {
             val t = GearTiers.tier(player, gear)
             b.append(gear.label).append(';').append(if (t == 0) "<col=ff0000>Locked</col>" else "$t of ${gear.max} unlocked").append(';')
-            b.append(gear.tiers.joinToString("~") { tier -> "${tier.name}^${tier.cost.fmt()} Slayer or skilling points" }).append('|')
+            b.append(gear.tiers.joinToString("~") { tier -> "${tier.name}^${tier.cost.fmt()} ${content.skill.slayer.RewardHomes.pointsLabel(gear)} points" }).append('|')
         }
         b.append("Keeps your tools on your account instead of in your inventory: they count as carried for skilling, and nothing is lost on death.")
-        b.append('|').append("Unlock them from a Slayer master's or the Skilling master's Rewards (Unlock tab).")
+        b.append('|').append("Unlock the toolbelt from the Skilling master's Rewards, and the Slayer belt from a Slayer master's (Unlock tab).")
         return b.toString()
     }
 
     fun open(player: Player) {
         if (Toolbelt.tier(player) == 0 && Toolbelt.slayerTier(player) == 0) {
-            sendMessage(player, "A Slayer master or the Skilling master can unlock your toolbelt.")
+            sendMessage(player, "The Skilling master can unlock your toolbelt, and a Slayer master your Slayer belt.")
             return
         }
         player.interfaceManager.openSingleTab(Component(PANEL))?.setCloseEvent { p, _ -> p.removeAttribute(OPEN); true }

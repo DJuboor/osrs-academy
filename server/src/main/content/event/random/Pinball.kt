@@ -32,8 +32,15 @@ import org.rs09.consts.Sounds
  * sound (the five pinball_pillar sounds, one a post, west to east), and the trolls' swat their troll_pinball sound.
  */
 class PinballNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.MYSTERIOUS_OLD_MAN_410) {
+    // academy: what it asks where random events can be refused ([OptionalEvents])
+    override val ask get() = EventAsk("Good afternoon, @name. Would you like to come and play a game of pinball?", "Yes, pinball is fun.", "No thanks.", OptionalEvents.CALLS)
+
     override fun init() {
         super.init()
+        if (!quiet) carryOff()
+    }
+
+    override fun carryOff() {
         sendChat("Good afternoon ${player.username}, care for a quick game?")
         RandomEventInstance.makeMandatory(player, RandomEvents.PINBALL)
         val dest = Pinball.enter(player)
@@ -158,12 +165,8 @@ object Pinball {
         removeAttributes(player, ATTR_SCORE, ATTR_LIT)
         returnPlayer(player)
         RandomEventInstance.finish(player)
-        val (gem, amount) = when (RandomFunction.random(4)) {
-            0 -> Items.SAPPHIRE_1608 to 5
-            1 -> Items.EMERALD_1606 to 5
-            2 -> Items.RUBY_1604 to 5
-            else -> Items.DIAMOND_1602 to RandomFunction.random(2, 4)
-        }
+        val prize = OsrsRewards.PINBALL.roll(player)[0]
+        val (gem, amount) = prize.id to prize.amount
         addItemOrDrop(player, gem, amount)
         player.musicPlayer.unlock(614)
         sendMessage(player, "You have been rewarded with $amount noted ${getItemName(gem - 1).lowercase()}${if (amount > 1) "s" else ""}.")

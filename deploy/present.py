@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CODE = {".kt", ".java", ".py", ".sh", ".rs", ".js", ".ts", ".swift", ".yml", ".yaml", ".toml", ".conf", ".sql"}
 SKIP = re.compile(r"^(server/data/|wiki/data/|wiki/pages/|wiki/knowledge/|.*/knowledge/|research/rl/experiments\.jsonl"
                   r"|research/rl/provenance\.jsonl|research/rl/league/.*\.json$|.*/src/test/resources/|.*LICENSE"
-                  r"|NOTICE\.md$|deploy/issues/test_tests\.py$|PLAN\.md$|CLAUDE\.md$|deploy/present\.py$|deploy/test_present\.py$|client/lib/"
+                  r"|NOTICE\.md$|PLAN\.md$|CLAUDE\.md$|deploy/present\.py$|deploy/test_present\.py$|client/lib/"
                   r"|web/map/renderer/src/mapviewer/)")
 # a date of a change ("2026-12-09"), a plan or review id, a private issue number
 REFUSED = [

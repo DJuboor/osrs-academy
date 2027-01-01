@@ -3,7 +3,6 @@ package content.item;
 import core.game.node.entity.Entity;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.CombatStyle;
-import core.game.node.entity.combat.SwingHandlerFlag;
 import core.game.node.entity.impl.Animator.Priority;
 import core.game.node.entity.impl.Projectile;
 import core.game.node.entity.player.Player;
@@ -27,16 +26,14 @@ import static core.api.ContentAPIKt.playGlobalAudio;
 public final class SnapshotSpecialHandler extends RangeSwingHandler implements Plugin<Object> {
 
 	/**
-	 * Constructs a new {@code SnapshotSpecialHandler} {@code Object}.
-	 */
-	public SnapshotSpecialHandler() {
-		super(SwingHandlerFlag.IGNORE_PRAYER_BOOSTS_DAMAGE);
-	}
-
-	/**
 	 * The special energy required.
 	 */
 	private static final int SPECIAL_ENERGY = 55;
+
+	/**
+	 * academy: OSRS's accuracy, 10/7.
+	 */
+	private static final double ACCURACY = 10.0 / 7.0;
 
 	/**
 	 * The attack animation.
@@ -46,7 +43,7 @@ public final class SnapshotSpecialHandler extends RangeSwingHandler implements P
 	/**
 	 * The graphic.
 	 */
-	private static final Graphics GRAPHIC = new Graphics(249, 96);
+	private static final Graphics GRAPHIC = new Graphics(256, 96); // academy: the two arrows drawn on the bow (was 249, the arrow in flight)
 
 	@Override
 	public Object fireEvent(String identifier, Object... args) {
@@ -59,12 +56,30 @@ public final class SnapshotSpecialHandler extends RangeSwingHandler implements P
 		return this;
 	}
 
+	/** academy: OSRS's own formula for it (RangeSwingHandler.specialArrowHit). */
+	@Override
+	public int calculateHit(Entity entity, Entity victim, double modifier) {
+		return Companion.specialArrowHit(entity, modifier);
+	}
+
+	/** academy: its own sound alone, without the weapon's ordinary one on top. */
+	@Override
+	public boolean getOwnAudio() {
+		return true;
+	}
+
 	@Override
 	public int swing(Entity entity, Entity victim, BattleState state) {
 		Player p = (Player) entity;
 		configureRangeData(p, state);
 		if (state.getWeapon() == null || !Companion.hasAmmo(entity, state)) {
 			entity.getProperties().getCombatPulse().stop();
+			p.getSettings().toggleSpecialBar();
+			return -1;
+		}
+		if (state.getWeapon().getAmmunition().getAmount() < 2) { // academy: it shoots two arrows, as in OSRS
+			p.getPacketDispatch().sendMessage("There isn't enough ammo left in your quiver.");
+			p.getProperties().getCombatPulse().stop();
 			p.getSettings().toggleSpecialBar();
 			return -1;
 		}
@@ -75,17 +90,24 @@ public final class SnapshotSpecialHandler extends RangeSwingHandler implements P
 		int max = calculateHit(entity, victim, 1.0);
 		state.setMaximumHit(max);
 		int hit = 0;
-		if (isAccurateImpact(entity, victim, CombatStyle.MELEE, 1.43, 1.0)) {
+		if (isAccurateImpact(entity, victim, CombatStyle.MELEE, ACCURACY, 1.0)) {
 			hit = RandomFunction.random(max + 1);
 		}
 		state.setEstimatedHit(hit);
 		hit = 0;
-		if (isAccurateImpact(entity, victim, CombatStyle.MELEE, 1.43, 1.0)) {
+		if (isAccurateImpact(entity, victim, CombatStyle.MELEE, ACCURACY, 1.0)) {
 			hit = RandomFunction.random(max + 1);
 		}
 		state.setSecondaryHit(hit);
-		Companion.useAmmo(entity, state, victim.getLocation());
 		return 1 + (int) Math.ceil(entity.getLocation().getDistance(victim.getLocation()) * 0.3);
+	}
+
+	/** academy: both arrows are spent, each kept, dropped or lost by its own roll (one was spent, and two could drop). */
+	@Override
+	public void postSwing(Entity entity, Entity victim, BattleState state) {
+		super.postSwing(entity, victim, state);
+		configureRangeData(entity, state); // the quiver as the first arrow left it
+		super.postSwing(entity, victim, state);
 	}
 
 	@Override

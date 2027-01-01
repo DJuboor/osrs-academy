@@ -91,6 +91,8 @@ public final class AiSpectatorView
 
 	/** The first piece is drawn from the character only while it is this near its line (local units: three tiles). */
 	static final int ON_LINE = 3 * 128;
+	/** How far along the line the character may have come since the world sent it (a run of a few seconds). */
+	static final int WALKED = 16 * 128;
 
 	/**
 	 * The dots of a route on the ground, in local units (128 a tile, a tile's centre at +64) of the scene at [baseX],
@@ -144,14 +146,14 @@ public final class AiSpectatorView
 
 	/**
 	 * [line] from [from] on: [from], then the line's points past its stretch nearest [from], among the stretches that
-	 * begin within [ON_LINE] of its start (the character is near the start the world sent; a route that later comes back
-	 * past it is not cut there). [line] itself when [from] is farther than that from all of them.
+	 * begin within [WALKED] of its start (what the character has walked since the world sent it; a route that later comes
+	 * back past it is not cut there). [line] itself when [from] is farther than that from all of them.
 	 */
 	static List<double[]> fromHere(List<double[]> line, int[] from)
 	{
 		int best = -1;
 		double bestDistance = ON_LINE, along = 0;
-		for (int i = 0; i + 1 < line.size() && along <= ON_LINE; i++)
+		for (int i = 0; i + 1 < line.size() && along <= WALKED; i++)
 		{
 			double[] a = line.get(i), b = line.get(i + 1);
 			double d = toSegment(from[0], from[1], a, b);

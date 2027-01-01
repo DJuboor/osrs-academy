@@ -58,6 +58,10 @@ class NexTest {
         assertTrue(player.interfaceManager.chatbox === talk, "still in their talk")
         assertFalse(player.inventory.contains(NexIds.LETTER, 1))
         player.interfaceManager.closeChatbox()
+        player.setAttribute("combat-time", platform.clock.GameClock.millis() + 600_000)
+        TestUtils.advanceTicks(5, false)
+        assertFalse(player.inventory.contains(NexIds.LETTER, 1), "nor in a fight")
+        player.removeAttribute("combat-time")
         TestUtils.advanceTicks(2, false)
         assertTrue(player.inventory.contains(NexIds.LETTER, 1), "and then he comes")
     }
@@ -128,6 +132,21 @@ class NexTest {
         }
     }
 
+    /** She shields herself at the line whatever brought her to it; short of it she doesn't. */
+    @Test fun aRecoilToThePhasesLineShieldsNex() {
+        NexFight.reset()
+        val nex = NPC(NexIds.NEX, NexIds.CENTRE).also { it.behavior = content.boss.nex.NexBehavior() }
+        TestUtils.getMockPlayer("nexrecoil").use { p ->
+            fun recoil(hit: Int) = nex.impactHandler.manualHit(p, hit, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+            nex.skills.lifepoints = NexFight.phase.threshold + 30
+            recoil(29)
+            assertFalse(NexFight.shielded, "a point above the line")
+            recoil(10)
+            assertTrue(NexFight.shielded, "at the line")
+        }
+        NexFight.reset()
+    }
+
     @Test fun uniquesAreEarnedGearAndTradeable() {
         repeat(200) { assertTrue(NexLoot.unique() in NexLoot.UNIQUES.map { it.first }) }
         for ((id, _) in NexLoot.UNIQUES) assertTrue(ItemDefinition.forId(id).getConfiguration(ItemConfigParser.TRADEABLE, false), "$id tradeable")
@@ -171,6 +190,19 @@ class NexTest {
         }
         assertFalse(secondMayAttackAt(Location.create(3222, 3218, 0)), "in single combat she is the first player's")
         assertTrue(secondMayAttackAt(NexIds.CENTRE), "in her chamber a second player attacks her too")
+    }
+
+    /** OSRS: "Ironmen are eligible for drops from Nex when defeating it alongside other players." */
+    @Test fun anIronmanWhoHitHerHardestCostsNobodyTheirShare() {
+        val iron = TestUtils.getMockPlayer("nexiron", core.game.node.entity.player.link.IronmanMode.STANDARD); val mate = TestUtils.getMockPlayer("nexmate")
+        val nex = NPC(NexIds.NEX, NexIds.CENTRE).also { it.behavior = content.boss.nex.NexBehavior() } // as ClassScanner registers it
+        try {
+            nex.impactHandler.playerImpactLog[iron.details.uid] = 2000
+            nex.impactHandler.playerImpactLog[mate.details.uid] = 1400
+            GroundItemManager.getItems().clear()
+            nex.handleDrops(iron, iron)
+            for (p in listOf(iron, mate)) assertTrue(GroundItemManager.getItems().any { it.dropper === p }, "${p.name}'s share")
+        } finally { GroundItemManager.getItems().clear(); iron.close(); mate.close() }
     }
 
     @Test fun aDeathToNexLeavesTheGraveInTheSafeRoom() {

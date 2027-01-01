@@ -469,6 +469,40 @@ class ZulrahTest {
         }
     }
 
+    @Test fun aFamiliarFightsZulrahAndItsSnakelingsForItsOwnerAlone() {
+        for (b in listOf(Zulrah.Behavior(), Zulrah.SnakelingBehavior()))
+            core.game.node.entity.npc.NPCBehavior.register(b.ids, b)
+        class Hydra(owner: core.game.node.entity.player.Player) : content.skill.summoning.Familiar(owner, 6811, 4900, 12025, 6) {
+            override fun construct(owner: core.game.node.entity.player.Player, id: Int) = Hydra(owner)
+            override fun specialMove(special: content.skill.summoning.FamiliarSpecial) = false
+            override fun getIds() = intArrayOf(6811)
+        }
+        TestUtils.getMockPlayer("zul-familiar").use { p -> TestUtils.getMockPlayer("zul-other").use { other ->
+            p.location = ZulAndra.SHORE
+            p.properties.isRetaliating = false
+            TestUtils.advanceTicks(1, false)
+            ClientView.watch(p)
+            TestUtils.advanceTicks(2, false)
+            Zulrah.enter(p) { 3 }
+            val fight = Zulrah.fight(p)!!
+            try {
+                for (tick in 0..180) {
+                    p.skills.lifepoints = 1000
+                    TestUtils.advanceTicks(1, false)
+                    if (fight.snakelings.any { it.isActive }) break
+                }
+                val (mine, strangers) = Hydra(p) to Hydra(other)
+                for (foe in listOf(fight.zulrah!!, fight.snakelings.first { it.isActive })) {
+                    Assertions.assertTrue(foe.behavior.canBeAttackedBy(foe, mine, core.game.node.entity.combat.CombatStyle.MAGIC, false), "${foe.name}")
+                    Assertions.assertTrue(Zulrah.ShrineZone.ignoreMultiBoundaries(mine, foe))
+                    Assertions.assertFalse(Zulrah.ShrineZone.ignoreMultiBoundaries(strangers, foe))
+                }
+                Assertions.assertFalse(fight.zulrah!!.behavior.canBeAttackedBy(fight.zulrah!!, strangers, core.game.node.entity.combat.CombatStyle.MAGIC, false))
+                Assertions.assertFalse(Zulrah.ShrineZone.ignoreMultiBoundaries(mine, p), "never its owner")
+            } finally { fight.end() }
+        } }
+    }
+
     @Test fun aKillLeavesTheScrollOnlyWhereTheWorldHasIt() {
         val saved = core.ServerConstants.ZULRAH_EXIT_SCROLL
         try {

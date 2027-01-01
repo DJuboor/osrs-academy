@@ -181,10 +181,14 @@ public class JewelleryCrafting {
 
 	/** academy: whether [data] is one of the four rings Ring bling teaches; if it hasn't been bought, tells the player where to. */
 	public static boolean untaught(Player player, JewelleryItem data) {
-		if (!java.util.Arrays.asList(GEM_RINGS).contains(data) || content.skill.slayer.SlayerManager.getInstance(player).flags.isRingUnlocked()) {
+		if (!java.util.Arrays.asList(GEM_RINGS).contains(data)) {
 			return false;
 		}
-		if (data == JewelleryItem.GATHERERS_RING || data == JewelleryItem.ETERNAL_GATHERERS_RING) {
+		boolean gatherers = data == JewelleryItem.GATHERERS_RING || data == JewelleryItem.ETERNAL_GATHERERS_RING;
+		if (gatherers ? content.skill.slayer.RewardHomes.knowsGatherers(player) : content.skill.slayer.RewardHomes.knowsSlaying(player)) {
+			return false;
+		}
+		if (gatherers) {
 			player.sendMessages("You don't know how to make this. Talk to the Skilling master in order to learn the", "ability that creates gatherer's rings.");
 		} else {
 			player.sendMessages("You don't know how to make this. Talk to any Slayer master in order to learn the", "ability that creates Slayer rings.");

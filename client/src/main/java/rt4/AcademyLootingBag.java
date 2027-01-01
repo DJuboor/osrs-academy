@@ -5,7 +5,7 @@ package rt4;
  * dropped) in the inventory's place when the world opens it (the server's content.collectors.LootingBagInterface). As OSRS's:
  * the steel window titled Looting bag with its close button, the bag's slots four to a row in a light inset box, and
  * their value under them. The box shows 28 slots; a bag of the larger tiers (the server's content.slayer.Gear's LOOTING_BAG at
- * tier 2 and up) holds 56, and its grid scrolls by OSRS's scrollbar beside the box, as the toolbelt's list does. Layout measured from the OSRS wiki's screenshot (Looting_bag_storage_interface.png, 204 x
+ * tier 2 and up) holds 56, or 84 at the third where the world says so, and its grid scrolls by OSRS's scrollbar beside the box, as the toolbelt's list does. Layout measured from the OSRS wiki's screenshot (Looting_bag_storage_interface.png, 204 x
  * 275 with the frame), fitted to 530's 190 x 261 side panel.
  *
  * The world sends the contents as one container (KEY) and the value line as the text VALUE.
@@ -13,7 +13,7 @@ package rt4;
 public final class AcademyLootingBag {
 	public static final int IFACE = 769;
 	// the components the world handles or fills in (the server's content.collectors.LootingBagInterface)
-	static final int CLOSE = 10, VALUE = 11, CELL = 12, CELLS = 56, SHOWN = 28;
+	static final int CLOSE = 10, VALUE = 11, CELL = 12, CELLS = 84, SHOWN = 28;
 	private static final int START = CELL + CELLS, KEY = 769;
 	static final int W = 190, H = 261;
 	// the box, its scrollbar on its right, and the grid in a layer inside the box that shows SHOWN slots and scrolls
@@ -87,13 +87,23 @@ public final class AcademyLootingBag {
 		return new Component[] {track, middle, top, bottom, up, down};
 	}
 
-	/** The bag's slots at its tier: 28, or 56 from the second tier (the server's LootingBag's lootSlots). */
-	static int slots(int gearVarp) {
-		return (gearVarp >>> (LOOTING_BAG_GEAR * AcademyObjIcons.BITS) & 7) >= 2 ? CELLS : SHOWN;
+	/**
+	 * The bag's slots at its tier: 28, 56 from the second tier, and 84 from the third where the world's container has a slot
+	 * for each (the server's Collectors.lootSlots: only where looting is by hand).
+	 */
+	static int slots(int gearVarp, int sent) {
+		int tier = gearVarp >>> (LOOTING_BAG_GEAR * AcademyObjIcons.BITS) & 7;
+		return tier >= 3 && sent > 2 * SHOWN ? CELLS : tier >= 2 ? 2 * SHOWN : SHOWN;
+	}
+
+	/** How many slots the world's container has. */
+	private static int sent() {
+		Inv inv = (Inv) Inv.objectContainerCache.get(KEY);
+		return inv == null ? 0 : inv.objectIds.length;
 	}
 
 	private static int contentH() {
-		return slots(VarpDomain.varp[AcademyObjIcons.VARP]) / 4 * GRID_DY;
+		return slots(VarpDomain.varp[AcademyObjIcons.VARP], sent()) / 4 * GRID_DY;
 	}
 
 	/** The grid scrolled to its place, and the thumb. */
@@ -109,6 +119,13 @@ public final class AcademyLootingBag {
 		bar[1].height = bar[1].baseHeight = th;
 		bar[2].y = bar[2].baseY = ty;
 		bar[3].y = bar[3].baseY = ty + th - 5;
+	}
+
+	/** Where the window is on screen: without it the wheel, the scrollbar and the slots past the first 28 are out of reach. */
+	public static void drawn(Component c, int x, int y) {
+		if (ui != null) {
+			ui.drawn(c, x, y);
+		}
 	}
 
 	/** In the game loop, before the wheel can zoom: the wheel, the arrows, the track and the thumb scroll the grid. */

@@ -19,9 +19,11 @@ package rt4;
  * Overlays keep clear of each other the same way: a slot's overlay moves left of what the slots before it show.
  */
 public final class AcademyOverlayFit {
-	private static final int RESIZABLE = 746, MINIMAP = 7, TAB_BAR = 24, CHAT = 70, SIDE_PANEL = 73;
+	private static final int RESIZABLE = 746, UNDER_MINIMAP = 2, MINIMAP = 7, TAB_BAR = 24, CHAT = 70, SIDE_PANEL = 73;
 	/** 746's slots that hold overlays: the walkable overlay (5), the one left of the minimap column (3), the area status (17). */
 	private static final int[] SLOTS = {5, 3, 17};
+	/** The least width of the cluster's round parts: the map (152) and its ring (164); the orbs and buttons are smaller. */
+	private static final int MAP_SIZE = 150;
 	/** The space left between an overlay and the cluster. */
 	static final int GAP = 4;
 
@@ -176,6 +178,39 @@ public final class AcademyOverlayFit {
 			}
 		}
 		return parts.toArray(new int[0][]);
+	}
+
+	/**
+	 * Whether a layer that takes the clicks over it takes one at ([mx], [my]), with the layer drawn at ([x], [y]). The
+	 * minimap's two (746:2 and 746:7) are rectangles around a round map: only the map's ring and the cluster's other
+	 * parts take a click, and between them it goes to the world.
+	 */
+	static boolean takesClick(Component layer, int x, int y, int mx, int my) {
+		if (!layer.noClickThrough) {
+			return false;
+		}
+		if (layer.id != (RESIZABLE << 16 | MINIMAP) && layer.id != (RESIZABLE << 16 | UNDER_MINIMAP)) {
+			return true;
+		}
+		Component cluster = InterfaceList.getComponent(RESIZABLE << 16 | MINIMAP);
+		Component[] top = InterfaceList.components[RESIZABLE];
+		if (cluster == null || top == null) {
+			return true;
+		}
+		if (cluster.hidden) {
+			return false;
+		}
+		for (Component c : top) {
+			if (c == null || c.overlayer != cluster.id || c.hidden || c.width <= 0 || c.height <= 0) {
+				continue;
+			}
+			// a point in the part, from -1 to 1 each way
+			double dx = (2.0 * (mx - x - (cluster.x - layer.x) - c.x) + 1) / c.width - 1, dy = (2.0 * (my - y - (cluster.y - layer.y) - c.y) + 1) / c.height - 1;
+			if (c.width >= MAP_SIZE ? dx * dx + dy * dy <= 1 : Math.abs(dx) < 1 && Math.abs(dy) < 1) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** The cluster's parts on the canvas: the minimap layer's shown children (map, compass, orbs, wiki, XP), the spec orb and the XP counter. */

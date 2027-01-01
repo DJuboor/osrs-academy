@@ -43,7 +43,7 @@ class BartakWorkshop : InteractionListener {
             } else {
                 sendMessage(player, "The machine catches your hand!")
                 impact(player, 5)
-                stun(player, 4)
+                stun(player, 7)
             }
         }
     }

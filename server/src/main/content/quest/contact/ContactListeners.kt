@@ -88,7 +88,7 @@ class ContactListeners : InteractionListener {
             when {
                 bankOpen(player) -> ClimbActionHandler.climb(player, Animation(827), BANK)
                 Contact.stage(player) >= INVESTIGATE -> ClimbActionHandler.climb(player, Animation(827), RUINED_BANK)
-                else -> sendMessage(player, "Jex would not thank you for poking about in his cellar.")
+                else -> content.quest.icthlarinslittlehelper.IcthlarinTalk.jexLadder(player)
             }
         }
 
@@ -160,7 +160,8 @@ class ContactListeners : InteractionListener {
         registerMapZone(ContactTunnels.INSTANCE, getRegionBorders(ContactTunnels.REGION))
         registerMapZone(ContactChasm.INSTANCE, getRegionBorders(ContactChasm.REGION))
         on(JEX, IntType.NPC, "talk-to") { player, node ->
-            DialogueLabeller.open(player, JexDialogue(), node as NPC)
+            if (content.quest.icthlarinslittlehelper.IcthlarinTalk.jex(player, node as NPC)) return@on true // a grave robber is no company
+            DialogueLabeller.open(player, JexDialogue(), node)
             return@on true
         }
         on(MAISA, IntType.NPC, "talk-to") { player, node ->

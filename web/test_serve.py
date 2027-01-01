@@ -1626,6 +1626,23 @@ def test_a_passkey_signs_in_to_the_staff_portal_without_a_sign_in_before(base):
     assert world.calls[-1][2]["password"] == "hunter22" and "pad" not in world.calls[-1][2]
 
 
+def test_the_staff_page_is_at_the_one_address_its_passkeys_answer_for(base):
+    serve.Handler.site = serve.Site({**CONFIG, "site": base.replace("127.0.0.1", "localhost")}, token="s3cret", fetch=World({}))
+    port = base.rsplit(":", 1)[1]
+    seen = []
+
+    class Stay(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            seen.append(newurl)
+
+    try:
+        urllib.request.build_opener(Stay).open(urllib.request.Request(base + "/admin", headers={"Host": f"www.localhost:{port}"}), timeout=5)
+    except urllib.error.HTTPError as e:
+        assert e.code == 302
+    assert seen == [f"http://localhost:{port}/admin"]
+    assert b'id="staff-in"' in ask(base + "/admin", headers={"Host": f"localhost:{port}"})[2]
+
+
 def test_the_way_to_the_staff_portal_is_shown_to_a_staff_sign_in_only(base):
     # Given the account home saying whose sign-in is staff's: an owner's, a moderator's that still owes its two-factor code, one that owes its passkey, a player's
     asked = []

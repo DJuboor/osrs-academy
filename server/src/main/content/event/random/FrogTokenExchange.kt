@@ -41,10 +41,15 @@ class ThessaliaFrogTokenDialogue : DialogueFile() {
                     npc?.let { p.dialogueInterpreter.open(it.id, it) }
                 }
             }
-            10 -> npcl(FacialExpression.HAPPY, "That entitles you to a free costume! Do you want a frog mask or a $outfit outfit?").also { stage++ }
-            11 -> options("A frog mask, please!", "A frog $outfit outfit, please!").also { stage++ }
+            10 -> npcl(FacialExpression.HAPPY, "That entitles you to a free costume! Do you want a frog mask or a $outfit outfit?" +
+                " I've also got some lamps a strange blue chap gave me.").also { stage++ }
+            11 -> {
+                options("A frog mask, please!", "A frog $outfit outfit, please!", "I'll take a lamp, thanks.")
+                stage++
+            }
             12 -> when (buttonID) {
                 1 -> playerl(FacialExpression.HAPPY, "A frog mask, please!").also { stage = 20 }
+                3 -> playerl(FacialExpression.HAPPY, "I'll take the reward lamp, thanks.").also { stage = 40 }
                 else -> playerl(FacialExpression.HAPPY, "A frog $outfit outfit, please!").also { stage = 30 }
             }
             20 -> {
@@ -63,6 +68,13 @@ class ThessaliaFrogTokenDialogue : DialogueFile() {
                         addItemOrDrop(p, Items.PRINCESS_BLOUSE_6186)
                         addItemOrDrop(p, Items.PRINCESS_SKIRT_6187)
                     }
+                    npcl(FacialExpression.HAPPY, "There you go!")
+                }
+                stage = 99
+            }
+            40 -> {
+                if (removeItem(p, Items.FROG_TOKEN_6183)) {
+                    addItemOrDrop(p, Items.LAMP_2528)
                     npcl(FacialExpression.HAPPY, "There you go!")
                 }
                 stage = 99

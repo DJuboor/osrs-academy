@@ -37,6 +37,12 @@ public final class PCRewardInterface extends ComponentPlugin {
 	public static final String WHITE = "<col=FFFFFF>";
 
 	/**
+	 * academy: Korasi's sword's row (the cache tool's VoidRewards.kt), hidden until {@link KorasiReward} sells it: the line over it, its picture, name and price.
+	 */
+	private static final int[] KORASI_ROW = { 121, 122, 123, 124, 125 };
+	private static final int KORASI_PICTURE = 123, KORASI_PRICE = 125, KORASI_ZOOM = 230;
+
+	/**
 	 * Represents the skill headers ordered by skill index.
 	 */
 	public static final int[] SKILL_HEADER = new int[] { 10, 12, 11, 15, 13, 16, 14 };
@@ -119,8 +125,8 @@ public final class PCRewardInterface extends ComponentPlugin {
 			confirm(player);
 			return true;
 		default:
-			if (button >= 34 && button <= 86) {
-				if (player.getSavedData().getActivityData().getPestPoints() == 0) {
+			if (button >= 34 && button <= 86 || button == KORASI_PRICE) {
+				if (button != KORASI_PRICE && player.getSavedData().getActivityData().getPestPoints() == 0) {
 					player.getPacketDispatch().sendMessage("You don't have enough points.");
 					return true;
 				}
@@ -140,6 +146,10 @@ public final class PCRewardInterface extends ComponentPlugin {
 		sendString(player, "Points: " + player.getSavedData().getActivityData().getPestPoints(), 105);
 		clear(player);
 		player.getInterfaceManager().open(new Component(267));
+		for (int child : KORASI_ROW) {
+			player.getPacketDispatch().sendInterfaceConfig(267, child, false);
+		}
+		player.getPacketDispatch().sendItemZoomOnInterface(content.item.KorasiSword.ID, KORASI_ZOOM, 267, KORASI_PICTURE);
 	}
 
 	/**
@@ -219,6 +229,12 @@ public final class PCRewardInterface extends ComponentPlugin {
 		sendSkills(player);
 		for (Reward reward : Reward.values()) {
 			if (reward.isSkillReward()) {
+				continue;
+			}
+			if (reward == Reward.KORASIS_SWORD) {
+				boolean needsPoints = !KorasiReward.bought(player) && player.getSavedData().getActivityData().getPestPoints() < reward.getPoints();
+				sendString(player, KorasiReward.has(player) ? GREEN + reward.getName() + " (yours)" : needsPoints ? RED + "You need " + reward.getPoints() + " points." : GREEN + reward.getName(), reward.getHeader());
+				sendString(player, "(" + KorasiReward.price(player) + ")", KORASI_PRICE);
 				continue;
 			}
 			if (reward.charm) {
@@ -331,6 +347,13 @@ public final class PCRewardInterface extends ComponentPlugin {
 			return;
 		}
 		final Reward reward = getReward(player);
+		if (reward == Reward.KORASIS_SWORD) {
+			player.getInterfaceManager().close();
+			if (KorasiReward.buy(player)) {
+				player.getDialogueInterpreter().sendDialogue("The Void Knight has given you Korasi's sword.", "<col=571D07>Remaining Void Knight Commendation Points: " + player.getSavedData().getActivityData().getPestPoints());
+			}
+			return;
+		}
 		if ((reward.charm || !reward.isSkillReward()) && player.getInventory().freeSlots() == 0) {
 			player.getPacketDispatch().sendMessage("You don't have enough inventory space.");
 			return;
@@ -455,7 +478,17 @@ public final class PCRewardInterface extends ComponentPlugin {
 				return hasVoidSkills(player);
 			}
 		},
-		VOID_KNIGHT_SEAL("Void Knight Seal", 10, new Item[] { new Item(11666) }, new int[] { 66, 70 }), SPINNER_CHARM("Spinner Charm", new Item(12166), 71, 75, 76, 77), RAVAGER_CHARM("Ravager Charm", new Item(12164), 72, 81, 82, 83), TORCHER_CHARM("Torcher Charm", new Item(12167), 74, 78, 79, 80), SHIFTER_CHAR("Shifter Charm", new Item(12165), 73, 84, 85, 86);
+		VOID_KNIGHT_SEAL("Void Knight Seal", 10, new Item[] { new Item(11666) }, new int[] { 66, 70 }), SPINNER_CHARM("Spinner Charm", new Item(12166), 71, 75, 76, 77), RAVAGER_CHARM("Ravager Charm", new Item(12164), 72, 81, 82, 83), TORCHER_CHARM("Torcher Charm", new Item(12167), 74, 78, 79, 80), SHIFTER_CHAR("Shifter Charm", new Item(12165), 73, 84, 85, 86),
+		KORASIS_SWORD("Korasi's Sword", KorasiReward.POINTS, new Item[] { new Item(content.item.KorasiSword.ID) }, new int[] { 124, KORASI_PRICE }) { // academy: KorasiReward
+			@Override
+			public boolean checkRequirements(final Player player, final int option) {
+				final String refusal = KorasiReward.refusal(player);
+				if (refusal != null) {
+					player.getPacketDispatch().sendMessage(refusal);
+				}
+				return refusal == null;
+			}
+		};
 
 		/**
 		 * Represents the void required skills.

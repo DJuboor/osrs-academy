@@ -35,11 +35,19 @@ import org.rs09.consts.Sounds
  * transcript of Molly.
  */
 class MollyNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.MOLLY_3892) {
+    // academy: what it asks where random events can be refused ([OptionalEvents])
+    override val ask get() = EventAsk("I need your help, @name! It's my evil twin sister. Will you come with me?", "Okay, I'll help with your sister.", "Sorry, I'm busy.", OptionalEvents.PLEAS)
+
     override fun init() {
         super.init()
         val look = RandomFunction.random(EvilTwin.LOOKS)
         setAttribute(player, EvilTwin.ATTR_LOOK, look)
         transform(NPCs.MOLLY_3892 + look)
+        if (!quiet) carryOff()
+    }
+
+    override fun carryOff() {
+        val look = getAttribute(player, EvilTwin.ATTR_LOOK, 0)
         sendChat("I need your help, ${player.username}!")
         RandomEventInstance.makeMandatory(player, RandomEvents.EVIL_TWIN)
         kidnapPlayer(this, player, EvilTwin.enter(player, look)) { _, _ -> }
@@ -344,7 +352,7 @@ object EvilTwin {
         cleanup(player)
         returnPlayer(player)
         val gem = intArrayOf(1624, 1622, 1620, 1618).random() // noted uncut sapphire, emerald, ruby, diamond
-        val amount = RandomFunction.random(1, 6)
+        val amount = RandomFunction.random(2, 5)
         addItemOrDrop(player, gem, amount)
         playJingle(player, CAUGHT_JINGLE)
         sendMessage(player, "Molly's given you $amount noted ${getItemName(gem - 1).lowercase()}${if (amount > 1) "s" else ""}.")

@@ -46,7 +46,8 @@ class CaptArnavFailDialogue : DialogueLabeller() {
 class CaptArnavPassDialogue : DialogueLabeller() {
     override fun addConversation() {
         exec { player, npc ->
-            addItemOrDrop(player, CaptArnavInterface.rollReward().roll()[0].id)
+            val prize = OsrsRewards.ARNAV.roll(player)[0]
+            addItemOrDrop(player, prize.id, prize.amount) // the amount too: the coins paid 1
             AntiMacro.terminateEventNpc(player)
             player.setAttribute("random:pause", false) // Unpause the random event npc ticks left
         }

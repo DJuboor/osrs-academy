@@ -5,11 +5,13 @@ import java.util.List;
 
 import core.plugin.Initializable;
 import core.game.node.entity.Entity;
+import core.game.node.entity.combat.equipment.WeaponInterface;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.CombatStyle;
 import core.game.node.entity.combat.MeleeSwingHandler;
 import core.game.node.entity.impl.Animator.Priority;
 import core.game.node.entity.player.Player;
+import core.game.world.map.Direction;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
 import core.plugin.Plugin;
@@ -36,11 +38,6 @@ public final class SweepSpecialHandler extends MeleeSwingHandler implements Plug
 	 */
 	private static final Animation ANIMATION = new Animation(1203, Priority.HIGH);
 
-	/**
-	 * The graphic.
-	 */
-	private static final Graphics GRAPHIC = new Graphics(282, 96);
-
 	@Override
 	public Plugin<Object> newInstance(Object arg) throws Throwable {
 		CombatStyle.MELEE.getSwingHandler().register(3204, this);
@@ -50,6 +47,12 @@ public final class SweepSpecialHandler extends MeleeSwingHandler implements Plug
 	@Override
 	public Object fireEvent(String identifier, Object... args) {
 		return null;
+	}
+
+	/** academy: rolled against the target's slash defence in any style, as in OSRS. */
+	@Override
+	protected int defenceStyle(Entity attacker) {
+		return WeaponInterface.BONUS_SLASH;
 	}
 
 	@Override
@@ -134,7 +137,7 @@ public final class SweepSpecialHandler extends MeleeSwingHandler implements Plug
 		if (state != null && state.getTargets() != null) {
 			for (BattleState s : state.getTargets()) {
 				if (s != null) {
-					s.getVictim().animate(victim.getProperties().getDefenceAnimation());
+					s.getVictim().animate(s.getVictim().getProperties().getDefenceAnimation());
 				}
 			}
 			return;
@@ -145,7 +148,12 @@ public final class SweepSpecialHandler extends MeleeSwingHandler implements Plug
 	@Override
 	public void visualize(Entity entity, Entity victim, BattleState state) {
 		playGlobalAudio(entity.getLocation(), Sounds.HALBERD_SWIPE_2533);
-		entity.visualize(ANIMATION, GRAPHIC);
+		entity.animate(ANIMATION);
+		// academy: the sweep's arc, one of four graphics by the way it faces, on the tile in front (it was the southern one on the wielder whichever way it went)
+		int dx = victim.getCenterLocation().getX() - entity.getLocation().getX();
+		int dy = victim.getCenterLocation().getY() - entity.getLocation().getY();
+		Direction way = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? Direction.EAST : Direction.WEST) : (dy > 0 ? Direction.NORTH : Direction.SOUTH);
+		Graphics.send(new Graphics(way == Direction.SOUTH ? 282 : way == Direction.NORTH ? 283 : way == Direction.EAST ? 284 : 285, 96), entity.getLocation().transform(way));
 	}
 
 }

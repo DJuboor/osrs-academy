@@ -131,6 +131,71 @@ public class AcademyJingleTest {
 		assertEquals(1, MidiPlayer.state); // loading the new track, which fades in
 	}
 
+	private static MidiPcmStream jingle() throws Exception {
+		java.lang.reflect.Field stream = AcademyJingle.class.getDeclaredField("JINGLE");
+		stream.setAccessible(true);
+		return (MidiPcmStream) stream.get(null);
+	}
+
+	/** Starts [song] on the jingles' stream as tick() does once a jingle has loaded. */
+	private static void started(Song song, int volume) throws Exception {
+		java.lang.reflect.Field group = AcademyJingle.class.getDeclaredField("group");
+		group.setAccessible(true);
+		group.set(null, -1);
+		jingle().setVolume(volume);
+		jingle().playSong(false, song);
+	}
+
+	@Test
+	public void a_level_up_as_a_sound_effect_is_as_loud_as_the_sound_effects() {
+		assertEquals("full sound effects are as loud as full music", 255, AcademyJingle.effectVolume(127));
+		assertEquals(0, AcademyJingle.effectVolume(0));
+		assertTrue("the lowest step is still heard", AcademyJingle.effectVolume(1) > 0);
+	}
+
+	@Test
+	public void with_the_music_off_a_level_up_plays_and_no_music_starts_after_it() throws Exception {
+		int musicWas = Preferences.musicVolume;
+		try {
+			Preferences.musicVolume = 0;
+			MusicPlayer.groupId = 740; // the area's track, asked for but not heard
+			AcademyJingle.playAsEffect(null, 9, 127);
+			MidiPlayer.jingle = true;
+			started(song(), 255);
+			SoundPlayer.loop();
+			assertTrue("it plays on with the music at 0", MidiPlayer.jingle && jingle().isValid());
+			jingle().reset(); // played out
+			SoundPlayer.loop();
+			assertFalse(MidiPlayer.jingle);
+			assertFalse(AcademyJingle.isEffect());
+			assertFalse("no music", MidiPlayer.isPlaying());
+		} finally {
+			Preferences.musicVolume = musicWas;
+		}
+	}
+
+	@Test
+	public void the_sound_effects_volume_moves_a_level_up_and_at_nothing_ends_it() throws Exception {
+		AcademyJingle.playAsEffect(null, 9, 127);
+		started(song(), 255);
+		AcademyJingle.soundEffectVolumeSet(64);
+		assertEquals(AcademyJingle.effectVolume(64), jingle().getVolume());
+		assertFalse(AcademyJingle.done());
+		AcademyJingle.soundEffectVolumeSet(0);
+		assertTrue("over, so the music resumes", AcademyJingle.done());
+	}
+
+	@Test
+	public void any_other_jingle_does_not_follow_the_sound_effects() throws Exception {
+		AcademyJingle.playAsEffect(null, 28, 127);
+		AcademyJingle.play(null, 9, 200); // a quest's end right after a level up
+		assertFalse(AcademyJingle.isEffect());
+		started(song(), 200);
+		AcademyJingle.soundEffectVolumeSet(0);
+		assertEquals(200, jingle().getVolume());
+		assertFalse(AcademyJingle.done());
+	}
+
 	@Test
 	public void turning_the_music_off_ends_a_jingle_and_frees_the_music() {
 		AcademyJingle.play(null, 9, 200);

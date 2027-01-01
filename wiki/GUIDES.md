@@ -10,13 +10,23 @@ check` (the rules are `guides.validate`) fails on any step it could not.
 
 `quest` (`quest/<slug>`, `miniquest/<slug>` or `activity/<slug>`), `name`, `members`, `drafted`, `source`, `verified`
 (the resident's run that completed it), `requirements {items[], recommended[], skills{}, quests[], questPoints,
-notes}`, `order[]` (step ids in play order), `steps[]`, `differences`, `rewards`.
+notes}`, `order[]` (step ids in play order), `parts[]`, `steps[]`, `differences`, `rewards`.
 
 A guide whose name is not in the game's quest list (a miniquest, an activity) has no stage: its steps key on
 attributes, varbits, items and areas only, and it says when it is over with `complete` (a condition) or, when it can
 be done again and again, how completions are counted with `counter` (see Activities).
 
-An item is a name, or `{item, id, count, worn, alt[], note, consumed, from{how, name, x, y, z}, food, noted, until}`.
+An item is a name, or `{item, id, count, worn, alt[], note, consumed, from{how, name, x, y, z}, food, noted, until, spent}`.
+A required item is listed until no step to come uses it; `until` says the last stage it is needed at, `spent` a
+condition that ends the need (the thing made from it is held). A required quest is a name, or `{quest, started: true}`
+when it only has to be under way.
+
+`parts` splits a long quest into helpers of their own (Recipe for Disaster: its start, each guest and the last fight).
+A part is `{id, name, title, started, done, progress, requirements, steps[]}`: the `name` the client's list shows (short:
+a row holds about 25 letters), the wiki's heading for it, the conditions its state is read from, everything that part
+needs, and its step ids in play order. Every step is in exactly one part. `progress` is the saved attribute that
+counts the part's progress, where the quest's stage does not. A part can be required by its name, as a quest is.
+`quest_helper` answers for a part by its name and for the whole quest by the quest's.
 
 ## Conditions
 

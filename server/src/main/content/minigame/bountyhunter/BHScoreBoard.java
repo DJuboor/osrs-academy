@@ -95,7 +95,11 @@ public final class BHScoreBoard {
 		if (this == ROGUES) {
 			score = player.getSavedData().getActivityData().getBountyRogueRate();
 		}
+		String name = platform.agent.Agents.shownName(player);
 		for (int i = 0; i < SIZE; i++) {
+			if (names[i].equals(name) && scores[i] >= score) { // academy: they stand higher already
+				break;
+			}
 			if (score > scores[i]) {
 				insert(player, score, i);
 				update();
@@ -111,20 +115,22 @@ public final class BHScoreBoard {
 	 * @param index The board index.
 	 */
 	private void insert(Player player, int score, int index) {
-		if (names[index].equals(player.getName())) {
-			scores[index] = score;
-			return;
+		String name = platform.agent.Agents.shownName(player); // academy: a bot's without its internal prefix
+		int from = index; // academy: the line this one takes the place of: their own lower one, else the last
+		while (from < SIZE - 1 && !names[from].equals(name)) {
+			from++;
 		}
-		for (int i = SIZE - 2; i >= index; i--) {
-			String name = names[i];
-			if (name.equals(player.getName())) {
-				name = names[--i];
-			}
-			scores[i + 1] = scores[i];
-			names[i + 1] = name;
+		for (int i = from; i > index; i--) {
+			scores[i] = scores[i - 1];
+			names[i] = names[i - 1];
 		}
-		names[index] = player.getName();
+		names[index] = name;
 		scores[index] = score;
+	}
+
+	/** academy: a line's name and score. */
+	public String line(int index) {
+		return names[index] + " " + scores[index];
 	}
 
 	/**

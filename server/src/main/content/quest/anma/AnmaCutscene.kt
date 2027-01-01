@@ -8,6 +8,7 @@ import core.game.node.entity.player.Player
 import core.game.world.map.Direction
 import org.rs09.consts.Animations
 import org.rs09.consts.NPCs
+import org.rs09.consts.Sounds
 import content.data.Quests
 
 class AnmaCutscene(player: Player) : Cutscene(player) {
@@ -42,7 +43,7 @@ class AnmaCutscene(player: Player) : Cutscene(player) {
             }
             3 -> {
                 move(getNPC(FARMER)!!, 44, 10)
-                animate(getNPC(FARMER)!!, ATTEMPT_CATCH)
+                attemptCatch(Sounds.ANMA_CHICKEN_GRAB_3276)
                 move(getNPC(CHICKEN)!!, 45, 9)
                 timedUpdate(2)
             }
@@ -61,7 +62,7 @@ class AnmaCutscene(player: Player) : Cutscene(player) {
             }
             7 -> {
                 move(getNPC(CHICKEN)!!, 45, 10)
-                animate(getNPC(FARMER)!!, ATTEMPT_CATCH)
+                attemptCatch(Sounds.ANMA_CHICKEN_GRAB_2_3272)
                 timedUpdate(1)
             }
             8 -> {
@@ -84,7 +85,7 @@ class AnmaCutscene(player: Player) : Cutscene(player) {
                 timedUpdate(8)
             }
             12 -> {
-                animate(getNPC(FARMER)!!, ATTEMPT_CATCH)
+                attemptCatch(Sounds.ANMA_CHICKEN_GRAB_3276)
                 animate(getNPC(CHICKEN)!!, CHICKEN_JUMP)
                 face(player, getNPC(CHICKEN)!!.location)
                 move(getNPC(CHICKEN)!!, 47, 7)
@@ -135,6 +136,7 @@ class AnmaCutscene(player: Player) : Cutscene(player) {
             21 -> {
                 face(getNPC(COWKILLER)!!, getNPC(COW)!!.location)
                 animate(getNPC(COWKILLER)!!, ATTACK_ANIM)
+                playAudio(player, Sounds.DHAROK_AXE_SLASH_1321)
                 impact(getNPC(COW)!!, 8, ImpactHandler.HitsplatType.NORMAL)
                 timedUpdate(3)
             }
@@ -150,6 +152,7 @@ class AnmaCutscene(player: Player) : Cutscene(player) {
             }
             25 -> {
                 animate(getNPC(COWKILLER)!!, Animations.HUMAN_BURYING_BONES_827)
+                playAudio(player, Sounds.BONES_DOWN_2738)
                 timedUpdate(1)
             }
             26 -> {
@@ -167,6 +170,7 @@ class AnmaCutscene(player: Player) : Cutscene(player) {
             }
             29 -> {
                 animate(getNPC(COWKILLER)!!, ATTACK_ANIM)
+                playAudio(player, Sounds.DHAROK_AXE_SLASH_1321)
                 animate(getNPC(CHICKEN)!!, CHICKEN_JUMP)
                 impact(getNPC(CHICKEN)!!, 0, ImpactHandler.HitsplatType.MISS)
                 timedUpdate(2)
@@ -175,6 +179,7 @@ class AnmaCutscene(player: Player) : Cutscene(player) {
                 face(getNPC(CHICKEN)!!, getNPC(FARMER)!!)
                 face(getNPC(FARMER)!!, getNPC(CHICKEN)!!)
                 visualize(getNPC(FARMER)!!, GRAB_CHICKEN_ANIM, GRAB_CHICKEN_GFX)
+                playAudio(player, Sounds.ANMA_CHICKEN_CATCH_3275, GRAB_AT)
                 timedUpdate(6)
             }
             31 -> {
@@ -189,6 +194,12 @@ class AnmaCutscene(player: Player) : Cutscene(player) {
         }
     }
 
+    /** The farmer lunges for the chicken, with [sound]. */
+    private fun attemptCatch(sound: Int) {
+        animate(getNPC(FARMER)!!, ATTEMPT_CATCH)
+        playAudio(player, sound)
+    }
+
     companion object {
         val FARMER = NPCs.ALICES_HUSBAND_5205
         val ALICE = NPCs.ALICE_5212
@@ -199,6 +210,7 @@ class AnmaCutscene(player: Player) : Cutscene(player) {
         val ATTACK_ANIM = 2066
         val GRAB_CHICKEN_ANIM = 5376
         val GRAB_CHICKEN_GFX = 973
+        const val GRAB_AT = 156 // client cycles into GRAB_CHICKEN_ANIM: its slow frames end and the grab itself begins
         val CHICKEN_JUMP = 5380
     }
 }

@@ -38,8 +38,6 @@ class PlayerSaveParser(val player: Player) {
         // <name>.json.bak, which PlayerSaver keeps; the JSON is read whole before any of it reaches the player
         val JSON = File(ServerConstants.PLAYER_SAVE_PATH + player.name + ".json")
         val backup = File(ServerConstants.PLAYER_SAVE_PATH + player.name + ".json.bak")
-        // academy: Beta's first login copies the account's Express character (platform.beta.Beta.seed)
-        if (!JSON.exists() && !player.isArtificial && platform.beta.Beta.on) platform.beta.Beta.seed(player.name)
         if (!JSON.exists()) {
             log(this::class.java, Log.WARN,  "Couldn't find save file for ${player.name}, or save is corrupted.")
             // academy: a character made with an Iron Man mode (create_character) arrives in it (platform.agent.Tutorial.arrive)

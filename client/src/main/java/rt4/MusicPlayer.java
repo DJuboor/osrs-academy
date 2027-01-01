@@ -26,4 +26,15 @@ public class MusicPlayer {
 			MidiPlayer.jingle = true;
 		}
 	}
+
+	/** academy: the first number of a jingle's packet when the jingle is a sound effect (the server's MusicPacket); 255 otherwise, which 530 never read. */
+	public static final int AS_EFFECT = 0;
+
+	/** academy: a jingle that goes by the sound effects' volume, not the music's: a level up's. */
+	public static void playEffectJingle(int jingleGroupId) {
+		if (Preferences.soundEffectVolume != 0 && jingleGroupId != -1 && client.js5Archive11.getGroupCapacity(jingleGroupId) != 0) {
+			AcademyJingle.playAsEffect(client.js5Archive11, jingleGroupId, Preferences.soundEffectVolume);
+			MidiPlayer.jingle = true;
+		}
+	}
 }

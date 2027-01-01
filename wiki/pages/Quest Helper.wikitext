@@ -10,6 +10,8 @@ For the step you are on, it:
 
 It follows where your quest really stands, so you can start it halfway through. The steps are those of this wiki's quick guides, which you can read on the quest's own page: see [[Quests]]. A quest without a guide shows its journal instead.
 
+[[Recipe for Disaster]] is in the list part by part, each with its own items and requirements: the start, each of the eight guests, and the Culinaromancer. Search for its name, or for RFD, to see only those.
+
 Not sure which quest to do? See the [[Optimal quest guide]].
 
 [[Category:Playing here]] [[Category:Academy pages]]

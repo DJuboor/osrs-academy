@@ -77,6 +77,7 @@ open class MeleeSwingHandler (vararg flags: SwingHandlerFlag)
             state.maximumHit = max
             hit = RandomFunction.random(max + 1)
             hit = content.quest.contact.Keris.apply(entity, victim, hit) // academy: the Keris against kalphites and scabarites
+            hit = content.item.BaneWeapons.gadderhammer(entity, victim, hit) // academy: and the Gadderhammer against shades
         }
         state.estimatedHit = hit
         if (victim != null) capAtSwing(entity, victim, state)
@@ -94,13 +95,14 @@ open class MeleeSwingHandler (vararg flags: SwingHandlerFlag)
         }
         for (s in targets) {
             var hit = s!!.estimatedHit
+            val target = s.victim ?: victim // academy: each target takes its own hit (Powerstab's and Spear Wall's all landed on the first)
             if (hit > -1) {
-                victim!!.impactHandler.handleImpact(entity, hit, CombatStyle.MELEE, s)
-                content.minigame.dungeoneering.Supplies.iceDagger(entity, victim, hit) // academy: the icefiend's daggers
+                target!!.impactHandler.handleImpact(entity, hit, CombatStyle.MELEE, s)
+                content.minigame.dungeoneering.Supplies.iceDagger(entity, target, hit) // academy: the icefiend's daggers
             }
             hit = s.secondaryHit
             if (hit > -1) {
-                victim!!.impactHandler.handleImpact(entity, hit, CombatStyle.MELEE, s)
+                target!!.impactHandler.handleImpact(entity, hit, CombatStyle.MELEE, s)
             }
         }
     }
@@ -167,7 +169,7 @@ open class MeleeSwingHandler (vararg flags: SwingHandlerFlag)
                 // attack bonus for specialized equipments (salve amulets, slayer equips)
                 val amuletId = getItemFromEquipment(entity, EquipmentSlot.NECK)?.id ?: 0
                 if ((amuletId == Items.SALVE_AMULET_4081 || amuletId == Items.SALVE_AMULETE_10588) && checkUndead(victimName)) {
-                    effectiveAttackLevel *= if (amuletId == Items.SALVE_AMULET_4081) 1.15 else 1.2
+                    effectiveAttackLevel *= if (amuletId == Items.SALVE_AMULET_4081) 7.0 / 6.0 else 1.2
                 } else if (getSlayerTask(entity)?.let { task ->
                         val victimId = entity.properties.combatPulse?.getVictim()?.id ?: 0
                         task.ids.contains(victimId) || (task == Tasks.KALPHITES && (victimId == 1158)) || content.skill.slayer.Superiors.forId(victimId)?.task == task // Kalphite Queen phase 1; academy: superiors count for their task
@@ -177,6 +179,7 @@ open class MeleeSwingHandler (vararg flags: SwingHandlerFlag)
                         effectiveAttackLevel *= 1.1
                 }
 
+                effectiveAttackLevel *= content.item.BaneWeapons.demonbane(entity, entity.properties.combatPulse.getVictim()) // academy: Silverlight and Darklight
                 return effectiveAttackLevel.toInt()
             }
             is NPC -> {
@@ -214,7 +217,7 @@ open class MeleeSwingHandler (vararg flags: SwingHandlerFlag)
                 // strength bonus for specialized equipments (salve amulets, slayer equips)
                 val amuletId = getItemFromEquipment(entity, EquipmentSlot.NECK)?.id ?: 0
                 if ((amuletId == Items.SALVE_AMULET_4081 || amuletId == Items.SALVE_AMULETE_10588) && checkUndead(victimName)) {
-                    effectiveStrengthLevel *= if (amuletId == Items.SALVE_AMULET_4081) 1.15 else 1.2
+                    effectiveStrengthLevel *= if (amuletId == Items.SALVE_AMULET_4081) 7.0 / 6.0 else 1.2
                 } else if (getSlayerTask(entity)?.let { task ->
                     val victimId = entity.properties.combatPulse?.getVictim()?.id ?: 0
                     task.ids.contains(victimId) || (task == Tasks.KALPHITES && (victimId == 1158)) || content.skill.slayer.Superiors.forId(victimId)?.task == task // Kalphite Queen phase 1; academy: superiors count for their task
@@ -222,7 +225,7 @@ open class MeleeSwingHandler (vararg flags: SwingHandlerFlag)
                     effectiveStrengthLevel *= SlayerEquipmentFlags.getDamAccBonus(entity) //Slayer Helm/ Black Mask/ Slayer cape
                 }
 
-                return content.minigame.dungeoneering.SlayerUniques.maxHit(entity, (floor((0.5 + (effectiveStrengthLevel / 640.0))) * modifier).toInt()) // academy: the Frostbite dagger with the Flameburst defender
+                return content.minigame.dungeoneering.SlayerUniques.maxHit(entity, (floor((0.5 + (effectiveStrengthLevel / 640.0))) * modifier * content.item.BaneWeapons.demonbane(entity, victim)).toInt()) // academy: the Frostbite dagger with the Flameburst defender
             }
             is NPC -> {
                 val strengthLevel = entity.skills.getLevel(Skills.STRENGTH) + 9
@@ -233,12 +236,18 @@ open class MeleeSwingHandler (vararg flags: SwingHandlerFlag)
         return 0
     }
 
+    /**
+     * academy: the defence bonus a swing is rolled against ([WeaponInterface.BONUS_STAB], slash or crush): the attacker's
+     * style's own, save for most of OSRS's special attacks, which always roll against one (Puncture against slash in any style).
+     */
+    protected open fun defenceStyle(attacker: Entity): Int = attacker.properties.attackStyle.bonusType
+
     override fun calculateDefence(victim: Entity?, attacker: Entity?): Int {
         //authentic formula, taken from OSRS wiki: https://oldschool.runescape.wiki/w/Damage_per_second/Melee#Step_five:_Calculate_the_Defence_roll
         victim ?: return 0
         attacker ?: return 0
 
-        val styleDefenceBonus = victim.properties.bonuses[attacker.properties.attackStyle.bonusType + 5] + 64 +
+        val styleDefenceBonus = victim.properties.bonuses[defenceStyle(attacker) + 5] + 64 +
             content.minigame.dungeoneering.DgFamiliars.defenceBonus(victim, CombatStyle.MELEE) // academy: a bloodrager's tier
         when (victim) {
             is Player -> {
@@ -263,7 +272,7 @@ open class MeleeSwingHandler (vararg flags: SwingHandlerFlag)
     override fun getSetMultiplier(e: Entity?, skillId: Int): Double {
         if (e!!.properties.armourSet === ArmourSet.DHAROK && skillId == Skills.STRENGTH) {
 
-            return 1.0 + (e!!.skills.maximumLifepoints - e.skills.lifepoints) * 0.01
+            return 1.0 + (e!!.skills.maximumLifepoints - e.skills.lifepoints) / 100.0 * (e.skills.maximumLifepoints / 100.0) // academy: OSRS's, less below 99 Hitpoints
         }
         var multiplier = 1.0
         if(e is Player && e.isWearingVoid(CombatStyle.MELEE) && (skillId == Skills.ATTACK || skillId == Skills.STRENGTH)) {

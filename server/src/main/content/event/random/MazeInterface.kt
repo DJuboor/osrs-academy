@@ -99,12 +99,18 @@ class MazeInterface : InteractionListener, EventHook<TickEvent>, MapArea {
             sendNPCDialogue(player, NPCs.MYSTERIOUS_OLD_MAN_410, "You need to reach the maze center, then you'll be returned to where you were.")
         }
 
-        fun calculateLoot(player: Player) {
-            val randomNumber = (0..8).random()
+        /** OSRS rolls three times, with mithril ore at 162 and nature runes at 180. */
+        fun calculateLoot(player: Player) = repeat(3) { rollLoot(player, (0..8).random()) }
+
+        fun rollLoot(player: Player, randomNumber: Int) {
             val totalLevel = player.getSkills().totalLevel.toDouble()
             val rewardPotential = getAttribute(player, MAZE_ATTRIBUTE_TICKS_LEFT, 0).toDouble() / 500.0
-            val itemDivisor = ITEM_DIVISOR[randomNumber]
-            val itemQuantity = (totalLevel * rewardPotential * 3.33) / itemDivisor
+            val itemDivisor = when (REWARD_ITEM[randomNumber]) {
+                Items.MITHRIL_ORE_448 -> 162.0
+                Items.NATURE_RUNE_561 -> 180.0
+                else -> ITEM_DIVISOR[randomNumber]
+            }
+            val itemQuantity = totalLevel * rewardPotential * (10.0 / 3) / itemDivisor
             // sendMessage(player, "Maze reward calculation: $totalLevel * $rewardPotential * 3.33 / $itemDivisor = $itemQuantity")
             if (itemQuantity.toInt() > 0) {
                 addItemOrDrop(player, REWARD_ITEM[randomNumber], itemQuantity.toInt())

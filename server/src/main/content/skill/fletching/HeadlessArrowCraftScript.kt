@@ -63,6 +63,7 @@ class HeadlessArrowCraftScript(
                 rewardXP(player, Skills.FLETCHING, amountToCraft.toDouble())
                 addItem(player, headlessArrow, amountToCraft)
                 val sets = 1 + platform.scaling.Batching.process(player, listOf(Item(arrowShaft, amountToCraft), Item(idOfFeatherUsed, amountToCraft)), headlessArrow, amountToCraft) // academy: a batch of sets an action
+                content.skill.SkillingTasks.gathered(player, content.skill.Kind.FLETCH, headlessArrow, amountToCraft * sets, null, 1.0) // academy: the Skilling master's task
                 content.skill.skillcapes.SkillcapeFunctions.keep(player, Skills.FLETCHING, idOfFeatherUsed, amountToCraft * sets) // academy: the Fletching cape, worn or carried, keeps each 10% of the time
             } else {
                 return@queueScript stopExecuting(player)

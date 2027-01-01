@@ -2,7 +2,7 @@ package content.minigame.shadesofmortton
 
 import content.data.Quests
 import content.clue.ClueLevel
-import content.clue.ClueScrollPlugin
+import content.clue.ScrollBoxes
 import content.quest.shadesofmortton.ShadesOfMortton
 import core.api.*
 import core.game.interaction.IntType
@@ -181,7 +181,7 @@ class ShadeCatacombs : InteractionListener {
         /** The chest's treasure for a key of trim [trim] (1 red to 5 purple: a rarer trim shifts the roll to the better end). */
         fun roll(tier: Tier, trim: Int, roll: Int = RandomFunction.random(tier.roll)): Item {
             val temp = 1 + roll - trim
-            if (temp in tier.clue) ClueScrollPlugin.getClue(tier.clueLevel)?.let { return it }
+            if (temp in tier.clue) return ScrollBoxes.box(tier.clueLevel)
             val row = tier.table.last { temp < it.under || it === tier.table[0] }
             val id = if (row.alt != -1 && RandomFunction.random(10) >= 6) row.alt else row.item
             return Item(id, RandomFunction.random(row.min, row.max + 1))
@@ -196,7 +196,8 @@ class ShadeCatacombs : InteractionListener {
                 sendMessage(player, "You need a ${tier.name} key with a ${TRIMS[index % 5]} trim to open this chest.")
                 return
             }
-            val treasure = roll(tier, index % 5 + 1)
+            var treasure = roll(tier, index % 5 + 1)
+            while (ScrollBoxes.level(treasure.id)?.let { ScrollBoxes.room(player, it) } == 0) treasure = roll(tier, index % 5 + 1) // no room for the box: another treasure
             val coins = (between(tier.value) - treasure.definition.value * treasure.amount) / 3
             val paste = between(tier.paste)
             replaceScenery(chest, OPEN_CHEST, 4)

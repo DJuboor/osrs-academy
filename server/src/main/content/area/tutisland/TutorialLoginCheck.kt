@@ -28,10 +28,9 @@ class TutorialLoginCheck : LoginListener {
             }
             GameWorld.Pulser.submit(object : Pulse(2) {
                 override fun pulse(): Boolean {
-                    // academy: a Beta character starts where its tests do, in Lumbridge past the tutorial as a standard account
-                    // (a player's report); the island's character design and its mouse question never show there. So does
-                    // a Questing character, as OSRS's speedrunning worlds skip the tutorial
-                    if (platform.beta.Beta.on || content.minigame.questing.Questing.on) { platform.agent.Tutorial.skip(player); return true }
+                    // academy: a Questing character starts in Lumbridge past the tutorial as a standard account, as OSRS's
+                    // speedrunning worlds skip it; the island's character design and its mouse question never show there
+                    if (content.minigame.questing.Questing.on) { platform.agent.Tutorial.skip(player); return true }
                     TutorialStage.load(player, getAttribute(player, "tutorial:stage", 0), true)
                     return true
                 }

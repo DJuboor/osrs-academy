@@ -1,0 +1,17 @@
+The '''Malediction ward''' is a shield that needs 60 [[Defence]], the Magic one of a pair with the [[Odium ward]].
+
+== Making it ==
+Use any of the three malediction shards on the '''Volcanic Forge''' with all three in your backpack. The forge is the lava under the bridge in the Wilderness Volcano (3366, 3936), in level 52 [[Wilderness]].
+* Shard 1: the [[Chaos Fanatic]], 1 in 256.
+* Shard 2: the [[Crazy archaeologist]], 1 in 256.
+* Shard 3: [[Scorpia]], 1 in 256.
+
+The shards and the ward can all be traded.
+
+{| class="wikitable"
+! Magic attack !! Magic damage !! Stab defence !! Slash defence !! Crush defence !! Magic defence
+|-
+| +12 || +2% || +50 || +52 || +48 || +15
+|}
+
+[[Category:Academy pages]] [[Category:Armour]]

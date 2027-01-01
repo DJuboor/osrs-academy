@@ -16,11 +16,12 @@ import org.rs09.consts.NPCs
  *  OSRS 2014: http://youtu.be/XmP-_ZHsEGs
  */
 class CaptArnavNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.CAPT_ARNAV_2308) {
+    override val waits get() = true // academy
     lateinit var phrases: Array<String>
 
     override fun tick() {
         sayLine(this, phrases, true, true)
-        if (ticksLeft == 2) {
+        if (ticksLeft == 2 && !quiet) {
             lock(player, 2)
         }
         super.tick()

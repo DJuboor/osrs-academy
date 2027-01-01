@@ -9,7 +9,6 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.link.TeleportManager
 import core.game.system.timer.impl.AntiMacro
 import core.game.world.map.Location
-import core.tools.secondsToTicks
 import org.rs09.consts.NPCs
 
 /**
@@ -18,11 +17,12 @@ import org.rs09.consts.NPCs
  * box's prize list); ignored, he teleports the player to one of the failure locations.
  */
 class OldManGiftNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.MYSTERIOUS_OLD_MAN_410) {
+    override val waits get() = true // academy
     private var talked = false
 
     override fun tick() {
         if (!talked && initialized && !finalized) {
-            val step = secondsToTicks(180) - ticksLeft
+            val step = stay - ticksLeft
             when (step) {
                 1 -> { animate(this, 858); sendChat("Greetings ${player.username}!") }
                 30 -> { animate(this, 863); sendChat("ehem... Hello ${player.username}!") }
@@ -62,7 +62,7 @@ class OldManGiftDialogue : DialogueFile() {
             0 -> npcl(FacialExpression.HAPPY, "Ah, so you are there. I hoped you would talk to me, I get so lonely. Here, have a present! I must be going now though.").also { stage++ }
             1 -> {
                 val p = player!!
-                StrangeBox.LOOT.roll(p).forEach { addItemOrDrop(p, it.id, it.amount) }
+                OsrsRewards.table(StrangeBox.LOOT)!!.roll(p).forEach { addItemOrDrop(p, it.id, it.amount) }
                 npc?.let { animate(it, 863) }
                 AntiMacro.terminateEventNpc(p)
                 end()

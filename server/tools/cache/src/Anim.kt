@@ -109,7 +109,7 @@ object Anim {
      * An OSRS seq's frames (opcode 1: delays, frame files, frame groups) and replay offset (2) as 530's, its frames all
      * in group [frameset]. Any other opcode stops the tool: 530 may read it otherwise.
      */
-    fun seq(osrs: ByteArray, frameset: Int): ByteArray {
+    fun seq(osrs: ByteArray, frameset: Int, sounds: Map<Int, Int>? = null, moves: Boolean = false): ByteArray {
         val out = ByteArrayOutputStream()
         var at = 0
         fun u16(): Int = (((osrs[at].toInt() and 0xff) shl 8) or (osrs[at + 1].toInt() and 0xff)).also { at += 2 }
@@ -137,11 +137,31 @@ object Anim {
                 // OSRS's chathead frames (a count, then each frame's file and group): 530 has no such list, dropped
                 12 -> { val n = osrs[at++].toInt() and 0xff; at += 4 * n }
                 // OSRS's frame sounds (its own sound ids and layout, rev 226's) and debug name: dropped
-                14 -> repeat(u16()) { at += 2 + 2 + 4 }
+                // but for a port that keeps them ([OsrsAnim.sounds]): 530's 13, per frame its sound with its loops and reach, then the others it may play instead
+                14 -> {
+                    val frames = sortedMapOf<Int, MutableList<Int>>()
+                    repeat(u16()) {
+                        val frame = u16(); val id = u16(); at++ // its weight among the frame's sounds: 530's are even
+                        val loops = osrs[at++].toInt() and 0xff; val reach = osrs[at++].toInt() and 0xff; at++
+                        val own = sounds?.get(id) ?: id
+                        val of = frames.getOrPut(frame) { mutableListOf() }
+                        of += if (of.isEmpty()) (own shl 8) or (minOf(loops, 7) shl 5) or minOf(reach, 31) else own
+                    }
+                    if (sounds != null) {
+                        out.write(13); w16(frames.lastKey() + 1)
+                        for (f in 0..frames.lastKey()) {
+                            val of = frames[f].orEmpty()
+                            out.write(of.size)
+                            of.forEachIndexed { i, v -> if (i == 0) out.write(v ushr 16); w16(v) }
+                        }
+                    }
+                }
                 18 -> { while (osrs[at++] != 0.toByte()) Unit }
                 else -> error("OSRS seq opcode $op isn't handled")
             }
         }
+        // who plays it goes on walking meanwhile (530's 9 and 10, each 2); without, they stand till it ends
+        if (moves) for (op in 9..10) { out.write(op); out.write(2) }
         out.write(0)
         return out.toByteArray()
     }

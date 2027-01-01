@@ -65,7 +65,7 @@ model is found with no configuration: a URL you give, a local server (Ollama, vL
 ```bash
 git clone <this repository> osrs-academy && cd osrs-academy
 just up                  # first run: just setup (tools checked, the owner's account asked, the game cache built, config.yaml made)
-just world add beta      # another world: express, normal, quest, beta, dev (`just world list`)
+just world add quest     # another world: express, normal, quest, dev (`just world list`)
 just research enable rl  # bots and fight partners played by the released model, on the CPU
 just play                # the client (a JDK 11 to 21, Maven and a screen)
 ```
@@ -86,7 +86,6 @@ at <http://localhost:7850/signup>; `OWNER_NAME=... OWNER_PASSWORD=... just setup
 | `express` | 6 | 400 ms tick and faster rates (the example config's one world) |
 | `normal` | 5 | 2009's rates and 600 ms tick, on Express's accounts |
 | `quest` | 8 | quest speedruns, on Express's accounts |
-| `beta` | 9 | the manual-test world |
 | `dev` | 7 | fixtures and dev commands on, for the harness and test clients; never public |
 
 Every switch is a line of `config.yaml` ([config.ai-on.example.yaml](config.ai-on.example.yaml) documents each key; read only

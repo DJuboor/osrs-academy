@@ -410,9 +410,6 @@ public class MiniMenu {
 		if (AcademyWiki.doAction(actionIndex)) { // academy: the wiki banner and its Lookup entries
 			return;
 		}
-		if (AcademyDiary.doAction(actionIndex)) { // academy: Beta's Tests button in the quest tab
-			return;
-		}
 		if (AcademyLogout.doAction(actionIndex)) { // academy: the Logout tab's World Switcher, its rows, sorts and door
 			return;
 		}
@@ -443,6 +440,9 @@ public class MiniMenu {
 			return;
 		}
 		if (AcademyToolbelt.doAction(actionIndex)) { // academy: a toolbelt slot's Use picks its tool
+			return;
+		}
+		if (AcademyChatFilter.doAction(actionIndex)) { // academy: the chat box's Game tab filter
 			return;
 		}
 		if (AcademySpellFilter.doAction(actionIndex)) { // academy: the magic tab's spell filters
@@ -1493,7 +1493,7 @@ public class MiniMenu {
 				add(targetCursorId, key, JagString.concatenate(new JagString[]{targetOpBase, ARROW_YELLOW, npcName}), npcIndex, (short) 45, targetVerb, intArg2);
 			}
 		} else {
-			@Pc(129) JagString[] npcOps = npcType.ops;
+			@Pc(129) JagString[] npcOps = AcademyMenu.npcOps(npcType.ops, key); // academy: and a random event's Talk-to and Dismiss; the key is the npc's index, "npcIndex" its tile
 			if (DEBUG_OPS) {
 				npcOps = annotateOps(npcOps);
 			}

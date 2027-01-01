@@ -101,6 +101,7 @@ public final class MultiwayCombatZone extends MapZone {
 		registerRegion(10140); // Fremennik Lighthouse Dungeon (Dagannoths)
 		registerRegion(11668); // Rashiliyia's tomb (Shilo Village)
 		registerRegion(11601); // academy: the Ancient Prison, the God Wars Dungeon's south (Nex)
+		registerRegion(12961); // academy: Scorpia's cave under the Scorpion Pit
 	}
 
 	@Override

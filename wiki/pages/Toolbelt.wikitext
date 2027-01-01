@@ -1,9 +1,9 @@
-The '''toolbelt''' keeps your tools on you without using your inventory. A tool on it counts as carried everywhere except in [[Castle Wars]], [[Stealing Creation]] and on a [[Dungeoneering]] floor. Later tiers add farming tools, endless water and supercompost, and the '''Slayer belt''' holds what [[Slayer]] tasks need. You unlock both with [[Slayer rewards|Slayer]] or [[Skilling master|skilling]] points, and never lose what is on them.
+The '''toolbelt''' keeps your tools on you without using your inventory. A tool on it counts as carried everywhere except in [[Castle Wars]], [[Stealing Creation]] and on a [[Dungeoneering]] floor. Later tiers add farming tools, endless water and a store of your own supercompost, and the '''Slayer belt''' holds what [[Slayer]] tasks need. You unlock the toolbelt with [[Skilling master|skilling points]] and the Slayer belt with [[Slayer rewards|Slayer points]], and never lose what is on them.
 
 Open it with the toolbelt button on the worn equipment tab. Before you unlock it, the button shows what each tier costs.
 
 == Unlocking ==
-Unlock the belts in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). You can pay for each tier with Slayer points or skilling points.
+Unlock the toolbelt in the Unlock tab of the [[Skilling master]]'s Rewards window, for skilling points, and the Slayer belt in any [[Slayer master]]'s (see [[Slayer rewards]]), for Slayer points. Tiers you already had stay yours, whichever points paid for them.
 
 {| class="wikitable"
 ! Track !! Tier !! Points !! What it adds
@@ -12,7 +12,7 @@ Unlock the belts in the Unlock tab of a Slayer master's or the [[Skilling master
 |-
 | Gardener's toolbelt || 300 || Also holds the farming tools, so you can farm without carrying them.
 |-
-| Master gardener's toolbelt || 500 || Endless water and supercompost: every patch you plant is supercomposted and watered, with nothing carried.
+| Master gardener's toolbelt || 500 || Endless water, and room for 1,000 buckets of your own [[supercompost]]. Every patch you plant is watered and supercomposted with nothing carried, and each bucket does two patches.
 |-
 | rowspan="2" | Slayer belt || Slayer belt || 300 || Holds a rock hammer, a fungicide spray and your [[Bonecrusher]], which crushes from the belt at whatever tier it has.
 |-
@@ -31,7 +31,7 @@ Unlock the belts in the Unlock tab of a Slayer master's or the [[Skilling master
 |-
 | Farming tools || Gardener's || Rake, spade, seed dibber, secateurs (or magic secateurs), gardening trowel, watering can
 |-
-| Farming tools || Master gardener's || Endless water and supercompost (shown on the belt, never taken off)
+| Farming tools || Master gardener's || Endless water (shown on the belt, never taken off); supercompost, up to 1,000 buckets
 |-
 | Slayer belt || Slayer belt || Rock hammer, fungicide spray, bonecrusher
 |-
@@ -98,6 +98,7 @@ Logs always have '''Light''' as their first option, with a tinderbox carried or 
 == Farming without tools ==
 * '''Gardener's toolbelt.''' The belt's rake, spade, seed dibber, secateurs and trowel count as carried, so you can rake, plant, dig up and prune with an empty inventory. Weedy patches have '''Rake''' as their left click, which works with a rake carried or on the belt. With a [[seed box]], you can plant straight from it.
 * '''Master gardener's toolbelt.''' Every patch you plant gets supercompost if it had no compost (with the 26 Farming XP for applying it), and allotments, flowers and hops are watered as they are planted.
+* '''The supercompost is yours to supply.''' Put it on the belt with Deposit tools, in buckets or as banknotes, up to 1,000. Each bucket does two patches. '''Take''' gives full buckets back. The belt tells you when it uses the last, and when a patch goes without. Make supercompost in a [[Farming|compost bin]] or buy it.
 
 == Death ==
 Nothing on either belt is ever lost. The belts belong to your account, so they don't appear among your items on death.

@@ -325,6 +325,15 @@ public final class ImpactHandler {
 	}
 
 	/**
+	 * academy: whether this entity's last damage was [attacker]'s, since it last died: what OSRS's Backstab and Snipe ask
+	 * (they never miss a target that nobody has hurt, or that somebody else hurt last).
+	 */
+	public boolean lastHurtBy(Entity attacker) {
+		if (lastSource.get() != attacker) return false;
+		return attacker instanceof Player ? playerImpactLog.containsKey(attacker.asPlayer().getDetails().getUid()) : npcImpactLog.containsKey(attacker);
+	}
+
+	/**
 	 * Gets the npc impact log.
 	 * @return The npc impact log.
 	 */

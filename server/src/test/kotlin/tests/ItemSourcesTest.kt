@@ -1,6 +1,8 @@
 package tests
 
 import TestUtils
+import content.boss.early.EarlyBosses
+import content.skill.cooking.CookableItems
 import content.area.livingrock.LivingRock
 import content.boss.kalphiteking.KalphiteKing
 import content.boss.nex.NexLoot
@@ -52,6 +54,8 @@ class ItemSourcesTest {
         // the Barrows chest's totem (RewardChest), the Living Rock Caverns' minerals, and the broken pieces wear leaves
         ids += NexLoot.UNIQUES.map { it.first } + KalphiteKing.DRYGORES.toList() + RiseOfTheSix.REWARDS.toList() + Tier90.UNSTABLE_ENERGY
         ids += listOf(Tier90.TOTEM, LivingRock.LIVING_MINERALS) + Tier90.BROKEN.toList()
+        // and the giants' chests (Lair): Obor's club, Bryophyta's essence; a t-bone steak burns
+        ids += listOf(EarlyBosses.HILL_GIANT_CLUB, EarlyBosses.BRYOPHYTAS_ESSENCE, CookableItems.T_BONE.burnt)
         return ids
     }
 

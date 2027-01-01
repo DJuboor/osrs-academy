@@ -15,7 +15,7 @@ public class MusicPacket implements OutgoingPacket<MusicContext> {
 		IoBuffer buffer = null;
 		if (context.isSecondary()) {
 			buffer = new IoBuffer(208);
-			buffer.putTri(255);
+			buffer.putTri(context.isEffect() ? 0 : 255); // academy: 0: the client plays it at its sound effects' volume (its MusicPlayer.AS_EFFECT)
 			buffer.putLEShort(context.getMusicId());
 		} else {
 			buffer = new IoBuffer(4);

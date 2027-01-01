@@ -46,7 +46,30 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             # a host's own switch, not a preset's dial (ServerConstants.TASKS_IN_PERSON): new tasks only from the masters
             "tasks_in_person": False,
             # and Green thumb only for what is planted on a Farming task (ServerConstants.GREEN_THUMB_ON_TASK)
-            "green_thumb_on_task": False}
+            "green_thumb_on_task": False,
+            # and skilling tasks that pay by the level in their skill (ServerConstants.SKILLING_POINTS_BY_LEVEL)
+            "skilling_points_by_level": False,
+            # and skilling tasks from a skill's three highest tiers (ServerConstants.SKILLING_TOP_TIERS)
+            "skilling_top_tiers": False,
+            # and skilling tasks as rewarding and as mixed as Slayer's (ServerConstants.SKILLING_LIKE_SLAYER)
+            "skilling_like_slayer": False,
+            # and the least a skilling task pays, and what one swapped for an easier one does, before slayer_points
+            # (ServerConstants.SKILLING_POINTS_LEAST, SKILLING_POINTS_EASIER)
+            "skilling_points_least": 1, "skilling_points_easier": 1,
+            # and the Skilling master's satchel: whether it banks a Thieving task's haul, and its bonus haul's top chance in
+            # percent (ServerConstants.SATCHEL_THIEVING, SATCHEL_BONUS_MAX)
+            "satchel_thieving": True, "satchel_bonus_max": 15,
+            # and kills' drops picked up by hand (ServerConstants.NO_AUTO_LOOT)
+            "no_auto_loot": False,
+            # and the least percent the exchange's bots keep between the guide and their prices (ServerConstants.GE_BOT_MARGIN)
+            "ge_bot_margin": 0,
+            # and his chest closed until the feast freezes (ServerConstants.RFD_CHEST_NEEDS_QUEST)
+            "rfd_chest_needs_quest": False,
+            # and whether moderators have no more than their crown (ServerConstants.ADMIN_ONLY_POWERS)
+            "admin_only_powers": False,
+            # and the strange box, Zulrah's way back, run energy, a dungeon's one set and shops by an item's value (ServerConstants.STRANGE_BOX,
+            # ZULRAH_EXIT_SCROLL, OSRS_RUN_ENERGY, DG_START_ONE_SET, SHOP_PRICES_FROM_VALUE)
+            "strange_box": True, "zulrah_exit_scroll": True, "osrs_run_energy": False, "dg_start_one_set": False, "shop_prices_from_value": False}
 TICK_MS = {6: 400, 7: 100}  # worldconf.TICK_MS by world id
 # where a world's preset differs from prod's Express on a dial in DEFAULTS: dev runs Research (presets.json)
 WORLD_DIALS = {7: {"skill_success_multiplier": 2.0, "slayer_points": 20.0, "farming_growth": 10.0, "skill_xp": {},
@@ -61,7 +84,8 @@ SKILLS = ["Attack", "Defence", "Strength", "Hitpoints", "Ranged", "Prayer", "Mag
           "Hunter", "Construction", "Summoning", "Dungeoneering"]  # Skills.SKILL_NAME: a skill's slot is its index
 MARK = re.compile(r"⟦([a-z_]+)\(([^()⟦⟧]*)\)⟧")
 NUM = re.compile(r"-?\d+(?:\.\d+)?")
-WHEN = re.compile(r"⟦when ([a-z_]+)⟧(.*?)⟦else⟧(.*?)⟦end⟧", re.S)  # what a page says with an on/off dial on (a number: above 0), and with it off
+# what a page says with an on/off dial on (a number: above 0), and with it off; the innermost first where one is inside another
+WHEN = re.compile(r"⟦when ([a-z_]+)⟧((?:(?!⟦when ).)*?)⟦else⟧((?:(?!⟦when ).)*?)⟦end⟧", re.S)
 
 
 def defaults(world_id: int = PROD) -> dict:
@@ -324,6 +348,19 @@ def master_points(d: dict, master: float, which: float = 0) -> int:
     return TASK_POINTS[int(master)][int(which)]
 
 
+SKILLING_TOP = (95, 15)  # and the highest of them with skilling_like_slayer (LikeSlayer.TOP)
+SKILLING_POINTS = ((85, 12), (70, 10), (40, 4), (20, 2), (1, 1))  # by the level in the task's skill (SkillingTasks.base)
+
+
+def skilling_points(d: dict, level: float, times: float = 1) -> int:
+    """Skilling points a task pays at a level in its skill; times 5, 15, 25 or 50 for every 10th, 50th, 100th or 1,000th
+    in a row (SkillingTasks.points), times the slayer_points dial where it is above 1. 10 at every level without
+    skilling_points_by_level or skilling_like_slayer; never under skilling_points_least."""
+    bands = ((SKILLING_TOP,) if d["skilling_like_slayer"] else ()) + SKILLING_POINTS
+    base = next(p for least, p in bands if level >= least) if d["skilling_points_by_level"] or d["skilling_like_slayer"] else 10
+    return int(max(base, d["skilling_points_least"]) * times * max(1, d["slayer_points"]))
+
+
 def _tidy(price: float) -> int:
     """Scaling.tidy: a price to two significant figures (4,575 is 4,600); under 100, to the coin (half up)."""
     if price < 100:
@@ -513,6 +550,12 @@ FUNCS: dict[str, Callable[..., str]] = {
     "slayer_points": lambda d: num(max(1.0, d["slayer_points"])),
     "task_points": lambda d, base: num(int(base * d["slayer_points"]) if d["slayer_points"] > 1 else base),  # SlayerManager
     "master_points": lambda d, master, which=0: num(master_points(d, master, which)),
+    "skilling_points": lambda d, level, times=1: num(skilling_points(d, level, times)),
+    "easier_points": lambda d: num(int(d["skilling_points_easier"] * max(1, d["slayer_points"]))),
+    "ge_bot_margin": lambda d: num(d["ge_bot_margin"]),
+    # the satchel's bonus haul (Satchel.bonusChance): its top chance in percent, and the tasks in a row that reach it
+    "satchel_bonus_max": lambda d: num(d["satchel_bonus_max"]),
+    "satchel_bonus_streak": lambda d: num(math.ceil((d["satchel_bonus_max"] - 1) / 0.5)),
     "point_price": lambda d, authentic: num(point_price(d, authentic)),
     "goods_price": lambda d, authentic: num(goods_price(d, authentic)),
     "task_size": lambda d, n, least=5: num(n if d["slayer_task_size"] == 1 else max(least, math.floor(n * d["slayer_task_size"] + 0.5))),  # Scaling.count
@@ -598,7 +641,9 @@ def fill(s: str, d: dict) -> str:
             return m.group(0)
     if "⟦" not in s:
         return s
-    s = WHEN.sub(lambda m: (m.group(2) if d[m.group(1)] else m.group(3)) if m.group(1) in DEFAULTS else m.group(0), s)
+    was = None
+    while s != was:
+        was, s = s, WHEN.sub(lambda m: (m.group(2) if d[m.group(1)] else m.group(3)) if m.group(1) in DEFAULTS else m.group(0), s)
     return MARK.sub(one, s)
 
 
@@ -616,4 +661,7 @@ def merged(info: dict) -> dict:
     """world_info over worldconf's defaults for that world; a null value (hours_to_max) keeps nothing over a default."""
     wid = int(info.get("world_id") or PROD)
     dials = {k: v for k, v in (info.get("dials") or {}).items() if v is not None and k in DEFAULTS}
-    return {**defaults(wid), **dials, **{k: v for k, v in info.items() if v is not None and k != "dials"}, "world_id": wid}
+    out = {**defaults(wid), **dials, **{k: v for k, v in info.items() if v is not None and k != "dials"}, "world_id": wid}
+    if out["skilling_like_slayer"]:  # it covers both (LikeSlayer)
+        out["skilling_points_by_level"] = out["skilling_top_tiers"] = True
+    return out

@@ -6,7 +6,6 @@ import core.game.component.Component
 import core.game.event.EventHook
 import core.game.event.TickEvent
 import core.game.interaction.InteractionListener
-import core.game.interaction.QueueStrength
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -14,26 +13,27 @@ import core.game.node.item.Item
 import core.game.node.scenery.SceneryBuilder
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
+import core.game.world.map.path.Pathfinder
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.ZoneRestriction
 import core.game.world.update.flag.context.Animation
 import org.rs09.consts.Components
 import org.rs09.consts.Items
 import org.rs09.consts.Scenery
+import org.rs09.consts.Sounds
 
 /**
- * // ::setvarbit 454 (varp 449 7-11) 0-10 where its just time bar length
- * // ::setvarbit 455 (varp 449 12-20) X where x is number of points he gets
+ * The Tears of Guthix minigame.
  *
- * anim 2040 - Hold bowl
- * anim 2041 - Walk with ToG Bowl
- * anim 2042 - Run with ToG Bowl
- * anim 2043 - Fill ToG bowl
- * anim 2044 - Finish filling from ToG
- * anim 2045 - Drink from bowl
+ * varbit 454 (varp 449 bits 7-11): the time bar, 0 empty to 10 full
+ * varbit 455 (varp 449 bits 12-20): the tears in the bowl
  *
+ * Jagex's own names, from OSRS's cache: anims 2040 tog_ready_bowl, 2041 tog_walk_bowl, 2042 tog_run_bowl,
+ * 2043 tog_lean_forward_bowl, 2044 tog_lean_back_bowl, 2045 tog_drink_bowl (render set 357 holds the first three),
+ * 2055 tog_snake_openclose, 2056 tog_snake_sleep, 2057 tog_snake_ready; sounds 1793 collect_bad_tear,
+ * 1794 collect_good_tear, 1796 drink_and_magic, 1797 juna_hiss.
  */
-class TearsOfGuthixMinigame : InteractionListener, EventHook<TickEvent>, MapArea  {
+class TearsOfGuthixMinigame : InteractionListener, EventHook<TickEvent>, MapArea, LoginListener {
     companion object {
 
         const val varbitTimeBar = 454
@@ -41,6 +41,23 @@ class TearsOfGuthixMinigame : InteractionListener, EventHook<TickEvent>, MapArea
         const val attributeTicksRemaining = "minigame:tearsofguthix-ticksremaining"
         const val attributeTearsCollected = "minigame:tearsofguthix-tearscollected"
         const val attributeIsCollecting = "minigame:tearsofguthix-iscollecting"
+        /** Set from the moment the player is let loose in the cave until the time is up: the clock runs, the walls give. */
+        const val attributeInCave = "minigame:tearsofguthix-incave"
+        private const val attributeTicksTotal = "minigame:tearsofguthix-tickstotal"
+        private const val LOGOUT = "tears-of-guthix"
+
+        /** Before Juna, and behind her: her tail lies across [JUNA]. */
+        val OUTSIDE: Location = Location.create(3251, 9516, 2)
+        val INSIDE: Location = Location.create(3253, 9517, 2)
+        private val JUNA: Location = Location.create(3252, 9516, 2)
+
+        const val BOWL_STANCE = 357
+        const val LEAN_IN = 2043
+        const val LEAN_BACK = 2044
+        const val DRINK = 2045
+        const val TAIL = 2055
+        /** The client cycles of Juna's tail going up are 54 of 20 ms: the player sets off on the second tick. */
+        private const val TAIL_UP = 2
 
         // In order specified by RS
         private val rewardArray = arrayOf(
@@ -68,6 +85,7 @@ class TearsOfGuthixMinigame : InteractionListener, EventHook<TickEvent>, MapArea
                 Skills.CONSTRUCTION,
                 Skills.HUNTER,
                 Skills.SUMMONING, // This isn't but lmao.
+                Skills.DUNGEONEERING, // since 28 April 2010
         )
         // In order specified by RS
         val rewardText = arrayOf(
@@ -95,6 +113,7 @@ class TearsOfGuthixMinigame : InteractionListener, EventHook<TickEvent>, MapArea
                 "You feel homesick.",
                 "You briefly experience the joy of the hunt.",
                 "You feel at one with nature.",
+                "You feel the mysteries of Daemonheim unravel.",
         )
 
         /** Calculates the XP to reward. */
@@ -123,171 +142,202 @@ class TearsOfGuthixMinigame : InteractionListener, EventHook<TickEvent>, MapArea
                 }
             }
 
-            var perTearXP = 60.0 // Caps at level 30, giving 60 per XP.
-            if (getStatLevel(player, lowestSkill) < 30) {
-                perTearXP = (getStatLevel(player, lowestSkill) - 1) * 1.724137 // From 50/29
-                perTearXP += 10
-            }
-
             sendMessage(player, rewardText[rewardArray.indexOf(lowestSkill)])
 
             val tearsCollected = getAttribute(player, attributeTearsCollected, 0)
-            rewardXP(player, lowestSkill, perTearXP * tearsCollected)
+            rewardXP(player, lowestSkill, xpPerTear(player.skills.getExperience(lowestSkill)) * tearsCollected)
         }
 
-        /** Opens interface, walks the player to the center and start game. */
+        /** OSRS's rule: 10 XP a tear and a tenth more for every 27 XP in the skill, 60 at most (level 30). */
+        fun xpPerTear(xp: Double): Double = minOf(60.0, 10 + (xp / 27).toInt() / 10.0)
+
+        /** How full the time bar is: 10 at the start, and never empty while a tick is left. */
+        fun timeBar(left: Int, total: Int): Int = if (left <= 0 || total <= 0) 0 else ((left * 10 + total - 1) / total).coerceIn(1, 10)
+
+        private fun show(player: Player, varbit: Int, value: Int) {
+            if (getVarbit(player, varbit) != value) setVarbit(player, varbit, value)
+        }
+
+        /** Hands over the bowl; the player walks in under Juna's tail, and the time starts behind her. */
         fun startGame(player: Player) {
-            lock(player, 15)
-            // Opens the Tears of Guthix Interface in the tab.
+            lock(player, 60)
             player.interfaceManager.openSingleTab(Component(Components.TOG_WATER_BOWL_4))
-            // Sets up the interface varbits.
-            setAttribute(player, attributeTicksRemaining, getQuestPoints(player) + 15) // 15 to offset the stupid walking.
+            setAttribute(player, attributeTicksRemaining, getQuestPoints(player)) // a tick for each quest point
             setAttribute(player, attributeTearsCollected, 0)
+            setAttribute(player, attributeIsCollecting, 0)
             setVarbit(player, varbitTimeBar, 10)
-            setVarbit(player,varbitPoints, 0)
+            setVarbit(player, varbitPoints, 0)
 
-            // Forces the player to hold a bowl and animate accordingly.
             replaceSlot(player, EquipmentSlot.WEAPON.ordinal, Item(Items.STONE_BOWL_4704), null, Container.EQUIPMENT)
-            // Change the player's SET ANIMATIONS to the bowl holding set. Found using ::ranim
-            player.appearance.setAnimations(Animation(357)) // THIS WAS TRIAL AND ERROR AND WAS FUCKING HARD TO FIND
-            player.appearance.sync()
+            player.appearance.setAnimations(Animation(BOWL_STANCE))
+            player.walkingQueue.isRunDisabled = true // a full bowl is walked with
+            registerLogoutListener(player, LOGOUT) { p -> tidy(p); p.location = OUTSIDE }
 
-            queueScript(player, 0, QueueStrength.SOFT) { stage: Int ->
+            walkTo(player, OUTSIDE)
+            steps(player, 1) { stage ->
                 when (stage) {
                     0 -> {
-                        val distance = player.location.getDistance(Location(3251, 9516, 2)).toInt() + 1// Per tick?
-                        forceMove(player, player.location, Location(3251, 9516, 2), 0, distance * 15, null, 2041)
-                        return@queueScript delayScript(player, distance)
+                        if (!arrived(player, OUTSIDE)) return@steps STAY
+                        raiseTail(player)
+                        return@steps TAIL_UP
                     }
                     1 -> {
-                        face(player, Location(3252, 9516, 2))
-                        val junaScenery = getScenery(Location(3252, 9516, 2))
-                        if (junaScenery != null) {
-                            animateScenery(junaScenery, 2055)
-                        }
-                        return@queueScript delayScript(player, 2)
+                        walkUnderTail(player, INSIDE)
+                        return@steps 1
                     }
-                    2 -> {
-                        val distance = player.location.getDistance(Location(3253, 9516, 2)).toInt() + 1 // Per tick?
-                        forceMove(player, player.location, Location(3253, 9516, 2), 0, distance * 15, null, 2041)
-                        return@queueScript delayScript(player, distance)
+                    else -> {
+                        if (!arrived(player, INSIDE)) return@steps STAY
+                        setAttribute(player, attributeInCave, true)
+                        unlock(player)
+                        return@steps DONE
                     }
-                    3 -> {
-                        face(player, Location(3253, 9517, 2))
-                        return@queueScript delayScript(player, 2)
-                    }
-                    4 -> {
-                        val distance = player.location.getDistance(Location(3253, 9517, 2)).toInt() + 1 // Per tick?
-                        forceMove(player, player.location, Location(3253, 9517, 2), 0, distance * 15, null, 2041)
-                        return@queueScript delayScript(player, distance)
-                    }
-                    5 -> {
-                        face(player, Location(3257, 9517, 2))
-                        return@queueScript delayScript(player, 2)
-                    }
-                    6 -> {
-                        val distance = player.location.getDistance(Location(3257, 9517, 2)).toInt() + 1 // Per tick?
-                        forceMove(player, player.location, Location(3257, 9517, 2), 0, distance * 15, null, 2041)
-                        return@queueScript delayScript(player, distance)
-                    }
-                    7 -> {
-                        return@queueScript stopExecuting(player)
-                    }
-                    else -> return@queueScript stopExecuting(player)
                 }
             }
         }
 
+        /** The time is up: out past Juna, and the bowl is drunk. */
         fun endGame(player: Player) {
-            lock(player, 22)
-            queueScript(player, 0, QueueStrength.SOFT) { stage: Int ->
+            lock(player, 60)
+            val leaning = getAttribute(player, attributeIsCollecting, 0) != 0
+            removeAttribute(player, attributeTicksRemaining)
+            removeAttribute(player, attributeInCave)
+            setAttribute(player, attributeIsCollecting, 0)
+            show(player, varbitTimeBar, 0)
+            closeDialogue(player)
+            player.walkingQueue.reset()
+            if (leaning) animate(player, LEAN_BACK)
+            steps(player, if (leaning) 2 else 1) { stage ->
                 when (stage) {
                     0 -> {
-                        sendMessage(player, "Your time in the cave is up.")
-                        val distance = player.location.getDistance(Location(3253, 9517, 2)).toInt() + 1 // Per tick?
-                        forceMove(player, player.location, Location(3253, 9517, 2), 0, distance * 15, null, 2041)
-                        return@queueScript delayScript(player, distance)
+                        walkTo(player, INSIDE)
+                        return@steps 1
                     }
                     1 -> {
-                        face(player, Location(3253, 9516, 2))
-                        return@queueScript delayScript(player, 2)
+                        if (!arrived(player, INSIDE)) return@steps STAY
+                        raiseTail(player)
+                        return@steps TAIL_UP
                     }
                     2 -> {
-                        val distance = player.location.getDistance(Location(3253, 9516, 2)).toInt() + 1 // Per tick?
-                        forceMove(player, player.location, Location(3253, 9516, 2), 0, distance * 15, null, 2041)
-                        return@queueScript delayScript(player, distance)
+                        walkUnderTail(player, OUTSIDE)
+                        return@steps 1
                     }
                     3 -> {
-                        face(player, Location(3251, 9516, 2))
-                        val junaScenery = getScenery(Location(3252, 9516, 2))
-                        if (junaScenery != null) {
-                            animateScenery(junaScenery, 2055)
+                        if (!arrived(player, OUTSIDE)) return@steps STAY
+                        if (content.quest.deathtothedorgeshuun.DttdTears.collecting(player)) { // academy: Zanik's tears are not the player's to drink
+                            cleanUp(player)
+                            unlock(player)
+                            return@steps DONE
                         }
-                        return@queueScript delayScript(player, 2)
+                        return@steps ARRIVE
                     }
                     4 -> {
-                        val distance = player.location.getDistance(Location(3251, 9516, 2)).toInt() + 1 // Per tick?
-                        forceMove(player, player.location, Location(3251, 9516, 2), 0, distance * 15, null, 2041)
-                        return@queueScript delayScript(player, distance)
-                    }
-                    5 -> {
                         sendMessage(player, "You drink the liquid...")
-                        animate(player, 2045)
-                        return@queueScript delayScript(player, 3)
+                        animate(player, DRINK)
+                        playAudio(player, Sounds.DRINK_AND_MAGIC_1796)
+                        return@steps 3
                     }
-                    6 -> {
+                    else -> {
                         rewardTears(player)
                         setAttribute(player, TearsOfGuthix.attributePreviousDate, platform.clock.GameClock.wallMillis()) // academy: game clock
                         setAttribute(player, TearsOfGuthix.attributePreviousXPAmount, player.skills.totalXp)
                         setAttribute(player, TearsOfGuthix.attributePreviousQuestPoints, getQuestPoints(player))
-                        removeAttribute(player, attributeTearsCollected)
-                        if (player.interfaceManager.singleTab?.id == 4) {
-                            player.interfaceManager.closeSingleTab()
-                        }
-                        player.interfaceManager.restoreTabs()
-                        removeItem(player, Items.STONE_BOWL_4704, Container.EQUIPMENT)
-                        return@queueScript stopExecuting(player)
+                        cleanUp(player)
+                        unlock(player)
+                        return@steps DONE
                     }
-                    else -> return@queueScript stopExecuting(player)
                 }
             }
         }
 
+        /** Takes back the bowl and all that came with it. */
+        fun cleanUp(player: Player) {
+            tidy(player)
+            clearLogoutListener(player, LOGOUT)
+            if (player.interfaceManager.singleTab?.id == Components.TOG_WATER_BOWL_4) player.interfaceManager.closeSingleTab()
+            player.interfaceManager.restoreTabs()
+            player.appearance.setAnimations()
+            player.appearance.sync()
+        }
+
+        private fun tidy(player: Player) {
+            removeItem(player, Items.STONE_BOWL_4704, Container.EQUIPMENT)
+            player.walkingQueue.isRunDisabled = false
+            for (key in arrayOf(attributeTicksRemaining, attributeTicksTotal, attributeTearsCollected, attributeIsCollecting, attributeInCave))
+                removeAttribute(player, key)
+        }
+
+        private fun raiseTail(player: Player) {
+            face(player, JUNA)
+            getScenery(JUNA)?.let { animateScenery(it, TAIL) }
+            playAudio(player, Sounds.JUNA_HISS_1797)
+        }
+
+        private fun walkTo(player: Player, to: Location) {
+            player.walkingQueue.reset(false)
+            Pathfinder.find(player, to).points.forEach { player.walkingQueue.addPath(it.x, it.y) }
+        }
+
+        /** Past Juna to [to], where no path is found: she bars it. */
+        private fun walkUnderTail(player: Player, to: Location) {
+            player.walkingQueue.reset(false)
+            player.walkingQueue.addPath(JUNA.x, JUNA.y)
+            player.walkingQueue.addPath(to.x, to.y)
+        }
+
+        /** Is the walk to [to] over? One that ended elsewhere (its way was barred) is put right. */
+        private fun arrived(player: Player, to: Location): Boolean {
+            if (player.location == to) return true
+            if (!player.walkingQueue.hasPath() && player.properties.teleportLocation == null) teleport(player, to)
+            return false
+        }
+    }
+
+    /** A bowl kept on by a save made in the cave (a restart) is taken back. */
+    override fun login(player: Player) {
+        if (getItemFromEquipment(player, EquipmentSlot.WEAPON)?.id == Items.STONE_BOWL_4704) removeItem(player, Items.STONE_BOWL_4704, Container.EQUIPMENT)
     }
 
     override fun defineListeners() {
         on(Scenery.WEEPING_WALL_6660, SCENERY, "collect-from") { player, node ->
-            animate(player, 2043)
-            val index = TearsOfGuthixGlobalTick.allWalls.indexOf(node.location)
-            setAttribute(player, attributeIsCollecting, index)
+            val wall = TearsOfGuthixGlobalTick.allWalls.indexOf(node.location)
+            if (wall < 1 || !getAttribute(player, attributeInCave, false)) return@on true
+            if (getAttribute(player, attributeIsCollecting, 0) == wall) return@on true // already leaning in to it
+            val leanIn = {
+                animate(player, LEAN_IN)
+                setAttribute(player, attributeIsCollecting, wall)
+            }
+            if (finishedMoving(player)) leanIn()
+            else queueScript(player, ARRIVE) { if (getAttribute(player, attributeInCave, false)) leanIn(); return@queueScript stopExecuting(player) }
             return@on true
         }
     }
 
-    // Timer step per tick while you are in the minigame.
+    /** Each tick in the cave: the time runs, and the wall leant in to gives a tear or takes one. */
     override fun process(entity: Entity, event: TickEvent) {
-        if (entity is Player) {
-            if (getAttribute(entity, attributeTicksRemaining, -1) > 0) {
-                setAttribute(entity, attributeTicksRemaining, getAttribute(entity, attributeTicksRemaining, 0) - 1)
-                setVarbit(entity, varbitTimeBar, (getAttribute(entity, attributeTicksRemaining, 0) * 10 / getQuestPoints(entity)), false)
-                if (getAttribute(entity, attributeIsCollecting, 0) != 0) {
-                    val currentArrayIndex = getAttribute(entity, attributeIsCollecting, 0)
-                    val currentTearState = TearsOfGuthixGlobalTick.globalWallState[currentArrayIndex]
-                    if (currentTearState == 1) {
-                        setAttribute(entity, attributeTearsCollected, getAttribute(entity, attributeTearsCollected, 0) + 1)
-                    } else if (currentTearState == 2 && getAttribute(entity, attributeTearsCollected, 0) > 0){
-                        setAttribute(entity, attributeTearsCollected, getAttribute(entity, attributeTearsCollected, 0) - 1)
-                    }
-                    setVarbit(entity, varbitPoints, getAttribute(entity, attributeTearsCollected, 0))
-                    if (content.quest.deathtothedorgeshuun.DttdTears.collected(entity)) return // academy: Zanik's twenty tears
-                }
-            } else if (getAttribute(entity, attributeTicksRemaining, -1) == 0) {
-                removeAttribute(entity, attributeTicksRemaining)
-                endGame(entity)
+        if (entity !is Player || !getAttribute(entity, attributeInCave, false)) return
+        val before = getAttribute(entity, attributeTicksRemaining, 0)
+        val total = maxOf(before, getAttribute(entity, attributeTicksTotal, 0))
+        setAttribute(entity, attributeTicksTotal, total)
+        setAttribute(entity, attributeTicksRemaining, before - 1)
+        show(entity, varbitTimeBar, timeBar(before - 1, total))
+
+        val wall = getAttribute(entity, attributeIsCollecting, 0)
+        if (wall != 0) {
+            val tears = getAttribute(entity, attributeTearsCollected, 0)
+            val now = when (TearsOfGuthixGlobalTick.globalWallState[wall]) {
+                TearsOfGuthixGlobalTick.BLUE -> { playAudio(entity, Sounds.COLLECT_GOOD_TEAR_1794); tears + 1 }
+                TearsOfGuthixGlobalTick.GREEN -> { playAudio(entity, Sounds.COLLECT_BAD_TEAR_1793); maxOf(0, tears - 1) }
+                else -> tears
             }
+            setAttribute(entity, attributeTearsCollected, now)
+            show(entity, varbitPoints, now)
+            if (content.quest.deathtothedorgeshuun.DttdTears.collected(entity)) return // academy: Zanik's twenty tears
+        }
+        if (before - 1 <= 0) {
+            sendMessage(entity, "Your time in the cave is up.")
+            endGame(entity)
         }
     }
-
 
     override fun defineAreaBorders(): Array<ZoneBorders> {
         return arrayOf(ZoneBorders(3253, 9513, 3262, 9522, 2))
@@ -301,7 +351,7 @@ class TearsOfGuthixMinigame : InteractionListener, EventHook<TickEvent>, MapArea
         if (entity is Player) {
             if (getAttribute(entity, attributeTicksRemaining, 0) <= 0) {
                 removeItem(entity, Items.STONE_BOWL_4704, Container.EQUIPMENT)
-                teleport(entity, Location(3251, 9516, 2))
+                teleport(entity, OUTSIDE)
             } else {
                 entity.hook(Event.Tick, this)
             }
@@ -311,29 +361,30 @@ class TearsOfGuthixMinigame : InteractionListener, EventHook<TickEvent>, MapArea
     override fun areaLeave(entity: Entity, logout: Boolean) {
         if (entity is Player) {
             entity.unhook(this)
-            if (logout) {
-                removeItem(entity, Items.STONE_BOWL_4704, Container.EQUIPMENT)
-                removeAttribute(entity, attributeTearsCollected)
-                removeAttribute(entity, attributeTicksRemaining)
-                teleport(entity, Location(3251, 9516, 2))
-            }
+            // taken out before the time was up (endGame clears this first): the bowl stays behind. A logout has its own listener
+            if (!logout && getAttribute(entity, attributeInCave, false)) cleanUp(entity)
         }
     }
+
     override fun entityStep(entity: Entity, location: Location, lastLocation: Location) {
-        if (entity is Player) {
-            entity.hook(Event.Tick, this)
-            setAttribute(entity, attributeIsCollecting, 0) // If you move, you ain't collecting
-        }
+        if (entity is Player && location != lastLocation) setAttribute(entity, attributeIsCollecting, 0) // If you move, you ain't collecting
     }
 }
 
 /**
- * Global Tick class to randomize the walls consistently for everyone.
+ * The streams on the cave's nine walls, the same for everyone: three blue and three green. They move one after another,
+ * a tick apart, each to one of the three dry walls, and then all rest until the first has run its [CYCLE]. Their order
+ * is the world's own, drawn when it starts. This is OSRS's: 16 ticks a stream (its wiki; 5 steps of one tick and a pause
+ * of 11 as the Tears of Guthix Crowdsourcing plugin measures them).
  */
 class TearsOfGuthixGlobalTick : TickListener {
     companion object {
-        var ticks = 0
-        var globalWallState = intArrayOf(0, 0, 2, 1, 2, 1, 0, 0, 2, 1)
+        const val DRY = 0
+        const val BLUE = 1
+        const val GREEN = 2
+        const val CYCLE = 16
+        private const val REGION = 12948
+
         val allWalls = arrayOf(
                 // Blank
                 Location(0, 0, 0),
@@ -349,40 +400,47 @@ class TearsOfGuthixGlobalTick : TickListener {
                 Location(3261, 9517, 2),
                 Location(3258, 9514, 2),
         )
+        /** What runs down each of [allWalls]; the map's own streams to begin with. */
+        val globalWallState = intArrayOf(DRY, BLUE, DRY, DRY, GREEN, GREEN, BLUE, BLUE, DRY, GREEN)
+        /** The walls the streams are on, in the order they move. */
+        val streams: IntArray = globalWallState.indices.filter { globalWallState[it] != DRY }.shuffled().toIntArray()
+        private var clock = 0
+
+        /** One tick of the streams; true when one moved. */
+        fun step(): Boolean {
+            val turn = clock
+            clock = (clock + 1) % CYCLE
+            if (turn >= streams.size) return false
+            val from = streams[turn]
+            val to = (1 until allWalls.size).filter { globalWallState[it] == DRY }.random()
+            globalWallState[to] = globalWallState[from]
+            globalWallState[from] = DRY
+            streams[turn] = to
+            return true
+        }
+
+        fun sceneryFor(wall: Int, state: Int): Int = when (state) {
+            GREEN -> if (wall <= 5) Scenery.GREEN_TEARS_6662 else Scenery.GREEN_TEARS_6666
+            BLUE -> if (wall <= 5) Scenery.BLUE_TEARS_6661 else Scenery.BLUE_TEARS_6665
+            else -> if (wall <= 5) Scenery.ABSENCE_OF_TEARS_6663 else Scenery.ABSENCE_OF_TEARS_6667
+        }
+
+        /**
+         * Shows the streams. A wall is two objects: 6660 (type 0), which has no model but the option, and the stream
+         * (type 4), which is swapped here.
+         */
+        fun show() {
+            for (wall in 1 until allWalls.size) {
+                val at = allWalls[wall]
+                val stream = RegionManager.getObject(at.x, at.y, at.z, -1, 4) ?: continue
+                val id = sceneryFor(wall, globalWallState[wall])
+                if (stream.id != id) SceneryBuilder.replace(stream, stream.transform(id))
+            }
+        }
     }
 
     override fun tick() {
-        // Do this every 10 ticks.
-        if (ticks++ > 10) { ticks = 0 } else { return }
-        // Shuffle the walls
-        val wallStates = intArrayOf(0, 0, 0, 1, 1, 1, 2, 2, 2) // 0 is absent, 1 is blue, 2 is green
-        wallStates.shuffle()
-        globalWallState = intArrayOf(0) + wallStates
-
-        /*
-         * All walls have two objects:
-         * 1 - WEEPING_WALL_6660 (type 0) - No model, but holds the option "collect-from"
-         * 2 - BLUE/GREEN/ABSENT (type 4) - Model of the blue/green/absent waterfall.
-         * 6665, 6661, 6665 is blue on the north side
-         * 6662, 6666, 6662 is green on the south side
-         */
-        wallStates.forEachIndexed { index, state ->
-            val wallLocation = allWalls[index + 1]
-            val currentWaterfall = RegionManager.getObject(wallLocation.x, wallLocation.y, wallLocation.z, -1, 4) ?: return@forEachIndexed // this is impossible, but it may not be if the region gets unloaded?
-            val newWaterfallId = when (state) {
-                2 -> {
-                    if (index + 1 <= 5) Scenery.GREEN_TEARS_6662 else Scenery.GREEN_TEARS_6666
-                }
-                1 -> {
-                    if (index + 1 <= 5) Scenery.BLUE_TEARS_6661 else Scenery.BLUE_TEARS_6665
-                }
-                else -> {
-                    if (index + 1 <= 5) Scenery.ABSENCE_OF_TEARS_6663 else Scenery.ABSENCE_OF_TEARS_6667
-                }
-            }
-            if (currentWaterfall.id != newWaterfallId) {
-                SceneryBuilder.replace(currentWaterfall, currentWaterfall.transform(newWaterfallId))
-            }
-        }
+        if (!RegionManager.forId(REGION).isActive) return // nobody is there to see them
+        if (step()) show()
     }
 }

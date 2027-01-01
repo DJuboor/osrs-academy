@@ -28,7 +28,7 @@ class AgentToolsTest {
     }
 
     /** Fixtures need the world's own config key, and are refused on a world of the public worlds' group (Express's,
-     *  which Normal, Quest and Beta share) whatever it says. */
+     *  which Normal and Quest share) whatever it says. */
     @Test fun fixturesNeedTheConfigKeyAndNeverRunInThePublicWorldsGroup() {
         Assertions.assertTrue(Fixtures.allowed(true, "dev"))
         Assertions.assertFalse(Fixtures.allowed(false, "dev"))

@@ -28,6 +28,25 @@ class MusicTickTest {
         p.close()
     }
 
+    @Test fun anotherAreasTrackDoesNotWaitOutTheRest() {
+        val p = TestUtils.getMockPlayer("musicborder")
+        val session = p.session as MockSession
+        p.location = core.game.world.map.Location.create(3222, 3218, 0) // Lumbridge
+        p.zoneMonitor.updateLocation(p.location)
+        repeat(60) { GameWorld.ticks++; p.musicPlayer.tick() }
+        val lumbridge = p.musicPlayer.currentMusicId
+        p.musicPlayer.isPlaying = false // it ends as they walk into Varrock
+        core.net.packet.PacketWriteQueue.flush()
+        session.clear()
+        p.location = core.game.world.map.Location.create(3213, 3424, 0)
+        p.zoneMonitor.updateLocation(p.location)
+        repeat(core.game.node.entity.player.link.music.MusicPlayer.AREA_HOLD_TICKS + 1) { GameWorld.ticks++; p.musicPlayer.tick(); p.zoneMonitor.updateLocation(p.location) }
+        core.net.packet.PacketWriteQueue.flush()
+        assertEquals(1, session.getPacketsWithOpcode(4).size)
+        assertEquals(true, p.musicPlayer.currentMusicId != lumbridge)
+        p.close()
+    }
+
     @Test fun movingWhereATrackPlaysSendsItOnce() {
         val p = TestUtils.getMockPlayer("musicwalk")
         val session = p.session as MockSession

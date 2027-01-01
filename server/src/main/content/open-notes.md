@@ -27,12 +27,17 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 
 ## item: Korasi's sword and Disrupt
 
-- The source, The Void Stares Back, is not in this world: nothing gives the sword out (the owner's call). Its config is
-  634's bought copy (19784: Wield and Drop, 245,000), not the quest's (19780, Destroy).
+- The source, The Void Stares Back, is not in this world: the Void Knights sell the sword
+  (content.minigame.pestcontrol.KorasiReward), else nothing gives it out. Its config is 634's bought copy (19784: Wield
+  and Drop, 245,000), not the quest's (19780, Destroy).
 - Disrupt's spots: 1729 on the wielder and 1730 on each target, as 2011-era servers (Matrix) cast them; both are 530's
   own. The chain's reach (three squares from the one before) is a guess: the wiki says only "the closest enemies".
   Going through protection prayers, the hit also skips the spirit shields' cuts (KorasiSword.getFormattedHit).
-- Speed 5 ticks: the 2010 wiki's speed 6, the dragon longsword's, though its trivia calls the speed high.
+- Disrupt's sounds are 530's godsword special (3865) on the wielder and Saradomin magic impact (3853) on each target, as
+  Void, a build 634 server, plays them; 634's animation names none, so no cache settles it.
+- In a multi-combat area the half-of-max least is dropped: the wiki of July 2011 and October 2012 says so, that of
+  December 2010 gives the half only for single-way combat.
+- Speed 4 ticks: the 2010 wiki's speed 6 is a scimitar's on its scale, as its trivia says, and Jagex's 2011 file has 4.
 - The icon's zoom is 2050, not 634's 1744: 2050 draws it at the size of the wiki's October 2010 icon.
 
 ## skill/slayer: strykewyrms (desert, jungle, ice), the full slayer helmet
@@ -85,12 +90,11 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 - Guessed, no source: a deposit stands 2-5 minutes and lies collapsed 30-90 seconds; two ores at once on 1 in 4
   successes; a deposit's swing is rolled as a coal (30) or gold (40) rock, the remains' as a level-1 rock of 0.6; the
   remains crumble after 2 minutes; the camp's safe zone is x 3646-3659, y 5110-5123; the shoals hop among their 15
-  map places as other spots do; landings 3651,5122 and 3015,9831 (the rope down on 3014,9831: 575's 3012,9831 is solid rock in 530's map); the remains' messages.
+  map places as other spots do; landings 3651,5122 and 3015,9831; the remains' messages.
 - Fishing rates from the 2010 wiki's hourly figures (cavefish 40k XP an hour at 85, rocktail 192 hours 90-99 and 8-12
   minutes an inventory at 103), a roll every 5 ticks: chance 0.0-0.13 and -0.47-0.13 across 1-99.
 - Missing source: Farli's talk; the Living Rock music; the Slayer task (Kuradal); the starved ancient effigy drop;
   the creatures' charm tables (2010's charm template pages weren't kept).
-- 575's rope down (45077) has no option; ours (62002) has "Climb", as the 2010 wiki has players climb it.
 - Textures 530 lacks (the creatures', deposits' and living minerals' rock, 710, is grey and drawn in each face's own
   brown) are dropped and the face keeps its own colour: the models match the wiki's pictures in colour, without the
   rock grain. The six fish are 575's models byte for byte; their icons are as much darker than the wiki's as our
@@ -166,7 +170,7 @@ tiles checked against the map, and the rest kept as a comment block in each feat
   the gate (MonkeyMadnessListeners' BAMBOO_GATE), which is what the shout did.
 - Awowogei's stuffed snake on the long rock: the cache names the rock's varbit 1857 the cooking snake's state, with
   three forms besides the bare rock, and the OSRS guide says only that "there will be an animation when you try to cook
-  it". Which form is raw, cooked or burnt is read from their colours (RfdAwowogei.SNAKE_VARBIT) and is a Beta check; how
+  it". Which form is raw, cooked or burnt is read from their colours (RfdAwowogei.SNAKE_VARBIT) and is yet to be seen in play; how
   long each shows has no source (the cook's 4 ticks, then 3).
 
 ## area/trollheim: the generals out of melee reach

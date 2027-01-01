@@ -3,7 +3,7 @@ name gets the same pages in its own terms, by three settings the wiki's image is
 
   SITE_NAME=<name>   web.name: the server's name in place of "OSRS Academy" (named)
   ONE_WORLD=1        the server runs a single world at 2009's rates: the pages speak of that world alone, with no word of
-                     Express, Quest, Beta or the presets (one_world)
+                     Express, Quest or the presets (one_world)
   HOLIDAY_SEASONS=1  defaults.holiday_seasons: Halloween, Christmas and Easter run as yearly events, which have pages of
                      their own
 
@@ -78,7 +78,7 @@ def named(text: str, name: str = NAME) -> str:
 # ---- a server with one world ----
 
 # The pages about the other worlds: a link to one goes to the page about this world
-OTHER_WORLDS = {"Beta", "World presets", "Presets", "Preset", "Game speed", "2009 rates preset", "Authentic preset", "Classic preset", "Express preset",
+OTHER_WORLDS = {"World presets", "Presets", "Preset", "Game speed", "2009 rates preset", "Authentic preset", "Classic preset", "Express preset",
                 "Research preset"}
 upper = lambda m: m[1] + m[2].upper()
 # In a sentence, what sets the worlds' figures side by side or tells of Express alone: the single world's (2009's) stays

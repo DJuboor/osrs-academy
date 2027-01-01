@@ -127,7 +127,7 @@ class SkillingRingTest {
         state.points = SkillingUnlock.RING_BLING.cost
         SkillingUnlock.RING_BLING.buy(player)
         Assertions.assertEquals(0, state.points)
-        Assertions.assertTrue(Capability.RING_BLING.has(player), "one unlock, the Slayer masters' too")
+        Assertions.assertFalse(Capability.RING_BLING.has(player), "the ring of slaying is the Slayer masters' to teach")
         use(SkillingRing.GEM)
         Assertions.assertEquals(listOf(1, 1, 1), listOf(SkillingRing.ETERNAL, SkillingGem.ID, Items.ENCHANTED_GEM_4155).map(::count))
         use(SkillingGem.ID)

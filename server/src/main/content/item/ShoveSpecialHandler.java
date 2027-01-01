@@ -116,6 +116,9 @@ public final class ShoveSpecialHandler extends MeleeSwingHandler implements Plug
 
 	@Override
 	public void visualizeImpact(Entity entity, Entity victim, BattleState state) {
+		if (!(victim instanceof Player)) { // academy: a monster flinches, as in OSRS (a player shows the stun's own animation)
+			victim.animate(victim.getProperties().getDefenceAnimation());
+		}
 	}
 
 	@Override

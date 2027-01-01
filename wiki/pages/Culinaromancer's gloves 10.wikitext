@@ -1,0 +1,49 @@
+{{redirect3|Dark gloves|For the gloves made from dark kebbit fur, see [[Gloves of silence]]}}
+
+{{Infobox Item 
+|name=Gloves
+|AKA=Dark gloves, barrows gloves, RFD gloves
+|image=[[Image:Barrows gloves.png|Barrows gloves]]
+|members=Yes
+|quest=Yes - [[Recipe for Disaster]]
+|tradable=No
+|equipable=Yes
+|stackable=No
+|high= 60&nbsp;000
+|low= 40&nbsp;000
+|destroy=Drop
+|store= 130,000
+|seller=Culinaromancer's Chest
+|examine=A pair of very nice gloves.
+|weight= 0
+}}
+'''Barrows gloves''', simply called '''Gloves''' in game, are special [[metal gloves]] that can be bought from the [[Culinaromancer's Chest]] for 130,000 [[coins]] after full completion of the [[Recipe for Disaster]] quest. They look similar to [[barrows equipment|barrows armour]], hence their name, but they ''cannot'' be obtained from the [[Barrows]] minigame. These are untradeable, and are considered the best combat-based gloves in the game as they give the highest attack for all 5 combat bonuses. They also give the highest strength bonus of any non-weapon item in the game. Only [[Dragon gauntlets]] have higher melee and ranged defence, and only [[Black d'hide vamb|Black]] and [[Third age vambraces]] have higher mage defence.
+
+There is a debate over the real name, as they are merely called 'Gloves' in the game.  Many players think that they look similar to [[barrows equipment]], since their colour is identical to the platebodies, platelegs, and helmets of [[Dharok]], [[Guthan]], and [[Torag]]. They are generally known as barrows gloves, even though '''they do ''NOT'' need 70 [[Defense]] to wield'''. Some players still refer to them as 'dark gloves'. ''As with all [[Glove]]-based equipment, this item '''cannot''' be made using the [[Smithing]] [[skill]].''
+
+{|
+|{{Template:Infobox_Bonuses|
+| astab  = +12
+| aslash = +12
+| acrush = +12
+| amagic = +6
+| arange = +12
+| dstab  = +12
+| dslash = +12
+| dcrush = +12
+| dmagic = +6
+| drange = +12
+| dsummon = +6
+| str    = +12
+| prayer = 0
+}}
+|[[Image:Gloves_barrows.png|frame|left|A player wearing Gloves]]
+|}
+
+{{Metal (item)|item=gloves|group=Metal gloves|dragon=yes|barrows=yes|basic=yes}}
+
+[[Category:Armour]]
+[[Category:Equipment]]
+[[Category:Gloves]]
+[[Category:Magic armour]]
+[[Category:Ranged armour]]

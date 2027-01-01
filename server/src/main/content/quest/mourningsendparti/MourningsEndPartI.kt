@@ -25,6 +25,7 @@ class MourningsEndPartI : Quest(Quests.MOURNINGS_END_PART_I, 91, 90, 2, VARP, 0,
     companion object {
         const val VARP = 517
         const val VARP_COMPLETE = 9
+        const val VARP_LAST = 7        // the quest list shows more than this as complete
 
         const val STARTED = 1          // Eluned agreed to take you to Lletya
         const val IN_LLETYA = 2        // in Lletya: speak to Arianwyn
@@ -254,7 +255,7 @@ class MourningsEndPartI : Quest(Quests.MOURNINGS_END_PART_I, 91, 90, 2, VARP, 0,
 
     override fun updateVarps(player: Player) {
         val stage = stage(player)
-        setVarp(player, VARP, if (stage >= COMPLETE) VARP_COMPLETE else stage, true)
+        setVarp(player, VARP, if (stage >= COMPLETE) VARP_COMPLETE else minOf(stage, VARP_LAST), true)
         if (stage >= IN_LLETYA) setVarbit(player, VB_ELUNED, 1, true)
     }
 

@@ -51,7 +51,9 @@ class ThievingListeners : InteractionListener {
     override fun defineListeners() {
 
         on(IntType.NPC,"pickpocket","pick-pocket"){ player, node ->
-            val pickpocketData = Pickpockets.forID(node.id) ?: return@on false
+            // academy: someone who stands in the world as a shell is the form the player sees (Pollnivneach's bandits and thugs)
+            val mark = if (Pickpockets.forID(node.id) != null) node.id else node.asNpc().getShownNPC(player).id
+            val pickpocketData = Pickpockets.forID(mark) ?: return@on false
             if (!content.skill.RichPickings.mayUse(player, node)) return@on true // academy: a rich mark is its finder's
 
             if(player.inCombat()){
@@ -64,13 +66,14 @@ class ThievingListeners : InteractionListener {
                 return@on true
             }
 
-            if(!pickpocketData.table.canRoll(player)){
+            val table = OsrsPickpockets.table(pickpocketData, player)
+            if(!table.canRoll(player)){
                 player.sendMessage("You don't have enough inventory space to do that.")
                 return@on true
             }
 
             player.animator.animate(PICKPOCKET_ANIM)
-            val effectiveTable = pickpocketData.table.excluding(*TreasureTrailManager.getInstance(player).heldSlots())
+            val effectiveTable = table.excluding(*TreasureTrailManager.getInstance(player).heldSlots())
             val lootTable = pickpocketRoll(player, pickpocketData.low, pickpocketData.high, effectiveTable)
             if(lootTable == null){
                 node.asNpc().face(player)
@@ -82,10 +85,10 @@ class ThievingListeners : InteractionListener {
 
                 playHurtAudio(player, 20)
 
-                stun(player, pickpocketData.stunTime)
-                content.system.ContainerLoot.caught(player, node.asNpc(), pickpocketData.stunTime)
+                stun(player, pickpocketData.caught)
+                content.system.ContainerLoot.caught(player, node.asNpc(), pickpocketData.caught)
 
-                player.impactHandler.manualHit(node.asNpc(),RandomFunction.random(pickpocketData.stunDamageMin,pickpocketData.stunDamageMax),ImpactHandler.HitsplatType.NORMAL)
+                player.impactHandler.manualHit(node.asNpc(),RandomFunction.random(pickpocketData.stunDamageMin,pickpocketData.stunDamageMax + 1),ImpactHandler.HitsplatType.NORMAL)
 
                 node.asNpc().face(null)
             } else {
@@ -93,12 +96,12 @@ class ThievingListeners : InteractionListener {
                 player.lock(2)
                 content.activity.courtcases.CourtCases.pickpocket(player, pickpocketData)?.let { lootTable.add(it) } // academy: Court Cases' summons (2010)
                 content.minigame.roguesden.RoguesDen.doubleLoot(player, lootTable) // academy: rogue equipment doubles the haul (15% a piece worn, always with all five)
-                lootTable.forEach { if (!content.skill.slayer.GearPickup.seed(player, it)) player.inventory.add(it) } // academy: seeds into the Master's seed box
+                lootTable.forEach { if (!content.skill.slayer.GearPickup.seed(player, it) && !content.skill.Satchel.stolen(player, content.skill.Kind.PICKPOCKET, mark, it)) player.inventory.add(it) } // academy: seeds into the Master's seed box, a task's haul to the bank with the Skilling master's satchel
                 platform.market.CoinFlow.into(player, "thieving", lootTable.filter { it.id == 995 }.sumOf { it.amount.toLong() }) // academy: coins into the people
                 content.system.ContainerLoot.pickpocket(player, node.asNpc(), lootTable) // academy: the client's Loot Tracker records it under the NPC
                 player.skills.addExperience(Skills.THIEVING,pickpocketData.experience)
                 content.skill.RichPickings.haul(player, content.skill.Kind.PICKPOCKET, pickpocketData.experience, *lootTable.toTypedArray()) // academy: a Rich pickings bumper, when the mark had no room
-                content.skill.SkillingTasks.gathered(player, content.skill.Kind.PICKPOCKET, node.id, 1, node) // academy: the Skilling master's task
+                content.skill.SkillingTasks.gathered(player, content.skill.Kind.PICKPOCKET, mark, 1, node) // academy: the Skilling master's task
             }
 
             return@on true

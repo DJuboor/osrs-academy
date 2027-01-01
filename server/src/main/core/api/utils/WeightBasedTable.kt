@@ -2,7 +2,7 @@ package core.api.utils
 
 import core.cache.def.impl.ItemDefinition
 import content.clue.ClueLevel
-import content.clue.ClueScrollPlugin
+import content.clue.ScrollBoxes
 import content.data.tables.RareDropTable
 import content.data.tables.CELEMinorTable
 import content.data.tables.UncommonSeedDropTable
@@ -96,9 +96,9 @@ open class WeightBasedTable : ArrayList<WeightedItem>() {
         val safeItems = ArrayList<Item>()
         for (e in weightedItems) {
             val safeItem = when (e.id) {
-                SLOT_CLUE_EASY -> ClueScrollPlugin.getClue(ClueLevel.EASY)
-                SLOT_CLUE_MEDIUM -> ClueScrollPlugin.getClue(ClueLevel.MEDIUM)
-                SLOT_CLUE_HARD -> ClueScrollPlugin.getClue(ClueLevel.HARD)
+                SLOT_CLUE_EASY -> ScrollBoxes.box(ClueLevel.EASY)
+                SLOT_CLUE_MEDIUM -> ScrollBoxes.box(ClueLevel.MEDIUM)
+                SLOT_CLUE_HARD -> ScrollBoxes.box(ClueLevel.HARD)
                 SLOT_RDT -> RareDropTable.retrieve(receiver)
                 SLOT_CELEDT -> CELEMinorTable.retrieve()
                 SLOT_USDT -> UncommonSeedDropTable.retrieve()

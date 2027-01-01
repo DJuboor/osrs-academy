@@ -1009,6 +1009,8 @@ object KalphiteKing {
             lair(self)?.killed()
         }
 
+        override val lootsEachPlayer get() = true
+
         override fun onDropTableRolled(self: NPC, killer: Entity, drops: ArrayList<Item>) {
             lair(self)?.loot(self, killer, drops) ?: drops.clear()
         }

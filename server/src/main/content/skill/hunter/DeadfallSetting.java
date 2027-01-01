@@ -59,7 +59,7 @@ public final class DeadfallSetting extends TrapSetting {
 	@Override
 	public boolean clear(TrapWrapper wrapper, int type) {
 		if (super.clear(wrapper, type)) {
-			SceneryBuilder.add(wrapper.getObject().transform(getNodeForObjectId(wrapper.isCaught() ? wrapper.getOriginalId() : wrapper.getObject().getId())));
+			SceneryBuilder.add(wrapper.getObject().transform(getNodeForObjectId(wrapper.getOriginalId()) /* academy: while it falls it is neither set nor caught */));
 			return true;
 		}
 		return false;
@@ -124,7 +124,8 @@ public final class DeadfallSetting extends TrapSetting {
 
 	@Override
 	public boolean exceedsLimit(Player player) {
-		return HunterManager.getInstance(player).getTrapAmount() > 0;
+		HunterManager manager = HunterManager.getInstance(player);
+		return manager.getTraps().stream().anyMatch(t -> t.getType() == Traps.DEAD_FALL); // academy: one deadfall, beside other traps
 	}
 
 	/**

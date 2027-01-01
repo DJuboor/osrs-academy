@@ -178,12 +178,17 @@ public final class FalconryActivityPlugin extends ActivityPlugin {
 					return true;
 				}
 				npc.clear();
+				core.game.node.entity.npc.NPC prey = npc.getAttribute("falcon:prey"); // academy
+				if (prey != null) {
+					HunterPace.backIn(prey, HunterPace.KEBBIT_BACK);
+				}
 				HintIconManager.removeHintIcon(player, 1);
 				final FalconCatch falconCatch = npc.getAttribute("falcon:catch");
 				player.getSkills().addExperience(Skills.HUNTER, falconCatch.getExperience(), true);
 				player.getPacketDispatch().sendMessage("You retrieve the falcon as well as the fur of the dead kebbit.");
 				player.getInventory().add(falconCatch.getItem());
 				player.getInventory().add(BONES);
+				content.skill.LikeSlayer.caught(player, falconCatch.getNpc(), falconCatch.getExperience(), falconCatch.getItem()); // academy: the Skilling master's task
 				if (player.getEquipment().remove(GLOVE)) {
 					player.getEquipment().add(FALCON, true, false);
 				} else {

@@ -20,7 +20,7 @@ import java.io.File
  * (data/academy/states/<name>.json). Never on a world of the public worlds' account group, whatever its config says (rule M6).
  */
 object Fixtures {
-    /** The account group real characters live in: Express's, which Normal, Quest and Beta share (deploy/config.py names each
+    /** The account group real characters live in: Express's, which Normal and Quest share (deploy/config.py names each
      * world's group after the world unless the config gives it another; a world sharing it can't have fixtures either). */
     const val PROD_GROUP = "express"
 
@@ -44,25 +44,19 @@ object Fixtures {
     }.flatMap { if (it.definition.isStackable || it.amount <= 1) listOf(it) else List(it.amount) { _ -> Item(it.id, 1) } } // unstackables one a slot
 
     /** Applies a setup on the game thread; returns what changed. */
-    fun setup(p: Player, s: Map<String, Any?>, arenaCharacter: Boolean = false, seat: Boolean = false, kit: Boolean = false, test: Boolean = false, member: Boolean = false): List<String> {
+    fun setup(p: Player, s: Map<String, Any?>, arenaCharacter: Boolean = false, seat: Boolean = false, kit: Boolean = false, member: Boolean = false): List<String> {
         // Off a fixtures world, two narrow exceptions: on a world with world.rl_arena the RL arena's own characters, and
         // there or on a world with world.ladder [seat]: a person who chose to fight the arena's champion in its task's kit
         // or a Ladder match's side, whose own state platform.rl.Seat.take has kept (a saved attribute) and puts back when
         // the duel ends. No other caller passes seat, and it holds only for a player Seat has seated. A third on the Questing world: [kit], a
         // quest speedrun's start state, for the player content.minigame.questing.Questing is setting up and no other.
-        // A fourth on Beta: [test], a manual test's setup, for the player platform.beta.Beta is setting up (its Beta
-        // character, kept whole first and put back after: rule M6's exception). A fifth on any world:
+        // A fourth on any world:
         // [member], a Group Finder RL member, the world's own character content.system.groupfinder.RlMembers runs.
         val questKit = kit && content.minigame.questing.Questing.on && content.minigame.questing.Questing.kitting === p
-        val betaTest = test && platform.beta.Beta.on && platform.beta.Beta.staging === p
         val groupMember = member && content.system.groupfinder.RlMembers.runs.values.any { it.player === p }
-        // can't die for the test's length (a boss fight to watch, not to win); Beta keeps the flag in
-        // its Run, so it ends with the test or a logout, and no other world's setup takes it
-        if (s["invulnerable"] == true && !betaTest) throw ToolError("invulnerable is for a Beta test's setup only")
-        if (!questKit && !betaTest && !groupMember && !(arena && arenaCharacter) && !((arena || platform.live.Ladder.on) && seat && platform.rl.Seat.seated(p))) check()
+        if (!questKit && !groupMember && !(arena && arenaCharacter) && !((arena || platform.live.Ladder.on) && seat && platform.rl.Seat.seated(p))) check()
         platform.live.EconomyWatch.look(p) // what it brings is marked as a tool's on the staff's Economy tab
         val done = ArrayList<String>()
-        if (s["invulnerable"] == true) done.add("invulnerable for the test")
         (s["stats"] as? Map<*, *>)?.forEach { (k, v) ->
             val i = Skills.SKILL_NAME.indexOfFirst { it.equals(k.toString(), true) }
             if (i < 0) throw ToolError("no skill \"$k\"")
@@ -287,7 +281,7 @@ object Fixtures {
     /** Writes [guide] (a guide's JSON, as an object or its text) as [player]'s draft for [quest], or removes the draft when null; returns the slug. */
     fun guideDraft(player: String, quest: String, guide: Any?): String {
         check()
-        val slug = QuestHelper.named(quest).second
+        val slug = QuestHelper.named(quest).second.substringBefore('#') // a part is written with its whole guide
         if (slug.isEmpty()) throw ToolError("quest names the guide: a quest's or an activity's name")
         val f = QuestHelper.draftFile(player, slug)
         if (guide == null) { f.delete(); return slug }

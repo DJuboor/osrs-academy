@@ -425,7 +425,7 @@ class HolidaySeasonsTest {
             Holiday.state(p).earned.addAll(Seasons.SETS[Season.CHRISTMAS]!!) // what the save says, read after the login listeners
             TestUtils.advanceTicks(3, false)
             messages(p).let {
-                assertTrue(it.contains("Happy Holidays! The Christmas event is on until Dec 31"), it)
+                assertTrue(it.contains("Happy Holidays! Train any skill to earn presents until Dec 31."), it)
                 assertFalse(it.contains("You can now claim"), "told once, not at every login")
             }
         }
@@ -447,6 +447,20 @@ class HolidaySeasonsTest {
             for (i in 1..90) { TestUtils.advanceTicks(1, false); if (amountInInventory(p, Items.SNOWBALL_11951) > 0) break }
             assertEquals(1, amountInInventory(p, Items.SNOWBALL_11951))
             frost.terminate()
+        }
+    }
+
+    /** With no free tile found around the player, a visitor that looks for one stands on theirs. */
+    @Test fun aVisitorComesWhereNoTileAroundIsFree() {
+        Seasons.day = dec
+        person("hs-cramped").use { p ->
+            p.location = Location(3255, 3290, 0).transform(6400, 0, 0) // no map there: no path ends
+            for (event in listOf(HolidayRandomEvents.SANTA, HolidayRandomEvents.JACK_FROST)) {
+                val npc = event.npc.create(p)
+                npc.init()
+                assertEquals(p.location, npc.location, event.name)
+                npc.terminate()
+            }
         }
     }
 

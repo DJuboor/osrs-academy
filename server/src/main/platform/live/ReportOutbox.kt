@@ -18,8 +18,8 @@ import javax.imageio.ImageWriteParam
  * Every world's bug reports (the worlds file nothing on GitHub; [BugReports.file] writes here). Each
  * is one zip of the report's files, data/reports/<id>.zip (written beside it first, then renamed), which
  * deploy/host/reports.sh moves every five minutes to config.yaml's reports_s3 as <reports_s3>/<world>/<id>.zip, where the
- * bucket's lifecycle drops it after 90 days. Beta's test results wait here too (test-<issue>-<stamp>.zip:
- * platform.beta.Beta). `just bugs inbox` lists them, `just bugs pull <id>` pulls one, `just bugs promote <id>` files it
+ * bucket's lifecycle drops it after 90 days.
+ * `just bugs inbox` lists them, `just bugs pull <id>` pulls one, `just bugs promote <id>` files it
  * as an issue from the developer's machine. Off only when the world's REPORTS_OUTBOX is 0.
  *
  * The caps, so a flood costs little: an account or an address files at most [PER_DAY] a day, or any number on a test world ([capped]); the

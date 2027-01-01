@@ -15,6 +15,7 @@ import core.game.node.entity.npc.NPC
  * - Routes dialogue interactions to appropriate dialogue files
  */
 class KissTheFrogNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(KissTheFrogUtils.FROG_HERALD) {
+    override val waits get() = true // academy
 
     private val companionFrogs = mutableListOf<NPC>()
     private var royalFrog: NPC? = null
@@ -106,7 +107,7 @@ class KissTheFrogNPC(override var loot: WeightBasedTable? = null) : RandomEventN
     }
 
     private fun sendEscalatingPhrases() {
-        if (currentPhraseIndex >= KissTheFrogUtils.HERALD_PHRASES.size) return
+        if (currentPhraseIndex >= KissTheFrogUtils.HERALD_PHRASES.size - (if (quiet) 2 else 0)) return // academy: no threats it won't keep
         if (getWorldTicks() <= lastPhraseTime + KissTheFrogUtils.PHRASE_INTERVAL) return
 
         sendChat(KissTheFrogUtils.getFormattedPhrase(player, currentPhraseIndex))

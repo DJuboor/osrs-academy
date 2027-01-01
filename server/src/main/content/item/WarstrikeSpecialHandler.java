@@ -2,6 +2,7 @@ package content.item;
 
 import core.game.node.entity.skill.Skills;
 import core.game.node.entity.Entity;
+import core.game.node.entity.combat.equipment.WeaponInterface;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.CombatStyle;
 import core.game.node.entity.combat.MeleeSwingHandler;
@@ -50,6 +51,12 @@ public final class WarstrikeSpecialHandler extends MeleeSwingHandler implements 
 		return this;
 	}
 
+	/** academy: rolled against the target's slash defence in any style, as in OSRS. */
+	@Override
+	protected int defenceStyle(Entity attacker) {
+		return WeaponInterface.BONUS_SLASH;
+	}
+
 	@Override
 	public int swing(Entity entity, Entity victim, BattleState state) {
 		if (!((Player) entity).getSettings().drainSpecial(SPECIAL_ENERGY)) {
@@ -61,15 +68,16 @@ public final class WarstrikeSpecialHandler extends MeleeSwingHandler implements 
 			hit = RandomFunction.random((int) (calculateHit(entity, victim, 1.1) * 1.1) + 1);
 		}
 		state.setEstimatedHit(hit);
-		if (victim instanceof Player) {
+		if (hit > 0 && victim instanceof Player) {
 			((Player) victim).getPacketDispatch().sendMessage("You have been drained.");
 		}
 		int left = -victim.getSkills().updateLevel(Skills.DEFENCE, -hit, 0);
 		if (left > 0) {
 			left = -victim.getSkills().updateLevel(Skills.STRENGTH, -left, 0);
 			if (left > 0) {
-				left = (int) -(victim.getSkills().getPrayerPoints() + left);
+				int prayer = (int) Math.ceil(victim.getSkills().getPrayerPoints());
 				victim.getSkills().decrementPrayerPoints(left);
+				left -= prayer; // academy: what prayer couldn't take goes on to the next stat (the sum was negated, which gave the victim prayer)
 				if (left > 0) {
 					left = -victim.getSkills().updateLevel(Skills.ATTACK, -left, 0);
 					if (left > 0) {
@@ -85,7 +93,7 @@ public final class WarstrikeSpecialHandler extends MeleeSwingHandler implements 
 
 	@Override
 	public void visualize(Entity entity, Entity victim, BattleState state) {
-		playGlobalAudio(entity.getLocation(), Sounds.GODWARS_SARADOMIN_MAGIC_CASTANDFIRE_3834);
+		playGlobalAudio(entity.getLocation(), Sounds.GODWARS_GODSWORD_SPECIAL_ATTACK_3865);
 		entity.visualize(ANIMATION, GRAPHIC);
 	}
 }

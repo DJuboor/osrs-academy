@@ -1,6 +1,7 @@
 package content.item;
 
 import core.game.node.entity.Entity;
+import core.game.node.entity.combat.equipment.WeaponInterface;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.CombatStyle;
 import core.game.node.entity.combat.MeleeSwingHandler;
@@ -49,6 +50,12 @@ public final class AncientMaceSpecialHandler extends MeleeSwingHandler implement
 		return this;
 	}
 
+	/** academy: rolled against the target's crush defence in any style, as in OSRS. */
+	@Override
+	protected int defenceStyle(Entity attacker) {
+		return WeaponInterface.BONUS_CRUSH;
+	}
+
 	@Override
 	public int swing(Entity entity, Entity victim, BattleState state) {
 		if (!((Player) entity).getSettings().drainSpecial(SPECIAL_ENERGY)) {
@@ -56,11 +63,11 @@ public final class AncientMaceSpecialHandler extends MeleeSwingHandler implement
 		}
         state.setStyle(CombatStyle.MELEE);
 		int hit = 0;
-		if (isAccurateImpact(entity, victim, CombatStyle.MELEE, 1.1, 0.98)) {
+		if (isAccurateImpact(entity, victim, CombatStyle.MELEE)) {
 			hit = RandomFunction.random(calculateHit(entity, victim, 1) + 1);
-			if (entity.getSkills().getPrayerPoints() < entity.getSkills().getStaticLevel(5)) {
-				entity.getSkills().setPrayerPoints(entity.getSkills().getPrayerPoints() + hit);
-			}
+			// academy: OSRS's: above the Prayer level too, by this hit at most
+			double prayer = entity.getSkills().getPrayerPoints();
+			entity.getSkills().setPrayerPoints(Math.max(prayer, Math.min(prayer + hit, entity.getSkills().getStaticLevel(5) + hit)));
 			victim.getSkills().decrementPrayerPoints(hit);
 		}
 		state.setEstimatedHit(hit);

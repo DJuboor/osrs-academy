@@ -244,7 +244,7 @@ public final class MusicPlayer {
 	 * academy: how an area's music changes, as OSRS's does rather than at every step over a map square's edge. A new
 	 * area's track takes over once the player has been in it [AREA_HOLD_TICKS] (walking back and forth over a border
 	 * no longer swaps the music each time, each swap starting a track over); a track that ended rests [REST_TICKS]
-	 * before an area plays again, rather than 0 to 12 seconds by the world's clock.
+	 * before it plays again, rather than 0 to 12 seconds by the world's clock.
 	 */
 	public static final int AREA_HOLD_TICKS = 5;
 	public static final int REST_TICKS = 25;
@@ -261,7 +261,7 @@ public final class MusicPlayer {
 
 	/**
 	 * academy: an area's track (a region, a music zone, the default where none plays): it takes over after
-	 * [AREA_HOLD_TICKS] in the area, or once a track that ended has rested; the first after login plays at once.
+	 * [AREA_HOLD_TICKS] in the area, or once it has rested when it is the one that ended; the first after login plays at once.
 	 */
 	public void playArea(MusicEntry entry) {
 		if (entry == null || areaMusicOff) {
@@ -280,12 +280,12 @@ public final class MusicPlayer {
 		}
 	}
 
-	/** academy: the waiting area track's time has come: after its hold while a track plays, after the rest once none does. */
+	/** academy: the waiting area track's time has come: after its hold in the area, or after the rest when it is the one that just ended. */
 	boolean pendingDue(int now) {
 		if (pendingArea == null) {
 			return false;
 		}
-		if (!playing) {
+		if (!playing && pendingArea.getId() == currentMusicId) {
 			return now - endedAt >= REST_TICKS;
 		}
 		return now - pendingSince >= AREA_HOLD_TICKS;

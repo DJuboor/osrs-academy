@@ -19,8 +19,15 @@ import org.rs09.consts.NPCs
  * seven are had. Mandatory: logging out puts the player back where they were and logging in brings them back.
  */
 class GravediggerNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.LEO_3508) {
+    // academy: what it asks where random events can be refused ([OptionalEvents])
+    override val ask get() = EventAsk("Can you come and help me, @name? I've got a problem with some graves.", "Okay, I'll help with your graves.", "Sorry, I'm busy.", OptionalEvents.PLEAS)
+
     override fun init() {
         super.init()
+        if (!quiet) carryOff()
+    }
+
+    override fun carryOff() {
         sendChat("Hey, ${player.username}, come with me, I need a hand!") // https://www.youtube.com/watch?v=qkS-DqfrCDA
         RandomEventInstance.makeMandatory(player, RandomEvents.GRAVEDIGGER)
         val dest = enter(player)
@@ -59,24 +66,21 @@ class GravediggerNPC(override var loot: WeightBasedTable? = null) : RandomEventN
         /** Called after the player is back where Leo found them. */
         fun reward(player: Player) {
             for (id in COFFINS) player.inventory.remove(Item(id, amountInInventory(player, id)))
-            val missing = ArrayList<() -> Unit>()
-            for (piece in OUTFIT) {
-                if (!hasAnItem(player, piece).exists()) missing.add {
+            val pieces = OUTFIT.filter { !hasAnItem(player, it).exists() }.shuffled()
+            val emotes = arrayOf(Emotes.ZOMBIE_WALK, Emotes.ZOMBIE_DANCE).filter { !player.emoteManager.isUnlocked(it) }
+            val pick = if (pieces.isEmpty() && emotes.isEmpty()) -1 else (0 until pieces.size + emotes.size).random()
+            if (pick < 0) {
+                val given = OsrsRewards.outfitComplete(player)
+                sendMessage(player, "Leo has given you $given.")
+            } else if (pick < pieces.size) {
+                for (piece in pieces.take(2)) { // OSRS: two parts of the outfit
                     addItemOrDrop(player, piece)
                     sendMessage(player, "Leo has given you a ${getItemName(piece).lowercase()}.")
                 }
-            }
-            for (emote in arrayOf(Emotes.ZOMBIE_WALK, Emotes.ZOMBIE_DANCE)) {
-                if (!player.emoteManager.isUnlocked(emote)) missing.add {
-                    player.emoteManager.unlock(emote)
-                    sendMessage(player, "You have unlocked the ${if (emote == Emotes.ZOMBIE_WALK) "Zombie Walk" else "Zombie Dance"} emote!")
-                }
-            }
-            if (missing.isEmpty()) {
-                platform.market.CoinFlow.pay(player, "random_events", 500)
-                sendMessage(player, "Leo has given you 500 coins.")
             } else {
-                missing.random().invoke()
+                val emote = emotes[pick - pieces.size]
+                player.emoteManager.unlock(emote)
+                sendMessage(player, "You have unlocked the ${if (emote == Emotes.ZOMBIE_WALK) "Zombie Walk" else "Zombie Dance"} emote!")
             }
             cleanup(player)
         }

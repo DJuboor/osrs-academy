@@ -131,10 +131,10 @@ def test_add_takes_the_next_id_with_its_roles_defaults_and_starts_it_from_the_im
 def test_a_failed_add_leaves_nothing_behind(host):
     agent, run, data = host
     (data / "config.json").write_text(json.dumps({"host": "box", "data_dir": str(data), "worlds": {"dev": {"id": 7}}}))
-    # Given no Express, a Beta world (on Express's accounts) cannot be made
-    answer = ask(agent, op="add", role="beta", preset="express")
+    # Given no Express, a Quest world (on Express's accounts) cannot be made
+    answer = ask(agent, op="add", role="quest", preset="express")
     assert answer["ok"] is False and "saves: own" in answer["why"]
-    assert json.loads((data / "worlds.json").read_text()) == {} and not (data / "beta8").exists()
+    assert json.loads((data / "worlds.json").read_text()) == {} and not (data / "quest8").exists()
 
 
 def test_stop_and_start_take_an_added_world_out_of_the_config_and_back(host):

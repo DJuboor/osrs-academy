@@ -256,6 +256,7 @@ object Agents {
         if (Repository.getPlayerByName(key) != null) throw IllegalStateException("$key is already online (a client or another agent has this player)")
         val agent = Agent(key, caller = caller) // a player's own AI's login is its caller's address's ([caller]); the operator's, "agent"
         agent.byWorld = password == platform.rl.Env.PASSWORD // the RL environment's and the Ladder's characters
+        agent.playersOwn = staff // only a player's own AI logs in with it
         agent.skipTutorial = skipTutorial
         agent.password = password
         val details = PlayerDetails(key)
@@ -391,7 +392,7 @@ class AgentLayer : TickListener, StartupListener {
                 Agents.onGame {
                     val p = Repository.getPlayerByName(q["player"] ?: "") ?: return@onGame mapOf("error" to "not online")
                     val quest = q["quest"]
-                    if (quest.isNullOrBlank()) QuestHelper.list(p) else QuestHelper.helper(p, quest)
+                    if (quest.isNullOrBlank()) QuestHelper.list(p, parts = true) else QuestHelper.helper(p, quest)
                 }.get(5, java.util.concurrent.TimeUnit.SECONDS)
             } catch (e: Exception) {
                 mapOf("error" to (e.cause?.message ?: e.message))
@@ -434,6 +435,8 @@ class Agent(val name: String, val live: Boolean = false, caller: String? = null)
     /** The world's own character (the RL environment's, the wall's champions, the Ladder's anchors: logged in with its RL
      *  password), never logged out for want of calls ([Agents.IDLE_MS]). */
     @Volatile var byWorld = false
+    /** Logged in by its player's own AI (PlayerMcp.login), so it stands for a person: Global takes it in. */
+    @Volatile var playersOwn = false
     /** When a tool call last named its character (Agents.called). */
     @Volatile var calledAt = System.currentTimeMillis()
     /** Its ticks idle and acting (the Fleet view's idle bars). */

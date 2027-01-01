@@ -7,6 +7,7 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
+import core.game.world.update.flag.context.Graphics
 import org.rs09.consts.Items
 
 /**
@@ -50,7 +51,11 @@ object FeudFights {
 
     /** The Menaphite Leader vanishes once his man is down (the cache's second leader, 1900, shows for that moment). */
     fun leaderLeaves(p: Player) {
-        FeudHooks.nearest(p, "Menaphite Leader")?.let { sendGraphics(86, it.location) }
+        val leader = FeudHooks.nearest(p, "Menaphite Leader") ?: return
+        leader.graphics(Graphics(111, 92)) // teleport_casting
+        animate(leader, 714) // human_castteleport
+        playAudio(p, 200) // teleport_all
+        runWorldTask(3) { if (leader.isActive) animate(leader, -1) } // the next player's leader stands there
     }
 
     fun owner(npc: NPC): Player? = getAttribute<Player?>(npc, ATTR_OWNER, null)

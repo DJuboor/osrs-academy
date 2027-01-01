@@ -20890,5 +20890,49 @@
   {
     "examine": "A magical crystal imbued with runes.",
     "ids": "51434,51435,51436"
+  },
+  {
+    "examine": "It's a gate.",
+    "ids": "59604,59605,59606,59607"
+  },
+  {
+    "examine": "A pile of rocks.",
+    "ids": "59608"
+  },
+  {
+    "examine": "Probably where Obor keeps all of his valuables.",
+    "ids": "59609,59610"
+  },
+  {
+    "examine": "Locked tight.",
+    "ids": "59611"
+  },
+  {
+    "examine": "The only way is up...",
+    "ids": "59612"
+  },
+  {
+    "examine": "Someone's been chopping logs.",
+    "ids": "59613"
+  },
+  {
+    "examine": "Probably where Bryophyta keeps all of her valuables.",
+    "ids": "59614,59615"
+  },
+  {
+    "examine": "Beware of bull! Will bite!",
+    "ids": "59620"
+  },
+  {
+    "examine": "Details some statistics on Brutus.",
+    "ids": "59621"
+  },
+  {
+    "examine": "Riiiiiight?",
+    "ids": "59618"
+  },
+  {
+    "examine": "The chambers of fire form the perfect forging location.",
+    "ids": "59624"
   }
 ]

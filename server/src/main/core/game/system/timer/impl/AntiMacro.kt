@@ -77,7 +77,8 @@ class AntiMacro : PersistTimer(0, "antimacro", isAuto = true), Commands {
     }
 
     private fun setNextExecution() {
-        runInterval = RandomFunction.random(MIN_DELAY_TICKS, MAX_DELAY_TICKS + 1)
+        val delay = delayTicks()
+        runInterval = RandomFunction.random(delay.first, delay.last + 1)
         nextExecution = getWorldTicks() + runInterval
     }
 
@@ -124,8 +125,12 @@ class AntiMacro : PersistTimer(0, "antimacro", isAuto = true), Commands {
 
     companion object {
         const val EVENT_NPC = "re-npc"
-        const val MIN_DELAY_TICKS = 3000
-        const val MAX_DELAY_TICKS = 9000
+        const val MIN_DELAY_TICKS = 6000
+        const val MAX_DELAY_TICKS = 12000
+
+        /** academy: ticks from one event to the next: OSRS's one to two hours. */
+        fun delayTicks(): IntRange = MIN_DELAY_TICKS..MAX_DELAY_TICKS
+
         const val OPT_IN = "/save:academy:random-events" // academy: the player's own switch
         const val OPT_IN_VARP = 3995 // academy: 1 while random events roll for the player; All Settings' toggle reads it
 
@@ -149,7 +154,7 @@ class AntiMacro : PersistTimer(0, "antimacro", isAuto = true), Commands {
         }
 
         fun rollEventLoot (player: Player) : ArrayList<Item> {
-            return getEventNpc(player)?.loot?.roll(player) ?: ArrayList()
+            return content.event.random.OsrsRewards.table(getEventNpc(player)?.loot)?.roll(player) ?: ArrayList()
         }
 
         fun getEventNpc (player: Player) : RandomEventNPC? {

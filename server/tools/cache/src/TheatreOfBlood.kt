@@ -373,7 +373,7 @@ val TOB_GATEHOUSE_X = 8..21
 val TOB_GATEHOUSE_Y = 0..14
 
 /**
- * OSRS's sounds for them (osrs/synth), from 10200 in this order: where 530 has the id at all it is another sound. The
+ * OSRS's sounds for them (osrs/tob/synth), from 10200 in this order: where 530 has the id at all it is another sound. The
  * Maiden's blood attack, her tornado's two, her death's three, a Nylocas Matomenos's death's three, the tornado as it
  * sets off (three at once) and as it arrives (three).
  */
@@ -388,7 +388,7 @@ val TOB_SYNTHS = listOf(4002, 3293, 3234, 3955, 3942, 3958, 3980, 3289, 3984, 10
 ).withIndex().associate { (i, osrs) -> 10200 + i to osrs }
 
 fun editTobSynths(root: Path, dryRun: Boolean) {
-    val dir = root.toAbsolutePath().parent.parent.resolve("tools/cache/osrs/synth")
+    val dir = root.toAbsolutePath().parent.parent.resolve("tools/cache/osrs/tob/synth")
     openCache(root).use { cache ->
         for ((id, osrs) in TOB_SYNTHS) {
             val bytes = Pieces.read(dir.resolve("$osrs.dat"))

@@ -64,8 +64,9 @@ class CraftItemWithLogScript(
                 sendCraftMessageToPlayer(amountToCraft, finishedItemName)
 
                 addItem(player, logCraftInfo.finishedItemId, amountToCraft)
-                platform.scaling.Batching.process(player, inputs, logCraftInfo.finishedItemId, amountToCraft) // academy: a batch an action from a batch of logs, the extras noted
+                val sets = 1 + platform.scaling.Batching.process(player, inputs, logCraftInfo.finishedItemId, amountToCraft) // academy: a batch an action from a batch of logs, the extras noted
                 rewardXP(player, Skills.FLETCHING, logCraftInfo.experience)
+                content.skill.SkillingTasks.gathered(player, content.skill.Kind.FLETCH, logCraftInfo.finishedItemId, amountToCraft * sets, null, logCraftInfo.experience / amountToCraft) // academy: the Skilling master's task
 
                 if (logCraftInfo == LogCraftInfo.MAGIC_SHORTBOW) {
                     handleSeersMagicShortbowAchievement()

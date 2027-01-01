@@ -46,6 +46,20 @@ public class MusicContext implements Context {
 		this.secondary = temporary;
 	}
 
+	/** academy: whether a jingle goes by the client's sound effects' volume, not its music's. */
+	private boolean effect;
+
+	/** academy: a jingle ([temporary]) that is a sound effect if [effect]. */
+	public MusicContext(Player player, int musicId, boolean temporary, boolean effect) {
+		this(player, musicId, temporary);
+		this.effect = effect;
+	}
+
+	/** academy: whether the jingle is a sound effect. */
+	public boolean isEffect() {
+		return effect;
+	}
+
 	/**
 	 * Gets the Music Id
 	 * @return the musicId

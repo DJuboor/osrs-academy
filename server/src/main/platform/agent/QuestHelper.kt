@@ -48,14 +48,45 @@ object QuestHelper {
             return mapOf("quest" to "Enter the Abyss", "state" to when { v >= 4 -> "done"; v > 0 -> "in progress"; else -> "not started" })
         }
         return try { val rq = quest(name); mapOf("quest" to rq.questName, "state" to state(stage(p, rq))) }
-        catch (e: ToolError) { mapOf("quest" to name, "state" to "unknown") }
+        catch (e: ToolError) {
+            // a part of a quest (Recipe for Disaster's guests, for the part that comes after them)
+            part(name, p.username)?.let { (q, s) -> mapOf("quest" to name, "state" to partState(p, guide(s, p.username)!!, stage(p, q))) }
+                ?: mapOf("quest" to name, "state" to "unknown")
+        }
     }
 
     fun slug(q: Quests) = slug(q.questName)
     private fun slug(name: String) = name.lowercase().replace("'", "").replace(Regex("[^a-z0-9]+"), "-").trim('-')
     /** What a name asks for: the quest and its guide's slug, or only a slug when the quest list lacks the name: a miniquest
      *  or an activity, which is served from its guide alone (wiki/GUIDES.md). */
-    fun named(name: String): Pair<Quests?, String> = try { quest(name).let { it to slug(it) } } catch (e: ToolError) { null to slug(name) }
+    fun named(name: String, player: String? = null): Pair<Quests?, String> = try { quest(name).let { it to slug(it) } } catch (e: ToolError) { part(name, player) ?: (null to slug(name)) }
+
+    // ---- parts: a guide's `parts` (wiki/GUIDES.md), each helped with on its own; one's slug is <quest>#<part id> ----
+    @Suppress("UNCHECKED_CAST")
+    private fun parts(g: JSONObject?) = (g?.get("parts") as? List<Map<String, Any?>>).orEmpty()
+    /** The quest that held each part last asked for, so a part asked for every second is not looked for in every guide. */
+    private val partQuest = java.util.concurrent.ConcurrentHashMap<String, Quests>()
+
+    /** The quest and slug of the part called [name] in a guide already fetched, or null. */
+    private fun part(name: String, player: String?): Pair<Quests, String>? {
+        fun of(q: Quests) = parts(guide(slug(q), player)).firstOrNull { it["name"].toString().equals(name.trim(), true) }?.let { q to "${slug(q)}#${it["id"]}" }
+        partQuest[name]?.let { q -> of(q)?.let { return it } }
+        return Quests.values().firstNotNullOfOrNull { of(it) }?.also { if (partQuest.size < 1_000) partQuest[name] = it.first }
+    }
+
+    /** One part of guide [g] as a guide of its own: its name, requirements and conditions, and only its steps, which stay in the guide's order. */
+    private fun partGuide(g: JSONObject, id: String): JSONObject? {
+        val part = parts(g).firstOrNull { it["id"] == id } ?: return null
+        val ids = (part["steps"] as List<*>).toSet()
+        return JSONObject(g - setOf("parts", "requirements", "order", "steps", "differences") + part + mapOf("part" to id, "order" to part["steps"], "steps" to steps(g).filter { it["id"] in ids }))
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun partState(p: Player, g: JSONObject, stage: Int) = when {
+        holds(p, g["done"] as Map<String, Any?>, stage) -> "done"
+        holds(p, g["started"] as Map<String, Any?>, stage) -> "in progress"
+        else -> "not started"
+    }
 
     fun stage(p: Player, q: Quests): Int = p.questRepository.getStage(q)
     fun state(stage: Int) = when { stage <= 0 -> "not started"; stage >= 100 -> "done"; else -> "in progress" }
@@ -73,12 +104,16 @@ object QuestHelper {
      * game thread, where [guide] reads only what is already fetched.
      */
     fun fetch(name: String?) {
-        if (name != null) WikiClient.guide(named(name).second) else for (q in Quests.values()) WikiClient.guide(slug(q))
+        val (q, s) = if (name == null) null to "" else named(name)
+        if (q != null) WikiClient.guide(slug(q))
+        // a name no quest has may be a part of one: its guide is known only once the guides are read
+        else { if (name != null) WikiClient.guide(s); for (each in Quests.values()) WikiClient.guide(slug(each)) }
     }
 
     /** The guide for slug [s], on the game thread: it never waits on the wiki (WikiClient.guideCached); see [fetch]. */
     @Synchronized
     fun guide(s: String, player: String?): JSONObject? {
+        if ('#' in s) return guide(s.substringBefore('#'), player)?.let { partGuide(it, s.substringAfter('#')) }
         val draft = player?.let { File(draftDir(it), "$s.json") }
         // the wiki's guide page (the wiki, <Quest>/Quick guide) is the guide; a player's draft overrides it for that player
         if (draft == null || !draft.exists()) WikiClient.guideCached(s)?.let { return it }
@@ -225,10 +260,17 @@ object QuestHelper {
         return Int.MAX_VALUE
     }
 
+    /** The last value of the saved attribute [key] (a part's `progress`) that [c] holds at. */
+    private fun maxProgress(c: Map<String, Any?>?, key: String): Int = when (val r = (c?.get("attribute") as? Map<*, *>)?.get(key)) {
+        is List<*> -> num(r[1])!!
+        is Number -> r.toInt()
+        else -> Int.MAX_VALUE
+    }
+
     /** The last stage an item is needed at: its own "until", else the highest stage of the steps that use it (by id or
      *  name, in a step's or a leg's items or has/lacks); an item no step mentions is needed throughout. */
     @Suppress("UNCHECKED_CAST")
-    internal fun neededUntil(raw: Any?, steps: List<Map<String, Any?>>): Int {
+    internal fun neededUntil(raw: Any?, steps: List<Map<String, Any?>>, last: (Map<String, Any?>?) -> Int = ::maxStage): Int {
         (raw as? Map<*, *>)?.get("until")?.let { return num(it)!! }
         val s = spec(raw)
         val ids = (listOf(s) + s.alt).mapNotNull { it.id }.toSet(); val names = (listOf(s) + s.alt).map { it.item.lowercase() }.toSet()
@@ -240,7 +282,7 @@ object QuestHelper {
         }
         val using = steps.filter { st -> listOf(st["items"], st["when"], (st["route"] as? List<*>)?.map { (it as? Map<*, *>)?.get("items") }).any { mentions(it) } }
         if (using.isEmpty()) return Int.MAX_VALUE
-        return using.maxOf { maxStage(it["when"] as? Map<String, Any?>) }
+        return using.maxOf { last(it["when"] as? Map<String, Any?>) }
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -396,9 +438,9 @@ object QuestHelper {
         // Ghosts Ahoy's model ship: while its flag is not this player's wreck's, the step's act is the next dye to use
         // on it and the part to pick, instead of the talk the step ends with
         if (s["puzzle"] == "ahoy-flag") content.quest.ghostsahoy.GhostsAhoy.flagMove(p)?.let { out.putAll(it); out.remove("target") }
+        // Death to the Dorgeshuun's store rooms: the guard to deal with, where to stand, and when to go or wait
+        if (s["puzzle"] == "dttd-guards") content.quest.deathtothedorgeshuun.DttdStoreroom.guideMove(p)?.let { out.remove("action"); out.remove("target"); out.remove("dialogue"); out.putAll(it) }
         // Kennith's Concerns: the lure's next walk (a villager to gather, the church, out of it), then Kimberly
-        // Death to the Dorgeshuun: guards 4 and 5, Zanik waiting at a corridor's end and the walk round to show yourself
-        if (s["puzzle"] == "dttd-lure") content.quest.deathtothedorgeshuun.DttdStoreroom.lureMove(p)?.let { out.remove("dialogue"); out.putAll(it) }
         if (s["puzzle"] == "kennith-lure") content.quest.kennith.WitchavenLure.move(p)?.let { out.putAll(it) }
         // The Giant Dwarf's company orders: the ore or bars of the order in hand, to fetch before the talk that delivers
         if (s["puzzle"] == "giantdwarf-order") content.quest.thegiantdwarf.TradeTasks.orderItems(p)?.let { out["items"] = it }
@@ -489,24 +531,32 @@ object QuestHelper {
 
     // ---- the tools ----
 
-    fun list(p: Player): Map<String, Any?> {
+    /** Every quest with the player's state; with [parts], a quest whose guide is in parts is a row for each part instead (the client's list). */
+    fun list(p: Player, parts: Boolean = false): Map<String, Any?> {
         val all = Quests.values().map { q ->
             val st = stage(p, q)
             mapOf("quest" to q.questName, "slug" to "quest/${slug(q)}", "state" to state(st), "stage" to st, "implemented" to implemented(q),
                 "helper" to guide(slug(q), p.username)?.let { if (it["verified"] != null && it["verified"] != false) "verified" else "unverified" })
         }
         return mapOf("player" to p.username, "questPoints" to p.questRepository.points, "done" to all.count { it["state"] == "done" },
-            "inProgress" to all.count { it["state"] == "in progress" }, "quests" to all)
+            "inProgress" to all.count { it["state"] == "in progress" }, "quests" to if (!parts) all else Quests.values().zip(all).flatMap { (q, row) ->
+                val s = slug(q)
+                parts(guide(s, p.username)).mapIndexed { i, part ->
+                    row + mapOf("quest" to part["name"], "of" to q.questName, "n" to i + 1, "state" to partState(p, guide("$s#${part["id"]}", p.username)!!, stage(p, q)))
+                }.ifEmpty { listOf(row) }
+            })
     }
 
     @Suppress("UNCHECKED_CAST")
     fun helper(p: Player, name: String): Map<String, Any?> {
-        val (q, slug) = named(name)
+        val (q, slug) = named(name, p.username)
         val found = guide(slug, p.username)
+        val part = found?.get("part") != null
         if (q == null && found == null) throw noQuest(name)
         val st = q?.let { stage(p, it) } ?: 0
-        val state = if (q != null) state(st) else looseState(p, found!!)
-        val head = if (q != null) linkedMapOf<String, Any?>("quest" to q.questName, "slug" to "quest/$slug", "state" to state, "stage" to st, "completeAt" to 100, "journal" to journal(q, st))
+        val state = if (part) partState(p, found!!, st) else if (q != null) state(st) else looseState(p, found!!)
+        val head = if (part) linkedMapOf<String, Any?>("quest" to found!!["name"], "of" to q!!.questName, "slug" to "quest/${slug(q)}", "state" to state, "stage" to st, "completeAt" to 100)
+            else if (q != null) linkedMapOf<String, Any?>("quest" to q.questName, "slug" to "quest/$slug", "state" to state, "stage" to st, "completeAt" to 100, "journal" to journal(q, st))
             else linkedMapOf<String, Any?>("quest" to found!!["name"], "slug" to found["quest"], "state" to state).apply { (found["counter"] as? Map<String, Any?>)?.let { put("completions", counter(p, it)) } }
         if (q != null && !implemented(q)) head["note"] = "this quest is not implemented on this world"
         val g = found ?: return head + mapOf("helper" to null, "note" to (head["note"] ?: "no step guide for this quest yet; the journal text above is what the game says"))
@@ -514,13 +564,19 @@ object QuestHelper {
         val steps = steps(g)
         val (index, optional) = if (state == "done") -1 to emptyList() else current(p, steps, st)
         val step = steps.getOrNull(index)
+        if (part && step == null && state != "done") head["note"] = head["note"] ?: "this part opens once the other parts among its requirements are finished"
+        // how far a quest is, and the last such value a condition holds at: its stage, or a part's own saved progress
+        val key = g["progress"] as? String
+        val now = if (key != null) (p.getAttribute<Any?>(key, null) as? Number)?.toInt() ?: 0 else st
+        val last: (Map<String, Any?>?) -> Int = if (key != null) { c -> maxProgress(c, key) } else ::maxStage
         val leg = step?.let { (it["route"] as? List<Map<String, Any?>>)?.getOrNull(nextLeg(p, it, st)) }
         // Fairytale I's three items are rolled per account from Mortifer's list: the step names the account's own
         val rolled = if (step?.get("puzzle") == "fairytale1-items") content.quest.fairytale.FairytaleI.servedItems(p) else emptyList()
         val items = ((leg?.get("items") as? List<Any?>).orEmpty() + (step?.get("items") as? List<Any?>).orEmpty() + rolled).map { report(p, it) }
         // only what is still needed from this stage on: an item stops being listed once no step at or past the stage uses it
         val required = if (state == "done") emptyList() else (req["items"] as? List<Any?>).orEmpty()
-            .filter { neededUntil(it, steps) >= st }.map { report(p, it).toMutableMap().apply { neededUntil(it, steps).takeIf { u -> u != Int.MAX_VALUE }?.let { u -> put("until", u) } } }
+            .filter { neededUntil(it, steps, last) >= now && ((it as? Map<*, *>)?.get("spent") as? Map<String, Any?>)?.let { c -> holds(p, c, st) } != true }
+            .map { report(p, it).toMutableMap().apply { neededUntil(it, steps, last).takeIf { u -> u != Int.MAX_VALUE && !part }?.let { u -> put("until", u) } } }
         val missing = (items + required).filter { it["ok"] == false }.distinctBy { it["item"] }.map { r ->
             "${r["item"]}${if ((r["need"] as Int) > 1) " x${r["need"]}" else ""}${if (r["worn"] == true) " (worn)" else ""}: have ${r["have"]}${if ((r["bank"] as Int) > 0) ", ${r["bank"]} in the bank" else ""}${r["from"]?.let { "; from $it" } ?: ""}"
         }
@@ -531,7 +587,7 @@ object QuestHelper {
         }
         val current = step?.let { s ->
             view(p, s, st).toMutableMap().apply {
-                put("n", index + 1); put("of", steps.size)
+                put("n", (if (part) (g["order"] as List<*>).indexOf(s["id"]) else index) + 1); put("of", steps.size)
                 if (!holds(p, s["when"] as? Map<String, Any?>, st)) put("approximate", "no step names stage $st; this is the step for the stage before it: check the journal")
                 if (items.isNotEmpty()) put("items", items)
                 for (k in listOf("teleports", "combat", "note")) s[k]?.let { put(k, fill(p, it)) }
@@ -551,10 +607,14 @@ object QuestHelper {
                 "items" to required,
                 "recommended" to (req["recommended"] as? List<Any?>).orEmpty().map { report(p, it) },
                 "skills" to (req["skills"] as? Map<String, Any?>).orEmpty().map { (k, v) -> mapOf("skill" to k, "level" to v, "have" to levelOf(p, k), "ok" to (levelOf(p, k) >= num(v)!!)) },
-                "quests" to (req["quests"] as? List<Any?>).orEmpty().map { requiredQuest(p, it.toString()) },
+                "quests" to (req["quests"] as? List<Any?>).orEmpty().map { r ->
+                    // {quest, started: true}: one that only has to be under way
+                    if (r is Map<*, *>) requiredQuest(p, r["quest"].toString()).let { q -> if (r["started"] == true) q + mapOf("need" to "started", "ok" to (q["state"] == "in progress" || q["state"] == "done")) else q }
+                    else requiredQuest(p, r.toString())
+                },
                 "questPoints" to num(req["questPoints"])?.let { mapOf("need" to it, "have" to p.questRepository.points, "ok" to (p.questRepository.points >= it)) },
                 "notes" to req["notes"]),
-            "remaining" to if (state == "done" || step == null) emptyList() else seq.drop(from + 1).filter { it !== step && it["kind"] != "recovery" && maxStage(it["when"] as? Map<String, Any?>) >= st }.map { line(it) },
+            "remaining" to if (state == "done" || step == null) emptyList() else seq.drop(from + 1).filter { it !== step && it["kind"] != "recovery" && last(it["when"] as? Map<String, Any?>) >= now }.map { line(it) },
             "differences" to g["differences"],
             "source" to g["source"],
         ).filterValues { it != null }
@@ -580,12 +640,12 @@ object QuestHelper {
         val (q, slug) = watched
         val g = guide(slug, p.username)
         val st = q?.let { stage(p, it) } ?: 0
-        val state = if (q != null) state(st) else g?.let { looseState(p, it) } ?: "done"
+        val state = if (g?.get("part") != null) partState(p, g, st) else if (q != null) state(st) else g?.let { looseState(p, it) } ?: "done"
         val idx = if (state == "done" || g == null) -1 else current(p, steps(g), st).first
         val s = if (idx == -1) null else steps(g!!)[idx]
         val v = s?.let { view(p, it, st) }
         val leg = (v?.get("next") as? Map<*, *>)?.get("leg") ?: 0
-        return "$st|${s?.get("id") ?: ""}|$leg" to (linkedMapOf<String, Any?>("quest" to (q?.questName ?: g?.get("name")), "stage" to st, "state" to state, "step" to v) +
+        return "$st|${s?.get("id") ?: ""}|$leg" to (linkedMapOf<String, Any?>("quest" to (g?.takeIf { it["part"] != null }?.get("name") ?: q?.questName ?: g?.get("name")), "stage" to st, "state" to state, "step" to v) +
             (if (q != null && state != "done" && s == null) mapOf("journal" to journal(q, st)) else emptyMap()))
     }
 }

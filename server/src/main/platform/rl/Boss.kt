@@ -177,17 +177,17 @@ object Boss {
             "defence, five prayer potions, three Saradomin brews, two super restores, ten sharks, three karambwans; one slot free for the shield. " +
             "Eagle Eye is the boost. Against Kree'arra, who flies out of melee's reach.")
     /** The Kalphite Queen's: Verac's (the flail's hits go through her second form's protection from melee), worn at 100
-     *  (a fresh piece turns into it on the first hit, and the kit's sets are named by item), with the rune defender (the
-     *  flail is one-handed, as in the game: item_configs, be47cbe7), the melee kit's rest. */
-    val KALPHITE = Kit("kalphite", false, listOf(Items.VERACS_FLAIL_100_4982, Items.RUNE_DEFENDER_8850), BANDOS.special, 100, PrayerType.PIETY, BANDOS.potions, 10, 3,
-        listOf(Items.VERACS_FLAIL_100_4982, Items.RUNE_DEFENDER_8850, Items.VERACS_HELM_100_4976, Items.AMULET_OF_FURY_6585, Items.FIRE_CAPE_6570,
+     *  (a fresh piece turns into it on the first hit, and the kit's sets are named by item), with no shield (the
+     *  flail takes both hands), the melee kit's rest. */
+    val KALPHITE = Kit("kalphite", false, listOf(Items.VERACS_FLAIL_100_4982), BANDOS.special, 100, PrayerType.PIETY, BANDOS.potions, 10, 3,
+        listOf(Items.VERACS_FLAIL_100_4982, Items.VERACS_HELM_100_4976, Items.AMULET_OF_FURY_6585, Items.FIRE_CAPE_6570,
             Items.VERACS_TOP_100_4988, Items.VERACS_SKIRT_100_4994, Items.GLOVES_7462, Items.DRAGON_BOOTS_11732, Items.BERSERKER_RING_6737),
         text = "A 2009 main at 99 Attack, Strength, Defence, Hitpoints and Prayer (99 Ranged and Magic, unused) on a Kalphite Queen trip: Verac's " +
             "helm, brassard, plateskirt and flail (the set's effect: a hit now and then goes through protection prayers, as the Queen's second form " +
-            "protects from melee) with a rune defender, amulet of fury, fire cape, Barrows gloves, dragon boots, berserker ring; " +
+            "protects from melee; it takes both hands), amulet of fury, fire cape, Barrows gloves, dragon boots, berserker ring; " +
             "a Bandos godsword for its special (Warstrike: 100% energy, drains the Queen's Defence by the damage); one super attack, strength and " +
-            "defence, five prayer potions, three Saradomin brews, two super restores, ten sharks, three karambwans; one slot free for the defender " +
-            "the godsword takes off. Piety is open. Against the Kalphite Queen: her first form protects from missiles and magic, her second (she rises " +
+            "defence, five prayer potions, three Saradomin brews, two super restores, ten sharks, three karambwans; one slot free. " +
+            "Piety is open. Against the Kalphite Queen: her first form protects from missiles and magic, her second (she rises " +
             "again at full health when the first dies) from melee.")
     /** The Dagannoth Kings': the melee kit. In this world a player's every style hurts every king (DagannothKingNPC:
      *  the academy's rule), so a whip reaches all three; what is left of the trio is whom to kill first and which overhead to keep. */
@@ -364,12 +364,12 @@ object Boss {
                 "bis" to ZAMORAK, "max" to maxKit("kril", ZAMORAK, Tier90.LONGSWORD)),
             "kq" to mapOf(
                 "budget" to tierKit("kq", "budget", "the Kalphite Queen", lv(75, 75, 75, 75, 43, 70, 70), KALPHITE.main, U,
-                    listOf(Items.VERACS_HELM_100_4976, Items.OBSIDIAN_CAPE_6568, GLORY, Items.VERACS_FLAIL_100_4982, Items.VERACS_TOP_100_4988, Items.RUNE_DEFENDER_8850,
+                    listOf(Items.VERACS_HELM_100_4976, Items.OBSIDIAN_CAPE_6568, GLORY, Items.VERACS_FLAIL_100_4982, Items.VERACS_TOP_100_4988,
                         Items.VERACS_SKIRT_100_4994, RUNE_GLOVES, CLIMBING), listOf(1, 1, 1, 6, 0, 1, 0, 2), 11, 3,
                     "The sources' dragon dagger, unpoisoned (the kernel's lairs do not poison an NPC).", spec = DDS, second = KQ_SECOND),
                 "mid" to tierKit("kq", "mid", "the Kalphite Queen", lv(85, 85, 85, 85, 70, 70, 70), KALPHITE.main, P,
                     listOf(Items.VERACS_HELM_100_4976, Items.FIRE_CAPE_6570, Items.AMULET_OF_FURY_6585, Items.VERACS_FLAIL_100_4982, Items.VERACS_TOP_100_4988,
-                        Items.RUNE_DEFENDER_8850, Items.VERACS_SKIRT_100_4994, Items.GLOVES_7462, Items.DRAGON_BOOTS_11732), listOf(1, 1, 1, 5, 3, 2, 0, 2), 8, 3,
+                        Items.VERACS_SKIRT_100_4994, Items.GLOVES_7462, Items.DRAGON_BOOTS_11732), listOf(1, 1, 1, 5, 3, 2, 0, 2), 8, 3,
                     second = KQ_SECOND),
                 "bis" to kqBis, "max" to maxKit("kq", kqBis, Tier90.MACE)),
             "dks" to mapOf("budget" to dksMid, "mid" to dksMid, "bis" to DKS_BARRAGE, "max" to DKS_BARRAGE),

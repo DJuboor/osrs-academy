@@ -1,12 +1,14 @@
 package content.item;
 
 import core.game.node.entity.Entity;
+import core.game.node.entity.combat.equipment.WeaponInterface;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.CombatStyle;
 import core.game.node.entity.combat.MeleeSwingHandler;
 import core.game.node.entity.impl.Animator.Priority;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.player.link.prayer.PrayerType;
+import core.game.world.GameWorld;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
 import core.plugin.Plugin;
@@ -28,6 +30,18 @@ public final class SeverSpecialHandler extends MeleeSwingHandler implements Plug
 	 */
 	private static final int SPECIAL_ENERGY = 55;
 
+	/** academy: the tick until which its victim can't turn on a protection prayer. */
+	private static final String NO_PROTECTION = "sever:no-protection";
+
+	/** academy: whether [type] is a protection prayer (or Deflect curse) that a Sever still keeps [player] from turning on. */
+	public static boolean blocks(Player player, PrayerType type) {
+		if (player.getAttribute(NO_PROTECTION, 0) <= GameWorld.getTicks()) return false;
+		String name = type.name();
+		if (!name.startsWith("PROTECT_FROM") && !name.startsWith("DEFLECT") || player.getPrayer().get(type)) return false;
+		player.sendMessage("You have been injured and can't use protection prayers!");
+		return true;
+	}
+
 	/**
 	 * The attack animation.
 	 */
@@ -45,9 +59,15 @@ public final class SeverSpecialHandler extends MeleeSwingHandler implements Plug
 
 	@Override
 	public Plugin<Object> newInstance(Object arg) throws Throwable {
-		if (CombatStyle.MELEE.getSwingHandler().register(4587, this) && CombatStyle.MELEE.getSwingHandler().register(13477, this))
-			;
+		// academy: and the corrupt scimitar's, new and worn: corrupt dragon weapons have their dragon weapon's special
+		for (int id : new int[] { 4587, 13477, 13979, 13981 }) CombatStyle.MELEE.getSwingHandler().register(id, this);
 		return this;
+	}
+
+	/** academy: rolled against the target's slash defence in any style, as in OSRS. */
+	@Override
+	protected int defenceStyle(Entity attacker) {
+		return WeaponInterface.BONUS_SLASH;
 	}
 
 	@Override
@@ -67,6 +87,7 @@ public final class SeverSpecialHandler extends MeleeSwingHandler implements Plug
 						p.getPrayer().toggle(open);
 					}
 				}
+				p.setAttribute(NO_PROTECTION, GameWorld.getTicks() + 8); // academy: OSRS's 8 ticks (PrayerType.permitted reads it)
 			}
 		}
 		state.setEstimatedHit(hit);

@@ -57,6 +57,34 @@ import java.io.File
         assertEquals(1, BotMarket.buyFrom(offer(Items.DRAGON_LONGSWORD_1305, 1, 1, true, uid = 4343)), "another account has its own cap")
     }
 
+    /** A host's margin: whatever the stock and the item's trade, bought at 20% over the guide or more, sold at 20% under it or less. */
+    @Test fun aHostsMarginKeepsTheBotsOffTheGuide() {
+        val items = listOf(Items.YEW_LOGS_1515, Items.SHARK_385, Items.NATURE_RUNE_561, Items.DRAGON_BONES_536, Items.RUNE_PLATEBODY_1127, Items.DRAGON_LONGSWORD_1305)
+        items.forEach { PriceIndex.allowItem(it) }
+        fun off(item: Int, stock: Int): Pair<Double, Double> {
+            val g = PriceIndex.getValue(item)
+            return BotMarket.sells(item, g, true, stock)!!.toDouble() / g to BotMarket.buys(item, g, true, stock)!!.toDouble() / g
+        }
+        assertEquals(true, items.any { off(it, 5_000).first < 1.19 }, "without one the book sells closer to the guide")
+        core.ServerConstants.GE_BOT_MARGIN = 20
+        try {
+            for (item in items) for (stock in listOf(0, 1, 50, 5_000, 200_000)) {
+                val (ask, bid) = off(item, stock)
+                val g = PriceIndex.getValue(item).toDouble()
+                assertEquals(true, ask >= 1.2 - 1 / g, "$item sold at $ask of its guide with $stock in stock")
+                assertEquals(true, bid <= 0.8, "$item bought at $bid of its guide with $stock in stock")
+            }
+            // the trades themselves, not only the quotes
+            val g = PriceIndex.getValue(Items.YEW_LOGS_1515)
+            val sale = offer(Items.YEW_LOGS_1515, 10, 1, true, uid = 4501)
+            assertEquals(10, BotMarket.buyFrom(sale))
+            assertEquals(10 * (g * 0.8).toInt(), sale.totalCoinExchange)
+            assertEquals(0, BotMarket.sellBook(offer(Items.YEW_LOGS_1515, 10, (g * 1.2).toInt() - 1, false, uid = 4502)), "sold under the margin")
+            val q = platform.bots.BotTrade.quote(Items.YEW_LOGS_1515)
+            assertEquals(true, q.sell >= g * 1.2 && q.buy <= g * 0.8, "a world bot's own trade: ${q.buy} and ${q.sell} about $g")
+        } finally { core.ServerConstants.GE_BOT_MARGIN = 0 }
+    }
+
     @Test fun aLoginsCharactersShareOneHourlyCap() {
         // one an hour of a dear rare, and a handful of a valuable, for the login, however many characters sell
         platform.market.LimitHolder.record(4402, 4401)
@@ -220,26 +248,26 @@ import java.io.File
     }
 
     @Test fun twoAccountsCantMoveAGuide() {
-        guide(Items.YEW_LOGS_1515, 400)
+        guide(Items.YEW_LOGS_1515, 800) // over what the value chain holds the logs at for their arrow shafts
         val (a, b) = 6001 to 6002
         fun trade(price: Int, seller: Int = a, buyer: Int = b) {
             val buy = offer(Items.YEW_LOGS_1515, 1_000, price, false, uid = buyer)
             GrandExchange.exchange(offer(Items.YEW_LOGS_1515, 1_000, price, true, uid = seller), buy)
             assertEquals(1_000, buy.completedAmount, "the offer itself fills at any price")
         }
-        trade(500) // new accounts: nothing, though the price is inside the band
-        assertEquals(400, PriceIndex.getValue(Items.YEW_LOGS_1515))
+        trade(1_000) // new accounts: nothing, though the price is inside the band
+        assertEquals(800, PriceIndex.getValue(Items.YEW_LOGS_1515))
         platform.market.GuideGuard.season(a); platform.market.GuideGuard.season(b)
-        trade(1); trade(4_000) // outside 0.8x..1.25x
-        assertEquals(400, PriceIndex.getValue(Items.YEW_LOGS_1515))
-        trade(500) // inside: counted once, and held to 5% of where the day began
+        trade(1); trade(8_000) // outside 0.8x..1.25x
+        assertEquals(800, PriceIndex.getValue(Items.YEW_LOGS_1515))
+        trade(1_000) // inside: counted once, and held to 5% of where the day began
         val moved = PriceIndex.getValue(Items.YEW_LOGS_1515)
-        assertEquals(true, moved in 401..420, "guide $moved")
-        repeat(5) { trade(500); trade(500, seller = b, buyer = a) } // back and forth within the hour
+        assertEquals(true, moved in 801..840, "guide $moved")
+        repeat(5) { trade(1_000); trade(1_000, seller = b, buyer = a) } // back and forth within the hour
         assertEquals(moved, PriceIndex.getValue(Items.YEW_LOGS_1515))
         // a crowd of seasoned accounts still can't take it past the day's step
-        for (n in 1..40) { platform.market.GuideGuard.season(6100 + n); platform.market.GuideGuard.season(6200 + n); trade(500, seller = 6100 + n, buyer = 6200 + n) }
-        assertEquals(420, PriceIndex.getValue(Items.YEW_LOGS_1515))
+        for (n in 1..40) { platform.market.GuideGuard.season(6100 + n); platform.market.GuideGuard.season(6200 + n); trade(1_000, seller = 6100 + n, buyer = 6200 + n) }
+        assertEquals(840, PriceIndex.getValue(Items.YEW_LOGS_1515))
     }
 
     @Test fun remappedValuesAreTheItemsValue() {

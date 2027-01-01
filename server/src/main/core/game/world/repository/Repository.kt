@@ -43,10 +43,10 @@ object Repository {
     public val RENDERABLE_NPCS: MutableList<NPC> = CopyOnWriteArrayList()
 
     /**
-     * A mapping holding the players sorted by their names.
+     * A mapping holding the players sorted by their names. academy: read off the game's thread too (ManagementEvents), so a concurrent map
      */
     @JvmStatic
-    val playerNames: MutableMap<String, Player> = HashMap()
+    val playerNames: MutableMap<String, Player> = java.util.concurrent.ConcurrentHashMap()
     /**
      * Represents the list of players in lobby.
      */

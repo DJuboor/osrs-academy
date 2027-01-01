@@ -116,6 +116,15 @@ abstract class DialogueLabeller : DialogueFile() {
     /** Does absolutely nothing but to make it look like the other API. */
     fun assignToIds(npcid: Int) { /* super.npc = NPC(npcid) */ }
 
+    /**
+     * academy: a [line] given as one long text is broken into the box's lines (four at most, so wider ones for the longest):
+     * sent whole it ran off both ends of the box (The Feud's safe, the Glouphrie books).
+     */
+    private fun wrapped(messages: Array<out String>): Array<out String> {
+        if (messages.size != 1 || "<br>" in messages[0]) return messages
+        return splitLines(messages[0]).takeIf { it.size <= 4 } ?: splitLines(messages[0], 66)
+    }
+
     /** Marks the start of a series of dialogue that can be jumped to using a [goto]. You can nest after label(...) with a {} purely for organization only. */
     fun label(vararg label: String, nesting: () -> Unit = {}) {
         if (startingStage == null) { startingStage = 1 }
@@ -197,7 +206,7 @@ abstract class DialogueLabeller : DialogueFile() {
 
     /** Dialogue line/linel. Simply shows text. **/
     fun line(vararg messages: String, unclosable: Boolean = false) {
-        assignIndividualStage(unclosable) { return@assignIndividualStage interpreter!!.sendDialogue(*messages) }
+        assignIndividualStage(unclosable) { return@assignIndividualStage interpreter!!.sendDialogue(*wrapped(messages)) }
     }
     @Deprecated("Use line() instead.", ReplaceWith("line(*messages)"))
     fun linel(vararg messages: String) { throw Exception("Deprecated DialogueLabel: Use line() instead.") }

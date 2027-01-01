@@ -23,9 +23,10 @@ class Tier(val name: String, val text: String, val cost: Int, val cell: String =
  * one item does. The tiers belong to the player (SlayerRewards.tiers), so a lost item can be reclaimed, empty, and
  * keeps its tier. [item] is null for the belts, which are no items. Every tier can be bought with Slayer points or
  * with skilling points (the Skilling master's, content.skill), at the same price; the tier is one, whichever paid for it.
+ * Each reward has one home (RewardHomes): only one of the two sells it.
  * (Coins at the Tool Leprechaun bought them until the Skilling master came; the tiers bought so stay.)
  */
-enum class Gear(val label: String, val item: Int?, val tiers: List<Tier>) {
+enum class Gear(val label: String, val item: Int?, private val base: List<Tier>) {
     RUNE_POUCH("Rune pouch", RewardItems.RUNE_POUCH, listOf(
         Tier("Rune pouch", "Holds 16,000 each of three types of rune, which your spells use from it.", 600, "Holds 16,000 each of three types of rune."),
         Tier("Divine rune pouch", "Holds four types of rune.", 300, "Holds four types of rune."),
@@ -65,7 +66,10 @@ enum class Gear(val label: String, val item: Int?, val tiers: List<Tier>) {
         Tier("Slayer belt", "Holds a rock hammer and a fungicide spray on your account, for Slayer's finishing blows, and your bonecrusher, which crushes from the belt.", 300, "Holds a rock hammer, fungicide spray and your bonecrusher."),
         Tier("Stocked Slayer belt", "Also holds stacks of salt, ice coolers and fungicide for the finishing blows.", 300, "Also holds stacks of salt, ice coolers and fungicide.")));
 
-    val max get() = tiers.size
+    /** Its tiers as this world sells them (RewardHomes: one home for each reward, and looting by hand). */
+    val tiers: List<Tier> get() = RewardHomes.tiers(this, base)
+
+    val max get() = base.size
 
     /** The item a player at [tier] has: the rune pouch is the divine (enhanced) one from tier 2. */
     fun itemAt(tier: Int): Int? = if (this == RUNE_POUCH && tier >= 2) RewardItems.ENHANCED_RUNE_POUCH else item
@@ -118,7 +122,7 @@ object GearTiers {
                 "You need to complete Wolf Whistle before you can use a charm collector."
             lost(player, gear) -> "Reclaim your ${gear.label.lowercase()} before upgrading it."
             t == 0 && gear.item != null && !player.inventory.hasSpaceFor(Item(gear.item)) -> "You don't have enough inventory space."
-            else -> null
+            else -> RewardHomes.refusal(player, gear, t + 1)
         }
     }
 
@@ -128,8 +132,10 @@ object GearTiers {
      */
     fun unlock(player: Player, gear: Gear, points: Points = Points.SLAYER): String {
         refusal(player, gear)?.let { return it }
+        if (!RewardHomes.sells(points, gear)) return "The ${gear.label.lowercase()} is bought with ${RewardHomes.pointsLabel(gear)} points."
         val next = gear.tiers[tier(player, gear)]
         if (!points.spend(player, next.cost)) return ""
+        RewardHomes.use(player, gear, tier(player, gear) + 1)
         setTier(player, gear, tier(player, gear) + 1)
         val t = tier(player, gear)
         if (t == 1 && gear.item != null) player.inventory.add(Item(gear.item))
@@ -261,6 +267,10 @@ class GearLogin : LoginListener {
             override fun pulse(): Boolean {
                 GearTiers.migrate(player)
                 GearTiers.found(player)
+                if (HandBack.note(player)) {
+                    sendMessage(player, "Your rewards no longer loot for you: see each one in the Rewards window.")
+                    sendMessage(player, "The Skilling master takes back those that changed, once, for all their points.")
+                }
                 content.item.Toolbelt.tidy(player)
                 GearTiers.send(player)
                 content.item.Toolbelt.refresh(player)
@@ -274,7 +284,8 @@ class GearLogin : LoginListener {
 /**
  * The containers' top tiers that collect drops: a kill's drop of what a carried container holds goes straight into
  * it (NPCDropTables.createDrop, after the bonecrusher and charm collector). True when [item] was taken. Nothing where
- * the world's power is switched off (platform.scaling.Power): the containers themselves stay, as storage.
+ * the world's power is switched off (platform.scaling.Power): the containers themselves stay, as storage. Nor where looting
+ * is by hand (world.no_auto_loot), but for a pickpocket's seeds.
  */
 object GearPickup {
     /** The Master's seed box: a seed from a kill or a pickpocket (ThievingListeners) goes in when the box is carried and has room. */
@@ -282,7 +293,7 @@ object GearPickup {
         player.inventory.getAmount(RewardItems.SEED_BOX) > 0 && MastersSeedBox.store(player, item.id, item.amount)
 
     @JvmStatic fun collect(player: Player, item: Item): Boolean {
-        if (!platform.scaling.Power.on) return false
+        if (!platform.scaling.Power.on || RewardHomes.noAutoLoot) return false
         fun carries(gear: Gear) = gear.ids.any { player.inventory.getAmount(it) > 0 }
         val r = SlayerRewards.of(player)
         if (GearTiers.tier(player, Gear.RUNE_POUCH) >= 3 && carries(Gear.RUNE_POUCH) && item.id in r.pouch.contents &&

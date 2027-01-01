@@ -28,7 +28,7 @@ compiles the whole server); with an ssh host they run there (`deploy/ship/host-t
 | Path | What |
 |---|---|
 | `src/main/core/` | The engine, 2009scape's: the tick, networking, the cache, pathfinding, combat. Edits carry `// academy:` |
-| `src/main/platform/` | This world's platform: `agent` (MCP tools, [its README](src/main/platform/agent/README.md)), `live` (HTTP API, hiscores, signup), `bots`, `market`, `scaling` (presets), `accounts`, `rl` ([its README](src/main/platform/rl/README.md)), `clock`, `beta`, `integrations` |
+| `src/main/platform/` | This world's platform: `agent` (MCP tools, [its README](src/main/platform/agent/README.md)), `live` (HTTP API, hiscores, signup), `bots`, `market`, `scaling` (presets), `accounts`, `rl` ([its README](src/main/platform/rl/README.md)), `clock`, `integrations` |
 | `src/main/content/` | Gameplay by kind, one flat folder per feature ([its README](src/main/content/README.md)): `quest/`, `skill/`, `minigame/`, `area/`, `boss/`, `item/`, `npc/`, ... |
 | `src/test/` | The tests (`kotlin/tests`, `kotlin/core`, `kotlin/content`); `kernel-golden/` holds the replay files the RL kernel is checked against |
 | `data/configs/` | Items, NPCs, objects, drops, shops and spawns as JSON: item data lives only here |

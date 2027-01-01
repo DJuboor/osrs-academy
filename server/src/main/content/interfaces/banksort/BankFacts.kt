@@ -122,7 +122,7 @@ object BankFacts {
         "copper ore|tin ore|bronze bar|blurite ore|blurite bar|elemental ore|elemental metal|elemental bar|lunar ore|lunar bar|perfect gold ore|perfect gold bar").names())
     private val GEMS = ranks("onyx|dragonstone|diamond|ruby|emerald|sapphire|red topaz|jade|opal".names())
     private val CRAFT = ranks("flax|bow string|leather|green d-leather|blue d-leather|red d-leather|black d-leather|soft clay|clay|molten glass".names())
-    private val CLUES = ranks("sextant|watch|chart|clue scroll|challenge scroll|puzzle box|casket|reward casket|treasure scroll".names())
+    private val CLUES = ranks("sextant|watch|chart|clue scroll|clue scroll (easy)|clue scroll (medium)|clue scroll (hard)|scroll box (easy)|scroll box (medium)|scroll box (hard)|challenge scroll|challenge scroll (easy)|challenge scroll (medium)|challenge scroll (hard)|puzzle box|casket|reward casket|reward casket (easy)|reward casket (medium)|reward casket (hard)|treasure scroll".names())
     /** The order its charms and pouches are asked for: the charms, what binds them, and then the pouches by level. */
     private val CHARMS = ranks("gold charm|green charm|crimson charm|blue charm|spirit shards|pouch".names())
 

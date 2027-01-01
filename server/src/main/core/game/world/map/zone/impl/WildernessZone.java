@@ -39,7 +39,7 @@ public final class WildernessZone extends MapZone {
 	/**
 	 * The wilderness zone.
 	 */
-	private static final WildernessZone INSTANCE = new WildernessZone(new ZoneBorders(2944, 3525, 3400, 3975), new ZoneBorders(3070, 9924, 3135, 10002), ZoneBorders.forRegion(12192), ZoneBorders.forRegion(12193), ZoneBorders.forRegion(11937));
+	private static final WildernessZone INSTANCE = new WildernessZone(new ZoneBorders(2944, 3525, 3400, 3975), new ZoneBorders(3070, 9924, 3135, 10002), ZoneBorders.forRegion(12192), ZoneBorders.forRegion(12193), ZoneBorders.forRegion(11937), ZoneBorders.forRegion(12961)); // academy: 12961 is Scorpia's cave, as OSRS's
 
 	public static final String WILDERNESS_PROT_ATTR = "/save:wilderness-protection-active";
 	public static final String WILDERNESS_HIGHER_NEXTFEE = "/save:wilderness-higher-next-fee";
@@ -233,9 +233,9 @@ public final class WildernessZone extends MapZone {
 		return true;
 	}
 
-	/** Whether the teleport of the jewellery called [name] works up to level 30: a glory's, a ring of slaying's and (academy) a gatherer's ring's. */
+	/** Whether the teleport of the jewellery called [name] works up to level 30: a glory's, a ring of slaying's and (academy) a gatherer's ring's and the Pharaoh's sceptre's. */
 	private static boolean reachesLevel30(String name) {
-		return name.contains("glory") || name.contains("slaying") || name.contains("Gatherer's ring");
+		return name.contains("glory") || name.contains("slaying") || name.contains("Gatherer's ring") || name.equals("Pharaoh's sceptre");
 	}
 
 	/**

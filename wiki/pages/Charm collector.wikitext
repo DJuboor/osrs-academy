@@ -1,7 +1,7 @@
-The '''charm collector''' holds the [[Summoning]] charms that monsters drop. From its second tier your kills' charms go into it by themselves, and at the top tier it can turn them into Summoning experience. You unlock it with [[Slayer rewards|Slayer]] or [[Skilling master|skilling]] points, after [[Wolf Whistle]].
+The '''charm collector''' holds the [[Summoning]] charms that monsters drop. From its second tier your kills' charms go into it by themselves, and at the top tier it can turn them into Summoning experience. You unlock it with [[Slayer rewards|Slayer points]], after [[Wolf Whistle]].
 
 == Getting one ==
-Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). You must have completed [[Wolf Whistle]] first. You can pay for each tier with Slayer points or skilling points. Buying the first tier puts the collector in your inventory. It is untradeable, and its tier belongs to your account.
+Unlock it in the Unlock tab of any [[Slayer master]]'s Rewards window (see [[Slayer rewards]]). You must have completed [[Wolf Whistle]] first. Every tier costs Slayer points; the [[Skilling master]] doesn't sell it. Tiers you already had stay yours, whichever points paid for them. Buying the first tier puts the collector in your inventory. It is untradeable, and its tier belongs to your account.
 
 {| class="wikitable"
 ! Tier !! Points !! What it adds
@@ -38,7 +38,7 @@ While it is set to convert, each charm the collector takes becomes Summoning XP 
 Ravager, shifter, spinner and torcher charms give no XP, so the collector always stores them.
 
 == Losing it ==
-The charm collector is not one of the items always kept on death. When you die somewhere that costs you items, the charms in a collector you are carrying drop where you died. The collector itself is kept or lost under the normal rules. If you lose it, choose '''Reclaim''' on its cell in either master's Rewards window to get it back empty, at the tier you had. You must reclaim a lost collector before you can buy its next tier.
+The charm collector is not one of the items always kept on death. When you die somewhere that costs you items, the charms in a collector you are carrying drop where you died. The collector itself is kept or lost under the normal rules. If you lose it, choose '''Reclaim''' on its cell in a Slayer master's Rewards window to get it back empty, at the tier you had. You must reclaim a lost collector before you can buy its next tier.
 
 == Dropping it in PvP ==
 Dropped in a player-versus-player zone, what it holds falls out beside it (yours alone at first, then anyone's). Dropped elsewhere, a death within the next 60 seconds still drops what it held.

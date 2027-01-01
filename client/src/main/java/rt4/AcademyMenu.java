@@ -98,6 +98,7 @@ public final class AcademyMenu {
 		AcademyBankPattern.menu(); // academy: the sorted bank: an item moved by hand
 		if (MiniMenu.size < 2) {
 			AcademyWiki.lookupMenu();
+			AcademyWorldMap.menu(); // the full-screen map's Clear route: it has no rows of its own
 			AcademyDriver.menuBuilt();
 			return;
 		}
@@ -118,7 +119,6 @@ public final class AcademyMenu {
 		AcademyXpSetup.menu();
 		AcademyStaff.menu();
 		AcademyChat.menu();
-		AcademyTests.menu();
 		AcademyQuestingOrb.menu();
 		AcademyWatchStrip.menu();
 		AcademyWorldMap.menu();
@@ -528,6 +528,19 @@ public final class AcademyMenu {
 			return VarpDomain.varp[PIRATES_TREASURE] >= PIRATES_TREASURE_DONE;
 		}
 		return true;
+	}
+
+	/** The index of the player's own random event that can be dismissed (the server's OptionalEvents), and Dismiss's place. */
+	static final int EVENT_VARP = 3987, DISMISS = 4;
+	private static final JagString DISMISS_TEXT = JagString.of("Dismiss"), TALK_TEXT = JagString.of("Talk-to");
+
+	/** An NPC's options, with Dismiss on the player's own random event where the world lets them be ignored, and Talk-to if it has no first option. */
+	public static JagString[] npcOps(JagString[] ops, int npcIndex) {
+		if (npcIndex == 0 || VarpDomain.varp[EVENT_VARP] != npcIndex || ops != null && ops[DISMISS] != null) return ops;
+		JagString[] with = ops == null ? new JagString[5] : ops.clone();
+		with[DISMISS] = DISMISS_TEXT;
+		if (with[0] == null) with[0] = TALK_TEXT;
+		return with;
 	}
 
 	/** The seed box's place in GearTiers.VARP (the server's Gear order) and the tier that adds a patch's Plant (SeedBoxPlanting.PLANT_TIER). */

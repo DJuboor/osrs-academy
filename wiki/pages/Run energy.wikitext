@@ -1,0 +1,43 @@
+'''Run energy''' lets you run two tiles a [[Game tick|tick]] instead of walking one. It drains while you run and comes back while you walk or stand still. At 0% you walk. Turn running on or off with the run orb by the minimap.
+<!--also: Energy; Running; Run; Stamina-->
+
+== How long it lasts, and how fast it comes back ==
+⟦when osrs_run_energy⟧These are [[Old School RuneScape]]'s rates. [[Agility]] slows the drain with every level and speeds up the refill at every tenth level: 10, 20, 30 and so on.⟦else⟧[[Agility]] speeds up the refill with every level. It does not change the drain.⟦end⟧
+{| class="wikitable"
+! Agility !! Running from 100% to 0%, carrying nothing !! The same with 30 kg !! Refill from 0% to 100%
+|-
+| 1 || ⟦when osrs_run_energy⟧⟦duration(168)⟧⟦else⟧⟦duration(182)⟧⟦end⟧ || ⟦when osrs_run_energy⟧⟦duration(111)⟧⟦else⟧⟦duration(140)⟧⟦end⟧ || ⟦when osrs_run_energy⟧⟦duration(667)⟧⟦else⟧⟦duration(290)⟧⟦end⟧
+|-
+| 30 || ⟦when osrs_run_energy⟧⟦duration(186)⟧⟦else⟧⟦duration(182)⟧⟦end⟧ || ⟦when osrs_run_energy⟧⟦duration(123)⟧⟦else⟧⟦duration(140)⟧⟦end⟧ || ⟦when osrs_run_energy⟧⟦duration(556)⟧⟦else⟧⟦duration(242)⟧⟦end⟧
+|-
+| 50 || ⟦when osrs_run_energy⟧⟦duration(200)⟧⟦else⟧⟦duration(182)⟧⟦end⟧ || ⟦when osrs_run_energy⟧⟦duration(132)⟧⟦else⟧⟦duration(140)⟧⟦end⟧ || ⟦when osrs_run_energy⟧⟦duration(500)⟧⟦else⟧⟦duration(209)⟧⟦end⟧
+|-
+| 70 || ⟦when osrs_run_energy⟧⟦duration(218)⟧⟦else⟧⟦duration(182)⟧⟦end⟧ || ⟦when osrs_run_energy⟧⟦duration(144)⟧⟦else⟧⟦duration(140)⟧⟦end⟧ || ⟦when osrs_run_energy⟧⟦duration(455)⟧⟦else⟧⟦duration(175)⟧⟦end⟧
+|-
+| 99 || ⟦when osrs_run_energy⟧⟦duration(249)⟧⟦else⟧⟦duration(182)⟧⟦end⟧ || ⟦when osrs_run_energy⟧⟦duration(165)⟧⟦else⟧⟦duration(140)⟧⟦end⟧ || ⟦when osrs_run_energy⟧⟦duration(417)⟧⟦else⟧⟦duration(127)⟧⟦end⟧
+|}
+* '''Weight''' is what you carry and wear. ⟦when osrs_run_energy⟧It counts up to 64 kg, which drains energy about twice as fast as nothing does.⟦else⟧Each kilogram drains energy 1% faster.⟦end⟧ Below 0 kg is no better than 0.
+* The '''[[Agility cape]]''', worn, gives energy back 30% faster and drains it a quarter more slowly.
+
+== Getting it back at once ==
+{| class="wikitable"
+! What !! Energy
+|-
+| [[Energy potion]], a dose || 10%
+|-
+| [[Super energy]], a dose || 20%
+|-
+| [[Mint cake]] || 50%
+|-
+| [[Strange fruit]] || 30%
+|-
+| [[Purple sweets]], [[Summer pie]] (half), a cup of [[nettle tea]] || 10%
+|-
+| [[Papaya fruit]], [[Guthix rest]] (a dose) || 5%
+|-
+| [[Explorer's ring]] || 50%, one to three times a day
+|-
+| A revitalisation pool or better in your [[Player-owned house|house]] || all of it
+|}
+
+[[Category:Academy pages]] [[Category:Playing here]]

@@ -17,6 +17,7 @@ public final class GameCanvas extends Canvas {
 	public GameCanvas(@OriginalArg(0) Component component, GraphicsConfiguration madeWith) {
 		this.component = component;
 		this.madeWith = madeWith;
+		setBackground(java.awt.Color.black); // academy: its own, not the frame's (ClientUI)
 	}
 
 	/** academy: what its window is made with, where HD needs another than the frame's (GlRenderer.canvasConfig); else null. */
