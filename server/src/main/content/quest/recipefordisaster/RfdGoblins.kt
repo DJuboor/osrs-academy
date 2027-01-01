@@ -1,25 +1,35 @@
 package content.quest.recipefordisaster
 
 import core.api.*
+import core.api.utils.CameraShakeType
+import core.game.activity.Cutscene
+import core.game.component.Component
 import core.game.dialogue.ChatAnim
 import core.game.dialogue.DialogueLabeller
 import core.game.dialogue.DialogueOption
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
-import core.game.interaction.QueueStrength
+import core.game.interaction.MovementPulse
+import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
+import core.game.world.map.Direction
 import core.game.world.map.Location
-import core.game.world.map.RegionManager
+import core.game.world.map.path.Pathfinder
+import core.game.world.map.zone.ZoneBorders
+import core.game.world.update.flag.context.Graphics
+import org.rs09.consts.Components
 import org.rs09.consts.Items
 import org.rs09.consts.NPCs
+import org.rs09.consts.Sounds
 
 /**
  * Freeing the Goblin generals: Wartface and Bentnoze can't agree on a dish, so Mudknuckles, the goblin cook in the
  * cellar under Goblin Village, makes the slop of compromise from orange slices that aren't orange (blue dye), maggots
- * that aren't bland (gnome spice on fishing bait) and bread that isn't crunchy (a bucket of water), once his charcoal
- * experiment has blown him onto the wall. Progress is the GOBLINS attribute: 1 inspected, 2 charcoal asked for,
+ * that aren't bland (spice on fishing bait) and bread that isn't crunchy (water), once his charcoal experiment has
+ * blown him onto the wall and the cauldron through the village's roof ([CauldronCutscene]). From then on the player
+ * has the blown-up kitchen, the copy Jagex drew 40 tiles south of the clean one, and sees the hole above it. Progress is the GOBLINS attribute: 1 inspected, 2 charcoal asked for,
  * 3 the cauldron went off and he told you the recipe, 4 slop received.
  */
 object GoblinGenerals {
@@ -33,39 +43,190 @@ object GoblinGenerals {
     val LADDER_UP = Location(2981, 9916, 0)
     const val LADDER_UP_ID = 12390
 
-    fun hasAllIngredients(player: Player) = inInventory(player, Items.DYED_ORANGE_7514) && inInventory(player, Items.SPICY_MAGGOTS_7513) && inInventory(player, Items.SOGGY_BREAD_7512)
+    /** The blown-up kitchen: the same room 40 tiles south, sooty, with the crater and its own ladder (12391). */
+    val CHARRED_ARRIVE = Location(2981, 9875, 0)
+    val CHARRED_LADDER_UP = Location(2981, 9876, 0)
+    const val CHARRED_LADDER_UP_ID = 12391
+    val CHARRED_COOK = Location(2981, 9868, 0)           // in front of the wall he was blown onto
+    private val CLEAN_KITCHEN = ZoneBorders(2972, 9904, 2990, 9919)
 
-    /** The experiment: a short scripted bang in the cellar, after which the cook is the burnt one. */
-    fun explode(player: Player, cook: NPC) {
-        lock(player, 22)
-        removeItem(player, Item(Items.CHARCOAL_973, 1))
+    /** Jagex's 100goblin_explosion: the house over the kitchen whole (0), with the roof flying off (1), or with the hole (2). */
+    const val ROOF_VARBIT = 1868
+    const val ROOF_BLAST = 1
+    const val ROOF_HOLE = 2
+
+    /** The cook takes his charcoal ground as well. */
+    val CHARCOAL = intArrayOf(Items.CHARCOAL_973, Items.GROUND_CHARCOAL_704)
+
+    fun hasAllIngredients(player: Player) = inInventory(player, Items.DYED_ORANGE_7514) && inInventory(player, Items.SPICY_MAGGOTS_7513) && inInventory(player, Items.SOGGY_BREAD_7512)
+    fun hasCharcoal(player: Player) = CHARCOAL.any { inInventory(player, it) }
+
+    /** Whether the cauldron has gone off for this player. */
+    fun exploded(player: Player) = Guest.GOBLINS.stage(player) >= EXPLODED || Guest.GOBLINS.freed(player)
+
+    /** The ladder in the village leads to the kitchen as the player left it. */
+    fun kitchen(player: Player): Location = if (exploded(player)) CHARRED_ARRIVE else CELLAR_ARRIVE
+
+    /** The house in the village as the player's own progress has it; a player who logged out in the clean kitchen wakes in the burnt one. */
+    fun sync(player: Player) {
+        setVarbit(player, ROOF_VARBIT, if (exploded(player)) ROOF_HOLE else 0)
+        if (exploded(player) && CLEAN_KITCHEN.insideBorder(player)) teleport(player, CHARRED_ARRIVE)
+    }
+
+    /** The experiment: the charcoal is spent and the progress saved first, so a player who logs out of the scene misses only the scene. */
+    fun explode(player: Player) {
+        val charcoal = CHARCOAL.firstOrNull { inInventory(player, it) } ?: return
+        if (!removeItem(player, Item(charcoal, 1))) return
         Guest.GOBLINS.setStage(player, EXPLODED)
-        queueScript(player, 1, QueueStrength.SOFT) { stage ->
-            when (stage) {
-                0 -> { sendMessage(player, "You both gather around the cauldron."); sendChat(player, "Are you sure this is a good idea?"); return@queueScript delayScript(player, 3) }
-                1 -> { sendChat(cook, "Absolutely, best idea Mudknuckles ever had."); return@queueScript delayScript(player, 3) }
-                2 -> { sendChat(player, "I'm really not convinced that..."); return@queueScript delayScript(player, 3) }
-                3 -> { sendMessage(player, "The cauldron begins to shake."); sendChat(player, "Should it shake like that?"); return@queueScript delayScript(player, 3) }
-                4 -> { sendMessage(player, "The ground begins to rumble."); sendChat(cook, "It fine, it..."); return@queueScript delayScript(player, 2) }
-                5 -> { openOverlay(player, 120); sendMessage(player, "The cauldron explodes!"); playAudio(player, 1489); impact(player, 1); return@queueScript delayScript(player, 4) }
-                6 -> { closeOverlay(player); transformNpc(cook, NPCs.GOBLIN_COOK_3414, 100); sendChat(player, "Mudknuckles?"); return@queueScript delayScript(player, 3) }
-                7 -> { sendChat(cook, "It..."); return@queueScript delayScript(player, 2) }
-                8 -> { sendChat(cook, "It worked!"); return@queueScript delayScript(player, 2) }
-                9 -> { sendChat(player, "It did... ?!"); return@queueScript stopExecuting(player) }
-                else -> return@queueScript stopExecuting(player)
-            }
-        }
+        CauldronCutscene(player).start()
     }
 }
 
-class RfdGoblinListeners : InteractionListener {
+/**
+ * Mudknuckles' experiment: the cauldron shakes and blows up in the kitchen, flies out through the roof past the goblins
+ * of the village, and leaves him stuck to the south wall of the burnt kitchen. Scenery, people, animations, graphics
+ * and sounds are the ones Jagex made for it (the names are those of the cache); the lines are the original's.
+ */
+class CauldronCutscene(player: Player) : Cutscene(player) {
+    private lateinit var cook: NPC
+    private lateinit var listener: NPC
+    private lateinit var passer: NPC
+
+    override fun setup() {
+        setExit(GoblinGenerals.CHARRED_ARRIVE)
+    }
+
+    private fun cast(id: Int, x: Int, y: Int, facing: Direction): NPC { addNPC(id, x, y, facing); return getNPCs(id).last() }
+    private fun cauldron(id: Int) { getObject(CAULDRON_X, CAULDRON_Y)?.let { replaceScenery(it, id, -1) } }
+    private fun white(overlay: Int) { player.interfaceManager.closeOverlay(); player.interfaceManager.openOverlay(Component(overlay)) }
+
+    override fun runStage(stage: Int) {
+        when (stage) {
+            0 -> { fadeToBlack(); timedUpdate(5) }
+            // The kitchen: both behind the cauldron, seen from the ladder's side
+            1 -> {
+                loadRegion(KITCHEN)
+                cook = cast(NPCs.GOBLIN_COOK_3413, 37, 53, Direction.NORTH)
+                teleport(player, 39, 53)
+                timedUpdate(2)
+            }
+            2 -> { face(player, base.transform(39, 56, 0)); moveCamera(36, 59, 380); rotateCamera(38, 53, 120); timedUpdate(1) }
+            3 -> { fadeFromBlack(); sendMessage(player, "You both gather around the cauldron."); timedUpdate(4) }
+            4 -> { closeOverlay(); sendChat(player, "Are you sure this is a good idea?"); timedUpdate(4) }
+            5 -> { sendChat(cook, "Absolutely, best idea Mudknuckles ever had."); timedUpdate(4) }
+            6 -> { sendChat(player, "I'm really not convinced that..."); timedUpdate(3) }
+            7 -> { cauldron(SHAKING); playAudio(player, Sounds.CAULDRON_SHAKE_INITIAL_1025); sendMessage(player, "The cauldron begins to shake."); timedUpdate(2) }
+            8 -> { animate(player, PANIC); playAudio(player, Sounds.CAULDRON_SHAKE_1024); sendChat(player, "Should it shake like that?"); timedUpdate(4) }
+            9 -> {
+                shakeCamera(CameraShakeType.TRUCK, 0, 2, 128, 4)
+                playAudio(player, Sounds.CAULDRON_SHAKE_LOOP_1026)
+                sendMessage(player, "The ground begins to rumble.")
+                // he runs for the corner past the shelves
+                player.pulseManager.run(object : MovementPulse(player, base.transform(43, 54, 0), Pathfinder.SMART, true) { override fun pulse() = true })
+                timedUpdate(4)
+            }
+            10 -> { sendChat(cook, "It fine, it..."); timedUpdate(2) }
+            11 -> {
+                cauldron(EXPLOSION)
+                playAudio(player, Sounds.CAULDRON_EXPLODES_1021)
+                sendMessage(player, "The cauldron explodes!")
+                animate(cook, THROWN_BACK)
+                white(Components.FADE_TO_WHITE_122)      // with the fireball: its animation puts the cauldron back a second later
+                timedUpdate(3)
+            }
+            12 -> { playAudio(player, Sounds.CAULDRON_OUTSIDE_FIRST_1020); timedUpdate(1) }
+            // The village above
+            13 -> {
+                camera.reset()
+                loadRegion(VILLAGE)
+                setVarbit(player, GoblinGenerals.ROOF_VARBIT, 0)
+                listener = cast(NPCs.GOBLIN_4483, 12, 50, Direction.EAST)
+                passer = cast(NPCs.GOBLIN_4488, 11, 43, Direction.NORTH)
+                teleport(player, 5, 45)                  // out of sight, in the hut across the way
+                timedUpdate(2)
+            }
+            14 -> { moveCamera(10, 57, 850); rotateCamera(14, 48, 250); timedUpdate(1) }
+            15 -> { white(Components.FADE_FROM_WHITE_177); timedUpdate(3) }
+            16 -> { closeOverlay(); sendChat(listener, "What that noise?"); move(passer, 11, 48); timedUpdate(5) }
+            17 -> { face(listener, passer); face(passer, listener); sendChat(listener, "You just hear that?"); timedUpdate(3) }
+            18 -> { sendChat(passer, "Hear what?"); timedUpdate(3) }
+            19 -> {
+                shakeCamera(CameraShakeType.TRUCK, 0, 2, 128, 4)
+                playAudio(player, Sounds.CAULDRON_OUTSIDE_SECOND_1023)
+                sendChat(listener, "Now there shaking too!")
+                timedUpdate(4)
+            }
+            20 -> {
+                val roof = base.transform(ROOF_X, ROOF_Y, 0)
+                setVarbit(player, GoblinGenerals.ROOF_VARBIT, GoblinGenerals.ROOF_BLAST)
+                playAudio(player, Sounds.CAULDRON_OUTSIDE_1022)
+                sendGraphics(Graphics(ROOF_FLAMES, ROOF_HEIGHT), roof)
+                Projectile.create(roof, roof.transform(-4, -12, 0), FLYING_CAULDRON, 40, 200, 0, 120, 50, 0).send()
+                face(listener, roof); face(passer, roof)
+                timedUpdate(1)
+            }
+            21 -> { setVarbit(player, GoblinGenerals.ROOF_VARBIT, GoblinGenerals.ROOF_HOLE); timedUpdate(3) }
+            22 -> { resetShake(); timedUpdate(1) }
+            23 -> { face(passer, listener); sendChat(passer, "Ah. That'd be Mudknuckles again then."); timedUpdate(5) }
+            24 -> { fadeToBlack(); timedUpdate(5) }
+            // What is left of the kitchen
+            25 -> {
+                camera.reset()
+                loadRegion(KITCHEN)
+                cook = cast(NPCs.GOBLIN_COOK_3415, 37, 10, Direction.NORTH)
+                teleport(player, 37, 17)
+                timedUpdate(2)
+            }
+            26 -> { face(player, base.transform(37, 12, 0)); moveCamera(40, 21, 550); rotateCamera(37, 14, 100); timedUpdate(1) }
+            27 -> { fadeFromBlack(); timedUpdate(4) }
+            28 -> { closeOverlay(); sendChat(player, "Mudknuckles?"); timedUpdate(4) }
+            29 -> { moveCamera(37, 15, 300); rotateCamera(37, 10, 200); timedUpdate(3) }
+            30 -> { animate(cook, FALL_FROM_WALL); playAudio(player, Sounds.GOBLIN_FALLS_1028, 60); timedUpdate(5) }
+            31 -> { cook.transform(NPCs.GOBLIN_COOK_3414); sendChat(cook, "It..."); timedUpdate(3) }
+            32 -> { sendChat(cook, "It worked!"); timedUpdate(4) }
+            33 -> { moveCamera(40, 21, 550); rotateCamera(37, 14, 100); sendChat(player, "It did... ?!"); timedUpdate(4) }
+            34 -> end { GoblinGenerals.sync(player) }
+        }
+    }
+
+    private fun resetShake() { moveCamera(10, 57, 850); rotateCamera(14, 48, 250) }
+
+    companion object {
+        private const val KITCHEN = 11930
+        private const val VILLAGE = 11830
+        private const val CAULDRON_X = 36
+        private const val CAULDRON_Y = 54
+        private const val SHAKING = 12401          // 100goblin_cauldron_shake
+        private const val EXPLOSION = 12402        // 100goblin_cauldron_blast
+        private const val PANIC = 2105
+        private const val THROWN_BACK = 3400
+        private const val FALL_FROM_WALL = 3402
+        private const val FLYING_CAULDRON = 581
+        private const val ROOF_FLAMES = 582
+        private const val ROOF_X = 16
+        private const val ROOF_Y = 49
+        private const val ROOF_HEIGHT = 200
+    }
+}
+
+class RfdGoblinListeners : InteractionListener, LoginListener, StartupListener {
+    override fun login(player: Player) { runTask(player, 1) { GoblinGenerals.sync(player) } } // the save is read after this
+
+    override fun startup() {
+        core.game.node.entity.npc.NPC.create(NPCs.GOBLIN_COOK_3414, GoblinGenerals.CHARRED_COOK).also { it.isWalks = true; it.walkRadius = 3; it.init() }
+    }
+
     override fun defineListeners() {
         // Down to Mudknuckles' kitchen and back
         on(12389, IntType.SCENERY, "climb-down") { player, node ->
             // the id is other ladders' too (the brass-key shed's, down to Edgeville Dungeon): false here does not fall
             // through to the generic ladder, and a resident stood in that shed for 551 calls
             if (node.location != GoblinGenerals.LADDER_DOWN) return@on core.game.global.action.ClimbActionHandler.climbLadder(player, node.asScenery(), "climb-down")
-            teleport(player, GoblinGenerals.CELLAR_ARRIVE)
+            teleport(player, GoblinGenerals.kitchen(player))
+            return@on true
+        }
+        on(GoblinGenerals.CHARRED_LADDER_UP_ID, IntType.SCENERY, "climb-up") { player, _ ->
+            teleport(player, GoblinGenerals.LADDER_DOWN.transform(0, -1, 0))
             return@on true
         }
         on(GoblinGenerals.LADDER_UP_ID, IntType.SCENERY, "climb-up") { player, node ->
@@ -86,37 +247,47 @@ class RfdGoblinListeners : InteractionListener {
             DialogueLabeller.open(player, MudknucklesDialogue(), node as NPC)
             return@on true
         }
-        onUseWith(IntType.NPC, Items.CHARCOAL_973, NPCs.GOBLIN_COOK_3413) { player, _, node ->
+        onUseWith(IntType.NPC, GoblinGenerals.CHARCOAL, NPCs.GOBLIN_COOK_3413) { player, _, node ->
             DialogueLabeller.open(player, MudknucklesDialogue(), node as NPC)
             return@onUseWith true
         }
 
-        // Orange slices that aren't orange
-        onUseWith(IntType.ITEM, Items.BLUE_DYE_1767, Items.ORANGE_SLICES_2112) { player, dye, slices ->
+        // Orange slices that aren't orange: blue, green or purple; the other dyes are too close to it
+        onUseWith(IntType.ITEM, DYES, Items.ORANGE_SLICES_2112) { player, dye, slices ->
             if (removeItem(player, Item(dye.id, 1)) && removeItem(player, Item(slices.id, 1))) {
                 addItem(player, Items.DYED_ORANGE_7514)
-                addItem(player, Items.VIAL_229)
-                sendMessage(player, "You dye the orange slices blue. They look thoroughly unappetising.")
+                sendMessage(player, "You add the dye to the oranges. They turn an appealing greyish brown colour.")
             }
             return@onUseWith true
         }
-        // Maggots that aren't bland
-        onUseWith(IntType.ITEM, Items.GNOME_SPICE_2169, Items.FISHING_BAIT_313) { player, spice, bait ->
-            if (removeItem(player, Item(spice.id, 1)) && removeItem(player, Item(bait.id, 1))) {
+        onUseWith(IntType.ITEM, WEAK_DYES, Items.ORANGE_SLICES_2112) { player, _, _ ->
+            sendMessage(player, "I doubt this dye will affect the colour significantly.")
+            sendMessage(player, "Maybe a different colour of dye would be more effective.")
+            return@onUseWith true
+        }
+        // Maggots that aren't bland: a light dusting, so the spice is kept
+        onUseWith(IntType.ITEM, intArrayOf(Items.SPICE_2007, Items.GNOME_SPICE_2169), Items.FISHING_BAIT_313) { player, _, bait ->
+            if (removeItem(player, Item(bait.id, 1))) {
                 addItem(player, Items.SPICY_MAGGOTS_7513)
-                sendMessage(player, "You sprinkle the gnome spice over the maggots.")
+                sendMessage(player, "You add a light dusting of spices to the maggots.")
             }
             return@onUseWith true
         }
         // Bread that isn't crunchy
-        onUseWith(IntType.ITEM, Items.BUCKET_OF_WATER_1929, Items.BREAD_2309) { player, water, bread ->
-            if (removeItem(player, Item(water.id, 1)) && removeItem(player, Item(bread.id, 1))) {
+        for ((water, empty) in WATER) onUseWith(IntType.ITEM, water, Items.BREAD_2309) { player, _, bread ->
+            if (removeItem(player, Item(water, 1)) && removeItem(player, Item(bread.id, 1))) {
                 addItem(player, Items.SOGGY_BREAD_7512)
-                addItem(player, Items.BUCKET_1925)
-                sendMessage(player, "You pour the water over the bread. It is now thoroughly soggy.")
+                addItem(player, empty)
+                sendMessage(player, "You soak the nice crispy bread until it becomes slimy to the touch.")
             }
             return@onUseWith true
         }
+    }
+
+    companion object {
+        private val DYES = intArrayOf(Items.BLUE_DYE_1767, Items.GREEN_DYE_1771, Items.PURPLE_DYE_1773)
+        private val WEAK_DYES = intArrayOf(Items.RED_DYE_1763, Items.YELLOW_DYE_1765, Items.ORANGE_DYE_1769, Items.PINK_DYE_6955)
+        private val WATER = mapOf(Items.BUCKET_OF_WATER_1929 to Items.BUCKET_1925, Items.JUG_OF_WATER_1937 to Items.JUG_1935, Items.BOWL_OF_WATER_1921 to Items.BOWL_1923)
     }
 }
 
@@ -175,7 +346,7 @@ class MudknucklesDialogue : DialogueLabeller() {
             player(ChatAnim.ASKING, "Busy doing what?")
             npc(ChatAnim.OLD_NORMAL, "Me's working on new way of cooking. Will be most famous-est goblin cook ever.")
             options(
-                DialogueOption("charcoal_got", "I've got the charcoal you were after.", optionIf = { p, _ -> Guest.GOBLINS.stage(p) == GoblinGenerals.CHARCOAL_ASKED && inInventory(p, Items.CHARCOAL_973) }),
+                DialogueOption("charcoal_got", "I've got the charcoal you were after.", optionIf = { p, _ -> Guest.GOBLINS.stage(p) == GoblinGenerals.CHARCOAL_ASKED && GoblinGenerals.hasCharcoal(p) }),
                 DialogueOption("new_way", "What is this new way of cooking?", expression = ChatAnim.ASKING),
                 DialogueOption("help", "I need your help...", "I need your help. Wartface and Bentnoze have been trapped by a terrible curse!", optionIf = { p, _ -> Guest.GOBLINS.inspected(p) }),
                 DialogueOption("leave", "Well, I guess I'll leave you to it.")
@@ -208,7 +379,7 @@ class MudknucklesDialogue : DialogueLabeller() {
             npc(ChatAnim.OLD_HAPPY, "Really? Then no time to lose. Mudknuckles already have everything else. Sulphur 'n stuff.")
             player(ChatAnim.WORRIED, "Sulphur? Er...")
             npc(ChatAnim.OLD_NORMAL, "Must be moving. Follow me.")
-            exec { player, npc -> GoblinGenerals.explode(player, npc) }
+            exec { player, _ -> GoblinGenerals.explode(player) }
 
         label("burnt")
             npc(ChatAnim.OLD_HAPPY, NPCs.GOBLIN_COOK_3414, "You the human who helped me. Mudknuckles is very grateful, will be famous real soon now. Is just collecting results. And so many results! On walls, on ceiling, everywhere!")

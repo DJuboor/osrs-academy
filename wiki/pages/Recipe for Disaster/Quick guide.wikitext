@@ -631,7 +631,13 @@ The steps follow the player's actual state: each applies when its condition hold
         "items": [
           {
             "item": "Charcoal",
-            "id": 973
+            "id": 973,
+            "alt": [
+              {
+                "item": "Ground charcoal",
+                "id": 704
+              }
+            ]
           },
           {
             "item": "Orange slices",
@@ -661,6 +667,16 @@ The steps follow the player's actual state: each applies when its condition hold
           {
             "item": "Blue dye",
             "id": 1767,
+            "alt": [
+              {
+                "item": "Green dye",
+                "id": 1771
+              },
+              {
+                "item": "Purple dye",
+                "id": 1773
+              }
+            ],
             "spent": {
               "any": [
                 {
@@ -709,6 +725,12 @@ The steps follow the player's actual state: each applies when its condition hold
           {
             "item": "Gnome spice",
             "id": 2169,
+            "alt": [
+              {
+                "item": "Spice",
+                "id": 2007
+              }
+            ],
             "spent": {
               "any": [
                 {
@@ -757,6 +779,16 @@ The steps follow the player's actual state: each applies when its condition hold
           {
             "item": "Bucket of water",
             "id": 1929,
+            "alt": [
+              {
+                "item": "Jug of water",
+                "id": 1937
+              },
+              {
+                "item": "Bowl of water",
+                "id": 1921
+              }
+            ],
             "spent": {
               "any": [
                 {
@@ -3280,8 +3312,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/goblin-cook",
         "name": "Goblin Cook",
-        "x": 2978,
-        "y": 9910,
+        "x": 2981,
+        "y": 9868,
         "z": 0
       },
       "action": {
@@ -3316,7 +3348,7 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         },
         {
-          "text": "Climb-down the Ladder in Goblin Village (2960,3507): it leads to Mudknuckles' kitchen under the village (2980,9914).",
+          "text": "Climb-down the Ladder in Goblin Village (2960,3507): it leads to Mudknuckles' kitchen, blown up now (2981,9875).",
           "target": {
             "loc": "loc/ladder-climb-down-3617",
             "name": "Ladder",
@@ -3330,9 +3362,9 @@ The steps follow the player's actual state: each applies when its condition hold
           "done": {
             "area": [
               2968,
-              9900,
+              9860,
               2992,
-              9922,
+              9880,
               0
             ]
           }
@@ -3386,8 +3418,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/goblin-cook",
         "name": "Goblin Cook",
-        "x": 2978,
-        "y": 9910,
+        "x": 2981,
+        "y": 9868,
         "z": 0
       },
       "action": {
@@ -3436,7 +3468,7 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         },
         {
-          "text": "Climb-down the Ladder in Goblin Village (2960,3507): it leads to Mudknuckles' kitchen under the village (2980,9914).",
+          "text": "Climb-down the Ladder in Goblin Village (2960,3507): it leads to Mudknuckles' kitchen, blown up now (2981,9875).",
           "target": {
             "loc": "loc/ladder-climb-down-3617",
             "name": "Ladder",
@@ -3450,9 +3482,9 @@ The steps follow the player's actual state: each applies when its condition hold
           "done": {
             "area": [
               2968,
-              9900,
+              9860,
               2992,
-              9922,
+              9880,
               0
             ]
           }
@@ -3462,7 +3494,17 @@ The steps follow the player's actual state: each applies when its condition hold
         "has": [
           {
             "item": "Blue dye",
-            "id": 1767
+            "id": 1767,
+            "alt": [
+              {
+                "item": "Green dye",
+                "id": 1771
+              },
+              {
+                "item": "Purple dye",
+                "id": 1773
+              }
+            ]
           },
           {
             "item": "Orange slices",
@@ -3482,7 +3524,17 @@ The steps follow the player's actual state: each applies when its condition hold
         "has": [
           {
             "item": "Blue dye",
-            "id": 1767
+            "id": 1767,
+            "alt": [
+              {
+                "item": "Green dye",
+                "id": 1771
+              },
+              {
+                "item": "Purple dye",
+                "id": 1773
+              }
+            ]
           },
           {
             "item": "Orange slices",
@@ -3503,7 +3555,17 @@ The steps follow the player's actual state: each applies when its condition hold
       "items": [
         {
           "item": "Blue dye",
-          "id": 1767
+          "id": 1767,
+          "alt": [
+            {
+              "item": "Green dye",
+              "id": 1771
+            },
+            {
+              "item": "Purple dye",
+              "id": 1773
+            }
+          ]
         },
         {
           "item": "Orange slices",
@@ -3514,7 +3576,13 @@ The steps follow the player's actual state: each applies when its condition hold
         "has": [
           {
             "item": "Gnome spice",
-            "id": 2169
+            "id": 2169,
+            "alt": [
+              {
+                "item": "Spice",
+                "id": 2007
+              }
+            ]
           },
           {
             "item": "Fishing bait",
@@ -3534,7 +3602,13 @@ The steps follow the player's actual state: each applies when its condition hold
         "has": [
           {
             "item": "Gnome spice",
-            "id": 2169
+            "id": 2169,
+            "alt": [
+              {
+                "item": "Spice",
+                "id": 2007
+              }
+            ]
           },
           {
             "item": "Fishing bait",
@@ -3555,7 +3629,13 @@ The steps follow the player's actual state: each applies when its condition hold
       "items": [
         {
           "item": "Gnome spice",
-          "id": 2169
+          "id": 2169,
+          "alt": [
+            {
+              "item": "Spice",
+              "id": 2007
+            }
+          ]
         },
         {
           "item": "Fishing bait",
@@ -3566,7 +3646,17 @@ The steps follow the player's actual state: each applies when its condition hold
         "has": [
           {
             "item": "Bucket of water",
-            "id": 1929
+            "id": 1929,
+            "alt": [
+              {
+                "item": "Jug of water",
+                "id": 1937
+              },
+              {
+                "item": "Bowl of water",
+                "id": 1921
+              }
+            ]
           },
           {
             "item": "Bread",
@@ -3586,7 +3676,17 @@ The steps follow the player's actual state: each applies when its condition hold
         "has": [
           {
             "item": "Bucket of water",
-            "id": 1929
+            "id": 1929,
+            "alt": [
+              {
+                "item": "Jug of water",
+                "id": 1937
+              },
+              {
+                "item": "Bowl of water",
+                "id": 1921
+              }
+            ]
           },
           {
             "item": "Bread",
@@ -3607,7 +3707,17 @@ The steps follow the player's actual state: each applies when its condition hold
       "items": [
         {
           "item": "Bucket of water",
-          "id": 1929
+          "id": 1929,
+          "alt": [
+            {
+              "item": "Jug of water",
+              "id": 1937
+            },
+            {
+              "item": "Bowl of water",
+              "id": 1921
+            }
+          ]
         },
         {
           "item": "Bread",
@@ -3622,7 +3732,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "goblins-gather",
-      "text": "Gather what Mudknuckles' dish needs: orange slices (a knife on an orange) and blue dye; fishing bait and gnome spice (Grand Tree groceries); bread and a bucket of water. Each pair is combined into one ingredient.",
+      "text": "Gather what Mudknuckles' dish needs: orange slices (a knife on an orange) and blue dye (green or purple does too); fishing bait and gnome spice (Grand Tree groceries; ordinary spice does too, and you keep it); bread and a bucket of water (a jug or a bowl does too). Each pair is combined into one ingredient.",
       "when": {
         "stage": 30,
         "attribute": {
@@ -3651,7 +3761,17 @@ The steps follow the player's actual state: each applies when its condition hold
         },
         {
           "item": "Blue dye",
-          "id": 1767
+          "id": 1767,
+          "alt": [
+            {
+              "item": "Green dye",
+              "id": 1771
+            },
+            {
+              "item": "Purple dye",
+              "id": 1773
+            }
+          ]
         },
         {
           "item": "Fishing bait",
@@ -3659,7 +3779,13 @@ The steps follow the player's actual state: each applies when its condition hold
         },
         {
           "item": "Gnome spice",
-          "id": 2169
+          "id": 2169,
+          "alt": [
+            {
+              "item": "Spice",
+              "id": 2007
+            }
+          ]
         },
         {
           "item": "Bread",
@@ -3667,7 +3793,17 @@ The steps follow the player's actual state: each applies when its condition hold
         },
         {
           "item": "Bucket of water",
-          "id": 1929
+          "id": 1929,
+          "alt": [
+            {
+              "item": "Jug of water",
+              "id": 1937
+            },
+            {
+              "item": "Bowl of water",
+              "id": 1921
+            }
+          ]
         }
       ],
       "route": [
@@ -3707,7 +3843,17 @@ The steps follow the player's actual state: each applies when its condition hold
           },
           {
             "item": "Blue dye",
-            "id": 1767
+            "id": 1767,
+            "alt": [
+              {
+                "item": "Green dye",
+                "id": 1771
+              },
+              {
+                "item": "Purple dye",
+                "id": 1773
+              }
+            ]
           },
           {
             "item": "Fishing bait",
@@ -3715,7 +3861,13 @@ The steps follow the player's actual state: each applies when its condition hold
           },
           {
             "item": "Gnome spice",
-            "id": 2169
+            "id": 2169,
+            "alt": [
+              {
+                "item": "Spice",
+                "id": 2007
+              }
+            ]
           },
           {
             "item": "Bread",
@@ -3723,7 +3875,17 @@ The steps follow the player's actual state: each applies when its condition hold
           },
           {
             "item": "Bucket of water",
-            "id": 1929
+            "id": 1929,
+            "alt": [
+              {
+                "item": "Jug of water",
+                "id": 1937
+              },
+              {
+                "item": "Bowl of water",
+                "id": 1921
+              }
+            ]
           }
         ]
       }
@@ -3740,8 +3902,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/goblin-cook",
         "name": "Goblin Cook",
-        "x": 2978,
-        "y": 9910,
+        "x": 2981,
+        "y": 9868,
         "z": 0
       },
       "action": {
@@ -3776,7 +3938,7 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         },
         {
-          "text": "Climb-down the Ladder in Goblin Village (2960,3507): it leads to Mudknuckles' kitchen under the village (2980,9914).",
+          "text": "Climb-down the Ladder in Goblin Village (2960,3507): it leads to Mudknuckles' kitchen, blown up now (2981,9875).",
           "target": {
             "loc": "loc/ladder-climb-down-3617",
             "name": "Ladder",
@@ -3790,9 +3952,9 @@ The steps follow the player's actual state: each applies when its condition hold
           "done": {
             "area": [
               2968,
-              9900,
+              9860,
               2992,
-              9922,
+              9880,
               0
             ]
           }
@@ -3802,7 +3964,13 @@ The steps follow the player's actual state: each applies when its condition hold
         "has": [
           {
             "item": "Charcoal",
-            "id": 973
+            "id": 973,
+            "alt": [
+              {
+                "item": "Ground charcoal",
+                "id": 704
+              }
+            ]
           }
         ],
         "attribute": {
@@ -3812,7 +3980,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "goblins-charcoal",
-      "text": "Talk to Mudknuckles with Charcoal in your inventory and choose \"I've got the charcoal you were after.\": he finishes his experiment at the cauldron (about 22 game ticks) and it blows him across the kitchen.",
+      "text": "Talk to Mudknuckles with Charcoal in your inventory and choose \"I've got the charcoal you were after.\": a scene of about a minute follows, in which his cauldron blows the kitchen up. You are left in the burnt kitchen (2981,9875) with him.",
       "when": {
         "stage": 30,
         "attribute": {
@@ -3821,7 +3989,13 @@ The steps follow the player's actual state: each applies when its condition hold
         "has": [
           {
             "item": "Charcoal",
-            "id": 973
+            "id": 973,
+            "alt": [
+              {
+                "item": "Ground charcoal",
+                "id": 704
+              }
+            ]
           }
         ]
       },
@@ -3841,7 +4015,13 @@ The steps follow the player's actual state: each applies when its condition hold
       "items": [
         {
           "item": "Charcoal",
-          "id": 973
+          "id": 973,
+          "alt": [
+            {
+              "item": "Ground charcoal",
+              "id": 704
+            }
+          ]
         }
       ],
       "route": [
@@ -3905,7 +4085,13 @@ The steps follow the player's actual state: each applies when its condition hold
       "items": [
         {
           "item": "Charcoal",
-          "id": 973
+          "id": 973,
+          "alt": [
+            {
+              "item": "Ground charcoal",
+              "id": 704
+            }
+          ]
         }
       ],
       "route": [
@@ -3978,7 +4164,13 @@ The steps follow the player's actual state: each applies when its condition hold
         "has": [
           {
             "item": "Charcoal",
-            "id": 973
+            "id": 973,
+            "alt": [
+              {
+                "item": "Ground charcoal",
+                "id": 704
+              }
+            ]
           }
         ]
       }
