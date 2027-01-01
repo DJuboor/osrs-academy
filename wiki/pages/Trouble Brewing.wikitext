@@ -37,6 +37,6 @@
 == Rewards ==
 * At the end each crewman gets '''10 pieces of eight per bottle the crew packed''', plus '''1 per contribution''' (each ingredient put in, log thrown on a lit boiler, fire set, fire put out or repair), up to 100.
 * Anyone whose ingredients went into packed bottles also gets 100 Crafting, 250 Cooking and 150 Firemaking xp per bottle they paid for.
-* [[Honest Jimmy]] trades pieces of eight for: naval shirts and navy slacks (1,000 each) and tricorn hats (500) in seven colours; the cutthroat and gilded smile flags (2,000), bronze fist (3,000), lucky shot (4,000), treasure (5,000) and Phasmatys flag (6,000); [[The stuff]] (50) for brewing; and red or blue rum (20), which teleports you back to the stills. For 5,000 pieces of eight he'll sell you a map (a medium clue scroll).
+* [[Honest Jimmy]] trades pieces of eight for: naval shirts and navy slacks (1,000 each) and tricorn hats (500) in seven colours; the cutthroat and gilded smile flags (2,000), bronze fist (3,000), lucky shot (4,000), treasure (5,000) and Phasmatys flag (6,000); [[The stuff]] (50) for brewing; and red or blue rum (20), which teleports you back to the stills. For 5,000 pieces of eight he'll sell you a map (a medium [[Treasure Trails|scroll box]]).
 
 {{2009 article}}

@@ -1,4 +1,4 @@
-⟦when early_bosses⟧'''Obor''', the Hill Titan, is a level 106 boss with 120 hitpoints in the [[Edgeville Dungeon]]. He fights you alone, in your own copy of his lair.
+'''Obor''', the Hill Titan, is a level 106 boss with 120 hitpoints in the [[Edgeville Dungeon]]. He fights you alone, in your own copy of his lair.
 
 == Getting in ==
 Kill [[hill giant]]s for a '''giant key''': 1 in 128, or 1 in 64 from the ones in the [[Wilderness]].
@@ -26,6 +26,5 @@ He stays dead until you click the chest, so click it again, with or without a ke
 
 == Dying ==
 Your grave stands outside the gate. Anything left on the lair's floor when you leave is gone.
-⟦else⟧'''Obor''' is a boss of Old School RuneScape. It isn't in this world.
-⟦end⟧
+
 [[Category:Academy pages]] [[Category:Bosses]]

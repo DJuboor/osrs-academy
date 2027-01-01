@@ -191,7 +191,7 @@ class NexTest {
                 val got = (p.session as MockSession).receivedPackets
                 return got.map { it.payload }.filter { it.size == 6 && (it[0].toInt() and 0xff) == 172 }.map { ((it[1].toInt() and 0xff) shl 8) or (it[2].toInt() and 0xff) }.also { got.clear() }
             }
-            sounds(); repeat(8) { core.api.playHurtAudio(p) }
+            sounds(); repeat(80) { core.api.playHurtAudio(p) } // one of four at random: all of them heard
             val cries = sounds().toSet()
             assertTrue(cries.isNotEmpty())
             val nex = NPC(NexIds.NEX, p.location.transform(1, 0, 0))

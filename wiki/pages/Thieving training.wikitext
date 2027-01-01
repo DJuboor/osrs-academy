@@ -10,7 +10,7 @@ Pick the pocket of the best target your level allows. The rate counts the times 
 
 == What to do at your level ==
 === Level 1 to 38 ===
-Rob men in Lumbridge or Edgeville to 10, then farmers. At 20, go to the H.A.M. hideout west of Lumbridge: the men there also drop easy [[Treasure Trails|clue scrolls]]. If you keep getting caught, steal from the [[baker's stall]] in East Ardougne (5) instead. It never fails, pays {{XP here|16}} xp, and the cakes heal you.
+Rob men in Lumbridge or Edgeville to 10, then farmers. At 20, go to the H.A.M. hideout west of Lumbridge: the men there also drop easy [[Treasure Trails|scroll boxes]]. If you keep getting caught, steal from the [[baker's stall]] in East Ardougne (5) instead. It never fails, pays {{XP here|16}} xp, and the cakes heal you.
 
 === Level 38 to 65 ===
 [[Master Farmer]]s in Draynor Village's market are the money: a [[ranarr seed]] is worth {{Price|bot buys|Ranarr seed}} coins to the Grand Exchange bots. From 55, [[Knight of Ardougne|Knights of Ardougne]] pay twice the experience: {{Actions to level|55|65|84.3}} pockets to 65.

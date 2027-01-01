@@ -104,6 +104,47 @@ class TreasureTrailTest {
         }
     }
 
+    @Test fun aScrollBoxIsOpenedForOneClueOfALevelAtATimeAndThePlayerHasRoomForTwo() = TestUtils.getMockPlayer("scroll-box").use { p ->
+        val tt = trails(p)
+        for (level in LENGTHS.keys) {
+            val box = ScrollBoxes.box(level)
+            assertEquals(2, ScrollBoxes.room(p, level))
+            addItem(p, box.id, 2)
+            assertEquals(1, p.inventory.toArray().count { it?.id == box.id }, "$level boxes stack")
+            assertEquals(0, ScrollBoxes.room(p, level))
+            assertFalse(ScrollBoxPlugin().createDrop(box, p, null, null))
+            ScrollBoxes.open(p, p.inventory.getItem(box))
+            assertEquals(1, p.inventory.getAmount(box.id))
+            assertTrue(tt.hasClue(level))
+            assertEquals(0, ScrollBoxes.room(p, level), "the scroll counts")
+            ScrollBoxes.open(p, p.inventory.getItem(box))
+            assertEquals(1, p.inventory.getAmount(box.id), "no second $level clue")
+        }
+        assertEquals(3, tt.heldSlots().size)
+        repeat(100) { tt.incrementClues(ClueLevel.EASY) }
+        assertEquals(1, ScrollBoxes.room(p, ClueLevel.EASY), "one more at 100 caskets")
+        assertEquals(listOf(2, 3, 4), listOf(49, 50, 150).map { ScrollBoxes.cap(ClueLevel.HARD, it) })
+    }
+
+    @Test fun clueScrollsPastALevelsOneBecomeBoxesAndNoneIsLost() = TestUtils.getMockPlayer("scroll-extras").use { p ->
+        val tt = trails(p)
+        val easy = CLUES.filter { it.level == ClueLevel.EASY }.map { it.clueId }
+        val hard = CLUES.first { it.level == ClueLevel.HARD }.clueId
+        tt.step(ClueScrollPlugin.getClueScrolls()[easy[0]])
+        val on = tt.getTrail(ClueLevel.EASY).clueId
+        val others = easy.filter { it != on }
+        for (id in others.take(3) + on) p.bank.add(Item(id))
+        addItem(p, others[3])
+        p.bank.add(Item(hard, 3))
+        ScrollBoxes.boxExtras(p)
+        assertEquals(listOf(on), easy.filter { p.bank.getAmount(it) + p.inventory.getAmount(it) > 0 }, "the trail's own stays")
+        assertEquals(4, p.bank.getAmount(ScrollBoxes.box(ClueLevel.EASY)))
+        assertEquals(1, p.bank.getAmount(hard))
+        assertEquals(2, p.bank.getAmount(ScrollBoxes.box(ClueLevel.HARD)))
+        ScrollBoxes.boxExtras(p)
+        assertEquals(4, p.bank.getAmount(ScrollBoxes.box(ClueLevel.EASY)), "once")
+    }
+
     /** tools/cache names the scrolls and gives them Check steps by its own lists; item_configs gives the server's names. */
     @Test fun everyClueIsNamedForItsLevel() {
         val edits = File("tools/cache/src/Edits.kt").readText()

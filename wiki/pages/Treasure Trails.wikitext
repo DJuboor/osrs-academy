@@ -1,4 +1,4 @@
-A '''Treasure Trail''' is a hunt that starts with a '''clue scroll'''. Each clue sends you somewhere to dig, search or do an emote. Solve them all and you get a casket of rewards: trimmed and gilded armour, god capes and pages, and other rare clothes.
+A '''Treasure Trail''' is a hunt that starts with a '''clue scroll''', which you find in a [[#Scroll boxes|scroll box]]. Each clue sends you somewhere to dig, search or do an emote. Solve them all and you get a casket of rewards: trimmed and gilded armour, god capes and pages, and other rare clothes.
 
 * '''Have a clue?''' Find it in the [[Treasure Trails/Clue solutions|list of clue solutions]].
 * '''Want one?''' See [[#Getting a clue|Getting a clue]] and the [[Treasure Trails/Clue drops|monsters that drop them]].
@@ -19,9 +19,25 @@ There are no elite or master clues.
 == How a trail works ==
 * '''Read''' the scroll to see the clue. When you solve it, it turns into the next one. The last one turns into the casket.
 * '''Check steps''' on the scroll tells you how many you have done.
-* You can have one trail of each level at a time. While a scroll of that level is in your backpack or bank, monsters won't drop you another.
+* You can have one trail of each level at a time.
 * The next clue can be anywhere in the world, so keep some [[teleport tablet]]s ready.
 * Rewards that don't fit in your backpack drop at your feet.
+
+== Scroll boxes ==
+Clues come in '''scroll boxes''': easy, medium or hard. '''Open''' one to take out its clue scroll. Boxes stack, so you can keep them in the bank for later.
+* A box won't open while you have a clue scroll of its level in your backpack or bank.
+* You can have '''2''' of each level. A clue scroll counts as one of them.
+* Opening reward caskets makes room for more:
+{| class="wikitable"
+! Level !! 3 boxes at !! 4 boxes at
+|-
+| Easy || 100 caskets || 200 caskets
+|-
+| Medium || 100 caskets || 250 caskets
+|-
+| Hard || 50 caskets || 150 caskets
+|}
+* With no room for another, a monster that would have dropped one tells you so, and the box is lost.
 
 == Getting a clue ==
 * '''Kill monsters''' that drop them: the [[Treasure Trails/Clue drops|full list]] has every one, by level. [[Goblin]]s, [[Man|men]] and [[Hobgoblin]]s drop easy clues.

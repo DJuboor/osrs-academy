@@ -1,6 +1,5 @@
 package content.boss
 
-import content.boss.early.EarlyBosses
 import content.boss.kalphiteking.KalphiteKing
 import content.boss.zulrah.Zulrah
 import content.data.BossKillCounter
@@ -15,7 +14,7 @@ import core.game.world.GameWorld
 
 /**
  * OSRS's sound for a boss's unique drop (sotn_muspah_unique_loot_02), a sound effect heard by the one who gets it. OSRS plays it at
- * its newer bosses; with world.early_bosses it plays at every boss here, at the chests of the giants and of Barrows, and for Jad's
+ * its newer bosses; here it plays at every boss here, at the chests of the giants and of Barrows, and for Jad's
  * cape and the phoenix's egglings. The uniques are the items the collection log lists for the bosses, without the ones that come
  * with every kill or are no boss's own ([COMMON]), and the Kalphite King's drygores, which the log lacks.
  */
@@ -45,7 +44,7 @@ object UniqueDrop {
     /** [player] got [items] of a boss: the sound once, however many of them are unique. */
     @JvmStatic
     fun got(player: Player?, items: Collection<Item>) {
-        if (player == null || player.isArtificial || !EarlyBosses.on || items.none { it.id in ITEMS }) return
+        if (player == null || player.isArtificial || items.none { it.id in ITEMS }) return
         if (getAttribute(player, TICK, -1) == GameWorld.ticks) return
         setAttribute(player, TICK, GameWorld.ticks)
         playAudio(player, SOUND)

@@ -73,6 +73,13 @@ public class ConsumableStatsTest {
 	}
 
 	@Test
+	public void rocktailHealsUpToTenPastTheMaximum() {
+		assertEquals("+23 73 Hitpoints BETTER_UNCAPPED", lines(16529, new Player().set(Skill.HITPOINTS, 50)));
+		assertEquals("+10 109 Hitpoints BETTER_CAPPED", lines(16529, new Player()));
+		assertEquals("cavefish", "+20 70 Hitpoints BETTER_UNCAPPED", lines(16526, new Player().set(Skill.HITPOINTS, 50)));
+	}
+
+	@Test
 	public void restoresBringDrainedLevelsBackToTheRealOnes() {
 		Player drained = new Player().set(Skill.ATTACK, 50).set(Skill.PRAYER, 10);
 		assertEquals("super restore: 8 + 25%", "+32 82 BETTER_UNCAPPED", line(3024, drained, "Attack"));

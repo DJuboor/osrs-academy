@@ -264,8 +264,9 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
 				victim = owner.getAttribute("combat-attacker");
 			}
 			if (combat.getVictim() != this && victim != null && !victim.isInvisible()
-					&& getProperties().isMultiZone() && owner.getProperties().isMultiZone()
-					&& victim.getProperties().isMultiZone() && isCombatFamiliar()
+					&& (getProperties().isMultiZone() && owner.getProperties().isMultiZone() && victim.getProperties().isMultiZone()
+						|| getZoneMonitor().isIgnoreMultiBoundaries(victim)) // academy: or its zone lets it (Zulrah's shrine)
+					&& isCombatFamiliar()
 					&& !isBurdenBeast() && !isPeacefulFamiliar()) { // Are you serious my brotha?
 				getProperties().getCombatPulse().attack(victim);
 			}

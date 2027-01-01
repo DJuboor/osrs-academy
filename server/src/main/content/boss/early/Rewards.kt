@@ -121,7 +121,7 @@ object Cowbell {
     }
 
     /** Whether Gillie Groats has another for [p]: one who got theirs (Brutus's drop) and has none about any more. */
-    fun due(p: Player): Boolean = EarlyBosses.on && getAttribute(p, GIVEN, false) && intArrayOf(EMPTY, CHARGED).none { hasAnItem(p, it).exists() }
+    fun due(p: Player): Boolean = getAttribute(p, GIVEN, false) && intArrayOf(EMPTY, CHARGED).none { hasAnItem(p, it).exists() }
 
     const val GIVEN = "/save:academy:cowbell:given"
 }

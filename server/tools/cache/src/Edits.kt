@@ -119,10 +119,12 @@ val NEW_MODELS = listOf(
     NewModel(45478, 28315),                     // dragon pickaxe, inventory (content.item.DragonPickaxe)
     NewModel(45479, 28288),                     // dragon pickaxe, worn, both (label 50 as 530's rune pickaxe's)
     // the heads of these in dialogue (OsrsLook's maleHead and femaleHead)
-    NewModel(45480, 29626),                     // max hood, dialogue head (male)
-    NewModel(45481, 29628),                     // max hood, dialogue head (female)
-    NewModel(45482, 32812),                     // fire max hood, dialogue head (male)
-    NewModel(45483, 32813),                     // fire max hood, dialogue head (female)
+    // the max and Adventurer's hoods in dialogue: OSRS's hoods round the skillcape hoods' faces (models 39617 and 39037), as OSRS's own
+    // heads have a small face built in and the jaws here are made for the larger one
+    NewModel(45480, file = "max_hood_head_man.dat"), // max hood, dialogue head (male)
+    NewModel(45481, file = "max_hood_head_woman.dat"), // max hood, dialogue head (female)
+    NewModel(45482, file = "fire_max_hood_head_man.dat"), // fire max hood, dialogue head (male)
+    NewModel(45483, file = "fire_max_hood_head_woman.dat"), // fire max hood, dialogue head (female)
     NewModel(45484, 49461),                     // Torva full helm, dialogue head, both
     NewModel(45485, 47651),                     // Virtus mask, dialogue head (male)
     NewModel(45486, 47652),                     // Virtus mask, dialogue head (female)
@@ -132,12 +134,12 @@ val NEW_MODELS = listOf(
     NewModel(45490, 28834),                     // Zamorak halo, dialogue head (female)
     NewModel(45491, 28846),                     // Guthix halo, dialogue head (male)
     NewModel(45492, 28836),                     // Guthix halo, dialogue head (female)
-    NewModel(45493, 46564),                     // Adventurer's hood (t1), dialogue head (male)
-    NewModel(45494, 46566),                     // Adventurer's hood (t1), dialogue head (female)
-    NewModel(45495, 46562),                     // Adventurer's hood (t2), dialogue head (male)
-    NewModel(45496, 46565),                     // Adventurer's hood (t2), dialogue head (female)
-    NewModel(45497, 46563),                     // Adventurer's hood (t3), dialogue head (male)
-    NewModel(45498, 46567),                     // Adventurer's hood (t3), dialogue head (female)
+    NewModel(45493, file = "adventurers_hood_1_head_man.dat"), // Adventurer's hood (t1), dialogue head (male)
+    NewModel(45494, file = "adventurers_hood_1_head_woman.dat"), // Adventurer's hood (t1), dialogue head (female)
+    NewModel(45495, file = "adventurers_hood_2_head_man.dat"), // Adventurer's hood (t2), dialogue head (male)
+    NewModel(45496, file = "adventurers_hood_2_head_woman.dat"), // Adventurer's hood (t2), dialogue head (female)
+    NewModel(45497, file = "adventurers_hood_3_head_man.dat"), // Adventurer's hood (t3), dialogue head (male)
+    NewModel(45498, file = "adventurers_hood_3_head_woman.dat"), // Adventurer's hood (t3), dialogue head (female)
     // OSRS's Max cape and hood and its Fire max cape and hood (content.skill.skillcapes.MaxCape)
     NewModel(45690, 29630),                     // max cape, inventory
     NewModel(45691, 29616),                     // max cape, worn (male)
@@ -333,6 +335,7 @@ val NEW_MODELS = listOf(
     NewModel(52700, 28844), NewModel(52701, 27630), NewModel(52702, 28833), // Saradomin halo
     NewModel(52703, 28838), NewModel(52704, 27643), NewModel(52705, 28832), // Zamorak halo
     NewModel(52706, 28837), NewModel(52707, 27642), NewModel(52708, 28831), // Guthix halo
+    NewModel(164074, 39031), NewModel(164075, 39033), NewModel(164076, 39028), // the scroll boxes, easy to hard
 ) + ZULRAH_MODELS + QUESTING_MODELS + NewModel(52850, 46615) + TIER90_MODELS + KING_MODELS + SIX_MODELS + FX_MODELS + KORASI_MODELS + INFERNO_MODELS + EARLY_MODELS // Zulrah (Zulrah.kt), the Questing Reward Shop's and the speedy home teleport's (below), the tier-90 rewards' (Tier90.kt), the Kalphite King's (KalphiteKing.kt) , Rise of the Six's (RiseOfTheSix.kt) and their 2013 attack effects' (Effects2013.kt), Korasi's sword's (Korasi634.kt), the Inferno's (Inferno.kt)
 
 /**
@@ -1089,6 +1092,11 @@ val NEW_OBJS = listOf(
     NewObj(16017, from = 1038, name = "Saradomin halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52700, 52701, 52702, zoom = 550, xan = 228, yan = 141, zan = 0, xoff = 3, yoff = 0, maleHead = 45487, femaleHead = 45488), recolour = mapOf(32704 to 41936), value = 150000),
     NewObj(16018, from = 1038, name = "Zamorak halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52703, 52704, 52705, zoom = 528, xan = 327, yan = 213, zan = 0, xoff = 3, yoff = 12, maleHead = 45489, femaleHead = 45490), value = 150000),
     NewObj(16019, from = 1038, name = "Guthix halo", options = listOf(null, "Wear", null, null, "Drop"), wearable = true, osrs = OsrsLook(52706, 52707, 52708, zoom = 528, xan = 294, yan = 123, zan = 0, xoff = 0, yoff = 20, maleHead = 45491, femaleHead = 45492), value = 150000),
+    // OSRS's scroll boxes (content.clue.ScrollBoxes): its objs 24362, 24363 and 24364
+    *arrayOf("easy", "medium", "hard").mapIndexed { i, level ->
+        NewObj(16752 + i, from = 314, name = "Scroll box ($level)", options = listOf("Open", null, null, null, "Drop"), value = 50, stackable = true,
+            osrs = OsrsLook(164074 + i, -1, -1, zoom = 770, xan = 236, yan = 1697, zan = 0, xoff = 1, yoff = -6))
+    }.toTypedArray(),
 ) + ZULRAH_OBJS + DRAGON_BOLT_OBJS + QUESTING_OBJS + TIER90_OBJS + KORASI_OBJS + INFERNO_OBJS + EARLY_OBJS // Zulrah (Zulrah.kt), dragon bolts and the Questing Reward Shop's (below), the tier-90 rewards (Tier90.kt), Korasi's sword (Korasi634.kt), the Inferno's (Inferno.kt)
 
 /**

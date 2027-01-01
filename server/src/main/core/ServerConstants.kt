@@ -371,12 +371,6 @@ class ServerConstants {
         @JvmField
         var ZULRAH_EXIT_SCROLL = true
 
-        /** academy: OSRS's six bosses for the early game and the Wilderness (world.early_bosses; content.boss.early): Obor,
-         *  Bryophyta, Brutus, the Crazy archaeologist, the Chaos Fanatic and Scorpia. Off, none of them is in the world: no
-         *  keys drop, the gates stay locked and the shards, wards and weapons that are theirs can't be had */
-        @JvmField
-        var EARLY_BOSSES = false
-
         /** academy: coin shops price from the item's value (world.shop_prices_from_value), not its 2009 store price */
         @JvmField
         var SHOP_PRICES_FROM_VALUE = false

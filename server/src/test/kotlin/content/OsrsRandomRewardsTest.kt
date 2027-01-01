@@ -3,6 +3,7 @@ package content
 import TestUtils
 import content.clue.ClueLevel
 import content.clue.ClueScrollPlugin
+import content.clue.ScrollBoxes
 import content.clue.CoordinateCluePlugin
 import content.clue.CoordinateClueScroll
 import content.clue.SearchClues
@@ -87,16 +88,13 @@ class OsrsRandomRewardsTest {
         }
     }
 
-    @Test fun theQuizMastersClueIsNothingToAPlayerWhoHasOne() = play("osrsquiz") { p ->
-        fun level(id: Int) = ClueScrollPlugin.getClueScrolls()[id]?.level
+    @Test fun theQuizMastersScrollBoxIsNothingToAPlayerWhoHasNoRoomForIt() = play("osrsquiz") { p ->
         setAttribute(p, "tt-manager", TreasureTrailManager(p)) // as a login gives it
-        assertNotNull(ClueScrollPlugin.getClue(ClueLevel.EASY))
-        val seen = (1..1500).mapNotNull { OsrsRewards.quiz(p) }.mapNotNull { level(it.id) }.toSet()
+        val seen = (1..1500).mapNotNull { OsrsRewards.quiz(p) }.mapNotNull { ScrollBoxes.level(it.id) }.toSet()
         assertTrue(ClueLevel.EASY in seen && seen.size > 1, "$seen")
-        p.inventory.add(ClueScrollPlugin.getClue(ClueLevel.EASY))
-        assertTrue(TreasureTrailManager.getInstance(p).hasClue(ClueLevel.EASY))
+        p.inventory.add(Item(ScrollBoxes.box(ClueLevel.EASY).id, 2))
         val prizes = (1..1500).map { OsrsRewards.quiz(p) }
-        assertTrue(prizes.none { it != null && level(it.id) == ClueLevel.EASY })
+        assertTrue(prizes.none { it != null && ScrollBoxes.level(it.id) == ClueLevel.EASY })
         assertTrue(prizes.any { it == null })
     }
 

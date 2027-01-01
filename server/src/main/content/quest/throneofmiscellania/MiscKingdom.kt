@@ -2,7 +2,7 @@ package content.quest.throneofmiscellania
 
 import content.data.Quests
 import content.clue.ClueLevel
-import content.clue.ClueScrollPlugin
+import content.clue.ScrollBoxes
 import content.diary.FremennikAchievementDiary
 import core.game.diary.DiaryLevel
 import core.game.node.entity.player.link.diary.DiaryType
@@ -230,7 +230,7 @@ object MiscKingdom {
         val seeds = base(workers(player, Work.FARM), 86, points)
         roll(out, FARM_SEEDS, seeds)
         roll(out, TREE_SEEDS, seeds / 200)
-        out.remove(-1)?.let { clues -> repeat(clues) { ClueScrollPlugin.getClue(ClueLevel.EASY)?.let { c -> add(out, c.id, 1) } } }
+        out.remove(-1)?.let { clues -> add(out, ScrollBoxes.box(ClueLevel.EASY).id, minOf(clues, ScrollBoxes.room(player, ClueLevel.EASY))) }
         return out
     }
 

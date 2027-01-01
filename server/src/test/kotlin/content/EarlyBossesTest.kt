@@ -3,7 +3,6 @@ package content
 import MockSession
 import TestUtils
 import content.boss.early.*
-import core.ServerConstants
 import core.api.getAttribute
 import core.api.setAttribute
 import core.cache.def.impl.ItemDefinition
@@ -21,9 +20,7 @@ import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.path.Pathfinder
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /** OSRS's early bosses (content.boss.early): their ways in, fights, chests and rewards. */
@@ -35,9 +32,6 @@ class EarlyBossesTest {
             for (l in listOf(LairListener(), OborListener(), BryophytaListener(), GiantItemsListener(), BrutusListener(), ScorpiaListener(), RewardsListener(), MilkBucketListener())) l.defineListeners()
         }
     }
-
-    @BeforeEach fun on() { ServerConstants.EARLY_BOSSES = true }
-    @AfterEach fun off() { ServerConstants.EARLY_BOSSES = false }
 
     private fun player(name: String, at: Location, test: (Player) -> Unit) = TestUtils.getMockPlayer(name, rights = Rights.REGULAR_PLAYER).use { p ->
         p.location = at
@@ -394,10 +388,7 @@ class EarlyBossesTest {
         }
     }
 
-    @Test fun theOpenBossesStandOnlyInAWorldThatHasThem() {
-        ServerConstants.EARLY_BOSSES = false
-        assertTrue(EarlyBossSpawns.spawn().isEmpty())
-        ServerConstants.EARLY_BOSSES = true
+    @Test fun theOpenBossesStandAtTheirPlaces() {
         val all = EarlyBossSpawns.spawn()
         try {
             assertEquals(31, all.size)
@@ -469,12 +460,10 @@ class EarlyBossesTest {
         val rest = content.boss.UniqueDrop.ITEMS - seen
         val byCode = setOf(16721, 16723, 6570, 14627, 14626) + (4708..4759) + (16006..16016) + content.boss.kalphiteking.KalphiteKing.DRYGORES.toSet()
         assertEquals(emptySet<Int>(), rest - byCode, "a unique no boss's table or hand-out gives")
-        // once a tick, however many; a sound effect of the player's own, and none with the early bosses off
+        // once a tick, however many; a sound effect of the player's own
         TestUtils.advanceTicks(1, false); sounds(p)
         content.boss.UniqueDrop.got(p, listOf(Item(4708), Item(4710))); content.boss.UniqueDrop.got(p, listOf(Item(4712)))
         assertEquals(1, sounds(p).count { it == sound })
-        ServerConstants.EARLY_BOSSES = false
-        assertEquals(0, drop(50, 11286))
     }
 
     @Test fun theForgeTakesThreeShardsOfAKind() = player("forge", Location.create(3366, 3936, 0)) { p ->

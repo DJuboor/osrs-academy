@@ -36,7 +36,7 @@
 == Drops ==
 * Desert strykewyrms drop the [[focus sight]], jungle strykewyrms the [[hexcrest]]: with a [[slayer helmet]] they make the [[full slayer helmet]].
 * Ice strykewyrms are the only source of the [[staff of light]], about one kill in 512.
-* All drop runes, talismans, noted herbs, seeds, uncut gems, rune javelins and spears, now and then a dragon spear, key halves and hard clue scrolls. The desert wyrm adds waterskins, potato cacti, yew logs and the shield left half; the jungle wyrm papayas, teak logs, lobsters and the shield left half; the ice wyrm sharks, noted magic logs, crushed nests and rune bars, rune armour and a dragon med helm.
+* All drop runes, talismans, noted herbs, seeds, uncut gems, rune javelins and spears, now and then a dragon spear, key halves and hard [[Treasure Trails|scroll boxes]]. The desert wyrm adds waterskins, potato cacti, yew logs and the shield left half; the jungle wyrm papayas, teak logs, lobsters and the shield left half; the ice wyrm sharks, noted magic logs, crushed nests and rune bars, rune armour and a dragon med helm.
 * All three now and then (rare) drop a [[starved ancient effigy]]. The desert wyrm rarely, and the jungle and ice wyrms very rarely, drop a [[court summons]] for [[Court Cases]]. 2010's elite clue scrolls aren't in this world yet, so they don't drop them.
 
 [[Category:Academy pages]] [[Category:Slayer]] [[Category:Bestiary]]

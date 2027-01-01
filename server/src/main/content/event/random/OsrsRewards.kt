@@ -1,6 +1,5 @@
 package content.event.random
 
-import content.clue.TreasureTrailManager
 import core.api.*
 import core.api.utils.WeightBasedTable
 import core.api.utils.WeightedItem
@@ -68,11 +67,11 @@ object OsrsRewards {
     fun table(old: WeightBasedTable?): WeightBasedTable? =
         if (old != null && (old === RandomEvents.CERTER.loot || old === StrangeBox.LOOT)) GIFT else old
 
-    /** The mystery box's prize: null when it is empty, as for a clue of a level the player has one of. */
+    /** The mystery box's prize: null when it is empty, as for a scroll box the player has no room for. */
     fun quiz(player: Player): Item? {
         val prize = QUIZ.roll(player).firstOrNull() ?: return null
-        val level = content.clue.ClueScrollPlugin.getClueScrolls()[prize.id]?.level ?: return prize
-        return if (TreasureTrailManager.getInstance(player).hasClue(level)) null else prize
+        val level = content.clue.ScrollBoxes.level(prize.id) ?: return prize
+        return if (content.clue.ScrollBoxes.room(player, level) == 0) null else prize
     }
 
     /** What an event gives a player who has its whole outfit: a lamp. Returns its words for the player. */

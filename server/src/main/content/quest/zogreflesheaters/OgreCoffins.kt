@@ -1,8 +1,7 @@
 package content.quest.zogreflesheaters
 
 import content.clue.ClueLevel
-import content.clue.ClueScrollPlugin
-import content.clue.TreasureTrailManager
+import content.clue.ScrollBoxes
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -45,7 +44,7 @@ object OgreCoffins {
         val finds = ArrayList<Item>()
         if (!picked || RandomFunction.random(4) > 0) roll(BONES).let { finds += Item(it.id, 1) }
         if (!picked || RandomFunction.random(2) == 0) roll(THINGS).let { finds += Item(it.id, RandomFunction.random(it.few, it.many + 1)) }
-        if (RandomFunction.random(100) == 0 && !TreasureTrailManager.getInstance(p).hasClue(ClueLevel.EASY)) ClueScrollPlugin.getClue(ClueLevel.EASY)?.let { finds += it } // OSRS's 1 in 100
+        if (RandomFunction.random(100) == 0 && ScrollBoxes.room(p, ClueLevel.EASY) > 0) finds += ScrollBoxes.box(ClueLevel.EASY) // OSRS's 1 in 100
         if (finds.isEmpty()) { sendDialogue(p, "You find nothing inside."); return }
         for (f in finds) addItemOrDrop(p, f.id, f.amount)
         sendDialogue(p, "You find something: " + finds.joinToString(" and ") { (if (it.amount > 1) "${it.amount} x " else "") + it.name.lowercase() } + ".")

@@ -332,7 +332,6 @@ class GuardianBehavior : NPCBehavior(EarlyBosses.SCORPIA_GUARDIAN) {
 class ScorpiaListener : InteractionListener {
     override fun defineListeners() {
         on(59617, IntType.SCENERY, "enter") { p, node ->
-            if (!EarlyBosses.on) { sendMessage(p, "The cavern has caved in."); return@on true }
             val way = Scorpia.WAYS.minByOrNull { it.first.getDistance(node.location) }!!
             Scorpia.crawl(p, Scorpia.landing(way.second, if (way.second.y < 10341) 2 else -2))
             true
@@ -362,7 +361,7 @@ class EarlyBossSpawns : StartupListener {
             EarlyBosses.SCORPIA to Location.create(3233, 10341, 0),
         ) + OFFSPRING.map { (x, y) -> EarlyBosses.SCORPIA_OFFSPRING to Location.create(x, y, 0) }
 
-        fun spawn(): List<NPC> = if (!EarlyBosses.on) emptyList() else PLACES.filter { platform.rl.PlayArea.spawns(it.second) }.map { (id, at) ->
+        fun spawn(): List<NPC> = PLACES.filter { platform.rl.PlayArea.spawns(it.second) }.map { (id, at) ->
             NPC.create(id, at).also {
                 it.isWalks = true
                 it.direction = Direction.SOUTH

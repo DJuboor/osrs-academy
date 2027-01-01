@@ -159,7 +159,7 @@ class GiantKeys : LoginListener, EventHook<NPCKillEvent> {
 
     override fun process(entity: Entity, event: NPCKillEvent) {
         val p = entity as? Player ?: return
-        if (!EarlyBosses.on || p.isArtificial) return
+        if (p.isArtificial) return
         val npc = event.npc
         val wild = npc.location.z == 0 && core.game.world.map.zone.impl.WildernessZone.isInZone(npc)
         val (key, one) = when (npc.id) {

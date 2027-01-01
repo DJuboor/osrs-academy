@@ -155323,6 +155323,30 @@
     "rare_item": "true"
   },
   {
+    "id": "16752",
+    "name": "Scroll box (easy)",
+    "examine": "Contains an easy clue scroll.",
+    "tradeable": "false",
+    "archery_ticket_price": "0",
+    "weight": "0"
+  },
+  {
+    "id": "16753",
+    "name": "Scroll box (medium)",
+    "examine": "Contains a medium clue scroll.",
+    "tradeable": "false",
+    "archery_ticket_price": "0",
+    "weight": "0"
+  },
+  {
+    "id": "16754",
+    "name": "Scroll box (hard)",
+    "examine": "Contains a hard clue scroll.",
+    "tradeable": "false",
+    "archery_ticket_price": "0",
+    "weight": "0"
+  },
+  {
     "id": "16750",
     "name": "Giant bones",
     "examine": "Bigger than big bones.",

@@ -1,4 +1,4 @@
-⟦when early_bosses⟧'''Bryophyta''', the Moss Giantess, is a level 128 boss with 115 hitpoints under the [[Varrock Sewers]]. She fights you alone, in your own copy of her lair.
+'''Bryophyta''', the Moss Giantess, is a level 128 boss with 115 hitpoints under the [[Varrock Sewers]]. She fights you alone, in your own copy of her lair.
 
 == Getting in ==
 Kill [[moss giant]]s for a '''mossy key''': 1 in 150, 1 in 100 in the [[Wilderness]], or 1 in 75 on a moss giant [[Slayer]] task.
@@ -27,6 +27,5 @@ She stays dead until you click the chest, so click it again, with or without a k
 
 == Dying ==
 Your grave stands outside the gate. Anything left on the lair's floor when you leave is gone.
-⟦else⟧'''Bryophyta''' is a boss of Old School RuneScape. It isn't in this world.
-⟦end⟧
+
 [[Category:Academy pages]] [[Category:Bosses]]

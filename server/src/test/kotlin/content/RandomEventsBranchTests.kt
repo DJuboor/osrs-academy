@@ -1,5 +1,6 @@
 package content
 
+import MockSession
 import TestUtils
 import content.event.random.RandomEvents
 import content.event.random.EntRENPC
@@ -66,13 +67,37 @@ class RandomEventsBranchTests {
         }
     }
 
-    @Test fun gravediggerPaysCoinsOnceEveryPieceAndEmoteIsHad() {
+    @Test fun theStrangeBoxAsksOfThreeShapesAndTheNumbersOnThemAndShowsAllSix() {
+        repeat(200) {
+            val box = StrangeBox.newPuzzle()
+            Assertions.assertEquals(3, box.sides.map { it.first }.distinct().size)
+            Assertions.assertEquals(3, box.sides.map { it.second }.distinct().size)
+            val (shape, number) = box.sides[box.answer]
+            Assertions.assertTrue(box.question == "Which shape has the number $number?" && box.options[box.answer] == shape ||
+                box.question == "Which number is in the ${shape.lowercase()}?" && box.options[box.answer] == "$number", box.question)
+        }
+        TestUtils.getMockPlayer("strangeboxopen").use { p ->
+            val session = p.session as MockSession
+            core.net.packet.PacketWriteQueue.flush()
+            session.receivedPackets.clear()
+            StrangeBox.open(p)
+            core.net.packet.PacketWriteQueue.flush()
+            // IF_SETMODEL: the component (little end first), the interface count, the model
+            val shown = session.receivedPackets.filter { it.opcode == 130 }.map { java.nio.ByteBuffer.wrap(it.payload) }
+                .associate { Integer.reverseBytes(it.getInt(0)) - (StrangeBox.IFACE shl 16) to it.getInt(6) }
+            Assertions.assertEquals((1..6).toSet(), shown.keys)
+            Assertions.assertTrue((1..3).all { shown[it] in StrangeBox.SHAPES.values } && (4..6).all { shown[it]!! in 11028..11057 && (shown[it]!! - 11028) % 3 == it - 4 }, "$shown")
+            Assertions.assertEquals(6, session.receivedPackets.count { it.opcode == 36 }, "each turns")
+        }
+    }
+
+    @Test fun gravediggerGivesALampOnceEveryPieceAndEmoteIsHad() {
         TestUtils.getMockPlayer("gravediggerfull").use { p ->
             for (id in intArrayOf(Items.ZOMBIE_MASK_7594, Items.ZOMBIE_SHIRT_7592, Items.ZOMBIE_TROUSERS_7593, Items.ZOMBIE_GLOVES_7595, Items.ZOMBIE_BOOTS_7596)) addItem(p, id)
             p.emoteManager.unlock(Emotes.ZOMBIE_WALK)
             p.emoteManager.unlock(Emotes.ZOMBIE_DANCE)
             GravediggerNPC.reward(p)
-            Assertions.assertEquals(500, amountInInventory(p, Items.COINS_995))
+            Assertions.assertEquals(1, amountInInventory(p, Items.LAMP_2528))
         }
     }
 
@@ -81,7 +106,7 @@ class RandomEventsBranchTests {
             GravediggerNPC.reward(p)
             val pieces = intArrayOf(Items.ZOMBIE_MASK_7594, Items.ZOMBIE_SHIRT_7592, Items.ZOMBIE_TROUSERS_7593, Items.ZOMBIE_GLOVES_7595, Items.ZOMBIE_BOOTS_7596).count { inInventory(p, it) }
             val emotes = listOf(Emotes.ZOMBIE_WALK, Emotes.ZOMBIE_DANCE).count { p.emoteManager.isUnlocked(it) }
-            Assertions.assertEquals(1, pieces + emotes)
+            Assertions.assertTrue(pieces == 2 && emotes == 0 || pieces == 0 && emotes == 1, "$pieces pieces, $emotes emotes")
             Assertions.assertEquals(0, amountInInventory(p, Items.COINS_995))
         }
     }
