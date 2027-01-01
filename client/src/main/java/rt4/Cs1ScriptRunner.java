@@ -542,7 +542,7 @@ public class Cs1ScriptRunner {
 							}
 						}
 						if (!isMenuOpen) {
-							if (component.type == 0 && component.noClickThrough && ScriptRunner.interfaceMouseX >= drawLeft && ScriptRunner.interfaceMouseY >= drawTop && ScriptRunner.interfaceMouseX < drawRight && drawBottom > ScriptRunner.interfaceMouseY && !Cheat.qaOpTest) {
+							if (component.type == 0 && AcademyOverlayFit.takesClick(component, componentX, componentY, ScriptRunner.interfaceMouseX, ScriptRunner.interfaceMouseY) && ScriptRunner.interfaceMouseX >= drawLeft && ScriptRunner.interfaceMouseY >= drawTop && ScriptRunner.interfaceMouseX < drawRight && drawBottom > ScriptRunner.interfaceMouseY && !Cheat.qaOpTest) {
 								MiniMenu.size = 1;
 								MiniMenu.cursors[0] = MiniMenu.defaultCursorId;
 								MiniMenu.ops[0] = LocalizedText.CANCEL;

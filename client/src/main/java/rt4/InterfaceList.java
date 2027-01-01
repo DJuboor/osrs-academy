@@ -701,7 +701,7 @@ public class InterfaceList {
 						if (!component.if3 && isHidden(component) && hoveredComponent != component) {
 							continue;
 						}
-						if (component.noClickThrough && Mouse.lastMouseX >= left && Mouse.lastMouseY >= top && Mouse.lastMouseX < right && Mouse.lastMouseY < bottom) {
+						if (AcademyOverlayFit.takesClick(component, absX, absY, Mouse.lastMouseX, Mouse.lastMouseY) && Mouse.lastMouseX >= left && Mouse.lastMouseY >= top && Mouse.lastMouseX < right && Mouse.lastMouseY < bottom) {
 							for (@Pc(164) HookRequest req = (HookRequest) lowPriorityRequests.head(); req != null; req = (HookRequest) lowPriorityRequests.next()) {
 								if (req.cancelOnMouseExit) {
 									req.unlink();
