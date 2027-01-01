@@ -1,0 +1,1562 @@
+<!-- Icthlarin's Little Helper, word for word: the Old School RuneScape Wiki's Transcript:Icthlarin's Little Helper and its townspeople's transcripts; where those mark a gap, the RuneScape Wiki's (last part of this file). Both CC BY-NC-SA 3.0. The do= notes are ours. -->
+==Starting Out==
+===Meeting the wanderer without having a cat with you===
+* '''Player:''' Good day, wanderer.
+* '''Wanderer:''' Hello to you too, adventurer.
+* '''Wanderer:''' Hmm... You have the smell of cats about you. Do you have one?
+* {{tselect|Select an option}}
+* {{topt|Yes, but I've not brought it with me. Cats are no adventurers.}}
+** '''Player:''' Yes, but I've not brought it with me. Cats are no adventurers.
+** '''Wanderer:''' Filthy nasty creatures! Don't ever bring one near me!
+** '''Player:''' Um okay...
+** {{tact|end}}
+* {{topt|No, I don't like cats. They're nasty cruel creatures.}}
+** '''Player:''' No, I don't like cats. They're nasty cruel creatures.
+** '''Player:''' Besides, they make me sneeze.
+** '''Wanderer:''' Yes, awful creatures. The brood of Icthlarin.
+** '''Player:''' What was that?
+** '''Wanderer:''' Nasty cats. Filthy sneaking beasts.
+** '''Player:''' I sense some resentment of cats coming from you.
+** {{tact|end}}
+* {{topt|Why do you ask?}}
+** '''Player:''' Why do you ask?
+** '''Wanderer:''' Oh no reason whatsoever...
+** '''Wanderer:''' Except that I hate cats! Don't ever bring one near me!
+** '''Player:''' Um okay...
+** {{tact|end}}
+* {{topt|I have no time for idle chit chat. I've got to go.}}
+** '''Player:''' I have no time for idle chit chat. I've got to go.
+** {{tact|end}}
+
+===Meeting the wanderer while having a cat with you===
+* '''Player:''' Good day, wanderer.
+* '''Wanderer:''' Hello to you too, adventurer.
+* '''Cat:''' Hiss!
+* '''Cat:''' {{RSChat|Hiss!}}
+* '''Wanderer:''' Aghhh get that cat away from me. Quickly please.
+* '''Player:''' Why? What's your problem with it?
+* '''Wanderer:''' Just take it away please. Take it away. If you do, I'll tell you of the secret passageway.
+* '''Player:''' What secret passage?
+* '''Wanderer:''' Get the cat away from me first and then I'll tell you.
+* {{tcond|If there is no room for the cat:}}
+** {{tbox|You don't have enough room in your inventory.}}
+** {{tact|end}}
+* {{tbox|You pick up your cat.}}
+* '''Player:''' Okay, now where is this passage?
+* '''Wanderer:''' It's by that group of rocks just to the north east, but you won't be able to enter. Well, not yet anyway...
+* '''Player:''' Where does it lead to?
+* '''Wanderer:''' To Sophanem, the city of the dead.
+* '''Player:''' Sophanem?
+* '''Wanderer:''' The second city of the Menaphites, full of giant monuments to their departed.
+* '''Wanderer:''' The place is locked down at the moment, so the passage is the only way in. Apparently, they've been hit by a set of plagues. That pathetic new High Priest of Icthlarin is probably to blame.
+* '''Player:''' Interesting... Tell me about this Icthlarin.
+* '''Wanderer:''' No!
+* '''Player:''' Oh. Well fair enough then.
+* '''Player:''' So why do you say I won't be able to enter the passage?
+* '''Wanderer:''' First bring me some supplies and then I'll tell you. I'm running low and I'm about to embark on a long journey.
+* '''Player:''' What do you need?
+* '''Wanderer:''' Get me a full waterskin and a tinderbox. I seem to have lost my own and these desert nights are very cold.
+* {{tselect|Start the Icthlarin's Little Helper quest?}}
+* {{topt|Yes.}}
+** {{tcond|If the player already has a full waterskin and a tinderbox:}}
+*** {{tact|do=start}}
+*** '''Player:''' Okay. I actually have those on me already.
+*** {{tact|do=supplies}}
+*** {{tact|end}}
+** {{tcond|If the player does not:}}
+*** {{tact|do=start}}
+*** '''Player:''' Okay, I'll get you your supplies.
+*** {{tact|end}}
+* {{topt|No.}}
+** '''Player:''' Sorry, I've got other things to do.
+** '''Wanderer:''' Fool! Only I can give you the knowledge on the secret passageway!
+** {{tact|end}}
+
+===Talking to the Wanderer, or using a full waterskin or tinderbox on her===
+* {{tcond|If the player has a cat follower:}}
+** '''Cat:''' Hiss
+** '''Wanderer:''' Get that cat away from me!
+** {{tact|end}}
+* {{tcond|If the player does not have a cat follower:}}
+** '''Wanderer:''' You again. Do you have my supplies?
+** {{tcond|If the player has a full waterskin and a tinderbox:}}
+*** '''Player:''' Yes. I have them here.
+*** {{tact|do=supplies}}
+*** {{tact|end}}
+** {{tcond|If the player does not have a full waterskin or a tinderbox:}}
+*** '''Player:''' What did you need again?
+*** '''Wanderer:''' Bring me a full waterskin and a tinderbox.
+*** {{tact|end}}
+
+===Entering the Wanderer's tent===
+* '''Player:''' Yuck! It smells like there's dead cats in there or something. I'm not going in.
+* {{tact|end}}
+
+===When the player has all the supplies===
+* '''Wanderer:''' Good... Now, look into my eyes...
+* '''Wanderer:''' Look deeply into them...
+* '''Wanderer:''' Don't blink...
+* {{qact|The screen fades to black}}
+* {{tact|gives=tinderbox}}
+* {{tact|gives=waterskin(4)}}
+* {{tact|receives=canopic jar}}
+* {{qact|The player wakes up in Sophanem}}
+
+==City of the Dead==
+* {{tbox|You slowly pick yourself off the ground. Your head is pounding, and an irrational sense of guilt nags you.}}
+* '''Player:''' Ah, my poor head. What's going on?
+* '''Player:''' How did I get here? That wanderer... This is her doing!
+* {{tbox|You notice a ghostly figure making pained gestures in your direction.}}
+* {{tcond|If a ghostspeak amulet is worn:}}
+** '''Klenter:''' You foul thief, return what is mine!
+** '''Player:''' What?
+** '''Klenter:''' You heard me! Restore what you have stolen from my tomb!
+** '''Player:''' But...
+** {{tact|end}}
+* {{tcond|If not:}}
+** '''Klenter:''' Wooo wooo wooooo!
+** {{tbox|The spirit tries to converse with you, but all you can understand is his anger, which is directed toward you.}}
+** {{tact|end}}
+
+===Talking to Klenter===
+* {{tcond|If a ghostspeak amulet is worn:}}
+** {{tcond|Dialogue 1:}}
+*** '''Klenter:''' Spawn of evil!
+*** {{tact|end}}
+** {{tcond|Dialogue 2:}}
+*** '''Klenter:''' Organ snatcher!
+*** {{tact|end}}
+** {{tcond|Dialogue 3:}}
+*** '''Klenter:''' Thief!
+*** {{tact|end}}
+** {{tcond|Dialogue 4:}}
+*** '''Klenter:''' Evil doer!
+*** {{tact|end}}
+** {{tcond|Dialogue 5:}}
+*** '''Klenter:''' Grave defiler!
+*** {{tact|end}}
+** {{tcond|Dialogue 6:}}
+*** '''Klenter:''' You pathetic excuse for a thief!
+*** {{tact|end}}
+** {{tcond|Dialogue 7:}}
+*** '''Klenter:''' You worm! May the Devourer take your soul!
+*** {{tact|end}}
+** {{tcond|Dialogue 8:}}
+*** '''Klenter:''' Grave robber!
+*** {{tact|end}}
+* {{tcond|If an amulet of ghostspeak is not worn:}}
+** '''Klenter:''' Wooo wooo wooooo!
+** {{tbox|The spirit tries to converse with you, but all you can understand is his anger, which is directed toward you.}}
+** {{tact|end}}
+
+===Talking to Jex===
+* '''Player:''' Hello.
+* '''Jex:''' I will not speak with a defiler of the dead. Be gone!
+* {{tact|end}}
+
+====Attempting to climb down the nearby ladder====
+* '''Jex:''' Hey! You don't have permission to go down there.
+* {{tact|end}}
+
+===Talking to a Worker===
+
+===Talking to Raetul===
+* '''Player:''' Hello.
+* '''Raetul:''' Get away! You're a thief and a desecrator of the dead.
+* '''Player:''' What?
+* '''Raetul:''' You heard me! Clear off!
+* {{tact|end}}
+
+===Talking to Siamun===
+* '''Siamun:''' Clear off! I'll have nothing to do with you!
+* '''Player:''' But...
+* '''Siamun:''' Go!
+* {{tact|end}}
+
+===Talking to the Carpenter===
+* '''Player:''' Good day.
+* '''Carpenter:''' Get away from me you filthy grave robber.
+* '''Player:''' Oh... okay.
+* {{tact|end}}
+
+===Talking to the Embalmer===
+* '''Embalmer:''' Clear off you evil body snatcher! You won't get any of my wares.
+* {{tact|end}}
+
+===Talking to a Priest===
+====Talking to a priest in the temple====
+* '''Player:''' Hello.
+* '''Priest:''' What business do you have with a servant of Icthlarin?
+* '''Player:''' I need some help figuring out what's going on.
+* '''Priest:''' I will not aid a defiler of the dead. Be gone!
+* {{tact|end}}
+====Talking to a priest by a gate====
+* '''Player:''' Hello. Can I go through this gate?
+* '''Priest:''' No. Nobody may enter or leave Sophanem for any reason due to the quarantine. Move along.
+* {{tact|end}}
+
+====Attempting to open a nearby gate====
+* '''Priest:''' Sorry, but Sophanem is under quarantine. No one may leave or enter.
+* {{tcond|If inside the city:}}
+** '''Player:''' But I'm not infected with anything!
+** '''Priest:''' I'm afraid my orders are clear.
+* {{tact|end}}
+
+===Talking to the High Priest===
+* '''Player:''' Hello.
+* '''High Priest:''' You! I will have no dealings with those who plunder the houses of the dead.
+* '''High Priest:''' Get thee gone from my presence!
+* {{tact|end}}
+
+===Talking to the Sphinx===
+* {{tcond|If the player has a cat follower or in the inventory:}}
+** '''Player:''' Good day.
+** {{tbox|The Sphinx ignores you.}}
+** '''Sphinx:''' Ah, how interesting... a cat. Come here to me, kitty.
+** '''Cat:''' Meow.
+** {{tbox|Your cat and the Sphinx converse in a yeowling language for a short time.}}
+* '''Player:''' Excuse me. I need help.
+* '''Sphinx:''' Yes, your companion tells me that you are in a spot of bother.
+* '''Player:''' What companion? Oh, you mean my pet cat?
+* '''Sphinx:''' Indeed.
+* '''Player:''' Do you have any idea what happened to me? One moment I was talking to a wanderer in the desert, the next I was here. I also have a cracking headache.
+* '''Sphinx:''' A wanderer?
+* '''Player:''' Yes. She had red hair, and weird red eyes as well.
+* '''Sphinx:''' Interesting, very interesting. I'm afraid I do not know what happened to you, but it sounds like quite a bit occurred between you meeting that wanderer and now.
+* '''Player:''' But I can't remember any of it.
+* '''Sphinx:''' Then I suggest you find something to remind you. I find that important objects and locations can trigger memories, no matter how repressed they are.
+* {{tact|end}}
+
+====Talking to the Sphinx again====
+* '''Player:''' Good day.
+* {{tbox|The Sphinx ignores you.}}
+* '''Sphinx:''' Ah, how interesting... a cat. Come here to me, kitty.
+* '''Cat:''' Meow.
+* {{tbox|Your cat and the Sphinx converse in a yeowling language for a short time.}}
+* '''Player:''' Excuse me. I need help.
+* '''Sphinx:''' We've already had this conversation, have we not? You're in a spot of bother, but you can't remember what happened to you.
+* '''Player:''' Pretty much.
+* '''Sphinx:''' Perhaps you should try to find something to remind you again. I find that important objects and locations can trigger memories, no matter how repressed they are.
+* {{tact|end}}
+
+==Figuring out what on Gielinor is going on==
+
+===Flashback 1: Touching the door of Klenter's pyramid===
+* {{tbox|As you touch the pyramid door, a sense of deja-vu sweeps over you...}}
+* {{qact|The player has a flashback of inside the pyramid}}
+* {{tact|(The canopic jar is replaced with an unholy symbol)}}
+* '''Player:''' I must go to the heart of the pyramid... The mistress commands it...
+* {{tact|end}}
+
+====Attempting to climb up the ladder during the flashback====
+* '''Player:''' I must get to the heart of the pyramid...
+* {{tselect|Do you want to leave?}}
+* {{topt|Yes.}}
+** {{tact|The flashback ends early}}
+* {{topt|No.}}
+** {{tact|end}}
+
+====Trying to jump the gap without enough run energy====
+* '''Player:''' I need to rest a little before I make the jump.
+* {{tact|end}}
+
+====Solving the puzzle====
+* {{qact|The flashback ends}}
+* '''Player:''' I remember! That wanderer, she hypnotised me!
+* '''Player:''' But... I can't remember why. I needed to get... something. This is so confusing...
+* '''Player:''' Maybe someone around here can tell me what on Gielinor is going on.
+* {{tact|end}}
+
+===Trying to enter the pyramid again===
+* '''Player:''' Drat! It's locked.
+* {{tact|end}}
+
+===Asking the Sphinx for help===
+* '''Player:''' Good day.
+* {{tcond|If the player does not have a cat follower or in the inventory:}}
+** '''Sphinx:''' I have no interest in speaking with you. You should bring your cat to me again. The two of us have much to discuss.
+** {{tact|end}}
+* {{tcond|If the player has a cat follower or in the inventory:}}
+** {{tbox|The Sphinx ignores you.}}
+** '''Sphinx:''' Ah, how interesting... a cat. Come here to me, kitty.
+** '''Cat:''' Meow.
+** {{tbox|Your cat and the Sphinx converse in a yeowling language for a short time.}}
+** '''Player:''' I managed to regain some of my memories.
+** {{tcond|Initially:}}
+*** '''Sphinx:''' Yes, your cat tells me you're in a spot of bother. Something to do with grave robbing, tisk tisk. So unbecoming of a guardian of cats.
+** {{tcond|Subsequently:}}
+*** '''Sphinx:''' Yes, your cat told me already. Something to do with grave robbing, tisk tisk. So unbecoming of a guardian of cats.
+** '''Player:''' Can you help me? Please?
+** '''Sphinx:''' Well, I have to say I enjoy a laugh at someone's expense now and again... so let's have a bit of fun.
+** '''Player:''' I don't like the sound of this.
+** '''Sphinx:''' I'll help you if you can solve a simple puzzle of mine, but...
+** '''Player:''' There's always a 'but', isn't there?
+** '''Sphinx:''' ... but if you answer incorrectly, I get to keep your cat.
+** {{tselect|Select an Option}}
+** {{topt|Okay, that sounds fair.}}
+*** '''Player:''' Okay, that sounds fair.
+*** '''Sphinx:''' A husband and wife have six sons and each son has one sister. How many people are in the family?
+*** {{tselect|Select an Option}}
+*** {{topt|7.}}
+**** '''Player:''' 7.
+**** '''Sphinx:''' Are you sure?
+**** {{tbox|Your cat shakes it{{sic}} head frantically and starts to scratch your leg.}}
+**** {{tselect|Select an Option}}
+**** {{topt|Totally positive.}}
+***** '''Player:''' Totally positive.
+***** {{tbox|Your cat abandons you for the Sphinx.}}
+***** {{tact|do=losecat}}
+***** '''Sphinx:''' I think your master has proven that [he/she] is too foolish to look after you. Come with me.
+***** '''Player:''' Oh, come on! You can't take my cat. I've spent so long training and looking after it!
+***** '''Sphinx:''' Well, you should have thought of that before you risked it for some advice from a crazy old Sphinx.
+***** '''Player:''' Could you at least help me now?
+***** '''Sphinx:''' What was it you needed help with? Oh yes, I remember now. You're a grave robber.
+***** {{tact|do=accused}}
+***** {{tact|end}}
+**** {{topt|I don't know. I don't want to risk my cat.}}
+***** '''Player:''' I don't know. I don't want to risk my cat.
+***** '''Sphinx:''' How disappointing. Still, nothing ventured, nothing gained. Goodbye.
+***** {{tact|end}}
+*** {{topt|9.}}
+**** '''Player:''' 9.
+**** '''Sphinx:''' Are you sure?
+**** {{tselect|Select an Option}}
+**** {{topt|Totally positive.}}
+***** '''Player:''' Totally positive.
+***** '''Sphinx:''' Well answered, human. I guess you get to keep your cat.
+***** '''Player:''' Now, will you help me?
+***** '''Sphinx:''' With your grave robbing problem?
+***** {{tact|do=accused}}
+***** {{tact|end}}
+**** {{topt|I don't know. I don't want to risk my cat.}}
+***** '''Player:''' I don't know. I don't want to risk my cat.
+***** '''Sphinx:''' How disappointing. Still, nothing ventured, nothing gained. Goodbye.
+***** {{tact|end}}
+*** {{topt|12.}}
+**** '''Player:''' 12.
+**** '''Sphinx:''' Are you sure?
+**** {{tbox|Your cat shakes it{{sic}} head frantically and starts to scratch your leg.}}
+**** {{tselect|Select an Option}}
+**** {{topt|Totally positive.}}
+***** '''Player:''' Totally positive.
+***** {{tbox|Your cat abandons you for the Sphinx.}}
+***** {{tact|do=losecat}}
+***** '''Sphinx:''' I think your master has proven that [he/she] is too foolish to look after you. Come with me.
+***** '''Player:''' Oh, come on! You can't take my cat. I've spent so long training and looking after it!
+***** '''Sphinx:''' Well, you should have thought of that before you risked it for some advice from a crazy old Sphinx.
+***** '''Player:''' Could you at least help me now?
+***** '''Sphinx:''' What was it you needed help with? Oh yes, I remember now. You're a grave robber.
+***** {{tact|do=accused}}
+***** {{tact|end}}
+**** {{topt|I don't know. I don't want to risk my cat.}}
+***** '''Player:''' I don't know. I don't want to risk my cat.
+***** '''Sphinx:''' How disappointing. Still, nothing ventured, nothing gained. Goodbye.
+***** {{tact|end}}
+*** {{topt|14.}}
+**** '''Player:''' 14.
+**** '''Sphinx:''' Are you sure?
+**** {{tbox|Your cat shakes it{{sic}} head frantically and starts to scratch your leg.}}
+**** {{tselect|Select an Option}}
+**** {{topt|Totally positive.}}
+***** '''Player:''' Totally positive.
+***** {{tbox|Your cat abandons you for the Sphinx.}}
+***** {{tact|do=losecat}}
+***** '''Sphinx:''' I think your master has proven that [he/she] is too foolish to look after you. Come with me.
+***** '''Player:''' Oh, come on! You can't take my cat. I've spent so long training and looking after it!
+***** '''Sphinx:''' Well, you should have thought of that before you risked it for some advice from a crazy old Sphinx.
+***** '''Player:''' Could you at least help me now?
+***** '''Sphinx:''' What was it you needed help with? Oh yes, I remember now. You're a grave robber.
+***** {{tact|do=accused}}
+***** {{tact|end}}
+**** {{topt|I don't know. I don't want to risk my cat.}}
+***** '''Player:''' I don't know. I don't want to risk my cat.
+***** '''Sphinx:''' How disappointing. Still, nothing ventured, nothing gained. Goodbye.
+***** {{tact|end}}
+*** {{topt|I don't know.}}
+**** '''Player:''' I don't know.
+**** '''Sphinx:''' How disappointing. Still, nothing ventured, nothing gained. Goodbye.
+**** {{tact|end}}
+** {{topt|I don't want to risk my cat.}}
+*** '''Player:''' I don't want to risk my cat.
+*** '''Sphinx:''' How disappointing. Still, nothing ventured, nothing gained. Goodbye.
+*** {{tact|end}}
+
+===Being accused of robbing a grave after answering the Sphinx's riddle===
+* '''Player:''' I didn't rob anybody's grave!
+* '''Sphinx:''' Too true, you didn't rob just anybody's grave. You managed to rob the grave of Klenter, the recently deceased High Priest of Icthlarin. Do you know what that means?
+* '''Player:''' Er... no.
+* '''Sphinx:''' Icthlarin is the Menaphite god of the dead. By desecrating the tomb of one of his priests, you've made an enemy out of every person in this city.
+* '''Player:''' But I didn't desecrate any tomb! There's no proof!
+* '''Sphinx:''' Really? Because if I'm not mistaken, that's Klenter's shade right over there. He definitely doesn't seem happy with you. There's also the burial jar in your possession. How do you explain that?
+* '''Player:''' How did you know about the burial jar?
+* '''Sphinx:''' I can smell the rotting organs from here.
+* '''Player:''' Look, I don't know exactly what happened. All I know is that wanderer hypnotised me and had me steal something from this pyramid.
+* '''Sphinx:''' The burial jar?
+* '''Player:''' I... I guess so. It's all still very unclear.
+* '''Sphinx:''' Interesting. I'm afraid I can't help you. I have my own concerns without involving myself with petty human affairs.
+* '''Sphinx:''' However, I suggest you seek out the new High Priest of Icthlarin to the south east. He might be able to assist you. Of course, you'll need to convince him to talk to you first.
+* '''Sphinx:''' Here, I have a token that he will know is from me. Take that to him, and I'm sure he will speak with you.
+* {{tbox|pic=Sphinx's_token_detail.png|The Sphinx gives you a token.}}
+* '''Player:''' Thanks... I guess.
+* {{tselect|Select an Option}}
+* {{topt|Tell me about yourself.}}
+** '''Player:''' Tell me about yourself.
+** '''Sphinx:''' I am an agent of neither good nor evil. I am unconcerned with the plight of mankind and their petty wars and beliefs.
+** '''Player:''' Well, now that you've told me what you're not, can you perhaps tell me what you are?
+** '''Sphinx:''' I am the guardian of feline kind.
+** '''Player:''' Why would they need a guardian?
+** '''Sphinx:''' Cats play a significant role in the religion of this area, particularly when it comes to guarding the dead from the Devourer.
+** '''Player:''' The Devourer?
+** '''Sphinx:''' She's the very incarnation of destruction.
+** '''Player:''' I don't understand.
+** '''Sphinx:''' What understanding do you have of the Menaphite gods?
+** '''Player:''' Little to none.
+** '''Sphinx:''' Well the Menaphite Pantheon is made up of four main deities.
+** '''Sphinx:''' The two main gods of the pantheon are Tumeken, the god of light, and Elidinis, the goddess of fertility.
+** '''Sphinx:''' Tumeken and Elidinis also have two children. Icthlarin is one, and the Devourer is the other.
+** '''Player:''' They named her the Devourer? Not great at parenting, were they?
+** '''Sphinx:''' She was not always called such. She is known by her deeds now, rather than her name.
+** '''Player:''' So if the Devourer is the bad sibling, does that make Icthlarin the good one?
+** '''Sphinx:''' That is the common belief, but things are rarely that simple. In some ways, neither of them are good or bad.
+** '''Sphinx:''' Icthlarin is the god of the dead. He takes care of the passing of souls to their next life. The Devourer is the goddess of destruction, and that is what she craves.
+** '''Player:''' I thought you said she wasn't evil?
+** '''Sphinx:''' That's not quite what I said. Still, is destruction enough to make one evil? Fire destroys, but is that evil?
+** '''Player:''' Um... no, but it also creates heat.
+** '''Sphinx:''' We could have an overlong theological debate now, but let's instead get to my point. Destruction has a place, so maybe the Devourer does as well. However, she has taken it too far.
+** '''Player:''' How?
+** '''Sphinx:''' The Devourer wishes to destroy every soul in existence, living or dead. As you can imagine, this has brought her into conflict with Icthlarin.
+** '''Player:''' Ah, I see where this is going. The cats are used to protect the dead from the Devourer, like you said earlier. But who protects the cats?
+** '''Sphinx:''' Well anticipated. The Devourer is terrified of cats for reasons I will not explain. However, her followers, although few in number, are not. I ensure the survival of cats. For this service, Icthlarin grants me eternal life.
+** '''Player:''' So, then, you are a follower of Icthlarin?
+** '''Sphinx:''' Nothing of the sort. As I've said before, I have no interest in humans and their gods. I look after my kind. For that, Icthlarin looks after me.
+** {{tact|previous}}
+* {{topt|What's going on in this city?}}
+** '''Player:''' What's going on in this city?
+** '''Sphinx:''' I thought that would be pretty obvious.
+** '''Player:''' Well, I could benefit from your point of view. You seem the independent type.
+** '''Sphinx:''' Flattery, my adventurer, will get you everywhere. But to answer your question, Sophanem has been struck with plagues.
+** '''Player:''' More than one?
+** '''Sphinx:''' Quite a number. There's a plague of frogs to the west. In the east, you can also find locusts.
+** '''Sphinx:''' The cows have only been producing sour milk since the outbreak, and the residents have been struck down by a rash of spots.
+** '''Player:''' The residents? There are a lot of living people here for a city of the dead.
+** '''Sphinx:''' Sophanem is called the city of the dead because the dead are brought here. Death plays a rather large role in the beliefs of the people and, as a result, the business.
+** {{tact|previous}}
+* {{topt|cond=first|I'll go speak with the High Priest.}}
+** '''Player:''' I'll go speak with the High Priest.
+** {{tact|end}}
+* {{topt|cond=asked|This is all very interesting, but I've got to get going.}}
+** '''Player:''' This is all very interesting, but I've got to get going.
+** {{tact|end}}
+
+===Talking to the Sphinx after receiving the Sphinx's token===
+* {{tcond|If the player does not have a cat follower or in the inventory:}}
+** '''Sphinx:''' I have no interest in speaking with you. You should bring your cat to me again. The two of us have much to discuss.
+** {{tcond|If the Sphinx previously stole the player's cat:}}
+*** '''Player:''' But you stole my last one!
+*** '''Sphinx:''' Well, you would be well advised to get another.
+** {{tact|end}}
+* {{tcond|If the player has a cat follower or in the inventory:}}
+** {{tbox|The Sphinx ignores you.}}
+** '''Sphinx:''' Ah, how interesting... a cat. Come here to me, kitty.
+** '''Cat:''' Meow.
+** {{tbox|Your cat and the Sphinx converse in a yeowling language for a short time.}}
+** {{tcond|If the player lost the token:}}
+*** '''Player:''' I lost that token you gave me. Could I have another please?
+*** '''Sphinx:''' Ah, you humans.
+*** {{tbox|pic=Sphinx's_token_detail.png|The Sphinx gives you another token.}}
+*** '''Player:''' Thanks.
+** {{tselect|Select an Option}}
+** {{topt|Tell me about yourself.}}
+*** '''Player:''' Tell me about yourself.
+*** '''Sphinx:''' I am an agent of neither good nor evil. I am unconcerned with the plight of mankind and their petty wars and beliefs.
+*** '''Player:''' Well, now that you've told me what you're not, can you perhaps tell me what you are?
+*** '''Sphinx:''' I am the guardian of feline kind.
+*** '''Player:''' Why would they need a guardian?
+*** '''Sphinx:''' Cats play a significant role in the religion of this area, particularly when it comes to guarding the dead from the Devourer.
+*** '''Player:''' The Devourer?
+*** '''Sphinx:''' She's the very incarnation of destruction.
+*** '''Player:''' I don't understand.
+*** '''Sphinx:''' What understanding do you have of the Menaphite gods?
+*** '''Player:''' Little to none.
+*** '''Sphinx:''' Well the Menaphite Pantheon is made up of four main deities.
+*** '''Sphinx:''' The two main gods of the pantheon are Tumeken, the god of light, and Elidinis, the goddess of fertility.
+*** '''Sphinx:''' Tumeken and Elidinis also have two children. Icthlarin is one, and the Devourer is the other.
+*** '''Player:''' They named her the Devourer? Not great at parenting, were they?
+*** '''Sphinx:''' She was not always called such. She is known by her deeds now, rather than her name.
+*** '''Player:''' So if the Devourer is the bad sibling, does that make Icthlarin the good one?
+*** '''Sphinx:''' That is the common belief, but things are rarely that simple. In some ways, neither of them are good or bad.
+*** '''Sphinx:''' Icthlarin is the god of the dead. He takes care of the passing of souls to their next life. The Devourer is the goddess of destruction, and that is what she craves.
+*** '''Player:''' I thought you said she wasn't evil?
+*** '''Sphinx:''' That's not quite what I said. Still, is destruction enough to make one evil? Fire destroys, but is that evil?
+*** '''Player:''' Um... no, but it also creates heat.
+*** '''Sphinx:''' We could have an overlong theological debate now, but let's instead get to my point. Destruction has a place, so maybe the Devourer does as well. However, she has taken it too far.
+*** '''Player:''' How?
+*** '''Sphinx:''' The Devourer wishes to destroy every soul in existence, living or dead. As you can imagine, this has brought her into conflict with Icthlarin.
+*** '''Player:''' Ah, I see where this is going. The cats are used to protect the dead from the Devourer, like you said earlier. But who protects the cats?
+*** '''Sphinx:''' Well anticipated. The Devourer is terrified of cats for reasons I will not explain. However, her followers, although few in number, are not. I ensure the survival of cats. For this service, Icthlarin grants me eternal life.
+*** '''Player:''' So, then, you are a follower of Icthlarin?
+*** '''Sphinx:''' Nothing of the sort. As I've said before, I have no interest in humans and their gods. I look after my kind. For that, Icthlarin looks after me.
+*** {{tact|previous}}
+** {{topt|What's going on in this city?}}
+*** '''Player:''' What's going on in this city?
+*** '''Sphinx:''' I thought that would be pretty obvious.
+*** '''Player:''' Well, I could benefit from your point of view. You seem the independent type.
+*** '''Sphinx:''' Flattery, my adventurer, will get you everywhere. But to answer your question, Sophanem has been struck with plagues.
+*** '''Player:''' More than one?
+*** '''Sphinx:''' Quite a number. There's a plague of frogs to the west. In the east, you can also find locusts.
+*** '''Sphinx:''' The cows have only been producing sour milk since the outbreak, and the residents have been struck down by a rash of spots.
+*** '''Player:''' The residents? There are a lot of living people here for a city of the dead.
+*** '''Sphinx:''' Sophanem is called the city of the dead because the dead are brought here. Death plays a rather large role in the beliefs of the people and, as a result, the business.
+*** {{tact|previous}}
+** {{topt|cond=first|I'll go speak with the High Priest.}}
+*** '''Player:''' I'll go speak with the High Priest.
+*** {{tact|end}}
+** {{topt|cond=asked|This is all very interesting, but I've got to get going.}}
+*** '''Player:''' This is all very interesting, but I've got to get going.
+*** {{tact|end}}
+
+===Talking to a priest after receiving the Sphinx's token===
+* '''Player:''' Hello.
+* '''Priest:''' What do you want, cursed one?
+* '''Player:''' The Sphinx told me to find the High Priest of Icthlarin.
+* '''Priest:''' A likely story. She would never reduce herself to talk to one as lowly as you, never mind help you!
+* {{tact|end}}
+
+===Talking to the High Priest after receiving the Sphinx's token===
+* '''Player:''' Hello.
+* '''High Priest:''' You! I will have no dealings with those who plunder the houses of the dead.
+* '''Player:''' Wait! The Sphinx told me that I should talk to you.
+* '''High Priest:''' The Sphinx? Is it possible? That contrary old cat has never done anything to help us. Prove it!
+* {{tcond|If player does not have the token:}}
+** '''Player:''' She gave me a token to show you, but I lost it.
+** '''High Priest:''' Well then stop wasting my time! Can't you see I'm trying to put a stop to these plagues?
+** {{tact|end}}
+* {{tcond|If the player has the token:}}
+** {{tbox|pic=Sphinx's_token_detail.png|You hand the token to the High Priest.}}
+** '''High Priest:''' Well this is... unexpected...
+** '''High Priest:''' So what do you want from me, thief?
+** '''Player:''' I appreciate it doesn't look great right now, but I'm not actually a bad person.
+** '''High Priest:''' Well you could have fooled me! Good people don't rob from the dead!
+** '''Player:''' It wasn't me! Well... it was, I guess. I didn't do it on purpose though. I was hypnotised!
+** '''High Priest:''' Hypnotised?
+** '''Player:''' Yes! There was this wanderer! She had me break into that pyramid to steal... a burial jar... I think. It's all still a bit confusing.
+** '''High Priest:''' This is all a disaster! The plagues were bad enough, but now we've got hypnotised adventurers plundering tombs! I've only just started this job as well!
+** '''Player:''' You do seem to be going through a rough patch. Do you know what caused the plagues?
+** '''High Priest:''' We fear they are a punishment sent by the gods. Perhaps we have displeased Icthlarin in some way. Maybe I am to blame. All this only started after I became High Priest.
+** '''Player:''' Well I'm not sure if I can help with your plagues, but I need to fix whatever mess I caused in that pyramid. Can you help me?
+** '''High Priest:''' Oh, er... I suppose the burial jar you took must be returned as soon as possible. That will allow my predecessor to rest once more.
+** '''Player:''' I can do that. Do you have any advice for me when it comes to the pyramid?
+** '''High Priest:''' I don't think so... No wait! There is something important.
+** '''High Priest:''' As with many of our tombs, the pyramid has magical seals to protect it from the Devourer, the goddess of destruction. The fact that you were able to get in before means that you must have a cat.
+** '''Player:''' Well... yes. But how did you know that?
+** '''High Priest:''' Cats act as guardians against the Devourer. I'm surprised the Sphinx didn't tell you this. As such, only a cat can open the pyramid door.
+** '''Player:''' I see. I guess that makes sense.
+** {{tselect|Select an Option}}
+** {{topt|Why is it so important that the jar be returned?}}
+*** '''Player:''' Why is it so important that the jar be returned?
+*** '''High Priest:''' Well those jars are a key part of our burial practices. To remove one is to directly insult not just Icthlarin, but all those that have passed on to the next life.
+*** '''High Priest:''' Not to mention, it wasn't just any jar you took. You stole a jar from the tomb of our former High Priest! Why do you think his ghost is now wandering the city once more?
+*** '''Player:''' But what will happen if I don't return the jar?
+*** '''High Priest:''' Have you not noticed the plagues already filling our city? How long before Klenter calls upon Icthlarin to send a few more?
+*** '''High Priest:''' For all we know, the plagues we already have could be punishment for your grave robbing!
+*** '''Player:''' Hey, don't go blaming me for that. Those plagues were here before I even met that wanderer!
+*** '''High Priest:''' Perhaps Icthlarin foresaw what would happen and sent the plagues as a pre-emptive punishment?
+*** '''Player:''' You really think he'd do that?
+*** '''High Priest:''' I don't know... Icthlarin is a patient and forgiving god. It does not make sense to me that he would do this to us.
+*** '''Player:''' Maybe he's not the one responsible.
+*** '''High Priest:''' Perhaps. Either way, that jar needs to be returned.
+*** {{tact|previous}}
+** {{topt|Can you tell me more about the plagues.}}
+*** '''Player:''' Can you tell me more about the plagues.
+*** '''High Priest:''' They started a few days ago. We have locusts in the east of the city and frogs in the west. The cows have started to produce sour milk, and all of us have become infected with some sort of pox.
+*** '''High Priest:''' Once it became clear how bad it was, Menaphos, our neighbouring city, closed their gates to us and everyone else. We closed our own gates soon after.
+*** '''Player:''' That can't have been an easy choice to make.
+*** '''High Priest:''' I didn't want to, but the other priests insisted. We had to stop the plagues from spreading. It seems that our choice was the right one. So far, the plagues have remained contained, but at a great cost.
+*** '''High Priest:''' Many of our citizens are trapped outside the city. Some are stuck in Menaphos, with more in other parts of the desert.
+*** '''High Priest:''' However, that may well be for the best. Without trade from other settlements, we've been struggling to even feed the few of us left in the city.
+*** '''Player:''' How much longer do you think you can last?
+*** '''High Priest:''' Not long. We need to find a way to stop the plagues soon.
+*** {{tact|previous}}
+** {{topt|Can you tell me more about Icthlarin.}}
+*** '''Player:''' Can you tell me more about Icthlarin.
+*** '''High Priest:''' Icthlarin is the son of Tumeken and Elidinis and brother to the Devourer. He is the Menaphite god of the dead. He is responsible for ensuring the safe passage of all souls from this life to the next.
+*** '''High Priest:''' Here in Sophanem, we support Icthlarin in his role by making sure the dead are suitably prepared for their journey.
+*** '''Player:''' So is Icthlarin only responsible for those that die in the desert?
+*** '''High Priest:''' No. While Icthlarin is only worshipped here, his responsibilities stretch across all of Gielinor. He cares not for an individual's beliefs. All who pass on, enter his care.
+*** '''Player:''' I imagine there are plenty of people out there who have a different take on things.
+*** '''High Priest:''' Which they are welcome to. It does not change the facts.
+*** '''Player:''' You seem very sure in these 'facts'.
+*** '''High Priest:''' While most of the gods, Tumeken and Elidinis included, may be long gone from Gielinor, Icthlarin remains. His important role in caring for the dead means that he is still able to interact with us.
+*** '''Player:''' So you've met him?
+*** '''High Priest:''' Well... no. While he is able to walk among us if he desires, he chooses not to so as to respect our way of life. Not to mention, his role requires his constant attention.
+*** '''Player:''' I see. Fair enough.
+*** {{tact|previous}}
+** {{topt|Can you tell me more about the Devourer.}}
+*** '''Player:''' Can you tell me more about the Devourer.
+*** '''High Priest:''' Long ago, back when Tumeken and Elidinis still walked these lands, they had two children. Icthlarin, god of the dead, was one. The other was Amascut, the goddess of rebirth.
+*** '''High Priest:''' For a time, Icthlarin and Amascut worked together in harmony. Icthlarin would ensure most souls are safely guided to the next life, while Amascut would select a small number to be reborn.
+*** '''Player:''' But something happened?
+*** '''High Priest:''' Yes. During a great war over these lands, Amascut became corrupted. She was warped into the Devourer, becoming the goddess of destruction.
+*** '''High Priest:''' Since then, her only goal has been to devour every soul in existence, both living and dead.
+*** '''Player:''' The Sphinx told me something similar, but her interpretation was a bit different.
+*** '''High Priest:''' We here have a lot of respect for the Sphinx. However, you should be careful of her words. She does not know the gods like we priests do.
+*** '''Player:''' So is the Devourer still around?
+*** '''High Priest:''' Unfortunately so. Most gods have long since left this world. However, the Devourer was able to find a way to remain.
+*** '''High Priest:''' Luckily for us, some of her former priestesses were able to weaken her, but she still poses a great threat.
+*** {{tact|previous}}
+** {{topt|I'd better get going.}}
+*** '''Player:''' I'd better get going.
+*** {{tact|end}}
+
+==Putting Things Right==
+
+===Talking to the High Priest after being told to return the jar===
+* '''Player:''' Hello.
+* {{tcond|If the player does not have the canopic jar:}}
+** '''High Priest:''' One of my priests found this lying outside the pyramid. Please try to be more respectful of our dead.
+** {{tbox|pic=Canopic_jar_(Het)_detail.png|The High Priest gives you a burial jar.}}
+** '''Player:''' Oops. I'll make sure I look after it this time. Sorry.
+* {{tcond|If the player has the jar:}}
+** '''High Priest:''' Have you managed to return the jar yet?
+** '''Player:''' No, not yet.
+** '''High Priest:''' Please hurry. The people are beginning to... well...
+** '''Player:''' What? Question your sanity?
+** '''High Priest:''' No, just my authority. Don't forget that to enter the pyramid, you'll need a cat.
+* {{tselect|Select an Option}}
+* {{topt|Why is it so important that the jar be returned?}}
+** '''Player:''' Why is it so important that the jar be returned?
+** '''High Priest:''' Well those jars are a key part of our burial practices. To remove one is to directly insult not just Icthlarin, but all those that have passed on to the next life.
+** '''High Priest:''' Not to mention, it wasn't just any jar you took. You stole a jar from the tomb of our former High Priest! Why do you think his ghost is now wandering the city once more?
+** '''Player:''' But what will happen if I don't return the jar?
+** '''High Priest:''' Have you not noticed the plagues already filling our city? How long before Klenter calls upon Icthlarin to send a few more?
+** '''High Priest:''' For all we know, the plagues we already have could be punishment for your grave robbing!
+** '''Player:''' Hey, don't go blaming me for that. Those plagues were here before I even met that wanderer!
+** '''High Priest:''' Perhaps Icthlarin foresaw what would happen and sent the plagues as a pre-emptive punishment?
+** '''Player:''' You really think he'd do that?
+** '''High Priest:''' I don't know... Icthlarin is a patient and forgiving god. It does not make sense to me that he would do this to us.
+** '''Player:''' Maybe he's not the one responsible.
+** '''High Priest:''' Perhaps. Either way, that jar needs to be returned.
+** {{tact|previous}}
+* {{topt|Can you tell me more about the plagues.}}
+** '''Player:''' Can you tell me more about the plagues.
+** '''High Priest:''' They started a few days ago. We have locusts in the east of the city and frogs in the west. The cows have started to produce sour milk, and all of us have become infected with some sort of pox.
+** '''High Priest:''' Once it became clear how bad it was, Menaphos, our neighbouring city, closed their gates to us and everyone else. We closed our own gates soon after.
+** '''Player:''' That can't have been an easy choice to make.
+** '''High Priest:''' I didn't want to, but the other priests insisted. We had to stop the plagues from spreading. It seems that our choice was the right one. So far, the plagues have remained contained, but at a great cost.
+** '''High Priest:''' Many of our citizens are trapped outside the city. Some are stuck in Menaphos, with more in other parts of the desert.
+** '''High Priest:''' However, that may well be for the best. Without trade from other settlements, we've been struggling to even feed the few of us left in the city.
+** '''Player:''' How much longer do you think you can last?
+** '''High Priest:''' Not long. We need to find a way to stop the plagues soon.
+** {{tact|previous}}
+* {{topt|Can you tell me more about Icthlarin.}}
+** '''Player:''' Can you tell me more about Icthlarin.
+** '''High Priest:''' Icthlarin is the son of Tumeken and Elidinis and brother to the Devourer. He is the Menaphite god of the dead. He is responsible for ensuring the safe passage of all souls from this life to the next.
+** '''High Priest:''' Here in Sophanem, we support Icthlarin in his role by making sure the dead are suitably prepared for their journey.
+** '''Player:''' So is Icthlarin only responsible for those that die in the desert?
+** '''High Priest:''' No. While Icthlarin is only worshipped here, his responsibilities stretch across all of Gielinor. He cares not for an individual's beliefs. All who pass on, enter his care.
+** '''Player:''' I imagine there are plenty of people out there who have a different take on things.
+** '''High Priest:''' Which they are welcome to. It does not change the facts.
+** '''Player:''' You seem very sure in these 'facts'.
+** '''High Priest:''' While most of the gods, Tumeken and Elidinis included, may be long gone from Gielinor, Icthlarin remains. His important role in caring for the dead means that he is still able to interact with us.
+** '''Player:''' So you've met him?
+** '''High Priest:''' Well... no. While he is able to walk among us if he desires, he chooses not to so as to respect our way of life. Not to mention, his role requires his constant attention.
+** '''Player:''' I see. Fair enough.
+** {{tact|previous}}
+* {{topt|Can you tell me more about the Devourer.}}
+** '''Player:''' Can you tell me more about the Devourer.
+** '''High Priest:''' Long ago, back when Tumeken and Elidinis still walked these lands, they had two children. Icthlarin, god of the dead, was one. The other was Amascut, the goddess of rebirth.
+** '''High Priest:''' For a time, Icthlarin and Amascut worked together in harmony. Icthlarin would ensure most souls are safely guided to the next life, while Amascut would select a small number to be reborn.
+** '''Player:''' But something happened?
+** '''High Priest:''' Yes. During a great war over these lands, Amascut became corrupted. She was warped into the Devourer, becoming the goddess of destruction.
+** '''High Priest:''' Since then, her only goal has been to devour every soul in existence, both living and dead.
+** '''Player:''' The Sphinx told me something similar, but her interpretation was a bit different.
+** '''High Priest:''' We here have a lot of respect for the Sphinx. However, you should be careful of her words. She does not know the gods like we priests do.
+** '''Player:''' So is the Devourer still around?
+** '''High Priest:''' Unfortunately so. Most gods have long since left this world. However, the Devourer was able to find a way to remain.
+** '''High Priest:''' Luckily for us, some of her former priestesses were able to weaken her, but she still poses a great threat.
+** {{tact|previous}}
+* {{topt|I'd better get going.}}
+** '''Player:''' I'd better get going.
+** {{tact|end}}
+
+===Talking to a priest in the temple after being told to return the jar===
+* '''Player:''' Hello.
+* '''Priest:''' Cursed one, why have you not yet returned the burial jar of our old leader?
+* '''Player:''' I'm working on that still.
+* '''Priest:''' I wonder how someone as insignificant as you even managed to get inside the pyramid, never mind reach its heart.
+* {{tact|end}}
+
+===Talking to the Sphinx after being told to return the jar===
+* {{tcond|If the player does not have a cat follower or in the inventory:}}
+** '''Sphinx:''' I have no interest in speaking with you. You should bring your cat to me again. The two of us have much to discuss.
+** {{tact|end}}
+* {{tcond|If the player has a cat follower or in the inventory:}}
+** {{tbox|The Sphinx ignores you.}}
+** '''Sphinx:''' Ah, how interesting... a cat. Come here to me, kitty.
+** '''Cat:''' Meow.
+** {{tbox|Your cat and the Sphinx converse in a yeowling language for a short time.}}
+** '''Sphinx:''' Ah, human. How go things, great guardian of cats?
+** '''Player:''' Are you mocking me?
+** '''Sphinx:''' I don't need to mock you, human. You're doing a good enough job of that on your own.
+** '''Player:''' Fine. Come on, cat. Lets leave the nasty Sphinx alone.
+** '''Cat:''' Meow!
+** {{tact|end}}
+
+===Entering Klenter's pyramid===
+* {{tcond|If the player does not have a cat follower or in the inventory:}}
+** '''Player:''' I think the High Priest mentioned something about needing a cat to enter the pyramid.
+** {{tact|end}}
+* {{tcond|If the player has a cat follower or in the inventory:}}
+** {{tcond|If the player does not have the canopic jar:}}
+*** {{tbox|pic=Canopic_jar_(Het)_detail.png|You notice an oddly familiar decorative jar lying nearby and pick it up.}}
+** '''Player:''' Hey puss! What do you reckon about that cat on the door? Do you think you can open it?
+** '''Cat:''' Meeeow.
+** {{qact|The player enters the pyramid}}
+** {{tact|end}}
+
+====Entering the pyramid again after leaving====
+* {{tcond|If the player does not have a cat follower or in the inventory:}}
+** '''Player:''' I think the High Priest mentioned something about needing a cat to enter the pyramid.
+** {{tact|end}}
+* {{tcond|If the player has a cat follower or in the inventory:}}
+** {{tcond|If the player does not have the canopic jar:}}
+*** {{tbox|pic=Canopic_jar_(Het)_detail.png|You notice an oddly familiar decorative jar lying nearby and pick it up.}}
+** '''Player:''' Hey puss! Think you can open this door again?
+** '''Cat:''' Meeeow.
+** {{tact|The player enters the pyramid}}
+** {{tact|end}}
+
+===Flashback 2: Jumping over the pit===
+* {{tbox|As you go to make the jump, another sense of deja-vu sweeps over you...}}
+* {{qact|The player has a flashback of being at the door to the west chamber inside the pyramid}}
+* {{tact|(The canopic jar is replaced with an unholy symbol)}}
+* '''Player:''' I need to get the burial jar for the mistress...
+* {{tact|end}}
+====Attempting to take the wrong jar====
+* '''Player:''' I don't want this jar.
+* {{tact|end}}
+====Attempting to take the correct jar====
+* {{tact|(A ghostly apparition appears!)}}
+* '''Apparition:''' {{RSChat|You will not defile this place!}}
+* {{tact|(The player defeats the apparition.)}}
+====Taking the jar after defeating the apparition====
+* {{tbox|pic=Canopic_jar_(Het)_detail.png|You take the burial jar.}}
+* {{tact|end}}
+
+====Leaving through the western hallway====
+* {{qact|The flashback ends}}
+* '''Player:''' So I really did steal the jar. I need to return it as fast as I can.
+* {{tact|end}}
+
+===Returning the jar===
+* {{tbox|pic=Canopic_jar_(Het)_detail.png|You return the burial jar.}}
+* {{tact|end}}
+
+===Attempting to take a jar again===
+* '''Player:''' I've already caused enough trouble over these jars. I'll just leave them alone.
+* {{tact|end}}
+
+===Attempting to loot the sarcophagus===
+* '''Player:''' I think I've done enough grave robbing.
+* {{tact|end}}
+
+===Talking to a priest after returning the jar===
+* '''Priest:''' Bother me not. I am preparing for the ceremony. I'm sure even you can curb your trivial demands until after that.
+* {{tact|end}}
+
+===Informing the High Priest of the jar's return===
+* '''Player:''' Hello.
+* '''High Priest:''' Have you managed to return the jar yet?
+* '''Player:''' It's done.
+* '''High Priest:''' Wonderful! Now we can prepare for the ceremony.
+* '''Player:''' Er... ceremony?
+* '''High Priest:''' The ceremony to reconsecrate Klenter's tomb of course!
+* '''Player:''' It would have been nice for you to mention this earlier.
+* '''High Priest:''' Sorry, with all this plague business, it must have slipped my mind.
+* '''Player:''' You're the High Priest of Icthlarin, but you forgot a key ceremony?
+* '''High Priest:''' Well if you want to try running a city with multiple plagues, you're welcome to take over.
+* '''Player:''' That's not what I... Never mind.
+* '''High Priest:''' Good. Now, this ceremony is very dangerous, so we must ensure everything is done correctly.
+* '''Player:''' Dangerous? How?
+* '''High Priest:''' Well the pyramid has these magical seals on it...
+* '''Player:''' ... to protect it from the Devourer. Yes, you told me earlier.
+* '''High Priest:''' Right! Of course I did. Well for us to properly reconsecrate the tomb, we must first remove those seals. That means that once we begin, the pyramid will be vulnerable until the ceremony is complete.
+* '''Player:''' Ah, I see.
+* '''High Priest:''' Now, we made many of the preparations while you were gone, but the carpenter and the embalmer could both use a hand. Could you go and speak with them?
+* '''Player:''' Why do I have to help?
+* '''High Priest:''' Did you forget that this is all your fault?
+* '''Player:''' I guess I assumed that by returning the jar I stole, my job would be done.
+* '''High Priest:''' The job will be done when Klenter is at rest once more.
+* '''High Priest:''' Besides, thanks to the plagues, we're not allowing people to leave the city. However, as you seem to be unaffected, I've told the guards to make an exception for you.
+* '''Player:''' And that means I'm best placed to help. Fine. The carpenter and the embalmer, did you say?
+* '''High Priest:''' That's right. We need the carpenter to create a new holy symbol for the ceremony. He lives over to the east. The embalmer also needs help gathering some supplies. He lives just south of here.
+* {{tselect|Select an Option}}
+* {{topt|Can you tell me more about the plagues.}}
+** '''Player:''' Can you tell me more about the plagues.
+** '''High Priest:''' They started a few days ago. We have locusts in the east of the city and frogs in the west. The cows have started to produce sour milk, and all of us have become infected with some sort of pox.
+** '''High Priest:''' Once it became clear how bad it was, Menaphos, our neighbouring city, closed their gates to us and everyone else. We closed our own gates soon after.
+** '''Player:''' That can't have been an easy choice to make.
+** '''High Priest:''' I didn't want to, but the other priests insisted. We had to stop the plagues from spreading. It seems that our choice was the right one. So far, the plagues have remained contained, but at a great cost.
+** '''High Priest:''' Many of our citizens are trapped outside the city. Some are stuck in Menaphos, with more in other parts of the desert.
+** '''High Priest:''' However, that may well be for the best. Without trade from other settlements, we've been struggling to even feed the few of us left in the city.
+** '''Player:''' How much longer do you think you can last?
+** '''High Priest:''' Not long. We need to find a way to stop the plagues soon.
+** {{tact|previous}}
+* {{topt|Can you tell me more about Icthlarin.}}
+** '''Player:''' Can you tell me more about Icthlarin.
+** '''High Priest:''' Icthlarin is the son of Tumeken and Elidinis and brother to the Devourer. He is the Menaphite god of the dead. He is responsible for ensuring the safe passage of all souls from this life to the next.
+** '''High Priest:''' Here in Sophanem, we support Icthlarin in his role by making sure the dead are suitably prepared for their journey.
+** '''Player:''' So is Icthlarin only responsible for those that die in the desert?
+** '''High Priest:''' No. While Icthlarin is only worshipped here, his responsibilities stretch across all of Gielinor. He cares not for an individual's beliefs. All who pass on, enter his care.
+** '''Player:''' I imagine there are plenty of people out there who have a different take on things.
+** '''High Priest:''' Which they are welcome to. It does not change the facts.
+** '''Player:''' You seem very sure in these 'facts'.
+** '''High Priest:''' While most of the gods, Tumeken and Elidinis included, may be long gone from Gielinor, Icthlarin remains. His important role in caring for the dead means that he is still able to interact with us.
+** '''Player:''' So you've met him?
+** '''High Priest:''' Well... no. While he is able to walk among us if he desires, he chooses not to so as to respect our way of life. Not to mention, his role requires his constant attention.
+** '''Player:''' I see. Fair enough.
+** {{tact|previous}}
+* {{topt|Can you tell me more about the Devourer.}}
+** '''Player:''' Can you tell me more about the Devourer.
+** '''High Priest:''' Long ago, back when Tumeken and Elidinis still walked these lands, they had two children. Icthlarin, god of the dead, was one. The other was Amascut, the goddess of rebirth.
+** '''High Priest:''' For a time, Icthlarin and Amascut worked together in harmony. Icthlarin would ensure most souls are safely guided to the next life, while Amascut would select a small number to be reborn.
+** '''Player:''' But something happened?
+** '''High Priest:''' Yes. During a great war over these lands, Amascut became corrupted. She was warped into the Devourer, becoming the goddess of destruction.
+** '''High Priest:''' Since then, her only goal has been to devour every soul in existence, both living and dead.
+** '''Player:''' The Sphinx told me something similar, but her interpretation was a bit different.
+** '''High Priest:''' We here have a lot of respect for the Sphinx. However, you should be careful of her words. She does not know the gods like we priests do.
+** '''Player:''' So is the Devourer still around?
+** '''High Priest:''' Unfortunately so. Most gods have long since left this world. However, the Devourer was able to find a way to remain.
+** '''High Priest:''' Luckily for us, some of her former priestesses were able to weaken her, but she still poses a great threat.
+** {{tact|previous}}
+* {{topt|I'd better get going.}}
+** '''Player:''' I'd better get going.
+** {{tact|end}}
+
+==Ceremony Preparations==
+
+===Talking to the High Priest after being asked to help with the ceremony===
+* '''Player:''' Hello.
+* '''High Priest:''' Have you helped the embalmer and the carpenter yet?
+* '''Player:''' Not yet.
+* '''High Priest:''' The embalmer lives just south of here and the carpenter lives over to the east. Please hurry. We need to get this ceremony performed before some other bad thing happens.
+* {{tselect|Select an Option}}
+* {{topt|Can you tell me more about the plagues.}}
+** '''Player:''' Can you tell me more about the plagues.
+** '''High Priest:''' They started a few days ago. We have locusts in the east of the city and frogs in the west. The cows have started to produce sour milk, and all of us have become infected with some sort of pox.
+** '''High Priest:''' Once it became clear how bad it was, Menaphos, our neighbouring city, closed their gates to us and everyone else. We closed our own gates soon after.
+** '''Player:''' That can't have been an easy choice to make.
+** '''High Priest:''' I didn't want to, but the other priests insisted. We had to stop the plagues from spreading. It seems that our choice was the right one. So far, the plagues have remained contained, but at a great cost.
+** '''High Priest:''' Many of our citizens are trapped outside the city. Some are stuck in Menaphos, with more in other parts of the desert.
+** '''High Priest:''' However, that may well be for the best. Without trade from other settlements, we've been struggling to even feed the few of us left in the city.
+** '''Player:''' How much longer do you think you can last?
+** '''High Priest:''' Not long. We need to find a way to stop the plagues soon.
+** {{tact|previous}}
+* {{topt|Can you tell me more about Icthlarin.}}
+** '''Player:''' Can you tell me more about Icthlarin.
+** '''High Priest:''' Icthlarin is the son of Tumeken and Elidinis and brother to the Devourer. He is the Menaphite god of the dead. He is responsible for ensuring the safe passage of all souls from this life to the next.
+** '''High Priest:''' Here in Sophanem, we support Icthlarin in his role by making sure the dead are suitably prepared for their journey.
+** '''Player:''' So is Icthlarin only responsible for those that die in the desert?
+** '''High Priest:''' No. While Icthlarin is only worshipped here, his responsibilities stretch across all of Gielinor. He cares not for an individual's beliefs. All who pass on, enter his care.
+** '''Player:''' I imagine there are plenty of people out there who have a different take on things.
+** '''High Priest:''' Which they are welcome to. It does not change the facts.
+** '''Player:''' You seem very sure in these 'facts'.
+** '''High Priest:''' While most of the gods, Tumeken and Elidinis included, may be long gone from Gielinor, Icthlarin remains. His important role in caring for the dead means that he is still able to interact with us.
+** '''Player:''' So you've met him?
+** '''High Priest:''' Well... no. While he is able to walk among us if he desires, he chooses not to so as to respect our way of life. Not to mention, his role requires his constant attention.
+** '''Player:''' I see. Fair enough.
+** {{tact|previous}}
+* {{topt|Can you tell me more about the Devourer.}}
+** '''Player:''' Can you tell me more about the Devourer.
+** '''High Priest:''' Long ago, back when Tumeken and Elidinis still walked these lands, they had two children. Icthlarin, god of the dead, was one. The other was Amascut, the goddess of rebirth.
+** '''High Priest:''' For a time, Icthlarin and Amascut worked together in harmony. Icthlarin would ensure most souls are safely guided to the next life, while Amascut would select a small number to be reborn.
+** '''Player:''' But something happened?
+** '''High Priest:''' Yes. During a great war over these lands, Amascut became corrupted. She was warped into the Devourer, becoming the goddess of destruction.
+** '''High Priest:''' Since then, her only goal has been to devour every soul in existence, both living and dead.
+** '''Player:''' The Sphinx told me something similar, but her interpretation was a bit different.
+** '''High Priest:''' We here have a lot of respect for the Sphinx. However, you should be careful of her words. She does not know the gods like we priests do.
+** '''Player:''' So is the Devourer still around?
+** '''High Priest:''' Unfortunately so. Most gods have long since left this world. However, the Devourer was able to find a way to remain.
+** '''High Priest:''' Luckily for us, some of her former priestesses were able to weaken her, but she still poses a great threat.
+** {{tact|previous}}
+* {{topt|I'd better get going.}}
+** '''Player:''' I'd better get going.
+** {{tact|end}}
+
+===Talking to a priest by a gate===
+* '''Player:''' Hello. Can I go through this gate?
+* '''Priest:''' Yes. The High Priest has given you permission to come and go as you please.
+* {{tact|end}}
+
+===Aiding the Embalmer===
+* '''Player:''' Hi there.
+* '''Embalmer:''' Oh, it's you. I hear you're helping us now. To be honest, I'm still not thrilled to have you around, but so be it.
+* '''Player:''' I guess that's probably the best I can ask for, given the situation. Anyway, the High Priest said you needed help gathering some supplies for the ceremony.
+* '''Embalmer:''' That's right. I need three things, but the quarantine is making some of them hard to obtain.
+* '''Embalmer:''' First, I need some salt. Normally I get mine from the salt lake just north of the city. Just fill a bucket from the lake and then use the suntrap outside to separate the salt from the water.
+* '''Embalmer:''' Next, I need some tree sap. You can use a knife to extract some from a tree, but make sure you have a bucket ready. Most coniferous evergreen trees should have some. They're the cone-shaped ones.
+* '''Embalmer:''' Finally, I need some linen. That one shouldn't be too hard. The local cloth salesman should have some.
+* {{tcond|If the player has a bucket of sap:}}
+** {{tbox|pic=Bucket_of_sap_detail.png|You hand a bucket of sap to the embalmer.}}
+* {{tcond|If the player has salt:}}
+** {{tbox|pic=Pile_of_salt_detail.png|You hand some salt to the embalmer.}}
+* {{tcond|If the player has linen:}}
+** {{tbox|pic=Linen (Icthlarin's Little Helper) detail.png|You hand a sheet of linen to the embalmer.}}
+* {{tcond|If the player gave an item to the Embalmer:}}
+** '''Embalmer:''' Well that was unexpected. Thank you.
+* {{tact|end}}
+
+====Collecting tree sap====
+* {{tbox|pic=Bucket of sap detail.png|You cut the tree and allow some sap to drip into your bucket.}}
+
+====Using the suntrap====
+* {{tcond|If the player does not have a bucket of saltwater:}}
+** {{tbox|You don't have anything suitable to use with the suntrap.}}
+** {{tact|end}}
+* {{tcond|If the player has a bucket of saltwater:}}
+** {{tbox|pic=Pile_of_salt_detail.png|You pour the water into the suntrap and it quickly evaporates, leaving you with a pile of salt.}}
+** {{tact|receives=pile of salt}}
+** {{tact|end}}
+
+====Buying linen from Raetul====
+* '''Player:''' Hello.
+* '''Raetul:''' Good afternoon.
+* '''Player:''' Is it?
+* '''Raetul:''' It's hot and sunny, which is good enough for me. So can I help you with anything?
+* '''Player:''' I've met with the town's embalmer and he mentioned that he needed a few things, linen being one of them.
+* {{tcond|If the player does not have 30 coins:}}
+** '''Raetul:''' Well I can sell you a sheet of linen for 30 coins.
+** '''Player:''' I don't have that much on me. I'll be back.
+** {{tact|end}}
+* {{tcond|If the player has 30 coins:}}
+** '''Raetul:''' Of course. That will be 30 coins please and thank you.
+** {{tbox|pic=Linen (Icthlarin's Little Helper) detail.png|The merchant takes your money and hands you a sheet of linen before you realise that a transaction has been agreed.}}
+** '''Player:''' What the...
+** '''Raetul:''' Do come again.
+** {{tact|end}}
+
+====Talking to the Embalmer again====
+* '''Player:''' Hi there.
+* '''Embalmer:''' Oh, it's you. Any luck obtaining those items?
+* {{tcond|If the player has a bucket of sap and the Embalmer still needs sap:}}
+** {{tbox|pic=Bucket_of_sap_detail.png|You hand a bucket of sap to the embalmer.}}
+* {{tcond|If the player has salt and the Embalmer still needs salt:}}
+** {{tbox|pic=Pile_of_salt_detail.png|You hand some salt to the embalmer.}}
+* {{tcond|If the player has linen and the Embalmer still needs linen:}}
+** {{tbox|pic=Linen (Icthlarin's Little Helper) detail.png|You hand a sheet of linen to the embalmer.}}
+* {{tcond|If the Embalmer now has all the items:}}
+** '''Embalmer:''' Thank you. I think that's everything I need.
+** '''Player:''' Great. I guess I should go and see how the carpenter is getting on.
+** {{tact|end}}
+* {{tcond|If the player gave an item but the Embalmer still needs more:}}
+** '''Embalmer:''' Thank you.
+* {{tcond|If the player did not have any items the Embalmer needs:}}
+** '''Player:''' I'm still working on it.
+** '''Embalmer:''' Well you'd better get a move on.
+* {{tselect|Select an Option}}
+* {{topt|cond=If the Embalmer still needs tree sap|Where do I get tree sap?}}
+** '''Player:''' Where do I get tree sap?
+** '''Embalmer:''' You can use a knife to extract some from a tree, but make sure you have a bucket ready. Most coniferous evergreen trees should have some. They're the cone-shaped ones.
+** {{tact|previous}}
+* {{topt|cond=If the Embalmer still needs salt|Where do I get salt?}}
+** '''Player:''' Where do I get salt?
+** '''Embalmer:''' Normally I get mine from the salt lake just north of the city. Just fill a bucket from the lake and then use the suntrap outside to separate the salt from the water.
+** {{tact|previous}}
+* {{topt|cond=If the Embalmer still needs linen|Where do I get linen?}}
+** '''Player:''' Where do I get linen?
+** '''Embalmer:''' The local cloth salesman should have some for sale.
+** {{tact|previous}}
+* {{topt|Okay, I'll get going.}}
+** '''Player:''' Okay, I'll get going.
+** {{tact|end}}
+
+====Talking to the Embalmer after handing in all the items and before aiding the Carpenter====
+* '''Player:''' Hi there.
+* '''Embalmer:''' Oh, it's you. You've already gathered everything I need. I'm sure you have plenty of other things to be doing.
+* '''Player:''' I guess I do still need to speak to the carpenter.
+* {{tact|end}}
+
+===Aiding the Carpenter===
+* '''Player:''' Good day.
+* '''Carpenter:''' Hello, adventurer. The High Priest says that you're here to help us.
+* '''Player:''' That's right. He asked me to come and speak to you about a holy symbol for the ceremony.
+* '''Carpenter:''' Ah yes, it needs to be made from willow. Thing is, there's a small problem with that.
+* '''Player:''' Is this the part where you need me to get you something?
+* '''Carpenter:''' Wow, you're quick. I'm all out of willow, and due to the quarantine, I'm unable to leave the city to get more. However, the High Priest mentioned that a special exception has been made for you.
+* {{tcond|If the player does not have willow logs:}}
+** '''Player:''' Meaning I can leave the city and get you some. Alright, I'll be back soon.
+** {{tact|end}}
+* {{tcond|If the player has willow logs:}}
+** '''Player:''' Well there's actually no need for me to go anywhere. I already have some willow logs here.
+** {{tbox|pic=Willow_logs_detail.png|You give the carpenter some willow logs.}}
+** {{tcond|If the Embalmer still needs help:}}
+*** {{tact|do=symbol later}}
+*** {{tact|end}}
+** '''Carpenter:''' Thank you. Now, just give me a moment...
+** '''Carpenter:''' There we go. All done.
+** {{tbox|pic=Holy_symbol_(Icthlarin's_Little_Helper)_detail.png|The carpenter gives you a holy symbol.}}
+** '''Carpenter:''' I imagine the High Priest will be down in the pyramid by now. You should take that to him as soon as possible.
+** '''Player:''' Will do. Thanks.
+** {{tact|end}}
+
+====Talking to the Carpenter again====
+* '''Player:''' Good day.
+* '''Carpenter:''' Do you have that wood for me?
+* {{tcond|If the player has willow logs:}}
+** {{tbox|pic=Willow_logs_detail.png|You give the carpenter some willow logs.}}
+** {{tcond|If the Embalmer still needs help:}}
+*** {{tact|do=symbol later}}
+*** {{tact|end}}
+** {{tcond|If the Embalmer still needs help:}}
+*** {{tact|do=symbol later}}
+*** {{tact|end}}
+** '''Carpenter:''' Thank you. Now, just give me a moment...
+** '''Carpenter:''' There we go. All done.
+** {{tbox|pic=Holy_symbol_(Icthlarin's_Little_Helper)_detail.png|The carpenter gives you a holy symbol.}}
+** '''Carpenter:''' I imagine the High Priest will be down in the pyramid by now. You should take that to him as soon as possible.
+** {{tact|end}}
+* {{tcond|If the player does not have willow logs:}}
+** '''Player:''' Not yet.
+** '''Carpenter:''' I'll be here when you do.
+** {{tact|end}}
+
+====Talking to the Carpenter after handing in the logs and before aiding the Embalmer====
+* '''Player:''' Good day.
+* '''Carpenter:''' Hello, adventurer. I'm still working on that symbol. Do you have something else you can do in the meantime?
+* '''Player:''' Yes, I need to help out the embalmer.
+* '''Carpenter:''' Well you're probably best off doing that then. I'm sure I'll have it ready by the time you're done.
+* {{tact|end}}
+
+====Talking to the Carpenter after handing in the logs and after aiding the Embalmer====
+* '''Player:''' Good day.
+* '''Carpenter:''' Hello, adventurer. The symbol is all finished now.
+* {{tbox|pic=Holy symbol detail.png|The carpenter gives you a holy symbol.}}
+* '''Carpenter:''' I imagine the High Priest will be down in the pyramid by now. You should take that to him as soon as possible.
+* '''Player:''' Will do. Thanks.
+* {{tact|end}}
+
+===Talking to the Embalmer after aiding both him and the Carpenter===
+* '''Player:''' Hello.
+* '''Embalmer:''' Do you need something?
+* '''Player:''' No.
+* '''Embalmer:''' Well I have lots to do, so good day.
+* {{tact|end}}
+
+===Talking to the Carpenter after aiding both him and the Embalmer===
+* '''Player:''' Good day.
+* '''Carpenter:''' Hello. Have you given the symbol to the High Priest yet?
+* {{tcond|If the player still has the holy symbol:}}
+** '''Player:''' Not yet.
+** '''Carpenter:''' Well you should as soon as possible. He'll be down in the pyramid by now.
+** {{tact|end}}
+* {{tcond|If the player lost the holy symbol:}}
+** '''Player:''' Actually, there's a slight problem with the symbol.
+** '''Carpenter:''' What? But I made it to exactly match the drawings from the High Priest. I can't believe this!
+** '''Player:''' Oh, I'm sure the symbol itself is fine. The problem is... I lost it.
+** '''Carpenter:''' Agh, you fool! Is stupidity the newest plague in town?
+** '''Player:''' Can you please calm down? I gave you plenty of willow. I'm sure there's some left over for another symbol.
+** '''Carpenter:''' Fine. Just give me a moment...
+** '''Carpenter:''' There we go. All done. Try not to lose this one.
+** {{tbox|pic=Holy_symbol_(Icthlarin's_Little_Helper)_detail.png|The carpenter gives you a holy symbol.}}
+** '''Carpenter:''' Now you should take that to the High Priest as soon as possible. He'll be down in the pyramid by now.
+** '''Player:''' Will do.
+** {{tact|end}}
+
+===Talking to Raetul after buying his linen===
+
+==Reconsecrating the Tomb==
+
+===Entering Klenter's pyramid to attend the ceremony===
+* {{tcond|If the player does not have a cat follower or in the inventory:}}
+** '''Player:''' I think the High Priest mentioned something about needing a cat to enter the pyramid.
+** {{tact|end}}
+* {{tcond|If the player has a cat follower or in the inventory:}}
+** '''Player:''' Hey puss! Think you can open this door again?
+** '''Cat:''' Meeeow.
+** {{qact|The player enters the pyramid}}
+** {{tact|end}}
+
+===Flashback 3: Jumping over the pit after the ceremony has begun===
+* {{tbox|As you go to make the jump, another sense of deja-vu sweeps over you...}}
+* {{qact|The player has a flashback of being at the other side of the pit inside the pyramid}}
+* '''Player:''' I need to hide the mistress's symbol in the ceremonial room...
+* {{tact|end}}
+====Attempting to jump over the pit====
+* '''Player:''' I need to hide the mistress's symbol in the ceremonial room...
+* {{tact|end}}
+====Attempting to hide the symbol under the table====
+* '''Player:''' No... It must be somewhere more secret...
+* {{tact|end}}
+====Hiding the symbol in a sarcophagus====
+* {{tbox|pic=Unholy_symbol_(Icthlarin's_Little_Helper)_detail.png|You hide the unholy symbol in the sarcophagus.}}
+* '''Player:''' Yes... Now the mistress can enter the pyramid whenever she pleases...
+* {{qact|The flashback ends}}
+* '''Player:''' The wanderer! She's going to attack the ceremony! I need to warn them!
+* {{tact|end}}
+
+==The Devourer revealed==
+
+===Opening the door to the eastern chamber===
+* {{qact|A cutscene begins of the ceremony}}
+* '''High Priest:''' Ah there you are. Do you have the holy symbol?
+* '''Player:''' Wait! We can't begin the ceremony!
+* '''High Priest:''' What? But we've already started.
+* '''Player:''' But the wanderer is coming!
+* {{tact|(The wanderer teleports into the chamber)}}
+* '''High Priest:''' What the...
+* '''Wanderer:''' You have done well, adventurer. All my brother's dogs in one place, with no one around to save them.
+* '''High Priest:''' It can't be... It's the Devourer!
+* '''Amascut:''' Adventurer, kill these pathetic priests.
+* '''Player:''' I'm not your slave any more!
+* '''Amascut:''' Shame. Not to worry though, I have plenty more.
+* '''Amascut:''' You! Priest of the dog lord. You are now mine. Kill your brethren!
+* '''Possessed Priest:''' Yes mistress...
+* '''Amascut:''' Have fun...
+* {{tact|(The Devourer teleports away)}}
+* '''High Priest:''' Protect us, adventurer! We must complete the ceremony!
+* {{qact|The cutscene ends}}
+
+===Defeating the posessed priest===
+* {{tact|(The player defeats the posessed priest)}}
+* {{rsfont|The priest seems to recover from the Devourer's spell.}}
+
+===Talking to the Carpenter after saving the ceremony===
+
+===Talking to a priest in the temple after saving the ceremony===
+* '''Player:''' Hello.
+* '''Priest:''' You have surprised me... I commend you for your efforts.
+* {{tact|end}}
+
+===Talking to the High Priest after saving the ceremony===
+* '''High Priest:''' Thank you so much, adventurer. Thanks to you, we were able to complete the ceremony.
+* '''Player:''' Well it was the least I could do. After all, it was sort of my fault all this happened.
+* '''High Priest:''' Well on that note, what exactly did happen there? That was the Devourer!
+* '''Player:''' It seems the wanderer that hypnotised me was actually the Devourer all along.
+* '''Player:''' I'm guessing the reason she had me steal that burial jar was because she knew you'd have to gather here to reconsecrate the tomb again.
+* '''High Priest:''' She wanted to kill us all in one go?
+* '''Player:''' Yes, and she had me plant an unholy symbol here to allow her to teleport right in.
+* '''High Priest:''' Well once again, thank you. Without you, the Devourer would have struck a devastating blow against Icthlarin.
+* '''Player:''' Here's that holy symbol, by the way.
+* {{tbox|pic=Holy_symbol_(Icthlarin's_Little_Helper)_detail.png|You give the holy symbol to the High Priest.}}
+* '''High Priest:''' Thank you. We wouldn't have been able to complete the ceremony without that in our presence.
+* '''Player:''' So what now?
+* '''High Priest:''' We have a few things to finish here, but then we'll head back up into the city. Please join us there.
+* {{tact|end}}
+
+===Flashback 4: Leaving the ceremonial room===
+* {{tbox|All of a sudden, a final sense of deja-vu sweeps over you...}}
+* {{qact|The player has a flashback of meeting Icthlarin in the pyramid}}
+* '''Icthlarin:''' And what do we have here?
+* '''Player:''' I must do as the mistress commands...
+* '''Icthlarin:''' Did my sister really think that I would not sense her presence here?
+* '''Icthlarin:''' Amascut! Release your hold on this human!
+* '''Player:''' Argh...
+* {{qact|The flashback ends}}
+* '''Player:''' Well I guess that explains why Amascut's control over me was broken. Not every day the god of the dead comes to your rescue.
+* {{tact|end}}
+
+==Finishing Up==
+===Speaking with a priest at the temple===
+
+===Speaking with the High Priest at the temple===
+* '''High Priest:''' Ah, there you are. You were gone for quite a while. As a thank you for what you've done, I have a little trinket for you. I'm sure you'll get a huge amount of enjoyment out of it.
+* {{tact|receives=amulet of catspeak}}
+* {{qact|Congratulations! Quest complete!}}
+* {{tact|(Continues in [[Transcript:Contact!#Talking to the High Priest|Contact!]])}}
+
+===Trying to enter the pyramid after the quest===
+* '''Player:''' I think it would be best if I stayed out of this tomb after what happened last time.
+* {{tact|end}}
+
+==The townspeople afterwards==
+===Carpenter===
+* '''Player:''' Hey there. How're you holding up?
+* '''Carpenter:''' Not too bad. Still, I hope we can get rid of these spots soon.
+* {{tact|end}}
+
+===Carpenter after Contact!===
+* '''Player:''' Hey there. How're you holding up?
+* '''Carpenter:''' Not too bad. Still, I hope we can get rid of these spots soon.
+* '''Carpenter:''' The embalmer has been importing a soothing balm from a merchant called Ali M. It's meant to stop the itching.
+* '''Player:''' Does it work?
+* '''Carpenter:''' Not even remotely, but it sure does keep the flies away.
+* {{tact|end}}
+
+===Embalmer===
+* '''Player:''' Hi.
+* '''Embalmer:''' Hello again. Do you need something?
+* '''Player:''' No thanks.
+* '''Embalmer:''' Well I'm afraid I can't stop to talk right now. Lots to do.
+* {{tact|end}}
+
+===Embalmer after Contact!===
+* '''Player:''' Hi.
+* '''Embalmer:''' Hello again. Do you need something?
+* {{tselect|Select an Option}}
+* {{topt|Could I buy something?}}
+** '''Player:''' Could I buy something?
+** '''Embalmer:''' Of course.
+** {{tact|do=shop}}
+** {{tact|end}}
+* {{topt|No thanks.}}
+** '''Player:''' No thanks.
+** '''Embalmer:''' Well I'm afraid I can't stop to talk right now. Lots to do.
+** {{tact|end}}
+
+===Raetul===
+* '''Player:''' Hello.
+* '''Raetul:''' What can I do for you?
+* {{tselect|Select an Option}}
+* {{topt|What do you have for sale?}}
+** '''Player:''' What do you have for sale?
+** '''Raetul:''' All sorts of things. Why don't you have a look?
+** {{tact|do=shop}}
+** {{tact|end}}
+* {{topt|Nothing.}}
+** '''Player:''' Nothing.
+** '''Raetul:''' Right...
+** {{tact|end}}
+
+===Priest at the temple===
+* '''Player:''' Hello.
+* '''Priest:''' Greetings. May the blessings of Icthlarin rest on your tired shoulders and set you at ease during these strange times.
+* {{tact|end}}
+
+===Priest at a gate===
+* '''Priest:''' Good day, adventurer.
+* {{tact|end}}
+
+===Priest outside the south-eastern gate===
+* '''Priest:''' Good day, adventurer.
+* {{tselect|Select an Option}}
+* {{topt|What's that place to the south?}}
+** '''Player:''' What's that place to the south?
+** '''Priest:''' That's the old necropolis. It's been abandoned for a long time. In fact, you couldn't even access most of it until fairly recently.
+** '''Player:''' How come?
+** '''Priest:''' It was mostly buried under the sand until a storm came in from the south.
+** '''Player:''' Interesting... I bet the place is a hotspot for grave robbers.
+** '''Priest:''' Not as many as you'd think. There's a lot of superstition about the place. People say that even the sand is marked by death.
+** '''Player:''' You sound like you don't believe them.
+** '''Priest:''' Not really. The sand is probably that colour due to the amount of salt in it. Still, if it keeps people from robbing the dead, that's no bad thing.
+** '''Player:''' I see. Thanks for the information. 
+** '''Priest:''' Any time, adventurer.
+** {{tact|end}}
+* {{topt|Good day.}}
+** '''Player:''' Good day.
+** {{tact|end}}
+
+===Siamun===
+* '''Player:''' Hello.
+* '''Siamun:''' Do you need something?
+* '''Player:''' No.
+* '''Siamun:''' Well I have lots to do, so good day.
+* {{tact|end}}
+
+===Worker===
+* '''Player:''' Hello.
+* '''Worker:''' Hey there!
+* '''Player:''' You seem rather happy for a busy labourer with a bad case of spots.
+* '''Worker:''' Of course! These spots are the best thing since log rollers!
+* '''Player:''' I really don't follow.
+* '''Worker:''' Well thanks to these spots, the city has been under quarantine. That means there's no goods coming in or out. No goods means we don't have any work to do!
+* '''Player:''' But aren't the spots intolerable?
+* '''Worker:''' I would take a dermatological irritation over back-breaking, mind-numbing labour any day!
+* '''Player:''' Right... Okay then...
+* {{tact|end}}
+
+===Worker after Contact!===
+* '''Player:''' Hello.
+* '''Worker:''' Hey.
+* '''Player:''' What's wrong?
+* '''Worker:''' The High Priest has determined that these spots aren't contagious. He's opened the city up again, which means we have to go back to work.
+* '''Player:''' Cheer up! Work can't be that bad.
+* '''Worker:''' You have no idea...
+* {{tact|end}}
+
+===Klenter===
+* {{tcond|If the player does not have a ghostspeak amulet equipped:}}
+** '''Klenter:''' Wooo wooo wooooo!
+** {{tbox|The spirit tries to converse with you, but you can't understand him.}}
+** {{tact|end}}
+* '''Klenter:''' Thank you, adventurer. You have given my soul some respite.
+* '''Player:''' Wait! I want to ask you a question...
+* {{tbox|Klenter disappears before you can ask him anything.}}
+* {{tact|do=klenter gone}}
+* {{tact|end}}
+
+===Sphinx without a cat===
+* '''Player:''' Good day.
+* '''Sphinx:''' I have no interest in speaking with you. You should bring your cat to me again. The two of us have much to discuss.
+* {{tact|end}}
+
+===Sphinx===
+* '''Player:''' Good day.
+* {{tbox|The Sphinx ignores you.}}
+* '''Sphinx:''' Ah, how interesting... a cat. Come here to me, kitty.
+* '''Cat:''' Meow.
+* {{tbox|Your cat and the Sphinx converse in a yeowling language for a short time.}}
+* {{tcond|If a catspeak amulet is worn:}}
+** '''Sphinx:''' Do you think that you'll be able to communicate with me at a deeper level because you're wearing that amulet of catspeak?
+** '''Player:''' Er, yes?
+** '''Sphinx:''' How very foolish.
+** '''Sphinx:''' So, what do you need human?
+* {{tcond|If a catspeak amulet is not worn:}}
+** '''Sphinx:''' What do you need human?
+* {{tselect|Select an Option}}
+* {{topt|Can you tell me about the gods of the Menaphites?}}
+** '''Player:''' Can you tell me about the gods of the Menaphites?
+** '''Sphinx:''' If you wish to know about the lesser gods, you should speak with Jex at the Temple of the Lesser Gods. I suppose I could spare a moment or two to tell you about the main four though.
+** {{tselect|Select an Option}}
+** {{topt|Tell me about Tumeken.}}
+*** '''Player:''' Tell me about Tumeken.
+*** '''Sphinx:''' Tumeken is the god of light and husband to Elidinis. He is the leading god of the Menaphite Pantheon.
+*** '''Player:''' People don't seem to talk about him much. I'd have thought being the leading god would make him more popular.
+*** '''Sphinx:''' A common saying about Tumeken is that you see him wherever you look, but never actually notice him.
+*** '''Player:''' Okay... And what kind of god is he? The desert is a harsh place, so does that make him harsh as well?
+*** '''Sphinx:''' In some ways. You humans sometimes say that 'you have to be cruel to be kind'. That seems a fitting way to describe Tumeken.
+*** '''Player:''' So he's harsh, but for good reasons?
+*** '''Sphinx:''' Indeed.
+*** {{tact|previous}}
+** {{topt|Tell me about Elidinis.}}
+*** '''Player:''' Tell me about Elidinis.
+*** '''Sphinx:''' Elidinis is the goddess of fertility. The River Elid is named in her honour, for it brings life to the whole region.
+*** '''Sphinx:''' There are some who even believe the river to be Elidinis herself.
+*** '''Player:''' That's an interesting take. I guess being a bringer of life makes her quite popular?
+*** '''Sphinx:''' More so than many others in the pantheon, but not as much as she once was.
+*** '''Player:''' Why not?
+*** '''Sphinx:''' Humans are fickle. Perhaps they grew bored of her?
+*** '''Player:''' That sounds unlikely.
+*** '''Sphinx:''' Well if you're after the human take on things, you'd be better off asking a human.
+*** {{tact|previous}}
+** {{topt|Tell me about Icthlarin.}}
+*** '''Player:''' Tell me about Icthlarin.
+*** '''Sphinx:''' Icthlarin is the god of the dead. He is the son of Tumeken and Elidinis, and brother to the Devourer. As this is the city of the dead, he's quite popular here.
+*** '''Player:''' So are you a follower of Icthlarin?
+*** '''Sphinx:''' Nothing of the sort. I have no interest in the gods or their followers. Instead, Icthlarin and I have an understanding.
+*** '''Sphinx:''' Cats play a significant role when it comes to guarding the dead from the Devourer. As such, they are great allies to Icthlarin.
+*** '''Sphinx:''' As a thank you for looking after them, Icthlarin grants me eternal life.
+*** {{tact|previous}}
+** {{topt|Tell me about the Devourer.}}
+*** '''Player:''' Tell me about the Devourer.
+*** '''Sphinx:''' I'd have thought you'd be more than familiar with her by now.
+*** '''Player:''' I'm interested in hearing your take.
+*** '''Sphinx:''' Very well. The Devourer is the goddess of destruction. As such, she is commonly considered an evil goddess, but this is an oversimplification.
+*** '''Player:''' How so?
+*** '''Sphinx:''' Not everything that destroys is evil. Destruction is often a necessity.
+*** '''Player:''' Isn't that also an oversimplification? Amascut is doing far more than just destroying. She's a murderer!
+*** '''Sphinx:''' Is causing death enough to make one evil? Icthlarin is the god of the dead. By your argument, surely he is the most evil of them all.
+*** '''Player:''' Icthlarin doesn't actually kill people though. He just looks after those that have died.
+*** '''Sphinx:''' You clearly know little of Icthlarin and his past. Are you aware of the Mahjarrat? They once served Icthlarin, before they left him for Zamorak.
+*** '''Sphinx:''' Or was it the Empty Lord they left him for... I forget.
+*** '''Sphinx:''' Regardless, they are a race that have regularly associated themselves with gods considered evil. Interesting company for one such as Icthlarin to keep.
+*** '''Player:''' How does that make Amascut good though?
+*** '''Sphinx:''' I never said it did. I'm just saying that things are often not as straightforward as they seem, especially when it comes to Icthlarin and the Devourer.
+*** '''Player:''' If you say so...
+*** {{tact|previous}}
+** {{topt|Let's talk about something else.}}
+*** '''Player:''' Let's talk about something else.
+*** '''Sphinx:''' Very well. What do you want to discuss?
+*** {{tact|previous2}}
+* {{topt|Nothing. I should go.}}
+** '''Player:''' Nothing. I should go.
+** {{tact|end}}
+* {{topt|cond=If the player lost the amulet of catspeak:|Do you have a spare amulet of catspeak?}}
+** '''Player:''' Do you have a spare amulet of catspeak?
+** '''Sphinx:''' Well, I suppose I do. Seeing as you're such a good guardian of cats, I'll give you one. Be careful with it, though.
+** {{tbox|pic=Catspeak amulet detail.png|The Sphinx hands you an amulet of catspeak.}}
+** {{tact|end}}
+
+==From the RuneScape transcript==
+===Leaving a memory by the ladder===
+* '''Player:''' How'd I get here?
+* {{tact|end}}
+
+===No room for a jar===
+* '''Player:''' I couldn't possibly carry any more.
+* {{tact|end}}
+
+===A jar during the fight===
+* '''Player:''' I've got enough on my hands at the moment. I don't want to fight another guardian.
+* {{tact|end}}
+
+===Dropping the unholy symbol===
+* '''Player:''' The mistress would not permit me do this.
+* '''Player:''' What did I just say?
+* {{tact|end}}
+
+===The closed chest===
+* {{tbox|You find 50 coins inside the chest.}}
+* {{tselect|Select an Option}}
+* {{topt|Take the money and run.}}
+** {{tact|do=chest}}
+** {{tact|end}}
+* {{topt|Leave the gold coins.}}
+** '''Player:''' I'm going to leave the money there. I'm not a grave robber.
+** {{tact|end}}
+
+===The pyramid without the holy symbol===
+* '''Player:''' I think I should get a holy symbol from the carpenter before I proceed into the pyramid.
+* {{tact|end}}
+
+===The west room once the jar is back===
+* {{tbox|The panel in the door seems to be jammed. I don't think I'll be able to get back in there.}}
+* {{tact|end}}
+
+===The suntrap with salt in it===
+* {{tbox|A residue of salt remains in the centre of the font.}}
+* {{tselect|Select an Option}}
+* {{topt|Scrape it out.}}
+** {{tact|do=scrape}}
+** {{tact|end}}
+* {{topt|Leave it alone.}}
+** '''Player:''' I have better things to do than mess around with suntraps.
+** {{tact|end}}
+
+===A sarcophagus in the third flashback===
+* {{tselect|Select an Option}}
+* {{topt|Hide the unholy symbol in this sarcophagus.}}
+** {{tact|do=hide}}
+** {{tact|end}}
+* {{topt|Search the sarcophagus.}}
+** {{tact|do=search}}
+** {{tact|end}}
+* {{topt|Leave the sarcophagus alone.}}
+** {{tact|end}}
+
+===Protect us===
+* '''Priest:''' Protect us from The Devourer's minion.
+* {{tact|end}}
+
+===Raetul before the Embalmer is met===
+* '''Player:''' Hello.
+* '''Raetul:''' Good afternoon.
+* '''Player:''' Is it?
+* '''Raetul:''' It's hot and sunny, which is good enough for me. So can I help you with anything?
+* {{tselect|Select an Option}}
+* {{topt|What do you have?}}
+** {{tact|do=shop}}
+** {{tact|end}}
+** {{tact|end}}
+* {{topt|No thanks.}}
+** '''Player:''' No thanks.
+** {{tact|end}}
+
+===The cat's story, first time===
+* '''Player:''' You know I'm still confused about all that business with the devourer.
+* '''Cat:''' I suppose that is understandable, you did miss out on a little bit of the adventure.
+* '''Player:''' I did? I thought I had all my memories back.
+* '''Cat:''' Do you remember being hypnotised then?
+* '''Player:''' Actually, that part of my memory is still a little bitty.
+* {{tbox|You can feel the now familiar feeling of a flashback coming on again.}}
+* {{tact|do=cat scene}}
+* {{tact|end}}
+
+===The cat's story, the tent===
+* '''Wanderer:''' Look into my eyes.
+* '''Wanderer:''' Look deeply into my eyes.
+* '''Wanderer:''' Don't blink.
+* '''Wanderer:''' You will do what I say.
+* '''Player:''' I will do your bidding, Mistress.
+* '''Wanderer:''' You will travel to Sophanem and enter the pyramid of the priests of Icthlarin.
+* '''Player:''' Yes, Mistress.
+* '''Wanderer:''' You will find a room within containing four jars. Take one of them and return to me.
+* '''Player:''' Yes, Mistress.
+* '''Wanderer:''' Take this symbol. You will know what to do with it when the time comes.
+* '''Player:''' Yes, Mistress.
+* '''Wanderer:''' Don't fail me, or else I'll eat your soul.
+* '''Player:''' Yes, Mistress.
+* '''Wanderer:''' Now go.
+* {{tact|end}}
+
+===The cat's story, second time===
+* '''Player:''' Did you understand what went on in that quest with the devourer and Icthlarin?
+* '''Cat:''' It wasn't all that difficult to understand.
+* '''Player:''' Really? I was, no actually am, still confused.
+* '''Cat:''' Ok, I'll tell you what I think happened.
+* '''Player:''' Great! Story time.
+* '''Cat:''' There once was a high priest of some crazy religion called Klenter.
+* '''Player:''' What, a religion called Klenter? What kind of name is that?
+* '''Cat:''' No no. The high priest was called Klenter and he was the high priest of Icthlarin, god of the dead.
+* '''Player:''' Ok, I'm with you that far.
+* '''Cat:''' He dies, and a struggle starts for his soul.
+* '''Cat:''' Another god - the Devourer - wants to destroy his soul because she has some dispute with Icthlarin. So she takes on the guise of a human.
+* '''Player:''' Ah - the wanderer.
+* '''Cat:''' Very good. Now she needs help in getting Klenter's soul so she tricks some gullible fool into helping her.
+* '''Player:''' So who was that?
+* '''Cat:''' You!
+* '''Player:''' Oh.
+* '''Player:''' So why doesn't she have a high priest too like Icthlarin.
+* '''Cat:''' Well she's the god of destruction. If she had a priest or a temple or anything she would just destroy it.
+* '''Player:''' So if she's so powerful why does she need this gullible fool's help?
+* '''Cat:''' Because of my kind.
+* '''Player:''' Your kind?
+* '''Cat:''' Cats!
+* '''Player:''' What? Why would she care about you? All you ever want is a bit of attention and the odd fish or two.
+* '''Cat:''' We have other powers, not clear to you. Anyway I'm moving away from the story.
+* '''Cat:''' The wanderer recruits your help by hypnotising you. Do you remember that?
+* '''Player:''' Vaguely, I think. Why did she choose me to help her then.
+* '''Cat:''' Because of me.
+* '''Player:''' I don't understand.
+* '''Cat:''' Cats are the only things that can open the pyramid's door, so she needed an adventurer with one.
+* '''Cat:''' So you entered the pyramid with me - under her mind control - and stole a canopic jar containing an organ belonging to Klenter.
+* '''Player:''' Ahh I think I'm beginning to get a better understanding.
+* '''Cat:''' You then started to return with the jar to the Devourer, but as a sting on the tail she made you plant one of her symbols in the ceremonial room of the pyramid. You then tried to flee the pyramid but Icthlarin appeared just as
+* '''Cat:''' you reached the exit.
+* '''Player:''' The guy with the head of a dog?
+* '''Cat:''' Yes [player name]. Well he either broke the devourer's hold on you or else Klenter did.
+* '''Player:''' Klenter? I thought he was dead.
+* '''Cat:''' He was, and still is. Ok, Icthlarin summoned Klenter's soul to torment you into returning the jar, the end result was that you were freed from the devourer's grasp.
+* '''Player:''' So that's when I woke up with that jar in my inventory and had that intolerable ghost harassing me.
+* '''Cat:''' You then bumbled around for a bit and returned the jar, discovered that the high priest still hadn't completed the final ceremony so you got him all the bits and pieces.
+* '''Player:''' So then I remembered about the devourer's symbol which I placed in the ceremonial room and had to rush back and warn the priests about the devourer.
+* '''Cat:''' And the rest is simple enough to piece together.
+* '''Player:''' Thanks cat, you know you're quite smart for a fish-eating animated ball of fluff.
+* '''Cat:''' You say the sweetest things. Hiss.
+* {{tact|end}}
+
+===The cat's story, after that===
+* '''Player:''' Can you explain to me about Icthlarin and the devourer again?
+* '''Cat:''' I'm getting a little bit sick of talking about Icthlarin and all that stuff. If you didn't understand it the first time around, nor when I filled you in on a few details and then when I spelt it out to you what happened I don't think
+* '''Cat:''' you'll ever get it.
+* '''Player:''' Aw come on. Just tell me one more time.
+* '''Cat:''' Look, can we just leave it. Ask one of your adventuring friends.
+* '''Player:''' Alright puss.
+* {{tact|end}}
+
+===Talking to your cat===
+* {{tselect|Select an Option}}
+* {{topt|How are you doing?}}
+** '''Player:''' How are you doing?
+** {{tcond|Before earning the cat training medal:}}
+*** '''Cat:''' Good but could we go hunting again soon? One of my friends got a medal from Gertrude for catching lots of mice.
+** {{tcond|After earning the cat training medal:}}
+*** '''Cat:''' I'm good. But could we go adventuring soon, I'm tired of talking, meeoow?
+** {{tact|previous}}
+* {{topt|How old are you now?}}
+** '''Player:''' How old are you now?
+** {{tcond|Standard dialogue:}}
+*** '''Cat:''' I'm not too old, and not too young. In fact I think I'm just right.
+** {{tcond|When getting close to being overgrown:}}
+*** '''Cat:''' I'm not as young as I used be, I think I'm beginning to get a bit fat too. Perhaps I should chase more mice to stay fit.
+** {{tact|previous}}
+* {{topt|Where do you want to go?}}
+** '''Player:''' Where do you want to go?
+** {{tcond|When not in the Varrock Sewers:}}
+*** '''Cat:''' Can we go to Varrock sewers and chase some rats?
+** {{tcond|When in the Varrock Sewers:}}
+*** '''Cat:''' Here's as good a spot as any for some hunting.
+** {{tact|previous}}
+* {{topt|What do you want to do now?}}
+** '''Player:''' What do you want to do now?
+** '''Cat:''' I want to go chase things kill them and then eat them, purrr.
+** {{tact|previous}}
+* {{topt|cond=story 1|You know I'm still confused about all that business with the devourer.}}
+** {{tact|do=story 1}}
+** {{tact|end}}
+* {{topt|cond=story 2|Did you understand what went on with the devourer?}}
+** {{tact|do=story 2}}
+** {{tact|end}}
+* {{topt|cond=story 3|Can you explain to me about Icthlarin and the devourer again?}}
+** {{tact|do=story 3}}
+** {{tact|end}}
+

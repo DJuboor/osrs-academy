@@ -13,8 +13,6 @@ import core.game.world.update.flag.context.Animation;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
 
-import static core.api.ContentAPIKt.hasRequirement;
-import content.data.Quests;
 
 /**
  * The plugin for handling stuff in Sophanem.
@@ -48,7 +46,8 @@ public class SophanemPlugin extends OptionHandler {
 			break;
 		case 20391:
 		case 28514:
-			if (!hasRequirement(player, Quests.ICTHLARINS_LITTLE_HELPER)) {
+			// the quarantine: shut until the High Priest's errands need the gates
+			if (!content.quest.icthlarinslittlehelper.IcthlarinTalk.throughGate(player)) {
 				break;
 			}
 			if (option.equals("use-quickly")) {

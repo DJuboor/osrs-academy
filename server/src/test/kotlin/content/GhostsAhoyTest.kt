@@ -302,7 +302,7 @@ class GhostsAhoyTest {
                 dialogue(p, 0)
             },
             "Fenkenstrain's gardener" to file({ content.quest.creatureoffenkenstrain.GardenerGhostDialogueFile() }, NPCs.GARDENER_GHOST_1675),
-            "Klenter" to { p -> DialogueLabeller.open(p, content.quest.icthlarinslittlehelper.KlenterDialogue(), npc(NPCs.GARDENER_GHOST_1675, p.location)) },
+            "Klenter" to { p -> content.quest.icthlarinslittlehelper.IcthlarinTalk.klenter(p, npc(NPCs.GARDENER_GHOST_1675, p.location)) },
             "Filliman Tarlock" to { p ->
                 p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(Quests.NATURE_SPIRIT), 20)
                 plugin(content.quest.naturespirit.NSTarlockDialogue())(p)

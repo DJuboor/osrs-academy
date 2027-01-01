@@ -11693,7 +11693,7 @@
         "maxAmount": "1"
       }
     ],
-    "ids": "490,1959,1962,1963,1964,1965,1966,1967,1968,2015,2016,2017,2018,2019,6753,6754,6755,6756,6757,6758,6759,6760",
+    "ids": "490,1959,1962,1963,1964,1965,1966,1967,1968,6753,6754,6755,6756,6757,6758,6759,6760",
     "description": "",
     "main": [
       {
@@ -28309,30 +28309,6 @@
         "weight": "100.0",
         "id": "526",
         "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "100.0",
-        "id": "3032",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "100.0",
-        "id": "2428",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "100.0",
-        "id": "2432",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "100.0",
-        "id": "113",
-        "maxAmount": "1"
       }
     ],
     "charm": [],
@@ -28343,6 +28319,12 @@
         "minAmount": "1",
         "weight": "25.0",
         "id": "995",
+        "maxAmount": "1260"
+      },
+      {
+        "minAmount": "1",
+        "weight": "75.0",
+        "id": "0",
         "maxAmount": "1"
       }
     ]
@@ -67095,5 +67077,50 @@
         "maxAmount": "1"
       }
     ]
+  },
+  {
+    "default": [
+      {
+        "minAmount": "1",
+        "weight": "100.0",
+        "id": "526",
+        "maxAmount": "1"
+      }
+    ],
+    "charm": [
+      {
+        "minAmount": "1",
+        "weight": "100.0",
+        "id": "12158",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "100.0",
+        "id": "12159",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "100.0",
+        "id": "12160",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "100.0",
+        "id": "12163",
+        "maxAmount": "1"
+      },
+      {
+        "minAmount": "1",
+        "weight": "5600.0",
+        "id": "0",
+        "maxAmount": "1"
+      }
+    ],
+    "ids": "2015,2016,2017,2018,2019",
+    "description": "",
+    "main": []
   }
 ]

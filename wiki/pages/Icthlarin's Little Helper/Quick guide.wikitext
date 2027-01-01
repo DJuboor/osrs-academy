@@ -6,10 +6,10 @@ The steps follow the player's actual state: each applies when its condition hold
   "quest": "quest/icthlarins-little-helper",
   "name": "Icthlarin's Little Helper",
   "members": true,
-  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
-  "source": "This world's IcthlarinsLittleHelper, IcthlarinListeners and IcthlarinDialogues (steps, stages and option labels from the OSRS quest helper; ids and tiles from this world's cache and map; the walkthrough from the 2009 wiki snapshot)",
+  "drafted": "2026-11-11, written from the quest code as it was built; gone over line by line with the quest's code on 2027-01-01.",
+  "source": "This world's IcthlarinsLittleHelper, IcthlarinListeners, IcthlarinTalk, IcthlarinPyramid, IcthlarinScenes and IcthlarinFoes (steps, stages and option labels from the OSRS quest helper and the wikis' transcripts; ids and tiles from this world's cache and map)",
   "requirements": {
-    "notes": "A jar guardian of level 75 or 81 and the Possessed Priest (level 91, magic, 80 hitpoints). Agility helps: the pit jump can fail below level 80. Desert heat on the way to the Wanderer: bring waterskins beyond the one she takes. 20% run energy for each jump over the pit. A death inside the pyramid while the quest is underway costs nothing.",
+    "notes": "A jar guardian of level 75 or 81 and the Possessed Priest (level 91, magic, 90 hitpoints). Agility makes the pit's jumps surer, but none is certain. Desert heat on the way to the Wanderer: bring waterskins beyond the one she takes. 20% run energy for each jump over the pit. A death inside the pyramid while the quest is underway costs nothing.",
     "quests": [
       "Gertrude's Cat"
     ],
@@ -54,7 +54,7 @@ The steps follow the player's actual state: each applies when its condition hold
   "steps": [
     {
       "id": "start",
-      "text": "With your cat following you, talk to the Wanderer by her tent west of the Agility Pyramid, south-east of the bridge over the River Elid. Agree to fetch her supplies.",
+      "text": "With your cat following you, talk to the Wanderer by her tent west of the Agility Pyramid, south-east of the bridge over the River Elid. You pick up the cat; agree to start the quest.",
       "when": {
         "stage": 0
       },
@@ -69,18 +69,19 @@ The steps follow the player's actual state: each applies when its condition hold
         "option": "Talk-to"
       },
       "dialogue": [
-        "Yes.",
-        "Why? What's your problem with it?",
-        "Ok I'll get your supplies."
+        "Yes."
       ],
-      "note": "A cat or kitten must be following you (not in your inventory). Without a cat she has nothing to say.",
+      "note": "A cat or kitten must be following you, with a free inventory slot to pick it up into. With a full waterskin and a tinderbox on you she takes them at once and the next step is done too.",
       "expect": {
-        "stage": 1
+        "stage": [
+          1,
+          100
+        ]
       }
     },
     {
       "id": "supplies",
-      "text": "Talk to the Wanderer again with a tinderbox and a full waterskin. She takes both and hypnotises you (a scene at her tent): you wake outside the pyramid in Sophanem holding a canopic jar.",
+      "text": "Talk to the Wanderer again with a tinderbox and a full waterskin, your cat not following you. She takes both and hypnotises you: you wake outside the pyramid in Sophanem holding a canopic jar.",
       "when": {
         "stage": 1
       },
@@ -94,9 +95,6 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Talk-to"
       },
-      "dialogue": [
-        "Yes. I have them all here."
-      ],
       "items": [
         {
           "item": "Tinderbox",
@@ -108,7 +106,10 @@ The steps follow the player's actual state: each applies when its condition hold
         }
       ],
       "expect": {
-        "stage": 2
+        "stage": [
+          2,
+          100
+        ]
       }
     },
     {
@@ -148,7 +149,7 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Touch"
       },
-      "note": "If you are outside the city, enter the rock north-east of the Wanderer's tent (3323,2857). The jar cannot be dropped; if it is lost the pyramid gives it back.",
+      "note": "If you are outside the city, enter the rock north-east of the Wanderer's tent (3323,2857). A jar that is dropped turns to dust and lies at the pyramid's door again later.",
       "expect": {
         "stage": 4
       }
@@ -169,7 +170,7 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Open"
       },
-      "note": "This memory is a private copy of the pyramid: a death in it wakes you outside with nothing lost. Inside, the passage east from the ladder has wall crushers (their own tiles hurt: keep to the wall opposite each pair and step diagonally between pairs) and then a hall of hidden pits (3308-3311, 9173-9178) that drop you back at the ladder; quest_helper's safe_tiles are the line through it. The way is: east along the entrance passage, north through the trapped hall, through the room beyond it to the long passage at y 9188, west past three more pairs of crushers to 3291, and north to the pit (3292,9194). Mummies (level 84) attack on the way and scarab swarms break out of the long passage's floor further east. A jump can fall short below 80 Agility: 5 damage and you climb out in the room past the trapped hall (3309,9181). The door: turning a tile turns the eight around it, and every door is different. Tiles still to turn on yours: {attr:icthlarin:answer} (rows from the top, tiles from the left; interface 147, component 5 + (row-1)*5 + (tile-1)); quest_helper lists them as clicks. Component 30 resets the door. If you left, Touch the pyramid door to go back in.",
+      "note": "This memory is a private copy of the pyramid: a death in it wakes you outside with nothing lost. Inside, the passage east from the ladder has wall crushers, which strike whoever stops on their tiles (8 damage): run past them. The same passage then has floor that gives way at 3297-3298 and 3303-3304 on the north row (y 9170) and at 3300-3301 and 3306-3307 on the south row (y 9171): 5 damage and back to the ladder. quest_helper's safe_tiles are the way round. The way is: east along the entrance passage, north through the room where a scarab swarm breaks out (3295-3301, 9175-9179), then west and north past three more pairs of crushers to the pit (3292,9194). Mummies (level 84) attack on the way. A jump can fall short at any Agility level (about 3 in 10 succeed at level 1, 9 in 10 at level 99): 5 damage, and you climb out of a trapdoor in the room east of the first corridors (3311,9180). The door: turning a tile turns the eight around it, and the door has another five tiles to turn each time it is opened or reset, so ask for the tiles only once it is open. Tiles still to turn on yours: {attr:icthlarin:answer} (rows from the top, tiles from the left; interface 147, component 5 + (row-1)*5 + (tile-1)); quest_helper lists them as clicks. Component 30 (the large bird) scrambles the door anew. If you left, Touch the pyramid door to go back in.",
       "puzzle": "icthlarin-tile-door",
       "expect": {
         "stage": 5
@@ -231,7 +232,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "sphinx",
-      "text": "With your cat following, talk to the Sphinx north-east of the pyramid door and answer her riddle: 9.",
+      "text": "With your cat, talk to the Sphinx north-east of the pyramid door and answer her riddle: 9.",
       "when": {
         "stage": 5
       },
@@ -246,12 +247,12 @@ The steps follow the player's actual state: each applies when its condition hold
         "option": "Talk-to"
       },
       "dialogue": [
-        "I need help.",
         "Okay, that sounds fair.",
         "9.",
-        "Totally positive."
+        "Totally positive.",
+        "I'll go speak with the High Priest."
       ],
-      "note": "A cat or kitten must be following you (not in your inventory). A wrong answer costs you the cat: the Sphinx keeps it until you talk to her again and answer 9.",
+      "note": "Your cat may follow you or be in your inventory. A wrong answer costs you the cat for good, though the Sphinx still helps.",
       "expect": {
         "stage": 6
       }
@@ -272,14 +273,17 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Talk-to"
       },
-      "note": "The Sphinx gives another token if it is lost.",
+      "note": "The Sphinx gives another token if it is lost, when you have a cat with you.",
       "expect": {
         "stage": 7
-      }
+      },
+      "dialogue": [
+        "I'd better get going."
+      ]
     },
     {
       "id": "pit2",
-      "text": "With your cat following, Open the pyramid door, follow the passage and Jump-across the pit: the second memory begins on the far side and the jar leaves your hands.",
+      "text": "With your cat and the jar, Open the pyramid door, follow the passage and Jump-across the pit: the second memory begins on the far side, with an unholy symbol in the jar's place.",
       "when": {
         "stage": 7
       },
@@ -292,7 +296,7 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Jump-across"
       },
-      "note": "A cat or kitten must be following you (not in your inventory). Inside, the passage east from the ladder has wall crushers (their own tiles hurt: keep to the wall opposite each pair and step diagonally between pairs) and then a hall of hidden pits (3308-3311, 9173-9178) that drop you back at the ladder; quest_helper's safe_tiles are the line through it. The way is: east along the entrance passage, north through the trapped hall, through the room beyond it to the long passage at y 9188, west past three more pairs of crushers to 3291, and north to the pit (3292,9194). Mummies (level 84) attack on the way and scarab swarms break out of the long passage's floor further east. A jump can fall short below 80 Agility: 5 damage and you climb out in the room past the trapped hall (3309,9181).",
+      "note": "Your cat may follow you or be in your inventory. Inside, the passage east from the ladder has wall crushers, which strike whoever stops on their tiles (8 damage): run past them. The same passage then has floor that gives way at 3297-3298 and 3303-3304 on the north row (y 9170) and at 3300-3301 and 3306-3307 on the south row (y 9171): 5 damage and back to the ladder. quest_helper's safe_tiles are the way round. The way is: east along the entrance passage, north through the room where a scarab swarm breaks out (3295-3301, 9175-9179), then west and north past three more pairs of crushers to the pit (3292,9194). Mummies (level 84) attack on the way. A jump can fall short at any Agility level (about 3 in 10 succeed at level 1, 9 in 10 at level 99): 5 damage, and you climb out of a trapdoor in the room east of the first corridors (3311,9180).",
       "expect": {
         "stage": [
           8,
@@ -357,7 +361,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "guardian-1",
-      "text": "Open the west door (no puzzle this time) and Take your jar, Het's at 3286,9194,: only yours answers, by calling its guardian (Het level 81, or Apmeken, Scabaras or Crondis level 75). Kill it.",
+      "text": "Open the west door (no puzzle this time) and Take your jar, Het's at 3286,9194: only yours answers, by calling its guardian (Het level 81, or Apmeken, Scabaras or Crondis level 75). Kill it.",
       "when": {
         "stage": [
           8,
@@ -377,14 +381,14 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Take"
       },
-      "note": "The four jars stand at 3286,9193 to 9196 of the memory's west chamber. The wrong ones say so and do nothing. Guardians hit with a staff up close and cast from range (Het 75 hitpoints, Apmeken 70, Crondis 60, Scabaras 50; hits up to 9). If you left the room the guardian comes back when you reach for the jar again; a death here wakes you outside with nothing lost.",
+      "note": "The four jars stand at 3286,9193 to 9196 of the memory's west chamber. The wrong ones say so and do nothing. Which is yours goes by your best combat skill when the Wanderer chose it: Het's for Attack or Strength, Apmeken's for Ranged, Scabaras's for Magic. Het (75 hitpoints, hits up to 9) and Scabaras (50, up to 8) beat with a staff; Apmeken (70) and Crondis (60) cast fire spells of up to 6 from a distance. If you left, the guardian comes back when you reach for the jar again; a death here wakes you outside with nothing lost.",
       "expect": {
         "stage": 11
       }
     },
     {
       "id": "guardian-2",
-      "text": "Open the west door (no puzzle this time) and Take your jar, Scabaras's at 3286,9196,: only yours answers, by calling its guardian (Het level 81, or Apmeken, Scabaras or Crondis level 75). Kill it.",
+      "text": "Open the west door (no puzzle this time) and Take your jar, Scabaras's at 3286,9196: only yours answers, by calling its guardian (Het level 81, or Apmeken, Scabaras or Crondis level 75). Kill it.",
       "when": {
         "stage": [
           8,
@@ -404,14 +408,14 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Take"
       },
-      "note": "The four jars stand at 3286,9193 to 9196 of the memory's west chamber. The wrong ones say so and do nothing. Guardians hit with a staff up close and cast from range (Het 75 hitpoints, Apmeken 70, Crondis 60, Scabaras 50; hits up to 9). If you left the room the guardian comes back when you reach for the jar again; a death here wakes you outside with nothing lost.",
+      "note": "The four jars stand at 3286,9193 to 9196 of the memory's west chamber. The wrong ones say so and do nothing. Which is yours goes by your best combat skill when the Wanderer chose it: Het's for Attack or Strength, Apmeken's for Ranged, Scabaras's for Magic. Het (75 hitpoints, hits up to 9) and Scabaras (50, up to 8) beat with a staff; Apmeken (70) and Crondis (60) cast fire spells of up to 6 from a distance. If you left, the guardian comes back when you reach for the jar again; a death here wakes you outside with nothing lost.",
       "expect": {
         "stage": 11
       }
     },
     {
       "id": "guardian-3",
-      "text": "Open the west door (no puzzle this time) and Take your jar, Apmeken's at 3286,9193,: only yours answers, by calling its guardian (Het level 81, or Apmeken, Scabaras or Crondis level 75). Kill it.",
+      "text": "Open the west door (no puzzle this time) and Take your jar, Apmeken's at 3286,9193: only yours answers, by calling its guardian (Het level 81, or Apmeken, Scabaras or Crondis level 75). Kill it.",
       "when": {
         "stage": [
           8,
@@ -431,14 +435,14 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Take"
       },
-      "note": "The four jars stand at 3286,9193 to 9196 of the memory's west chamber. The wrong ones say so and do nothing. Guardians hit with a staff up close and cast from range (Het 75 hitpoints, Apmeken 70, Crondis 60, Scabaras 50; hits up to 9). If you left the room the guardian comes back when you reach for the jar again; a death here wakes you outside with nothing lost.",
+      "note": "The four jars stand at 3286,9193 to 9196 of the memory's west chamber. The wrong ones say so and do nothing. Which is yours goes by your best combat skill when the Wanderer chose it: Het's for Attack or Strength, Apmeken's for Ranged, Scabaras's for Magic. Het (75 hitpoints, hits up to 9) and Scabaras (50, up to 8) beat with a staff; Apmeken (70) and Crondis (60) cast fire spells of up to 6 from a distance. If you left, the guardian comes back when you reach for the jar again; a death here wakes you outside with nothing lost.",
       "expect": {
         "stage": 11
       }
     },
     {
       "id": "guardian-4",
-      "text": "Open the west door (no puzzle this time) and Take your jar, Crondis's at 3286,9195,: only yours answers, by calling its guardian (Het level 81, or Apmeken, Scabaras or Crondis level 75). Kill it.",
+      "text": "Open the west door (no puzzle this time) and Take your jar, Crondis's at 3286,9195: only yours answers, by calling its guardian (Het level 81, or Apmeken, Scabaras or Crondis level 75). Kill it.",
       "when": {
         "stage": [
           8,
@@ -458,7 +462,7 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Take"
       },
-      "note": "The four jars stand at 3286,9193 to 9196 of the memory's west chamber. The wrong ones say so and do nothing. Guardians hit with a staff up close and cast from range (Het 75 hitpoints, Apmeken 70, Crondis 60, Scabaras 50; hits up to 9). If you left the room the guardian comes back when you reach for the jar again; a death here wakes you outside with nothing lost.",
+      "note": "The four jars stand at 3286,9193 to 9196 of the memory's west chamber. The wrong ones say so and do nothing. Which is yours goes by your best combat skill when the Wanderer chose it: Het's for Attack or Strength, Apmeken's for Ranged, Scabaras's for Magic. Het (75 hitpoints, hits up to 9) and Scabaras (50, up to 8) beat with a staff; Apmeken (70) and Crondis (60) cast fire spells of up to 6 from a distance. If you left, the guardian comes back when you reach for the jar again; a death here wakes you outside with nothing lost.",
       "expect": {
         "stage": 11
       }
@@ -809,7 +813,7 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Jump-across"
       },
-      "note": "Take the jar first (3286,9193 to 9196); jumping back without it changes nothing.",
+      "note": "Take the jar first (3286,9193 to 9196); without it the pit can't be crossed back.",
       "expect": {
         "stage": 12
       }
@@ -830,7 +834,7 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Open"
       },
-      "note": "A new layout. Tiles still to turn on yours: {attr:icthlarin:answer} (interface 147, component 5 + (row-1)*5 + (tile-1)); quest_helper lists them as clicks.",
+      "note": "Another door. Open it first: it is scrambled each time it is opened. Tiles still to turn on yours: {attr:icthlarin:answer} (interface 147, component 5 + (row-1)*5 + (tile-1)); quest_helper lists them as clicks.",
       "puzzle": "icthlarin-tile-door",
       "expect": {
         "stage": 13
@@ -915,7 +919,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "told",
-      "text": "Climb the ladder out of the pyramid and tell the High Priest in his temple. Agree to help with the ceremony.",
+      "text": "Climb the ladder out of the pyramid and tell the High Priest in his temple.",
       "when": {
         "stage": 14
       },
@@ -930,7 +934,7 @@ The steps follow the player's actual state: each applies when its condition hold
         "option": "Talk-to"
       },
       "dialogue": [
-        "Sure, no problem."
+        "I'd better get going."
       ],
       "expect": {
         "stage": 15
@@ -938,7 +942,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "carpenter",
-      "text": "Give the Embalmer south of the temple (3287,2755) linen, salt and a bucket of sap, then give the Carpenter in the east of the city willow logs and talk to him again for the holy symbol.",
+      "text": "Talk to the Embalmer south of the temple (3287,2755) and give him linen, salt and a bucket of sap, and give the Carpenter in the east of the city willow logs; he has the holy symbol once both are done.",
       "when": {
         "stage": 15
       },
@@ -952,9 +956,6 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Talk-to"
       },
-      "dialogue": [
-        "Alright, I'll get the wood for you."
-      ],
       "items": [
         {
           "item": "Linen",
@@ -979,26 +980,25 @@ The steps follow the player's actual state: each applies when its condition hold
           "id": 1519
         }
       ],
-      "note": "Embalmer first: the Carpenter will not start until he has all three. Linen: Raetul in the east of the city (3310,2786) sells a sheet for 30 coins. Salt: a bag of salt from a Slayer master, or use a bucket on the lake north of the city (3286,2840), use the full bucket on the centre piece of the sun trap (3305,2756) and Search it. Sap: a knife on an evergreen with a bucket. The journal ticks off what each has. The Carpenter takes three conversations: ask, hand over the logs, collect the symbol.",
+      "note": "Either may be helped first, but the Carpenter's symbol is ready only when the Embalmer has all three: talk to him last. Linen: once the Embalmer has asked for it, Raetul in the east of the city (3310,2786) sells a sheet for 30 coins. Salt: a bag of salt from a Slayer master, or use a bucket on the lake north of the city (3286,2840) and the full bucket on the sun trap (3305,2756). Sap: a knife on an evergreen with a bucket. The journal ticks off what each has. The city's gates are open to you from now on.",
       "expect": {
         "stage": 16
       }
     },
     {
       "id": "east",
-      "text": "With your cat and the holy symbol, enter the pyramid, Jump-across the pit and Open the east door: the third memory puts an unholy symbol in your hands.",
+      "text": "With your cat and the holy symbol, enter the pyramid and Jump-across the pit: the third memory begins on the far side, with an unholy symbol in your hands.",
       "when": {
         "stage": 16
       },
       "target": {
-        "loc": "loc/doorway-open",
-        "name": "Doorway",
-        "x": 3306,
-        "y": 9199,
+        "name": "Pit",
+        "x": 3292,
+        "y": 9194,
         "z": 0
       },
       "action": {
-        "option": "Open"
+        "option": "Jump-across"
       },
       "items": [
         {
@@ -1006,14 +1006,72 @@ The steps follow the player's actual state: each applies when its condition hold
           "id": 4682
         }
       ],
-      "note": "A cat or kitten must be following you (not in your inventory). The Carpenter replaces a lost holy symbol.",
+      "note": "Your cat may follow you or be in your inventory. The Carpenter replaces a lost holy symbol.",
       "expect": {
-        "stage": 17
-      }
+        "stage": [
+          17,
+          100
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the pyramid door.",
+          "target": {
+            "loc": "loc/door-sophanem",
+            "name": "Door",
+            "x": 3294,
+            "y": 2778,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3260,
+              9160,
+              3330,
+              9215,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Walk the passage round to the south edge of the pit.",
+          "target": {
+            "name": "Pit edge",
+            "x": 3292,
+            "y": 9193,
+            "z": 0
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3288,
+                  9190,
+                  3296,
+                  9194,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3260,
+                  9196,
+                  3300,
+                  9215,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "defile",
-      "text": "Use the unholy symbol on any sarcophagus in the east chamber.",
+      "text": "Open the east door and use the unholy symbol on any sarcophagus in the east chamber.",
       "when": {
         "stage": 17
       },
@@ -1027,7 +1085,7 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "use": "Unholy symbol"
       },
-      "note": "Any sarcophagus on the east chamber's walls will do.",
+      "note": "Any sarcophagus on the east chamber's walls will do. Searching them can poison you or wake scarabs.",
       "expect": {
         "stage": 18
       }
@@ -1074,7 +1132,7 @@ The steps follow the player's actual state: each applies when its condition hold
           "id": 4682
         }
       ],
-      "note": "A scene plays, and the fight starts as it ends: bring food and prayer.",
+      "note": "The scene goes on as you read it, and the fight starts as it ends: bring food and prayer.",
       "expect": {
         "stage": [
           20,
@@ -1102,7 +1160,7 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Attack"
       },
-      "note": "80 hitpoints; he only casts. If you leave or die, he returns when you Open the east door again. He leaves bones and a four-dose attack, strength, defence, magic or agility potion.",
+      "note": "He casts weak spells of up to 6 from within 5 tiles. Leave by the east door to catch your breath: he is there, unhurt, when you come back.",
       "expect": {
         "stage": 22
       }
@@ -1116,8 +1174,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/high-priest",
         "name": "High Priest",
-        "x": 3306,
-        "y": 9196,
+        "x": 3308,
+        "y": 9195,
         "z": 0,
         "spawned": true
       },
@@ -1130,7 +1188,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "leave2",
-      "text": "Open the east door to leave the chamber.",
+      "text": "Open the east door to leave the chamber: the last memory plays as a scene, Icthlarin breaks the spell, and you wake outside.",
       "when": {
         "stage": 23
       },
@@ -1145,28 +1203,32 @@ The steps follow the player's actual state: each applies when its condition hold
         "option": "Open"
       },
       "expect": {
-        "stage": 24
+        "stage": [
+          24,
+          100
+        ]
       }
     },
     {
       "id": "ladder",
-      "text": "Go back over the pit to the ladder at the pyramid's entrance and Climb-up: the last memory plays as a scene, Icthlarin breaks the spell, and you wake outside.",
+      "text": "Open the pyramid door to see the last memory to its end.",
       "when": {
         "stage": 24
       },
       "target": {
-        "loc": "loc/ladder",
-        "name": "Ladder",
-        "x": 3277,
-        "y": 9172,
+        "loc": "loc/door-sophanem",
+        "name": "Door",
+        "x": 3294,
+        "y": 2778,
         "z": 0
       },
       "action": {
-        "option": "Climb-up"
+        "option": "Open"
       },
       "expect": {
         "stage": 25
-      }
+      },
+      "note": "Only reached if the scene was interrupted."
     },
     {
       "id": "finish",
@@ -1184,7 +1246,7 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Talk-to"
       },
-      "note": "Afterwards: wear the catspeak amulet and Talk-to your own cat. Once, it tells you what it saw at the Wanderer's tent (a scene). The Sphinx replaces a lost amulet if a cat is following you.",
+      "note": "Afterwards: wear the catspeak amulet and Talk-to your own cat: it can tell you what it saw at the Wanderer's tent (a scene). The Sphinx replaces a lost amulet if you have a cat with you.",
       "expect": {
         "stage": 100
       }
@@ -1222,7 +1284,7 @@ The steps follow the player's actual state: each applies when its condition hold
     "ladder",
     "finish"
   ],
-  "differences": "Dialogue and the lines of the four scenes are written for this world from the 2009 walkthrough: no transcript of the quest exists in this world's sources. The exact tiles of the hidden pits come from the walkthrough's words (its picture is not in the snapshot), and the wall crushers' damage (3 to 7), the pit jump's odds and the guardians' staff animations are this world's choices where the snapshot gives no figure."
+  "differences": "The dialogue is the wikis' transcripts. Where no source gives a figure it is this world's: the damage of the pits (5), what the sarcophagi hold and how often, and how long Klenter's ghost bears with you."
 }
 </questhelper>
 
