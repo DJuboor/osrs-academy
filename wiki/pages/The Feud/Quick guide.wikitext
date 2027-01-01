@@ -767,7 +767,7 @@
   },
   {
    "id": "safe",
-   "text": "Go up the stairs in the north-east corner and search the landscape: the safe's dial opens. Press its reset, then turn it to 1, 1, 2, 3, 5, 8.",
+   "text": "Go up the stairs in the north-east corner and search the landscape: the safe's dial opens. Turn it to 1, 1, 2, 3, 5, 8 (clockwise from the top), letting it turn for about two seconds each time. A mistake? Press the square in the middle and start over.",
    "when": {
     "stage": 14,
     "varbit": {
@@ -847,7 +847,7 @@
      }
     ]
    },
-   "note": "The dial is interface 330, open after the landscape is searched (buttons 4 to 12 are 1 to 9, 13 resets). Keep an inventory space free for the jewels."
+   "note": "The dial is interface 330, open after the landscape is searched (buttons 4 to 12 are 1 to 9, 13 resets). A press less than three ticks after the last is not taken. The door opens five ticks after the last number and the jewels come four ticks later: leave the window open. Keep an inventory space free for the jewels."
   },
   {
    "id": "jewels",

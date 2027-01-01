@@ -26,7 +26,7 @@ import org.rs09.consts.Items
 
 /**
  * The Feud's things to do in Pollnivneach: talking to the people with no dialogue of their own, Drunken Ali's beers,
- * the disguise, the mayor's house (cactus, door, desk, bed, landscape and the safe's dial), the snake, the camel dung,
+ * the disguise, the mayor's house (cactus, door, desk, bed, the landscape over the safe of [FeudSafe]), the snake, the camel dung,
  * the poisoned drink, and blackjacking (Lure, Knock-Out, and the two sure pickpockets of an unconscious mark), which
  * stays the town's thieving method after the quest.
  *
@@ -87,8 +87,6 @@ class FeudListeners : InteractionListener {
             })
         }
 
-        const val ATTR_SAFE_RESULT = "feud:safe"
-        private const val ATTR_SAFE_DIGITS = "feud:safe-digits"
         private const val ATTR_KO_BY = "feud:ko-by"
         private const val ATTR_KO_UNTIL = "feud:ko-until"
         private const val ATTR_CHARMED_UNTIL = "feud:charmed-until"
@@ -97,7 +95,6 @@ class FeudListeners : InteractionListener {
         const val ATTR_LURED_UNTIL = "feud:lured-until"
         /** Ticks a lured mark follows. */
         private const val LURE_TICKS = 25
-        const val SAFE_IFACE = 330
         const val NOTE_IFACE = 331
         // Jagex's own names: cudgel, drips, snakehiss
         const val CUDGEL = 1842
@@ -110,7 +107,6 @@ class FeudListeners : InteractionListener {
         private const val CHARM_TICKS = 10
         private const val CAUGHT_TICKS = 3
         private const val SNAKE_RESPAWN = 30
-        val COMBINATION = listOf(1, 1, 2, 3, 5, 8)
 
         private const val CACTUS = 6277
         private val MAYORS_DOORS = intArrayOf(6238, 6240)
@@ -143,13 +139,6 @@ class FeudListeners : InteractionListener {
          */
         private fun goThroughMayorsDoor(p: Player, door: Scenery) =
             DoorActionHandler.walkThrough(p, door, DoorActionHandler.getEndLocation(p, door), { it + 1 }, false)
-
-        fun openSafe(p: Player) {
-            setAttribute(p, ATTR_SAFE_DIGITS, ArrayList<Int>())
-            setVarbit(p, F.VB_SAFE_DIGITS, 0)
-            setVarbit(p, F.VB_SAFE_ON, 0)
-            openInterface(p, SAFE_IFACE)
-        }
 
         private fun group(id: Int): IntArray = when (id) {
             in FeudHooks.VILLAGERS -> FeudHooks.VILLAGERS
@@ -276,7 +265,7 @@ class FeudListeners : InteractionListener {
             return@on true
         }
         on(LANDSCAPE, IntType.SCENERY, "search") { player, _ ->
-            if (F.stage(player) == F.COAST_CLEAR) FeudHooks.play(player, "s60", NPC(FeudHooks.OPERATOR))
+            if (F.stage(player) >= F.COAST_CLEAR) FeudHooks.play(player, "s60", NPC(FeudHooks.OPERATOR))
             else sendDialogue(player, "On the wall hangs a rather nondescript picture.")
             return@on true
         }
@@ -511,34 +500,5 @@ class FeudListeners : InteractionListener {
         setAttribute(p, "feud:pocket", npc)
         FeudHooks.play(p, "s38", npc)
         if (stage == F.JOINED) F.setStage(p, F.CAUGHT)
-    }
-}
-
-class FeudSafeInterface : InterfaceListener {
-    override fun defineInterfaceListeners() {
-        on(FeudListeners.SAFE_IFACE) { player, _, _, buttonID, _, _ ->
-            @Suppress("UNCHECKED_CAST")
-            val digits = getAttribute(player, "feud:safe-digits", ArrayList<Int>()) as ArrayList<Int>
-            when (buttonID) {
-                in 4..12 -> {
-                    digits.add(buttonID - 3)
-                    setAttribute(player, "feud:safe-digits", digits)
-                    setVarbit(player, TheFeud.VB_SAFE_ON, 1)
-                    setVarbit(player, TheFeud.VB_SAFE_DIGITS, digits.size.coerceAtMost(15))
-                    if (digits.size >= FeudListeners.COMBINATION.size) {
-                        val right = digits == FeudListeners.COMBINATION
-                        setAttribute(player, FeudListeners.ATTR_SAFE_RESULT, if (right) "open" else "fail")
-                        closeInterface(player)
-                        FeudHooks.play(player, if (right) "s60_c3" else "s60_c1", NPC(FeudHooks.OPERATOR))
-                    }
-                }
-                13 -> {
-                    setAttribute(player, FeudListeners.ATTR_SAFE_RESULT, "reset")
-                    FeudListeners.openSafe(player)
-                    sendMessage(player, "Clank!! That must be the safe resetting itself.")
-                }
-            }
-            return@on true
-        }
     }
 }

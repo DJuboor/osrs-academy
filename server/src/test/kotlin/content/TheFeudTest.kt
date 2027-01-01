@@ -117,7 +117,7 @@ class TheFeudTest {
 
     @Test
     fun the_safe_opens_on_the_fibonacci_numbers_only() {
-        assertEquals(listOf(1, 1, 2, 3, 5, 8), FeudListeners.COMBINATION)
+        assertEquals(listOf(1, 1, 2, 3, 5, 8), content.quest.thefeud.FeudSafe.COMBINATION)
         TestUtils.getMockPlayer("feud-safe").use { p ->
             stage(p, TheFeud.COAST_CLEAR)
             FeudHooks.varbit(p, npc, TheFeud.VARBIT, 14, 15)
