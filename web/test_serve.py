@@ -691,6 +691,21 @@ def test_the_bench_list_and_its_replays_are_the_sites_own_kept_folder(tmp_path, 
     assert site.league_replays({"view": "picks"}) == (200, {"live": [], "items": [item], "world": 6})
 
 
+def test_picks_hold_the_best_bots_replay_of_every_fight(tmp_path, monkeypatch):
+    # Given two bots' replays of two fights, each the better at one, the worse one's recorded last, and the Ladder's own pick
+    rows = [{"name": "lab/ada@max", "kind": "bench", "rank": 1, "tasks": {"jad": {"rating": 1200}, "zuk": {"rating": 900}}},
+            {"name": "bob@max", "kind": "bench", "rank": 2, "tasks": {"jad": {"rating": 1000}, "zuk": {"rating": 1100}}}]
+    monkeypatch.setattr(serve, "league_board", lambda path: {"tasks": ["jad", "zuk"], "rows": rows})
+    runs = [{"id": f"bench-{at}", "a": who, "arena": task, "at": at}
+            for at, (who, task) in enumerate([("bob@max", "zuk"), ("ada@max", "jad"), ("bob@max", "jad"), ("ada@max", "zuk")])]
+    (tmp_path / "index.json").write_text(json.dumps(runs))
+    monkeypatch.setattr(serve.Site, "bench_kept", tmp_path)
+    upset = {"id": "f1", "arena": "duel-byok/1m"}
+    site = serve.Site(CONFIG, fetch=World({"http://express/api/league/replays?view=picks": (200, {"items": [upset]})}))
+    # When the Replays tab opens, Then each fight is there once, in the Bench's order, by whoever is best at it, and the Ladder's after
+    assert [i["id"] for i in site.league_replays({})[1]["items"]] == ["bench-1", "bench-0", "f1"]
+
+
 def test_a_world_that_stops_answering_leaves_its_last_ranking_up_said_to_be_old():
     # Given Express answered a page of its table, and then went down (a restart, a ship)
     world = World({"http://express/api/hiscores/table": (200, {"rows": [{"rank": 1, "name": "bramble"}], "page": 1})})

@@ -723,7 +723,14 @@ class Site:
                 return [i for i in items if not i.get("id", "").startswith("bench-")]
 
             if view == "picks":
-                featured = sorted(runs, key=lambda i: i.get("at", 0), reverse=True)[:3]
+                # every fight once, by the bot rated best at it among those recorded
+                ratings = {(r["name"].split("/")[-1], task): x.get("rating") or 0
+                           for r in league_board(HERE / "league.json")["rows"] for task, x in r.get("tasks", {}).items()}
+                best = {}
+                for i in sorted(runs, key=lambda i: (ratings.get((i.get("a"), i.get("arena")), 0), i.get("at", 0))):
+                    best[i.get("arena")] = i
+                order = task_order()
+                featured = sorted(best.values(), key=lambda i: order.index(i.get("arena")) if i.get("arena") in order else len(order))
                 d = {**d, "items": featured + current(d.get("items", []))}
             elif view == "bot" and d.get("bot"):
                 bot = d["bot"]
