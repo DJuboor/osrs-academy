@@ -11,7 +11,7 @@ The '''Theatre of Blood''' is a raid for one to five players under Ver Sinhaza, 
 
 Whoever falls waits behind the barrier until the others have won. Deaths in the Theatre are safe. When a boss falls, everyone's hitpoints, prayer, run energy and special attack energy are restored, and an arrow stands over the way on.
 
-A boss's hitpoints below are for players who attack at 2009's speed. Where players attack faster it has as many times more. The fights themselves go at the same pace in every world, however long its ticks.
+A boss's hitpoints below are for players who attack at 2009's speed. Where players attack faster it has as many times more. The fights themselves always go at Old School RuneScape's pace, however long a tick is here.
 
 == The Maiden of Sugadinti ==
 {{World|team_boss_hitpoints|3500}} hitpoints. She never leaves her pool.
