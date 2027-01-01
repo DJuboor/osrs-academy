@@ -66,7 +66,6 @@ object MusicUnlocks {
         12850 to intArrayOf(577), // Mastermindless: Recipe for Disaster (Lumbridge Castle)
         12854 to intArrayOf(567, 566), // Dream Theatre, Zombie Invasion: Defender of Varrock (Captain Rovin)
         12861 to intArrayOf(450), // Venomous
-        12948 to intArrayOf(398), // The Power of Tears: Tears of Guthix
         12950 to intArrayOf(420), // The Lost Tribe: Dorgesh-Kaan mine
         12955 to intArrayOf(429), // Roots and Flutes
         13111 to intArrayOf(554), // Troubled Spirit: Spirit of Summer (Summer Bonde by the Wilderness wall)

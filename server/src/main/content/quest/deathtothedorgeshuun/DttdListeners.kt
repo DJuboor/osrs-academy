@@ -282,19 +282,14 @@ object DttdTears {
         setAttribute(player, TearsOfGuthixMinigame.attributeTicksRemaining, 1000)
     }
 
+    fun collecting(player: Player): Boolean = vb(player, VB_COLLECTING_TEARS) == 1
+
     /** The minigame's tick (TearsOfGuthixMinigame asks): true when this collection is Zanik's and is done. */
     @JvmStatic fun collected(player: Player): Boolean {
-        if (vb(player, VB_COLLECTING_TEARS) != 1) return false
+        if (!collecting(player)) return false
         if (getAttribute(player, TearsOfGuthixMinigame.attributeTearsCollected, 0) < 20) return false
         setVb(player, VB_COLLECTING_TEARS, 0)
-        removeAttribute(player, TearsOfGuthixMinigame.attributeTicksRemaining)
-        removeAttribute(player, TearsOfGuthixMinigame.attributeTearsCollected)
-        removeAttribute(player, TearsOfGuthixMinigame.attributeIsCollecting)
-        if (player.interfaceManager.singleTab?.id == 4) player.interfaceManager.closeSingleTab()
-        player.interfaceManager.restoreTabs()
-        removeItem(player, Item(4704), Container.EQUIPMENT)
-        player.appearance.setAnimations()
-        player.appearance.sync()
+        TearsOfGuthixMinigame.cleanUp(player)
         DttdCutscenes.revival(player)
         return true
     }

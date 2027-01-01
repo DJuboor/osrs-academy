@@ -30,11 +30,11 @@ class TearsOfGuthix : Quest(Quests.TEARS_OF_GUTHIX, 120, 119, 1, 449, 451, 0, 1,
         }
 
         fun daysLeft(player: Player): Int {
-            val currentTime = platform.clock.GameClock.wallMillis() // academy: game clock
             val previousTime = getAttribute<Long>(player, attributePreviousDate, 0)
-
-            val numberOfDaysLeft = platform.scaling.TimeGates.elapsed(currentTime - previousTime) / 86400000L // academy: the week in game time (time_gates)
-            return 6 - numberOfDaysLeft.toInt()
+            // OSRS: the cave opens again as the seventh day after the last visit begins (midnight UTC), whatever the hour
+            // of that visit. The week is in game time (time_gates)
+            val days = platform.scaling.TimeGates.day() - platform.scaling.TimeGates.day(previousTime)
+            return (7 - days).coerceAtMost(7).toInt()
         }
 
         fun xpLeft(player: Player): Int {
