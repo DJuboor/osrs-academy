@@ -77,6 +77,9 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
     // of the cache's tabs (TAB_NAMES), null where this window has none, this shop among them
     var tabs: List<Shop?> = emptyList()
 
+    // academy: coin prices this shop alone asks, whatever its stock (the Culinaromancer's gloves)
+    var ownPrices: Map<Int, Int> = emptyMap()
+
     // academy: this shop's stock in the window the player has open, in place of the tab it showed; the window stays open
     fun switchTo(player: Player)
     {
@@ -202,7 +205,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
             Items.PIECES_OF_EIGHT_8951 -> content.minigame.troublebrewing.TroubleBrewing.price(visibleItem.id) // academy: Honest Jimmy's prices
             content.minigame.dungeoneering.Smuggler.COINS -> content.minigame.dungeoneering.DaemonheimTasks.smugglerPrice(player, visibleItem.definition.getConfiguration(ItemConfigParser.RUSTY_COIN_PRICE, max(visibleItem.definition.value, 1))) // academy: the Smuggler's, less the Elite tasks' aura
             else -> {
-                val fixedPrice = fixedPriceItems[visibleItem.id]
+                val fixedPrice = ownPrices[visibleItem.id] ?: fixedPriceItems[visibleItem.id]
                 fixedPrice ?: getGPCost(Item(visibleItem.id, 1), stockAmount(item.slot), item.amount) // academy: what players sold the shop has no stock level of its own
             }
         }
@@ -346,7 +349,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         // academy: each unit's price is summed wide, and the units stop at what the player can pay for, as 2009's shops sold as many
         // as you could afford; summed in the Int it wrapped, an Item turned a negative amount into 0, and a whole
         // stock went for the remainder. Coins: a fixed price on every unit, else the price climbs as the stock falls
-        val fixedPrice = if (currency == Items.COINS_995) fixedPriceItems[item.id] else null
+        val fixedPrice = if (currency == Items.COINS_995) ownPrices[item.id] ?: fixedPriceItems[item.id] else null
         val held = amountInInventory(player, cost.id).toLong()
         val want = maxOf(item.amount, 1) // a full backpack asks for one, and is refused for its space below
         // A run of units at one price is counted in one step: one at a time, a Buy-X of a general store's 50M would stall the tick

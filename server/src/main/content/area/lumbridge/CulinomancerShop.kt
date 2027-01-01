@@ -1,6 +1,7 @@
 package content.area.lumbridge
 
 import content.quest.recipefordisaster.RecipeForDisaster
+import core.ServerConstants
 import core.api.*
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -63,7 +64,7 @@ class CulinomancerShop : LoginListener, TickListener {
                 foodShops[uid] = shop
                 shop
             } else {
-                val shop = gearShops[uid] ?: Shop("Culinomancer's Chest Tier $tier", generateGearStock(tier), false)
+                val shop = gearShops[uid] ?: Shop("Culinomancer's Chest Tier $tier", generateGearStock(tier), false).also { it.ownPrices = glovePrices() }
                 gearShops[uid] = shop
                 shop
             }
@@ -92,9 +93,17 @@ class CulinomancerShop : LoginListener, TickListener {
                 stock[i].amount = 30
                 stock[i + 10].amount = 5
             }
-            stock[9].amount = 1
-            return stock
+            return stock // academy: the Barrows gloves come with the tenth tier, as each pair with its own; one was for sale from the first
         }
+
+        /**
+         * academy: with world.osrs_glove_prices, the ten pairs at OSRS's prices: its chest asks 130% of an item's value, and its
+         * gloves restock every tick, so the price never climbs. 65 coins for the first pair, 130,000 for the dragon and the
+         * Barrows gloves. Off, 2009's: the value itself, and more as the stock falls.
+         */
+        private fun glovePrices(): Map<Int, Int> =
+            if (!ServerConstants.OSRS_GLOVE_PRICES) emptyMap()
+            else gearStock.take(10).associateWith { itemDefinition(it).cost * 130 / 100 }
 
         //Default gear shop stock
         private val gearStock = arrayOf(

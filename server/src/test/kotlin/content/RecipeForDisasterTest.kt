@@ -147,6 +147,60 @@ class RecipeForDisasterTest {
         }
     }
 
+    private val gloves = (Items.GLOVES_7453..Items.GLOVES_7462).toList()
+
+    /** What the chest asks [p] for one of each pair, as the shop's Value option tells it. */
+    private fun glovePrices(p: Player): List<Int> {
+        val shop = CulinomancerShop.getShop(p, false)
+        p.setAttribute("shop-cont", shop.getContainer(p))
+        return gloves.indices.map { shop.getBuyPrice(p, it).amount }
+    }
+
+    private fun finished(p: Player) {
+        stage(p, RecipeForDisaster.COMPLETE)
+        for (g in Guest.values()) g.setStage(p, RecipeForDisaster.FREED)
+    }
+
+    @Test
+    fun the_chests_gloves_cost_what_they_cost_in_osrs_where_the_world_says_so() {
+        val was = core.ServerConstants.OSRS_GLOVE_PRICES
+        try {
+            core.ServerConstants.OSRS_GLOVE_PRICES = false
+            TestUtils.getMockPlayer("rfd-gloves-2009").use { p ->
+                finished(p)
+                assertEquals(listOf(50, 100, 250, 500, 1000, 1500, 2500, 5000, 100000, 100000), glovePrices(p))
+            }
+            core.ServerConstants.OSRS_GLOVE_PRICES = true
+            TestUtils.getMockPlayer("rfd-gloves-osrs").use { p ->
+                finished(p)
+                val osrs = listOf(65, 130, 325, 650, 1300, 1950, 3250, 6500, 130000, 130000)
+                assertEquals(osrs, glovePrices(p))
+                val shop = CulinomancerShop.getShop(p, false)
+                p.inventory.add(Item(Items.COINS_995, 1_000_000))
+                shop.buy(p, 9, 2)
+                assertEquals(2, p.inventory.getAmount(Items.GLOVES_7462))
+                assertEquals(1_000_000 - 2 * 130_000, p.inventory.getAmount(Items.COINS_995), "each pair at the one price, bought together")
+                assertEquals(osrs, glovePrices(p), "and the next costs no more")
+                assertEquals(35, shop.getBuyPrice(p, 10).amount, "the kitchen weapons keep their own prices")
+            }
+        } finally { core.ServerConstants.OSRS_GLOVE_PRICES = was }
+    }
+
+    @Test
+    fun each_pair_of_gloves_is_sold_only_from_its_own_tier() {
+        for (freed in 0..8) TestUtils.getMockPlayer("rfd-gloves-$freed").use { p ->
+            stage(p, RecipeForDisaster.COOK_DONE)
+            for (g in Guest.values().take(freed)) g.setStage(p, RecipeForDisaster.FREED)
+            val stock = CulinomancerShop.getShop(p, false).getContainer(p)
+            assertEquals(gloves.take(freed + 1), gloves.filterIndexed { i, _ -> stock[i].amount > 0 }, "$freed guests freed")
+        }
+        TestUtils.getMockPlayer("rfd-gloves-all").use { p ->
+            finished(p)
+            val stock = CulinomancerShop.getShop(p, false).getContainer(p)
+            assertTrue(gloves.indices.all { stock[it].amount > 0 })
+        }
+    }
+
     @Test
     fun the_castle_doors_lead_into_the_frozen_room_and_its_doors_lead_back() {
         TestUtils.getMockPlayer("rfd-doors").use { p ->

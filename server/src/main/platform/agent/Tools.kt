@@ -848,6 +848,7 @@ object Tools {
                 "level_up_sound_effect" to core.ServerConstants.LEVEL_UP_SOUND_EFFECT,
                 "hunter_osrs_pace" to core.ServerConstants.HUNTER_OSRS_PACE,
                 "osrs_run_energy" to core.ServerConstants.OSRS_RUN_ENERGY, // the wiki's Agility page follows it
+                "osrs_glove_prices" to core.ServerConstants.OSRS_GLOVE_PRICES, // the wiki's page on what is different here follows it
                 "admin_only_powers" to core.ServerConstants.ADMIN_ONLY_POWERS, // the wiki's Rules page follows it
                 // the wiki's pages on random events, Zulrah, dungeons and what is different here follow these
                 "strange_box" to core.ServerConstants.STRANGE_BOX, "zulrah_exit_scroll" to core.ServerConstants.ZULRAH_EXIT_SCROLL,

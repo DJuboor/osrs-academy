@@ -484,6 +484,10 @@ class ServerConstants {
          *  engine's, whose drain takes no notice of Agility */
         @JvmField
         var OSRS_RUN_ENERGY = false
+        /** academy: whether the Culinaromancer's Chest sells its gloves at OSRS's prices (world.osrs_glove_prices;
+         *  content.area.lumbridge.CulinomancerShop): 130% of their value, 130,000 coins for the Barrows gloves; off, 2009's 100,000 */
+        @JvmField
+        var OSRS_GLOVE_PRICES = false
         /** academy: whether every staff power is an administrator's alone (world.admin_only_powers; platform.live.AdminOnly): a
          *  moderator has a crown and a player's rights, and players are shown no commands; off, moderators mute, ban and
          *  teleport to players, and so does every character of a staff login */

@@ -80,6 +80,8 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             "hunter_osrs_pace": False,
             # and run energy at OSRS's rates (ServerConstants.OSRS_RUN_ENERGY)
             "osrs_run_energy": False,
+            # and the Culinaromancer's gloves at OSRS's prices (ServerConstants.OSRS_GLOVE_PRICES)
+            "osrs_glove_prices": False,
             # and whether moderators have no more than their crown (ServerConstants.ADMIN_ONLY_POWERS)
             "admin_only_powers": False,
             # and a level up's jingle at the sound effects volume (ServerConstants.LEVEL_UP_SOUND_EFFECT)

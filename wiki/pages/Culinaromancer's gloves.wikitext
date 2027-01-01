@@ -1,0 +1,34 @@
+'''Culinaromancer's gloves''', also called metal gloves, are ten pairs of gloves sold by the [[Culinaromancer's Chest]] in the cellar of [[Lumbridge Castle]]. In game each pair is named just "Gloves". The further you are in [[Recipe for Disaster]], the better the pairs it sells.
+
+== Prices ==
+{| class="wikitable"
+! Gloves !! On sale after !! Price in coins
+|-
+| [[Culinaromancer's gloves 1|Basic gloves]] || the Cook's part of the quest || ⟦when osrs_glove_prices⟧65⟦else⟧50⟦end⟧
+|-
+| [[Culinaromancer's gloves 2|Bronze gloves]] || one guest is freed || ⟦when osrs_glove_prices⟧130⟦else⟧100⟦end⟧
+|-
+| [[Culinaromancer's gloves 3|Iron gloves]] || two guests are freed || ⟦when osrs_glove_prices⟧325⟦else⟧250⟦end⟧
+|-
+| [[Culinaromancer's gloves 4|Steel gloves]] || three guests are freed || ⟦when osrs_glove_prices⟧650⟦else⟧500⟦end⟧
+|-
+| [[Culinaromancer's gloves 5|Black gloves]] || four guests are freed || ⟦when osrs_glove_prices⟧1,300⟦else⟧1,000⟦end⟧
+|-
+| [[Culinaromancer's gloves 6|Mithril gloves]] || five guests are freed || ⟦when osrs_glove_prices⟧1,950⟦else⟧1,500⟦end⟧
+|-
+| [[Culinaromancer's gloves 7|Adamant gloves]] || six guests are freed || ⟦when osrs_glove_prices⟧3,250⟦else⟧2,500⟦end⟧
+|-
+| [[Culinaromancer's gloves 8|Rune gloves]] || seven guests are freed || ⟦when osrs_glove_prices⟧6,500⟦else⟧5,000⟦end⟧
+|-
+| [[Culinaromancer's gloves 9|Dragon gloves]] || all eight guests are freed || ⟦when osrs_glove_prices⟧130,000⟦else⟧100,000⟦end⟧
+|-
+| [[Culinaromancer's gloves 10|Barrows gloves]] || the Culinaromancer is beaten || ⟦when osrs_glove_prices⟧130,000⟦else⟧100,000⟦end⟧
+|}
+⟦when osrs_glove_prices⟧These are [[Old School RuneScape]]'s prices, and they stay the same however many you buy.⟦else⟧These are 2009's prices with the chest fully stocked. Each pair you buy makes the next a little dearer until the chest restocks.⟦end⟧
+
+The gloves can't be traded or sold back to the chest. Barrows gloves only look like the brothers' armour: you don't get them from [[Barrows]].
+
+{{Metal (item)|item=gloves|group=Metal gloves|dragon=yes|barrows=yes|basic=yes}}
+
+[[Category:Armour]]
+[[Category:Gloves]]
