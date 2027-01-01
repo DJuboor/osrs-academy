@@ -25651,7 +25651,8 @@
   },
   {
     "id": "2022",
-    "name": "Light creature"
+    "name": "Light creature",
+    "examine": "That one is carrying someone!"
   },
   {
     "id": "2023",
@@ -48246,7 +48247,8 @@
   },
   {
     "id": "4325",
-    "name": "Light creature"
+    "name": "Light creature",
+    "examine": "A shimmering creature of blue light."
   },
   {
     "id": "4326",
@@ -48277,40 +48279,96 @@
   },
   {
     "id": "4331",
-    "name": "Sigmund"
+    "name": "Sigmund",
+    "attack_level": "45",
+    "attack_speed": "4",
+    "combat_audio": "2500,513,200",
+    "death_animation": "-1",
+    "defence_animation": "388",
+    "defence_level": "24",
+    "lifepoints": "60",
+    "magic_level": "1",
+    "melee_animation": "390",
+    "range_level": "1",
+    "strength_level": "45"
   },
   {
     "id": "4332",
-    "name": "Sigmund"
+    "name": "Sigmund",
+    "attack_level": "45",
+    "attack_speed": "4",
+    "combat_audio": "2500,513,200",
+    "death_animation": "-1",
+    "defence_animation": "388",
+    "defence_level": "24",
+    "lifepoints": "60",
+    "magic_level": "1",
+    "melee_animation": "390",
+    "range_level": "1",
+    "strength_level": "45"
   },
   {
     "id": "4333",
-    "name": "Sigmund"
+    "name": "Sigmund",
+    "attack_level": "45",
+    "attack_speed": "4",
+    "combat_audio": "2500,513,200",
+    "death_animation": "-1",
+    "defence_animation": "388",
+    "defence_level": "24",
+    "lifepoints": "60",
+    "magic_level": "1",
+    "melee_animation": "390",
+    "range_level": "1",
+    "strength_level": "45"
   },
   {
     "id": "4334",
-    "name": "Sigmund"
+    "name": "Sigmund",
+    "attack_level": "45",
+    "attack_speed": "4",
+    "combat_audio": "2500,513,200",
+    "death_animation": "-1",
+    "defence_animation": "388",
+    "defence_level": "24",
+    "lifepoints": "60",
+    "magic_level": "1",
+    "melee_animation": "390",
+    "range_level": "1",
+    "strength_level": "45"
   },
   {
     "id": "4335",
-    "name": "Sigmund"
+    "name": "Sigmund",
+    "attack_level": "45",
+    "attack_speed": "4",
+    "combat_audio": "2500,513,200",
+    "death_animation": "-1",
+    "defence_animation": "388",
+    "defence_level": "24",
+    "lifepoints": "60",
+    "magic_level": "1",
+    "melee_animation": "390",
+    "range_level": "1",
+    "strength_level": "45"
   },
   {
     "id": "4336",
     "name": "Guard",
-    "attack_level": "1",
-    "attack_speed": "5",
+    "attack_level": "16",
+    "attack_speed": "4",
+    "bonuses": "0,0,0,0,0,7,7,0,0,7,0,0,0,0,0",
     "clue_level": "1",
     "combat_audio": "2498,513,512",
     "death_animation": "836",
     "defence_animation": "425",
-    "defence_level": "1",
-    "lifepoints": "22",
+    "defence_level": "12",
+    "lifepoints": "30",
     "melee_animation": "395",
     "range_level": "1",
     "respawn_delay": "60",
     "safespot": null,
-    "strength_level": "1"
+    "strength_level": "20"
   },
   {
     "id": "4337",
@@ -48330,7 +48388,11 @@
   },
   {
     "id": "4342",
-    "name": "Zanik"
+    "name": "Zanik",
+    "combat_audio": "1081,1087,1086",
+    "defence_animation": "6002",
+    "defence_level": "30",
+    "lifepoints": "40"
   },
   {
     "id": "4343",
@@ -91781,31 +91843,38 @@
   },
   {
     "id": "8449",
-    "name": "Movario"
+    "name": "Movario",
+    "examine": "He knows a thousand arcane secrets, every one of which would drive you mad."
   },
   {
     "id": "8450",
-    "name": "Darve"
+    "name": "Darve",
+    "examine": "Doesn't look too bright, but he's only here as Movario's bodyguard."
   },
   {
     "id": "8451",
-    "name": "Cave goblin"
+    "name": "Cave goblin",
+    "examine": "One of the many citizens of Dorgesh-Kaan."
   },
   {
     "id": "8452",
-    "name": "Movario"
+    "name": "Movario",
+    "examine": "He knows a thousand arcane secrets, every one of which would drive you mad."
   },
   {
     "id": "8453",
-    "name": "Darve"
+    "name": "Darve",
+    "examine": "Doesn't look too bright, but he's only here as Movario's bodyguard."
   },
   {
     "id": "8454",
-    "name": "Light creature"
+    "name": "Light creature",
+    "examine": "A shimmering creature of blue light."
   },
   {
     "id": "8455",
-    "name": "Light creature"
+    "name": "Light creature",
+    "examine": "That one is carrying someone!"
   },
   {
     "id": "8456",

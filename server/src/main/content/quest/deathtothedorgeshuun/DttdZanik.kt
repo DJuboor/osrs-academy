@@ -35,6 +35,7 @@ import content.quest.deathtothedorgeshuun.DeathToTheDorgeshuun.Companion.vb
 import content.quest.deathtothedorgeshuun.DeathToTheDorgeshuun.Companion.setVb
 import core.api.*
 import core.game.interaction.MovementPulse
+import core.game.node.entity.combat.BattleState
 import core.game.node.entity.impl.PulseType
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -64,11 +65,20 @@ class ZanikFollower(id: Int, val owner: Player) : NPC(id) {
         }
     /** A tile she keeps to of her own accord while she follows you (out of a guard's sight). */
     var post: Location? = null
+    /** What she does in a fight, a tick at a time: true while it keeps her from following. */
+    var battle: (() -> Boolean)? = null
     var ticks = 0
 
     init {
         isWalks = false
         isRespawn = false
+        properties.isRetaliating = false // she picks her own shots
+    }
+
+    /** Those who strike at her hurt her, and she flinches and cries out, but her death is not in this story. */
+    override fun checkImpact(state: BattleState) {
+        super.checkImpact(state)
+        if (state.estimatedHit >= skills.lifepoints) state.estimatedHit = maxOf(0, skills.lifepoints - 1)
     }
 
     override fun tick() {
@@ -79,6 +89,7 @@ class ZanikFollower(id: Int, val owner: Player) : NPC(id) {
         }
         ticks++
         if (scripted) return
+        if (battle?.invoke() == true) return
         post?.takeIf { !waiting }?.let { at ->
             pulseManager.clear(PulseType.STANDARD)
             if (location == at) face(owner) else if (!walkingQueue.hasPath()) forceWalk(this, at, "smart")

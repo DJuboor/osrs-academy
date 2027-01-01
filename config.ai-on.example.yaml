@@ -73,6 +73,8 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # skilling_points_least: 10: the least a skilling task pays at any level, before the preset's slayer_points, not 1
                                # skilling_points_easier: 5: what a task swapped for an easier one pays, before slayer_points, whatever the least is, not 1
                                # osrs_run_energy: true: run energy as in OSRS: a slower refill, and Agility slows the drain too
+                               # osrs_glove_prices: true: the Culinaromancer's Chest sells its gloves at OSRS's prices: 65 coins for the first pair, 130,000 for the dragon and Barrows gloves, not 50 and 100,000
+                               # rfd_chest_needs_quest: true: the Culinaromancer's Chest (bank, food and gloves) opens with Recipe for Disaster's frozen feast, as in OSRS, not by quest points
                                # satchel_thieving: false: the Skilling master's satchel leaves what a Thieving task steals in the backpack
                                # one_home_rewards: true: each container and belt sold by one master, at OSRS's prices and levels
                                # no_auto_loot: true: a kill's drops are picked up by hand; the containers' top tiers do something else
@@ -82,6 +84,7 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # osrs_random_rewards: true: random events pay what they pay in OSRS, and come every one to two hours, not 30 to 90 minutes
                                # osrs_loot_odds: true: master farmers, heroes, rogues, H.A.M. members, gnomes, the Fishing Trawler and the crystal chest have OSRS's loot odds
                                # osrs_crystal_chest: true: the crystal chest alone has OSRS's odds (unset: as osrs_loot_odds)
+                               # osrs_thieving_stuns: true: a thief who is caught stands stunned as long as in OSRS, 4.8 seconds for most, not 3
                                # osrs_barrows_chest: true: the Barrows chest's runes and rarer loot by the combat levels killed, as in OSRS; nothing for killing nothing
                                # authentic_barrows_totems: true: Barrows totems at RuneScape 3's rate (1 in 14 a roll with six brothers, fewer with less), and their exchange guide set once to 35,000
                                # optional_random_events: true: a random event asks before it takes you anywhere, leaves after a minute if you ignore it, and can be dismissed; nobody is punished

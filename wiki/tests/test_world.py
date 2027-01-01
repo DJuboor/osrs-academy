@@ -268,6 +268,18 @@ def test_run_energy_is_told_at_the_worlds_own_rates():
             assert world.fill(row, dials) == f"| {agility} || " + " || ".join(world.duration(dials, math.ceil(t)) for t in ticks)
 
 
+def test_the_culinaromancers_gloves_are_told_at_the_worlds_own_prices():
+    pages = Path(__file__).parents[1] / "pages"
+    values = [50, 100, 250, 500, 1000, 1500, 2500, 5000, 100000, 100000]
+    for on in (True, False):
+        dials = {**world.DEFAULTS, "osrs_glove_prices": on}
+        prices = [f"{v * 130 // 100 if on else v:,}" for v in values]
+        rows = [l for l in world.fill((pages / "Culinaromancer's gloves.wikitext").read_text(), dials).splitlines() if l.startswith("| [[")]
+        assert [r.rsplit(" || ", 1)[1] for r in rows] == prices
+        best = world.fill((pages / "Culinaromancer's gloves 10.wikitext").read_text(), dials)
+        assert f"|store= {prices[-1]}\n" in best and f"for {prices[-1]} [[coins]]" in best
+
+
 def test_every_switch_on_a_page_can_be_filled():
     """One without its ⟦else⟧ stops the wiki's build."""
     for page in sorted((Path(__file__).parents[1] / "pages").glob("**/*.wikitext")):

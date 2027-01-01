@@ -1333,7 +1333,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "sigmund",
-      "text": "Nobody is at the ladder: walk WEST along the passage into the big room, where Sigmund and three senior guards stand by the drilling machine. They attack as you come in. Kill the three guards first (Zanik shoots them too); then Sigmund joins in. He prays against the last style that hit him, so hit with melee, then magic, in turn. Below half health he only keeps praying against Zanik's bolts: finish him with melee or magic. If you die or leave, go back down the trapdoor; dead guards stay dead.",
+      "text": "Nobody is at the ladder: walk WEST along the passage into the big room, where Sigmund and three guards stand by the drilling machine. It is multicombat: all four attack you at once, so stay in the passage, where only one can reach you. Kill the guards first (Zanik shoots them from a distance, and a guard you leave alone may go for her). Sigmund prays against the last style that hit him, until the guards are down and Zanik shoots him: from then on he prays only against her bolts, so finish him with melee or magic. If you die or leave, go back down the trapdoor; all of them will be back at full health.",
       "when": {
         "stage": 10
       },

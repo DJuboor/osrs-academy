@@ -1,5 +1,6 @@
 package content.area.lumbridge
 
+import core.ServerConstants
 import core.api.getUsedOption
 import core.api.openBankAccount
 import core.api.sendMessage
@@ -27,6 +28,10 @@ class CulinoChestListener : InteractionListener {
         }
 
         on(CULINO_CHEST, IntType.SCENERY, "bank"){ player, _ ->
+            if (ServerConstants.RFD_CHEST_NEEDS_QUEST && CulinomancerShop.tier(player) == 0) { // academy: no bank here either, as in OSRS
+                sendMessage(player, "The chest is locked.")
+                return@on true
+            }
             openBankAccount(player)
             return@on true
         }

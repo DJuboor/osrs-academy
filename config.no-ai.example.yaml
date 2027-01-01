@@ -68,6 +68,7 @@ defaults:
   # ge_bot_margin: 20                # the exchange's bots sell at least this many percent over an item's guide price and buy at least as much under it (unset: often only a few percent)
   korasi_sword: true                 # the Void Knights sell Korasi's sword for 850 Pest Control points, one to a player; points are held to 4,000, as in OSRS, not 500
   osrs_random_rewards: true          # random events pay what they pay in OSRS, and come every one to two hours, not 30 to 90 minutes
+  osrs_thieving_stuns: true          # a thief who is caught stands stunned as long as in OSRS, 4.8 seconds for most, not 3
   osrs_loot_odds: true               # master farmers, heroes, rogues, H.A.M. members, gnomes, the Fishing Trawler and the crystal chest have OSRS's loot odds
   # osrs_crystal_chest: true         # the crystal chest alone has OSRS's odds (unset: as osrs_loot_odds)
   osrs_barrows_chest: true           # the Barrows chest's runes and rarer loot by the combat levels killed, as in OSRS; nothing for killing nothing
@@ -76,6 +77,8 @@ defaults:
   level_up_sound_effect: true        # a level up's jingle plays at the sound effects volume, so it is heard with the music off (unset: the music's, as in OSRS)
   hunter_osrs_pace: true             # Hunter at the real game's pace: a set trap draws nearby creatures in, caught ones are back sooner, a deadfall stands beside other traps
   osrs_run_energy: true              # run energy as in OSRS: a slower refill, and Agility slows the drain too
+  osrs_glove_prices: true            # the Culinaromancer's Chest sells its gloves at OSRS's prices: 65 coins for the first pair, 130,000 for the dragon and Barrows gloves, not 50 and 100,000
+  rfd_chest_needs_quest: true        # the Culinaromancer's Chest (bank, food and gloves) opens with Recipe for Disaster's frozen feast, as in OSRS, not by quest points
   admin_only_powers: true            # moderators have a crown and nothing else; commands, teleporting to a player and the staff portal are an administrator's, and players are shown no commands
   player_reports: true               # the staff portal's Player reports tab: the world's bug reports and ideas, kept on this host
   staff_tools: true                  # its Overview, Players, Bot watch and Gold tabs: who needs a look, account controls, likely bots flagged, whose wealth came from where

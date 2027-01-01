@@ -13,6 +13,8 @@ import content.skill.slayer.Zygomites
 import content.skill.thieving.DorgeshKaanChests
 import content.skill.thieving.KeldagrimStalls
 import content.skill.thieving.Pickpockets
+import content.skill.thieving.Stall
+import content.skill.thieving.StallGuards
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import org.junit.jupiter.api.Assertions
@@ -102,7 +104,7 @@ class SkillGapsTest {
         Assertions.assertEquals(50, KeldagrimStalls.delay(Objects.GEM_STALL_34385, 50))
         Assertions.assertEquals(27.0, KeldagrimStalls.experience(player, Objects.SILVER_STALL_6164, 54.0))
         Assertions.assertEquals(32.0, KeldagrimStalls.experience(player, Objects.BAKERY_STALL_6163, 16.0))
-        Assertions.assertTrue(KeldagrimStalls.watches(NPCs.BLACK_GUARD_2130))
+        Assertions.assertTrue(StallGuards.watchers(Stall.GEM_STALL).any { NPCs.BLACK_GUARD_2130 in it })
     }
 
     @Test fun dorgeshKaanChests() {

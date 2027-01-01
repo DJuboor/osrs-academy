@@ -34,19 +34,24 @@ object WgsChasm {
     )
     private const val VB_CUBE = 5573    // a bit for each block that is in; the cube can be searched at 15
     private const val VB_TABLE = 5616   // the dolmens on the stone table
+    private const val VB_MOVARIO = 5564 // 1: Movario, Darve, their goblins and the rope are at the chasm's north edge
+
+    /** Movario searches from the edge above the chasm, until he follows the player to the Stone of Jas. */
+    fun atTheChasm(p: Player) = Q.stage(p) in Q.FIND_ENTRANCE..Q.BALANCE
 
     /** The stone cube and the stone table, as this player has left them. */
     fun show(p: Player) {
         setVarbit(p, VB_CUBE, KEY_OF.keys.withIndex().sumOf { (i, el) -> if (inserted(p, el)) 1 shl i else 0 }, true)
         setVarbit(p, VB_TABLE, Integer.bitCount(Q.flag(p, "dolmens")), true)
+        setVarbit(p, VB_MOVARIO, if (atTheChasm(p)) 1 else 0, true)
     }
 
     fun inserted(p: Player, el: String) = Q.flag(p, "mech-$el") != 0
     fun skullOpen(p: Player) = listOf("air", "water", "earth", "fire").all { inserted(p, it) }
 
-    /** May the player take the light creature down and the skull's walls up: the quest's chasm stage. */
+    /** May the player take the light creature down and the skull's walls up: once Movario has agreed to cast his light. */
     @JvmStatic
-    fun chasmOpen(p: Player): Boolean = Q.stage(p) >= Q.FIND_ENTRANCE
+    fun chasmOpen(p: Player): Boolean = Q.stage(p) > Q.FIND_ENTRANCE || Q.stage(p) == Q.FIND_ENTRANCE && Q.flag(p, "movario") != 0
 
     /** May the player climb through the skull's cave opening into the temple. */
     @JvmStatic

@@ -597,9 +597,61 @@ class WhileGuthixSleepsTest {
         TestUtils.getMockPlayer("wgs-gate").use { p ->
             stage(p, Q.FIND_ENTRANCE)
             assertFalse(Q.stage(p) >= Q.INTO_CHASM)
+            assertFalse(WgsChasm.chasmOpen(p), "Movario has not agreed to cast his light yet")
+            Q.setFlag(p, "movario")
+            assertTrue(WgsChasm.chasmOpen(p))
             WgsChasm.light(p)
             assertEquals(Q.CHASM_PUZZLE, Q.stage(p))
             assertTrue(WgsChasm.chasmOpen(p))
+        }
+    }
+
+    /** Movario, Darve, two goblins and the rope are at the chasm's north edge, on the ground, for that part of the quest only. */
+    @Test
+    fun movario_searches_from_the_chasms_edge_only_while_the_quest_is_there() {
+        val people = core.game.system.config.NPCSpawner.spawns().filter { it.location.regionId == 12948 && it.id != 2021 }
+        assertEquals(listOf(8471, 8472, 8473, 8473), people.map { it.id }.sorted())
+        assertEquals(Location.create(3228, 9527, 2), people.first { it.id == 8471 }.location)
+        for (s in people) {
+            RegionManager.forId(s.location.regionId).also { Region.load(it) }
+            assertEquals(0, RegionManager.getClippingFlag(s.location.z, s.location.x, s.location.y) and 0x1280100, "${s.id} stands on open ground at ${s.location}")
+        }
+        val rock = getScenery(Location.create(3225, 9527, 2))!!
+        val shownAs = mapOf(8471 to W.MOVARIO, 8472 to W.DARVE, 8473 to W.CAVE_GOBLIN)
+        val npcs = shownAs.keys.associateWith { core.game.node.entity.npc.NPC.create(it, Location.create(3228, 9527, 2)).also { n -> n.init() } }
+        TestUtils.getMockPlayer("wgs-movario").use { p ->
+            for (s in listOf(0, Q.AFTER_TEMPLE, Q.FIND_ENTRANCE, Q.CHASM_PUZZLE, Q.BALANCE, Q.STONE_OF_JAS, Q.COMPLETE)) {
+                stage(p, s)
+                WgsChasm.show(p)
+                val there = s in Q.FIND_ENTRANCE..Q.BALANCE
+                for ((id, shown) in shownAs) assertEquals(if (there) shown else id, npcs[id]!!.getShownNPC(p).id, "npc $id at stage $s")
+                assertEquals(if (there) "Rock" else rock.name, rock.getChild(p).name, "the rope's rock at stage $s")
+                if (there) for (npc in npcs.values) {
+                    assertTrue(WgsTalk.answer(p, npc), "${npc.id} talks at stage $s")
+                    p.dialogueInterpreter.close()
+                }
+            }
+        }
+        npcs.values.forEach { it.clear() }
+    }
+
+    /** The cave needs no light source (the light creatures and the tears light it): a little dim, and no insects. */
+    @Test
+    fun the_tears_of_guthix_cave_is_dim_but_never_dark() {
+        val zone = core.game.world.map.zone.impl.DarkZone.tearsOfGuthix()
+        assertFalse(core.game.world.map.zone.impl.DarkZone.isDark(3228, 9527, 2))
+        assertTrue(core.game.world.map.zone.impl.DarkZone.isDark(3226, 9542, 0))
+        TestUtils.getMockPlayer("tog-dim").use { p ->
+            for ((light, overlay) in listOf(null to 97, 33 to 97, 4524 to 97, 4702 to null)) {
+                p.inventory.clear()
+                light?.let { p.inventory.add(Item(it)) }
+                zone.enter(p)
+                assertEquals(overlay, p.interfaceManager.overlay?.id, "the overlay with light $light")
+                zone.updateOverlay(p)
+                assertEquals(overlay, p.interfaceManager.overlay?.id, "the overlay after a change with light $light")
+                zone.leave(p, false)
+                assertEquals(null, p.interfaceManager.overlay)
+            }
         }
     }
 

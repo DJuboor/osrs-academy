@@ -236,8 +236,10 @@ def build_facts(dump):
     for ov in load("object_overrides"):
         x, y, z = (int(v) for v in ov["location"].split(","))
         oid = int(ov["id"])
-        if ov.get("mode") == "add":
-            placed[oid].append([x, y, z])
+        if ov.get("mode") == "add":  # its varbit variants stand there too, as with the map's own
+            for i in {oid, *sc.get(oid, {}).get("children", [])}:
+                if sc.get(i, {}).get("name") not in (None, "null"):
+                    placed[i].append([x, y, z])
         elif [x, y, z] in placed.get(oid, []):
             placed[oid].remove([x, y, z])
     used_on = use_targets(dump)

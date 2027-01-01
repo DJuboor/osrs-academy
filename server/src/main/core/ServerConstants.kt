@@ -455,6 +455,11 @@ class ServerConstants {
          *  a world that doesn't say goes by world.osrs_loot_odds */
         @JvmField
         var OSRS_CRYSTAL_CHEST = false
+
+        /** academy: whether a thief who is caught is stunned for as long as in OSRS (world.osrs_thieving_stuns,
+         *  content.skill.thieving.ThiefStun): 4.8 seconds for most marks; off, 3 */
+        @JvmField
+        var OSRS_THIEVING_STUNS = false
         /** academy: whether the Barrows chest goes by OSRS's reward potential (world.osrs_barrows_chest;
          *  content.minigame.barrows.BarrowsPotential): its runes, bolt racks and rarer loot by the combat levels killed, and
          *  nothing for a player who killed nothing; off, every roll from the whole table */
@@ -484,6 +489,14 @@ class ServerConstants {
          *  engine's, whose drain takes no notice of Agility */
         @JvmField
         var OSRS_RUN_ENERGY = false
+        /** academy: whether the Culinaromancer's Chest sells its gloves at OSRS's prices (world.osrs_glove_prices;
+         *  content.area.lumbridge.CulinomancerShop): 130% of their value, 130,000 coins for the Barrows gloves; off, 2009's 100,000 */
+        @JvmField
+        var OSRS_GLOVE_PRICES = false
+        /** academy: whether the Culinaromancer's Chest waits for Recipe for Disaster's frozen feast, as in OSRS: no shop and no
+         *  bank before (world.rfd_chest_needs_quest); off, its bank is anyone's and 18 quest points open each tier without the quest */
+        @JvmField
+        var RFD_CHEST_NEEDS_QUEST = false
         /** academy: whether every staff power is an administrator's alone (world.admin_only_powers; platform.live.AdminOnly): a
          *  moderator has a crown and a player's rights, and players are shown no commands; off, moderators mute, ban and
          *  teleport to players, and so does every character of a staff login */

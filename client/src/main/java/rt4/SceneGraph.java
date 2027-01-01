@@ -2956,6 +2956,7 @@ public class SceneGraph {
 
 	@OriginalMember(owner = "client!ch", name = "c", descriptor = "(I)V")
 	public static void checkPlaneChange() {
+		AcademyClosedRooms.updateMinimap();
 		if (!allLevelsAreVisible() && centralPlane != Player.plane) {
 			LoginManager.loadRegion(Player.plane, centralZoneY, centralZoneX, PlayerList.self.movementQueueY[0], false, PlayerList.self.movementQueueX[0]);
 		} else if (Player.plane != LightingManager.minimapRenderedPlane && MiniMap.renderMap(Player.plane)) {
@@ -3107,9 +3108,11 @@ public class SceneGraph {
 				}
 			}
 		}
+		AcademyClosedRooms.update(); // academy: in a room closed off in the black, the places beside it are not drawn
 		for (vx = 0; vx < visibility + visibility + 1; vx++) {
 			for (vy = 0; vy < visibility + visibility + 1; vy++) {
-				visibleTiles[vx][vy] = visibilityPoints[vx][vy] || visibilityPoints[vx + 1][vy] || visibilityPoints[vx][vy + 1] || visibilityPoints[vx + 1][vy + 1];
+				visibleTiles[vx][vy] = (visibilityPoints[vx][vy] || visibilityPoints[vx + 1][vy] || visibilityPoints[vx][vy + 1] || visibilityPoints[vx + 1][vy + 1])
+					&& !AcademyClosedRooms.hides(cameraTileX + vx - visibility, cameraTileY + vy - visibility);
 			}
 		}
 		roofGroupMaxHeight = roofMaxHeight;

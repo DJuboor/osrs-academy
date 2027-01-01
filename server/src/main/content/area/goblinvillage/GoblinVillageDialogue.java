@@ -1,5 +1,6 @@
 package content.area.goblinvillage;
 
+import content.quest.recipefordisaster.Guest;
 import core.game.dialogue.DialoguePlugin;
 import core.game.dialogue.FacialExpression;
 import core.game.node.entity.npc.NPC;
@@ -40,6 +41,11 @@ public final class GoblinVillageDialogue extends DialoguePlugin {
 	@Override
 	public boolean open(Object... args) {
 		npc = (NPC) args[0];
+		if (Guest.GOBLINS.inspected(player) && !Guest.GOBLINS.freed(player)) { // Recipe for Disaster: where the generals' cook is
+			interpreter.sendDialogues(player, FacialExpression.HALF_GUILTY, "Hey, I need your help. Wartface and Bentnoze have been", "cursed!");
+			stage = 900;
+			return true;
+		}
 		int rand = RandomFunction.random(5);
 		switch (rand) {
 		case 0:
@@ -73,6 +79,21 @@ public final class GoblinVillageDialogue extends DialoguePlugin {
 	@Override
 	public boolean handle(int interfaceId, int buttonId) {
 		switch (stage) {
+		case 900:
+			interpreter.sendDialogues(npc, FacialExpression.OLD_NORMAL, "What that got to do with me?");
+			stage = 901;
+			break;
+		case 901:
+			interpreter.sendDialogues(player, FacialExpression.HALF_GUILTY, "I need to find a meal they'd both eat.");
+			stage = 902;
+			break;
+		case 902:
+			interpreter.sendDialogues(npc, FacialExpression.OLD_NORMAL, "Me no chef, ask village cook instead.");
+			stage = 903;
+			break;
+		case 903:
+			end();
+			break;
 		case 0:
 			end();
 			npc.getProperties().getCombatPulse().attack(player);

@@ -70,6 +70,8 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             "osrs_random_rewards": False, "osrs_loot_odds": False,
             # and the crystal chest at OSRS's odds (ServerConstants.OSRS_CRYSTAL_CHEST)
             "osrs_crystal_chest": False,
+            # and a caught thief's stun as long as in OSRS (ServerConstants.OSRS_THIEVING_STUNS)
+            "osrs_thieving_stuns": False,
             # and the Barrows chest by OSRS's reward potential (ServerConstants.OSRS_BARROWS_CHEST)
             "osrs_barrows_chest": False,
             # and Barrows totems at RuneScape 3's rate (ServerConstants.AUTHENTIC_BARROWS_TOTEMS)
@@ -80,6 +82,10 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             "hunter_osrs_pace": False,
             # and run energy at OSRS's rates (ServerConstants.OSRS_RUN_ENERGY)
             "osrs_run_energy": False,
+            # and the Culinaromancer's gloves at OSRS's prices (ServerConstants.OSRS_GLOVE_PRICES)
+            "osrs_glove_prices": False,
+            # and his chest closed until the feast freezes (ServerConstants.RFD_CHEST_NEEDS_QUEST)
+            "rfd_chest_needs_quest": False,
             # and whether moderators have no more than their crown (ServerConstants.ADMIN_ONLY_POWERS)
             "admin_only_powers": False,
             # and a level up's jingle at the sound effects volume (ServerConstants.LEVEL_UP_SOUND_EFFECT)

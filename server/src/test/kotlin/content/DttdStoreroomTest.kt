@@ -310,7 +310,7 @@ class DttdStoreroomTest {
         p.skills.setStaticLevel(3, 99); p.skills.setLevel(3, 99); p.skills.lifepoints = 99
         DttdMill.enter(p); TestUtils.advanceTicks(20, false); p.dialogueInterpreter.close(); p.interfaceManager.closeChatbox()
         val s = DttdMill.state(p)!!
-        assertEquals(0, vb(p, DeathToTheDorgeshuun.VB_MILL_GUARDS)); assertTrue(s.guards.all { it.skills.lifepoints == 31 }, "Zanik shoots through the rock")
+        assertEquals(0, vb(p, DeathToTheDorgeshuun.VB_MILL_GUARDS)); assertTrue(s.guards.all { it.skills.lifepoints == 30 }, "Zanik shoots through the rock")
         walk(2005, 5088)
         assertTrue(s.confronted, "Sigmund says nothing at ${p.location}")
         assertTrue(npcs().containsAll(listOf(DttdMill.SIGMUND_WAITING, DttdMill.GUARD)), "${npcs()}")
@@ -335,4 +335,80 @@ class DttdStoreroomTest {
         assertNull(DttdMill.state(p), "not in the tunnel: ${p.location}")
         assertEquals(DttdMill.CORRIDOR, p.location)
     }
+
+    /** Into the cellar and up to Sigmund, his say over: the fight is on. */
+    private fun fight(name: String, x: Int = 2005, y: Int = 5088, act: (Player, DttdMill.State) -> Unit) = at(name, DeathToTheDorgeshuun.MILL, Location.create(3230, 3287, 0)) { p ->
+        p.skills.setStaticLevel(3, 5000); p.skills.setLevel(3, 5000); p.skills.lifepoints = 5000
+        p.skills.setStaticLevel(0, 99); p.skills.setLevel(0, 99); p.skills.setStaticLevel(2, 99); p.skills.setLevel(2, 99)
+        DttdMill.enter(p); TestUtils.advanceTicks(8, false); p.dialogueInterpreter.close(); p.interfaceManager.closeChatbox()
+        val s = DttdMill.state(p)!!
+        Pathfinder.find(p, DttdMill.local(s, Location.create(x, y, 0))).walk(p)
+        var t = 0; while (!s.confronted && t++ < 60) TestUtils.advanceTicks(1, false)
+        TestUtils.advanceTicks(4, false)
+        p.dialogueInterpreter.close(); p.interfaceManager.closeChatbox()
+        DttdMill.unleash(p)
+        act(p, s)
+        DttdMill.cleanup(p)
+    }
+
+    @Test fun sigmund_and_his_guards_attack_at_once_and_zanik_shoots_from_a_distance() = fight("dttd-multi") { p, s ->
+        val zanik = DttdZanik.current(p)!!
+        val fought = HashSet<Any>(); val log = ArrayList<String>(); var shots = 0; var near = 0; var turned = false
+        assertTrue(p.properties.isMultiZone, "single combat")
+        for (i in 0 until 60) {
+            val before = s.nextShot
+            if (i == 30) { assertTrue(s.foes().all { it.properties.combatPulse.getVictim() != null }, "one gave up:\n" + log.last()); p.properties.teleportLocation = DttdMill.local(s, Location.create(2003, 5086, 0)) }
+            TestUtils.advanceTicks(1, false)
+            val foes = s.foes()
+            for (f in foes) if (f.location.withinDistance(p.location, 1) && f.properties.combatPulse.getVictim() === p) fought.add(f)
+            log += "$i z=${millTile(s, zanik.location)} p=${millTile(s, p.location)} " + foes.joinToString { "${it.id}@${millTile(s, it.location)}>${it.properties.combatPulse.getVictim()?.name}" }
+            assertTrue(foes.none { it.location == zanik.location }, "on top of her target:\n" + log.takeLast(4).joinToString("\n"))
+            assertEquals(foes.size, foes.map { it.location }.toSet().size, "one on top of another:\n" + log.takeLast(4).joinToString("\n"))
+            if (foes.any { it is MillGuard && it.properties.combatPulse.getVictim() === zanik }) turned = true
+            if (s.nextShot != before) { shots++; if (foes.any { it.location.withinDistance(zanik.location, 1) && it.properties.combatPulse.getVictim() !== zanik && it == s.guards.firstOrNull { g -> g in foes } }) near++ }
+        }
+        assertTrue(shots >= 6, "$shots shots:\n" + log.joinToString("\n"))
+        assertTrue(near == 0, "$near shots from arm's reach:\n" + log.joinToString("\n"))
+        assertTrue(turned, "no guard turns on her"); assertTrue(zanik.skills.lifepoints in 1..40)
+        assertTrue(fought.size >= 3, "only ${fought.size} of them fight:\n" + log.joinToString("\n"))
+        assertTrue(p.sounds().containsAll(listOf(1081, 2500, 2498, 513)), "${p.sounds()}")
+    }
+
+    @Test fun sigmund_is_struck_with_his_guards_up_cries_out_and_vanishes_with_them() = fight("dttd-sigmund") { p, s ->
+        val sig = s.sigmund!!
+        assertEquals(listOf(390, 388, 4), listOf(sig.properties.attackAnimation.id, sig.properties.defenceAnimation.id, sig.properties.attackSpeed))
+        assertEquals(listOf(45, 45, 24, 60), listOf(0, 2, 1, 3).map { sig.skills.getStaticLevel(it) })
+        val lost = { 60 - sig.skills.lifepoints }
+        p.attack(sig)
+        var t = 0
+        while (sig.id == DttdMill.SIGMUND_MELEE && lost() == 0 && t++ < 20) TestUtils.advanceTicks(1, false)
+        assertEquals(0, lost(), "melee hurts him through his prayer"); assertTrue(s.guards.any { it.isActive })
+        assertTrue(p.properties.combatPulse.getVictim() === sig, "the guards keep you off him, or her shots break your attack off")
+        while (!sig.isInvisible && t++ < 80) { if (t > 24) core.api.impact(sig, 20); TestUtils.advanceTicks(1, false) }
+        assertTrue(200 in p.sounds(), "no teleport: ${p.sounds()}"); assertFalse(512 in p.sounds(), "he dies")
+        TestUtils.advanceTicks(10, false)
+        assertEquals(DeathToTheDorgeshuun.MACHINE, DeathToTheDorgeshuun.stage(p))
+        assertTrue(s.guards.none { it.isActive }, "his guards stay"); assertNull(s.sigmund)
+        // nobody left to shoot: she follows again
+        p.dialogueInterpreter.close(); p.interfaceManager.closeChatbox()
+        Pathfinder.find(p, DttdMill.local(s, Location.create(2016, 5080, 0))).walk(p); TestUtils.advanceTicks(25, false)
+        assertTrue(DttdZanik.current(p)!!.location.withinDistance(p.location, 2), "she does not follow")
+    }
+
+    @Test fun zaniks_bolt_makes_sigmund_cry_out_and_pray_against_missiles() = fight("dttd-bolt") { p, s ->
+        s.guards.forEach { core.api.impact(it, 30) }
+        val sig = s.sigmund!!; var t = 0
+        while (sig.id != DttdMill.SIGMUND_VS_ZANIK && t++ < 30) TestUtils.advanceTicks(1, false)
+        TestUtils.advanceTicks(10, false)
+        assertEquals(DttdMill.SIGMUND_VS_ZANIK, sig.id); assertEquals(3, vb(p, DeathToTheDorgeshuun.VB_MILL_GUARDS))
+        val lp = sig.skills.lifepoints
+        p.attack(sig); t = 0
+        while (sig.skills.lifepoints == lp && t++ < 60) TestUtils.advanceTicks(1, false)
+        assertTrue(sig.skills.lifepoints < lp, "your blade does nothing to him"); assertTrue(513 in p.sounds(), "he makes no sound: ${p.sounds()}")
+        // leave, and all of them stand there again
+        DttdMill.cleanup(p); DttdMill.enter(p); TestUtils.advanceTicks(4, false)
+        assertEquals(3, DttdMill.state(p)!!.guards.size); assertEquals(0, vb(p, DeathToTheDorgeshuun.VB_MILL_GUARDS)); assertEquals(60, DttdMill.state(p)!!.sigmund!!.skills.lifepoints)
+    }
+
+    private fun millTile(s: DttdMill.State, l: Location) = "${l.x - s.base.x + 1984},${l.y - s.base.y + 5056}"
 }

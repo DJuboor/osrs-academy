@@ -1,6 +1,7 @@
 package content.area.lumbridge
 
 import content.quest.recipefordisaster.RecipeForDisaster
+import core.ServerConstants
 import core.api.*
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -44,10 +45,11 @@ class CulinomancerShop : LoginListener, TickListener {
         //Retrieve a player's shop - should generate the shop if it does not exist.
         /**
          * academy: the chest's tier, 1..10. Recipe for Disaster's progress (the Cook's part, each freed guest, the
-         * Culinaromancer) once the Cook's part is done; before that the old fallback of one tier per 18 quest points.
+         * Culinaromancer) once the Cook's part is done; before that the old fallback of one tier per 18 quest points, or none
+         * where the chest needs the quest (world.rfd_chest_needs_quest).
          */
         fun tier(player: Player): Int =
-            if (RecipeForDisaster.chestUnlocked(player)) RecipeForDisaster.chestTier(player) else player.questRepository.points / 18
+            if (RecipeForDisaster.chestUnlocked(player) || ServerConstants.RFD_CHEST_NEEDS_QUEST) RecipeForDisaster.chestTier(player) else player.questRepository.points / 18
 
         fun getShop(player: Player, food: Boolean): Shop {
             val uid = player.details.uid
@@ -63,7 +65,7 @@ class CulinomancerShop : LoginListener, TickListener {
                 foodShops[uid] = shop
                 shop
             } else {
-                val shop = gearShops[uid] ?: Shop("Culinomancer's Chest Tier $tier", generateGearStock(tier), false)
+                val shop = gearShops[uid] ?: Shop("Culinomancer's Chest Tier $tier", generateGearStock(tier), false).also { it.ownPrices = glovePrices() }
                 gearShops[uid] = shop
                 shop
             }
@@ -92,9 +94,17 @@ class CulinomancerShop : LoginListener, TickListener {
                 stock[i].amount = 30
                 stock[i + 10].amount = 5
             }
-            stock[9].amount = 1
-            return stock
+            return stock // academy: the Barrows gloves come with the tenth tier, as each pair with its own; one was for sale from the first
         }
+
+        /**
+         * academy: with world.osrs_glove_prices, the ten pairs at OSRS's prices: its chest asks 130% of an item's value, and its
+         * gloves restock every tick, so the price never climbs. 65 coins for the first pair, 130,000 for the dragon and the
+         * Barrows gloves. Off, 2009's: the value itself, and more as the stock falls.
+         */
+        private fun glovePrices(): Map<Int, Int> =
+            if (!ServerConstants.OSRS_GLOVE_PRICES) emptyMap()
+            else gearStock.take(10).associateWith { itemDefinition(it).cost * 130 / 100 }
 
         //Default gear shop stock
         private val gearStock = arrayOf(

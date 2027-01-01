@@ -15,6 +15,7 @@ import core.api.openDialogue
 import core.api.removeItem
 import core.api.setAttribute
 import core.api.setQuestStage
+import core.api.utils.PlayerCamera
 import core.game.dialogue.ChatAnim
 import core.game.dialogue.DialogueLabeller
 import core.game.dialogue.DialogueOption
@@ -35,6 +36,7 @@ class JunaDialogue : InteractionListener {
     override fun defineListeners() {
         // Juna is a scenery.
         on(Scenery.JUNA_31302, SCENERY, "talk-to") { player, _ ->
+            if (inCave(player)) { openDialogue(player, JunaInCaveDialogue(false), NPC(NPCs.JUNA_2023)); return@on true }
             if (content.quest.whileguthixsleeps.WgsTalk.answer(player, NPC(NPCs.JUNA_2023))) return@on true // academy: While Guthix Sleeps
             if (content.quest.deathtothedorgeshuun.DttdJuna.talk(player)) return@on true // academy: Death to the Dorgeshuun
             openDialogue(player, JunaDialogueFile(false), NPC(NPCs.JUNA_2023))
@@ -42,15 +44,35 @@ class JunaDialogue : InteractionListener {
         }
         // This is quest varbit 451 controlled. When it is set to 2, JUNA changes in ID
         on(Scenery.JUNA_31303, SCENERY, "talk-to") { player, node ->
+            if (inCave(player)) { openDialogue(player, JunaInCaveDialogue(false), NPC(NPCs.JUNA_2023)); return@on true }
             if (content.quest.whileguthixsleeps.WgsTalk.answer(player, NPC(NPCs.JUNA_2023))) return@on true // academy: While Guthix Sleeps
             if (content.quest.deathtothedorgeshuun.DttdJuna.talk(player)) return@on true // academy: Death to the Dorgeshuun
             openDialogue(player, JunaDialogueFile(false), NPC(NPCs.JUNA_2023))
             return@on true
         }
         on(Scenery.JUNA_31303, SCENERY, "tell-story") { player, _ ->
+            if (inCave(player)) { openDialogue(player, JunaInCaveDialogue(true), NPC(NPCs.JUNA_2023)); return@on true }
             openDialogue(player, JunaDialogueFile(true), NPC(NPCs.JUNA_2023))
             return@on true
         }
+    }
+
+    private fun inCave(player: Player) = getAttribute(player, TearsOfGuthixMinigame.attributeInCave, false)
+}
+
+/** Juna to a player collecting tears behind her (OSRS's words; the time runs on meanwhile). */
+class JunaInCaveDialogue(private val story: Boolean) : DialogueLabeller() {
+    override fun addConversation() {
+        exec { player, _ -> loadLabel(player, if (story) "story" else "talk") }
+        label("story")
+            npc(ChatAnim.OLD_NORMAL, "If you wish to tell me more stories, come out here first.")
+            goto("end")
+        label("talk")
+            npc(ChatAnim.OLD_NORMAL, "I will not permit you to be in the cave for long. Collect as many tears as you can.")
+            options(DialogueOption("end", "Okay."), DialogueOption("leave", "I want to get out now."))
+        label("leave")
+            exec { player, _ -> if (getAttribute(player, TearsOfGuthixMinigame.attributeInCave, false)) TearsOfGuthixMinigame.endGame(player) }
+        label("end")
     }
 }
 
@@ -102,9 +124,14 @@ class JunaDialogueFile(val fastStory: Boolean) : DialogueLabeller() {
         label("quest_start")
             npc(ChatAnim.OLD_NORMAL, "Your stories have entertained me. I will let you into the cave for a short time.")
             npc(ChatAnim.OLD_NORMAL, "But first you will need to make a bowl in which to collect the tears.")
-            // TODO: The camera pans south to the part of the cave containing guthix-infused rocks. -Oven
-            npc(ChatAnim.OLD_NORMAL, "There is a cave on the south side of the chasm that is similarly infused with the power of Guthix. The stone in that cave is the only substance that can catch the Tears of Guthix.")
-            npc(ChatAnim.OLD_NORMAL, "Mine some stone from that cave, make it into a bowl, and bring it to me, and then I will let you catch the Tears.")
+            exec { player, _ -> showRocks(player) }
+            npc(ChatAnim.OLD_NORMAL, "There is a cave on the south side of the chasm that is similarly infused with the power of Guthix. The stone in that cave is the only substance that can catch the Tears of Guthix.", unclosable = true)
+            npc(ChatAnim.OLD_NORMAL, "Mine some stone from that cave, make it into a bowl, and bring it to me, and then I will let you catch the Tears.", unclosable = true)
+            exec { player, _ ->
+                PlayerCamera(player).reset()
+                player.removeAttribute("close_c_") // the line may close again (Component.setUnclosable), and does: nothing follows it
+                player.interfaceManager.chatbox?.closeEvent = null
+            }
             exec { player, _ ->
                 if (getQuestStage(player, Quests.TEARS_OF_GUTHIX) == 0) {
                     setQuestStage(player, Quests.TEARS_OF_GUTHIX, 1)
@@ -255,6 +282,13 @@ class JunaDialogueFile(val fastStory: Boolean) : DialogueLabeller() {
     }
 
     companion object JunaStories {
+
+        /** The camera pans south, to the cave with the rocks Guthix's power is in. */
+        private fun showRocks(player: Player) {
+            val camera = PlayerCamera(player)
+            camera.panTo(3232, 9508, 900, 20)
+            camera.rotateTo(3222, 9494, 200, 20)
+        }
 
         internal const val ATTRIBUTE_JUNA_DIALOGUE = "juna-dialogue"
 
