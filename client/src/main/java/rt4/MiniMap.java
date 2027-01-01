@@ -118,6 +118,10 @@ public class MiniMap {
 			for (i = 1; i < 103; i++) {
 				pixelOffset = 4 * 512 * (103 - i) + 24628;
 				for (j = 1; j < 103; j++) {
+					if (AcademyClosedRooms.hides(j, i)) { // academy: black, as in the world
+						pixelOffset += 4;
+						continue;
+					}
 					if ((SceneGraph.renderFlags[plane][j][i] & 0x18) == 0) {
 						renderTile(pixelData, pixelOffset, plane, j, i);
 					}
@@ -131,7 +135,7 @@ public class MiniMap {
 			for (i = 0; i < 104; i++) {
 				for (pixelOffset = 0; pixelOffset < 104; pixelOffset++) {
 					@Pc(169) long groundDecorKey = SceneGraph.getGroundDecorKey(Player.plane, i + 0, pixelOffset);
-					if (groundDecorKey != 0L) {
+					if (groundDecorKey != 0L && !AcademyClosedRooms.hides(i, pixelOffset)) {
 						@Pc(184) LocType locType = LocTypeList.get((int) (groundDecorKey >>> 32) & Integer.MAX_VALUE);
 						@Pc(187) int mapFunction = locType.mapfunction;
 						@Pc(194) int adjustedX;
@@ -181,6 +185,9 @@ public class MiniMap {
 		pixelCount = (int) (Math.random() * 20.0D) + 238 - 10 << 16;
 		for (i = 1; i < 103; i++) {
 			for (pixelOffset = 1; pixelOffset < 103; pixelOffset++) {
+				if (AcademyClosedRooms.hides(pixelOffset, i)) {
+					continue;
+				}
 				if ((SceneGraph.renderFlags[plane][pixelOffset][i] & 0x18) == 0 && !renderMapTileFeatures(pixelOffset, fogColor, i, pixelCount, plane)) {
 					if (GlRenderer.enabled) {
 						SoftwareRaster.pixels = null;
