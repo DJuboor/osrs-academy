@@ -217,10 +217,10 @@ public final class TreasureTrailManager implements LoginListener, PersistPlayer 
 	}
 
 	/**
-	 * academy: the drop tables' clue slots of the levels the player has a clue of, which a table leaves out for them.
+	 * academy: the drop tables' clue slots of the levels the player has no room for another scroll box of, which a table leaves out for them.
 	 */
 	public int[] heldSlots() {
-		return java.util.stream.IntStream.range(0, trails.length).filter(i -> hasClue(ClueLevel.values()[i]))
+		return java.util.stream.IntStream.range(0, trails.length).filter(i -> player == null || ScrollBoxes.room(player, ClueLevel.values()[i]) == 0)
 			.map(i -> core.api.utils.WeightBasedTable.Companion.getCLUE_SCROLL_SLOTS()[i]).toArray();
 	}
 

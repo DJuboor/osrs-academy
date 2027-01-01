@@ -1034,10 +1034,11 @@ object TroubleBrewing {
         else -> 1000
     }
 
-    /** Jimmy's maps: 5000 pieces of eight for a medium clue scroll. */
+    /** Jimmy's maps: 5000 pieces of eight for a medium scroll box. */
     fun buyMap(p: Player): Boolean {
+        if (content.clue.ScrollBoxes.room(p, content.clue.ClueLevel.MEDIUM) == 0) { sendMessage(p, "You can't take any more of that tier of scroll box."); return true }
         if (!removeItem(p, Item(PIECES_OF_EIGHT, 5000))) return false
-        addItemOrDrop(p, content.clue.ClueScrollPlugin.getClue(content.clue.ClueLevel.MEDIUM).id)
+        addItemOrDrop(p, content.clue.ScrollBoxes.box(content.clue.ClueLevel.MEDIUM).id)
         return true
     }
 }
