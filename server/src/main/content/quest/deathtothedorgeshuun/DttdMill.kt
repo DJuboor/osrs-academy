@@ -16,27 +16,34 @@ import core.game.dialogue.DialogueOption
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
+import core.game.node.entity.impl.PulseType
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
 import core.game.world.map.build.DynamicRegion
+import core.game.world.map.path.Pathfinder
 import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneRestriction
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import org.rs09.consts.Sounds
 import core.tools.RandomFunction
+import kotlin.math.abs
 
 /**
- * The cellar under the water mill (stages 10 to 12), in a copy for each player: Sigmund, three senior guards and the
- * drilling machine. Sigmund prays against whatever hit him last, and against missiles while Zanik shoots at him, so
- * melee and magic win; at half his life he keeps protect from missiles for good. He escapes by ring of life. The
- * copy's south end leads into the real tunnel to the mines.
+ * The cellar under the water mill (stages 10 to 12), in a copy for each player: Sigmund, three guards and the drilling
+ * machine. All four set on you at once, and only Sigmund has to fall. He prays against whatever hit him last, and against
+ * missiles for good once the guards are down and Zanik shoots at him, so melee and magic win. He escapes by
+ * ring of life. The copy's south end leads into the real tunnel to the mines.
+ *
+ * Multicombat: no source says so in words. In the wikis' pictures of the fight a guard is fought by you and
+ * Zanik at once with Sigmund beside him, the guides have all of them attack you together and have you line the guards up,
+ * and OSRS lets you go for Sigmund while his guards are on you, which single combat would refuse.
  */
 object DttdMill {
     const val REGION = 8015
@@ -65,12 +72,16 @@ object DttdMill {
 
     class State(val base: Location) {
         var sigmund: SigmundNPC? = null
+        var zanik: NPC? = null
         val guards = ArrayList<NPC>()
         /** Sigmund has seen you, and the fight is on. */
         var confronted = false
         /** You have been down here before, and he has had his say. */
         var returning = false
         var warnedSouth = false
+        /** The tick Zanik's crossbow is ready again. */
+        var nextShot = 0
+        fun foes(): List<NPC> = (guards + listOfNotNull(sigmund)).filter { it.isActive && it.skills.lifepoints > 0 }
     }
 
     fun state(player: Player): State? = getAttribute<State?>(player, ATTR, null)
@@ -82,7 +93,8 @@ object DttdMill {
         val region = DynamicRegion.create(REGION)
         val s = State(region.baseLocation)
         setAttribute(player, ATTR, s)
-        registerMapZone(MillZone(), getRegionBorders(region.id))
+        registerMapZone(MillZone(s), getRegionBorders(region.id))
+        region.toggleMulticombat()
         registerLogoutListener(player, LOGOUT_KEY) { p -> p.location = TRAPDOOR_OUTSIDE; cleanup(p) }
         // with no guard down yet he has his say (again): before 2027 the cellar stood empty, and some came this far without meeting him
         val returning = stage(player) > SIGMUND || vb(player, VB_MILL_GUARDS) > 0
@@ -91,24 +103,20 @@ object DttdMill {
         teleport(player, local(s, ARRIVAL))
         val zanik = DttdZanik.summon(player, DttdZanik.FOLLOWER_SHOWDOWN, local(s, ARRIVAL).transform(-1, 0, 0))
         if (stage(player) == SIGMUND) {
+            setVb(player, VB_MILL_GUARDS, 0) // leave, or die, and all of them stand here again
             val sig = SigmundNPC(SIGMUND_WAITING, local(s, SIGMUND_SPOT), player)
             sig.init()
             s.sigmund = sig
             setVb(player, VB_SIGMUND_PRESENT, 1)
-            for (i in vb(player, VB_MILL_GUARDS) until 3) {
+            for (i in 0 until 3) {
                 val g = MillGuard(local(s, GUARD_SPOTS[i]), player)
                 g.init()
                 s.guards.add(g)
             }
         }
         if (stage(player) >= TUNNEL) breakMachine(s, instant = true)
-        GameWorld.Pulser.submit(object : Pulse(4) {
-            override fun pulse(): Boolean {
-                if (state(player) !== s || !player.isActive) return true
-                zanikShoots(player, s)
-                return false
-            }
-        })
+        s.zanik = zanik
+        zanik.battle = { zanikFights(player, s, zanik) }
         s.returning = returning
         runTask(player, 2) {
             if (!returning) openDialogue(player, MillTalk(player.username, "arrive"), zanik)
@@ -137,36 +145,95 @@ object DttdMill {
         openDialogue(player, MillTalk(player.username, "confront"), s.sigmund ?: return)
     }
 
-    /** The guards are set on you once Sigmund has spoken. */
+    /** Sigmund and the guards are set on you once he has spoken. */
     fun unleash(player: Player) {
         val s = state(player) ?: return
         s.guards.filter { it.isActive }.forEach { it.attack(player) }
-        if (s.guards.none { it.isActive }) s.sigmund?.fight()
+        s.sigmund?.fight()
     }
 
     fun guardDown(player: Player) {
         val s = state(player) ?: return
+        if (s.sigmund == null) return // he is gone, and they with him
         setVb(player, VB_MILL_GUARDS, minOf(3, vb(player, VB_MILL_GUARDS) + 1))
-        if (vb(player, VB_MILL_GUARDS) >= 3) s.sigmund?.fight()
     }
 
-    /** Zanik shoots a guard fighting you, or Sigmund once he fights. */
-    private fun zanikShoots(player: Player, s: State) {
-        val zanik = DttdZanik.current(player) ?: return
-        if (!s.confronted || stage(player) != SIGMUND) return
-        val target: NPC = s.guards.firstOrNull { it.isActive && it.skills.lifepoints > 0 } ?: s.sigmund?.takeIf { it.fighting } ?: return
-        if (!zanik.location.withinDistance(target.location, 10) || !core.game.node.entity.combat.CombatSwingHandler.isProjectileClipped(zanik, target, false)) return // not through the rock
-        zanik.faceLocation(target.location)
+    /**
+     * Zanik's part, a tick at a time: the guards first, then Sigmund. She picks a tile with a clear shot, out of arm's
+     * reach and nobody's but hers, keeps to it while the shot stays clear, and follows you again when there is nobody
+     * left to shoot. A guard at her own throat she shoots where she stands. False when there is nothing for her to do.
+     */
+    private fun zanikFights(player: Player, s: State, zanik: ZanikFollower): Boolean {
+        if (state(player) !== s || !s.confronted || stage(player) != SIGMUND) return false
+        if (s.sigmund?.fighting != true || !player.location.withinDistance(zanik.location, 14)) return false
+        val foes = s.foes()
+        val target = s.guards.firstOrNull { it in foes } ?: s.sigmund?.takeIf { it in foes } ?: return false
+        zanik.pulseManager.clear(PulseType.STANDARD) // the walk after you
+        if (zanik.walkingQueue.isMoving) return true
+        val cornered = target.properties.combatPulse.getVictim() === zanik
+        if (!shootsFrom(zanik.location, target, foes, if (cornered) 1 else 2)) {
+            val to = stand(player, zanik, target, foes)
+            if (to != null) { forceWalk(zanik, to, "smart"); return true }
+            if (!shootsFrom(zanik.location, target, foes, 1)) return false // no clear shot to be had: after you, till there is
+        }
+        zanik.face(target)
+        if (GameWorld.ticks < s.nextShot) return true
+        s.nextShot = GameWorld.ticks + SHOOT_SPEED
         animate(zanik, Animation(SHOOT_ANIM))
-        DttdStoreroom.bolt(zanik, target, SHOOT_RELEASE)
+        val lands = DttdStoreroom.bolt(zanik, target, SHOOT_RELEASE)
+        later(lands / 30 + 1) { if (state(player) === s && target in s.foes()) shotByZanik(player, zanik, target) }
+        return true
+    }
+
+    /** Not runTask: on the player it would end their own attack. */
+    fun later(ticks: Int, act: () -> Unit) = GameWorld.Pulser.submit(object : Pulse(ticks) {
+        override fun pulse(): Boolean { act(); return true }
+    })
+
+    private fun shootsFrom(at: Location, target: NPC, foes: List<NPC>, reach: Int): Boolean =
+        gap(at, target.location) in reach..SHOOT_RANGE && foes.none { it.location == at } && clearShot(at, target.location)
+
+    private fun gap(a: Location, b: Location) = maxOf(abs(a.x - b.x), abs(a.y - b.y))
+    private fun clearShot(from: Location, to: Location) =
+        Pathfinder.PROJECTILE.find(from, 1, to, 1, 1, 0, 0, 0, false, RegionManager::getClippingFlag).isSuccessful
+
+    /** The nearest tile to shoot [target] from, two tiles off everyone who fights, and rather three. */
+    private fun stand(player: Player, zanik: NPC, target: NPC, foes: List<NPC>): Location? {
+        val at = zanik.location
+        return (-6..6).flatMap { x -> (-6..6).map { y -> at.transform(x, y, 0) } }
+            .filter { it != player.location && it != at && RegionManager.isTeleportPermitted(it) && shootsFrom(it, target, foes, 2) }
+            .map { it to foes.minOf { f -> gap(it, f.location) } }.filter { it.second >= 2 }
+            .sortedBy { (to, room) -> to.getDistance(at) + if (room >= 3) 0 else 3 }.take(12)
+            .firstOrNull { (to, _) ->
+                val path = Pathfinder.find(zanik, to)
+                path.isSuccessful && !path.isMoveNear && !crosses(at, path, foes)
+            }?.first
+    }
+
+    /** Whether a walk from [from] goes over a tile one of [foes] stands on. */
+    private fun crosses(from: Location, path: core.game.world.map.path.Path, foes: List<NPC>): Boolean {
+        var x = from.x; var y = from.y
+        for (p in path.points) while (x != p.x || y != p.y) {
+            x += p.x.compareTo(x); y += p.y.compareTo(y)
+            if (foes.any { it.location.x == x && it.location.y == y }) return true
+        }
+        return false
+    }
+
+    /** Her bolt lands: what is hit cries out and flinches. A guard you are not fighting turns on her. */
+    private fun shotByZanik(player: Player, zanik: ZanikFollower, target: NPC) {
+        val hit = if (target is SigmundNPC && target.praysMissiles()) 0 else RandomFunction.random(0, 7)
+        animate(target, target.properties.defenceAnimation)
+        if (hit > 0) target.getAudio(1)?.let { playGlobalAudio(target.location, it.id) }
+        impact(target, hit)
         if (target is SigmundNPC) target.shotByZanik()
-        else impact(target, RandomFunction.random(0, 7))
+        else if (target is MillGuard && GameWorld.ticks - target.struck > 8 && target.properties.combatPulse.getVictim() !== zanik) target.attack(zanik)
     }
 
     fun sigmundDown(player: Player) {
         val s = state(player) ?: return
-        s.sigmund?.let { sendGraphics(Graphics(VANISH_GFX), it.location) }
         s.sigmund = null
+        s.guards.forEach { it.clear() } // his guards go with him
         setVb(player, VB_SIGMUND_PRESENT, 0)
         DeathToTheDorgeshuun.setStage(player, MACHINE)
         openDialogue(player, MillTalk(player.username, "defeated"), DttdZanik.current(player) ?: return)
@@ -258,6 +325,8 @@ object DttdMill {
     const val SMASH_ANIM = 401
     const val SHOOT_ANIM = 5998 // dttd_zanik_firing_crossbow (drawn already, where the store rooms' draws it)
     const val SHOOT_RELEASE = 41 // the cycle it kicks back
+    const val SHOOT_SPEED = 4
+    const val SHOOT_RANGE = 8
     const val VANISH_GFX = 691 // dttd_sigmund_vanish
     const val SMOKE_GFX = 700 // dttd_drill_machine_smashing_smoke
     const val PART_GFX = 701 // to 703, dttd_drill_machine_broken_parts_proj_1 to 3
@@ -272,19 +341,6 @@ class SigmundNPC(id: Int, location: Location, val owner: Player) : NPC(id, locat
         isRespawn = false
     }
 
-    private fun stats() {
-        for ((skill, level) in listOf(Skills.ATTACK to 47, Skills.STRENGTH to 47, Skills.DEFENCE to 50, Skills.HITPOINTS to 60, Skills.MAGIC to 1, Skills.RANGE to 1)) {
-            skills.setStaticLevel(skill, level)
-            skills.setLevel(skill, level)
-        }
-    }
-
-    override fun init() {
-        super.init()
-        stats()
-        skills.lifepoints = 60
-    }
-
     fun fight() {
         if (fighting || !isActive) return
         fighting = true
@@ -292,16 +348,19 @@ class SigmundNPC(id: Int, location: Location, val owner: Player) : NPC(id, locat
         attack(owner)
     }
 
+    /** Nor does he give up, though his guards stand in his way. */
+    override fun tick() {
+        super.tick()
+        if (fighting && isActive && properties.combatPulse.getVictim() == null && skills.lifepoints > 0) attack(owner)
+    }
+
     private fun pray(id: Int, chat: String?) {
         if (this.id == id) return
-        val lp = skills.lifepoints
-        transform(id)
-        stats()
-        skills.lifepoints = lp
+        transformWithHpCarryover(id)
         if (chat != null) sendChat(this, chat)
     }
 
-    private fun secondPhase() = skills.lifepoints <= 30
+    fun praysMissiles() = id == DttdMill.SIGMUND_RANGED || id == DttdMill.SIGMUND_VS_ZANIK
 
     fun shotByZanik() {
         if (!fighting) return
@@ -319,12 +378,19 @@ class SigmundNPC(id: Int, location: Location, val owner: Player) : NPC(id, locat
             else -> CombatStyle.RANGE
         }
         if (style == protects) { state.neutralizeHits(); return }
-        if (secondPhase()) return
+        if (id == DttdMill.SIGMUND_VS_ZANIK) return // out of spite for her he prays against nothing else from then on
         when (style) {
             CombatStyle.MELEE -> pray(DttdMill.SIGMUND_MELEE, "Saradomin protect me from melee!")
             CombatStyle.MAGIC -> pray(DttdMill.SIGMUND_MAGIC, "Saradomin protect me from magic!")
             CombatStyle.RANGE -> pray(DttdMill.SIGMUND_RANGED, "Saradomin protect me from ranged!")
         }
+    }
+
+    /** The ring of life takes him: no fall and no cry, his own puff of light with the sound of a teleport (his config's third). */
+    override fun commenceDeath(killer: Entity?) {
+        super.commenceDeath(killer)
+        sendGraphics(Graphics(DttdMill.VANISH_GFX), location)
+        DttdMill.later(1) { isInvisible = true }
     }
 
     override fun finalizeDeath(killer: Entity?) {
@@ -334,17 +400,27 @@ class SigmundNPC(id: Int, location: Location, val owner: Player) : NPC(id, locat
     }
 }
 
-/** A senior guard in the cellar. */
+/** A guard in the cellar. */
 class MillGuard(location: Location, val owner: Player) : NPC(DttdMill.GUARD, location) {
+    /** The tick you last struck at him: a guard you leave alone goes for Zanik when she shoots him. */
+    var struck = -100
+
     init {
         isWalks = false
         isRespawn = false
     }
 
-    override fun init() {
-        super.init()
-        for (skill in intArrayOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE)) { skills.setStaticLevel(skill, 22); skills.setLevel(skill, 22) }
-        skills.setStaticLevel(Skills.HITPOINTS, 31); skills.setLevel(Skills.HITPOINTS, 31); skills.lifepoints = 31
+    /** He does not give up, though the others stand in his way. */
+    override fun tick() {
+        super.tick()
+        if (isActive && DttdMill.state(owner)?.let { it.sigmund?.fighting == true } == true && properties.combatPulse.getVictim() == null && skills.lifepoints > 0) attack(owner)
+    }
+
+    override fun checkImpact(state: BattleState) {
+        super.checkImpact(state)
+        if (state.attacker !is Player) return
+        struck = GameWorld.ticks
+        if (properties.combatPulse.getVictim() !== state.attacker) attack(state.attacker)
     }
 
     override fun finalizeDeath(killer: Entity?) {
@@ -389,9 +465,15 @@ class MillTalk(val n: String, val start: String) : DialogueLabeller() {
     }
 }
 
-class MillZone : MapZone("Water mill cellar", true, ZoneRestriction.CANNON, ZoneRestriction.RANDOM_EVENTS, ZoneRestriction.FOLLOWERS) {
+class MillZone(val s: DttdMill.State) : MapZone("Water mill cellar", true, ZoneRestriction.CANNON, ZoneRestriction.RANDOM_EVENTS, ZoneRestriction.FOLLOWERS) {
     override fun locationUpdate(e: Entity, last: Location?) { // null for an NPC's first step: not allowed for, it threw as Zanik was summoned in, and the cellar stood empty
         if (e is Player) DttdMill.step(e)
+    }
+
+    /** Sigmund, his guards and Zanik walk through nobody: not each other, and not her. */
+    override fun move(e: Entity, from: Location, to: Location): Boolean = when {
+        !s.confronted || e !is SigmundNPC && e !is MillGuard && e !== s.zanik -> true
+        else -> s.foes().none { it !== e && it.location == to } && s.zanik?.takeIf { it !== e && it.isActive }?.location != to
     }
 
     override fun leave(e: Entity, logout: Boolean): Boolean {

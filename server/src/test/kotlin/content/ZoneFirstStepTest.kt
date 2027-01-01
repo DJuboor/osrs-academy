@@ -27,7 +27,7 @@ class ZoneFirstStepTest {
     init { TestUtils.preTestSetup() }
 
     @Test fun a_zone_takes_an_npc_s_first_step() {
-        val zones = listOf<MapZone>(MillZone(), DreamFightZone, BrainZones(), CabinFeverBattle.BattleZone, JadeVineMaze.MazeZone,
+        val zones = listOf<MapZone>(MillZone(content.quest.deathtothedorgeshuun.DttdMill.State(Location.create(0, 0, 0))), DreamFightZone, BrainZones(), CabinFeverBattle.BattleZone, JadeVineMaze.MazeZone,
             JadeVineFight.FightZone, ArravListeners.BaseZone)
         val npc = NPC.create(1, Location.create(3222, 3222, 0))
         val threw = zones.filter { z -> runCatching { z.locationUpdate(npc, null) }.isFailure }.map { it.javaClass.simpleName }

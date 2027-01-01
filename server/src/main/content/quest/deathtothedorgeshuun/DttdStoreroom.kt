@@ -390,10 +390,11 @@ object DttdStoreroom {
     }
 
     /** Her bolt and its sound, let go [release] client cycles into the animation played with it. */
-    fun bolt(zanik: NPC, target: NPC, release: Int) {
+    fun bolt(zanik: NPC, target: NPC, release: Int): Int {
         val flight = 5 * zanik.location.getDistance(target.location).toInt()
         core.game.node.entity.impl.Projectile.create(zanik, target, BOLT, 25, 30, release, release + 5 + flight).send()
         playGlobalAudio(zanik.location, Sounds.DTTD_BONE_CROSSBOW_1081, release)
+        return release + 5 + flight
     }
 
     /** "Now!": Zanik steps into the corridor and shoots if the patrolling guard has his back to her. */
