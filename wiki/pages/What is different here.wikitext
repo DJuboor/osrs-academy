@@ -61,7 +61,7 @@ What the world's owner chose, and how it stands here:
 * '''[[Dungeoneering]]'s start room:''' ⟦when dg_start_one_set⟧its tables hold the floor's weapons and armour, one set for the whole party from complexity 4, and none are in your pack.⟦else⟧you arrive with armour and a weapon at the low complexities, and the tables hold more for each member.⟦end⟧
 * '''Level-up jingles:''' they play at the sound effects volume, so you hear them with the music off.
 * '''Moderators:''' ⟦when admin_only_powers⟧a crown and no powers. Only administrators have staff powers.⟦else⟧they can mute, kick and ban. See [[Rules]].⟦end⟧
-* '''Early game bosses:''' ⟦when early_bosses⟧six of Old School RuneScape's are here: [[Brutus]], [[Obor]] and [[Bryophyta]], and in the Wilderness the [[Crazy archaeologist]], the [[Chaos Fanatic]] and [[Scorpia]].⟦else⟧Old School RuneScape's Brutus, Obor, Bryophyta and lesser Wilderness bosses aren't here.⟦end⟧
+* '''Early game bosses:''' six of Old School RuneScape's are here: [[Brutus]], [[Obor]] and [[Bryophyta]], and in the Wilderness the [[Crazy archaeologist]], the [[Chaos Fanatic]] and [[Scorpia]].
 
 == The client ==
 The [[Game client|game client]] draws the 2009 game with Old School RuneScape's layout, orbs and menus, has RuneLite's [[Plugins|plugins]] built in ([[Quest Helper]] and a clue solver among them), and runs in a browser and on a phone: see [[Ways to play]].
