@@ -35,6 +35,7 @@ public final class ItemStatChanges
 	}
 
 	public static final int HOLY_WRENCH = 6714;
+	private static final int ROCKTAIL = 16529;
 
 	private static final Map<Integer, Effect> effects = new HashMap<>();
 
@@ -85,10 +86,10 @@ public final class ItemStatChanges
 		}
 	}
 
-	/** Whether the item heals past the maximum hitpoints by what it heals (the brew), as a boost does. */
-	public static boolean overheals(int itemId)
+	/** How far past the maximum hitpoints the item heals: all it heals (the brew), 10 (rocktail), or 0. */
+	public static int overheal(int itemId, int heal)
 	{
-		return effects.get(itemId) instanceof Brew;
+		return effects.get(itemId) instanceof Brew ? heal : itemId == ROCKTAIL ? 10 : 0;
 	}
 
 	// PrayerEffect: of the real prayer level, a holy wrench adding 2%
@@ -204,6 +205,9 @@ public final class ItemStatChanges
 		add(food(20), 385); // SHARK
 		add(food(21), 397); // SEA_TURTLE
 		add(food(22), 391); // MANTA_RAY
+		add(food(20), 16526); // CAVEFISH
+		add(food(23), ROCKTAIL);
+		add(food(9), 16747); // T_BONE_STEAK
 		add(food(3), 3151); // KARAMBWANJI
 		add(food(20), 7579); // STUFFED_SNAKE
 		add(food(1), 13433); // CRAYFISH
