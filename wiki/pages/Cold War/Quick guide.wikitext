@@ -297,7 +297,7 @@ The steps follow the player's actual state: each applies when its condition hold
             "x": 2654,
             "y": 3985,
             "z": 1,
-            "loc": "loc/boat"
+            "loc": "loc/boat-travel"
           },
           "action": {
             "option": "Travel"

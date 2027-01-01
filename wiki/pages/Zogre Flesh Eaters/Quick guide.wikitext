@@ -730,7 +730,7 @@ The steps follow the player's actual state: each applies when its condition hold
         "x": 2442,
         "y": 9459,
         "z": 2,
-        "loc": "loc/skeleton-jiggig"
+        "loc": "loc/skeleton-search"
       },
       "action": {
         "option": "Search"
@@ -856,7 +856,7 @@ The steps follow the player's actual state: each applies when its condition hold
         "x": 2442,
         "y": 9459,
         "z": 2,
-        "loc": "loc/skeleton-jiggig"
+        "loc": "loc/skeleton-search"
       },
       "action": {
         "option": "Search"
