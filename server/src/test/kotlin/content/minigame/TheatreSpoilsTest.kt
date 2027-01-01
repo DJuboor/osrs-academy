@@ -75,6 +75,14 @@ class TheatreSpoilsTest {
             assertEquals(way, Theatre.way(Location(x, y), door), "from $x $y")
     }
 
+    /** A passage is a box nobody sees: all but clear (253), since clients keep what is wholly clear (255) from the mouse. */
+    @Test fun aPassageCanBeClicked() {
+        val def = core.cache.def.impl.SceneryDefinition.forId(Theatre.PASSAGE)
+        assertEquals(listOf("Enter", "Quick-Enter"), def.options.take(2))
+        val model = core.cache.Cache.getIndexes()[7].getFileData(def.modelIds.single(), 0).toList()
+        assertTrue(model.windowed(12).any { faces -> faces.all { it == 253.toByte() } }, "its twelve faces")
+    }
+
     @Test fun theSkeletonHoldsOneDawnbringerAndTheDoorLeadsOn() = beaten("spoil-staff", Xarpus.PLACE, Mode.ENTRY) { p, r ->
         p.location = r.local(34, 40)
         for ((x, y) in listOf(35 to 45, 33 to 48)) assertTrue(Pathfinder.find(p, getScenery(r.local(x, y))!!).let { it.isSuccessful && !it.isMoveNear }, "$x $y\n" + TheatreRig.map(r, 20..48, 24..52))

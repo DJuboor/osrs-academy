@@ -62,8 +62,12 @@ object OsrsModel {
         }
         if (vertexLabels == 1) at += vertices
         // OSRS's alpha 254 hides a face (its clickbox, as the mounted digsite pendant's); 530's draws it solid black, so
-        // it becomes 255, which 530 hides
-        if (alpha == 1) for (face in at until at + faces) if (body[face] == 254.toByte()) body[face] = 255.toByte()
+        // it becomes 255, which 530 hides. A model that is a clickbox and nothing else (a passage's) is 253, all but clear:
+        // 530's software renderer leaves a face of 255 out of what the mouse can be over, too
+        if (alpha == 1) {
+            val seen = (at until at + faces).any { body[it] != 254.toByte() }
+            for (face in at until at + faces) if (body[face] == 254.toByte()) body[face] = (if (seen) 255 else 253).toByte()
+        }
         if (alpha == 1) at += faces
         at += indexBytes
         if (textures == 1) for (face in 0 until faces) {
