@@ -308,7 +308,7 @@ object JadeVineMaze {
     object MazeZone : MapZone("Jade vine maze", true) {
         override fun configure() { register(BORDERS) }
 
-        override fun locationUpdate(e: Entity, last: Location) {
+        override fun locationUpdate(e: Entity, last: Location?) {
             if (e !is Player) return
             val l = e.location
             if (l.z == 0) {

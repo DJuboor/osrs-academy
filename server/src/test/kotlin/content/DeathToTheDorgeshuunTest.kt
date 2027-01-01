@@ -133,7 +133,7 @@ class DeathToTheDorgeshuunTest {
     }
 
     @Test
-    fun the_lure_answer_calls_zanik_back_sets_her_at_the_corridor_end_and_walks_round_to_guard_4() {
+    fun the_guide_calls_zanik_back_sets_her_at_the_corridor_end_and_walks_round_to_guard_4() {
         TestUtils.getMockPlayer("dttd-lure").use { p ->
             DttdStoreroom.enter(p)
             TestUtils.advanceTicks(3, false)
@@ -141,7 +141,7 @@ class DeathToTheDorgeshuunTest {
             for (i in 0..2) setVarbit(p, DeathToTheDorgeshuun.VB_GUARD_DEAD[i], 1)
             val zanik = DttdZanik.current(p)!!
             fun at(x: Int, y: Int) = DttdStoreroom.local(s, Location.create(x, y, 0))
-            fun move() = DttdStoreroom.lureMove(p)!!
+            fun move() = DttdStoreroom.guideMove(p)!!
             // waiting where guard 3 was shot: called back
             zanik.waiting = true
             assertEquals(listOf("Follow me!"), move()["dialogue"])

@@ -183,7 +183,7 @@ object JadeVineFight {
             return super.leave(e, logout)
         }
 
-        override fun locationUpdate(e: Entity, last: Location) {
+        override fun locationUpdate(e: Entity, last: Location?) {
             if (e !is Player) return
             val base = getAttribute<Location?>(e, ATTR_BASE, null) ?: return
             if (!e.location.withinDistance(at(base, PATCH), 12)) leave(e)

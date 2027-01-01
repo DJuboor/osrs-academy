@@ -6,10 +6,10 @@ The steps follow the player's actual state: each applies when its condition hold
   "quest": "quest/death-to-the-dorgeshuun",
   "name": "Death to the Dorgeshuun",
   "members": true,
-  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "drafted": "2026-11-11, written from the quest code as it was built. The store rooms were rewritten and played through in tests 2026-12-31.",
   "source": "This world's Death to the Dorgeshuun (DeathToTheDorgeshuun, DttdZanik, DttdStoreroom, DttdMill), with the step order and puzzle answers of the OSRS quest helper and places from the knowledge store",
   "requirements": {
-    "notes": "Zanik follows you for most of the quest; if she is not with you she waits in the Lumbridge castle cellar. The store rooms and the mill cellar are private copies, so their tiles are the rooms' own places. Bring a light source for the swamp caves and the Tears of Guthix cave, and combat gear (melee and magic) for Sigmund (level 50) and three level 22 guards; a death in the mill cellar costs nothing.",
+    "notes": "Zanik follows you for most of the quest. If she is gone (you logged out, or sent her away) she waits in the Lumbridge castle cellar: talk to her there to go on. You can't take a pet or familiar along. Bring a light source for the swamp caves, and two ways to fight (melee and magic) for Sigmund (level 50) and his three level 22 guards. The store rooms have five guards; if one sees you, you wake up in the H.A.M. cell, Zanik lets you out, and all five are back at their posts. Nothing is lost but time.",
     "quests": [
       "The Lost Tribe"
     ],
@@ -75,7 +75,7 @@ The steps follow the player's actual state: each applies when its condition hold
   "steps": [
     {
       "id": "start",
-      "text": "Go down into the Lumbridge castle cellar, through the hole in its east wall, and follow the tunnels (or Kazgar) east to Mistag in the Dorgeshuun mines. Accept his favour.",
+      "text": "Go down into the Lumbridge castle cellar, through the hole in its east wall, and follow the tunnels east to the Dorgeshuun mines (Kazgar can lead you). Talk to Mistag and accept his favour.",
       "when": {
         "stage": 0
       },
@@ -124,7 +124,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "robes",
-      "text": "Bring Zanik two full sets of H.A.M. robes (shirt, robe, hood, cloak, gloves, boots and logo: pickpocket H.A.M. members in the hideout west of Lumbridge, or buy them). She takes one set and follows you.",
+      "text": "Bring Zanik two full sets of H.A.M. robes: shirt, robe, hood, cloak, gloves, boots and logo. Pickpocket H.A.M. members in their hideout west of Lumbridge, or buy them. She takes one set and follows you; leave any pet behind.",
       "when": {
         "stage": 2
       },
@@ -205,7 +205,7 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "varbit": {
-          "2259": 0
+          "2264": 0
         }
       }
     },
@@ -230,13 +230,13 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "varbit": {
-          "2263": 0
+          "2259": 1
         }
       }
     },
     {
       "id": "sun",
-      "text": "Walk out of the castle with Zanik into Lumbridge to show her the sky.",
+      "text": "Walk out of the castle's front door into the open courtyard with Zanik right behind you, to show her the sky. The scene starts by itself. If it does not, she is not with you: fetch her from the castle cellar.",
       "when": {
         "stage": 3,
         "varbit": {
@@ -244,8 +244,8 @@ The steps follow the player's actual state: each applies when its condition hold
         }
       },
       "target": {
-        "name": "Outside Lumbridge Castle",
-        "x": 3233,
+        "name": "Castle courtyard",
+        "x": 3219,
         "y": 3219,
         "z": 0
       },
@@ -280,7 +280,7 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "varbit": {
-          "2260": 0
+          "2262": 1
         }
       }
     },
@@ -305,13 +305,13 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "varbit": {
-          "2261": 0
+          "2260": 1
         }
       }
     },
     {
       "id": "goblins",
-      "text": "Walk Zanik up to the goblins east of the castle, across the river bridge to the north-east; she talks to one.",
+      "text": "Cross the bridge east of the castle and walk up to the goblins north of it with Zanik. She starts talking to one by herself when you are within four tiles.",
       "when": {
         "stage": 3,
         "varbit": {
@@ -353,11 +353,16 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "action": {
         "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "2265": 1
+        }
       }
     },
     {
       "id": "story",
-      "text": "Talk to Zanik in Lumbridge and ask whether she has seen enough; hear her story.",
+      "text": "Once Zanik has seen all six sights (the Duke, the sky, a citizen, the priest, a goblin, the shop), talk to her, ask whether she has seen enough, and hear her story.",
       "when": {
         "stage": 3
       },
@@ -643,7 +648,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "enter_ham",
-      "text": "With Zanik following, pick the lock of the trapdoor west of the Lumbridge general store and go down into the H.A.M. hideout.",
+      "text": "Wearing the robes and with Zanik following, pick the lock of the trapdoor west of the Lumbridge general store, across the field, and climb down into the H.A.M. hideout.",
       "when": {
         "stage": 4,
         "not": {
@@ -685,7 +690,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "johanhus",
-      "text": "Talk to Johanhus Ulsbrecht south-east of the stage, and ask about the cave goblins.",
+      "text": "Talk to Johanhus Ulsbrecht, south-east of the stage, and ask about the cave goblins.",
       "when": {
         "stage": 4,
         "varbit": {
@@ -708,7 +713,7 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "varbit": {
-          "2268": 0
+          "2269": 1
         }
       }
     },
@@ -738,7 +743,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "rubble",
-      "text": "Stand by the rubble south of the stage until Zanik spots the hidden trapdoor.",
+      "text": "Stay by the rubble just south of the stage until Zanik spots the hidden trapdoor there. She only does so after you have spoken to Johanhus.",
       "when": {
         "stage": 4
       },
@@ -759,7 +764,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "picklock",
-      "text": "Pick the lock of the hidden trapdoor (23 Thieving).",
+      "text": "Pick the lock of the hidden trapdoor just south of the stage (23 Thieving).",
       "when": {
         "stage": 5,
         "not": {
@@ -779,7 +784,6 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Pick-lock"
       },
-      "note": "Your own copy of the store rooms: the tiles below are the rooms' own places.",
       "expect": {
         "varbit": {
           "2270": 2
@@ -788,7 +792,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "trapdoor-down",
-      "text": "Climb down the trapdoor with Zanik following.",
+      "text": "Climb down the hidden trapdoor with Zanik following. If you were caught by a guard you start here again: the lock stays picked, but all five guards are back.",
       "when": {
         "stage": 5,
         "varbit": {
@@ -833,10 +837,10 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "route": [
         {
-          "text": "From the field east of Lumbridge, Pick-lock the H.A.M. trapdoor.",
+          "text": "West of the Lumbridge general store, Pick-lock the H.A.M. trapdoor.",
           "target": {
             "name": "Trapdoor",
-            "x": 3165,
+            "x": 3166,
             "y": 3252,
             "z": 0
           },
@@ -868,7 +872,7 @@ The steps follow the player's actual state: each applies when its condition hold
           "text": "Open it to climb down into the hideout.",
           "target": {
             "name": "Trapdoor",
-            "x": 3165,
+            "x": 3166,
             "y": 3252,
             "z": 0
           },
@@ -889,7 +893,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "guard1",
-      "text": "Walk round to the tile behind the first guard (the store room's 2569,5189) and talk to him; Zanik shoots him.",
+      "text": "Guard 1 stands where the passage from the ladder meets the south corridor, looking east, at you. Walk up to him: he only warns you, and Zanik hangs back by herself. Now walk round him to the tile behind him (west). He turns to keep facing you, so his back is to Zanik, and she shoots him. There is nobody to talk to.",
       "when": {
         "stage": 5,
         "varbit": {
@@ -905,40 +909,19 @@ The steps follow the player's actual state: each applies when its condition hold
         "spawned": true
       },
       "action": {
-        "option": "Talk-to"
+        "travel": true
       },
       "expect": {
         "varbit": {
           "2275": 1
         }
       },
-      "route": [
-        {
-          "text": "Walk round to the tile behind the first guard.",
-          "target": {
-            "name": "Store room",
-            "x": 2569,
-            "y": 5189,
-            "z": 0
-          },
-          "action": {
-            "travel": true
-          },
-          "done": {
-            "area": [
-              2569,
-              5189,
-              2569,
-              5189,
-              0
-            ]
-          }
-        }
-      ]
+      "puzzle": "dttd-guards",
+      "repeat": 30
     },
     {
       "id": "guard2",
-      "text": "Squeeze through the crack beside you (23 Agility), wait for the guard in the corridor to walk away, go round to the tile north of the second guard (2566,5193) and talk to him.",
+      "text": "Guard 2 stands in the west corridor and looks south down it. Do not walk in from the south: he sees the whole corridor in front of him. Beside where guard 1 stood, squeeze through the crack in the north wall (23 Agility), and go up to the second crack. Zanik stays behind, which is right. WAIT at the second crack: guard 3 walks the corridor behind it, from end to end. He sees six tiles ahead of him and nothing behind. When he sets off EAST (right) from the west end, go: squeeze through, run straight west and round the corner (left) to the tile north of guard 2, without stopping. Talk to guard 2. He turns round to you, and Zanik shoots him from the south.",
       "when": {
         "stage": 5,
         "varbit": {
@@ -961,33 +944,12 @@ The steps follow the player's actual state: each applies when its condition hold
           "2277": 1
         }
       },
-      "route": [
-        {
-          "text": "Go round to the tile north of the second guard.",
-          "target": {
-            "name": "Store room",
-            "x": 2566,
-            "y": 5193,
-            "z": 0
-          },
-          "action": {
-            "travel": true
-          },
-          "done": {
-            "area": [
-              2566,
-              5193,
-              2566,
-              5193,
-              0
-            ]
-          }
-        }
-      ]
+      "puzzle": "dttd-guards",
+      "repeat": 30
     },
     {
       "id": "guard3",
-      "text": "Talk to Zanik and say Now! while the patrolling guard is walking away from her (his back to you).",
+      "text": "Guard 3 is the one who walks. Stay round the corner, out of his corridor; Zanik comes to you and the talk opens by itself (or talk to her). Leave the options open and watch him. While he walks WEST, toward you, wait. When he has turned at the west end and walks EAST, away from you, pick \"Now!\" and Zanik shoots him in the back. Too early, and he sees her.",
       "when": {
         "stage": 5,
         "varbit": {
@@ -1012,11 +974,13 @@ The steps follow the player's actual state: each applies when its condition hold
         "varbit": {
           "2278": 1
         }
-      }
+      },
+      "puzzle": "dttd-guards",
+      "repeat": 30
     },
     {
       "id": "guard4",
-      "text": "Stand at the east end of the central corridor (2576,5195), tell Zanik to wait there, then go round west, south and east to the bottom of the east corridor (2577,5191): the fourth guard walks south past Zanik.",
+      "text": "Guard 4 stands in the east corridor and looks south down it. Take Zanik along the middle corridor (now empty) to its east end, and stop one tile short of the corner. Talk to her and pick \"Wait here.\" Then walk round the corner and straight on south down the east corridor. He shouts and comes after you: don't stop, and don't turn back to Zanik. When he has passed her, she shoots him. Coming round from the south end instead works too, once she is in place.",
       "when": {
         "stage": 5,
         "varbit": {
@@ -1042,12 +1006,12 @@ The steps follow the player's actual state: each applies when its condition hold
           "2280": 1
         }
       },
-      "puzzle": "dttd-lure",
+      "puzzle": "dttd-guards",
       "repeat": 30
     },
     {
       "id": "guard5",
-      "text": "Tell Zanik to follow, stand at 2577,5200 and tell her to wait there, then go round to the west end of the north corridor (2566,5201): the last guard comes at you and Zanik shoots him.",
+      "text": "Guard 5 stands before the double doors and sees the whole north corridor, both ways. You two must come from opposite ends. Tell Zanik \"Follow me!\" if she is waiting, take her up the east corridor and stop two tiles short of the top, out of his sight. Talk to her and pick \"Wait here.\" Go back down, west along the middle corridor, and up the west corridor into the north corridor. He turns on you, and Zanik shoots him from the east end. (Zanik in the west and you in the east works as well.)",
       "when": {
         "stage": 5,
         "varbit": {
@@ -1074,12 +1038,12 @@ The steps follow the player's actual state: each applies when its condition hold
           "2282": 1
         }
       },
-      "puzzle": "dttd-lure",
+      "puzzle": "dttd-guards",
       "repeat": 30
     },
     {
       "id": "listen",
-      "text": "Listen at the large double doors north of the rooms.",
+      "text": "All five guards are down. Listen at the large double doors in the north corridor, where guard 5 stood, and hear it out: you are meant to be caught this time.",
       "when": {
         "stage": 5
       },
@@ -1100,7 +1064,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "cell",
-      "text": "Pick the lock of your cell door, climb out of the hideout and inspect Zanik's body just outside.",
+      "text": "You wake in the hideout's cell, alone. Pick the lock of the door, climb out of the hideout and inspect Zanik's body just outside the trapdoor, to the south-west. You need a free backpack slot.",
       "when": {
         "stage": 6,
         "varbit": {
@@ -1147,7 +1111,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "swamp-rope",
-      "text": "Tie a rope in Lumbridge Swamp's dark hole (use the rope on it): the caves below are climbed into on it, and it stays tied.",
+      "text": "Use a rope on the dark hole in Lumbridge Swamp, south of the town. It stays tied, so this is only needed once.",
       "when": {
         "stage": [
           6,
@@ -1181,7 +1145,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "juna",
-      "text": "Take Zanik's body to Juna in the Tears of Guthix cave (Lumbridge Swamp caves, or a games necklace): talk to her with both hands free and say Yes.",
+      "text": "Take Zanik's body to Juna in the Tears of Guthix cave (through the Lumbridge Swamp caves, or by games necklace). Have both hands free, talk to her and say Yes.",
       "when": {
         "stage": [
           6,
@@ -1208,7 +1172,7 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "route": [
         {
-          "text": "If no rope hangs in the dark hole east of Lumbridge yet, use a rope on it (once: it stays tied).",
+          "text": "If no rope hangs in the dark hole in Lumbridge Swamp yet, use a rope on it (once: it stays tied).",
           "target": {
             "name": "Dark hole",
             "x": 3169,
@@ -1272,7 +1236,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "cellar_mill",
-      "text": "Wear your H.A.M. robes, bring combat gear, and talk to Zanik in the castle cellar.",
+      "text": "Put on your H.A.M. robes, bring your combat gear with both hands free, and talk to Zanik in the castle cellar.",
       "when": {
         "stage": 8
       },
@@ -1320,7 +1284,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "crate",
-      "text": "With both hands free and Zanik following, search one of the empty crates south of the water mill, east of the river; Zanik hides in it and you carry her.",
+      "text": "With Zanik following and both hands free, search one of the empty crates just south of the water mill, north of Lumbridge. Pick \"Good idea.\": she climbs in and you carry the crate.",
       "when": {
         "stage": 9,
         "lacks": [
@@ -1348,7 +1312,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "mill_down",
-      "text": "Wearing your full H.A.M. robes, go down the trapdoor beside the mill carrying the crate.",
+      "text": "Still in your full H.A.M. robes and carrying the crate, go down the trapdoor beside the mill. Zanik climbs out at the bottom.",
       "when": {
         "stage": 9
       },
@@ -1369,7 +1333,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "sigmund",
-      "text": "Kill the three guards (Zanik helps), then Sigmund. He prays against whatever hit him last and against missiles once Zanik shoots him: switch between melee and magic.",
+      "text": "Nobody is at the ladder: walk WEST along the passage into the big room, where Sigmund and three senior guards stand by the drilling machine. They attack as you come in. Kill the three guards first (Zanik shoots them too); then Sigmund joins in. He prays against the last style that hit him, so hit with melee, then magic, in turn. Below half health he only keeps praying against Zanik's bolts: finish him with melee or magic. If you die or leave, go back down the trapdoor; dead guards stay dead.",
       "when": {
         "stage": 10
       },
@@ -1390,7 +1354,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "smash",
-      "text": "Smash the drilling machine.",
+      "text": "Smash the drilling machine at the west end of the big room.",
       "when": {
         "stage": 11
       },

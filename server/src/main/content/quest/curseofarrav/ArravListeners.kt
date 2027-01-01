@@ -269,7 +269,7 @@ class ArravListeners : InteractionListener, core.api.StartupListener {
             registerRegion(13468)
         }
 
-        override fun locationUpdate(e: Entity, last: Location) {
+        override fun locationUpdate(e: Entity, last: Location?) {
             val p = e as? Player ?: return
             if (p.getAttribute<Any?>("cutscene", null) != null || p.locks.isMovementLocked()) return
             val at = p.location
