@@ -3314,7 +3314,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Goblin Cook",
         "x": 2981,
         "y": 9868,
-        "z": 0
+        "z": 0,
+        "spawned": true
       },
       "action": {
         "option": "Talk-to"
@@ -3420,7 +3421,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Goblin Cook",
         "x": 2981,
         "y": 9868,
-        "z": 0
+        "z": 0,
+        "spawned": true
       },
       "action": {
         "option": "Talk-to"
@@ -3904,7 +3906,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Goblin Cook",
         "x": 2981,
         "y": 9868,
-        "z": 0
+        "z": 0,
+        "spawned": true
       },
       "action": {
         "option": "Talk-to"
