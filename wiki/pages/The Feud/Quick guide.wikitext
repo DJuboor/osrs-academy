@@ -1457,8 +1457,8 @@
    "target": {
     "npc": "npc/ali-the-mayor",
     "name": "Ali the Mayor",
-    "x": 3373,
-    "y": 2972,
+    "x": 3360,
+    "y": 2970,
     "z": 0
    },
    "action": {

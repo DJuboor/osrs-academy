@@ -87,6 +87,19 @@ public final class DesertZone extends MapZone implements Plugin<Object> {
     }
 
     /**
+     * academy: Pollnivneach, where nobody is thirsty: the OSRS wiki's outline of the town in its Map:Desert heat, as boxes
+     * (west, south, east, north) that follow it to a tile. The mayor's house by the river is in town, the crocodiles' bank south of it is not.
+     */
+    private static final int[][] POLLNIVNEACH = {
+        { 3328, 2944, 3358, 2948 }, { 3328, 2949, 3360, 2951 }, { 3328, 2952, 3365, 2953 }, { 3329, 2954, 3367, 2955 },
+        { 3331, 2956, 3369, 2957 }, { 3332, 2958, 3372, 2959 }, { 3333, 2960, 3373, 2960 }, { 3333, 2961, 3375, 2961 },
+        { 3333, 2962, 3378, 2967 }, { 3332, 2968, 3379, 2969 }, { 3331, 2970, 3380, 2973 }, { 3329, 2974, 3379, 2977 },
+        { 3328, 2978, 3378, 2980 }, { 3328, 2981, 3381, 2984 }, { 3328, 2985, 3379, 2989 }, { 3330, 2990, 3379, 2991 },
+        { 3330, 2992, 3377, 2992 }, { 3330, 2993, 3372, 2997 }, { 3332, 2998, 3370, 3000 }, { 3332, 3001, 3368, 3003 },
+        { 3334, 3004, 3367, 3004 }, { 3336, 3005, 3367, 3007 }
+    };
+
+    /**
      * Represents the animation of drinking water.
      */
     private static final Animation ANIMATION = new Animation(829);
@@ -257,7 +270,9 @@ public final class DesertZone extends MapZone implements Plugin<Object> {
         borders.addException(new ZoneBorders(3147, 3019, 3185, 3059));// Bedabin
         borders.addException(new ZoneBorders(3217, 2881, 3248, 2914));// pyramid
         borders.addException(new ZoneBorders(3264, 2752, 3323, 2810));// Sophanem
-        borders.addException(new ZoneBorders(3326,2942,3371,3006)); //Pollnivneach
+        for (int[] box : POLLNIVNEACH) {
+            borders.addException(new ZoneBorders(box[0], box[1], box[2], box[3]));
+        }
         borders.addException(new ZoneBorders(3007, 4672, 3071, 4735));// agility-pyramid
         // top(region12105)
         borders.addException(new ZoneBorders(3274, 3014, 3305, 3041));// Mining

@@ -15,7 +15,6 @@ import org.rs09.consts.Items
  * were checked against the map: every landing among them is a tile to stand on.
  * - Menaphite Leader 1900 (the cache's second leader, varbit 336) spawned at 3335,2955 beside 1899; no OSRS spawn
  *   for it.
- * - Mayor kept at academy's tile 3373,2972 (OSRS 3360,2970, where Sumona's multi 7784 now stands).
  * - Tough Guy spawn 3335,2957; champion 3355,3001.
  * - Bandit base 1879 stats (thug's copied); villager pickpocket after the quest: level 30, 30 XP, 5-25 coins, 40% +
  *   level/2.

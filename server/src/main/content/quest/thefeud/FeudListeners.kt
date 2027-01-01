@@ -91,6 +91,15 @@ class FeudListeners : InteractionListener {
             return true
         }
 
+        private fun mayorsDoorOpen(p: Player) = getVarbit(p, F.VB_MAYORS_DOOR) == 1 || F.done(p)
+
+        /**
+         * Through the mayor's front door, which shuts again behind the player. Its open leaves are the cache's own 6239 and 6241
+         * (feud_open_door_left and _right): the shut ones have the arch round the door in their model.
+         */
+        private fun goThroughMayorsDoor(p: Player, door: Scenery) =
+            DoorActionHandler.walkThrough(p, door, DoorActionHandler.getEndLocation(p, door), { it + 1 }, false)
+
         fun openSafe(p: Player) {
             setAttribute(p, ATTR_SAFE_DIGITS, ArrayList<Int>())
             setVarbit(p, F.VB_SAFE_DIGITS, 0)
@@ -194,24 +203,31 @@ class FeudListeners : InteractionListener {
             return@on true
         }
         on(MAYORS_DOORS, IntType.SCENERY, "open") { player, node ->
-            val open = getVarbit(player, F.VB_MAYORS_DOOR) == 1 || F.done(player)
-            if (open) DoorActionHandler.handleDoor(player, node as Scenery)
-            else sendMessage(player, "The door is locked.")
+            // locked from the street only: whoever is inside can always leave
+            if (mayorsDoorOpen(player) || player.location.x > node.location.x) goThroughMayorsDoor(player, node as Scenery)
+            else sendDialogue(player, "The door is locked.")
             return@on true
         }
-        onUseWith(IntType.SCENERY, F.KEYS, *MAYORS_DOORS) { player, _, _ ->
-            if (F.stage(player) >= F.COAST_CLEAR && getVarbit(player, F.VB_MAYORS_DOOR) == 0) FeudHooks.play(player, "s56", NPC(FeudHooks.OPERATOR))
-            else sendMessage(player, "Nothing interesting happens.")
+        onUseWith(IntType.SCENERY, F.KEYS, *MAYORS_DOORS) { player, _, with ->
+            when {
+                mayorsDoorOpen(player) -> goThroughMayorsDoor(player, with as Scenery)
+                F.stage(player) < F.COAST_CLEAR -> sendDialogue(player, "I had better stake the place out first, the mayor or his family might be in.")
+                else -> {
+                    FeudHooks.play(player, "s56", NPC(FeudHooks.OPERATOR))
+                    goThroughMayorsDoor(player, with as Scenery) // it opens on the next tick, after the click
+                }
+            }
             return@onUseWith true
         }
+        setDest(IntType.SCENERY, MAYORS_DOORS, "open", "use") { player, node -> DoorActionHandler.getDestination(player, node as Scenery) }
         on(DESK, IntType.SCENERY, "search") { player, _ ->
-            if (F.stage(player) == F.COAST_CLEAR) FeudHooks.play(player, "s58", NPC(FeudHooks.OPERATOR))
-            else sendMessage(player, "You search the desk but find nothing of interest.")
+            if (F.stage(player) >= F.COAST_CLEAR && !inInventory(player, F.NOTE_NUMBERS)) FeudHooks.play(player, "s58", NPC(FeudHooks.OPERATOR))
+            else sendDialogue(player, "You find nothing on the desk.")
             return@on true
         }
         on(BED, IntType.SCENERY, "search") { player, _ ->
-            if (F.stage(player) == F.COAST_CLEAR) FeudHooks.play(player, "s59", NPC(FeudHooks.OPERATOR))
-            else sendMessage(player, "You search the bed but find nothing of interest.")
+            if (F.stage(player) >= F.COAST_CLEAR && !inInventory(player, F.NOTE_FIB)) FeudHooks.play(player, "s59", NPC(FeudHooks.OPERATOR))
+            else sendDialogue(player, "You find nothing under the mattress.")
             return@on true
         }
         on(LANDSCAPE, IntType.SCENERY, "search") { player, _ ->
