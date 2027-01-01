@@ -310,6 +310,9 @@ class KnowledgeDumpTest {
         rec("Crafting", zulrah.TRIDENT_UNCHARGED, 1, 59, 0.0, listOf(zulrah.MAGIC_FANG to 1, zulrah.MYSTIC_WATER_STAFF to 1), listOf(chisel))
         // the totem settles unstable energy (Tier90.settle) and is kept; Enchant Crossbow Bolt, ten bolts a cast, each gem's and its dragon bolts (BoltEnchantingInterface)
         rec("", content.item.tier90.Tier90.ENERGY, 1, 1, 0.0, listOf(content.item.tier90.Tier90.UNSTABLE_ENERGY to 1), listOf(content.item.tier90.Tier90.TOTEM))
+        // the early bosses': three shards of a kind at the Volcanic Forge, and an essence on a battlestaff
+        content.boss.early.RewardsListener.WARDS.forEach { (ward, shards) -> rec("", ward, 1, 1, 0.0, shards.map { it to 1 }, station = "volcanic forge") }
+        rec("", content.boss.early.EarlyBosses.STAFF_UNCHARGED, 1, 1, 0.0, listOf(content.boss.early.EarlyBosses.BRYOPHYTAS_ESSENCE to 1, Items.BATTLESTAFF_1391 to 1))
         content.interfaces.BoltEnchantingInterface.Bolts.values().forEach { b ->
             for ((bolt, enchanted) in listOf(b.bolt to b.enchanted, b.dragon to b.dragonEnchanted))
                 rec("Magic", enchanted, 10, b.level, b.exp, listOf(bolt to 10) + b.runes.map { it.id to it.amount })

@@ -63,6 +63,7 @@ fun main(args: Array<String>) {
     editOsrsRegions(root, dryRun)
     editRs2013Squares(root, dryRun)
     editSynths(root, dryRun)
+    editEarlySounds(root, dryRun)
     editRs575(root, dryRun)
     editRs601(root, dryRun)
     editStillBridges(root, dryRun)
@@ -79,6 +80,7 @@ fun main(args: Array<String>) {
     editGuides(root, dryRun)
     editStaffRunes(root, dryRun)
     editDgMusic(root, dryRun)
+    editEarlyMusic(root, dryRun)
     editSpots(root, dryRun)
     editVarbits(root, dryRun)
     editQuestList(root, dryRun)
@@ -227,7 +229,7 @@ fun main(args: Array<String>) {
                 println("npc $gap: empty, holding the place")
             }
             npcIds += npc.id
-            val bytes = Npc.lookalike(npc.id, npcBytes(npc.from), npc.name, npc.level, npc.scale, npc.recolour, npc.options, npc.look)
+            val bytes = Npc.lookalike(npc.id, npcBytes(npc.from), npc.name, npc.level, npc.scale, npc.recolour, npc.options, npc.look, npc.resize)
             check(Npc.decode(npc.id, bytes).name == npc.name) { "npc ${npc.id}: encoding" }
             if (!new) {
                 val have = npcBytes(npc.id)
@@ -305,7 +307,7 @@ fun main(args: Array<String>) {
             }
             objIds += obj.id
             val from = Obj.decode(obj.from, objBytes(obj.from))
-            var bytes = from.lookalike(obj.name, obj.options, obj.members)
+            var bytes = from.lookalike(obj.name, obj.options, obj.members, obj.ground)
             if (obj.wearable) bytes = Obj.decode(obj.id, bytes).withWornModels(from)
             if (obj.osrs != null) bytes = Obj.decode(obj.id, bytes).withOsrsLook(obj.osrs)
             if (obj.recolour.isNotEmpty()) bytes = Obj.decode(obj.id, bytes).withRecolour(obj.recolour)
@@ -373,7 +375,7 @@ fun main(args: Array<String>) {
                 Anim.unwrap(order.map { decoded.getValue(it) }, anim.halfTurns)
             }
             val frames = files.associateWith { Anim.encode(decoded.getValue(it), anim.base, types) }
-            val seq = Anim.seq(osrsSeq, anim.frameset)
+            val seq = Anim.seq(osrsSeq, anim.frameset, anim.sounds, anim.moves)
             fun same(archive: Int, group: Int, file: Int, bytes: ByteArray, what: String): Boolean {
                 if (!cache.exists(archive, group, file)) return false
                 check(cache.read(archive, group, file).bytes().contentEquals(bytes)) { "$what is already another" }

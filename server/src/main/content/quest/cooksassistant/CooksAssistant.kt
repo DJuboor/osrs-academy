@@ -40,7 +40,7 @@ class CooksAssistant : Quest(Quests.COOKS_ASSISTANT,15, 14, 1, 29, 0, 1, 2){
             //MILK
             if (player.getAttribute("cooks_assistant:milk_submitted", false) || player.getAttribute("cooks_assistant:all_submitted", false)) { //If the player has handed in the bucket of milk
                 line(player,"---I have given the cook a bucket of milk./--", line++)
-            } else if (player.inventory.contains(MILK, 1)){ // If the player has a bucket of milk in their inventory
+            } else if (content.boss.early.MilkBucket.has(player, MILK)){ // If the player has a bucket of milk in their inventory
                 line(player, "I have found a !!bucket of milk?? to give to the cook.", line++)
             } else { //If the player satisfies none of the above
                 line(player,"I need to find a !!bucket of milk.?? There's a cattle field east", line++)

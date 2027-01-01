@@ -191,6 +191,7 @@ class ChampionScrollsDropHandler : ChampionScrollsEventHookBase() {
         )
 
         private val GIANTS = intArrayOf(
+            content.boss.early.EarlyBosses.OBOR, content.boss.early.EarlyBosses.BRYOPHYTA,
             NPCs.HILL_GIANT_117, NPCs.HILL_GIANT_4689, NPCs.HILL_GIANT_4690, NPCs.HILL_GIANT_4691,
             NPCs.HILL_GIANT_4692, NPCs.HILL_GIANT_4693,
 

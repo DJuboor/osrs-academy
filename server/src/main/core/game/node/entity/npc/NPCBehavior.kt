@@ -112,6 +112,9 @@ open class NPCBehavior(vararg val ids: Int = intArrayOf()) : ContentInterface {
      */
     open fun onDropTableRolled(self: NPC, killer: Entity, drops: ArrayList<Item>) {}
 
+    /** Where what [self] drops lies (academy): its own tile, unless it says otherwise. */
+    open fun dropLocation(self: NPC): core.game.world.map.Location = self.location
+
     /**
      * Whether [onDropTableRolled] gives each player who fought this NPC loot of their own (a group boss): an ironman who
      * fought beside others then has theirs, and one who hit hardest costs nobody else's.

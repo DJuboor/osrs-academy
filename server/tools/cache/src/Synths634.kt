@@ -11,8 +11,8 @@ const val SYNTHS = 4
  * The sounds of 2009-2010's monsters (rs634/synth, as rs634_synth.py exported it) at their own ids, which 530 leaves free.
  * Runs before the 575, 601 and 634 ports, whose seqs then keep the sounds they name ([synthIds], Rs575Porter.sounds).
  */
-fun editSynths(root: Path, dryRun: Boolean) {
-    val dir = root.toAbsolutePath().parent.parent.resolve("tools/cache/rs634/synth") // server/data/cache -> server/tools/...
+fun editSynths(root: Path, dryRun: Boolean, from: String = "tools/cache/rs634/synth", what: String = "2009-2010's monster sounds") {
+    val dir = root.toAbsolutePath().parent.parent.resolve(from) // server/data/cache -> server/tools/...
     val files = Pieces.ids(dir)
     openCache(root).use { cache ->
         var n = 0
@@ -23,7 +23,7 @@ fun editSynths(root: Path, dryRun: Boolean) {
             if (!dryRun) cache.write(SYNTHS, id, 0, Unpooled.wrappedBuffer(bytes))
             n++
         }
-        println("archive $SYNTHS: 2009-2010's monster sounds, ${files.size} (${if (n == 0) "unchanged" else "$n written"})")
+        println("archive $SYNTHS: $what, ${files.size} (${if (n == 0) "unchanged" else "$n written"})")
     }
 }
 

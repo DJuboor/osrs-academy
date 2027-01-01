@@ -21,7 +21,7 @@ object Npc {
      * an empty slot), when given, replace the options.
      */
     fun lookalike(id: Int, data: ByteArray, name: String, level: Int, scale: Int, recolour: Map<Int, Int>, options: List<String?>? = null,
-                  look: NpcLook? = null): ByteArray {
+                  look: NpcLook? = null, resize: Pair<Int, Int>? = null): ByteArray {
         val ops = ops(id, data)
         fun had(op: Int) = if (look != null) null else ops.firstOrNull { it.first == op }?.second?.let { ((it[0].toInt() and 0xff) shl 8) or (it[1].toInt() and 0xff) }
         val out = ByteArrayOutputStream()
@@ -51,8 +51,8 @@ object Npc {
             }
         }
         short(95, level)
-        short(97, (had(97) ?: 128) * scale / 100)
-        short(98, (had(98) ?: 128) * scale / 100)
+        short(97, resize?.first ?: ((had(97) ?: 128) * scale / 100))
+        short(98, resize?.second ?: ((had(98) ?: 128) * scale / 100))
         out.write(40)
         out.write(recolour.size)
         for ((find, replace) in recolour) out.write(byteArrayOf((find ushr 8).toByte(), find.toByte(), (replace ushr 8).toByte(), replace.toByte()))

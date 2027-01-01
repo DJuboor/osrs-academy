@@ -279,6 +279,17 @@ def test_every_switch_on_a_page_can_be_filled():
             assert not left, f"{page.name}: {left}"
 
 
+def test_the_early_bosses_are_told_of_where_they_are():
+    """Given early_bosses, Then each boss and reward has its guide; without it, that it isn't here, and nothing of how to get there."""
+    pages = Path(__file__).parents[1] / "pages"
+    for name in ["Obor", "Bryophyta", "Brutus", "Crazy archaeologist", "Chaos Fanatic", "Scorpia", "Hill giant club", "Bryophyta's staff",
+                 "Odium ward", "Malediction ward", "Cowbell amulet", "Bottomless milk bucket"]:
+        text = (pages / f"{name}.wikitext").read_text(encoding="utf-8")
+        here, gone = (world.fill(text, {**world.DEFAULTS, "early_bosses": on}) for on in (True, False))
+        assert "in this world." not in here and ("==" in here or "* " in here or "wikitable" in here), name
+        assert "in this world." in gone and "==" not in gone and "⟦" not in here + gone, name
+
+
 def test_every_host_switch_is_told_of_in_the_wiki():
     """A setting world_info reports from ServerConstants is a rule players meet: a default here, and a page that follows it."""
     tools = (ROOT / "server/src/main/platform/agent/Tools.kt").read_text(encoding="utf-8")

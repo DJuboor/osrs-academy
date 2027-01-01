@@ -117,7 +117,7 @@ object CollectionLog {
     fun counter(player: Player, key: String): Pair<String, Int>? {
         BossKillCounter.values().firstOrNull { it.name == key }?.let {
             val name = if (it == BossKillCounter.JAD) "TzTok-Jad" else it.bossName
-            return "$name kills" to player.savedData.globalData.bossCounters[it.ordinal]
+            return (if (it == BossKillCounter.OBOR || it == BossKillCounter.BRYOPHYTA) "$name chests opened" else "$name kills") to player.savedData.globalData.bossCounters[it.ordinal]
         }
         return when (key) {
             "BARROWS_CHESTS" -> "Barrows Chests opened" to player.savedData.globalData.barrowsLoots

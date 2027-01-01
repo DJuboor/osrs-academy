@@ -63,6 +63,7 @@ fun graveOutside(p: Player): Location? =
     content.boss.kalphiteking.KalphiteKing.lair(p)?.let { content.boss.kalphiteking.KalphiteKing.GRAVEYARD }
         ?: content.minigame.riseofthesix.RiseOfTheSix.fight(p)?.graveAt()
         ?: content.boss.instances.BossInstances.of(p)?.room?.outside
+        ?: content.boss.early.Lair.of(p)?.lair?.outside
 
 /** Where a grave standing at [at] is saved, to stand again after a restart: one in a Six's graveyard by the well, as the instance is gone then. */
 fun graveSaved(at: Location): Location = if (content.minigame.riseofthesix.RiseOfTheSix.inGraveyard(at)) content.minigame.riseofthesix.RiseOfTheSix.OUTSIDE else at

@@ -1,0 +1,12 @@
+⟦when early_bosses⟧The '''Hill giant club''' is a two-handed club that needs 40 [[Attack]].
+
+'''Getting one''': from the chest in [[Obor]]'s lair, 1 in 118 chests. It can also be traded.
+
+{| class="wikitable"
+! Stab !! Slash !! Crush !! Strength !! Speed (ticks)
+|-
+| −4 || +50 || +65 || +70 || 7
+|}
+⟦else⟧'''Hill giant club''' is an item of Old School RuneScape. There is no way to get one in this world.
+⟦end⟧
+[[Category:Academy pages]] [[Category:Weapons]]

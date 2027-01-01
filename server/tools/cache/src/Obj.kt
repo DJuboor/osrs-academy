@@ -25,7 +25,7 @@ class Obj(val id: Int, val ops: List<Pair<Int, ByteArray>>) {
      * A new obj that looks like this one (its model, zoom, rotation, offsets and recolours) and has [name] and
      * [options], members-only when [members] (opcode 16); notes, lending, stacking, value and equipment are left out.
      */
-    fun lookalike(name: String, options: List<String?>, members: Boolean = true): ByteArray {
+    fun lookalike(name: String, options: List<String?>, members: Boolean = true, ground: Map<Int, String> = emptyMap()): ByteArray {
         val out = ByteArrayOutputStream()
         for ((op, payload) in ops) if (op in LOOK) {
             out.write(op)
@@ -41,6 +41,7 @@ class Obj(val id: Int, val ops: List<Pair<Int, ByteArray>>) {
                 out.write(0)
             }
         }
+        for ((slot, text) in ground) { out.write(30 + slot); out.write(text.toByteArray(CP1252)); out.write(0) }
         if (members) out.write(16)
         out.write(0)
         return out.toByteArray()

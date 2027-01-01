@@ -56,6 +56,7 @@ public enum CookableItems {
 	
 	// beef(s) (rat, bear, cow, yak)
 	BEEF(2142, 2132, 2146, 1, 30, 128, 512, 128, 512),
+	T_BONE(16747, 16746, 16748, 13, 90, 92, 423, 92, 423), // academy: Brutus's (content.boss.early)
 	RAT_MEAT(2142, 2134, 2146, 1, 30, 128, 512, 128, 512),
 	BEAR_MEAT(2142, 2136, 2146, 1, 30, 128, 512, 128, 512),
 	YAK_MEAT(2142, 10816, 2146, 1, 30, 128, 512, 128, 512),

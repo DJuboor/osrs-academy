@@ -1,0 +1,10 @@
+⟦when early_bosses⟧'''Bryophyta's staff''' is a battlestaff that holds nature runes. It needs 30 [[Attack]] and 30 [[Magic]].
+
+== Making it ==
+Use '''Bryophyta's essence''', from the chest in [[Bryophyta]]'s lair, on a [[battlestaff]] with 62 [[Crafting]]. Or show it to [[Zaff]] in [[Varrock]], who makes the staff for 50,000 coins and the essence.
+
+== Using it ==
+Use nature runes on it: it holds 1,000. While you wield it, your spells use its nature runes first, and one cast in 15 gives the rune back. '''Uncharging''' it loses the runes inside.
+⟦else⟧'''Bryophyta's staff''' is an item of Old School RuneScape. There is no way to get one in this world.
+⟦end⟧
+[[Category:Academy pages]] [[Category:Weapons]]

@@ -205,12 +205,11 @@ class RfdEvilDaveListeners : InteractionListener {
         }
 
         // A hellcat drinks a bucket of milk and is a cat again
-        onUseWith(IntType.NPC, Items.BUCKET_OF_MILK_1927, NPCs.HELL_KITTEN_3505, NPCs.HELLCAT_3504, NPCs.OVERGROWN_HELLCAT_3503) { player, milk, cat ->
+        onUseWith(IntType.NPC, intArrayOf(Items.BUCKET_OF_MILK_1927, content.boss.early.MilkBucket.FILLED), NPCs.HELL_KITTEN_3505, NPCs.HELLCAT_3504, NPCs.OVERGROWN_HELLCAT_3503) { player, milk, cat ->
             val pet = cat as? Pet ?: return@onUseWith false
             if (player.familiarManager.familiar != pet) return@onUseWith false
             val back = when (pet.itemId) { Items.HELL_KITTEN_7583 -> Pets.CAT.babyItemId; Items.HELL_CAT_7582 -> Pets.CAT.grownItemId; else -> Pets.CAT.overgrownItemId }
-            if (removeItem(player, Item(milk.id, 1))) {
-                addItem(player, Items.BUCKET_1925)
+            if (content.boss.early.MilkBucket.pour(player, milk.asItem(), Items.BUCKET_OF_MILK_1927)) {
                 player.familiarManager.morphPet(Item(back), false, pet.location, pet.details.hunger, pet.details.growth)
                 sendMessage(player, "The hellcat laps up the milk and its fur loses its glow. It's an ordinary cat again.")
             }

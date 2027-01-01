@@ -39,7 +39,14 @@ enum class BossKillCounter(val bossId: IntArray, val bossName: String) {
     ),
     PENANCE_QUEEN(intArrayOf(NPCs.PENANCE_QUEEN_5247), "Penance Queen"),
     // academy: counted for every player with a share of her loot (content.boss.nex.NexLoot); last, as the saved counters are by ordinal
-    NEX(intArrayOf(content.boss.nex.NexIds.NEX), "Nex");
+    NEX(intArrayOf(content.boss.nex.NexIds.NEX), "Nex"),
+    // academy: OSRS's early bosses (content.boss.early): the two giants' and Brutus's count as OSRS's do, by chests opened and kills
+    OBOR(intArrayOf(), "Obor"),
+    BRYOPHYTA(intArrayOf(), "Bryophyta"),
+    BRUTUS(intArrayOf(9123), "Brutus"),
+    CRAZY_ARCHAEOLOGIST(intArrayOf(9125), "Crazy archaeologist"),
+    CHAOS_FANATIC(intArrayOf(9126), "Chaos Fanatic"),
+    SCORPIA(intArrayOf(9127), "Scorpia");
 
     companion object {
         private fun forBossId(npc: Int): BossKillCounter? {
@@ -62,6 +69,13 @@ enum class BossKillCounter(val bossId: IntArray, val bossName: String) {
             killer.getSavedData().globalData.bossCounters[boss.ordinal]++
             platform.agent.Copilot.killed(killer, platform.live.Profiles.bossName(boss)) // academy: the hiscores' kills with an AI
             sendMessage(killer, "Your ${boss.bossName} killcount is now: <col=ff0000>${killer.getSavedData().globalData.bossCounters[boss.ordinal]}</col>.")
+        }
+
+        /** academy: a giant's chest opened ([boss] is OBOR or BRYOPHYTA): OSRS counts these bosses by it. */
+        fun opened(player: Player, boss: BossKillCounter) {
+            val n = ++player.savedData.globalData.bossCounters[boss.ordinal]
+            platform.agent.Copilot.killed(player, boss.bossName)
+            sendMessage(player, "Your ${boss.bossName} chests opened count is: <col=ff0000>$n</col>.")
         }
 
         fun addToBarrowsChestCount(player: Player?) {

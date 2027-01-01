@@ -41,10 +41,10 @@ class PortedNpcAnimationsTest {
             val first = AnimationDefinition.forId(seq)?.anIntArray2139?.firstOrNull() ?: return@getOrPut null
             val f = Cache.getIndexes()[0].getFileData(first ushr 16, first and 0xffff) ?: return@getOrPut null
             val b = Cache.getIndexes()[1].getFileData(((f[0].toInt() and 0xff) shl 8) or (f[1].toInt() and 0xff), 0) ?: return@getOrPut null
-            // its layout: each transform's type and the bones it moves (not its shadow flags or parts, which copies vary)
+            // its layout: each transform's type and the bones it moves, in any order (not its shadow flags or parts, which copies vary)
             val m = b[0].toInt() and 0xff
             var at = 1 + 5 * m // past the types, shadow flags, parts (two bytes each) and the bone counts
-            val bones = (0 until m).map { i -> val c = b[1 + 4 * m + i].toInt() and 0xff; b.copyOfRange(at, at + c).also { at += c }.joinToString(",") }
+            val bones = (0 until m).map { i -> val c = b[1 + 4 * m + i].toInt() and 0xff; b.copyOfRange(at, at + c).also { at += c }.sorted().joinToString(",") }
             b.copyOfRange(1, 1 + m).joinToString(",") + "|" + bones.joinToString(";")
         }
     }

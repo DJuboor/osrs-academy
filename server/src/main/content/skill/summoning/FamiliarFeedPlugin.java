@@ -18,7 +18,7 @@ public final class FamiliarFeedPlugin extends UseWithHandler {
 	 * Constructs a new {@code FamiliarFeedPlugin} {@code Object}.
 	 */
 	public FamiliarFeedPlugin() {
-		super(321, 363, 341, 15264, 345, 377, 353, 389, 7944, 349, 331, 327, 395, 383, 317, 371, 335, 359, 15270, 1927, 321, 2132, 2134, 2136, 2138, 10816, 9986, 9978, 526, 1059, 225, 221, 592, 12125, 12127, 313, 12129, 2970, 1977, 12130, 13379, 1963, 319, 365, 339, 347, 379, 355, 391, 7946, 351, 329, 325, 397, 385, 315, 373, 333, 361, 1927);
+		super(321, 363, 341, 15264, 345, 377, 353, 389, 7944, 349, 331, 327, 395, 383, 317, 371, 335, 359, 15270, 1927, 321, 2132, 2134, 2136, 2138, 10816, 9986, 9978, 526, 1059, 225, 221, 592, 12125, 12127, 313, 12129, 2970, 1977, 12130, 13379, 1963, 319, 365, 339, 347, 379, 355, 391, 7946, 351, 329, 325, 397, 385, 315, 373, 333, 361, 1927, content.boss.early.MilkBucket.FILLED);
 	}
 
 	@Override
@@ -36,7 +36,7 @@ public final class FamiliarFeedPlugin extends UseWithHandler {
 		if (!(f instanceof Pet)) {
 			return false;
 		}
-		event.getPlayer().getFamiliarManager().eat(event.getUsedItem().getId(), (Pet) f);
+		event.getPlayer().getFamiliarManager().eat(event.getUsedItem(), (Pet) f);
 		return true;
 	}
 

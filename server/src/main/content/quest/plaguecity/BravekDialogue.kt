@@ -35,7 +35,7 @@ class BravekDialogue(player: Player? = null) : DialoguePlugin(player) {
         when(getQuestStage(player, Quests.PLAGUE_CITY)){
             in 0..13 -> npcl(FacialExpression.ANNOYED, "My head hurts! I'll speak to you another day...").also { stage = SPEAK_ANOTHER_DAY }
             14 -> npcl(FacialExpression.ANNOYED, " Uurgh! My head still hurts too much to think straight. " +
-                    "Oh for one of Trudi's hangover cures!").also { stage = if(hasAnItem(player, Items.HANGOVER_CURE_1504).exists()) WAITING_FOR_CURE else END_DIALOGUE }
+                    "Oh for one of Trudi's hangover cures!").also { stage = if(hasAnItem(player, Items.HANGOVER_CURE_1504).exists() || content.boss.early.MilkBucket.has(player, Items.HANGOVER_CURE_1504)) WAITING_FOR_CURE else END_DIALOGUE }
             15 -> npcl(FacialExpression.FRIENDLY, "Ah now, what was it you wanted me to do for you?").also { stage = WHAT_HELP }
             else -> npcl(FacialExpression.FRIENDLY, "Thanks again for the hangover cure.").also { stage = if(hasAnItem(player, Items.WARRANT_1503).exists() || getQuestStage(player, Quests.PLAGUE_CITY) >= 99) CURED else WHAT_HELP }
 
@@ -98,7 +98,7 @@ class BravekDialogue(player: Player? = null) : DialoguePlugin(player) {
                 findLocalNPC(player!!, NPCs.BRAVEK_711)!!.sendChat("Grruurgh!")
                 sendItemDialogue(player!!, Items.HANGOVER_CURE_1504, "You give Bravek the hangover cure. Bravek gulps down the foul-looking liquid.").also { stage++ }
                 setQuestStage(player, Quests.PLAGUE_CITY, 15)
-                removeItem(player, Items.HANGOVER_CURE_1504)
+                if (!removeItem(player, Items.HANGOVER_CURE_1504)) content.boss.early.MilkBucket.take(player, Items.HANGOVER_CURE_1504)
             }
             WAITING_FOR_CURE + 2 -> npcl(FacialExpression.HAPPY, "Ooh that's much better! Thanks, that's the clearest my head has felt in a month." +
                     "Ah now, what was it you wanted me to do for you?"

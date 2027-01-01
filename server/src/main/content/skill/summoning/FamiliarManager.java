@@ -341,10 +341,11 @@ public final class FamiliarManager {
 
 	/**
 	 * Makes the pet eat.
-	 * @param foodId The food item id.
+	 * @param used The food, a bottomless milk bucket the milk in it.
 	 * @param npc The pet NPC.
 	 */
-	public void eat(int foodId, Pet npc) {
+	public void eat(Item used, Pet npc) {
+		int foodId = content.boss.early.MilkBucket.contents(used);
 		if (npc != familiar) {
 			player.getPacketDispatch().sendMessage("This isn't your pet!");
 			return;
@@ -356,9 +357,10 @@ public final class FamiliarManager {
 		}
 		for (int food : pets.getFood()) {
 			if (food == foodId) {
-				player.getInventory().remove(new Item(foodId));
-				if (foodId == Items.BUCKET_OF_MILK_1927) {
-					player.getInventory().add(new Item(Items.BUCKET_1925));
+				if (used.getId() == content.boss.early.MilkBucket.FILLED || foodId == Items.BUCKET_OF_MILK_1927) {
+					content.boss.early.MilkBucket.pour(player, used, foodId);
+				} else {
+					player.getInventory().remove(new Item(foodId));
 				}
 				player.getPacketDispatch().sendMessage("Your pet happily eats the " + ItemDefinition.forId(food).getName() + ".");
 				player.animate(new Animation(827));

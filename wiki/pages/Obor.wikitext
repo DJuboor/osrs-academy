@@ -1,0 +1,31 @@
+⟦when early_bosses⟧'''Obor''', the Hill Titan, is a level 106 boss with 120 hitpoints in the [[Edgeville Dungeon]]. He fights you alone, in your own copy of his lair.
+
+== Getting in ==
+Kill [[hill giant]]s for a '''giant key''': 1 in 128, or 1 in 64 from the ones in the [[Wilderness]].
+# In the Edgeville Dungeon, go to the hill giants.
+# Gate at 3095, 9832: option '''Open''', with the key in your backpack the first time. The gate keeps nothing: the key stays yours, and the gate opens without one from then on.
+# In the lair, '''Climb''' the rocks to reach him.
+
+== Attacks ==
+He attacks every 6 ticks ({{World|seconds|6}} seconds).
+{| class="wikitable"
+! Attack !! Max hit !! What to do
+|-
+| Club, beside him || 22 || [[Protect from Melee]] stops it. Now and then it throws you up to five tiles back.
+|-
+| Boulder, from further off || 26 || [[Protect from Missiles]] stops it
+|-
+| Stamp || 26 || Rocks fall along the line to you. Protect from Missiles halves it. Step aside.
+|}
+Poison does nothing to him. His defence is weakest against [[Magic]] and [[Ranged]].
+
+== The chest ==
+Obor drops [[giant bones]] and small things. His best loot is in the chest at the back of his lair: after a kill, '''Open''' it with a giant key, which it uses up. The [[Hill giant club]] is 1 in 118 chests. Obor himself drops a giant key 1 in 16 kills.
+
+He stays dead until you click the chest, so click it again, with or without a key, to fight him again.
+
+== Dying ==
+Your grave stands outside the gate. Anything left on the lair's floor when you leave is gone.
+⟦else⟧'''Obor''' is a boss of Old School RuneScape. It isn't in this world.
+⟦end⟧
+[[Category:Academy pages]] [[Category:Bosses]]
