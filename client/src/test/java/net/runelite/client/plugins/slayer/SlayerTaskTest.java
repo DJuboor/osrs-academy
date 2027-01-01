@@ -35,6 +35,26 @@ public class SlayerTaskTest {
 		assertTrue(Task.DESERT_STRYKEWYRMS.isTarget(8973));
 	}
 
+	/** Each task counts and marks the world's npcs for it, the early bosses among them. */
+	@Test
+	public void targetsAreTheWorlds() throws IOException {
+		Matcher m = Pattern.compile("(?m)^    ([A-Z_]+)\\s*\\(.*?new int\\[\\]\\s*\\{([^}]*)\\}").matcher(read("../server/src/main/content/skill/slayer/Tasks.java"));
+		List<String> missing = new ArrayList<>();
+		while (m.find())
+		{
+			Matcher id = Pattern.compile("(\\d+)\\s*(,|$)").matcher(m.group(2));
+			while (id.find())
+			{
+				if (!Task.valueOf(m.group(1)).isTarget(Integer.parseInt(id.group(1))))
+				{
+					missing.add(m.group(1) + " " + id.group(1));
+				}
+			}
+		}
+		assertEquals(java.util.Collections.emptyList(), missing);
+		assertTrue(Task.COWS.isTarget(9123) && Task.HILL_GIANTS.isTarget(9120) && Task.MOSS_GIANTS.isTarget(9121) && Task.SCORPIONS.isTarget(9127));
+	}
+
 	@Test
 	public void weaknessHealthIsTheBarRoundedUp() {
 		// a gargoyle (105 hp) at 10 hp shows 10 * 255 / 105 = 24, at 11 hp 26: the hammer works at 10, not 11

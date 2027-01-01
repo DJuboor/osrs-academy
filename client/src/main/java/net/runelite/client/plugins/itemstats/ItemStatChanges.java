@@ -50,6 +50,11 @@ public final class ItemStatChanges
 		return effect == null ? 0 : effect.restores(stat, levels);
 	}
 
+	static boolean knows(int itemId)
+	{
+		return effects.containsKey(itemId);
+	}
+
 	// HealingEffect
 	static Effect food(int heal)
 	{
@@ -388,7 +393,7 @@ public final class ItemStatChanges
 		add(food(14), 7919); // BOTTLE_OF_WINE
 		add(food(11), 1993); // JUG_OF_WINE
 		add(food(7), 1989); // HALF_FULL_WINE_JUG
-		add(food(3), 712); // CUP_OF_TEA
+		add(food(3), 712, 1978); // CUP_OF_TEA
 		add(food(1), 4237); // NETTLE_WATER
 		add(combo(food(3), energy(10)), 4242); // CUP_OF_TEA_NETTLE
 		add(combo(food(3), energy(10)), 4243); // CUP_OF_TEA_MILKY_NETTLE
@@ -442,6 +447,7 @@ public final class ItemStatChanges
 		add(food(6), 11497, 11499); // SUPER_DEF_MIX
 		add(food(6), 11509, 11511); // RANGING_MIX
 		add(food(6), 11513, 11515); // MAGIC_MIX
+		add(prayer(7, 0.345), 16520, 16521, 16522, 16523); // SUPER_PRAYER
 		add(prayer(7, 0.25), 14207, 14209, 14211, 14213, 14215); // SC_PRAYER
 		add(energy(20), 14217, 14219, 14221, 14223, 14225); // SC_ENERGY
 	}

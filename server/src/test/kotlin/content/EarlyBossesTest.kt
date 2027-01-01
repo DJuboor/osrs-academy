@@ -103,6 +103,30 @@ class EarlyBossesTest {
         assertNotNull(Lair.of(p), "no key needed again")
     }
 
+    /** From afar he throws every time and comes closer one time in three, or always at one who prays against missiles. */
+    @Test fun oborComesCloserToWhoPraysAgainstMissiles() = player("obor-closer", Lair.OBOR.outside) { p ->
+        strong(p)
+        setAttribute(p, Lair.OBOR.unlocked, true)
+        Lair.enter(p, Lair.OBOR, false)
+        TestUtils.advanceTicks(4, false)
+        val visit = Lair.of(p)!!; val boss = visit.boss!!
+        val home = visit.at(3092, 9799); val spot = visit.at(3092, 9804)
+        fun came(pray: Boolean): Int = (1..30).count {
+            boss.properties.combatPulse.stop(); boss.walkingQueue.reset(); boss.teleport(home)
+            p.teleport(spot); p.skills.lifepoints = 99; p.skills.prayerPoints = 99.0
+            if (p.prayer.get(core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MISSILES) != pray) p.prayer.toggle(core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MISSILES)
+            boss.properties.combatPulse.setNextAttack(0)
+            core.api.removeAttribute(boss, "academy:obor:closes")
+            TestUtils.advanceTicks(1, false)
+            boss.attack(p)
+            TestUtils.advanceTicks(5, false)
+            assertTrue(boss.properties.combatPulse.getNextAttack() > core.game.world.GameWorld.ticks, "he threw from afar")
+            boss.location != home
+        }
+        assertEquals(30, came(true))
+        assertTrue(came(false) in 2..20, "about a third")
+    }
+
     @Test fun bryophytasGrowthlingsGuardHerTillTheyArePruned() = player("bryo-way", Lair.BRYOPHYTA.outside) { p ->
         strong(p)
         setAttribute(p, Lair.BRYOPHYTA.unlocked, true)
@@ -357,6 +381,16 @@ class EarlyBossesTest {
         }
     }
 
+    @Test fun theFanaticsOrbsHurtOnlyWhoHeFights() = player("fanatic-one", Location.create(2979, 3841, 0)) { p -> player("fanatic-other", Location.create(2979, 3841, 0)) { q ->
+        strong(p); strong(q)
+        boss(EarlyBosses.FANATIC, Location.create(2979, 3846, 0)) { n ->
+            n.properties.isRetaliating = false; n.isNeverWalks = true
+            var hurt = false
+            repeat(5) { n.lock(20); Fanatic.burst(n, p); TestUtils.advanceTicks(8, false); hurt = hurt || p.skills.lifepoints < 99; assertEquals(99, q.skills.lifepoints); p.skills.lifepoints = 99 }
+            assertTrue(hurt)
+        }
+    } }
+
     @Test fun scorpiasCaveHasItsThreeWaysAndHerGuardiansHealHer() = player("scorpia", Location.create(3233, 3940, 0)) { p ->
         strong(p)
         boss(EarlyBosses.SCORPIA, Location.create(3233, 10341, 0)) { n ->
@@ -377,6 +411,9 @@ class EarlyBossesTest {
             val (hits, worst) = fight(p, n, 200)
             assertTrue(hits > 5, "$hits"); assertTrue(worst <= Scorpia.MAX + Scorpia.POISON, "$worst")
             assertTrue(Scorpia.guards(n).isEmpty())
+            n.skills.lifepoints = 100
+            n.behavior.beforeDamageReceived(n, p, core.game.node.entity.combat.BattleState(p, n))
+            assertTrue(Scorpia.guards(n).isEmpty(), "not at half")
             n.skills.lifepoints = 90
             n.behavior.beforeDamageReceived(n, p, core.game.node.entity.combat.BattleState(p, n))
             assertEquals(2, Scorpia.guards(n).size)

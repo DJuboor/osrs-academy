@@ -31,10 +31,11 @@ import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
 
 /** What is thrown [at] tiles and goes off there: the archaeologist's books and the Fanatic's orbs. */
-private fun blast(npc: NPC, tile: Location, spot: Int, height: Int, direct: Int, splash: Int, delay: Int = 0) {
+private fun blast(npc: NPC, tile: Location, spot: Int, height: Int, direct: Int, splash: Int, delay: Int = 0, only: Player? = null) {
     Graphics.send(Graphics(spot, height, delay), tile)
     playGlobalAudio(tile, 360, delay, 1, 5)
     for (p in RegionManager.getLocalPlayers(tile, 1)) {
+        if (only != null && p !== only) continue
         val max = if (p.location == tile) direct else splash
         if (max > 0) land(npc, p, null, RandomFunction.random(max + 1), 1, max)
     }
@@ -117,7 +118,7 @@ object Archaeologist {
 
 /**
  * The Chaos Fanatic west of the Lava Maze, as OSRS's: red orbs (magic, up to [MAX]); now and then three green ones that burst
- * where they fall, one of them where his target stood (up to [BURST]), after which his next [RED_AFTER] are red; and rarely one
+ * where they fall, one of them where his target stood (up to [BURST], and nobody else's), after which his next [RED_AFTER] are red; and rarely one
  * that takes what his target wields, or wears, off them into a pack with room for it.
  */
 object Fanatic {
@@ -157,7 +158,7 @@ object Fanatic {
         playGlobalAudio(npc.location, 2708, 0, 3, 10)
         val tiles = listOf(p.location) + List(2) { p.location.transform(RandomFunction.random(-3, 4), RandomFunction.random(-3, 4), 0) }
         tiles.forEachIndexed { i, t -> fly(npc.location, t, 551, 41, 2, 41 + 2 * i, 150 + 2 * i) }
-        runWorldTask(5) { tiles.forEachIndexed { i, t -> blast(npc, t, if (i == 0) 552 else 157, 75, BURST, 0, 2 * i) } }
+        runWorldTask(5) { tiles.forEachIndexed { i, t -> blast(npc, t, if (i == 0) 552 else 157, 75, BURST, 0, 2 * i, p) } }
     }
 
     private fun disarming(npc: NPC, p: Player) {
@@ -180,7 +181,7 @@ object Fanatic {
 
 /**
  * Scorpia, in the cave under the Scorpion Pit, as OSRS's: blows up to [MAX], each draining [DRAINS] prayer points through
- * Protect from Melee, one in four of them poisoning; the first hit on her at half her hitpoints or less calls two
+ * Protect from Melee, one in four of them poisoning; the first attack on her under half her hitpoints calls two
  * guardians, who heal her while they can reach her. Her offspring spit from all round the cave.
  */
 object Scorpia {
@@ -291,7 +292,7 @@ class FanaticBehavior : WildBoss(EarlyBosses.FANATIC, Fanatic.Swing, 1.125, GEMS
 
 class ScorpiaBehavior : WildBoss(EarlyBosses.SCORPIA, Scorpia.Swing, 1.3) {
     override fun beforeDamageReceived(self: NPC, attacker: Entity, state: BattleState) {
-        if (self.skills.lifepoints <= self.skills.maximumLifepoints / 2) Scorpia.call(self)
+        if (self.skills.lifepoints < self.skills.maximumLifepoints / 2) Scorpia.call(self)
     }
 
     override fun tick(self: NPC): Boolean {

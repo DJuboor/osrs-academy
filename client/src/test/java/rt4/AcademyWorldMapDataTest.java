@@ -42,6 +42,7 @@ public class AcademyWorldMapDataTest {
 	@Test
 	public void aDungeonsTileIsOnItsMap() {
 		assertEquals("Taverley Dungeon", AcademyWorldMapData.at(2884, 9798, 0).name);
+		assertEquals("Wilderness Dungeons", AcademyWorldMapData.at(3233, 10341, 0).name); // Scorpia's cave
 		AcademyWorldMapData.Place nowhere = AcademyWorldMapData.around(6464, 6464, 1);
 		assertArrayEquals(new int[] {6464, 6464}, nowhere.toDisplay(6464, 6464, 1));
 	}

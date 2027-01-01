@@ -115,6 +115,12 @@
    "icon": 7078
   },
   {
+   "name": "Cooked t-bone steak",
+   "level": 13,
+   "xp": 90.0,
+   "icon": 16747
+  },
+  {
    "name": "Trout",
    "level": 15,
    "xp": 70.0,

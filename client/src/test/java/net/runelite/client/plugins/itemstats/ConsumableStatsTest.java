@@ -53,6 +53,13 @@ public class ConsumableStatsTest {
 	}
 
 	@Test
+	public void steakTeaAndSuperPrayer() {
+		assertEquals("+9 59 Hitpoints BETTER_UNCAPPED, +2 101 Strength BETTER_UNCAPPED", lines(16747, new Player().set(Skill.HITPOINTS, 50))); // cooked t-bone steak
+		assertEquals("+3 53 Hitpoints BETTER_UNCAPPED, +3 102 Attack BETTER_UNCAPPED", lines(1978, new Player().set(Skill.HITPOINTS, 50))); // cup of tea
+		assertEquals("+41 51 Prayer BETTER_UNCAPPED", lines(16520, new Player().set(Skill.PRAYER, 10))); // super prayer
+	}
+
+	@Test
 	public void foodHealsUpToTheMaximum() {
 		assertEquals("+20 70 Hitpoints BETTER_UNCAPPED", lines(385, new Player().set(Skill.HITPOINTS, 50))); // shark
 		assertEquals("+9 99 Hitpoints BETTER_CAPPED", lines(385, new Player().set(Skill.HITPOINTS, 90)));
