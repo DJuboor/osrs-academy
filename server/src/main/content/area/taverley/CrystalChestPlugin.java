@@ -116,7 +116,7 @@ public final class CrystalChestPlugin extends UseWithHandler {
 		private final double chance;
 
 		/**
-		 * academy: OSRS's chance, out of 128, on a world with ServerConstants.OSRS_LOOT_ODDS.
+		 * academy: OSRS's chance, out of 128, on a world with ServerConstants.OSRS_CRYSTAL_CHEST.
 		 */
 		private final double osrsChance;
 
@@ -174,7 +174,7 @@ public final class CrystalChestPlugin extends UseWithHandler {
 		 * @return The chance.
 		 */
 		public double getChance() {
-			return ServerConstants.OSRS_LOOT_ODDS ? osrsChance : chance;
+			return ServerConstants.OSRS_CRYSTAL_CHEST ? osrsChance : chance;
 		}
 
 	}

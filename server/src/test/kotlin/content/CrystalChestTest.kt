@@ -17,16 +17,16 @@ import org.junit.jupiter.api.Test
 class CrystalChestTest {
     companion object { init { TestUtils.preTestSetup() } }
 
-    private val before = ServerConstants.OSRS_LOOT_ODDS
+    private val before = ServerConstants.OSRS_CRYSTAL_CHEST
 
     @AfterEach
-    fun putBack() { ServerConstants.OSRS_LOOT_ODDS = before }
+    fun putBack() { ServerConstants.OSRS_CRYSTAL_CHEST = before }
 
     private fun items(r: Reward) = r.items.map { it.id to it.amount }
 
     @Test
     fun oddsAreOsrsOutOf128() {
-        ServerConstants.OSRS_LOOT_ODDS = true
+        ServerConstants.OSRS_CRYSTAL_CHEST = true
         val osrs = mapOf(
             Reward.SPINACH_ROLL to 34.0, Reward.DRAGONSTONE_ONLY to 17.0, Reward.RUNES to 12.0, Reward.GEMS to 12.0, Reward.RUNITE_BARS to 12.0,
             Reward.TOOTH_HALF to 5.0, Reward.LOOP_HALF to 5.0, Reward.IRON_ORE to 10.0, Reward.COAL to 10.0, Reward.SWORDFISH to 8.0,
@@ -39,7 +39,7 @@ class CrystalChestTest {
     @Test
     fun everyRewardIsRolledAtItsOdds() {
         for (osrs in listOf(true, false)) {
-            ServerConstants.OSRS_LOOT_ODDS = osrs
+            ServerConstants.OSRS_CRYSTAL_CHEST = osrs
             val total = Reward.values().sumOf { it.chance }
             val rolls = 1_000_000
             val seen = HashMap<Reward, Int>()

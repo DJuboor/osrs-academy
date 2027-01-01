@@ -841,7 +841,7 @@ object Tools {
                 "ge_bot_margin" to core.ServerConstants.GE_BOT_MARGIN,
                 "korasi_sword" to core.ServerConstants.KORASI_SWORD, // the wiki's pages on Pest Control and the sword follow it
                 "osrs_random_rewards" to core.ServerConstants.OSRS_RANDOM_REWARDS,
-                "osrs_loot_odds" to core.ServerConstants.OSRS_LOOT_ODDS,
+                "osrs_loot_odds" to core.ServerConstants.OSRS_LOOT_ODDS, "osrs_crystal_chest" to core.ServerConstants.OSRS_CRYSTAL_CHEST,
                 "osrs_barrows_chest" to core.ServerConstants.OSRS_BARROWS_CHEST,
                 "authentic_barrows_totems" to core.ServerConstants.AUTHENTIC_BARROWS_TOTEMS,
                 "optional_random_events" to core.ServerConstants.OPTIONAL_RANDOM_EVENTS,

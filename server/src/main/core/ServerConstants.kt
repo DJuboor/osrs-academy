@@ -451,6 +451,10 @@ class ServerConstants {
          *  pockets (content.skill.thieving.OsrsPickpockets), the Fishing Trawler's key halves and caskets and the crystal chest; off, as it was */
         @JvmField
         var OSRS_LOOT_ODDS = false
+        /** academy: whether the crystal chest has OSRS's odds (world.osrs_crystal_chest; content.area.taverley.CrystalChestPlugin);
+         *  a world that doesn't say goes by world.osrs_loot_odds */
+        @JvmField
+        var OSRS_CRYSTAL_CHEST = false
         /** academy: whether the Barrows chest goes by OSRS's reward potential (world.osrs_barrows_chest;
          *  content.minigame.barrows.BarrowsPotential): its runes, bolt racks and rarer loot by the combat levels killed, and
          *  nothing for a player who killed nothing; off, every roll from the whole table */

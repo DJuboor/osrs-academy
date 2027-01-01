@@ -81,6 +81,7 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # korasi_sword: true: the Void Knights sell Korasi's sword for 850 Pest Control points, one to a player; points are held to 4,000, as in OSRS, not 500
                                # osrs_random_rewards: true: random events pay what they pay in OSRS, and come every one to two hours, not 30 to 90 minutes
                                # osrs_loot_odds: true: master farmers, heroes, rogues, H.A.M. members, gnomes, the Fishing Trawler and the crystal chest have OSRS's loot odds
+                               # osrs_crystal_chest: true: the crystal chest alone has OSRS's odds (unset: as osrs_loot_odds)
                                # osrs_barrows_chest: true: the Barrows chest's runes and rarer loot by the combat levels killed, as in OSRS; nothing for killing nothing
                                # authentic_barrows_totems: true: Barrows totems at RuneScape 3's rate (1 in 14 a roll with six brothers, fewer with less), and their exchange guide set once to 35,000
                                # optional_random_events: true: a random event asks before it takes you anywhere, leaves after a minute if you ignore it, and can be dismissed; nobody is punished
