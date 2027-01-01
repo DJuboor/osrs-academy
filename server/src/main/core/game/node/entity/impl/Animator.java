@@ -49,6 +49,11 @@ public final class Animator {
 	private int ticks;
 
 	/**
+	 * academy: the tick the current animation began.
+	 */
+	private int startedAt = -1;
+
+	/**
 	 * Constructs a new {@code Animator} {@Code Object}.
 	 * @param entity The entity.
 	 */
@@ -110,14 +115,20 @@ public final class Animator {
 	 * @return {@code True} if successfully started.
 	 */
 	public boolean animate(Animation animation, Graphics graphic) {
+		if (animation != null && animation == entity.getProperties().getDefenceAnimation() && losesBlock(animation)) {
+			return graphic != null && animate(null, graphic);
+		}
 		if (animation != null) {
-			if (ticks > GameWorld.getTicks() && priority.ordinal() > animation.getPriority().ordinal()) {
+			// academy: a block holds back nothing but a reset: an attack of a lower priority went unseen while one played
+			boolean overBlock = animation.getId() > 0 && this.animation == entity.getProperties().getDefenceAnimation();
+			if (!overBlock && ticks > GameWorld.getTicks() && priority.ordinal() > animation.getPriority().ordinal()) {
 				return false;
 			}
 			if (animation.getId() == 0) {
 				animation.setId(-1);
 			}
 			this.animation = animation;
+			startedAt = GameWorld.getTicks();
 			if (animation.getId() != -1) {
 				ticks = GameWorld.getTicks() + animation.getDuration();
 			} else {
@@ -132,6 +143,17 @@ public final class Animator {
                         entity.getUpdateMasks().register(EntityFlag.SpotAnim, graphic);
 		}
 		return true;
+	}
+
+	/**
+	 * academy: whether the entity's block is not to be shown: one animation reaches the clients a tick, and a block
+	 * sent after an attack of the same tick hid the whole attack. The attack wins, as in OSRS, where a block's
+	 * sequence has the lower priority. An entity without a block (0 or -1) must not send one at all: clients take
+	 * it as a reset, which cut its attack short at any tick.
+	 */
+	private boolean losesBlock(Animation block) {
+		if (block.getId() <= 0) return true;
+		return startedAt == GameWorld.getTicks() && animation != null && animation != block && animation.getId() != -1;
 	}
 
 	public void stop(){

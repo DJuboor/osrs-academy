@@ -23,10 +23,9 @@ class GillieGroatsDialogue (player: Player? = null) : DialoguePlugin(player){
             stage = 100
             return true
         }
-        // academy: her cowbell amulet, once Brutus has fallen (content.boss.early.Cowbell)
+        // academy: another cowbell amulet for one who lost Brutus's (content.boss.early.Cowbell)
         if (Cowbell.due(player)) {
-            if (player.getAttribute(Cowbell.GIVEN, false)) player(FacialExpression.SAD, "I've lost that amulet you gave me...").also { stage = 300 }
-            else npc(FacialExpression.HAPPY, "Oh, just the person I wanted to see! I have something", "for you.").also { stage = 200 }
+            player(FacialExpression.SAD, "I've lost my cowbell amulet...").also { stage = 300 }
             return true
         }
         npc(FacialExpression.HAPPY, "Hello, I'm Gillie the Milkmaid. What can I do for you?")
@@ -66,12 +65,6 @@ class GillieGroatsDialogue (player: Player? = null) : DialoguePlugin(player){
             104 -> player(FacialExpression.NEUTRAL,"Right, I'll do that.").also { stage = 1000 }
 
             //The cowbell amulet, from The Ides of Milk
-            200 -> if (player.inventory.freeSlots() == 0) npc(FacialExpression.NEUTRAL, "Ah, your inventory is full. Can you make some room?").also { stage = 1000 }
-                else npc(FacialExpression.HAPPY, "This is for helping out with that bull. Our cows are much", "happier these days.").also { stage++ }
-            201 -> hand().also { stage++ }
-            202 -> npc(FacialExpression.HAPPY, "One of our local milk enjoyers gave us some enchanted", "cow bells.").also { stage++ }
-            203 -> npc(FacialExpression.HAPPY, "They seem to be quite versatile, enjoy!").also { stage++ }
-            204 -> player(FacialExpression.AMAZED, "Wow, thank you! I'll make sure to check it out.").also { stage = 1000 }
             300 -> if (player.inventory.freeSlots() == 0) npc(FacialExpression.NEUTRAL, "Ah, your inventory is full. Can you make some room?").also { stage = 1000 }
                 else npc(FacialExpression.HAPPY, "Oh, no worries, here's another.").also { stage++ }
             301 -> hand().also { stage++ }
@@ -85,7 +78,7 @@ class GillieGroatsDialogue (player: Player? = null) : DialoguePlugin(player){
     }
 
     private fun hand() {
-        if (Cowbell.due(player) && player.inventory.add(Item(Cowbell.EMPTY))) player.setAttribute(Cowbell.GIVEN, true)
+        if (Cowbell.due(player)) player.inventory.add(Item(Cowbell.EMPTY))
         interpreter.sendItemMessage(Cowbell.EMPTY, "Gillie hands you an amulet with a bell on it.")
     }
 

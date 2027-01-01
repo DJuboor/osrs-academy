@@ -206,6 +206,10 @@ public final class TelekineticGrabSpell extends MagicSpell {
 				sendMessage(player, "I can't reach that."); //TODO authentic message?
 				return false;
 			}
+			if (content.boss.early.EarlyBosses.bonesXp(item.getId()) > 0) { // academy: a giant's or Brutus's bones lie where they fell
+				sendMessage(player, "I don't think those will fit in my backpack...");
+				return false;
+			}
 			if (!hasSpaceFor(player, item)) {
 				sendMessage(player, "You don't have enough inventory space.");
 				return false;

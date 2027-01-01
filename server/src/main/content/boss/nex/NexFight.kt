@@ -2,6 +2,7 @@ package content.boss.nex
 
 import core.api.*
 import core.game.node.entity.Entity
+import core.game.node.entity.combat.ArmourBlockAudio
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.CombatSwingHandler
@@ -207,6 +208,7 @@ object NexFight {
         val prayer = when (style) { CombatStyle.MELEE -> PrayerType.PROTECT_FROM_MELEE; CombatStyle.RANGE -> PrayerType.PROTECT_FROM_MISSILES; else -> PrayerType.PROTECT_FROM_MAGIC }
         if (p.prayer.get(prayer)) dmg = (dmg * (1.0 - protect)).toInt()
         p.impactHandler.manualHit(n, dmg, HitsplatType.NORMAL, delay)
+        if (delay > 0) runWorldTask(delay) { sound(p, style, dmg) } else sound(p, style, dmg)
         if (dmg > 0 && phase == Phase.ZAROS) {
             p.skills.updateLevel(listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.RANGE, Skills.MAGIC).random(), -1, 0) // Turmoil
             if (curse == Curse.SOUL_SPLIT) {
@@ -215,6 +217,12 @@ object NexFight {
             }
         }
         return dmg
+    }
+
+    /** The sound of a hit of hers as it lands: a cry for one that hurts, the block of what is worn for a melee or ranged one of nothing. */
+    private fun sound(p: Player, style: CombatStyle?, dmg: Int) {
+        if (!p.isActive) return
+        if (dmg > 0) playHurtAudio(p) else if (style == CombatStyle.MELEE || style == CombatStyle.RANGE) ArmourBlockAudio.play(p)
     }
 
     private fun prayersOff(p: Player) {
@@ -404,7 +412,7 @@ object NexFight {
                 for (p in chamberPlayers()) {
                     val near = distance(n, p) <= 3
                     if (!done && near) openOverlay(p, 96) else Prison.showCount(p)
-                    if (!done && distance(n, p) <= 2) p.impactHandler.manualHit(n, RandomFunction.random(4, 10), HitsplatType.NORMAL)
+                    if (!done && distance(n, p) <= 2) { p.impactHandler.manualHit(n, RandomFunction.random(4, 10), HitsplatType.NORMAL); playHurtAudio(p) }
                 }
                 return done
             }
@@ -502,8 +510,11 @@ object NexFight {
         val players = chamberPlayers()
         GameWorld.Pulser.submit(object : Pulse(3) {
             override fun pulse(): Boolean {
-                for (p in players) if (p.isActive && max(abs(p.location.x - c.x), abs(p.location.y - c.y)) <= 3)
-                    p.impactHandler.manualHit(n, RandomFunction.random(51), HitsplatType.NORMAL)
+                for (p in players) if (p.isActive && max(abs(p.location.x - c.x), abs(p.location.y - c.y)) <= 3) {
+                    val dmg = RandomFunction.random(51)
+                    p.impactHandler.manualHit(n, dmg, HitsplatType.NORMAL)
+                    sound(p, null, dmg)
+                }
                 return true
             }
         })
@@ -577,6 +588,7 @@ object NexLoot {
                 sendMessage(p, "<col=ef1020>You have a funny feeling like you're being followed.</col>")
             }
             content.system.CollectionLog.obtain(p, got, true)
+            content.boss.UniqueDrop.got(p, got)
             got.forEach { if (it.id == 995) platform.market.CoinFlow.into(p, "drops", it.amount.toLong()) }
             for (item in got) produceGroundItem(p, item.id, item.amount, n.location)
         }
@@ -642,7 +654,7 @@ object NexSwing : MagicSwingHandler() {
         val n = entity as? NPC ?: return -1
         val p = victim as? Player ?: return -1
         NexFight.attack(n, p)
-        state?.estimatedHit = -1
+        state?.estimatedHit = 0 // [NexFight.hit] does the hits and their sounds; anything but 0 here cries out at every attack
         return 1
     }
 

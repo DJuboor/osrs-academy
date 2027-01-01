@@ -216,6 +216,7 @@ public final class TzhaarFightCavesPlugin extends ActivityPlugin {
 		if (wave == 63) {
 			if (!practice) {
 				content.system.CollectionLog.obtain(player, 6570, 1); // academy: the collection log's Fight Caves
+				content.boss.UniqueDrop.got(player, java.util.List.of(new Item(6570))); // academy
 				if (!player.getInventory().add(new Item(6570))) {
 					GroundItemManager.create(new Item(6570), getSpawnLocation(), player);
 				}

@@ -614,6 +614,7 @@ object PhoenixLair {
         run.egg = null
         setAttribute(player, ATTR_EGG_FOUND, true)
         content.system.CollectionLog.obtain(player, if (kicked) Items.PHOENIX_EGGLING_14626 else Items.PHOENIX_EGGLING_14627) // academy: the pet, logged as its eggling
+        content.boss.UniqueDrop.got(player, listOf(core.game.node.item.Item(if (kicked) Items.PHOENIX_EGGLING_14626 else Items.PHOENIX_EGGLING_14627)))
         animate(player, if (kicked) 423 else 865) // a kick; the clap emote
         sendMessage(player, if (kicked) "You kick the egg. Something inside kicks back. You pick it up." else "You clap at the egg. Something inside chirps. You pick it up.")
     }
