@@ -191,7 +191,7 @@ class TheDigSiteListeners : InteractionListener {
                     sendChat(node.asNpc(), "What do you think you're doing???")
                     sendMessage(player, "You have been stunned.") // -1 HP
                     playHurtAudio(player, 20)
-                    stun(player, 3)
+                    stun(player, content.skill.thieving.ThiefStun.ticks(3, 7))
                     player.impactHandler.manualHit(node.asNpc(), 1, ImpactHandler.HitsplatType.NORMAL)
                     node.asNpc().face(null)
                 }
@@ -224,7 +224,7 @@ class TheDigSiteListeners : InteractionListener {
                     sendChat(player, "What do you think you're doing???")
                     sendMessage(player, "You have been stunned.") // -1 HP
                     playHurtAudio(player, 20)
-                    stun(player, 3)
+                    stun(player, content.skill.thieving.ThiefStun.ticks(3, 7))
                     player.impactHandler.manualHit(node.asNpc(), 1, ImpactHandler.HitsplatType.NORMAL)
                     node.asNpc().face(null)
                 }

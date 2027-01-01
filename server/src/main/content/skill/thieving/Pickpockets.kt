@@ -181,7 +181,7 @@ enum class Pickpockets(val ids: IntArray, val requiredLevel: Int, val low: Doubl
         WeightedItem(Items.SWAMP_TOAD_2150,1,1,8.0),
         WeightedItem(Items.KING_WORM_2162,1,1,9.0)
     ).insertMediumClue(29.0 / 149)), // OSRS's 1 in 150
-    HERO(intArrayOf(21), 80, 6.0, 100.0,273.3, 6,6,4, WeightBasedTable.create(
+    HERO(intArrayOf(21), 80, 6.0, 100.0,273.3, 4,4,6, WeightBasedTable.create(
         WeightedItem(Items.COINS_995,200,300,1.5),
         WeightedItem(Items.DEATH_RUNE_560,2,2,1.0),
         WeightedItem(Items.BLOOD_RUNE_565,1,1,0.5),
@@ -218,6 +218,13 @@ enum class Pickpockets(val ids: IntArray, val requiredLevel: Int, val low: Doubl
         }
     }
 
+
+    /** academy: how long a caught thief stands stunned, in ticks: [stunTime], or OSRS's (ThiefStun). */
+    val caught: Int get() = ThiefStun.ticks(stunTime, when (this) {
+        MALE_HAM_MEMBER, FEMALE_HAM_MEMBER -> 7
+        HERO, ELF -> 10
+        else -> 8
+    })
 
     fun getSuccessChance(player: Player): Double{
         return RandomFunction.getSkillSuccessChance(low,high,player.skills.getLevel(Skills.THIEVING))

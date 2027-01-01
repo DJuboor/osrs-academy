@@ -51,6 +51,7 @@ What the world's owner chose, and how it stands here:
 * '''[[Barrows totem]]s:''' ⟦when authentic_barrows_totems⟧at RuneScape 3's rate, 1 in 14 a roll with all six brothers killed.⟦else⟧about 1 in 13 a roll.⟦end⟧
 * '''The [[crystal chest]]:''' ⟦when osrs_crystal_chest⟧Old School RuneScape's odds.⟦else⟧this game's own odds.⟦end⟧
 * '''The [[Fishing Trawler]] and some [[Thieving|pickpockets]]:''' ⟦when osrs_loot_odds⟧Old School RuneScape's odds.⟦else⟧this game's own odds.⟦end⟧
+* '''A failed [[Thieving|pickpocket]]:''' it stuns you for ⟦when osrs_thieving_stuns⟧about 5 seconds, as in Old School RuneScape.⟦else⟧3 seconds. Old School RuneScape's stun lasts about 5.⟦end⟧
 * '''[[Korasi's sword]]:''' ⟦when korasi_sword⟧the Void Knights sell it for 850 [[Pest Control]] points, and you can hold 4,000 points.⟦else⟧there is no way to get it.⟦end⟧
 * '''[[Random events]]:''' ⟦when osrs_random_rewards⟧they pay what they pay in Old School RuneScape and come as seldom.⟦else⟧they have this game's own rewards.⟦end⟧ ⟦when optional_random_events⟧You can ignore or dismiss them, and none takes you away without asking.⟦else⟧Ignoring one can cost you.⟦end⟧
 * '''[[Run energy]]:''' ⟦when osrs_run_energy⟧it drains and comes back at Old School RuneScape's rates. Agility makes it last longer and refill sooner.⟦else⟧Agility speeds up the refill and does not slow the drain.⟦end⟧

@@ -70,6 +70,8 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             "osrs_random_rewards": False, "osrs_loot_odds": False,
             # and the crystal chest at OSRS's odds (ServerConstants.OSRS_CRYSTAL_CHEST)
             "osrs_crystal_chest": False,
+            # and a caught thief's stun as long as in OSRS (ServerConstants.OSRS_THIEVING_STUNS)
+            "osrs_thieving_stuns": False,
             # and the Barrows chest by OSRS's reward potential (ServerConstants.OSRS_BARROWS_CHEST)
             "osrs_barrows_chest": False,
             # and Barrows totems at RuneScape 3's rate (ServerConstants.AUTHENTIC_BARROWS_TOTEMS)

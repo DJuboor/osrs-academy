@@ -455,6 +455,11 @@ class ServerConstants {
          *  a world that doesn't say goes by world.osrs_loot_odds */
         @JvmField
         var OSRS_CRYSTAL_CHEST = false
+
+        /** academy: whether a thief who is caught is stunned for as long as in OSRS (world.osrs_thieving_stuns,
+         *  content.skill.thieving.ThiefStun): 4.8 seconds for most marks; off, 3 */
+        @JvmField
+        var OSRS_THIEVING_STUNS = false
         /** academy: whether the Barrows chest goes by OSRS's reward potential (world.osrs_barrows_chest;
          *  content.minigame.barrows.BarrowsPotential): its runes, bolt racks and rarer loot by the combat levels killed, and
          *  nothing for a player who killed nothing; off, every roll from the whole table */

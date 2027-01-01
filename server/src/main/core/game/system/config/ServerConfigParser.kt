@@ -202,6 +202,7 @@ object ServerConfigParser {
         ServerConstants.OSRS_RANDOM_REWARDS = data.getBoolean("world.osrs_random_rewards", false)
         ServerConstants.OSRS_LOOT_ODDS = data.getBoolean("world.osrs_loot_odds", false)
         ServerConstants.OSRS_CRYSTAL_CHEST = data.getBoolean("world.osrs_crystal_chest", ServerConstants.OSRS_LOOT_ODDS)
+        ServerConstants.OSRS_THIEVING_STUNS = data.getBoolean("world.osrs_thieving_stuns", false)
         ServerConstants.OSRS_BARROWS_CHEST = data.getBoolean("world.osrs_barrows_chest", false)
         ServerConstants.AUTHENTIC_BARROWS_TOTEMS = data.getBoolean("world.authentic_barrows_totems", false)
         ServerConstants.OPTIONAL_RANDOM_EVENTS = data.getBoolean("world.optional_random_events", false)
