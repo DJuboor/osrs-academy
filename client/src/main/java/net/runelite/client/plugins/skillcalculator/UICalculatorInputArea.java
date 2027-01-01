@@ -189,6 +189,7 @@ class UICalculatorInputArea extends JPanel
 
 		add(container);
 
+		uiInput.selectOnEntry(); // academy
 		return uiInput.getTextField();
 	}
 

@@ -30,6 +30,8 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.event.ItemEvent;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.text.DecimalFormat;
@@ -71,6 +73,7 @@ class BankedCalculatorPanel extends PluginPanel
 {
 	static final DecimalFormat XP_FORMAT_COMMA = new DecimalFormat("#,###.#");
 	private static final int ITEMS_PER_ROW = 5;
+	private static final int TARGET = 4; // the one box typed in: the others say what the bank comes to
 	private static final Color SELECTED_BACKGROUND = new Color(0, 70, 0);
 	private static final Color SELECTED_HOVER_BACKGROUND = new Color(0, 100, 0);
 	private static final Color IGNORED_BACKGROUND = new Color(90, 0, 0);
@@ -79,8 +82,10 @@ class BankedCalculatorPanel extends PluginPanel
 	private final BankedExperiencePlugin plugin;
 	private final ItemManager itemManager;
 	private final JPanel calculator = new JPanel(new DynamicGridLayout(0, 1, 0, 5));
-	private final FlatTextField[] fields = new FlatTextField[4];
+	private final FlatTextField[] fields = new FlatTextField[5];
+	private final JLabel goal = new JLabel();
 	private int selected = -1; // the chosen item's id
+	private int endXp; // what the bank takes the skill to
 
 	/** An entry of a drop-down: its picture, its text and what it stands for. */
 	private static final class Entry<T>
@@ -114,17 +119,18 @@ class BankedCalculatorPanel extends PluginPanel
 		onSelected(dropdown, skill ->
 		{
 			selected = -1;
+			fields[TARGET].setText("");
 			plugin.open(skill);
 		});
 		add(dropdown);
 
-		JPanel inputs = new JPanel(new GridLayout(2, 2, 7, 7));
+		JPanel inputs = new JPanel(new GridLayout(3, 2, 7, 7));
 		inputs.setBorder(new EmptyBorder(15, 0, 15, 0));
-		String[] names = {"Current Level", "Current Experience", "Target Level", "Target Experience"};
+		String[] names = {"Current Level", "Current Experience", "Level Banked", "Ending Experience", "Target Level"};
 		for (int i = 0; i < names.length; i++)
 		{
 			fields[i] = new FlatTextField();
-			fields[i].setEditable(false);
+			fields[i].setEditable(i == TARGET);
 			fields[i].setBackground(ColorScheme.DARKER_GRAY_COLOR);
 			fields[i].setBorder(new EmptyBorder(5, 7, 5, 7));
 			JLabel label = new JLabel(names[i]);
@@ -136,6 +142,15 @@ class BankedCalculatorPanel extends PluginPanel
 			container.add(fields[i], BorderLayout.CENTER);
 			inputs.add(container);
 		}
+		fields[TARGET].selectOnEntry();
+		fields[TARGET].addKeyListener(new KeyAdapter()
+		{
+			@Override
+			public void keyReleased(KeyEvent e)
+			{
+				goal.setText(goal(fields[TARGET].getText(), endXp));
+			}
+		});
 		add(inputs);
 		add(calculator);
 	}
@@ -150,7 +165,8 @@ class BankedCalculatorPanel extends PluginPanel
 			BankedXp banked = message == null ? plugin.banked() : null;
 			int xp = plugin.xp();
 			double total = banked == null ? 0 : banked.total();
-			int endXp = BankedExperiencePlugin.endXp(xp, total), endLevel = Experience.getLevelForXp(endXp);
+			endXp = BankedExperiencePlugin.endXp(xp, total);
+			int endLevel = Experience.getLevelForXp(endXp);
 			int[] values = {plugin.level(), xp, endLevel, endXp};
 			for (int i = 0; i < values.length; i++)
 			{
@@ -163,16 +179,25 @@ class BankedCalculatorPanel extends PluginPanel
 			else
 			{
 				calculator.add(new JLabel("Total Banked: " + XP_FORMAT_COMMA.format(total) + "xp"));
-				if (endLevel < Experience.MAX_VIRT_LEVEL)
-				{
-					calculator.add(new JLabel("Level " + (endLevel + 1) + " requires: " + XP_FORMAT_COMMA.format(Experience.getXpForLevel(endLevel + 1) - endXp) + "xp"));
-				}
+				goal.setText(goal(fields[TARGET].getText(), endXp));
+				calculator.add(goal);
 				items(banked);
 				secondaries(banked);
 			}
 		}
 		revalidate();
 		repaint();
+	}
+
+	/** What is left to the level typed once the bank is used up; to the next level while none is. */
+	static String goal(String typed, int endXp)
+	{
+		int endLevel = Experience.getLevelForXp(endXp);
+		String digits = typed.replaceAll("\\D", "");
+		int level = digits.isEmpty() ? endLevel + 1 : digits.length() > 3 ? Experience.MAX_VIRT_LEVEL : Math.max(1, Math.min(Experience.MAX_VIRT_LEVEL, Integer.parseInt(digits)));
+		return level > Experience.MAX_VIRT_LEVEL ? " "
+			: level <= endLevel ? "Your bank reaches level " + level
+			: "Level " + level + " requires: " + XP_FORMAT_COMMA.format(Experience.getXpForLevel(level) - endXp) + "xp";
 	}
 
 	private void items(BankedXp banked)

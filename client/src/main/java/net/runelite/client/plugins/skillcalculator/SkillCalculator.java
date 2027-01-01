@@ -139,6 +139,16 @@ class SkillCalculator extends JPanel
 		uiInput.getUiFieldTargetXP().addActionListener(e -> onFieldTargetXPUpdated());
 		uiInput.getUiFieldXPMultiplier().addChangeListener(e -> onFieldXPMultiplierUpdated());
 
+		// academy: a target level counts as it is typed, without Enter
+		uiInput.getUiFieldTargetLevel().addKeyListener(new KeyAdapter()
+		{
+			@Override
+			public void keyReleased(KeyEvent e)
+			{
+				onTargetLevelTyped();
+			}
+		});
+
 		// Register focus listeners to calculate xp when exiting a text field
 		uiInput.getUiFieldCurrentLevel().addFocusListener(buildFocusAdapter(e -> onFieldCurrentLevelUpdated()));
 		uiInput.getUiFieldCurrentXP().addFocusListener(buildFocusAdapter(e -> onFieldCurrentXPUpdated()));
@@ -438,21 +448,28 @@ class SkillCalculator extends JPanel
 		}
 
 		final String cXP = String.format("%,d", currentXP);
-		final String tXP = String.format("%,d", targetXP);
-		final String nXP = String.format("%,d", targetXP - currentXP);
 		uiInput.setCurrentLevelInput(currentLevel);
 		uiInput.setCurrentXPInput(cXP);
 		uiInput.setTargetLevelInput(targetLevel);
-		uiInput.setTargetXPInput(tXP);
-		uiInput.setNeededXP(nXP + " XP required to reach target XP");
+		showTargetXP();
 		uiInput.setXPMultiplier(Math.round(xpMultiplier * 100) / 100.0);
 		calculate();
 	}
 
+	private void showTargetXP()
+	{
+		uiInput.setTargetXPInput(String.format("%,d", targetXP));
+		uiInput.setNeededXP(String.format("%,d", targetXP - currentXP) + " XP required to reach target XP");
+	}
+
 	private void onFieldCurrentLevelUpdated()
 	{
-		currentLevel = enforceSkillBounds(uiInput.getCurrentLevelInput());
-		currentXP = Experience.getXpForLevel(currentLevel);
+		int level = enforceSkillBounds(uiInput.getCurrentLevelInput());
+		if (level != currentLevel) // academy: only passing through the box keeps the XP past the level
+		{
+			currentLevel = level;
+			currentXP = Experience.getXpForLevel(level);
+		}
 		updateInputFields();
 	}
 
@@ -471,9 +488,27 @@ class SkillCalculator extends JPanel
 
 	private void onFieldTargetLevelUpdated()
 	{
-		targetLevel = enforceSkillBounds(uiInput.getTargetLevelInput());
-		targetXP = Experience.getXpForLevel(targetLevel);
+		int level = enforceSkillBounds(uiInput.getTargetLevelInput());
+		if (level != targetLevel)
+		{
+			targetLevel = level;
+			targetXP = Experience.getXpForLevel(level);
+		}
 		updateInputFields();
+	}
+
+	/** The target as far as it is typed; its own box is left to the typing, and a level already reached waits for the rest. */
+	private void onTargetLevelTyped()
+	{
+		int level = enforceSkillBounds(uiInput.getTargetLevelInput());
+		if (level == targetLevel || Experience.getXpForLevel(level) <= currentXP)
+		{
+			return;
+		}
+		targetLevel = level;
+		targetXP = Experience.getXpForLevel(level);
+		showTargetXP();
+		calculate();
 	}
 
 	private void onFieldTargetXPUpdated()
