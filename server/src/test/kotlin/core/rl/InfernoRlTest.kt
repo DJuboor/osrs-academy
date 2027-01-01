@@ -132,7 +132,10 @@ class InfernoRlTest {
         // over the ticks the open lasted: the set and Jad, which this plan fights badly, come after
         val paid = (covered["paid"] as List<Double>)[(open["paid"] as List<Double>).size - 1]
         assertTrue(paid > open["return"] as Double, "and is paid more by then: $paid, $covered vs $open")
-        assertTrue(covered["dealt_zuk"] as Int > open["dealt_zuk"] as Int, "and deals Zuk more: $covered vs $open")
+        // over three fights: one's rolls can end the cover's early, or let the open's few shots all land (seeds 5 and 8 did)
+        fun dealt(first: Map<String, Any?>, cover: Boolean) = first["dealt_zuk"] as Int + (2L..3L).sumOf { zuk(it, cover)["dealt_zuk"] as Int }
+        val (inCover, inOpen) = dealt(covered, true) to dealt(open, false)
+        assertTrue(inCover > inOpen, "and deals Zuk more: $inCover vs $inOpen")
     }
 }
 

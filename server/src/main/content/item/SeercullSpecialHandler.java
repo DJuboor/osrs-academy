@@ -1,6 +1,5 @@
 package content.item;
 
-import core.game.node.entity.combat.SwingHandlerFlag;
 import core.game.node.entity.skill.Skills;
 import core.game.node.entity.Entity;
 import core.game.node.entity.combat.BattleState;
@@ -26,13 +25,6 @@ import static core.api.ContentAPIKt.playGlobalAudio;
 public final class SeercullSpecialHandler extends RangeSwingHandler implements Plugin<Object> {
 
 	/**
-	 * Constructs a new {@code SeercullSpecialHandler} {@code Object}.
-	 */
-	public SeercullSpecialHandler() {
-		super(SwingHandlerFlag.IGNORE_PRAYER_BOOSTS_DAMAGE);
-	}
-
-	/**
 	 * The special energy required.
 	 */
 	private static final int SPECIAL_ENERGY = 100;
@@ -53,6 +45,18 @@ public final class SeercullSpecialHandler extends RangeSwingHandler implements P
 		return this;
 	}
 
+	/** academy: OSRS's own formula for it (RangeSwingHandler.specialArrowHit). */
+	@Override
+	public int calculateHit(Entity entity, Entity victim, double modifier) {
+		return Companion.specialArrowHit(entity, modifier);
+	}
+
+	/** academy: its own sound alone, without the weapon's ordinary one on top. */
+	@Override
+	public boolean getOwnAudio() {
+		return true;
+	}
+
 	@Override
 	public int swing(Entity entity, Entity victim, BattleState state) {
 		Player p = (Player) entity;
@@ -68,7 +72,6 @@ public final class SeercullSpecialHandler extends RangeSwingHandler implements P
 		int hit = RandomFunction.random(calculateHit(entity, victim, 1.0) + 1);
 		if (victim.getSkills().getLevel(Skills.MAGIC) >= victim.getSkills().getStaticLevel(Skills.MAGIC))
 			victim.getSkills().updateLevel(Skills.MAGIC, -hit, 0);
-		Companion.useAmmo(entity, state, victim.getLocation());
 		state.setEstimatedHit(hit);
 		return 1;
 	}

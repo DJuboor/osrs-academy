@@ -1,6 +1,7 @@
 package content.item;
 
 import core.game.node.entity.Entity;
+import core.game.node.entity.combat.equipment.WeaponInterface;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.CombatStyle;
 import core.game.node.entity.combat.MeleeSwingHandler;
@@ -48,6 +49,12 @@ public final class CleaveSpecialHandler extends MeleeSwingHandler implements Plu
 		if (CombatStyle.MELEE.getSwingHandler().register(1305, this) && CombatStyle.MELEE.getSwingHandler().register(13475, this))
 			;
 		return this;
+	}
+
+	/** academy: rolled against the target's slash defence in any style, as in OSRS. */
+	@Override
+	protected int defenceStyle(Entity attacker) {
+		return WeaponInterface.BONUS_SLASH;
 	}
 
 	@Override

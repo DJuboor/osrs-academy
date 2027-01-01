@@ -1147,6 +1147,8 @@ pub struct Soft {
     pub lv: [i32; 7],
     /// when it entered the chunk it stands in, by the fight's count (RegionChunk.npcs' order: a barrage's other targets)
     pub seq: u32,
+    /// whether the player was the last to hurt it (ImpactHandler.lastHurtBy)
+    pub hurt: bool,
     /// something below runs, or a level is off its own
     pub live: bool,
     /// Frozen and its immunity: 0 none, 1 registered this tick, 2 running; the tick each ends
@@ -1282,6 +1284,8 @@ pub struct Shot {
     /// a second hit lands a tick after the first (an arrow's, an off-hand's), unless `snap`: from two tiles or nearer with it
     pub later: bool,
     pub snap: bool,
+    /// its two hits are states of their own, the second magic's (the Saradomin sword's)
+    pub split: bool,
     /// the enchanted bolt's effect it carries ([bolt]; -1 none), certain with Evoke
     pub bolt: i8,
     pub evoke: bool,
@@ -1295,7 +1299,7 @@ pub struct Shot {
 
 impl Default for Shot {
     fn default() -> Self {
-        Shot { live: false, to: [Strike { key: -1, est: -1, second: -1 }; 15], n: 0, delay: 1, style: 0, later: false, snap: false, bolt: -1, evoke: false, mark: false, now: false, from: Slot::default() }
+        Shot { live: false, to: [Strike { key: -1, est: -1, second: -1 }; 15], n: 0, delay: 1, style: 0, later: false, snap: false, split: false, bolt: -1, evoke: false, mark: false, now: false, from: Slot::default() }
     }
 }
 
@@ -1446,17 +1450,28 @@ pub fn swing<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRando
             let hit = st.est.max(0) + st.second.max(0);
             cursed(p, &mut foes[f], hit, r);
         }
+        if shot.split {
+            cursed(p, &mut foes[k], 0, r); // its own state after its two
+        }
     } else if own_spell {
         cursed(p, &mut foes[k], shot.to[0].est.max(0), r);
     }
     if own_spell {
         p.gain(MAG, shot.to[0].est.max(0) as f64 * 2.0 * cx.xp);
         p.gain(HP, shot.to[0].est.max(0) as f64 * 1.33 * cx.xp);
+    } else if shot.split {
+        p.learn(shot.to[0].est, None, cx.xp);
+        p.gain(MAG, shot.to[1].est as f64 * 2.0 * cx.xp);
+        p.gain(HP, shot.to[1].est as f64 * 1.33 * cx.xp);
     } else {
         p.learn(shot.total(), cast, cx.xp);
     }
     if style == 1 && shot.from.n > 0 && !matches!(weapon, 10033 | 10034) {
         use_ammo(p, weapon, r, cx.ground, Some(at), shot.from, if it(weapon).wtype == 2 && shot.from.n > 1 { 2 } else { 1 });
+        if shot.snap {
+            let left = p.equip[13]; // its second arrow, by a roll of its own
+            use_ammo(p, weapon, r, cx.ground, Some(at), left, 1);
+        }
     } else if p.piped() {
         if p.on(1, &[10498, 10499]) {
             r.random(5); // ZulrahItems.fireBlowpipe: Ava's keeps the dart four in five, a scale a draw
@@ -1569,8 +1584,20 @@ fn cast_at<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, sp: &Spell, r: &mut
 }
 
 fn lands<F: Foe>(p: &Player, foe: &F, style: i32, m: &mut JavaRandom, accuracy: f64, defence: f64) -> bool {
-    let (a, d) = (p.accuracy(style) as f64 * accuracy * 1.0, foe.defence(style, p.bonus_type) as f64 * defence);
+    lands_on(p, foe, style, p.bonus_type, m, accuracy, defence)
+}
+
+/// [lands], rolled against the `kind` of defence (a melee special's own: MeleeSwingHandler.defenceStyle).
+fn lands_on<F: Foe>(p: &Player, foe: &F, style: i32, kind: i32, m: &mut JavaRandom, accuracy: f64, defence: f64) -> bool {
+    let (a, d) = (p.accuracy(style) as f64 * accuracy * 1.0, foe.defence(style, kind) as f64 * defence);
     m.next_double() < if a > d { 1.0 - (d + 2.0) / (2.0 * (a + 1.0)) } else { a / (2.0 * (d + 1.0)) }
+}
+
+/// Backstab's and Snipe's drain: the hit off a Defence nothing has lowered yet.
+fn lower<F: Foe>(foe: &mut F, hit: i32) {
+    if foe.soft().lv[DEF] >= data().npc(foe.id()).levels[DEF] {
+        foe.soft_mut().drain(DEF, hit);
+    }
 }
 
 /// A ranged swing: RangeSwingHandler's (a dark bow's two arrows, a diamond bolt's pierce), the blowpipe's, a chinchompa's at
@@ -1590,7 +1617,7 @@ fn shoot<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, m
     }
     let q = p.equip[if w.ammo_slot == 3 { 3 } else { 13 }];
     let double = w.wtype == 2 && q.n > 1;
-    if w.wtype != 4 && (q.n < 1 || !w.ammo.is_empty() && !w.ammo.contains(&q.id)) {
+    if w.wtype != 4 && (q.n < if p.spec_on && w.id == 861 { 2 } else { 1 } || !w.ammo.is_empty() && !w.ammo.contains(&q.id)) {
         p.stop_combat();
         p.spec_on = false;
         return None;
@@ -1613,17 +1640,16 @@ fn shoot<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, m
             return None;
         }
         p.spec_energy -= cost;
-        let spend = |p: &mut Player, r: &mut JavaRandom| use_ammo(p, w.id, r, cx.ground, Some(at), q, 1);
+        // RangeSwingHandler.specialArrowHit
+        let arrow = (0.5 + ((p.dynamic[RNG] + 10) * (it(q.id).bonus[14] + 64)) as f64 / 640.0).floor() as i32;
         let mut shot = Shot::one(1, key, 0, shot_delay);
         match w.id {
-            // Snapshot: two arrows at once, no prayer in their strength
+            // Snapshot: two arrows at once, by the arrow's strength alone
             861 => {
-                let max = p.ranged_max(1.0, false, true);
                 let mut e = [0; 2];
                 for e in e.iter_mut() {
-                    *e = if lands(p, &foes[k], 1, m, 1.43, 1.0) { r.random(max + 1) } else { 0 };
+                    *e = if lands(p, &foes[k], 1, m, 10.0 / 7.0, 1.0) { r.random(arrow + 1) } else { 0 };
                 }
-                spend(p, r);
                 shot.to[0] = Strike { key, est: e[0], second: e[1] };
                 (shot.later, shot.snap) = (true, true);
             }
@@ -1636,35 +1662,31 @@ fn shoot<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, m
                 shot.to[0] = Strike { key, est, second: if double { one(p) } else { -1 } };
                 shot.later = true;
             }
-            // Powershot, Soulshot: no accuracy roll, no prayer in their strength; the Seercull's hit comes off an undrained Magic
+            // Powershot, Soulshot: no accuracy roll, the arrow's strength alone; the Seercull's hit comes off an undrained Magic
             859 | 10284 | 6724 => {
                 let seercull = w.id == 6724;
-                let est = r.random(p.ranged_max(1.0, false, true) + 1);
+                let est = r.random(arrow + 1);
                 if seercull && foes[k].soft().lv[MAG] >= data().npc(foes[k].id()).levels[MAG] {
                     foes[k].soft_mut().drain(MAG, est);
                 }
-                spend(p, r);
                 shot = Shot::one(1, key, est, if seercull { 1 } else { shot_delay });
             }
-            // Snipe: certain on one not fighting; the hit comes off its Defence
+            // Snipe: certain on one the player was not the last to hurt; the hit comes off a Defence not lowered yet
             8880 => {
-                let est = if !foes[k].fighting() || lands(p, &foes[k], 1, m, 1.0, 1.0) { r.random(p.ranged_max(1.0, false, false) + 1) } else { 0 };
-                foes[k].soft_mut().drain(DEF, est);
-                spend(p, r);
-                shot = Shot::one(1, key, est, 1);
+                let est = if !foes[k].soft().hurt || lands(p, &foes[k], 1, m, 1.0, 1.0) { r.random(p.ranged_max(1.0, false, false) + 1) } else { 0 };
+                lower(&mut foes[k], est);
+                shot.to[0].est = est;
             }
             // Phantom Strike: the hit bleeds again, 5 every 3 ticks; Hamstring: a fifth of the most at least
             13879..=13882 => {
                 let max = p.ranged_max(1.0, false, false);
                 let est = if lands(p, &foes[k], 1, m, 1.0, 1.0) { r.random(max + 1) } else { 0 };
-                spend(p, r);
                 let s = foes[k].soft_mut();
                 (s.bleed, s.live) = ((1, 0, est), true);
                 shot.to[0].est = est;
             }
             13883 => {
                 shot.to[0].est = if lands(p, &foes[k], 1, m, 1.0, 1.0) { p.ranged_max(0.2, false, false) + r.random(p.ranged_max(1.0, false, false) + 1) } else { 0 };
-                spend(p, r);
             }
             // Evoke: twice the accuracy; a diamond bolt pierces for certain, any other's effect is certain on a hit
             ZCB => {
@@ -1674,11 +1696,13 @@ fn shoot<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, m
                     est = r.random(if ammo.bolt == DIAMOND { (top as f64 * (1.15 * 1.1)) as i32 } else { top } + 1);
                     shot.bolt = if ammo.bolt == DIAMOND { -1 } else { ammo.bolt };
                 }
-                spend(p, r);
                 (shot.to[0].est, shot.evoke) = (est, true);
             }
-            // a rune thrownaxe's Chain-hit, as its style's own swing
-            _ => shot.to[0].est = if lands(p, &foes[k], 1, m, 1.0, 1.0) { r.random(p.ranged_max(1.0, false, false) + 1) } else { 0 },
+            // a rune thrownaxe's Chain-hit, a tick slower (its flight on to others is not played here)
+            _ => {
+                shot.to[0].est = if lands(p, &foes[k], 1, m, 1.0, 1.0) { r.random(arrow + 1) } else { 0 };
+                p.slow = true;
+            }
         }
         shot.from = if w.wtype == 4 { Slot::default() } else { q };
         return Some(shot);
@@ -1719,8 +1743,16 @@ fn strike<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, 
             return None;
         }
         p.spec_energy -= cost;
+        // the defence most of them are rolled against whatever the style
+        let kind = match w {
+            1215 | 1231 | 5680 | 5698 | 13465..=13468 | 1305 | 13475 | 4151 | 4587 | 13477 | 3204 | 11730 => 1,
+            11694 | 11696 | 11698 | 11700 | 13450..=13453 | 14484 | 14486 => 1,
+            1434 | 13479 | 11061 => 2,
+            6746 => 0,
+            _ => p.bonus_type,
+        };
         // an accuracy and a strength modifier, the plain roll most specials are
-        let mut roll = |p: &Player, f: &F, r: &mut JavaRandom, acc: f64, def: f64, top: i32| if lands(p, f, 0, m, acc, def) { r.random(top + 1) } else { 0 };
+        let mut roll = |p: &Player, f: &F, r: &mut JavaRandom, acc: f64, def: f64, top: i32| if lands_on(p, f, 0, kind, m, acc, def) { r.random(top + 1) } else { 0 };
         let one = &mut shot.to[0];
         match w {
             1215 | 1231 | 5680 | 5698 | 13465..=13468 => {
@@ -1735,7 +1767,7 @@ fn strike<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, 
                 s.live = true;
             }
             11698 | 13452 => {
-                if lands(p, &foes[k], 0, m, 2.0, 1.0) {
+                if lands_on(p, &foes[k], 0, kind, m, 2.0, 1.0) {
                     one.est = r.random(p.melee_max(1.1) + 1);
                     p.heal((one.est / 2).max(10));
                     p.prayer_points = (p.prayer_points + (one.est as f64 * 0.25).max(5.0)).min(p.fixed[PRAY] as f64);
@@ -1754,7 +1786,7 @@ fn strike<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, 
             14484 | 14486 => {
                 // Slice and Dice: four hits, each a state of its own, from the first of four rolls that lands
                 let top = p.melee_max(1.0);
-                let mut cut = |hi: i32, lo: i32| if lands(p, &foes[k], 0, m, 1.0, 1.0) { r.random2(lo, hi + 1) } else { 0 };
+                let mut cut = |hi: i32, lo: i32| if lands_on(p, &foes[k], 0, kind, m, 1.0, 1.0) { r.random2(lo, hi + 1) } else { 0 };
                 let h = cut(top - 1, top / 2);
                 let e = if h > 0 {
                     [h, h / 2, h / 2 / 2, h / 2 / 2 + 1]
@@ -1783,7 +1815,7 @@ fn strike<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, 
             1305 | 13475 => one.est = roll(p, &foes[k], r, 1.0, 1.0, p.melee_max(1.25)),
             // Impale: its next swing a tick later
             3101 => {
-                one.est = roll(p, &foes[k], r, 1.1, 0.98, p.melee_max(1.1));
+                one.est = roll(p, &foes[k], r, 1.0, 1.0, p.melee_max(1.1));
                 p.slow = true;
             }
             // Sweep: a second hit on one wider than a tile
@@ -1794,7 +1826,7 @@ fn strike<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, 
                 }
             }
             13902 | 13904 => {
-                if lands(p, &foes[k], 0, m, 1.0, 1.0) {
+                if lands_on(p, &foes[k], 0, kind, m, 1.0, 1.0) {
                     let top = p.melee_max(1.0);
                     one.est = top / 4 + r.random(top + 1);
                     let lower = (foes[k].soft().lv[DEF] as f64 * 0.30) as i32;
@@ -1802,14 +1834,14 @@ fn strike<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, 
                 }
             }
             13899 | 13901 => {
-                if lands(p, &foes[k], 0, m, 1.0, 0.25) {
+                if lands_on(p, &foes[k], 0, kind, m, 1.0, 0.25) {
                     one.est = p.melee_max(0.2) + r.random(p.melee_max(1.0) + 1);
                 }
             }
             8872 | 8874 | 8876 | 8878 => {
-                if !foes[k].fighting() || lands(p, &foes[k], 0, m, 1.0, 1.0) {
+                if !foes[k].soft().hurt || lands_on(p, &foes[k], 0, kind, m, 1.0, 1.0) {
                     one.est = r.random(p.melee_max(1.0) + 1);
-                    foes[k].soft_mut().drain(DEF, one.est);
+                    lower(&mut foes[k], one.est);
                 }
             }
             11061 => {
@@ -1829,7 +1861,7 @@ fn strike<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, 
                 foes[k].soft_mut().drain(MAG, one.est);
             }
             6746 => {
-                if lands(p, &foes[k], 0, m, 1.0, 1.0) {
+                if lands_on(p, &foes[k], 0, kind, m, 1.0, 1.0) {
                     one.est = r.random(p.melee_max(1.0) + 1);
                     let own = data().npc(foes[k].id()).levels;
                     for s in [DEF, ATT, STR] {
@@ -1837,15 +1869,15 @@ fn strike<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, 
                     }
                 }
             }
-            // Saradomin's Lightning: a hit and 1-16 more with it, both magic's
+            // Saradomin's Lightning: a melee hit and one of 1-16 of magic, each a state of its own
             11730 => {
-                if lands(p, &foes[k], 0, m, 1.10, 1.0) {
+                let mut bolt = 0;
+                if lands_on(p, &foes[k], 0, kind, m, 1.0, 1.0) {
                     one.est = r.random(p.melee_max(1.1) + 1);
-                    one.second = 1 + r.random(16);
-                } else {
-                    one.second = 0;
+                    bolt = 1 + r.random(16);
                 }
-                shot.style = 2;
+                shot.push(key, bolt);
+                shot.split = true;
             }
             // Disrupt: half to one and a half of the most, never missing, half as much at each of two more within three tiles
             16590 => {
@@ -1864,9 +1896,9 @@ fn strike<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, 
                 }
             }
             10887 => {
-                if lands(p, &foes[k], 0, m, 2.0, 1.0) {
+                if lands_on(p, &foes[k], 0, kind, m, 2.0, 1.0) {
                     one.est = r.random(p.melee_max(1.1) + 1);
-                    let s = [ATT, DEF, RNG, MAG][r.random(4) as usize];
+                    let s = [DEF, ATT, RNG, MAG].into_iter().find(|&s| foes[k].soft().lv[s] > 1).unwrap_or(MAG);
                     foes[k].soft_mut().drain(s, one.est / 10);
                 }
             }
@@ -1881,7 +1913,7 @@ fn strike<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, 
                 }
                 shot.n = 0;
                 for f in std::iter::once(k).chain(near(foes, k, at, 1).into_iter().take(most)) {
-                    let est = if lands(p, &foes[f], 0, m, 1.0, 1.0) { r.random(top + 1) } else { 0 };
+                    let est = if lands_on(p, &foes[f], 0, kind, m, 1.0, 1.0) { r.random(top + 1) } else { 0 };
                     shot.push(foes[f].key(), est);
                 }
             }

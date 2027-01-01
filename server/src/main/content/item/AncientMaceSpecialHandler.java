@@ -1,6 +1,7 @@
 package content.item;
 
 import core.game.node.entity.Entity;
+import core.game.node.entity.combat.equipment.WeaponInterface;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.CombatStyle;
 import core.game.node.entity.combat.MeleeSwingHandler;
@@ -47,6 +48,12 @@ public final class AncientMaceSpecialHandler extends MeleeSwingHandler implement
 	public Plugin<Object> newInstance(Object arg) throws Throwable {
 		CombatStyle.MELEE.getSwingHandler().register(11061, this);
 		return this;
+	}
+
+	/** academy: rolled against the target's crush defence in any style, as in OSRS. */
+	@Override
+	protected int defenceStyle(Entity attacker) {
+		return WeaponInterface.BONUS_CRUSH;
 	}
 
 	@Override

@@ -1,6 +1,7 @@
 package content.item;
 
 import core.game.node.entity.Entity;
+import core.game.node.entity.combat.equipment.WeaponInterface;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.CombatStyle;
 import core.game.node.entity.combat.MeleeSwingHandler;
@@ -61,6 +62,12 @@ public final class SeverSpecialHandler extends MeleeSwingHandler implements Plug
 		// academy: and the corrupt scimitar's, new and worn: corrupt dragon weapons have their dragon weapon's special
 		for (int id : new int[] { 4587, 13477, 13979, 13981 }) CombatStyle.MELEE.getSwingHandler().register(id, this);
 		return this;
+	}
+
+	/** academy: rolled against the target's slash defence in any style, as in OSRS. */
+	@Override
+	protected int defenceStyle(Entity attacker) {
+		return WeaponInterface.BONUS_SLASH;
 	}
 
 	@Override

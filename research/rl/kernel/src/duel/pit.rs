@@ -197,7 +197,8 @@ pub(crate) fn death_pulse(f: &mut Fight, v: usize) -> bool {
     p.nprayers = 0;
     p.prayed();
     p.dynamic = p.fixed;
-    p.hp = p.fixed[HP];
+    p.hp = p.fixed[HP]; // and nobody's hurt left on it
+    p.hurt_by = -1;
     p.prayer_points = p.fixed[PRAY] as f64;
     (p.frozen, p.immune, p.poison) = (0, 0, 0);
     let (x, mut y) = (VIEWING.0 + f.r.next_int(8), VIEWING.1 + f.r.next_int(5));

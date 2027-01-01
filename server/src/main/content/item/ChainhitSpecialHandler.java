@@ -19,29 +19,36 @@ import core.game.world.GameWorld;
 import core.game.world.repository.Repository;
 import org.rs09.consts.Sounds;
 
-import java.util.Iterator;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
 /**
  * Handles the Rune throwing axe special attack "Chain-hit".
+ * academy: as in OSRS: the axe flies on from its target to another within three tiles of it, and from that one to the
+ * next, each at random and none twice, five at most, in a multicombat area alone; every throw rolls its own accuracy
+ * and costs a tenth of the bar, and one that misses is the last. All of it is rolled on the tick of the attack.
  * @author Emperor
  */
 @Initializable
 public final class ChainhitSpecialHandler extends RangeSwingHandler implements Plugin<Object> {
 
 	/**
-	 * Constructs a new {@code ChainhitSpecialHandler} {@code Object}.
-	 */
-	public ChainhitSpecialHandler() {
-		super(SwingHandlerFlag.IGNORE_PRAYER_BOOSTS_DAMAGE);
-	}
-
-	/**
-	 * The sp::ecial energy required.
+	 * The special energy required.
 	 */
 	private static final int SPECIAL_ENERGY = 10;
+
+	/**
+	 * The targets one special can hit.
+	 */
+	private static final int TARGETS = 5;
+
+	/**
+	 * How far from its first target the axe can fly on.
+	 */
+	private static final int RADIUS = 3;
 
 	/**
 	 * The attack animation.
@@ -69,13 +76,20 @@ public final class ChainhitSpecialHandler extends RangeSwingHandler implements P
 		return this;
 	}
 
+	/** academy: OSRS's own formula for it (RangeSwingHandler.specialArrowHit). */
+	@Override
+	public int calculateHit(Entity entity, Entity victim, double modifier) {
+		return Companion.specialArrowHit(entity, modifier);
+	}
+
+	/** academy: its own sound alone, without the weapon's ordinary one on top. */
+	@Override
+	public boolean getOwnAudio() {
+		return true;
+	}
+
 	@Override
 	public int swing(Entity entity, final Entity victim, BattleState state) {
-		if (entity.getAttribute("chain-hit_v") != null) {
-			((Player) entity).getPacketDispatch().sendMessage("You're already using the chain-hit special attack.");
-			((Player) entity).getSettings().toggleSpecialBar();
-			return -1;
-		}
 		if (!((Player) entity).getSettings().drainSpecial(SPECIAL_ENERGY)) {
 			return -1;
 		}
@@ -106,7 +120,22 @@ public final class ChainhitSpecialHandler extends RangeSwingHandler implements P
 				}
 			}
 		}
+		state.setMaximumHit(MISSED);
 		return super.swing(entity, victim, state);
+	}
+
+	/**
+	 * A throw that missed, by its battle state's maximum hit (a hit that lands records its own).
+	 */
+	private static final int MISSED = -1;
+
+	@Override
+	public void postSwing(Entity entity, Entity victim, BattleState state) {
+		super.postSwing(entity, victim, state);
+		boolean support = victim.getId() == 2440 || victim.getId() == 2446 || victim.getId() == 2443;
+		if (state.getMaximumHit() != MISSED && !support) {
+			flyOn((Player) entity, victim, state.getMaximumHit());
+		}
 	}
 
 	@Override
@@ -117,82 +146,71 @@ public final class ChainhitSpecialHandler extends RangeSwingHandler implements P
 		Projectile.create(entity, victim, 258, 40, 36, 32, speed, 5, 11).send();
 	}
 
-	@Override
-	public void visualizeImpact(Entity entity, Entity victim, BattleState state) {
-		handleHit(entity, victim, (Player) entity, state);
-		super.visualizeImpact(entity, victim, state);
-	}
-
-	@Override
-	public void impact(Entity entity, Entity victim, BattleState state) {
-		// Empty.
-	}
-
 	/**
-	 * Handles a hit.
-	 * @param entity The entity.
-	 * @param victim The victim.
-	 * @param player The player.
-	 * @param state The battle state.
+	 * The axe's flight on from its first target.
+	 * @param player The thrower.
+	 * @param first The first target.
+	 * @param max The special's maximum hit.
 	 */
-	public void handleHit(final Entity entity, final Entity victim, final Player player, final BattleState state) {
-		GameWorld.getPulser().submit(new Pulse(1, player, victim) {
-			@Override
-			public boolean pulse() {
-				ChainhitSpecialHandler.super.onImpact(player, victim, state);
-				ChainhitSpecialHandler.super.impact(entity, victim, state);
-				return true;
-			}
-		});
-		if (victim.getId() == 2440 || victim.getId() == 2446 || victim.getId() == 2443) {
+	private void flyOn(final Player player, Entity first, int max) {
+		if (!player.getProperties().isMultiZone()) {
 			return;
 		}
-		if (victim.getProperties().isMultiZone() && player.getSettings().getSpecialEnergy() >= SPECIAL_ENERGY) {
-			List<? extends Entity> list = getVictimsList(player, victim);
-			for (Iterator<? extends Entity> it = list.iterator(); it.hasNext();) {
-				final Entity e = it.next();
-				it.remove();
-				if (!e.isAttackable(player, CombatStyle.RANGE, false) || !e.getProperties().isMultiZone()) {
-					continue;
-				}
-				double distance = victim.getLocation().getDistance(e.getLocation());
-				int speed = (int) (32 + (distance * 5));
-				Projectile.create(victim, e, 258, 40, 36, 32, speed, 5, 11).send();
-				GameWorld.getPulser().submit(new Pulse((int) (distance / 3), entity, victim, e) {
-					@Override
-					public boolean pulse() {
-						BattleState bs = new BattleState(entity, e);
-						bs.setMaximumHit(calculateHit(player, e, 1.0));
-						bs.setEstimatedHit(RandomFunction.random(bs.getMaximumHit() + 1));
-						handleHit(victim, e, player, bs);
-						ChainhitSpecialHandler.super.visualizeImpact(player, e, bs);
-						return true;
-					}
-				});
-				player.getSettings().setSpecialEnergy(player.getSettings().getSpecialEnergy() - SPECIAL_ENERGY);
+		Entity from = first;
+		double flown = player.getLocation().getDistance(first.getLocation());
+		int hit = 1;
+		for (final Entity e : targets(player, first)) {
+			if (hit == TARGETS || player.getSettings().getSpecialEnergy() < SPECIAL_ENERGY) {
 				return;
 			}
+			hit++;
+			player.getSettings().setSpecialEnergy(player.getSettings().getSpecialEnergy() - SPECIAL_ENERGY);
+			int start = (int) (32 + flown * 5);
+			flown += from.getLocation().getDistance(e.getLocation());
+			Projectile.create(from, e, 258, 40, 36, start, (int) (32 + flown * 5), 5, 11).send();
+			final BattleState state = new BattleState(player, e);
+			state.setStyle(CombatStyle.RANGE);
+			boolean lands = isAccurateImpact(player, e, CombatStyle.RANGE);
+			state.setMaximumHit(lands ? max : MISSED);
+			state.setEstimatedHit(lands ? RandomFunction.random(max + 1) : 0);
+			capAtSwing(player, e, state);
+			adjustBattleState(player, e, state);
+			addExperience(player, e, state);
+			GameWorld.getPulser().submit(new Pulse(1 + (int) Math.ceil(flown * 0.3), player, e) {
+				@Override
+				public boolean pulse() {
+					if (DeathTask.isDead(e) || DeathTask.isDead(player)) {
+						return true;
+					}
+					visualizeImpact(player, e, state);
+					impact(player, e, state);
+					onImpact(player, e, state);
+					return true;
+				}
+			});
+			if (!lands) {
+				return;
+			}
+			from = e;
 		}
-		player.removeAttribute("chain-hit_v");
 	}
 
 	/**
-	 * Gets the victims list.
-	 * @param e The attacking entity.
-	 * @return The victims list.
+	 * Those the axe can fly on to, in the order it goes for them.
+	 * @param player The thrower.
+	 * @param first The first target.
+	 * @return The targets.
 	 */
-	private List<? extends Entity> getVictimsList(Entity e, Entity victim) {
-		List<? extends Entity> list = e.getAttribute("chain-hit_v");
-		if (list == null) {
-			int distance = 5;
-			if (victim instanceof NPC) {
-				e.setAttribute("chain-hit_v", list = RegionManager.getLocalNPCs(e.getLocation(), distance));
-			} else {
-				e.setAttribute("chain-hit_v", list = RegionManager.getLocalPlayers(e.getLocation(), distance));
+	private List<Entity> targets(Player player, Entity first) {
+		List<? extends Entity> near = first instanceof NPC ? RegionManager.getLocalNPCs(first.getLocation(), RADIUS * 2) : RegionManager.getLocalPlayers(first.getLocation(), RADIUS * 2);
+		List<Entity> targets = new ArrayList<>();
+		for (Entity e : near) {
+			if (e != first && e != player && !DeathTask.isDead(e) && e.getLocation().withinMaxnormDistance(first.getLocation(), RADIUS) && e.getProperties().isMultiZone()
+				&& e.isAttackable(player, CombatStyle.RANGE, false) && CombatSwingHandler.Companion.isProjectileClipped(first, e, false)) {
+				targets.add(e);
 			}
-			list.remove(e);
-			list.remove(victim);
 		}
-		return list;
+		Collections.shuffle(targets, RandomFunction.RANDOM);
+		return targets;
 	}
 }

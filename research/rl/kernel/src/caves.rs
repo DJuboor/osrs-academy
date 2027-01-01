@@ -870,6 +870,7 @@ impl Fight {
         }
         let est = est.min(self.mobs[k].hp);
         self.mobs[k].hp -= est;
+        self.mobs[k].soft.hurt |= est > 0;
         let key = self.mobs[k].key;
         if let Some(t) = self.tape.as_deref_mut() {
             t.hit(key as usize, est.max(0), if est >= 0 { 1 } else { -1 });

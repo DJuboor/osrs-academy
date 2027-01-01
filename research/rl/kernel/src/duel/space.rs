@@ -903,6 +903,7 @@ impl Fight {
             (p.reattack, p.respec, p.respec2, p.froze_me, p.froze_opp) = (false, false, false, 0, 0);
             p.swing = None;
             p.by_style = [None; 3];
+            p.hurt_by = -1; // Duel.clear: nobody has hurt it yet in this fight
             p.nlog = 0;
             p.tally = [0; 8];
             p.nincoming = 0;

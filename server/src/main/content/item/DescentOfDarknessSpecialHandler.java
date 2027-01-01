@@ -74,6 +74,12 @@ public final class DescentOfDarknessSpecialHandler extends RangeSwingHandler imp
 		return this;
 	}
 
+	/** academy: its own sound alone, without the weapon's ordinary one on top. */
+	@Override
+	public boolean getOwnAudio() {
+		return true;
+	}
+
 	@Override
 	public int swing(Entity entity, Entity victim, BattleState state) {
 		Player p = (Player) entity;
@@ -118,6 +124,7 @@ public final class DescentOfDarknessSpecialHandler extends RangeSwingHandler imp
 
 	@Override
 	public void visualize(Entity entity, Entity victim, BattleState state) {
+		playGlobalAudio(entity.getLocation(), state.isFrozen() ? Sounds.DARKBOW_DRAGON_ATTACK_3733 : Sounds.DARKBOW_SHADOW_ATTACK_3736); // academy: as it fires (the shadow's played as it hit, the dragons' never)
 		Graphics start = null;
 		if (state.getAmmunition() != null) {
 			start = state.getAmmunition().getStartGraphics();
@@ -145,8 +152,7 @@ public final class DescentOfDarknessSpecialHandler extends RangeSwingHandler imp
 
 	@Override
 	public void visualizeImpact(Entity entity, Entity victim, BattleState state) {
-		playGlobalAudio(victim.getLocation(), Sounds.DARKBOW_SHADOW_ATTACK_3736, 20);
-		playGlobalAudio(victim.getLocation(), Sounds.DARKBOW_SHADOW_IMPACT_3737, 40);
+		playGlobalAudio(victim.getLocation(), Sounds.DARKBOW_SHADOW_IMPACT_3737, 20);
 		victim.visualize(victim.getProperties().getDefenceAnimation(), state.isFrozen() ? DRAGON_IMPACT : DARKNESS_IMPACT);
 	}
 }

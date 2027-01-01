@@ -132,6 +132,11 @@ impl Rolls<'_> {
         e = e.floor() * (self.bonus[14] + 64) as f64;
         ((0.5 + e / 640.0).floor() * modifier) as i32
     }
+    /// RangeSwingHandler.specialArrowHit (Snapshot, Powershot, Soulshot, Chain-hit): the level as it stands and 10 by the
+    /// shot's own ranged strength, nothing else.
+    pub fn special_arrow_max(&self, strength: i32) -> i32 {
+        (0.5 + ((self.dynamic[RNG] + 10) * (strength + 64)) as f64 / 640.0).floor() as i32
+    }
     pub fn magic_accuracy(&self) -> i32 {
         let e = self.boosted(MAG) + 8.0;
         (e.floor() * (self.bonus[3] + 64) as f64) as i32
@@ -253,6 +258,12 @@ pub fn elysian(r: &mut crate::rng::JavaRandom, shield: i32, hit: i32) -> i32 {
 /// The dragon longsword and the dragon mace beside pvm.rs's special weapons.
 pub const LONGSWORD: i32 = 1305;
 pub const MACE: i32 = 1434;
+
+/// The defence bonus a boss special's swing is rolled against whatever the style in use (MeleeSwingHandler.defenceStyle):
+/// the dragon mace's crush, every other's slash.
+pub fn special_against(w: i32) -> i32 {
+    if w == MACE { 2 } else { 1 }
+}
 
 /// A melee special's swing at a monster as its handler rolls it: `n` hits (`ests`) in `states` battle states, whether its
 /// one roll landed (Healing Blade heals on a landed hit of 0 too).

@@ -52,7 +52,6 @@ public final class PhantomStrikeSpecialHandler extends RangeSwingHandler impleme
             hit = RandomFunction.random(max + 1);
         }
         state.setEstimatedHit(hit);
-        Companion.useAmmo(entity, state, victim.getLocation());
         final Entity attacker = entity;
         final int initialDamage = hit;
         ContentAPIKt.registerTimer(victim, new RSTimer(3, "phantom-strike", true, false, new TimerFlag[] { TimerFlag.ClearOnDeath } ) {

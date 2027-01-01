@@ -1507,6 +1507,7 @@ impl Fight {
         }
         self.hit_of(self.mobs[k].key, est.min(self.mobs[k].hp));
         self.mobs[k].hp -= est.min(self.mobs[k].hp);
+        self.mobs[k].soft.hurt |= est > 0;
         if self.mobs[k].hp <= 0 {
             // the player's kill: its kill event as its death sequence ends (DeathTask.stop, NPC.finalizeDeath)
             if self.monster(k) && self.ndying < self.dying.len() {
@@ -1629,6 +1630,7 @@ impl Fight {
         // a monster's on another: the glyph's, which answers nothing
         self.hit_of(h.at, h.est.min(self.mobs[k].hp));
         self.mobs[k].hp -= h.est.min(self.mobs[k].hp);
+        self.mobs[k].soft.hurt &= h.est < 1; // another hurt it last
         if self.mobs[k].hp <= 0 {
             self.mob_died(k);
         }

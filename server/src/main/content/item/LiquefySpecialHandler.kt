@@ -14,6 +14,7 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import core.plugin.Plugin
 import core.tools.RandomFunction
+import org.rs09.consts.Sounds
 
 /**
  * The brine sabre's special, Liquefy, which works under water alone: twice the accuracy, and a quarter of the damage onto
@@ -62,6 +63,9 @@ class LiquefySpecialHandler : MeleeSwingHandler(), Plugin<Any> {
     }
 
     override fun visualize(entity: Entity, victim: Entity?, state: BattleState?) {
-        if (underwater(entity)) entity.visualize(ANIMATION, GRAPHIC) else super.visualize(entity, victim, state)
+        if (underwater(entity)) {
+            playGlobalAudio(entity.location, Sounds.BRAIN_SPECIAL_BRINE_SABER_3473)
+            entity.visualize(ANIMATION, GRAPHIC)
+        } else super.visualize(entity, victim, state)
     }
 }

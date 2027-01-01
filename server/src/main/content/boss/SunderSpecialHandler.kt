@@ -1,5 +1,6 @@
 package content.boss
 
+import core.api.playGlobalAudio
 import core.game.container.impl.EquipmentContainer
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
@@ -14,11 +15,12 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import core.plugin.Plugin
 import core.tools.RandomFunction
+import org.rs09.consts.Sounds
 
 /**
  * The Barrelchest anchor's special attack, Sunder, from the 2009 wiki: half the special bar, twice the
- * chance to hit and a tenth more damage, and a hit lowers the target's Attack, Defence, Ranged or Magic (one, at
- * random) by a tenth of the damage.
+ * chance to hit and a tenth more damage, and a hit lowers the target's Defence by a tenth of the damage, or with none
+ * left its Attack, then its Ranged, then its Magic (OSRS, where its maker gave the order).
  */
 @Initializable
 class SunderSpecialHandler : MeleeSwingHandler(), Plugin<Any> {
@@ -26,6 +28,9 @@ class SunderSpecialHandler : MeleeSwingHandler(), Plugin<Any> {
         CombatStyle.MELEE.swingHandler.register(ANCHOR, this)
         return this
     }
+
+    /** academy: its own sound alone, without the weapon's ordinary one on top. */
+    override val ownAudio get() = true
 
     override fun fireEvent(identifier: String, vararg args: Any): Any = Unit
 
@@ -40,13 +45,14 @@ class SunderSpecialHandler : MeleeSwingHandler(), Plugin<Any> {
             val max = calculateHit(entity, victim, DAMAGE)
             state.maximumHit = max
             hit = RandomFunction.random(max + 1)
-            sunder(victim, hit, DRAINED[RandomFunction.random(DRAINED.size)])
+            sunder(victim, hit, DRAINED.firstOrNull { victim.skills.getLevel(it) > 1 } ?: DRAINED.last())
         }
         state.estimatedHit = hit
         return 1
     }
 
     override fun visualize(entity: Entity, victim: Entity?, state: BattleState?) {
+        playGlobalAudio(entity.location, Sounds.ANCHOR_SUNDER_3481)
         entity.visualize(ANIMATION, GRAPHIC)
     }
 
@@ -55,7 +61,7 @@ class SunderSpecialHandler : MeleeSwingHandler(), Plugin<Any> {
         const val SPECIAL_ENERGY = 50
         const val ACCURACY = 2.0
         const val DAMAGE = 1.1
-        val DRAINED = intArrayOf(Skills.ATTACK, Skills.DEFENCE, Skills.RANGE, Skills.MAGIC)
+        val DRAINED = intArrayOf(Skills.DEFENCE, Skills.ATTACK, Skills.RANGE, Skills.MAGIC)
         private val ANIMATION = Animation(5870, Priority.HIGH)
         private val GRAPHIC = Graphics(1027)
 

@@ -2,6 +2,7 @@ package content.item;
 
 import core.game.node.entity.skill.Skills;
 import core.game.node.entity.Entity;
+import core.game.node.entity.combat.equipment.WeaponInterface;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.CombatStyle;
 import core.game.node.entity.combat.MeleeSwingHandler;
@@ -47,6 +48,12 @@ public final class WeakenSpecialHandler extends MeleeSwingHandler implements Plu
 	public Plugin<Object> newInstance(Object arg) throws Throwable {
 		CombatStyle.MELEE.getSwingHandler().register(6746, this);
 		return this;
+	}
+
+	/** academy: rolled against the target's stab defence in any style, as in OSRS. */
+	@Override
+	protected int defenceStyle(Entity attacker) {
+		return WeaponInterface.BONUS_STAB;
 	}
 
 	@Override
