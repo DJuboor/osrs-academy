@@ -4,13 +4,11 @@ import core.game.event.ResourceProducedEvent;
 import core.game.node.entity.combat.ImpactHandler;
 import core.game.node.entity.skill.SkillPulse;
 import core.game.node.entity.skill.Skills;
-import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
 import core.game.node.item.Item;
 import core.game.node.scenery.Scenery;
 import core.game.node.scenery.SceneryBuilder;
 import core.game.world.GameWorld;
-import core.game.world.map.RegionManager;
 import core.game.world.update.flag.context.Animation;
 import core.tools.RandomFunction;
 import core.tools.StringUtils;
@@ -101,6 +99,10 @@ public final class StallThiefPulse extends SkillPulse<Scenery> {
 	@Override
 	public boolean reward() {
 		if (ticks == 0) {
+			// academy: a guard who sees the thief shouts and comes, and this theft ends; the next click works while he walks over
+			if (StallGuards.spot(player, stall)) {
+				return true;
+			}
 			player.animate(ANIMATION);
 			player.getLocks().lockInteractions(2);
 		}
@@ -158,21 +160,11 @@ public final class StallThiefPulse extends SkillPulse<Scenery> {
 	 * @return {@code True} if so.
 	 */
 	private boolean success() {
-		int mod = 0;
-		if (RandomFunction.random(15 + mod) < 4) {
-			if(stall == Stall.CANDLES) {
-				stun(player, 15, false);
-				impact(player, 1, ImpactHandler.HitsplatType.NORMAL);
-				player.sendMessage("A higher power smites you");
-				return false;
-			}
-			for (NPC npc : RegionManager.getLocalNPCs(player.getLocation(), 8)) {
-				if (!npc.getProperties().getCombatPulse().isAttacking() && (npc.getId() == 32 || npc.getId() == 2236 || KeldagrimStalls.watches(npc.getId()))) { // academy: Keldagrim's Black Guards watch the market
-					npc.sendChat("Hey! Get your hands off there!");
-					npc.getProperties().getCombatPulse().attack(player);
-					return false;
-				}
-			}
+		if (stall == Stall.CANDLES && RandomFunction.random(15) < 4) { // academy: guards see or don't, by where the thief stands (StallGuards)
+			stun(player, 15, false);
+			impact(player, 1, ImpactHandler.HitsplatType.NORMAL);
+			player.sendMessage("A higher power smites you");
+			return false;
 		}
 		return true;
 	}

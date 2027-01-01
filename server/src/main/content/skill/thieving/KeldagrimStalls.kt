@@ -6,8 +6,8 @@ import org.rs09.consts.Scenery
 
 /**
  * Keldagrim's market stalls as 2009 had them: the gem and silver stalls come back twice as fast for half the XP, the
- * bakery stall twice as slow for twice the XP, and the Black Guards on the market floor step in when they catch a thief
- * (the clothes stall can't be stolen from). Called from StallThiefPulse.
+ * bakery stall twice as slow for twice the XP, and the Black Guards on the market floor step in when they see a thief
+ * (StallGuards; the clothes stall can't be stolen from). Called from StallThiefPulse.
  */
 object KeldagrimStalls {
     val GUARDS = intArrayOf(NPCs.BLACK_GUARD_2130, NPCs.BLACK_GUARD_2131, NPCs.BLACK_GUARD_2132, NPCs.BLACK_GUARD_2133)
@@ -24,6 +24,4 @@ object KeldagrimStalls {
         Scenery.BAKERY_STALL_6163 -> xp * 2
         else -> xp
     }
-
-    @JvmStatic fun watches(npcId: Int): Boolean = npcId in GUARDS
 }
