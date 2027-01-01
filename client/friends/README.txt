@@ -8,6 +8,9 @@ Windows
    app that is not signed by a company, and this build is not signed yet. Leave Smart App Control on: once
    turned off, Windows only lets you turn it back on by reinstalling Windows. Play in the browser or on a Mac
    instead (the website's download page), or wait for a signed Windows build.
+4. From then on OSRS Academy is in the Start menu, with its icon: start it there. To keep it on the taskbar,
+   right-click its icon there while you play and choose "Pin to taskbar". Updates leave both as they are.
+   If you move the folder, double-click "OSRS Academy" in it once more, then pin it again.
 
 Mac (macOS 11 or newer, Apple silicon or Intel)
 1. Drag "OSRS Academy" into your Applications folder and double-click it.

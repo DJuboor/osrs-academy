@@ -63,6 +63,11 @@ at the title screen, which says so.
 | Signed | no | ad hoc; with `MAC_SIGN_ID` set, a Developer ID and Apple's notarization (`friends/mac/notarize.sh`) |
 | First run | SmartScreen's *Windows protected your PC*: More info, Run anyway. Smart App Control, where on, blocks it with no way past (players are told to leave it on: off is permanent) | *Apple could not verify...*: Done, then System Settings, Privacy & Security, Open Anyway. Notarized: one *downloaded from the internet* question |
 
+On Windows the client writes its own Start menu entry (`AcademyShortcut`): the server's name and icon, the bundled
+`javaw.exe` on `client.jar` as the `.bat` starts it. The entry and the running game carry one application id, so the
+taskbar shows the game's icon and pinning it pins the game and not Java. An update replaces only the jar, so the entry and
+the pins stay good; a folder that moved gets its entry again when its `.bat` is next opened.
+
 The address the zips dial is `deploy/config.py friends`: Express's, a public host's names when config.yaml has a
 `domain`, config.yaml's `friends:` keys over them. No Windows `.exe`: an unsigned `.exe` meets the
 same SmartScreen screen as the `.bat` and more antivirus suspicion.

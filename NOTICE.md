@@ -94,7 +94,8 @@ The client jar bundles these files in binary form, so this notice ships with it.
 Bundled as files: JOGL and GlueGen (`client/lib/jogl-all*.jar`, `client/lib/gluegen-rt*.jar`; JogAmp, BSD 2-Clause with
 third-party notices inside the jars), Gson (`client/lib/gson.jar`; Google, Apache-2.0), ConstLib
 (`server/libs/repo/`; 2009scape's own). Fetched at build time and packed into the client jar: FlatLaf (Apache-2.0), Guava
-(Apache-2.0), javax.inject (Apache-2.0), SLF4J (MIT), Apache Commons Text and Lang (Apache-2.0). The server's
+(Apache-2.0), javax.inject (Apache-2.0), SLF4J (MIT), Apache Commons Text and Lang (Apache-2.0), JNA (Apache-2.0; its
+Windows x64 library alone). The server's
 dependencies are fetched by Maven (`server/pom.xml`), the wiki's and the agents' by uv (`pyproject.toml`), the map
 renderer's by npm (`web/map/renderer/package.json`).
 
