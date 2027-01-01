@@ -209,6 +209,7 @@ object ServerConfigParser {
         ServerConstants.HUNTER_OSRS_PACE = data.getBoolean("world.hunter_osrs_pace", false)
         ServerConstants.OSRS_RUN_ENERGY = data.getBoolean("world.osrs_run_energy", false)
         ServerConstants.OSRS_GLOVE_PRICES = data.getBoolean("world.osrs_glove_prices", false)
+        ServerConstants.RFD_CHEST_NEEDS_QUEST = data.getBoolean("world.rfd_chest_needs_quest", false)
         ServerConstants.ADMIN_ONLY_POWERS = data.getBoolean("world.admin_only_powers", false)
         ServerConstants.PLAYER_REPORTS = data.getBoolean("world.player_reports", false)
         ServerConstants.STAFF_TOOLS = data.getBoolean("world.staff_tools", false)

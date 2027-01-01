@@ -74,6 +74,7 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # skilling_points_easier: 5: what a task swapped for an easier one pays, before slayer_points, whatever the least is, not 1
                                # osrs_run_energy: true: run energy as in OSRS: a slower refill, and Agility slows the drain too
                                # osrs_glove_prices: true: the Culinaromancer's Chest sells its gloves at OSRS's prices: 65 coins for the first pair, 130,000 for the dragon and Barrows gloves, not 50 and 100,000
+                               # rfd_chest_needs_quest: true: the Culinaromancer's Chest (bank, food and gloves) opens with Recipe for Disaster's frozen feast, as in OSRS, not by quest points
                                # satchel_thieving: false: the Skilling master's satchel leaves what a Thieving task steals in the backpack
                                # one_home_rewards: true: each container and belt sold by one master, at OSRS's prices and levels
                                # no_auto_loot: true: a kill's drops are picked up by hand; the containers' top tiers do something else

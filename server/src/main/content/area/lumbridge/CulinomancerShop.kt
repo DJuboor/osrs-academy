@@ -45,10 +45,11 @@ class CulinomancerShop : LoginListener, TickListener {
         //Retrieve a player's shop - should generate the shop if it does not exist.
         /**
          * academy: the chest's tier, 1..10. Recipe for Disaster's progress (the Cook's part, each freed guest, the
-         * Culinaromancer) once the Cook's part is done; before that the old fallback of one tier per 18 quest points.
+         * Culinaromancer) once the Cook's part is done; before that the old fallback of one tier per 18 quest points, or none
+         * where the chest needs the quest (world.rfd_chest_needs_quest).
          */
         fun tier(player: Player): Int =
-            if (RecipeForDisaster.chestUnlocked(player)) RecipeForDisaster.chestTier(player) else player.questRepository.points / 18
+            if (RecipeForDisaster.chestUnlocked(player) || ServerConstants.RFD_CHEST_NEEDS_QUEST) RecipeForDisaster.chestTier(player) else player.questRepository.points / 18
 
         fun getShop(player: Player, food: Boolean): Shop {
             val uid = player.details.uid

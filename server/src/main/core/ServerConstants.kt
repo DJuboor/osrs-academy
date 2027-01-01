@@ -488,6 +488,10 @@ class ServerConstants {
          *  content.area.lumbridge.CulinomancerShop): 130% of their value, 130,000 coins for the Barrows gloves; off, 2009's 100,000 */
         @JvmField
         var OSRS_GLOVE_PRICES = false
+        /** academy: whether the Culinaromancer's Chest waits for Recipe for Disaster's frozen feast, as in OSRS: no shop and no
+         *  bank before (world.rfd_chest_needs_quest); off, its bank is anyone's and 18 quest points open each tier without the quest */
+        @JvmField
+        var RFD_CHEST_NEEDS_QUEST = false
         /** academy: whether every staff power is an administrator's alone (world.admin_only_powers; platform.live.AdminOnly): a
          *  moderator has a crown and a player's rights, and players are shown no commands; off, moderators mute, ban and
          *  teleport to players, and so does every character of a staff login */

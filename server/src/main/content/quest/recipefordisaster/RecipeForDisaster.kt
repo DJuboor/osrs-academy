@@ -61,9 +61,10 @@ class RecipeForDisaster : Quest(Quests.RECIPE_FOR_DISASTER, 102, 101, 1, 0, VARB
 
         /**
          * The Culinaromancer's Chest tier (0 closed): one for the Cook's part, one per freed guest and one for the
-         * Culinaromancer, ten in all. The chest itself falls back to quest points for players who never started.
+         * Culinaromancer, ten in all. The chest itself falls back to quest points for players who never started, unless
+         * world.rfd_chest_needs_quest: then it is there, as in OSRS, from the feast that freezes and not before.
          */
-        fun chestUnlocked(player: Player) = stage(player) >= COOK_DONE
+        fun chestUnlocked(player: Player) = stage(player) >= if (core.ServerConstants.RFD_CHEST_NEEDS_QUEST) FROZEN else COOK_DONE
         fun chestTier(player: Player): Int {
             if (!chestUnlocked(player)) return 0
             return 1 + freedCount(player) + if (stage(player) >= COMPLETE) 1 else 0
@@ -188,7 +189,7 @@ class RecipeForDisaster : Quest(Quests.RECIPE_FOR_DISASTER, 102, 101, 1, 0, VARB
     override fun updateVarps(player: Player) {
         val stage = stage(player)
         // 1850 on world 8's cache: 3 shows the chest in the cellar, 4 adds Aris and the portal in the castle's dining room, 5 keeps the chest alone
-        val value = when { stage == 0 -> 0; stage >= COMPLETE -> VARBIT_COMPLETE; stage >= PORTAL -> 4; stage >= COOK_DONE -> 3; else -> 1 }
+        val value = when { stage == 0 -> 0; stage >= COMPLETE -> VARBIT_COMPLETE; stage >= PORTAL -> 4; chestUnlocked(player) -> 3; else -> 1 }
         setVarbit(player, VARBIT, value, true)
         DiningRoom.syncGuests(player)
         Skrach.syncBoat(player)

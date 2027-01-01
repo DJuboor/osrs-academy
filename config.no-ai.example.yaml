@@ -77,6 +77,7 @@ defaults:
   hunter_osrs_pace: true             # Hunter at the real game's pace: a set trap draws nearby creatures in, caught ones are back sooner, a deadfall stands beside other traps
   osrs_run_energy: true              # run energy as in OSRS: a slower refill, and Agility slows the drain too
   osrs_glove_prices: true            # the Culinaromancer's Chest sells its gloves at OSRS's prices: 65 coins for the first pair, 130,000 for the dragon and Barrows gloves, not 50 and 100,000
+  rfd_chest_needs_quest: true        # the Culinaromancer's Chest (bank, food and gloves) opens with Recipe for Disaster's frozen feast, as in OSRS, not by quest points
   admin_only_powers: true            # moderators have a crown and nothing else; commands, teleporting to a player and the staff portal are an administrator's, and players are shown no commands
   player_reports: true               # the staff portal's Player reports tab: the world's bug reports and ideas, kept on this host
   staff_tools: true                  # its Overview, Players, Bot watch and Gold tabs: who needs a look, account controls, likely bots flagged, whose wealth came from where

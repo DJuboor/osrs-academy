@@ -147,6 +147,42 @@ class RecipeForDisasterTest {
         }
     }
 
+    /** world.rfd_chest_needs_quest: neither quest points nor the Cook's part open the chest; the frozen feast does. */
+    @Test
+    fun the_chest_waits_for_the_frozen_feast_where_the_world_says_so() {
+        val was = core.ServerConstants.RFD_CHEST_NEEDS_QUEST
+        content.area.lumbridge.CulinoChestListener().defineListeners()
+        fun click(p: Player, option: String): Boolean {
+            p.interfaceManager.close()
+            setAttribute(p, "interact:option", option)
+            val id = org.rs09.consts.Scenery.CHEST_12309
+            InteractionListeners.get(id, IntType.SCENERY.ordinal, option)!!.invoke(p, Scenery(id, p.location)) // as once the walk there ends
+            return p.interfaceManager.isOpened
+        }
+        val options = listOf("bank", "buy-items", "buy-food")
+        try {
+            core.ServerConstants.RFD_CHEST_NEEDS_QUEST = true
+            TestUtils.getMockPlayer("rfd-chest-osrs").use { p ->
+                p.questRepository.incrementPoints(200)
+                for (stage in listOf(0, RecipeForDisaster.STARTED, RecipeForDisaster.COOK_DONE)) {
+                    if (stage > 0) stage(p, stage)
+                    setVarbit(p, RecipeForDisaster.VARBIT, 5) // what a login showed them before the setting
+                    p.questRepository.syncronizeTab(p)
+                    CulinomancerShop().login(p)
+                    assertEquals(0, CulinomancerShop.tier(p), "stage $stage")
+                    assertTrue(getVarbit(p, RecipeForDisaster.VARBIT) < 3, "no chest in the cellar at stage $stage")
+                    for (o in options) assertFalse(click(p, o), "$o at stage $stage")
+                }
+                stage(p, RecipeForDisaster.FROZEN); p.questRepository.syncronizeTab(p)
+                assertEquals(1, CulinomancerShop.tier(p))
+                assertEquals(3, getVarbit(p, RecipeForDisaster.VARBIT))
+                for (o in options) assertTrue(click(p, o), "$o once the feast has frozen")
+            }
+            core.ServerConstants.RFD_CHEST_NEEDS_QUEST = false
+            TestUtils.getMockPlayer("rfd-chest-off").use { p -> assertTrue(click(p, "bank"), "anyone's bank with the setting off") }
+        } finally { core.ServerConstants.RFD_CHEST_NEEDS_QUEST = was }
+    }
+
     private val gloves = (Items.GLOVES_7453..Items.GLOVES_7462).toList()
 
     /** What the chest asks [p] for one of each pair, as the shop's Value option tells it. */
