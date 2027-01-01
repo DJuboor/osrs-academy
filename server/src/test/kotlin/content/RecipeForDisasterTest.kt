@@ -16,6 +16,8 @@ import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
+import core.game.world.map.Region
+import core.game.world.map.RegionManager
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -156,6 +158,40 @@ class RecipeForDisasterTest {
             InteractionListeners.run(12352, IntType.SCENERY, "pass-through", p, Scenery(12352, Location(1867, 5324, 0)))
             TestUtils.advanceTicks(3, false)
             assertEquals(DiningRoom.HALL, p.location)
+        }
+    }
+
+    /** The seats as [p] sees them: each guest's objects at the tiles the map places them on. */
+    private fun seen(p: Player, x: Int, y: Int) = RegionManager.getObject(x, y, 0)?.let { it.getChild(p).id }
+
+    @Test
+    fun a_freed_guest_leaves_an_empty_chair_and_the_others_stay_frozen() {
+        // guest to its figure, its tile, and what is there once it is gone (the generals' own places show nothing)
+        val chair = 12318; val bench = 12319
+        val seats = listOf(
+            Triple(Guest.DWARF, 12330, COPY_DWARF to chair), Triple(Guest.GOBLINS, 12332, Location(1862, 5325, 0) to 12331),
+            Triple(Guest.GOBLINS, 12334, COPY_GOBLIN to 12333), Triple(Guest.GOBLINS, 12312, Location(1862, 5326, 0) to chair),
+            Triple(Guest.PETE, 12337, COPY_PETE to chair), Triple(Guest.GUIDE, 12339, COPY_GUIDE to chair), Triple(Guest.DAVE, 12341, COPY_DAVE to chair),
+            Triple(Guest.SKRACH, 12343, COPY_SKRACH to bench), Triple(Guest.AMIK, 12345, COPY_AMIK to chair), Triple(Guest.AWOWOGEI, 12347, COPY_AWOWOGEI to chair)
+        )
+        Region.load(RegionManager.forId(7507))
+        TestUtils.getMockPlayer("rfd-seats").use { p ->
+            TestUtils.getMockPlayer("rfd-seats-other").use { other ->
+                for (q in listOf(p, other)) { stage(q, RecipeForDisaster.FROZEN); q.questRepository.syncronizeTab(q) }
+                fun check(why: String) {
+                    for ((guest, figure, seat) in seats) {
+                        val (at, empty) = seat
+                        assertEquals(if (guest.freed(p)) empty else figure, seen(p, at.x, at.y), "$why: $guest at $at")
+                        assertEquals(figure, seen(other, at.x, at.y), "another player still sees $guest at $at ($why)")
+                    }
+                }
+                check("nobody freed")
+                for (guest in Guest.values()) { RecipeForDisaster.freeGuest(p, guest, null); check("$guest freed") }
+                // a save from before the seats had varbits: the login's quest sync sets them from the guests already freed
+                for (guest in Guest.values()) setVarbit(p, guest.seatVarbit, 1, true)
+                p.questRepository.syncronizeTab(p)
+                check("after a login")
+            }
         }
     }
 

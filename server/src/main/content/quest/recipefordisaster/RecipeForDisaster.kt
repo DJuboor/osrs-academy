@@ -92,6 +92,7 @@ class RecipeForDisaster : Quest(Quests.RECIPE_FOR_DISASTER, 102, 101, 1, 0, VARB
         fun freeGuest(player: Player, guest: Guest, npc: NPC?) {
             if (guest.freed(player)) return
             guest.setStage(player, FREED)
+            DiningRoom.syncGuests(player)
             npc?.let { if (it.isActive) poofClear(it) }
             completeSubquest(player, guest.scrollTitle, guest.rewardLines, guest.xp)
             val left = Guest.values().size - freedCount(player)
@@ -189,6 +190,7 @@ class RecipeForDisaster : Quest(Quests.RECIPE_FOR_DISASTER, 102, 101, 1, 0, VARB
         // 1850 on world 8's cache: 3 shows the chest in the cellar, 4 adds Aris and the portal in the castle's dining room, 5 keeps the chest alone
         val value = when { stage == 0 -> 0; stage >= COMPLETE -> VARBIT_COMPLETE; stage >= PORTAL -> 4; stage >= COOK_DONE -> 3; else -> 1 }
         setVarbit(player, VARBIT, value, true)
+        DiningRoom.syncGuests(player)
         Skrach.syncBoat(player)
         Awowogei.syncTree(player)
     }
@@ -209,6 +211,8 @@ enum class Guest(val key: String, val scrollTitle: String, val npcs: IntArray, v
     AWOWOGEI("awowogei", "Freeing King Awowogei", intArrayOf(NPCs.AWOWOGEI_3396), Items.STUFFED_SNAKE_7579, mapOf(Skills.COOKING to 10000.0, Skills.AGILITY to 10000.0));
 
     val attribute = "/save:rfd:$key"
+    /** The varbit of this guest's seat in the frozen room, 1858 to 1865 in this order: 1 frozen there, 0 gone. */
+    val seatVarbit = 1858 + ordinal
     val rewardLines: List<String>
         get() = listOf("1 Quest Point") + xp.map { (skill, amount) -> "${"%,d".format(amount.toInt())} ${Skills.SKILL_NAME[skill]} XP" } + "Further access to the Culinaromancer's Chest"
 

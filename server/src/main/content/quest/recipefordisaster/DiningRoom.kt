@@ -48,6 +48,15 @@ object DiningRoom {
         12341 to Guest.DAVE, 12343 to Guest.SKRACH, 12345 to Guest.AMIK, 12347 to Guest.AWOWOGEI
     )
 
+    /**
+     * Who sits at the table, as this player sees it. The map places the frozen guests for good; object_overrides.json
+     * puts the cache's own seats (12329-12346, each on its guest's varbit) in their place: 1 the frozen guest, 0 the
+     * empty chair Aris leaves behind (the generals' shared chair, 12335, is such a seat on the map already).
+     */
+    fun syncGuests(player: Player) {
+        for (guest in Guest.values()) setVarbit(player, guest.seatVarbit, if (RecipeForDisaster.frozen(player) && !guest.freed(player)) 1 else 0, true)
+    }
+
     /** The eighth guest is safe: Tempus Procedit, the Culinaromancer flees through his portal. */
     fun timeRestarts(player: Player) {
         RecipeForDisaster.setStage(player, PORTAL)
