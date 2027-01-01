@@ -136,14 +136,14 @@ public class NpcAggroAreaPlugin extends Plugin
 		return (p.getX() >> 6) << 8 | (p.getY() >> 6);
 	}
 
-	/** The world's Wilderness (WildernessZone's borders): above ground, the Edgeville dungeon's part and regions 12192, 12193, 11937. */
+	/** The world's Wilderness (WildernessZone's borders): above ground, the Edgeville dungeon's part and regions 12192, 12193, 11937, 12961. */
 	static boolean isInWilderness(WorldPoint p)
 	{
 		int x = p.getX(), y = p.getY();
 		int region = regionOf(p);
 		return x >= 2944 && x <= 3400 && y >= 3525 && y <= 3975
 			|| x >= 3070 && x <= 3135 && y >= 9924 && y <= 10002
-			|| region == 12192 || region == 12193 || region == 11937;
+			|| region == 12192 || region == 12193 || region == 11937 || region == 12961;
 	}
 
 	private void removeTimer()

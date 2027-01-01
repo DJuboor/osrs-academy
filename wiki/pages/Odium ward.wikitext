@@ -1,4 +1,4 @@
-⟦when early_bosses⟧The '''Odium ward''' is a shield that needs 60 [[Defence]], the Ranged one of a pair with the [[Malediction ward]].
+The '''Odium ward''' is a shield that needs 60 [[Defence]], the Ranged one of a pair with the [[Malediction ward]].
 
 == Making it ==
 Use any of the three odium shards on the '''Volcanic Forge''' with all three in your backpack. The forge is the lava under the bridge in the Wilderness Volcano (3366, 3936), in level 52 [[Wilderness]].
@@ -13,6 +13,5 @@ The shards and the ward can all be traded.
 |-
 | +12 || +4 || +24 || +52
 |}
-⟦else⟧'''Odium ward''' is an item of Old School RuneScape. There is no way to get one in this world.
-⟦end⟧
+
 [[Category:Academy pages]] [[Category:Armour]]

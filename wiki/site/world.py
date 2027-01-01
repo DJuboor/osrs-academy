@@ -65,8 +65,6 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             "ge_bot_margin": 0,
             # and his chest closed until the feast freezes (ServerConstants.RFD_CHEST_NEEDS_QUEST)
             "rfd_chest_needs_quest": False,
-            # and OSRS's six early game and Wilderness bosses (ServerConstants.EARLY_BOSSES)
-            "early_bosses": False,
             # and whether moderators have no more than their crown (ServerConstants.ADMIN_ONLY_POWERS)
             "admin_only_powers": False,
             # and the strange box, Zulrah's way back, run energy, a dungeon's one set and shops by an item's value (ServerConstants.STRANGE_BOX,

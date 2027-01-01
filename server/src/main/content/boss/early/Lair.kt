@@ -272,7 +272,7 @@ class LairListener : InteractionListener {
     private fun gate(p: Player, lair: Lair) {
         val known = getAttribute(p, lair.unlocked, false)
         val key = inInventory(p, lair.key)
-        if (!EarlyBosses.on || !known && !key) { sendMessage(p, lair.locked); return }
+        if (!known && !key) { sendMessage(p, lair.locked); return }
         val go = { Lair.enter(p, lair, !known) }
         if (lair == Lair.OBOR) { ask(p, "Enter Obor's Lair?", "Yes.", "No.", go); return }
         sendDialogueLines(p, "<col=7f0000>Warning!</col>", "You're about to enter an instanced area. Anything left on the ground", "when you leave will be lost. Would you like to continue?")

@@ -2,7 +2,6 @@ package content
 
 import TestUtils
 import content.boss.early.*
-import core.ServerConstants
 import core.api.getAttribute
 import core.api.setAttribute
 import core.cache.def.impl.ItemDefinition
@@ -20,9 +19,7 @@ import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.path.Pathfinder
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /** OSRS's early bosses (content.boss.early): their ways in, fights, chests and rewards. */
@@ -34,9 +31,6 @@ class EarlyBossesTest {
             for (l in listOf(LairListener(), OborListener(), BryophytaListener(), GiantItemsListener(), BrutusListener(), ScorpiaListener(), RewardsListener(), MilkBucketListener())) l.defineListeners()
         }
     }
-
-    @BeforeEach fun on() { ServerConstants.EARLY_BOSSES = true }
-    @AfterEach fun off() { ServerConstants.EARLY_BOSSES = false }
 
     private fun player(name: String, at: Location, test: (Player) -> Unit) = TestUtils.getMockPlayer(name, rights = Rights.REGULAR_PLAYER).use { p ->
         p.location = at
@@ -297,10 +291,7 @@ class EarlyBossesTest {
         }
     }
 
-    @Test fun theOpenBossesStandOnlyInAWorldThatHasThem() {
-        ServerConstants.EARLY_BOSSES = false
-        assertTrue(EarlyBossSpawns.spawn().isEmpty())
-        ServerConstants.EARLY_BOSSES = true
+    @Test fun theOpenBossesStandAtTheirPlaces() {
         val all = EarlyBossSpawns.spawn()
         try {
             assertEquals(31, all.size)

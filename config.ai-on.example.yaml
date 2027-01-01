@@ -61,7 +61,6 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # owner_networks: [192.0.2.0/24]: owners and administrators log in only from these IPv4 networks
                                # strange_box: false: no strange box random event; update_chat_line: false: an update's countdown without
                                # its chat line; zulrah_exit_scroll: false: a Zulrah kill leaves no scroll back to Zul-Andra
-                               # early_bosses: true: OSRS's six early game and Wilderness bosses, their drops and pets
                                # shop_prices_from_value: true: coin shops price from the item's value, not its store price
                                # closed_economy_values: true: item values where nothing bought turns into more coins than it cost
                                # osrs_run_energy: true: run energy as in OSRS: a slower refill, and Agility slows the drain too

@@ -1,7 +1,6 @@
 package content.boss.early
 
 import content.boss.BossHits
-import core.ServerConstants
 import core.api.getSlayerTask
 import core.api.utils.PlayerCamera
 import core.api.runWorldTask
@@ -22,7 +21,7 @@ import core.tools.RandomFunction
 import kotlin.math.max
 
 /**
- * OSRS's six bosses for the early game and the Wilderness (world.early_bosses): Obor and Bryophyta behind their keys
+ * OSRS's six bosses for the early game and the Wilderness: Obor and Bryophyta behind their keys
  * ([Lair]), Brutus in the cows' field, and the Crazy archaeologist, the Chaos Fanatic and Scorpia in the open. Their maps,
  * models, animations, sounds and songs are OSRS's own, brought over by server/tools/cache (EarlyBosses.kt there); what
  * 530 already had (the giants' swings, most spell effects) is used as it is. What they share is here.
@@ -51,8 +50,6 @@ object EarlyBosses {
     const val MALEDICTION_WARD = 16732
     const val BULL_BONES = 16749
     const val GIANT_BONES = 16750
-
-    @JvmStatic val on: Boolean get() = ServerConstants.EARLY_BOSSES
 
     fun oneIn(n: Int): Boolean = RandomFunction.random(n) == 0
 

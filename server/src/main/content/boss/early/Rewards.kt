@@ -121,7 +121,7 @@ object Cowbell {
     }
 
     /** Whether Gillie Groats has one for [p]: after Brutus has fallen to them, and none is about. */
-    fun due(p: Player): Boolean = EarlyBosses.on && p.savedData.globalData.bossCounters[content.data.BossKillCounter.BRUTUS.ordinal] > 0 &&
+    fun due(p: Player): Boolean = p.savedData.globalData.bossCounters[content.data.BossKillCounter.BRUTUS.ordinal] > 0 &&
         intArrayOf(EMPTY, CHARGED).none { hasAnItem(p, it).exists() }
 
     const val GIVEN = "/save:academy:cowbell:given"

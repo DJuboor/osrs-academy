@@ -350,7 +350,7 @@ object Brutus {
 
     /** The gate opened: a private field, the bull in it. */
     fun enter(p: Player) {
-        if (!EarlyBosses.on || platform.live.Update.refuse(p, "boss fights")) return
+        if (platform.live.Update.refuse(p, "boss fights")) return
         sendDialogue(p, "Brutus enters. The cows scatter.")
         Lair.fade(p) {
             Field.of(p)?.end()
@@ -432,7 +432,6 @@ class BrutusBehavior : NPCBehavior(EarlyBosses.BRUTUS) {
 class BrutusListener : InteractionListener {
     override fun defineListeners() {
         on(intArrayOf(59622, 59623), IntType.SCENERY, "release") { p, _ ->
-            if (!EarlyBosses.on) { sendPlayerDialogue(p, "Releasing this bull into the cow pen is a bad idea."); return@on true }
             if (getAttribute(p, Brutus.ASKED, false)) { Brutus.enter(p); return@on true }
             sendDialogueOptions(p, "Release Brutus?", "Yes.", "Yes, and don't ask again.", "No.")
             addDialogueAction(p) { pl, button ->
