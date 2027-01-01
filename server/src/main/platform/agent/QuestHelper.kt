@@ -438,9 +438,9 @@ object QuestHelper {
         // Ghosts Ahoy's model ship: while its flag is not this player's wreck's, the step's act is the next dye to use
         // on it and the part to pick, instead of the talk the step ends with
         if (s["puzzle"] == "ahoy-flag") content.quest.ghostsahoy.GhostsAhoy.flagMove(p)?.let { out.putAll(it); out.remove("target") }
+        // Death to the Dorgeshuun's store rooms: the guard to deal with, where to stand, and when to go or wait
+        if (s["puzzle"] == "dttd-guards") content.quest.deathtothedorgeshuun.DttdStoreroom.guideMove(p)?.let { out.remove("action"); out.remove("target"); out.remove("dialogue"); out.putAll(it) }
         // Kennith's Concerns: the lure's next walk (a villager to gather, the church, out of it), then Kimberly
-        // Death to the Dorgeshuun: guards 4 and 5, Zanik waiting at a corridor's end and the walk round to show yourself
-        if (s["puzzle"] == "dttd-lure") content.quest.deathtothedorgeshuun.DttdStoreroom.lureMove(p)?.let { out.remove("dialogue"); out.putAll(it) }
         if (s["puzzle"] == "kennith-lure") content.quest.kennith.WitchavenLure.move(p)?.let { out.putAll(it) }
         // The Giant Dwarf's company orders: the ore or bars of the order in hand, to fetch before the talk that delivers
         if (s["puzzle"] == "giantdwarf-order") content.quest.thegiantdwarf.TradeTasks.orderItems(p)?.let { out["items"] = it }

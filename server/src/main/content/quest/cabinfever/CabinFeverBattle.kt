@@ -340,7 +340,7 @@ object CabinFeverBattle {
         }
 
         /** Where aboard the player stands, for the quest guide: 1-3 the Adventurous's hold, deck and rigging, 4-6 the enemy's. */
-        override fun locationUpdate(e: Entity, last: Location) {
+        override fun locationUpdate(e: Entity, last: Location?) {
             val player = e as? Player ?: return
             val run = current(player) ?: return
             if (run.contains(player.location)) setAttribute(player, ATTR_WHERE, where(player.location))

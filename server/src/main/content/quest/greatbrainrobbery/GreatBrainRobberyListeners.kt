@@ -730,7 +730,7 @@ class BrainZones : MapZone("Harmony Island", true), Plugin<Any> {
         if (e is Player && !logout) e.interfaceManager.closeOverlay()
         return true
     }
-    override fun locationUpdate(e: Entity, last: Location) {
+    override fun locationUpdate(e: Entity, last: Location?) {
         if (e is Player) check(e)
     }
 

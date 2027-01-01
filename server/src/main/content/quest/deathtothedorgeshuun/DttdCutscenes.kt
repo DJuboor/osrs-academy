@@ -9,7 +9,9 @@ import core.game.dialogue.FacialExpression
 import core.game.node.entity.player.Player
 import core.game.world.map.Direction
 import core.game.world.map.Location
-import core.game.world.update.flag.context.Graphics
+import core.game.world.update.flag.context.Animation
+import core.game.world.map.RegionManager
+import org.rs09.consts.Sounds
 
 /** The quest's four cutscenes and the flashback, played in copies of the places they happen in. */
 object DttdCutscenes {
@@ -25,6 +27,17 @@ object DttdCutscenes {
     const val JUNA_REGION = 12948
     const val STORE_REGION = 10321
     const val MINES_REGION = 13206
+    // the quest's own jingles (OSRS's names for them)
+    const val FIRST_SUNSHINE = 103
+    const val ZANIKS_THEME = 27
+    const val ZANIK_LIVES_AGAIN = 202
+    const val SIGMUNDS_PLAN = 13
+    const val DRINK_ANIM = 5996 // dttd_zanik_tog_drink_from_bowl
+    const val PAIN_ANIM = 4205 // dttd_zanik_drunk_tog_in_pain
+    const val BOWL_GFX = 692 // dttd_bowl_magic
+    const val ZANIK_BODY_LOC = 15709 // dttd_zanik_revival
+    const val REVIVAL_ANIM = 4219
+    const val TOAST_ANIM = 4209 // dttd_ham_meeting_toasting
     val JUNA_EXIT: Location = Location.create(3251, 9516, 2)
     val MINES_EXIT: Location = Location.create(3315, 9614, 0)
 
@@ -48,14 +61,18 @@ object DttdCutscenes {
         override fun runStage(stage: Int) {
             when (stage) {
                 0 -> { teleport(player, x, y); moveCamera(x, y - 6, 400, 100); rotateCamera(x, y + 2, 300, 100); timedUpdate(2) }
-                1 -> { moveCamera(x, y - 12, 1600, 3); rotateCamera(x, y + 20, 2400, 3); timedUpdate(5) }
+                1 -> { playJingle(player, FIRST_SUNSHINE); moveCamera(x, y - 12, 1600, 3); rotateCamera(x, y + 20, 2400, 3); timedUpdate(5) }
                 2 -> dialogueUpdate(Z, FacialExpression.OLD_HAPPY, "So this is the surface!")
                 3 -> dialogueUpdate(Z, FacialExpression.OLD_NORMAL, "What's that? The giant light?")
                 4 -> playerDialogueUpdate(FacialExpression.NEUTRAL, "That's the sun.")
                 5 -> dialogueUpdate(Z, FacialExpression.OLD_DISTRESSED, "It's so bright! I can't look at it!")
                 6 -> dialogueUpdate(Z, FacialExpression.OLD_HAPPY, "But it's amazing to think that there's nothing above me. Just the sun and the air and empty space, forever...")
                 7 -> dialogueUpdate(Z, FacialExpression.OLD_HAPPY, "For generations my people have lived with rock over our heads. But now I can see the sky!")
-                8 -> end(fade = false) { pause(player, false) }
+                8 -> end(fade = false) {
+                    // seen once it has been seen to its end: a log-out in the middle ends it without this, and it plays again
+                    DeathToTheDorgeshuun.setVb(player, DeathToTheDorgeshuun.VB_SUN, 1)
+                    runTask(player, 2) { pause(player, false) } // back in Lumbridge first: from the copy she would find you far from home
+                }
             }
         }
     }
@@ -72,15 +89,19 @@ object DttdCutscenes {
             when (stage) {
                 0 -> { fadeToBlack(); timedUpdate(4) }
                 1 -> { teleport(player, 46, 49, 2); timedUpdate(1) }
-                2 -> { fadeFromBlack(); moveCamera(48, 40, 500, 100); rotateCamera(52, 44, 300, 100); timedUpdate(3) }
+                2 -> { fadeFromBlack(); playJingle(player, ZANIKS_THEME); moveCamera(48, 40, 500, 100); rotateCamera(52, 44, 300, 100); timedUpdate(3) }
                 3 -> dialogueUpdate("It was about the same time the passage to the surface opened up. I was visiting Juna, the Story-Snake. She likes to hear of my adventures and she sometimes lets me drink the Tears of Guthix.")
                 4 -> dialogueUpdate(Z, FacialExpression.OLD_HAPPY, "...And when they opened up the giant frog's stomach they found all the missing silver, and Mistag's brooch!")
-                5 -> { junaTail(2055); dialogueUpdate(JUNA, FacialExpression.OLD_NORMAL, "Your stories have entertained me. I will let you into the cave for a short time.") }
+                5 -> { junaTail(player, 2055); dialogueUpdate(JUNA, FacialExpression.OLD_NORMAL, "Your stories have entertained me. I will let you into the cave for a short time.") }
                 6 -> { getNPC(ZANIK_UNMARKED)?.transform(ZANIK_BOWL); move(getNPC(ZANIK_UNMARKED)!!, 55, 44); timedUpdate(4) }
                 7 -> dialogueUpdate("I collected the tears like I had before...")
-                8 -> dialogueUpdate(Z, FacialExpression.OLD_HAPPY, "I hope I get ranging XP!")
+                8 -> {
+                    getNPC(ZANIK_UNMARKED)?.let { animate(it, Animation(DRINK_ANIM)); playAudio(player, Sounds.DTTD_DRINK_1085) }
+                    dialogueUpdate(Z, FacialExpression.OLD_HAPPY, "I hope I get ranging XP!")
+                }
                 9 -> {
-                    getNPC(ZANIK_UNMARKED)?.let { it.transform(ZANIK_GLOWING); it.graphics(Graphics(GLOW)) }
+                    getNPC(ZANIK_UNMARKED)?.let { it.transform(ZANIK_GLOWING); visualize(it, PAIN_ANIM, BOWL_GFX) } // the bowl falls from her hands, and the mark burns
+                    playAudio(player, Sounds.DTTD_BRANDING_1089)
                     shakeCamera(core.api.utils.CameraShakeType.TRUCK, 0, 4, 128, 4)
                     dialogueUpdate(Z, FacialExpression.OLD_DISTRESSED, "Aaaah!")
                 }
@@ -103,17 +124,23 @@ object DttdCutscenes {
         override fun setup() {
             setExit(JUNA_EXIT)
             loadRegion(JUNA_REGION)
-            addNPC(ZANIK_GLOWING, 50, 43, Direction.NORTH, 2)
+            addScenery(ZANIK_BODY_LOC, base.transform(49, 42, 2), 0, 10) // three tiles square, with her in its middle
         }
 
         override fun runStage(stage: Int) {
-            val zanik = getNPC(ZANIK_GLOWING)
             when (stage) {
                 0 -> { teleport(player, 51, 45, 2); moveCamera(47, 40, 450, 100); rotateCamera(51, 44, 300, 100); sendMessage(player, "You have collected twenty tears."); timedUpdate(1) }
                 1 -> playerDialogueUpdate(FacialExpression.NEUTRAL, "I have the Tears.")
                 2 -> dialogueUpdate(JUNA, FacialExpression.OLD_NORMAL, "Then I will call upon their power.")
-                3 -> { zanik?.graphics(Graphics(GLOW)); junaTail(2055); rotateCamera(50, 43, 600, 3); timedUpdate(4) }
-                4 -> { zanik?.transform(ZANIK_UNMARKED); rotateCamera(50, 43, 300, 3); dialogueUpdate(Z, FacialExpression.OLD_DISTRESSED, "Uuuhhh!") }
+                3 -> { // she is lifted, glowing, and set down on her feet (300 cycles)
+                    junaTail(player, 2055)
+                    getObject(49, 42, 2)?.let { animateScenery(it, REVIVAL_ANIM) }
+                    playAudio(player, Sounds.ZANIK_RESURRECTION_1095)
+                    playJingle(player, ZANIK_LIVES_AGAIN)
+                    rotateCamera(50, 43, 600, 3)
+                    timedUpdate(10)
+                }
+                4 -> { getObject(49, 42, 2)?.let { removeScenery(it) }; addNPC(ZANIK_UNMARKED, 50, 43, Direction.NORTH, 2); rotateCamera(50, 43, 300, 3); dialogueUpdate(Z, FacialExpression.OLD_DISTRESSED, "Uuuhhh!") }
                 5 -> dialogueUpdate(Z, FacialExpression.OLD_DISTRESSED, "Get off me, you monsters!")
                 6 -> dialogueUpdate(Z, FacialExpression.OLD_DISTRESSED, "What are you doing? Noo! Don't kill me! ${player.username}, help me!")
                 7 -> dialogueUpdate(Z, FacialExpression.OLD_NORMAL, "Oh!")
@@ -146,7 +173,7 @@ object DttdCutscenes {
             when (stage) {
                 0 -> { fadeToBlack(); timedUpdate(4) }
                 1 -> { teleport(player, 11, 19); timedUpdate(1) }
-                2 -> { fadeFromBlack(); moveCamera(9, 16, 500, 100); rotateCamera(11, 21, 300, 100); timedUpdate(3) }
+                2 -> { fadeFromBlack(); playJingle(player, SIGMUNDS_PLAN); moveCamera(9, 16, 500, 100); rotateCamera(11, 21, 300, 100); timedUpdate(3) }
                 3 -> playerDialogueUpdate(FacialExpression.NEUTRAL, "I can't hear anything.")
                 4 -> dialogueUpdate(Z, FacialExpression.OLD_NORMAL, "Shh! I can hear them.")
                 5 -> { moveCamera(8, 25, 500, 3); rotateCamera(11, 29, 300, 3); dialogueUpdate(SIGMUND, FacialExpression.EVIL_LAUGH, "Good news, brothers! Our tunnel from the water mill cellar has reached the cave goblin tunnels, and the last shipment of machinery is on its way from Keldagrim.") }
@@ -158,7 +185,7 @@ object DttdCutscenes {
                 11 -> dialogueUpdate(SIGMUND, FacialExpression.EVIL_LAUGH, "Soon the mighty River Lum will wash away those evil goblins forever!")
                 12 -> dialogueUpdate(DEACON, FacialExpression.HAPPY, "Saradomin will surely bless us for destroying those abominations!")
                 13 -> {
-                    for (id in intArrayOf(SIGMUND, JOHANHUS, HAM_MEMBER, DEACON)) getNPC(id)?.sendChat("Death to the Dorgeshuun!")
+                    for (id in intArrayOf(SIGMUND, JOHANHUS, HAM_MEMBER, DEACON)) getNPC(id)?.let { it.sendChat("Death to the Dorgeshuun!"); animate(it, Animation(TOAST_ANIM)) }
                     dialogueUpdate("All: Death to the Dorgeshuun!")
                 }
                 14 -> end {
@@ -201,12 +228,10 @@ object DttdCutscenes {
         }
     }
 
-    /** The glow of the Tears on Zanik's mark. Not in any local source: the Tears of Guthix waterfall's own glow. */
-    const val GLOW = 1035
-
     /** Juna lifts her tail, as the Tears of Guthix minigame has her do. */
-    private fun junaTail(anim: Int) {
-        val juna = getScenery(Location(3252, 9516, 2)) ?: return
+    private fun junaTail(player: Player, anim: Int) {
+        val juna = RegionManager.getObject(player.location.transform(52 - (player.location.x and 63), 44 - (player.location.y and 63), 0)) ?: return // in the scene's own copy of the cave
         animateScenery(juna, anim)
+        playAudio(player, 1797) // juna_hiss
     }
 }

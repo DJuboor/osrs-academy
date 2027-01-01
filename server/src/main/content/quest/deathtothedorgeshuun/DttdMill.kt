@@ -28,6 +28,8 @@ import core.game.world.map.build.DynamicRegion
 import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneRestriction
 import core.game.world.update.flag.context.Animation
+import core.game.world.update.flag.context.Graphics
+import org.rs09.consts.Sounds
 import core.tools.RandomFunction
 
 /**
@@ -53,6 +55,8 @@ object DttdMill {
     val ARRIVAL: Location = Location.create(2023, 5087, 0)
     val SIGMUND_SPOT: Location = Location.create(2000, 5087, 0)
     val GUARD_SPOTS = arrayOf(Location.create(2001, 5089, 0), Location.create(2002, 5086, 0), Location.create(2001, 5084, 0))
+    /** The east edge of the west room, in the copy. */
+    private const val WEST_ROOM = 2007 - 1984
     val MACHINE_SPOT: Location = Location.create(1997, 5087, 0)
     val TRAPDOOR_OUTSIDE: Location = Location.create(3230, 3287, 0)
     /** The tunnel south of the cellar, outside the copy: the real corridor by the blocked tunnel to the mines. */
@@ -62,7 +66,10 @@ object DttdMill {
     class State(val base: Location) {
         var sigmund: SigmundNPC? = null
         val guards = ArrayList<NPC>()
+        /** Sigmund has seen you, and the fight is on. */
         var confronted = false
+        /** You have been down here before, and he has had his say. */
+        var returning = false
         var warnedSouth = false
     }
 
@@ -77,7 +84,8 @@ object DttdMill {
         setAttribute(player, ATTR, s)
         registerMapZone(MillZone(), getRegionBorders(region.id))
         registerLogoutListener(player, LOGOUT_KEY) { p -> p.location = TRAPDOOR_OUTSIDE; cleanup(p) }
-        val returning = stage(player) >= SIGMUND
+        // with no guard down yet he has his say (again): before 2027 the cellar stood empty, and some came this far without meeting him
+        val returning = stage(player) > SIGMUND || vb(player, VB_MILL_GUARDS) > 0
         if (inEquipment(player, ZANIK_CRATE)) removeItem(player, Item(ZANIK_CRATE), Container.EQUIPMENT)
         DeathToTheDorgeshuun.setStage(player, SIGMUND)
         teleport(player, local(s, ARRIVAL))
@@ -101,12 +109,10 @@ object DttdMill {
                 return false
             }
         })
+        s.returning = returning
         runTask(player, 2) {
-            if (!returning) confront(player, s)
-            else {
-                DttdZanik.open(player, "reenter", zanik)
-                if (stage(player) == SIGMUND) { s.confronted = true; unleash(player) }
-            }
+            if (!returning) openDialogue(player, MillTalk(player.username, "arrive"), zanik)
+            else DttdZanik.open(player, "reenter", zanik)
         }
     }
 
@@ -119,9 +125,15 @@ object DttdMill {
         DttdZanik.leave(player, toCellar = false)
     }
 
-    fun confront(player: Player, s: State) {
-        if (s.confronted) return
+    /**
+     * Sigmund, his guards and the machine are in the room to the west, 23 tiles from the ladder and out of sight of it:
+     * they have their say, and attack, when you walk in on them.
+     */
+    private fun confront(player: Player, s: State) {
+        if (s.confronted || stage(player) != SIGMUND) return
         s.confronted = true
+        if (s.returning) return unleash(player)
+        player.walkingQueue.reset()
         openDialogue(player, MillTalk(player.username, "confront"), s.sigmund ?: return)
     }
 
@@ -143,14 +155,17 @@ object DttdMill {
         val zanik = DttdZanik.current(player) ?: return
         if (!s.confronted || stage(player) != SIGMUND) return
         val target: NPC = s.guards.firstOrNull { it.isActive && it.skills.lifepoints > 0 } ?: s.sigmund?.takeIf { it.fighting } ?: return
+        if (!zanik.location.withinDistance(target.location, 10) || !core.game.node.entity.combat.CombatSwingHandler.isProjectileClipped(zanik, target, false)) return // not through the rock
         zanik.faceLocation(target.location)
-        spawnProjectile(zanik, target, DttdStoreroom.BOLT)
+        animate(zanik, Animation(SHOOT_ANIM))
+        DttdStoreroom.bolt(zanik, target, SHOOT_RELEASE)
         if (target is SigmundNPC) target.shotByZanik()
         else impact(target, RandomFunction.random(0, 7))
     }
 
     fun sigmundDown(player: Player) {
         val s = state(player) ?: return
+        s.sigmund?.let { sendGraphics(Graphics(VANISH_GFX), it.location) }
         s.sigmund = null
         setVb(player, VB_SIGMUND_PRESENT, 0)
         DeathToTheDorgeshuun.setStage(player, MACHINE)
@@ -166,6 +181,7 @@ object DttdMill {
             stage(player) == MACHINE -> {
                 lock(player, 4)
                 animate(player, Animation(SMASH_ANIM))
+                playAudio(player, Sounds.SMASH_MACHINE_1093)
                 runTask(player, 2) {
                     breakMachine(s, instant = false)
                     DeathToTheDorgeshuun.setStage(player, TUNNEL)
@@ -180,7 +196,12 @@ object DttdMill {
         val machine = getScenery(local(s, MACHINE_SPOT)) ?: return
         if (instant) { replaceScenery(machine, MACHINE_BROKEN, -1); return }
         replaceScenery(machine, MACHINE_BREAKING, -1)
-        GameWorld.Pulser.submit(object : Pulse(3) {
+        // it shakes, then flies apart (its own animation: 170 cycles)
+        val middle = machine.location.transform(1, 1, 0)
+        sendGraphics(Graphics(SMOKE_GFX, 0, 75), middle)
+        for ((i, to) in listOf(middle.transform(3, 1, 0), middle.transform(2, -3, 0), middle.transform(3, -1, 0)).withIndex())
+            spawnProjectile(middle, to, PART_GFX + i, 40, 0, 75, 110, 30)
+        GameWorld.Pulser.submit(object : Pulse(6) {
             override fun pulse(): Boolean {
                 getScenery(local(s, MACHINE_SPOT))?.let { replaceScenery(it, MACHINE_BROKEN, -1) }
                 return true
@@ -204,9 +225,10 @@ object DttdMill {
         }
     }
 
-    /** Walking in the copy: its south end is the way to the tunnel. */
+    /** Walking in the copy: its west room is Sigmund's, its south end the way to the tunnel. */
     fun step(player: Player) {
         val s = state(player) ?: return
+        if (inside(player) && player.location.x - s.base.x <= WEST_ROOM) confront(player, s)
         if (player.location.y - s.base.y > 1) return
         when (stage(player)) {
             SIGMUND, MACHINE -> if (!s.warnedSouth) {
@@ -234,6 +256,11 @@ object DttdMill {
     }
 
     const val SMASH_ANIM = 401
+    const val SHOOT_ANIM = 5998 // dttd_zanik_firing_crossbow (drawn already, where the store rooms' draws it)
+    const val SHOOT_RELEASE = 41 // the cycle it kicks back
+    const val VANISH_GFX = 691 // dttd_sigmund_vanish
+    const val SMOKE_GFX = 700 // dttd_drill_machine_smashing_smoke
+    const val PART_GFX = 701 // to 703, dttd_drill_machine_broken_parts_proj_1 to 3
 }
 
 /** Sigmund in the cellar. */
@@ -330,6 +357,8 @@ class MillGuard(location: Location, val owner: Player) : NPC(DttdMill.GUARD, loc
 class MillTalk(val n: String, val start: String) : DialogueLabeller() {
     override fun addConversation() {
         exec { player, _ -> loadLabel(player, start) }
+        label("arrive")
+            npc(ChatAnim.OLD_HAPPY, Z, "It worked! Now we've just got to deal with Sigmund!")
         label("confront")
             npc(ChatAnim.ANGRY, DttdMill.SIGMUND_WAITING, "$n! You and your goblin friend have interfered for the last time! Guards, kill them!")
             npc(ChatAnim.OLD_PLAIN_EVIL, Z, "I won't let you destroy my home, Sigmund!")
@@ -361,7 +390,7 @@ class MillTalk(val n: String, val start: String) : DialogueLabeller() {
 }
 
 class MillZone : MapZone("Water mill cellar", true, ZoneRestriction.CANNON, ZoneRestriction.RANDOM_EVENTS, ZoneRestriction.FOLLOWERS) {
-    override fun locationUpdate(e: Entity, last: Location) {
+    override fun locationUpdate(e: Entity, last: Location?) { // null for an NPC's first step: not allowed for, it threw as Zanik was summoned in, and the cellar stood empty
         if (e is Player) DttdMill.step(e)
     }
 

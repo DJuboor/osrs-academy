@@ -56,6 +56,14 @@ class ZanikFollower(id: Int, val owner: Player) : NPC(id) {
             field = value
             if (value && !inCombat()) { pulseManager.clear(PulseType.STANDARD); walkingQueue.reset() }
         }
+    /** A scene moves her: she neither follows nor waits until it lets her go. */
+    var scripted = false
+        set(value) {
+            field = value
+            if (value) { pulseManager.clear(PulseType.STANDARD); walkingQueue.reset() }
+        }
+    /** A tile she keeps to of her own accord while she follows you (out of a guard's sight). */
+    var post: Location? = null
     var ticks = 0
 
     init {
@@ -70,6 +78,12 @@ class ZanikFollower(id: Int, val owner: Player) : NPC(id) {
             return
         }
         ticks++
+        if (scripted) return
+        post?.takeIf { !waiting }?.let { at ->
+            pulseManager.clear(PulseType.STANDARD)
+            if (location == at) face(owner) else if (!walkingQueue.hasPath()) forceWalk(this, at, "smart")
+            return
+        }
         val far = owner.location.z != location.z || !owner.location.withinDistance(location, 12)
         if (!waiting && far) {
             pulseManager.clear(PulseType.STANDARD)
@@ -171,7 +185,8 @@ object DttdZanik {
         return l.x in 3136..3266 && l.y in 3136..3330
     }
 
-    private fun inCastle(l: Location) = l.x in 3201..3226 && l.y in 3201..3229
+    /** Under the castle keep's roof. Its courtyard is open sky, and OSRS's scene plays there, a step out of the front door. */
+    private fun inKeep(l: Location) = l.x in 3204..3216 && l.y in 3207..3230
     private fun inHamBase(l: Location) = l.x in 3140..3190 && l.y in 9600..9655
     private fun busy(player: Player) = player.interfaceManager.hasChatbox() || player.interfaceManager.isOpened() || player.locks.isMovementLocked
 
@@ -226,8 +241,7 @@ object DttdZanik {
                     setAttribute(player, ATTR_KITCHEN, true)
                     return open(player, "kitchen")
                 }
-                if (l.y < 6400 && l.z == 0 && inLumbridge(player) && !inCastle(l) && vb(player, VB_SUN) == 0) {
-                    setVb(player, VB_SUN, 1)
+                if (l.y < 6400 && l.z == 0 && inLumbridge(player) && !inKeep(l) && vb(player, VB_SUN) == 0) {
                     return DttdCutscenes.sun(player)
                 }
                 if (l.y < 6400 && !inLumbridge(player)) {
