@@ -25,8 +25,9 @@ import org.rs09.consts.Components
  *   Below); the Balance Elemental's three forms 8281/8282/8283 in an assumed order; a guardian fighter 8344. Movario
  *   and Darve 8449/8450 vs 8452/8453 at the stone.
  * - **Desk mapping:** the Dark Squall desks are told apart by x/y position, guessed.
- * - **Spawn tiles:** the Juna room spawns (Movario, Darve, goblin) are guessed; the druid spirits stand on the temple's
- *   paths near the stone table.
+ * - **Spawn tiles:** the cache's varbit 5564 shows Movario, Darve and the goblins (8471-8473) with the rope at the
+ *   chasm's north edge (3225,9527). Movario's tile is the RuneScape wiki's; Darve's and the two goblins' are read off
+ *   the OSRS wiki's picture of them. The druid spirits stand on the temple's paths near the stone table.
  * - **Quest config:** varbit 5491 (varp 1330), 1000 once complete: the quest list (clientscript 5) reads over 900 as done.
  */
 

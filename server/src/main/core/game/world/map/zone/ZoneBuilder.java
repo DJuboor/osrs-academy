@@ -16,6 +16,7 @@ public class ZoneBuilder implements StartupListener {
 		configure(MultiwayCombatZone.getInstance());
 		configure(new ModeratorZone());
 		configure(new DarkZone());
+		configure(DarkZone.tearsOfGuthix());
 		configure(new KaramjaZone());
 		configure(new BankZone());
 	}

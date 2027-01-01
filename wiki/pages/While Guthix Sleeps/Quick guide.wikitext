@@ -7531,7 +7531,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "movario",
-      "text": "In the Dark Squall's robes, talk to Movario in the Tears of Guthix cave.",
+      "text": "In the Dark Squall's robes, talk to Movario by the rope at the north edge of the Tears of Guthix cave.",
       "when": {
         "stage": 33,
         "attribute": {
@@ -7541,8 +7541,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/movario",
         "name": "Movario",
-        "x": 3247,
-        "y": 9518,
+        "x": 3228,
+        "y": 9527,
         "z": 2,
         "spawned": true
       },

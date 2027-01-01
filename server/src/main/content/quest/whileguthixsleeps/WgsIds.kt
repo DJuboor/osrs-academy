@@ -53,6 +53,8 @@ object W {
     const val MOVARIO = 8449
     const val DARVE = 8450
     const val CAVE_GOBLIN = 8451
+    /** Movario, Darve and the goblins as they are spawned at the chasm: each shows the form above while varbit 5564 is 1. */
+    val AT_THE_CHASM = 8471..8473
     const val MOVARIO_STONE = 8452
     const val DARVE_STONE = 8453
     const val JUNA = 2023

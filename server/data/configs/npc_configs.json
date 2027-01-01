@@ -25651,7 +25651,8 @@
   },
   {
     "id": "2022",
-    "name": "Light creature"
+    "name": "Light creature",
+    "examine": "That one is carrying someone!"
   },
   {
     "id": "2023",
@@ -48246,7 +48247,8 @@
   },
   {
     "id": "4325",
-    "name": "Light creature"
+    "name": "Light creature",
+    "examine": "A shimmering creature of blue light."
   },
   {
     "id": "4326",
@@ -91841,31 +91843,38 @@
   },
   {
     "id": "8449",
-    "name": "Movario"
+    "name": "Movario",
+    "examine": "He knows a thousand arcane secrets, every one of which would drive you mad."
   },
   {
     "id": "8450",
-    "name": "Darve"
+    "name": "Darve",
+    "examine": "Doesn't look too bright, but he's only here as Movario's bodyguard."
   },
   {
     "id": "8451",
-    "name": "Cave goblin"
+    "name": "Cave goblin",
+    "examine": "One of the many citizens of Dorgesh-Kaan."
   },
   {
     "id": "8452",
-    "name": "Movario"
+    "name": "Movario",
+    "examine": "He knows a thousand arcane secrets, every one of which would drive you mad."
   },
   {
     "id": "8453",
-    "name": "Darve"
+    "name": "Darve",
+    "examine": "Doesn't look too bright, but he's only here as Movario's bodyguard."
   },
   {
     "id": "8454",
-    "name": "Light creature"
+    "name": "Light creature",
+    "examine": "A shimmering creature of blue light."
   },
   {
     "id": "8455",
-    "name": "Light creature"
+    "name": "Light creature",
+    "examine": "That one is carrying someone!"
   },
   {
     "id": "8456",
