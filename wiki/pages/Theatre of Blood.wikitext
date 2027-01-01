@@ -23,7 +23,7 @@ A boss's hitpoints below are for players who attack at 2009's speed. Where playe
 {{World|team_boss_hitpoints|2000}} hitpoints. It walks round the tank in the middle of the room.
 * While it moves its '''flies''' hurt everyone it can see. Keep the tank between you and it.
 * It takes half damage until it '''falls asleep'''. Attack it then, and get out of its sight before it wakes and stomps.
-* '''Flesh''' falls from the ceiling once it is hurt: stay off the shadows. Whoever it hits is stunned for three seconds, and can neither move nor attack.
+* '''Flesh''' falls from the ceiling once it is hurt: stay off the shadows. Whoever it hits is stunned for a few seconds, and can neither move nor attack.
 * It is undead, so the salve amulet works on it.
 
 After it a '''chest''' by the way out has supplies: see below.

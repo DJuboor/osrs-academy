@@ -304,10 +304,10 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 
 ## minigame/theatreofblood: the other five rooms, the supplies and the vault
 
-- The Bloat: the tile it starts on, how near its stomp reaches, how long falling flesh stuns, and how far entry mode's flies see.
+- The Bloat: the tile it starts on, how near its stomp reaches, how long falling flesh stuns (3 seconds here; the wiki says a few), and how far entry mode's flies see.
 - The Nylocas: which style a split one takes is random, those of ranged and magic reach 7 tiles, a falling support's damage, a
   support's entry hitpoints (155, and 50 for each player missing), and entry mode's waves being normal's. Whom Vasilias
-  attacks, and entry mode's most of 24 for a wrong hit thrown back.
+  attacks, and entry mode's most of 24 for a wrong hit thrown back. That those at a support go for the team once none stands.
 - Sotetseg: a ball's flight by its distance, the vortex's pace and damage (10 to 20 in entry mode), and whom he throws at.
 - Xarpus: entry mode's 2,080 hitpoints for five, its droppings and its splashes.
 - Verzik: entry mode has 40% of any damage no source gives for it (webs, blast, lightning, blood, bursts). Any style hurts her
