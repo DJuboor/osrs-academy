@@ -27,7 +27,7 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 
 ## item: Korasi's sword and Disrupt
 
-- The source, The Void Stares Back, is not in this world: the Void Knights sell the sword where world.korasi_sword is on
+- The source, The Void Stares Back, is not in this world: the Void Knights sell the sword
   (content.minigame.pestcontrol.KorasiReward), else nothing gives it out. Its config is 634's bought copy (19784: Wield
   and Drop, 245,000), not the quest's (19780, Destroy).
 - Disrupt's spots: 1729 on the wielder and 1730 on each target, as 2011-era servers (Matrix) cast them; both are 530's

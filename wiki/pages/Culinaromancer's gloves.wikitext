@@ -4,27 +4,27 @@
 {| class="wikitable"
 ! Gloves !! On sale after !! Price in coins
 |-
-| [[Culinaromancer's gloves 1|Basic gloves]] || the Cook's part of the quest || ⟦when osrs_glove_prices⟧65⟦else⟧50⟦end⟧
+| [[Culinaromancer's gloves 1|Basic gloves]] || the Cook's part of the quest || 65
 |-
-| [[Culinaromancer's gloves 2|Bronze gloves]] || one guest is freed || ⟦when osrs_glove_prices⟧130⟦else⟧100⟦end⟧
+| [[Culinaromancer's gloves 2|Bronze gloves]] || one guest is freed || 130
 |-
-| [[Culinaromancer's gloves 3|Iron gloves]] || two guests are freed || ⟦when osrs_glove_prices⟧325⟦else⟧250⟦end⟧
+| [[Culinaromancer's gloves 3|Iron gloves]] || two guests are freed || 325
 |-
-| [[Culinaromancer's gloves 4|Steel gloves]] || three guests are freed || ⟦when osrs_glove_prices⟧650⟦else⟧500⟦end⟧
+| [[Culinaromancer's gloves 4|Steel gloves]] || three guests are freed || 650
 |-
-| [[Culinaromancer's gloves 5|Black gloves]] || four guests are freed || ⟦when osrs_glove_prices⟧1,300⟦else⟧1,000⟦end⟧
+| [[Culinaromancer's gloves 5|Black gloves]] || four guests are freed || 1,300
 |-
-| [[Culinaromancer's gloves 6|Mithril gloves]] || five guests are freed || ⟦when osrs_glove_prices⟧1,950⟦else⟧1,500⟦end⟧
+| [[Culinaromancer's gloves 6|Mithril gloves]] || five guests are freed || 1,950
 |-
-| [[Culinaromancer's gloves 7|Adamant gloves]] || six guests are freed || ⟦when osrs_glove_prices⟧3,250⟦else⟧2,500⟦end⟧
+| [[Culinaromancer's gloves 7|Adamant gloves]] || six guests are freed || 3,250
 |-
-| [[Culinaromancer's gloves 8|Rune gloves]] || seven guests are freed || ⟦when osrs_glove_prices⟧6,500⟦else⟧5,000⟦end⟧
+| [[Culinaromancer's gloves 8|Rune gloves]] || seven guests are freed || 6,500
 |-
-| [[Culinaromancer's gloves 9|Dragon gloves]] || all eight guests are freed || ⟦when osrs_glove_prices⟧130,000⟦else⟧100,000⟦end⟧
+| [[Culinaromancer's gloves 9|Dragon gloves]] || all eight guests are freed || 130,000
 |-
-| [[Culinaromancer's gloves 10|Barrows gloves]] || the Culinaromancer is beaten || ⟦when osrs_glove_prices⟧130,000⟦else⟧100,000⟦end⟧
+| [[Culinaromancer's gloves 10|Barrows gloves]] || the Culinaromancer is beaten || 130,000
 |}
-⟦when osrs_glove_prices⟧These are [[Old School RuneScape]]'s prices, and they stay the same however many you buy.⟦else⟧These are 2009's prices with the chest fully stocked. Each pair you buy makes the next a little dearer until the chest restocks.⟦end⟧
+These are [[Old School RuneScape]]'s prices, and they stay the same however many you buy.
 
 ⟦when rfd_chest_needs_quest⟧The chest, its bank and its food shop too, is only there once you have finished the Cook's part of the quest and walked into the dining room, where time stops.⟦else⟧Until you finish the Cook's part of the quest, every 18 quest points put one more pair on sale. Anyone can use the chest's bank.⟦end⟧
 

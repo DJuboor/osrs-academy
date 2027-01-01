@@ -8,7 +8,6 @@ import content.clue.CoordinateClueScroll
 import content.clue.SearchClues
 import content.clue.TreasureTrailManager
 import content.event.random.*
-import core.ServerConstants
 import core.api.*
 import core.api.utils.WeightBasedTable
 import core.game.node.entity.npc.NPC
@@ -17,9 +16,7 @@ import core.game.node.entity.player.link.emote.Emotes
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.system.timer.impl.AntiMacro
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.rs09.consts.Items
 import org.rs09.consts.NPCs
@@ -33,9 +30,6 @@ class OsrsRandomRewardsTest {
             if (ClueScrollPlugin.getClueScrolls().values.none { it is CoordinateClueScroll }) CoordinateCluePlugin().newInstance(null)
         }
     }
-
-    @BeforeEach fun switchOn() { ServerConstants.OSRS_RANDOM_REWARDS = true }
-    @AfterEach fun switchOff() { ServerConstants.OSRS_RANDOM_REWARDS = false }
 
     private fun play(name: String, body: (Player) -> Unit) = TestUtils.getMockPlayer(name).use { p -> p.inventory.clear(); body(p) }
     private fun held(p: Player) = p.inventory.toArray().filterNotNull()
@@ -68,15 +62,11 @@ class OsrsRandomRewardsTest {
         assertSame(OsrsRewards.GIFT, OsrsRewards.table(StrangeBox.LOOT))
         assertSame(CapnHandNPC.LOOT, OsrsRewards.table(CapnHandNPC.LOOT), "OSRS has no list for him")
         assertNull(OsrsRewards.table(null))
-        ServerConstants.OSRS_RANDOM_REWARDS = false
-        assertSame(certer, OsrsRewards.table(certer))
-        assertSame(StrangeBox.LOOT, OsrsRewards.table(StrangeBox.LOOT))
     }
 
     /** Capt' Arnav's coins and the Quiz Master's nature runes paid one, whatever the table said. */
-    @Test fun arnavAndTheQuizMasterPayTheWholeAmountWithTheSwitchOffToo() {
-        for (on in listOf(true, false)) play("osrsarnav$on") { p ->
-            ServerConstants.OSRS_RANDOM_REWARDS = on
+    @Test fun arnavAndTheQuizMasterPayTheWholeAmount() {
+        play("osrsarnav") { p ->
             val coins = HashSet<Int>()
             repeat(150) {
                 p.inventory.clear()
@@ -86,7 +76,7 @@ class OsrsRandomRewardsTest {
                 if (got[0].id == Items.COINS_995) coins += got[0].amount
                 closeDialogue(p)
             }
-            if (on) assertEquals(setOf(125), coins) else assertTrue(coins.isNotEmpty() && coins.all { it >= 80 }, "$coins")
+            assertEquals(setOf(125), coins)
             var runes = 0
             repeat(400) {
                 p.inventory.clear()
@@ -118,11 +108,6 @@ class OsrsRandomRewardsTest {
         FreakUtils.reward(p)
         assertEquals(2, amountInInventory(p, Items.LAMP_2528), "the forester")
         assertEquals(0, amountInInventory(p, Items.COINS_995))
-        ServerConstants.OSRS_RANDOM_REWARDS = false
-        FreakUtils.reward(p)
-        GravediggerNPC.reward(p)
-        assertEquals(1000, amountInInventory(p, Items.COINS_995))
-        assertEquals(2, amountInInventory(p, Items.LAMP_2528))
     }
 
     @Test fun leoGivesTwoPartsOrAnEmote() {
@@ -198,15 +183,12 @@ class OsrsRandomRewardsTest {
         assertEquals(0, amountInInventory(p, Items.FROG_TOKEN_6183))
     }
 
-    /** OSRS: the next one is due one to two hours on; without the switch, 30 to 90 minutes. */
+    /** OSRS: the next one is due one to two hours on. */
     @Test fun theyComeEveryOneToTwoHours() = play("osrsdelay") { p ->
         val timer = getTimer<AntiMacro>(p)!!
         timer.paused = true // each run only sets the next time
         fun waits() = (1..3000).map { timer.run(p); timer.runInterval }
         val osrs = waits()
         assertTrue(osrs.all { it in 6000..12000 } && osrs.minOrNull()!! < 6300 && osrs.maxOrNull()!! > 11700)
-        ServerConstants.OSRS_RANDOM_REWARDS = false
-        val before = waits()
-        assertTrue(before.all { it in 3000..9000 } && before.minOrNull()!! < 3300 && before.maxOrNull()!! > 8700)
     }
 }

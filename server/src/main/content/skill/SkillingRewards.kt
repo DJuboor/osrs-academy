@@ -109,8 +109,7 @@ object SkillingRewards {
         item(SkillingItems.TOP, "Gatherer's top", "+0.8% Mining, Woodcutting, Fishing and Hunter XP. $FULL_OUTFIT", 250),
         item(SkillingItems.LEGS, "Gatherer's legs", "+0.6% Mining, Woodcutting, Fishing and Hunter XP. $FULL_OUTFIT", 200),
         item(SkillingItems.BOOTS, "Gatherer's boots", "+0.2% Mining, Woodcutting, Fishing and Hunter XP. $FULL_OUTFIT", 100),
-        if (RewardHomes.on) item(Satchel.ID, "Skilling master's satchel", "$SATCHEL Needs $SATCHEL_TASKS skilling tasks finished.", SATCHEL_PRICE, SATCHEL_TASKS)
-        else item(Satchel.ID, "Skilling master's satchel", SATCHEL, 300),
+        item(Satchel.ID, "Skilling master's satchel", "$SATCHEL Needs $SATCHEL_TASKS skilling tasks finished.", SATCHEL_PRICE, SATCHEL_TASKS),
         item(SkillingRing.RINGS[0], "Gatherer's ring", "Teleports you to the Skilling master (8 charges).", 75),
     )
 

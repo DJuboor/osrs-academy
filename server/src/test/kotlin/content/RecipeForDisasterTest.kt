@@ -198,28 +198,19 @@ class RecipeForDisasterTest {
     }
 
     @Test
-    fun the_chests_gloves_cost_what_they_cost_in_osrs_where_the_world_says_so() {
-        val was = core.ServerConstants.OSRS_GLOVE_PRICES
-        try {
-            core.ServerConstants.OSRS_GLOVE_PRICES = false
-            TestUtils.getMockPlayer("rfd-gloves-2009").use { p ->
-                finished(p)
-                assertEquals(listOf(50, 100, 250, 500, 1000, 1500, 2500, 5000, 100000, 100000), glovePrices(p))
-            }
-            core.ServerConstants.OSRS_GLOVE_PRICES = true
-            TestUtils.getMockPlayer("rfd-gloves-osrs").use { p ->
-                finished(p)
-                val osrs = listOf(65, 130, 325, 650, 1300, 1950, 3250, 6500, 130000, 130000)
-                assertEquals(osrs, glovePrices(p))
-                val shop = CulinomancerShop.getShop(p, false)
-                p.inventory.add(Item(Items.COINS_995, 1_000_000))
-                shop.buy(p, 9, 2)
-                assertEquals(2, p.inventory.getAmount(Items.GLOVES_7462))
-                assertEquals(1_000_000 - 2 * 130_000, p.inventory.getAmount(Items.COINS_995), "each pair at the one price, bought together")
-                assertEquals(osrs, glovePrices(p), "and the next costs no more")
-                assertEquals(35, shop.getBuyPrice(p, 10).amount, "the kitchen weapons keep their own prices")
-            }
-        } finally { core.ServerConstants.OSRS_GLOVE_PRICES = was }
+    fun the_chests_gloves_cost_what_they_cost_in_osrs() {
+        TestUtils.getMockPlayer("rfd-gloves-osrs").use { p ->
+            finished(p)
+            val osrs = listOf(65, 130, 325, 650, 1300, 1950, 3250, 6500, 130000, 130000)
+            assertEquals(osrs, glovePrices(p))
+            val shop = CulinomancerShop.getShop(p, false)
+            p.inventory.add(Item(Items.COINS_995, 1_000_000))
+            shop.buy(p, 9, 2)
+            assertEquals(2, p.inventory.getAmount(Items.GLOVES_7462))
+            assertEquals(1_000_000 - 2 * 130_000, p.inventory.getAmount(Items.COINS_995), "each pair at the one price, bought together")
+            assertEquals(osrs, glovePrices(p), "and the next costs no more")
+            assertEquals(35, shop.getBuyPrice(p, 10).amount, "the kitchen weapons keep their own prices")
+        }
     }
 
     @Test

@@ -187,11 +187,11 @@ public final class ActivityData {
 	}
 
 	/**
-	 * academy: the most Pest Control points a player holds: 530's 500, or OSRS's 4,000 where the Void Knights sell Korasi's sword.
+	 * academy: the most Pest Control points a player holds: OSRS's 4,000, as Korasi's sword costs more than 530's 500.
 	 * @return the most points.
 	 */
 	public static int maxPestPoints() {
-		return core.ServerConstants.KORASI_SWORD ? 4000 : 500;
+		return 4000;
 	}
 
 	/**

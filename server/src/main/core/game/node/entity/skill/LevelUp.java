@@ -115,7 +115,7 @@ public final class LevelUp {
 		if (!player.getAttribute("tutorial:complete", false)) {
 			return;
 		}
-		playJingle(player, getSkillJingle(player, slot), core.ServerConstants.LEVEL_UP_SOUND_EFFECT);
+		playJingle(player, getSkillJingle(player, slot), true);
 		handleMilestones(player, slot, amount);
 		player.getPacketDispatch().sendGraphic(199);
 		player.getPacketDispatch().sendString("<col=00008B>Congratulations, you've just advanced a " + Skills.SKILL_NAME[slot] + " level!", 740, 0);

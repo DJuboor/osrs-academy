@@ -2,19 +2,15 @@ package content
 
 import MockSession
 import TestUtils
-import core.ServerConstants
 import core.api.playJingle
 import core.game.node.entity.skill.LevelUp
 import core.game.node.entity.skill.Skills
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-/** With world.level_up_sound_effect a level up's jingle says it is a sound effect (its packet's first number 0); no other does. */
+/** A level up's jingle says it is a sound effect (its packet's first number 0); no other does. */
 class LevelUpSoundTest {
     companion object { init { TestUtils.preTestSetup() } }
-
-    @AfterEach fun off() { ServerConstants.LEVEL_UP_SOUND_EFFECT = false }
 
     /** The first number and the id of the jingles [act] sends. */
     private fun jingles(name: String, act: (core.game.node.entity.player.Player) -> Unit): List<Pair<Int, Int>> = TestUtils.getMockPlayer(name).use { p ->
@@ -30,15 +26,11 @@ class LevelUpSoundTest {
         }
     }
 
-    @Test fun aLevelUpIsASoundEffectWhereTheWorldSaysSo() {
-        ServerConstants.LEVEL_UP_SOUND_EFFECT = true
+    @Test fun aLevelUpIsASoundEffect() {
         assertEquals(listOf(0 to 28), jingles("lvlfx") { LevelUp.levelup(it, Skills.AGILITY, 1) })
     }
 
-    @Test fun elsewhereItGoesByTheMusic() = assertEquals(listOf(255 to 28), jingles("lvlmusic") { LevelUp.levelup(it, Skills.AGILITY, 1) })
-
     @Test fun anotherJingleStaysTheMusics() {
-        ServerConstants.LEVEL_UP_SOUND_EFFECT = true
         assertEquals(listOf(255 to 152), jingles("questjingle") { playJingle(it, 152) })
     }
 }

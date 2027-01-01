@@ -12,12 +12,12 @@
 |high= 60&nbsp;000
 |low= 40&nbsp;000
 |destroy=Drop
-|store= ⟦when osrs_glove_prices⟧130,000⟦else⟧100,000⟦end⟧
+|store= 130,000
 |seller=Culinaromancer's Chest
 |examine=A pair of very nice gloves.
 |weight= 0
 }}
-'''Barrows gloves''', simply called '''Gloves''' in game, are special [[metal gloves]] that can be bought from the [[Culinaromancer's Chest]] for ⟦when osrs_glove_prices⟧130,000⟦else⟧100,000⟦end⟧ [[coins]] after full completion of the [[Recipe for Disaster]] quest. They look similar to [[barrows equipment|barrows armour]], hence their name, but they ''cannot'' be obtained from the [[Barrows]] minigame. These are untradeable, and are considered the best combat-based gloves in the game as they give the highest attack for all 5 combat bonuses. They also give the highest strength bonus of any non-weapon item in the game. Only [[Dragon gauntlets]] have higher melee and ranged defence, and only [[Black d'hide vamb|Black]] and [[Third age vambraces]] have higher mage defence.
+'''Barrows gloves''', simply called '''Gloves''' in game, are special [[metal gloves]] that can be bought from the [[Culinaromancer's Chest]] for 130,000 [[coins]] after full completion of the [[Recipe for Disaster]] quest. They look similar to [[barrows equipment|barrows armour]], hence their name, but they ''cannot'' be obtained from the [[Barrows]] minigame. These are untradeable, and are considered the best combat-based gloves in the game as they give the highest attack for all 5 combat bonuses. They also give the highest strength bonus of any non-weapon item in the game. Only [[Dragon gauntlets]] have higher melee and ranged defence, and only [[Black d'hide vamb|Black]] and [[Third age vambraces]] have higher mage defence.
 
 There is a debate over the real name, as they are merely called 'Gloves' in the game.  Many players think that they look similar to [[barrows equipment]], since their colour is identical to the platebodies, platelegs, and helmets of [[Dharok]], [[Guthan]], and [[Torag]]. They are generally known as barrows gloves, even though '''they do ''NOT'' need 70 [[Defense]] to wield'''. Some players still refer to them as 'dark gloves'. ''As with all [[Glove]]-based equipment, this item '''cannot''' be made using the [[Smithing]] [[skill]].''
 

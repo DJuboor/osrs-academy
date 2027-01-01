@@ -1,14 +1,14 @@
-The '''rune pouch''' holds up to 16,000 each of three kinds of rune in one inventory slot (five kinds at its top tier). Your spells take their runes from it. ⟦when one_home_rewards⟧You unlock it with [[Slayer rewards|Slayer points]]⟦else⟧You unlock it with [[Slayer rewards|Slayer]] or [[Skilling master|skilling]] points⟦end⟧.
+The '''rune pouch''' holds up to 16,000 each of three kinds of rune in one inventory slot (five kinds at its top tier). Your spells take their runes from it. You unlock it with [[Slayer rewards|Slayer points]].
 
 == Getting one ==
-⟦when one_home_rewards⟧Unlock it in the Unlock tab of any [[Slayer master]]'s Rewards window (see [[Slayer rewards]]). Every tier costs Slayer points; the [[Skilling master]] doesn't sell it. Tiers you already had stay yours, whichever points paid for them.⟦else⟧Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). You can pay for each tier with Slayer points or skilling points.⟦end⟧ Buying the first tier puts the pouch in your inventory, so you need a free slot.
+Unlock it in the Unlock tab of any [[Slayer master]]'s Rewards window (see [[Slayer rewards]]). Every tier costs Slayer points; the [[Skilling master]] doesn't sell it. Tiers you already had stay yours, whichever points paid for them. Buying the first tier puts the pouch in your inventory, so you need a free slot.
 
 {| class="wikitable"
 ! Tier !! Points !! What it adds
 |-
-| Rune pouch || ⟦when one_home_rewards⟧750⟦else⟧600⟦end⟧ || Holds 16,000 each of three types of rune.
+| Rune pouch || 750 || Holds 16,000 each of three types of rune.
 |-
-| Divine rune pouch || ⟦when one_home_rewards⟧500⟦else⟧300⟦end⟧ || ⟦when one_home_rewards⟧Needs 75 [[Crafting]]. ⟦else⟧⟦end⟧A fourth rune type. Your pouch becomes the [[Enhanced rune pouch]], whether it is in your inventory or your bank, and keeps its runes.
+| Divine rune pouch || 500 || Needs 75 [[Crafting]]. A fourth rune type. Your pouch becomes the [[Enhanced rune pouch]], whether it is in your inventory or your bank, and keeps its runes.
 |-
 | Rune collector || 300 || A fifth rune type. ⟦when no_auto_loot⟧If a rune's type is already in the pouch, runes of that type you pick up go into it. Runes your kills drop land on the ground for you to pick up. If you had this tier before kills stopped looting for you, the Skilling master takes it back once for its full price: see [[Slayer rewards#Handing a reward back|Handing a reward back]].⟦else⟧If a rune's type is already in the pouch, runes of that type that your kills drop go straight into it without landing on the ground, and runes of that type you pick up go into it too.⟦end⟧
 |}
@@ -24,7 +24,7 @@ The pouch is untradeable. The tiers belong to your account, not to the item.
 * Bank presets save the pouch's runes along with your gear (see [[Bank]]).
 
 == Losing it ==
-The pouch is not one of the items always kept on death. When you die somewhere that costs you items, the runes in a pouch you are carrying drop where you died. The pouch itself is kept or lost under the normal rules. If you lose it, choose '''Reclaim''' on ⟦when one_home_rewards⟧its cell in a Slayer master's Rewards window⟦else⟧its cell in either master's Rewards window⟦end⟧ to get it back empty, at the tier you had. You must reclaim a lost pouch before you can buy its next tier.
+The pouch is not one of the items always kept on death. When you die somewhere that costs you items, the runes in a pouch you are carrying drop where you died. The pouch itself is kept or lost under the normal rules. If you lose it, choose '''Reclaim''' on its cell in a Slayer master's Rewards window to get it back empty, at the tier you had. You must reclaim a lost pouch before you can buy its next tier.
 
 == Dropping it in PvP ==
 Dropped in a player-versus-player zone, what it holds falls out beside it (yours alone at first, then anyone's). Dropped elsewhere, a death within the next 60 seconds still drops what it held.

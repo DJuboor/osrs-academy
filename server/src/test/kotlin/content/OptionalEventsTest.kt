@@ -3,7 +3,6 @@ package content
 import MockPlayer
 import TestUtils
 import content.event.random.*
-import core.ServerConstants
 import core.api.*
 import core.game.system.timer.impl.AntiMacro
 import core.game.world.map.Location
@@ -11,18 +10,13 @@ import core.game.world.map.Region
 import core.game.world.map.RegionManager
 import core.net.packet.PacketProcessor
 import core.net.packet.`in`.Packet
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.rs09.consts.Items
 
-/** With world.optional_random_events an event that waits to be spoken to can be ignored or dismissed ([OptionalEvents]). */
+/** An event that waits to be spoken to can be ignored or dismissed ([OptionalEvents]). */
 class OptionalEventsTest {
     companion object { init { TestUtils.preTestSetup(); core.plugin.ClassScanner.loadContentInterface(InstancedRandomEventBorders()) } }
-
-    @BeforeEach fun on() { ServerConstants.OPTIONAL_RANDOM_EVENTS = true }
-    @AfterEach fun off() { ServerConstants.OPTIONAL_RANDOM_EVENTS = false }
 
     private val field = Location(3255, 3290, 0)
     private val waiting = listOf(RandomEvents.SANDWICH_LADY, RandomEvents.GENIE, RandomEvents.CERTER, RandomEvents.DRUNKEN_DWARF, RandomEvents.RICK_TURPENTINE,
@@ -94,24 +88,6 @@ class OptionalEventsTest {
         }
     }
 
-    @Test fun offTheyWaitThreeMinutesAndPunishAsBefore() {
-        ServerConstants.OPTIONAL_RANDOM_EVENTS = false
-        TestUtils.getMockPlayer("oe-off").use { p ->
-            stand(p)
-            addItem(p, Items.ABYSSAL_WHIP_4151)
-            val npc = come(p, RandomEvents.GENIE)
-            assertEquals(0, getVarp(p, OptionalEvents.VARP))
-            click(p, npc)
-            assertFalse(npc.finalized, "no Dismiss")
-            TestUtils.advanceTicks(250, false)
-            assertFalse(npc.finalized)
-            TestUtils.advanceTicks(60, false)
-            assertTrue(npc.finalized)
-            assertEquals(1, amountInInventory(p, Items.ABYSSAL_WHIP_4152))
-            assertNotEquals(field, p.location)
-        }
-    }
-
     /** [p] clicks Talk-to on [npc] as the client does, and answers its question. */
     private fun answer(p: MockPlayer, npc: RandomEventNPC, yes: Boolean) {
         click(p, npc, 0)
@@ -172,17 +148,6 @@ class OptionalEventsTest {
             TestUtils.advanceTicks(12, false)
             assertTrue(npc.finalized)
             assertTrue(p.location.withinDistance(field, 3))
-        }
-    }
-
-    @Test fun offTheyTakeYouAtOnceAsBefore() {
-        ServerConstants.OPTIONAL_RANDOM_EVENTS = false
-        for (e in asking) TestUtils.getMockPlayer("of-${e.name.lowercase()}").use { p ->
-            stand(p)
-            come(p, e)
-            assertEquals(0, getVarp(p, OptionalEvents.VARP), e.name)
-            TestUtils.advanceTicks(12, false)
-            assertFalse(p.location.withinDistance(field, 60), "${e.name} took its player")
         }
     }
 }

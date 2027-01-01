@@ -6,7 +6,6 @@ import content.minigame.pestcontrol.KorasiReward
 import content.minigame.pestcontrol.KorasiSwordItem
 import content.minigame.pestcontrol.PCRewardInterface
 import content.minigame.pestcontrol.PCRewardInterface.Reward
-import core.ServerConstants
 import core.cache.def.impl.ItemDefinition
 import core.game.component.Component
 import core.game.global.action.PickupHandler
@@ -15,13 +14,11 @@ import core.game.node.entity.player.link.ActivityData
 import core.game.node.entity.skill.Skills
 import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.rs09.consts.Items
 
-/** Korasi's sword from the Void Knights (world.korasi_sword): its price, one to a player, and the points a player may hold. */
+/** Korasi's sword from the Void Knights: its price, one to a player, and the points a player may hold. */
 class KorasiRewardTest {
     companion object {
         init { TestUtils.preTestSetup(); KorasiSwordItem().newInstance(null) }
@@ -30,9 +27,6 @@ class KorasiRewardTest {
     }
 
     private val window = PCRewardInterface()
-
-    @BeforeEach fun on() { ServerConstants.KORASI_SWORD = true }
-    @AfterEach fun off() { ServerConstants.KORASI_SWORD = false }
 
     private fun ready(p: Player, points: Int = 850, level: Int = 78) {
         for (s in intArrayOf(Skills.ATTACK, Skills.STRENGTH)) { p.skills.setStaticLevel(s, level); p.skills.setLevel(s, level) }
@@ -105,18 +99,11 @@ class KorasiRewardTest {
         }
     }
 
-    @Test fun switched_off_it_is_not_sold_and_points_stop_at_500() {
-        TestUtils.getMockPlayer("korew-off").use { p ->
+    @Test fun a_player_holds_4000_points_at_most() {
+        TestUtils.getMockPlayer("korew-most").use { p ->
             ready(p, 0)
             p.savedData.activityData.increasePestPoints(5000)
             assertEquals(4000, p.savedData.activityData.pestPoints)
-            ServerConstants.KORASI_SWORD = false
-            press(p)
-            assertEquals(0, swords(p)); assertEquals(500, ActivityData.maxPestPoints())
-            p.savedData.activityData.increasePestPoints(4)
-            assertEquals(4000, p.savedData.activityData.pestPoints, "points already held are kept")
-            p.savedData.activityData.setPestPoints(499); p.savedData.activityData.increasePestPoints(4)
-            assertEquals(500, p.savedData.activityData.pestPoints)
         }
     }
 

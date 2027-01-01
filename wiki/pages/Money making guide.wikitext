@@ -15,7 +15,7 @@ This guide lists the ways to make coins on this world, best first, and what ever
 |-
 | Not a fighter || [[Thieving training|Pickpocketing]], then [[High Level Alchemy]] from 55 Magic || Coins stack in your pack, so you never go to the bank
 |}
-⟦when kill_coins⟧Buy the '''Gold accumulator''' ⟦when one_home_rewards⟧(150 [[Slayer rewards|Slayer]] points)⟦else⟧(150 [[Slayer rewards|Slayer]] or [[Skilling master|skilling]] points)⟦end⟧ as soon as you can: the coins go straight into your backpack⟦when no_auto_loot⟧ while you wear a [[ring of wealth]].⟦else⟧.⟦end⟧⟦else⟧[[Slayer]] is the best long-term plan: the higher monsters pay for all the rest.⟦end⟧
+⟦when kill_coins⟧Buy the '''Gold accumulator''' (150 [[Slayer rewards|Slayer]] points) as soon as you can: the coins go straight into your backpack⟦when no_auto_loot⟧ while you wear a [[ring of wealth]].⟦else⟧.⟦end⟧⟦else⟧[[Slayer]] is the best long-term plan: the higher monsters pay for all the rest.⟦end⟧
 
 == Without fighting ==
 * '''[[Thieving training|Pickpocket]]''' [[Knight of Ardougne|Knights of Ardougne]] (55 Thieving) for 50 coins each, or [[Paladin]]s (70) for 80 coins and 2 [[chaos rune]]s. [[Master Farmer]]s (38) give herb seeds⟦when ge_bot_bid⟧; the bots pay {{Price|bot buys|Ranarr seed}} for a [[ranarr seed]]⟦else⟧, which you can grow or sell to other players⟦end⟧.

@@ -16,7 +16,7 @@ Rob men in Lumbridge or Edgeville to 10, then farmers. At 20, go to the H.A.M. h
 [[Master Farmer]]s in Draynor Village's market are the money: a [[ranarr seed]] is worth {{Price|bot buys|Ranarr seed}} coins to the Grand Exchange bots. From 55, [[Knight of Ardougne|Knights of Ardougne]] pay twice the experience: {{Actions to level|55|65|84.3}} pockets to 65.
 
 === Level 65 to 99 ===
-[[Watchman|Watchmen]] in Yanille from 65, then gnomes in the Tree Gnome Stronghold from 75: they hit for only 1 and ⟦when osrs_loot_odds⟧give 300 coins about one time in four⟦else⟧mostly give 300 coins⟦end⟧. Heroes in East Ardougne from 80, and elves in [[Lletya]] from 85. Bring food: elves and heroes hit for 5 and 6. If you can't reach Lletya, stay on heroes: {{Actions to level|85|99|273.3}} from 85.
+[[Watchman|Watchmen]] in Yanille from 65, then gnomes in the Tree Gnome Stronghold from 75: they hit for only 1 and give 300 coins about one time in four. Heroes in East Ardougne from 80, and elves in [[Lletya]] from 85. Bring food: elves and heroes hit for 5 and 6. If you can't reach Lletya, stay on heroes: {{Actions to level|85|99|273.3}} from 85.
 
 == Tasks ==
 The [[Skilling master]] in Falador Park gives Thieving tasks for people and stalls. They pay skilling points on top of the experience. On a task, [[Rich pickings]] may bring you a mark worth ten more pockets.

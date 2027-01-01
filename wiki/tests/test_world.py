@@ -243,13 +243,6 @@ def test_a_page_says_one_thing_with_a_dial_on_and_another_with_it_off():
     assert world.fill("⟦when no_such_dial⟧a⟦else⟧b⟦end⟧", world.DEFAULTS).startswith("⟦when")  # and the build stops on it
 
 
-def test_a_deadfall_beside_other_traps_only_at_the_real_pace():
-    line = next(l for l in (Path(__file__).parents[1] / "pages" / "Hunter.wikitext").read_text().splitlines() if "[[Deadfall]]" in l)
-    on = world.merged({"world_id": 6, "hunter_osrs_pace": True})
-    assert "beside other kinds of trap" in world.fill(line, on) and "⟦" not in world.fill(line, on)
-    assert "no other trap of yours" in world.fill(line, world.DEFAULTS)
-
-
 def test_the_rules_say_what_a_moderator_may_only_where_they_may():
     page = (Path(__file__).parents[1] / "pages" / "Rules.wikitext").read_text()
     locked, usual = (world.fill(page, {**world.DEFAULTS, "admin_only_powers": on}) for on in (True, False))
@@ -268,16 +261,13 @@ def test_run_energy_is_told_at_the_worlds_own_rates():
             assert world.fill(row, dials) == f"| {agility} || " + " || ".join(world.duration(dials, math.ceil(t)) for t in ticks)
 
 
-def test_the_culinaromancers_gloves_are_told_at_the_worlds_own_prices():
+def test_the_culinaromancers_gloves_are_told_at_osrs_prices():
     pages = Path(__file__).parents[1] / "pages"
-    values = [50, 100, 250, 500, 1000, 1500, 2500, 5000, 100000, 100000]
-    for on in (True, False):
-        dials = {**world.DEFAULTS, "osrs_glove_prices": on}
-        prices = [f"{v * 130 // 100 if on else v:,}" for v in values]
-        rows = [l for l in world.fill((pages / "Culinaromancer's gloves.wikitext").read_text(), dials).splitlines() if l.startswith("| [[")]
-        assert [r.rsplit(" || ", 1)[1] for r in rows] == prices
-        best = world.fill((pages / "Culinaromancer's gloves 10.wikitext").read_text(), dials)
-        assert f"|store= {prices[-1]}\n" in best and f"for {prices[-1]} [[coins]]" in best
+    prices = [f"{v * 130 // 100:,}" for v in [50, 100, 250, 500, 1000, 1500, 2500, 5000, 100000, 100000]]
+    rows = [l for l in (pages / "Culinaromancer's gloves.wikitext").read_text().splitlines() if l.startswith("| [[")]
+    assert [r.rsplit(" || ", 1)[1] for r in rows] == prices
+    best = (pages / "Culinaromancer's gloves 10.wikitext").read_text()
+    assert f"|store= {prices[-1]}\n" in best and f"for {prices[-1]} [[coins]]" in best
 
 
 def test_every_switch_on_a_page_can_be_filled():
@@ -303,22 +293,22 @@ def test_every_host_switch_is_told_of_in_the_wiki():
 
 
 def test_every_reward_page_says_who_sells_it_and_what_it_does():
-    """Given one_home_rewards and no_auto_loot, Then each reward's page names its one home, OSRS's price and level and what
-    its top tier does now, and nothing of the other master's points or of looting by itself; without them, as before."""
+    """Each reward's page names its one home, OSRS's price and level and what
+    its top tier does, and nothing of the other master's points; with no_auto_loot, nothing of looting by itself."""
     pages = Path(__file__).parents[1] / "pages"
-    own = {**world.DEFAULTS, "one_home_rewards": True, "no_auto_loot": True}
+    own = {**world.DEFAULTS, "no_auto_loot": True}
     read = lambda name, d: world.fill((pages / f"{name}.wikitext").read_text(), d)  # noqa: E731
     slayer = ["Rune pouch", "Herb sack", "Looting bag", "Bonecrusher", "Charm collector"]
     for name in slayer + ["Seed box", "Mining bag"]:
         here, before = read(name, own), read(name, world.DEFAULTS)
         assert ("Every tier costs Slayer points" if name in slayer else "Every tier costs skilling points") in here, name
         assert "either master" not in here and "with Slayer points or skilling points" not in here, name
-        assert "with Slayer points or skilling points" in before and "either master" in before, name
+        assert "either master" not in before and "with Slayer points or skilling points" not in before, name
         assert "⟦" not in here + before, name
     for name in ["Rune pouch", "Herb sack", "Mining bag"]:
         assert "without landing on the ground" not in read(name, own) and "without landing on the ground" in read(name, world.DEFAULTS), name
     assert "Needs 58 [[Herblore]]" in read("Herb sack", own) and "Needs 75 [[Crafting]]" in read("Rune pouch", own)
     assert "Holds 84 items" in read("Looting bag", own) and "demon horn necklace" in read("Bonecrusher necklace", own)
-    assert "750 skilling points" in read("Skilling master's satchel", own) and "300 skilling points" in read("Skilling master's satchel", world.DEFAULTS)
-    assert "Handing a reward back" in read("Slayer rewards", own) and "10,700 points" in read("Slayer rewards", world.DEFAULTS)
+    assert "750 skilling points" in read("Skilling master's satchel", own)
+    assert "Handing a reward back" in read("Slayer rewards", own)
     assert "[[Mining bag]]" not in read("Slayer rewards", own) and "[[Rune pouch]] ||" not in read("Skilling master", own)

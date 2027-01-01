@@ -4,21 +4,15 @@ import TestUtils
 import content.minigame.fishingtrawler.TrawlerLoot
 import content.skill.thieving.OsrsPickpockets
 import content.skill.thieving.Pickpockets
-import core.ServerConstants
 import core.api.utils.WeightBasedTable
 import core.game.node.entity.skill.Skills
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.rs09.consts.Items
 
-/** The pockets and the trawler's nets at OSRS's odds, a host's switch (ServerConstants.OSRS_LOOT_ODDS). */
+/** The pockets and the trawler's nets at OSRS's odds. */
 class OsrsLootOddsTest {
     companion object { init { TestUtils.preTestSetup() } }
-
-    @BeforeEach fun switchOn() { ServerConstants.OSRS_LOOT_ODDS = true }
-    @AfterEach fun switchOff() { ServerConstants.OSRS_LOOT_ODDS = false }
 
     private fun WeightBasedTable.oneIn(id: Int) = totalWeight / filter { it.id == id }.sumOf { it.weight }
 
@@ -41,13 +35,11 @@ class OsrsLootOddsTest {
         assertEquals(OsrsPickpockets.masterFarmer(85).totalWeight, OsrsPickpockets.masterFarmer(99).totalWeight, 0.0)
     }
 
-    @Test fun everyMarkKeepsItsTableWithTheSwitchOffAndFiveChangeWithIt() = TestUtils.getMockPlayer("osrspockets").use { p ->
+    @Test fun fiveMarksHaveOsrsTablesAndTheRestTheirOwn() = TestUtils.getMockPlayer("osrspockets").use { p ->
         p.skills.setStaticLevel(Skills.FARMING, 50)
         val changed = Pickpockets.values().filter { OsrsPickpockets.table(it, p) !== it.table }
         assertEquals(setOf(Pickpockets.MASTER_FARMER, Pickpockets.HERO, Pickpockets.ROGUE, Pickpockets.MALE_HAM_MEMBER,
             Pickpockets.FEMALE_HAM_MEMBER, Pickpockets.GNOME), changed.toSet())
-        ServerConstants.OSRS_LOOT_ODDS = false
-        assertTrue(Pickpockets.values().all { OsrsPickpockets.table(it, p) === it.table })
     }
 
     @Test fun theTrawlerBringsUpFishInPlaceOfKeysAndCaskets() {
@@ -55,7 +47,5 @@ class OsrsLootOddsTest {
         val on = TrawlerLoot.getLoot(99, 20000, false)
         assertEquals(20000, on.size)
         assertTrue(on.none { it.id in extras })
-        ServerConstants.OSRS_LOOT_ODDS = false
-        assertEquals(extras, TrawlerLoot.getLoot(99, 20000, false).map { it.id }.filter { it in extras }.toSet())
     }
 }

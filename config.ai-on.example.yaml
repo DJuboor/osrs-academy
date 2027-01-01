@@ -63,6 +63,7 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # its chat line; zulrah_exit_scroll: false: a Zulrah kill leaves no scroll back to Zul-Andra
                                # shop_prices_from_value: true: coin shops price from the item's value, not its store price
                                # closed_economy_values: true: item values where nothing bought turns into more coins than it cost
+                               # osrs_run_energy: true: run energy as in OSRS: a slower refill, and Agility slows the drain too
                                # dg_start_one_set: true: a Dungeoneering start room holds one set for the whole party, a pack no gear
                                # tasks_in_person: true: new Slayer and skilling tasks only from the masters, no "Get new task" on items
                                # green_thumb_on_task: true: the Green thumb unlock protects only what is planted on a Farming task
@@ -72,23 +73,11 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # skilling_like_slayer: true: skilling tasks as rewarding and as mixed as Slayer's: 200 more of them, even lengths, up to 15 points, XP for finishing; covers the two above
                                # skilling_points_least: 10: the least a skilling task pays at any level, before the preset's slayer_points, not 1
                                # skilling_points_easier: 5: what a task swapped for an easier one pays, before slayer_points, whatever the least is, not 1
-                               # osrs_run_energy: true: run energy as in OSRS: a slower refill, and Agility slows the drain too
-                               # osrs_glove_prices: true: the Culinaromancer's Chest sells its gloves at OSRS's prices: 65 coins for the first pair, 130,000 for the dragon and Barrows gloves, not 50 and 100,000
                                # rfd_chest_needs_quest: true: the Culinaromancer's Chest (bank, food and gloves) opens with Recipe for Disaster's frozen feast, as in OSRS, not by quest points
                                # satchel_thieving: false: the Skilling master's satchel leaves what a Thieving task steals in the backpack
-                               # one_home_rewards: true: each container and belt sold by one master, at OSRS's prices and levels
                                # no_auto_loot: true: a kill's drops are picked up by hand; the containers' top tiers do something else
                                # satchel_bonus_max: 10: its bonus haul's chance grows from 1% to 10% with tasks in a row, not to 15%
                                # ge_bot_margin: 20: the exchange's bots sell at least 20% over an item's guide price and buy at least 20% under it, not a few percent either way
-                               # korasi_sword: true: the Void Knights sell Korasi's sword for 850 Pest Control points, one to a player; points are held to 4,000, as in OSRS, not 500
-                               # osrs_random_rewards: true: random events pay what they pay in OSRS, and come every one to two hours, not 30 to 90 minutes
-                               # osrs_loot_odds: true: master farmers, heroes, rogues, H.A.M. members, gnomes, the Fishing Trawler and the crystal chest have OSRS's loot odds
-                               # osrs_crystal_chest: true: the crystal chest alone has OSRS's odds (unset: as osrs_loot_odds)
-                               # osrs_thieving_stuns: true: a thief who is caught stands stunned as long as in OSRS, 4.8 seconds for most, not 3
-                               # osrs_barrows_chest: true: the Barrows chest's runes and rarer loot by the combat levels killed, as in OSRS; nothing for killing nothing
-                               # authentic_barrows_totems: true: Barrows totems at RuneScape 3's rate (1 in 14 a roll with six brothers, fewer with less), and their exchange guide set once to 35,000
-                               # optional_random_events: true: a random event asks before it takes you anywhere, leaves after a minute if you ignore it, and can be dismissed; nobody is punished
-                               # level_up_sound_effect: true: a level up's jingle plays at the sound effects volume, heard with the music off, not at the music's
                                # admin_only_powers: true: moderators have a crown and nothing else; commands, teleporting to a player and the staff portal
                                # are an administrator's, and players are shown no commands
                                # player_reports: true: the staff portal's Player reports tab, for reports kept on the host (no reports_s3)

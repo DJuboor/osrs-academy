@@ -1,6 +1,5 @@
 package content.skill.hunter
 
-import core.ServerConstants
 import core.game.node.entity.npc.NPC
 import core.game.node.item.Item
 import core.game.world.GameWorld
@@ -14,7 +13,7 @@ import kotlin.math.abs
 import kotlin.math.max
 
 /**
- * The real game's Hunter pace, on a world with ServerConstants.HUNTER_OSRS_PACE.
+ * The real game's Hunter pace.
  *
  * "The trap hunts the NPC rather than vice-versa. It's looking approximately every 3 cycles" (Mod Ash, 17 February 2017,
  * of box traps, which look 2 tiles around them: 28 July 2019). So each set trap here looks for a creature it can take and
@@ -27,8 +26,6 @@ import kotlin.math.max
  * other traps' reach and interval, and the other creatures' return.
  */
 object HunterPace {
-    @JvmStatic val on: Boolean get() = ServerConstants.HUNTER_OSRS_PACE
-
     /** Ticks after it is set before a deadfall draws or catches anything. */
     const val DEADFALL_ARMS = 15
     /** Ticks until a falconry kebbit is back, from the falcon's leaving its body: 4 seconds. */
@@ -50,7 +47,7 @@ object HunterPace {
 
     /** Whether [wrapper] draws and catches yet. */
     @JvmStatic fun armed(wrapper: TrapWrapper) =
-        !on || wrapper.type != Traps.DEAD_FALL || GameWorld.ticks - wrapper.setAt >= DEADFALL_ARMS
+        wrapper.type != Traps.DEAD_FALL || GameWorld.ticks - wrapper.setAt >= DEADFALL_ARMS
 
     /** Ticks until a creature [trap] caught is back. */
     @JvmStatic fun back(trap: Traps, npc: Int) = when {
@@ -62,17 +59,17 @@ object HunterPace {
 
     /** [npc], just caught or freed of the falcon, is back in [ticks]. */
     @JvmStatic fun backIn(npc: NPC, ticks: Int?) {
-        if (on && ticks != null) npc.respawnTick = GameWorld.ticks + max(3, Scaling.respawn(ticks))
+        if (ticks != null) npc.respawnTick = GameWorld.ticks + max(3, Scaling.respawn(ticks))
     }
 
     /** What a caught creature leaves: a bird 5 to 10 feathers, not always 8. */
     @JvmStatic fun loot(trap: Traps, rewards: Array<Item>): Array<Item> =
-        if (!on || trap != Traps.BIRD_SNARE) rewards
+        if (trap != Traps.BIRD_SNARE) rewards
         else Array(rewards.size) { i -> if (i == 0) Item(rewards[0].id, RandomFunction.random(5, 11)) else rewards[i] }
 
     /** Each tick of a set trap: every [interval] it looks around and draws one creature in. */
     @JvmStatic fun look(wrapper: TrapWrapper) {
-        if (!on || wrapper.type == Traps.RABBIT_SNARE) return
+        if (wrapper.type == Traps.RABBIT_SNARE) return
         val age = GameWorld.ticks - wrapper.setAt
         if (age <= 0 || age % interval(wrapper.type) != 0 || !armed(wrapper)) return
         if (wrapper.isCaught || wrapper.isBusy || wrapper.isFailed) return

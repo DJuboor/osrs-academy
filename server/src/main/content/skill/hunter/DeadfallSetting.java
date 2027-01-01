@@ -125,10 +125,7 @@ public final class DeadfallSetting extends TrapSetting {
 	@Override
 	public boolean exceedsLimit(Player player) {
 		HunterManager manager = HunterManager.getInstance(player);
-		if (HunterPace.getOn()) { // academy: one deadfall, beside other traps
-			return manager.getTraps().stream().anyMatch(t -> t.getType() == Traps.DEAD_FALL);
-		}
-		return manager.getTrapAmount() > 0;
+		return manager.getTraps().stream().anyMatch(t -> t.getType() == Traps.DEAD_FALL); // academy: one deadfall, beside other traps
 	}
 
 	/**

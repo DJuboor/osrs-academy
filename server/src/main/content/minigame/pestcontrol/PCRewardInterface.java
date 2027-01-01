@@ -125,7 +125,7 @@ public final class PCRewardInterface extends ComponentPlugin {
 			confirm(player);
 			return true;
 		default:
-			if (button >= 34 && button <= 86 || button == KORASI_PRICE && KorasiReward.sold()) {
+			if (button >= 34 && button <= 86 || button == KORASI_PRICE) {
 				if (button != KORASI_PRICE && player.getSavedData().getActivityData().getPestPoints() == 0) {
 					player.getPacketDispatch().sendMessage("You don't have enough points.");
 					return true;
@@ -146,12 +146,10 @@ public final class PCRewardInterface extends ComponentPlugin {
 		sendString(player, "Points: " + player.getSavedData().getActivityData().getPestPoints(), 105);
 		clear(player);
 		player.getInterfaceManager().open(new Component(267));
-		if (KorasiReward.sold()) {
-			for (int child : KORASI_ROW) {
-				player.getPacketDispatch().sendInterfaceConfig(267, child, false);
-			}
-			player.getPacketDispatch().sendItemZoomOnInterface(content.item.KorasiSword.ID, KORASI_ZOOM, 267, KORASI_PICTURE);
+		for (int child : KORASI_ROW) {
+			player.getPacketDispatch().sendInterfaceConfig(267, child, false);
 		}
+		player.getPacketDispatch().sendItemZoomOnInterface(content.item.KorasiSword.ID, KORASI_ZOOM, 267, KORASI_PICTURE);
 	}
 
 	/**
@@ -234,11 +232,9 @@ public final class PCRewardInterface extends ComponentPlugin {
 				continue;
 			}
 			if (reward == Reward.KORASIS_SWORD) {
-				if (KorasiReward.sold()) {
-					boolean needsPoints = !KorasiReward.bought(player) && player.getSavedData().getActivityData().getPestPoints() < reward.getPoints();
-					sendString(player, KorasiReward.has(player) ? GREEN + reward.getName() + " (yours)" : needsPoints ? RED + "You need " + reward.getPoints() + " points." : GREEN + reward.getName(), reward.getHeader());
-					sendString(player, "(" + KorasiReward.price(player) + ")", KORASI_PRICE);
-				}
+				boolean needsPoints = !KorasiReward.bought(player) && player.getSavedData().getActivityData().getPestPoints() < reward.getPoints();
+				sendString(player, KorasiReward.has(player) ? GREEN + reward.getName() + " (yours)" : needsPoints ? RED + "You need " + reward.getPoints() + " points." : GREEN + reward.getName(), reward.getHeader());
+				sendString(player, "(" + KorasiReward.price(player) + ")", KORASI_PRICE);
 				continue;
 			}
 			if (reward.charm) {

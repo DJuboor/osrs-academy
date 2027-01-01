@@ -1,6 +1,5 @@
 package content.minigame.barrows
 
-import core.ServerConstants
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -9,7 +8,7 @@ import org.rs09.consts.Items
 import kotlin.math.min
 
 /**
- * academy: OSRS's reward potential (world.osrs_barrows_chest, ServerConstants.OSRS_BARROWS_CHEST), as the OSRS wiki's
+ * academy: OSRS's reward potential, as the OSRS wiki's
  * Chest (Barrows) page and its calculator give it: the combat levels of all the player killed this run, brothers
  * included, up to [LEVELS_MAX], and 2 more a brother, 1,012 at most. A roll of the chest that gives no brother's piece draws
  * a number from 1 to the potential, and the number says what it gives and how much ([loot]): coins from 1, mind runes
@@ -23,9 +22,7 @@ object BarrowsPotential {
     private const val LEVELS = "barrow:levels"
     private val BROTHER_LEVELS = intArrayOf(98, 115, 115, 98, 115, 115) // Ahrim, Dharok, Guthan, Karil, Torag, Verac
 
-    @JvmStatic fun on() = ServerConstants.OSRS_BARROWS_CHEST
-
-    /** A monster of the tunnels fell to [player] (counted with the switch off too, so a run under way counts when it goes on). */
+    /** A monster of the tunnels fell to [player]. */
     @JvmStatic fun killed(player: Player, npc: NPC) {
         if (npc is BarrowBrother) return
         val levels = player.getAttribute(LEVELS, 0) + npc.definition.combatLevel

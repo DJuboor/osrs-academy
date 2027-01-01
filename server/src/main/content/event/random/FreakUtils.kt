@@ -44,7 +44,7 @@ object FreakUtils{
             (!hasTop) -> addItemOrDrop(player, Items.LEDERHOSEN_TOP_6180, 1)
             (!hasShort) -> addItemOrDrop(player, Items.LEDERHOSEN_SHORTS_6181, 1)
             else ->{
-                sendNPCDialogue(player, freakNpc, "You get ${if (OsrsRewards.on) "a lamp" else "some money"} for your help, many thanks!")
+                sendNPCDialogue(player, freakNpc, "You get a lamp for your help, many thanks!")
                 OsrsRewards.outfitComplete(player)
             }
         }

@@ -42,10 +42,9 @@ class ThessaliaFrogTokenDialogue : DialogueFile() {
                 }
             }
             10 -> npcl(FacialExpression.HAPPY, "That entitles you to a free costume! Do you want a frog mask or a $outfit outfit?" +
-                if (OsrsRewards.on) " I've also got some lamps a strange blue chap gave me." else "").also { stage++ }
+                " I've also got some lamps a strange blue chap gave me.").also { stage++ }
             11 -> {
-                if (OsrsRewards.on) options("A frog mask, please!", "A frog $outfit outfit, please!", "I'll take a lamp, thanks.")
-                else options("A frog mask, please!", "A frog $outfit outfit, please!")
+                options("A frog mask, please!", "A frog $outfit outfit, please!", "I'll take a lamp, thanks.")
                 stage++
             }
             12 -> when (buttonID) {

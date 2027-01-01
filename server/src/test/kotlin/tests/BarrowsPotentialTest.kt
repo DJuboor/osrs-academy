@@ -5,29 +5,23 @@ import content.item.tier90.Tier90
 import content.minigame.barrows.BarrowsActivityPlugin
 import content.minigame.barrows.BarrowsPotential
 import content.minigame.barrows.RewardChest
-import core.ServerConstants
 import core.api.getVarp
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.interaction.Option
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.rs09.consts.Items
 
-/** The Barrows chest by OSRS's reward potential, a host's switch (ServerConstants.OSRS_BARROWS_CHEST). */
+/** The Barrows chest by OSRS's reward potential. */
 class BarrowsPotentialTest {
     companion object { init { TestUtils.preTestSetup() } }
 
     private val barrows = BarrowsActivityPlugin()
     private val spot = Location.create(3551, 9690, 0)
     private val chest get() = Scenery(6775, Location.create(3551, 9695, 0))
-
-    @BeforeEach fun switchOn() { ServerConstants.OSRS_BARROWS_CHEST = true }
-    @AfterEach fun switchOff() { ServerConstants.OSRS_BARROWS_CHEST = false; ServerConstants.AUTHENTIC_BARROWS_TOTEMS = false }
 
     private fun Player.kill(id: Int, times: Int = 1) = repeat(times) { barrows.death(NPC(id, spot), this) }
     private fun Player.brothers(vararg slain: Int) { for (i in slain) savedData.activityData.barrowBrothers[i] = true }
@@ -81,18 +75,11 @@ class BarrowsPotentialTest {
     }
 
     @Test fun totemsAtRuneScape3sRateAreOneInTwentyLessTheBrothers() {
-        TestUtils.getMockPlayer("barrowstotems").use { p ->
-            assertEquals(0.437, p.withTotems(20_000, 0, 1, 2, 3, 4, 5), 0.02, "off, the table's share")
+        TestUtils.getMockPlayer("barrowstotems1").use { p ->
+            assertEquals(1 - Math.pow(1 - 391.0 / 392 / 19, 2.0), p.withTotems(20_000, 2), 0.01)
         }
-        ServerConstants.AUTHENTIC_BARROWS_TOTEMS = true
-        for (osrs in listOf(true, false)) {
-            ServerConstants.OSRS_BARROWS_CHEST = osrs
-            TestUtils.getMockPlayer("barrowstotems1$osrs").use { p ->
-                assertEquals(1 - Math.pow(1 - 391.0 / 392 / 19, 2.0), p.withTotems(20_000, 2), 0.01)
-            }
-            TestUtils.getMockPlayer("barrowstotems6$osrs").use { p ->
-                assertEquals(0.4016, p.withTotems(20_000, 0, 1, 2, 3, 4, 5), 0.02)
-            }
+        TestUtils.getMockPlayer("barrowstotems6").use { p ->
+            assertEquals(0.4016, p.withTotems(20_000, 0, 1, 2, 3, 4, 5), 0.02)
         }
     }
 
@@ -113,13 +100,5 @@ class BarrowsPotentialTest {
         p.setAttribute("barrow:looted", true)
         barrows.leave(p, true); assertEquals(was, BarrowsPotential.of(p))
         barrows.leave(p, false); assertEquals(0, BarrowsPotential.of(p))
-    }
-
-    @Test fun offTheChestIsAsItWas() = TestUtils.getMockPlayer("barrowsoff").use { p ->
-        ServerConstants.OSRS_BARROWS_CHEST = false
-        BarrowsActivityPlugin.sendConfiguration(p)
-        assertEquals(0, getVarp(p, 3590))
-        p.search()
-        assertEquals(1, p.inventory.itemCount(), "a roll of the whole table with nothing killed")
     }
 }

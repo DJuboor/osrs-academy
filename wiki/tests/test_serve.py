@@ -366,9 +366,9 @@ def test_a_named_wiki_without_ai_play_shows_its_own_name_and_no_agents_board(tmp
 
 def test_a_snippet_shows_no_half_of_a_worlds_text():
     # Given a snippet cut inside a page's ⟦when⟧, Then only what holds on any world is left of it, and a whole one stays
-    whole = "⟦when korasi_sword⟧sold ⟦when strange_box⟧a⟦else⟧b⟦end⟧⟦else⟧not⟦end⟧ at ⟦alch(1,5)⟧"
+    whole = "⟦when no_auto_loot⟧sold ⟦when strange_box⟧a⟦else⟧b⟦end⟧⟦else⟧not⟦end⟧ at ⟦alch(1,5)⟧"
     assert serve.uncut(whole) == whole
-    assert serve.uncut("⟦when <b>korasi</b>_sword⟧a⟦else⟧<b>b</b>⟦end⟧") == "⟦when korasi_sword⟧a⟦else⟧<b>b</b>⟦end⟧"
-    assert serve.uncut("…killed.⟦else⟧1 in 13.⟦end⟧ The <b>chest</b>: ⟦when osrs_loot_odds⟧Old…") == "… The <b>chest</b>: …"
+    assert serve.uncut("⟦when no_auto_<b>loot</b>⟧a⟦else⟧<b>b</b>⟦end⟧") == "⟦when no_auto_loot⟧a⟦else⟧<b>b</b>⟦end⟧"
+    assert serve.uncut("…killed.⟦else⟧1 in 13.⟦end⟧ The <b>chest</b>: ⟦when strange_box⟧Old…") == "… The <b>chest</b>: …"
     assert serve.uncut("…odds⟧Old⟦else⟧own⟦end⟧ odds, ⟦ge_guide(98…") == "… odds, …"
     assert serve.uncut("a <b>plain</b> one…") == "a <b>plain</b> one…"

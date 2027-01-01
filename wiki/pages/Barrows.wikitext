@@ -37,9 +37,9 @@ The mounds are at these spots; stand within two tiles of the centre and dig with
 '''Prayer drain.''' While you are in the crypts and tunnels, every 30 game ticks, counted from when you go down, your Prayer drops by 8, plus 1 for each brother you have killed this run (up to 14 with all six). Bring Prayer potions if you plan to pray against the brothers.
 
 == The chest ==
-The chest rolls once for each brother killed, plus one. Each roll first has a chance of a Barrows piece: 1 in (450 − 58 × brothers killed) in the real game's terms, raised by this world's rare drop dials. With all six killed that is 1 in 102, which is 1 in {{World|rare_one_in|102}} here. A piece is always from a brother you killed, and no piece repeats in one chest. A roll that misses gives one item from the table below instead⟦when osrs_barrows_chest⟧, by your '''reward potential'''⟦else⟧⟦end⟧. With all six killed that is 7 rolls, so even at the real game's rates the chance of at least one piece is about 1 in 15.
+The chest rolls once for each brother killed, plus one. Each roll first has a chance of a Barrows piece: 1 in (450 − 58 × brothers killed) in the real game's terms, raised by this world's rare drop dials. With all six killed that is 1 in 102, which is 1 in {{World|rare_one_in|102}} here. A piece is always from a brother you killed, and no piece repeats in one chest. A roll that misses gives one item from the table below instead, by your '''reward potential'''. With all six killed that is 7 rolls, so even at the real game's rates the chance of at least one piece is about 1 in 15.
 
-⟦when osrs_barrows_chest⟧Your reward potential is the combat levels of everything you killed this run added up, brothers included, to at most 1,000, plus 2 for each brother: 1,012 at best. The six brothers alone come to 668, so kill monsters in the tunnels too. Each roll draws a number from 1 to your potential, and a higher one gives better loot. ⟦when authentic_barrows_totems⟧A roll gives 1 to 5 [[Barrows totem]]s instead 1 time in 20, less one for each brother killed: 1 in 14 with all six.⟦else⟧About 1 roll in 13 gives 1 to 5 [[Barrows totem]]s instead.⟦end⟧ If you killed nothing, the chest is empty.
+Your reward potential is the combat levels of everything you killed this run added up, brothers included, to at most 1,000, plus 2 for each brother: 1,012 at best. The six brothers alone come to 668, so kill monsters in the tunnels too. Each roll draws a number from 1 to your potential, and a higher one gives better loot. A roll gives 1 to 5 [[Barrows totem]]s instead 1 time in 20, less one for each brother killed: 1 in 14 with all six. If you killed nothing, the chest is empty.
 
 {| class="wikitable"
 ! Item !! Amount !! Number drawn
@@ -62,30 +62,7 @@ The chest rolls once for each brother killed, plus one. Each roll first has a ch
 |-
 | Dragon med helm || 1 || 1,012
 |}
-⟦else⟧{| class="wikitable"
-! Item !! Amount !! Weight (of 1,099.5)
-|-
-| Coins || 1–776 || 380
-|-
-| Mind rune || 250–349 || 125
-|-
-| Chaos rune || 115–134 || 125
-|-
-| Death rune || 70–84 || 125
-|-
-| Blood rune || 35–44 || 125
-|-
-| Bolt rack || 35–39 || 125
-|-
-| [[Barrows totem]] || 1–4 || 87.5
-|-
-| Tooth half of a key || 1 || 3
-|-
-| Loop half of a key || 1 || 3
-|-
-| Dragon med helm || 1 || 1
-|}
-The weights are the real game's. The rare rows come more often here: a dragon med helm on 1 roll in {{World|rare_one_in|1100}} and each half key on 1 in {{World|rare_one_in|366}}.⟦end⟧
+
 
 Kill all six every run: fewer brothers means fewer rolls and a much lower chance per roll (1 in {{World|rare_one_in|392}} here with one brother killed).
 

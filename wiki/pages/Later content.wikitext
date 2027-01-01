@@ -54,7 +54,7 @@ The [[Group Finder]] finds a team for the team bosses, and fills empty places wi
 * The [[Omniring]], from the four [[Dagannoth Kings]]' rings.
 * Prayers: [[Rigour]] and Augury.
 * Magic: the [[polypore staff]] and [[ganodermic armour]]; Dungeoneering's chaotic and gravite weapons (see [[Dungeoneering/Rewards]]).
-* [[Korasi's sword]]⟦when korasi_sword⟧, from the Void Knights for Pest Control points.⟦else⟧ is in the game, but there is no way to get it.⟦end⟧
+* [[Korasi's sword]], from the Void Knights for Pest Control points.
 
 == The world itself ==
 * [[Worlds]]: <!--worlds-->Normal, Express and Quest, and what each changes.<!--/worlds--><!--one-world-->this world's rates and settings.<!--/one-world-->

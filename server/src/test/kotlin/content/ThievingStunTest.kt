@@ -2,7 +2,6 @@ package content
 
 import TestUtils
 import content.skill.thieving.Pickpockets
-import core.ServerConstants
 import core.api.*
 import core.cache.def.impl.AnimationDefinition
 import core.cache.def.impl.GraphicDefinition
@@ -10,17 +9,13 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.skill.Skills
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import kotlin.math.abs
 
-/** A caught thief's stun and the birds round the head: ServerConstants.OSRS_THIEVING_STUNS, core.api.stunBirds. */
+/** A caught thief's stun and the birds round the head: Pickpockets.caught, core.api.stunBirds. */
 class ThievingStunTest {
     companion object { init { TestUtils.preTestSetup(); content.skill.thieving.ThievingListeners().defineListeners() } }
-
-    private val was = ServerConstants.OSRS_THIEVING_STUNS
-    @AfterEach fun putBack() { ServerConstants.OSRS_THIEVING_STUNS = was }
 
     private fun cycles(graphic: Int) = AnimationDefinition.forId(GraphicDefinition.forId(graphic).animationId).cycles
 
@@ -31,19 +26,15 @@ class ThievingStunTest {
         assertEquals(254, stunBirds(5).id, "the dragon spear's")
     }
 
-    @Test fun aStunLastsAsLongAsTheWorldSays() {
-        ServerConstants.OSRS_THIEVING_STUNS = true
+    @Test fun aStunLastsAsLongAsInOsrs() {
         assertEquals(mapOf(7 to 2, 8 to 16, 10 to 2), Pickpockets.values().groupingBy { it.caught }.eachCount())
-        ServerConstants.OSRS_THIEVING_STUNS = false
-        assertEquals(mapOf(4 to 2, 5 to 17, 6 to 1), Pickpockets.values().groupingBy { it.caught }.eachCount())
     }
 
     private fun stunnedUntil(p: core.game.node.entity.player.Player) = p.clocks[core.game.interaction.Clocks.STUN]
 
     /** Caught by a level 80 hero at level 80: held for the whole stun, free right after it, no pickpocket in between. */
-    private fun caught(osrs: Boolean, ticks: Int, birds: Int) {
-        ServerConstants.OSRS_THIEVING_STUNS = osrs
-        TestUtils.getMockPlayer("caught-$osrs").use { p ->
+    private fun caught(ticks: Int, birds: Int) {
+        TestUtils.getMockPlayer("caught").use { p ->
             p.skills.setStaticLevel(Skills.THIEVING, 80); p.skills.setLevel(Skills.THIEVING, 80)
             p.skills.setStaticLevel(Skills.HITPOINTS, 99); p.skills.setLifepoints(99)
             val hero = NPC(21, p.location.transform(1, 0, 0)).also { it.init() }
@@ -66,6 +57,5 @@ class ThievingStunTest {
         }
     }
 
-    @Test fun aHerosStunAsInOsrs() = caught(true, 10, 981)
-    @Test fun aHerosStunWithTheSwitchOff() = caught(false, 6, 245)
+    @Test fun aHerosStunAsInOsrs() = caught(10, 981)
 }

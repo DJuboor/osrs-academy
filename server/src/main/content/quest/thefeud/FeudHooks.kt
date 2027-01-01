@@ -162,7 +162,7 @@ object FeudHooks {
                 val mark = getAttribute<NPC?>(p, "feud:pocket", null) ?: n
                 animate(mark, 422)
                 p.impactHandler.manualHit(mark, 2, ImpactHandler.HitsplatType.NORMAL)
-                stun(p, content.skill.thieving.ThiefStun.ticks(4, 8))
+                stun(p, 8)
             }
             "s47.b838" -> addItemOrDrop(p, F.OAK_BLACKJACK)
             "s50.b881", "s52.b896", "s55.b940" -> addItemOrDrop(p, F.KEYS)

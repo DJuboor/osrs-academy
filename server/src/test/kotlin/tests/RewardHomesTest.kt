@@ -50,7 +50,7 @@ import org.junit.jupiter.api.Test
 import org.rs09.consts.Items
 import org.rs09.consts.NPCs
 
-/** One home for every reward (world.one_home_rewards) and looting by hand (world.no_auto_loot): content.skill.slayer.RewardHomes. */
+/** One home for every reward and looting by hand (world.no_auto_loot): content.skill.slayer.RewardHomes. */
 class RewardHomesTest {
     companion object {
         init { TestUtils.preTestSetup() }
@@ -64,7 +64,6 @@ class RewardHomesTest {
     private val skilling get() = SkillingTasks.of(player)
 
     @BeforeEach fun beforeEach() {
-        ServerConstants.ONE_HOME_REWARDS = true
         ServerConstants.NO_AUTO_LOOT = true
         listOf(player.inventory, player.bank, player.equipment).forEach { it.clear() }
         listOf("academy:slayer-rewards", "academy:collectors").forEach { player.removeAttribute(it) }
@@ -75,7 +74,6 @@ class RewardHomesTest {
     }
 
     @AfterEach fun afterEach() {
-        ServerConstants.ONE_HOME_REWARDS = false
         ServerConstants.NO_AUTO_LOOT = false
     }
 
@@ -94,13 +92,9 @@ class RewardHomesTest {
         assertEquals(setOf(Gear.SEED_BOX, Gear.MINING_BAG, Gear.TOOLBELT), skillings.mapNotNull { it.gear }.toSet())
         assertEquals(Capability.values().toSet(), slayers.mapNotNull { it.capability }.toSet(), "the Slayer masters' unlocks")
         assertEquals(SkillingUnlock.values().toSet() - SkillingUnlock.GOLD_ACCUMULATOR, skillings.mapNotNull { it.capability }.toSet(), "the Gold accumulator is the Slayer masters'")
-        // off, both sell everything, as before
-        ServerConstants.ONE_HOME_REWARDS = false
-        assertEquals(Gear.values().toSet(), SlayerRewardsInterface.entries(true).mapNotNull { it.gear }.toSet())
-        assertEquals(Gear.values().toSet(), SlayerRewardsInterface.entries(false).mapNotNull { it.gear }.toSet())
     }
 
-    @Test fun pricesAreThePlansAndTheOldOnesWithTheSettingsOff() {
+    @Test fun pricesAreThePlans() {
         fun costs(g: Gear) = g.tiers.map { it.cost }
         assertEquals(listOf(750, 500, 300), costs(Gear.RUNE_POUCH))
         assertEquals(listOf(750, 500, 400, 300), costs(Gear.HERB_SACK))
@@ -114,10 +108,6 @@ class RewardHomesTest {
         assertEquals(listOf(150, 150), listOf(Capability.RING_BLING.cost, SkillingUnlock.RING_BLING.cost))
         val homed = Gear.values().flatMap { g -> g.tiers.map { it.text } }
         assertTrue(homed.none { "without being picked up" in it && "harms" !in it }, "nothing but the charm collector takes drops")
-        ServerConstants.ONE_HOME_REWARDS = false
-        ServerConstants.NO_AUTO_LOOT = false
-        assertEquals(10_700, Gear.values().sumOf { costs(it).sum() })
-        assertEquals(300, Capability.RING_BLING.cost)
     }
 
     @Test fun aTierIsBoughtOnlyWithItsHomesPoints() {
@@ -179,11 +169,6 @@ class RewardHomesTest {
         setPrayer(10.0)
         kill(Items.DRAGON_BONES_536)
         assertEquals(14.0, player.skills.prayerPoints, 0.01)
-        ServerConstants.ONE_HOME_REWARDS = false
-        GearTiers.setTier(player, Gear.BONECRUSHER, 1)
-        setPrayer(10.0)
-        kill(Items.DRAGON_BONES_536)
-        assertEquals(10.0, player.skills.prayerPoints, 0.01, "off, as before")
     }
 
     @Test fun eachMasterTeachesTheirOwnRing() {
@@ -215,9 +200,6 @@ class RewardHomesTest {
         skilling.completed = 30
         assertNull(satchel.buy(player))
         assertEquals(listOf(0, 1), listOf(skilling.points, player.inventory.getAmount(Satchel.ID)))
-        ServerConstants.ONE_HOME_REWARDS = false
-        assertEquals(300, SkillingRewards.BUY_LIST.single { it.obj == Satchel.ID }.cost)
-        assertEquals(SkillingItems.CAPE, SkillingRewards.BUY_LIST.first().obj)
     }
 
     @Test fun theToolbeltsSupercompostIsThePlayersAndABucketTreatsTwoPatches() {
@@ -241,10 +223,6 @@ class RewardHomesTest {
         assertEquals(listOf(2, 1), listOf(player.inventory.getAmount(Items.SUPERCOMPOST_6034), r.compost))
         val slot = ToolbeltInterface.sections(player).flatMap { it.second }.last { it.id == Items.SUPERCOMPOST_6034 }
         assertEquals(listOf(1, false), listOf(slot.count, slot.endless))
-        // off, endless as before
-        ServerConstants.ONE_HOME_REWARDS = false
-        r.compost = 0
-        assertEquals(CompostType.SUPERCOMPOST, plant())
     }
 
     private fun ownEveryTopTier() {
@@ -367,6 +345,5 @@ class RewardHomesTest {
     @Test fun thePanelsTextsFitTheirTwoLines() {
         val longest = 65 // the longest the panel had before (the toolbelt's)
         for (g in Gear.values()) for (t in g.tiers) assertTrue(t.cell.length <= longest, "${t.name}: ${t.cell.length}")
-        assertTrue(RewardHomes.on)
     }
 }

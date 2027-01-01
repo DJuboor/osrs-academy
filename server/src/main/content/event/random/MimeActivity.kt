@@ -222,7 +222,7 @@ class MimeActivity: ActivityPlugin("mimeEvent", false, true, true), MapArea {
     }
 
     fun giveMimeItem(player: Player): Boolean {
-        val pieces = if (OsrsRewards.on) (1..2).random() else 1 // OSRS: one or two of the outfit
+        val pieces = (1..2).random() // OSRS: one or two of the outfit
         val given = mimeItems.filter { hasAnItem(player, it, checkPOH = true).container == null }.shuffled().take(pieces)
         given.forEach { addItemOrDrop(player, it) }
         return given.isNotEmpty()

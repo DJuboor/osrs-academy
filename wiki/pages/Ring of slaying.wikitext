@@ -2,7 +2,7 @@ The '''ring of slaying''' teleports you to places you need for [[Slayer]], and s
 
 == Getting one ==
 * '''Buy''' it for {{World|point_price|75}} Slayer points on the Buy tab of a Slayer master's rewards window: see [[Slayer rewards]].
-* '''Make''' it once you have bought ⟦when one_home_rewards⟧the Ring bling unlock from a Slayer master (150 Slayer points; it teaches this ring and the eternal one, and the Skilling master teaches the gatherer's rings):⟦else⟧the Ring bling unlock (300 points):⟦end⟧ use a gold bar on a furnace with an [[enchanted gem]] and a ring mould. It needs 75 [[Crafting]].⟦when one_home_rewards⟧ If you bought Ring bling when it taught both kinds of ring, you still know both.⟦else⟧⟦end⟧
+* '''Make''' it once you have bought the Ring bling unlock from a Slayer master (150 Slayer points; it teaches this ring and the eternal one, and the Skilling master teaches the gatherer's rings): use a gold bar on a furnace with an [[enchanted gem]] and a ring mould. It needs 75 [[Crafting]]. If you bought Ring bling when it taught both kinds of ring, you still know both.
 
 == Where it takes you ==
 {| class="wikitable"

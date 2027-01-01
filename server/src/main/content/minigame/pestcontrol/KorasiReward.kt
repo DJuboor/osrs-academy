@@ -2,7 +2,6 @@ package content.minigame.pestcontrol
 
 import content.item.KorasiSword
 import content.skill.summoning.BurdenBeast
-import core.ServerConstants
 import core.api.addItem
 import core.api.freeSlots
 import core.api.inInventory
@@ -18,7 +17,7 @@ import core.plugin.Plugin
 import org.rs09.consts.Items
 
 /**
- * Korasi's sword from the Void Knights (world.korasi_sword), whose quest, The Void Stares Back, this world lacks: a full
+ * Korasi's sword from the Void Knights, whose quest, The Void Stares Back, this world lacks: a full
  * Void set's 850 points, once, to a player who can wield it. One to a player: while they have it nothing buys another,
  * and one that is lost comes back for the 250,000 coins Commodore Tyr asked for it in 2010, not for points again.
  */
@@ -28,8 +27,6 @@ object KorasiReward {
     /** The level of Attack and of Strength that wields it. */
     const val LEVEL = 78
     private const val BOUGHT = "/save:pest-control:korasi-sword"
-
-    @JvmStatic fun sold(): Boolean = ServerConstants.KORASI_SWORD
 
     /** Whether [player] has the sword: worn, carried, in either bank or on their beast of burden. */
     @JvmStatic
@@ -49,7 +46,6 @@ object KorasiReward {
     /** Why [player] can't have it now, or null. */
     @JvmStatic
     fun refusal(player: Player): String? = when {
-        !sold() -> "The Void Knights don't offer that."
         has(player) -> "You already have Korasi's sword. The Void Knights will only trust you with one."
         player.skills.getStaticLevel(Skills.ATTACK) < LEVEL || player.skills.getStaticLevel(Skills.STRENGTH) < LEVEL ->
             "You need level $LEVEL Attack and Strength to be given Korasi's sword."

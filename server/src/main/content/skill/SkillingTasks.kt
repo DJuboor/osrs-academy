@@ -275,7 +275,7 @@ enum class SkillingUnlock(override val label: String, override val icon: Int, pr
     /** The panel's two lines ([text] is the confirm box's). */
     override val cell: String get() = if (this == GOLD_ACCUMULATOR) Capability.GOLD_ACCUMULATOR.cell else if (this == BROADER_HORIZONS && LikeSlayer.on) WIDER_CELL else if (homed) text else CELLS[this] ?: text
     /** Ring bling where each reward has one home (RewardHomes): the gatherer's rings alone, kept with the skilling unlocks. */
-    private val homed: Boolean get() = this == RING_BLING && RewardHomes.on
+    private val homed: Boolean get() = this == RING_BLING
     override val gear: Boolean get() = false
     override val points: Points get() = Points.SKILLING
     override fun has(player: Player): Boolean =
@@ -298,7 +298,7 @@ enum class SkillingUnlock(override val label: String, override val icon: Int, pr
 
     companion object {
         /** What the Skilling master sells: not the Gold accumulator where each reward has one home, the Slayer masters'. */
-        fun sold(): List<SkillingUnlock> = values().filterNot { it == GOLD_ACCUMULATOR && RewardHomes.on }
+        fun sold(): List<SkillingUnlock> = values().filterNot { it == GOLD_ACCUMULATOR }
 
         /** Broader horizons', with [LikeSlayer]'s skills. */
         private const val WIDER = "The master may assign Agility, Firemaking, Cooking, Smithing, Herblore, Crafting and Fletching. No satchel or Rich pickings."

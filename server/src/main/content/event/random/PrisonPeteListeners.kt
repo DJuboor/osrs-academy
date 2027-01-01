@@ -174,7 +174,7 @@ class PrisonPeteListeners : InteractionListener, InterfaceListener, MapArea {
                             return@queueScript delayScript(player, 3)
                         }
                         1 -> {
-                            val loot = (if (OsrsRewards.on) OsrsRewards.PRISON_PETE else RandomEvents.CERTER.loot!!).roll(player)[0]
+                            val loot = OsrsRewards.PRISON_PETE.roll(player)[0]
                             addItemOrDrop(player, loot.id, loot.amount)
                             returnPlayer(player)
                             sendGraphics(Graphics(1577, 0, 0), player.location)

@@ -9,8 +9,8 @@ import java.io.File
 
 /**
  * academy: the Barrows totem's exchange guide on a world whose exchange still has it at 500,000: [Values.resetGuides] resets
- * only the items the remap moves from their own value, and the totem's is its own, 50,000. Where
- * world.authentic_barrows_totems is on, the guide becomes [GUIDE], once: a full chest gives 1.5 on average, so they stay well
+ * only the items the remap moves from their own value, and the totem's is its own, 50,000. The
+ * guide becomes [GUIDE], once: a full chest gives 1.5 on average, so they stay well
  * under its Barrows pieces. The version is remembered beside the exchange's database, and trade moves it from there as any other.
  */
 object TotemGuide {
@@ -18,7 +18,6 @@ object TotemGuide {
     const val GUIDE = 35_000
 
     @JvmStatic fun reset() {
-        if (!ServerConstants.AUTHENTIC_BARROWS_TOTEMS) return
         val mark = File(ServerConstants.GRAND_EXCHANGE_DATA_PATH ?: return, "barrows-totem-guide-version")
         if (mark.exists() && mark.readText().trim() == VERSION) return
         GEDB.run { conn ->

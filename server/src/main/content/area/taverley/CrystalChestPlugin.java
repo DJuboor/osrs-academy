@@ -1,6 +1,5 @@
 package content.area.taverley;
 
-import core.ServerConstants;
 import core.cache.def.impl.SceneryDefinition;
 import core.game.interaction.NodeUsageEvent;
 import core.game.interaction.OptionHandler;
@@ -91,19 +90,19 @@ public final class CrystalChestPlugin extends UseWithHandler {
 	 * @author 'Vexia
 	 */
 	public enum Reward {
-		SPINACH_ROLL(39.69, 34, new Item(1969, 1), new Item(995, 2000)),
-		DRAGONSTONE_ONLY(16.72, 17),
-		SWORDFISH(10.57, 8, new Item(371, 5), new Item(995, 1000)),
-		RUNES(7.73, 12, new Item(556, 50), new Item(555, 50), new Item(557, 50), new Item(554, 50), new Item(559, 50), new Item(558, 50), new Item(562, 10), new Item(560, 10), new Item(564, 10), new Item(561, 10), new Item(563, 10)),
-		COAL(6.55, 10, new Item(454, 100)),
-		GEMS(4.23, 12, new Item(1603, 2), new Item(1601, 2)),
-		TOOTH_HALF(3.67, 5, new Item(985, 1), new Item(995, 750)),
-		RUNITE_BARS(3.51, 12, new Item(2363, 3)),
-		LOOP_HALF(3.26, 5, new Item(987, 1), new Item(995, 750)),
-		IRON_ORE(2.75, 10, new Item(441, 150)),
-		ADAMANT_SQ_SHIELD(1.06, 2, new Item(1183, 1)),
-		RUNE_PLATELEGS(0.26, 0.5, new Item(1079, 1)),
-		RUNE_PLATESKIRT(0.26, 0.5, new Item(1093, 1));
+		SPINACH_ROLL(34, new Item(1969, 1), new Item(995, 2000)),
+		DRAGONSTONE_ONLY(17),
+		SWORDFISH(8, new Item(371, 5), new Item(995, 1000)),
+		RUNES(12, new Item(556, 50), new Item(555, 50), new Item(557, 50), new Item(554, 50), new Item(559, 50), new Item(558, 50), new Item(562, 10), new Item(560, 10), new Item(564, 10), new Item(561, 10), new Item(563, 10)),
+		COAL(10, new Item(454, 100)),
+		GEMS(12, new Item(1603, 2), new Item(1601, 2)),
+		TOOTH_HALF(5, new Item(985, 1), new Item(995, 750)),
+		RUNITE_BARS(12, new Item(2363, 3)),
+		LOOP_HALF(5, new Item(987, 1), new Item(995, 750)),
+		IRON_ORE(10, new Item(441, 150)),
+		ADAMANT_SQ_SHIELD(2, new Item(1183, 1)),
+		RUNE_PLATELEGS(0.5, new Item(1079, 1)),
+		RUNE_PLATESKIRT(0.5, new Item(1093, 1));
 
 		/**
 		 * Represents the item rewards, the dragonstone first.
@@ -111,24 +110,17 @@ public final class CrystalChestPlugin extends UseWithHandler {
 		private final Item[] items;
 
 		/**
-		 * Represents the chance of getting the reward, as a share of all of them.
+		 * Represents the chance of getting the reward, as a share of all of them (academy: OSRS's, out of 128).
 		 */
 		private final double chance;
 
 		/**
-		 * academy: OSRS's chance, out of 128, on a world with ServerConstants.OSRS_CRYSTAL_CHEST.
-		 */
-		private final double osrsChance;
-
-		/**
 		 * Constructs a new {@code CrystalChestPlugin} {@code Object}.
 		 * @param chance the chance.
-		 * @param osrsChance OSRS's chance, out of 128.
 		 * @param extra what comes with the dragonstone.
 		 */
-		Reward(double chance, double osrsChance, Item... extra) {
+		Reward(double chance, Item... extra) {
 			this.chance = chance;
-			this.osrsChance = osrsChance;
 			this.items = new Item[extra.length + 1];
 			this.items[0] = new Item(1631, 1);
 			System.arraycopy(extra, 0, this.items, 1, extra.length);
@@ -174,7 +166,7 @@ public final class CrystalChestPlugin extends UseWithHandler {
 		 * @return The chance.
 		 */
 		public double getChance() {
-			return ServerConstants.OSRS_CRYSTAL_CHEST ? osrsChance : chance;
+			return chance;
 		}
 
 	}

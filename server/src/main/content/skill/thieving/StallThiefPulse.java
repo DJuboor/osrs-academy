@@ -161,7 +161,7 @@ public final class StallThiefPulse extends SkillPulse<Scenery> {
 	 */
 	private boolean success() {
 		if (stall == Stall.CANDLES && RandomFunction.random(15) < 4) { // academy: guards see or don't, by where the thief stands (StallGuards)
-			stun(player, ThiefStun.ticks(15, 8), false);
+			stun(player, 8, false);
 			impact(player, 1, ImpactHandler.HitsplatType.NORMAL);
 			player.sendMessage("A higher power smites you");
 			return false;

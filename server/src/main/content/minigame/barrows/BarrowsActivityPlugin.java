@@ -338,7 +338,7 @@ public final class BarrowsActivityPlugin extends ActivityPlugin {
 					player.getPacketDispatch().sendMessage("The chest is empty.");
 					return true;
 				}
-				if (BarrowsPotential.on() && BarrowsPotential.of(player) == 0) { // academy: as in OSRS, nothing for who killed nothing
+				if (BarrowsPotential.of(player) == 0) { // academy: as in OSRS, nothing for who killed nothing
 					player.getPacketDispatch().sendMessage("The chest is empty.");
 					return true;
 				}
@@ -374,7 +374,7 @@ public final class BarrowsActivityPlugin extends ActivityPlugin {
 		int multiplier = (int) Math.min(0xFFFF, Math.round(platform.scaling.Drops.INSTANCE.getMultiplier() * 100));
 		int cap = (int) Math.min(0x7FFF, platform.scaling.Drops.INSTANCE.getCap());
 		setVarp(player, DROP_DIALS_VARP, cap << 16 | multiplier);
-		setVarp(player, POTENTIAL_VARP, BarrowsPotential.on() ? BarrowsPotential.of(player) + 1 : 0);
+		setVarp(player, POTENTIAL_VARP, BarrowsPotential.of(player) + 1);
 	}
 
 	/** academy: this client's BarrowsBrotherSlainOverlay.DROP_DIALS_VARP. */

@@ -72,7 +72,7 @@ object ColdWarItems {
         sendMessage(player, "The cow kicks you and stuns you!")
         animate(player, Ids.ANIM_KICKED)
         impact(player, RandomFunction.random(1, 3))
-        stun(player, content.skill.thieving.ThiefStun.ticks(5, 8), false)
+        stun(player, 8, false)
         sendNPCDialogue(player, COW_HEAD, "MOO")
         return true
     }

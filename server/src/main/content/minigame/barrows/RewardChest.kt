@@ -1,6 +1,5 @@
 package content.minigame.barrows
 
-import core.ServerConstants
 import core.api.announceIfRare
 import core.game.component.Component
 import core.game.container.access.InterfaceContainer
@@ -45,16 +44,11 @@ object RewardChest {
     private val BARROWS_DROP_IDS = arrayOf(AHRIM, DHAROK, GUTHAN, KARIL, TORAG, VERAC)
 
     /**
-     * academy: a roll without a brother's piece. The totem, not OSRS's, comes first: at its share of the table, or at
-     * RuneScape 3's 1 in 20 less the brothers killed (ServerConstants.AUTHENTIC_BARROWS_TOTEMS). Then the loot, by OSRS's reward
-     * potential where the host has it ([potential] over 0), else from the table.
+     * academy: a roll without a brother's piece. The totem, not OSRS's, comes first, at RuneScape 3's 1 in 20 less the
+     * brothers killed. Then the loot, by OSRS's reward potential.
      */
     private fun drop(potential: Int, brothers: Int): Item {
-        val rs3 = ServerConstants.AUTHENTIC_BARROWS_TOTEMS
-        if (potential == 0 && !rs3) return REGULAR_DROPS.roll(null, 1)[0]
-        val totem = if (rs3) RandomFunction.random(20 - brothers) == 0
-            else RandomFunction.RANDOM.nextDouble() * REGULAR_DROPS.totalWeight < TOTEM_WEIGHT
-        if (totem) return Item(TOTEM, RandomFunction.random(1, 6))
+        if (RandomFunction.random(20 - brothers) == 0) return Item(TOTEM, RandomFunction.random(1, 6))
         if (potential > 0) return BarrowsPotential.roll(potential)
         while (true) REGULAR_DROPS.roll(null, 1)[0].let { if (it.id != TOTEM) return it }
     }
@@ -74,7 +68,7 @@ object RewardChest {
         }
         barrowsRewardsIDs.shuffle()
 
-        val potential = if (BarrowsPotential.on()) BarrowsPotential.of(player) else 0 // academy: OSRS's, where the host has it
+        val potential = BarrowsPotential.of(player) // academy: OSRS's
         var rewards: MutableList<Item> = ArrayList()
         val nKilled = barrowsRewardsIDs.size / 4
         roll@for (i in 0 until nKilled+1) {

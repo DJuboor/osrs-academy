@@ -125,11 +125,11 @@ class AntiMacro : PersistTimer(0, "antimacro", isAuto = true), Commands {
 
     companion object {
         const val EVENT_NPC = "re-npc"
-        const val MIN_DELAY_TICKS = 3000
-        const val MAX_DELAY_TICKS = 9000
+        const val MIN_DELAY_TICKS = 6000
+        const val MAX_DELAY_TICKS = 12000
 
-        /** academy: ticks from one event to the next: 30 to 90 minutes, or OSRS's one to two hours (world.osrs_random_rewards). */
-        fun delayTicks(): IntRange = if (core.ServerConstants.OSRS_RANDOM_REWARDS) 6000..12000 else MIN_DELAY_TICKS..MAX_DELAY_TICKS
+        /** academy: ticks from one event to the next: OSRS's one to two hours. */
+        fun delayTicks(): IntRange = MIN_DELAY_TICKS..MAX_DELAY_TICKS
 
         const val OPT_IN = "/save:academy:random-events" // academy: the player's own switch
         const val OPT_IN_VARP = 3995 // academy: 1 while random events roll for the player; All Settings' toggle reads it

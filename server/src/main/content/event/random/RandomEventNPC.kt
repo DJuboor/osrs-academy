@@ -7,7 +7,6 @@ import core.api.poofClear
 import core.api.removeAttribute
 import core.api.sendMessage
 import core.api.setAttribute
-import core.ServerConstants
 import core.api.utils.WeightBasedTable
 import core.game.interaction.MovementPulse
 import core.game.node.entity.Entity
@@ -47,7 +46,7 @@ abstract class RandomEventNPC(id: Int) : NPC(id) {
     /** academy: for one that carries its player off: what it asks first where events can be refused, else it doesn't ask. */
     open val ask: EventAsk? get() = null
     /** academy: ignored, it leaves after a minute with no harm done, and can be dismissed ([OptionalEvents]). */
-    val quiet: Boolean get() = waits && ServerConstants.OPTIONAL_RANDOM_EVENTS
+    val quiet: Boolean get() = waits
     /** academy: the ticks it stays unless it is answered. */
     val stay: Int get() = secondsToTicks(if (quiet) 60 else 180)
     private val combatBracket = intArrayOf(10, 20, 40, 60, 90)

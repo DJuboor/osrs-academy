@@ -98,13 +98,12 @@ class CulinomancerShop : LoginListener, TickListener {
         }
 
         /**
-         * academy: with world.osrs_glove_prices, the ten pairs at OSRS's prices: its chest asks 130% of an item's value, and its
+         * academy: the ten pairs at OSRS's prices: its chest asks 130% of an item's value, and its
          * gloves restock every tick, so the price never climbs. 65 coins for the first pair, 130,000 for the dragon and the
-         * Barrows gloves. Off, 2009's: the value itself, and more as the stock falls.
+         * Barrows gloves.
          */
         private fun glovePrices(): Map<Int, Int> =
-            if (!ServerConstants.OSRS_GLOVE_PRICES) emptyMap()
-            else gearStock.take(10).associateWith { itemDefinition(it).cost * 130 / 100 }
+            gearStock.take(10).associateWith { itemDefinition(it).cost * 130 / 100 }
 
         //Default gear shop stock
         private val gearStock = arrayOf(

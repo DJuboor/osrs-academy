@@ -15,7 +15,7 @@ import core.game.system.timer.impl.AntiMacro
 import core.game.world.map.zone.ZoneRestriction
 
 /**
- * academy: OSRS's optional random events (its update of September 2014; world.optional_random_events). An event that waits to be
+ * academy: OSRS's optional random events (its update of September 2014). An event that waits to be
  * spoken to leaves by itself after a minute, and its player can Dismiss it. The client puts Dismiss, an NPC's fifth
  * option, on the one NPC [VARP] names, so nobody else sees it and no NPC's definition changes; and Talk-to, its first,
  * where the NPC has none (Evil Bob, the pillory guard, the quiz master). An event that carried its player off at once

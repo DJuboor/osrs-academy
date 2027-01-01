@@ -30,7 +30,7 @@ class EvilChickenNPC(override var loot: WeightBasedTable? = null) : RandomEventN
 
     override fun finalizeDeath(killer: Entity?) {
         super.finalizeDeath(killer)
-        GroundItemManager.create(Item(Items.FEATHER_314, if (OsrsRewards.on) OsrsRewards.feathers(player) else RandomFunction.random(50,300)), this.dropLocation, player)
+        GroundItemManager.create(Item(Items.FEATHER_314, OsrsRewards.feathers(player)), this.dropLocation, player)
     }
 
     override fun tick() {

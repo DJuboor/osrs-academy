@@ -122,16 +122,17 @@ class CollectorsTest {
     }
 
     @Test fun tiersAreBoughtInOrderOnceEach() {
-        val slayer = SlayerManager.getInstance(player)
-        slayer.slayerPoints = 60_000
-        GearTiers.unlock(player, Gear.MINING_BAG)
+        val skilling = content.skill.SkillingTasks.of(player)
+        skilling.points = 60_000
+        fun buy() = GearTiers.unlock(player, Gear.MINING_BAG, content.skill.slayer.Points.SKILLING)
+        buy()
         Assertions.assertTrue(player.inventory.containsItem(Item(CollectorItems.MINING_BAG)))
         Assertions.assertFalse(c.gemBag)
-        GearTiers.unlock(player, Gear.MINING_BAG)
+        buy()
         Assertions.assertTrue(c.gemBag, "the second tier is the gem bag")
-        GearTiers.unlock(player, Gear.MINING_BAG)
-        Assertions.assertEquals("Your mining bag is fully upgraded.", GearTiers.unlock(player, Gear.MINING_BAG))
-        Assertions.assertEquals(60_000 - 600 - 300 - 300, slayer.slayerPoints)
+        buy()
+        Assertions.assertEquals("Your mining bag is fully upgraded.", buy())
+        Assertions.assertEquals(60_000 - 600 - 300 - 300, skilling.points)
         Assertions.assertEquals(1, player.inventory.getAmount(CollectorItems.MINING_BAG), "one bag, upgraded in place")
     }
 

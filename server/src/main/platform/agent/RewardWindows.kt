@@ -54,7 +54,7 @@ object RewardWindows {
     private val PIZAZZ = listOf("Telekinetic", "Alchemist", "Enchantment", "Graveyard")
     private val WINDOWS = mapOf(
         PEST_CONTROL to Window("Void Knights' rewards", { "${it.savedData.activityData.pestPoints} Pest Control points" }, 96) { p ->
-            PCRewardInterface.Reward.values().filter { it != PCRewardInterface.Reward.KORASIS_SWORD || KorasiReward.sold() }.map { r ->
+            PCRewardInterface.Reward.values().map { r ->
                 if (r == PCRewardInterface.Reward.KORASIS_SWORD) return@map Row(r.getName(), if (KorasiReward.bought(p)) KorasiReward.price(p) else "${r.points} points", r.childs[1], owned = KorasiReward.has(p))
                 // experience and charms sell in three sizes, a button each after the header
                 val b = r.childs

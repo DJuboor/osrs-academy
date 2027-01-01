@@ -6,7 +6,7 @@
 * '''Chance''': it grows with your level, and this world multiplies it by {{World|skill_success_multiplier}}. The table below shows where each creature becomes certain.
 * '''Each catch gives {{World|batch}}''' of what it yields: one in your backpack, the rest noted. It pays its experience once.
 * '''Bait and smoke''': the bait a creature likes adds 3%, smoking the trap (level 39, a lit [[torch]]) 2%. Camouflage clothes add nothing. A level boost counts.
-* '''Where to set it''': where the creatures walk. ⟦when hunter_osrs_pace⟧A trap draws in what comes within 2 tiles of a snare or box, 3 of a deadfall or net trap. A deadfall draws nothing at first: give it a few seconds.⟦else⟧They only wander into a trap by chance.⟦end⟧
+* '''Where to set it''': where the creatures walk. A trap draws in what comes within 2 tiles of a snare or box, 3 of a deadfall or net trap. A deadfall draws nothing at first: give it a few seconds.
 * The [[toolbelt]] holds a noose wand and a butterfly net. Traps, nets and ropes must be in your backpack.
 
 == Traps ==
@@ -15,7 +15,7 @@
 |-
 | [[Bird snare]] || 1 || the snare || birds
 |-
-| [[Deadfall]] || 23 || a knife and logs; ⟦when hunter_osrs_pace⟧only one at a time, beside other kinds of trap⟦else⟧only when no other trap of yours is set⟦end⟧ || kebbits
+| [[Deadfall]] || 23 || a knife and logs; only one at a time, beside other kinds of trap || kebbits
 |-
 | [[Box trap]] || 27 || the trap, bait optional || ferrets, platypuses, chinchompas, pawyas (only with a papaya in the trap)
 |-

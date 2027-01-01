@@ -1,7 +1,6 @@
 package content.event.random
 
 import content.clue.TreasureTrailManager
-import core.ServerConstants
 import core.api.*
 import core.api.utils.WeightBasedTable
 import core.api.utils.WeightedItem
@@ -11,14 +10,10 @@ import core.tools.RandomFunction
 import org.rs09.consts.Items
 
 /**
- * What the random events pay in OSRS today (the wiki's page of each event), on a world with
- * ServerConstants.OSRS_RANDOM_REWARDS; off, they pay as they did. What the 2009 game has no item for is left out: the
+ * What the random events pay in OSRS today (the wiki's page of each event). What the 2009 game has no item for is left out: the
  * beekeeper's outfit and the stale baguette.
  */
 object OsrsRewards {
-    @JvmStatic
-    val on: Boolean get() = ServerConstants.OSRS_RANDOM_REWARDS
-
     private fun one(id: Int, weight: Double) = WeightedItem(id, 1, 1, weight)
     private fun coins(n: Int, weight: Double) = WeightedItem(Items.COINS_995, n, n, weight)
 
@@ -71,7 +66,7 @@ object OsrsRewards {
 
     /** The table an event rolls: OSRS's present in place of the certers' and the strange box's, and any other as it is. */
     fun table(old: WeightBasedTable?): WeightBasedTable? =
-        if (on && old != null && (old === RandomEvents.CERTER.loot || old === StrangeBox.LOOT)) GIFT else old
+        if (old != null && (old === RandomEvents.CERTER.loot || old === StrangeBox.LOOT)) GIFT else old
 
     /** The mystery box's prize: null when it is empty, as for a clue of a level the player has one of. */
     fun quiz(player: Player): Item? {
@@ -80,11 +75,10 @@ object OsrsRewards {
         return if (TreasureTrailManager.getInstance(player).hasClue(level)) null else prize
     }
 
-    /** What an event gives a player who has its whole outfit: OSRS a lamp, 500 coins before. Returns its words for the player. */
+    /** What an event gives a player who has its whole outfit: a lamp. Returns its words for the player. */
     fun outfitComplete(player: Player): String {
-        if (on) { addItemOrDrop(player, Items.LAMP_2528); return "a lamp" }
-        platform.market.CoinFlow.pay(player, "random_events", 500)
-        return "500 coins"
+        addItemOrDrop(player, Items.LAMP_2528)
+        return "a lamp"
     }
 
     /** The Evil Chicken's feathers: the player's combat level and up to 86 more, and 30 with a ring of wealth on. */

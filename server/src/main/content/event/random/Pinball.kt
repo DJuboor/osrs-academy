@@ -165,13 +165,8 @@ object Pinball {
         removeAttributes(player, ATTR_SCORE, ATTR_LIT)
         returnPlayer(player)
         RandomEventInstance.finish(player)
-        val osrs = if (OsrsRewards.on) OsrsRewards.PINBALL.roll(player)[0] else null
-        val (gem, amount) = if (osrs != null) osrs.id to osrs.amount else when (RandomFunction.random(4)) {
-            0 -> Items.SAPPHIRE_1608 to 5
-            1 -> Items.EMERALD_1606 to 5
-            2 -> Items.RUBY_1604 to 5
-            else -> Items.DIAMOND_1602 to RandomFunction.random(2, 4)
-        }
+        val prize = OsrsRewards.PINBALL.roll(player)[0]
+        val (gem, amount) = prize.id to prize.amount
         addItemOrDrop(player, gem, amount)
         player.musicPlayer.unlock(614)
         sendMessage(player, "You have been rewarded with $amount noted ${getItemName(gem - 1).lowercase()}${if (amount > 1) "s" else ""}.")

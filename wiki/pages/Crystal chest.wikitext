@@ -9,32 +9,32 @@ Every chest holds an [[uncut dragonstone]]. It also holds one of these:
 {| class="wikitable"
 ! With the dragonstone !! Chance
 |-
-| A [[spinach roll]] and 2,000 coins || ⟦when osrs_crystal_chest⟧26.6%⟦else⟧39.6%⟦end⟧
+| A [[spinach roll]] and 2,000 coins || 26.6%
 |-
-| Nothing more || ⟦when osrs_crystal_chest⟧13.3%⟦else⟧16.7%⟦end⟧
+| Nothing more || 13.3%
 |-
-| 50 each of [[air rune|air]], [[water rune|water]], [[earth rune|earth]], [[fire rune|fire]], [[body rune|body]] and [[mind rune]]s, and 10 each of [[chaos rune|chaos]], [[death rune|death]], [[cosmic rune|cosmic]], [[nature rune|nature]] and [[law rune]]s || ⟦when osrs_crystal_chest⟧9.4%⟦else⟧7.7%⟦end⟧
+| 50 each of [[air rune|air]], [[water rune|water]], [[earth rune|earth]], [[fire rune|fire]], [[body rune|body]] and [[mind rune]]s, and 10 each of [[chaos rune|chaos]], [[death rune|death]], [[cosmic rune|cosmic]], [[nature rune|nature]] and [[law rune]]s || 9.4%
 |-
-| 2 [[ruby|rubies]] and 2 [[diamond]]s || ⟦when osrs_crystal_chest⟧9.4%⟦else⟧4.2%⟦end⟧
+| 2 [[ruby|rubies]] and 2 [[diamond]]s || 9.4%
 |-
-| 3 [[runite bar]]s || ⟦when osrs_crystal_chest⟧9.4%⟦else⟧3.5%⟦end⟧
+| 3 [[runite bar]]s || 9.4%
 |-
-| 100 [[coal]], noted || ⟦when osrs_crystal_chest⟧7.8%⟦else⟧6.5%⟦end⟧
+| 100 [[coal]], noted || 7.8%
 |-
-| 150 [[iron ore]], noted || ⟦when osrs_crystal_chest⟧7.8%⟦else⟧2.7%⟦end⟧
+| 150 [[iron ore]], noted || 7.8%
 |-
-| 5 [[raw swordfish]] and 1,000 coins || ⟦when osrs_crystal_chest⟧6.3%⟦else⟧10.5%⟦end⟧
+| 5 [[raw swordfish]] and 1,000 coins || 6.3%
 |-
-| A tooth half of a key and 750 coins || ⟦when osrs_crystal_chest⟧3.9%⟦else⟧3.7%⟦end⟧
+| A tooth half of a key and 750 coins || 3.9%
 |-
-| A loop half of a key and 750 coins || ⟦when osrs_crystal_chest⟧3.9%⟦else⟧3.3%⟦end⟧
+| A loop half of a key and 750 coins || 3.9%
 |-
-| An [[adamant sq shield]] || ⟦when osrs_crystal_chest⟧1.6%⟦else⟧1.1%⟦end⟧
+| An [[adamant sq shield]] || 1.6%
 |-
-| [[Rune platelegs]] || ⟦when osrs_crystal_chest⟧0.4%⟦else⟧0.3%⟦end⟧
+| [[Rune platelegs]] || 0.4%
 |-
-| A [[rune plateskirt]] || ⟦when osrs_crystal_chest⟧0.4%⟦else⟧0.3%⟦end⟧
+| A [[rune plateskirt]] || 0.4%
 |}
-⟦when osrs_crystal_chest⟧These are Old School RuneScape's odds. ⟦else⟧⟦end⟧This world's rare drop rates don't change them.
+These are Old School RuneScape's odds. This world's rare drop rates don't change them.
 
 [[Category:Academy pages]]

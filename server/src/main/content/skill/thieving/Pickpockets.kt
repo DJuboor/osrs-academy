@@ -219,12 +219,12 @@ enum class Pickpockets(val ids: IntArray, val requiredLevel: Int, val low: Doubl
     }
 
 
-    /** academy: how long a caught thief stands stunned, in ticks: [stunTime], or OSRS's (ThiefStun). */
-    val caught: Int get() = ThiefStun.ticks(stunTime, when (this) {
+    /** academy: how long a caught thief stands stunned, in ticks: OSRS's 4.8 seconds for most, 4 for H.A.M. members, 6 for heroes and elves. */
+    val caught: Int get() = when (this) {
         MALE_HAM_MEMBER, FEMALE_HAM_MEMBER -> 7
         HERO, ELF -> 10
         else -> 8
-    })
+    }
 
     fun getSuccessChance(player: Player): Double{
         return RandomFunction.getSkillSuccessChance(low,high,player.skills.getLevel(Skills.THIEVING))

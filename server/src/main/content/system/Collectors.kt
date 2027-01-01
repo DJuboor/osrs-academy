@@ -200,7 +200,7 @@ class Collectors(private val player: Player) {
                     rewardXP(player, Skills.PRAYER, bones.experience * item.amount)
                     if (GearTiers.tier(player, Gear.BONECRUSHER) >= 3) { // the bonecrusher necklace's: Prayer points too
                         player.skills.incrementPrayerPoints(prayerRestored(bones.experience) * item.amount.toDouble())
-                    } else if (RewardHomes.on) content.minigame.dungeoneering.RewardEffects.restored(player, item.id, item.amount) // a Dungeoneering bone necklace, worn
+                    } else content.minigame.dungeoneering.RewardEffects.restored(player, item.id, item.amount) // a Dungeoneering bone necklace, worn
                     return true
                 }
                 val ashXp = if (c.ashes && item.id == Items.ASHES_592) DEMON_ASHES_XP[npc.name.lowercase()] else null

@@ -75,7 +75,7 @@ class QuizMasterDialogueFile : DialogueLabeller() {
         )
 
         fun giveItem(player: Player) {
-            val prize = if (OsrsRewards.on) OsrsRewards.quiz(player) else tableRoll.roll()[0]
+            val prize = OsrsRewards.quiz(player)
             if (prize == null) sendMessage(player, "Your prize is an empty box!")
             else addItemOrDrop(player, prize.id, prize.amount) // the amount too: the nature runes paid 1
         }

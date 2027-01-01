@@ -34,15 +34,15 @@ enum class Capability(override val label: String, override val icon: Int, privat
     // 3 March 2010's, at its price: without a fire cape, Duradel assigns ice strykewyrms only to those who bought this
     ICE_STRYKEWYRMS("Ice strykewyrms", Items.FIRE_CAPE_6570, "Duradel may assign ice strykewyrms though you own no fire cape.", 2000);
 
-    override val cost: Int get() = if (this == RING_BLING && RewardHomes.on) HOME_RING_PRICE else price
+    override val cost: Int get() = if (this == RING_BLING) HOME_RING_PRICE else price
     override val text: String get() = when {
-        this == RING_BLING && RewardHomes.on -> "Learn to craft rings of slaying (75 Crafting)."
+        this == RING_BLING -> "Learn to craft rings of slaying (75 Crafting)."
         this == GOLD_ACCUMULATOR && RewardHomes.noAutoLoot -> "Coins your kills drop go straight into your inventory while you wear a ring of wealth."
         else -> line
     }
     /** The panel's two lines ([text] is the confirm box's). */
     override val cell: String get() = when {
-        this == RING_BLING && RewardHomes.on -> text
+        this == RING_BLING -> text
         this == GOLD_ACCUMULATOR && RewardHomes.noAutoLoot -> "A ring of wealth you wear picks up your kills' coins."
         else -> CELLS[this] ?: text
     }
@@ -68,7 +68,7 @@ enum class Capability(override val label: String, override val icon: Int, privat
             when (this) {
                 RING_BLING -> {
                     flags.unlockRing()
-                    if (RewardHomes.on) SlayerRewards.of(player).unlocks.add(RewardHomes.SLAYING_ONLY)
+                    SlayerRewards.of(player).unlocks.add(RewardHomes.SLAYING_ONLY)
                 }
                 MALEVOLENT_MASQUERADE -> flags.unlockHelm()
                 BROADER_FLETCHING -> flags.unlockBroads()

@@ -11,7 +11,7 @@ import core.game.node.item.Item
 import org.rs09.consts.Items
 
 /**
- * One home for every reward (world.one_home_rewards): the Slayer masters sell what helps you fight, the Skilling master
+ * One home for every reward: the Slayer masters sell what helps you fight, the Skilling master
  * what helps you gather, and no reward is sold for both kinds of points. Prices and levels are OSRS's where it has the
  * reward. Tiers bought before keep their place: only who sells the next one, and for what, changes.
  *
@@ -20,18 +20,17 @@ import org.rs09.consts.Items
  * bonecrusher and the charm collector still work by themselves, as the real game's do.
  */
 object RewardHomes {
-    val on: Boolean get() = ServerConstants.ONE_HOME_REWARDS
     val noAutoLoot: Boolean get() = ServerConstants.NO_AUTO_LOOT
 
     private val SKILLING = setOf(Gear.SEED_BOX, Gear.MINING_BAG, Gear.TOOLBELT)
 
-    /** Who sells [gear], or null where either master does. */
-    fun home(gear: Gear): Points? = if (!on) null else if (gear in SKILLING) Points.SKILLING else Points.SLAYER
+    /** Who sells [gear]. */
+    fun home(gear: Gear): Points = if (gear in SKILLING) Points.SKILLING else Points.SLAYER
 
-    fun sells(points: Points, gear: Gear): Boolean = home(gear).let { it == null || it == points }
+    fun sells(points: Points, gear: Gear): Boolean = home(gear) == points
 
-    /** "Slayer", "skilling" or, where either buys it, "Slayer or skilling". */
-    fun pointsLabel(gear: Gear): String = home(gear)?.label ?: "Slayer or skilling"
+    /** "Slayer" or "skilling". */
+    fun pointsLabel(gear: Gear): String = home(gear).label
 
     /** The levels a tier needs, by gear and the tier it unlocks: OSRS's divine rune pouch and herb sack, and the demon horn necklace's. */
     private val LEVELS = mapOf(
@@ -45,7 +44,6 @@ object RewardHomes {
 
     /** Why [player] can't have [gear]'s tier [tier] yet, besides its points; null when they can. */
     fun refusal(player: Player, gear: Gear, tier: Int): String? {
-        if (!on) return null
         LEVELS[gear to tier]?.let { (skill, level) ->
             if (getStatLevel(player, skill) < level) return "You need a ${Skills.SKILL_NAME[skill]} level of $level for the ${gear.tiers[tier - 1].name.lowercase()}."
         }
@@ -56,12 +54,12 @@ object RewardHomes {
 
     /** What [gear]'s tier [tier] uses up besides points, just bought. */
     fun use(player: Player, gear: Gear, tier: Int) {
-        if (on && gear == Gear.BONECRUSHER && tier == 3) player.inventory.remove(Item(NECKLACE))
+        if (gear == Gear.BONECRUSHER && tier == 3) player.inventory.remove(Item(NECKLACE))
     }
 
     /** [base], a gear's tiers, as this world sells them. */
     fun tiers(gear: Gear, base: List<Tier>): List<Tier> =
-        if (!on && !noAutoLoot) base else base.mapIndexed { i, t -> loot(gear, i + 1, t).let { if (on) homed(gear, i + 1, it) else it } }
+        base.mapIndexed { i, t -> homed(gear, i + 1, loot(gear, i + 1, t)) }
 
     private fun Tier.with(text: String, cell: String, cost: Int = this.cost) = Tier(name, text, cost, cell)
     private fun Tier.at(cost: Int, needs: String = "") = Tier(name, if (needs.isEmpty()) text else "$text $needs", cost, if (needs.isEmpty()) cell else "$cell $needs")
@@ -97,11 +95,10 @@ object RewardHomes {
     /** In [SkillingTasks.unlocks]: the Skilling master's own lesson, the gatherer's rings alone. */
     const val GATHERERS = "RING_BLING"
 
-    @JvmStatic fun knowsSlaying(player: Player): Boolean = SlayerManager.getInstance(player).flags.isRingUnlocked() ||
-        !on && GATHERERS in SkillingTasks.of(player).unlocks
+    @JvmStatic fun knowsSlaying(player: Player): Boolean = SlayerManager.getInstance(player).flags.isRingUnlocked()
 
     @JvmStatic fun knowsGatherers(player: Player): Boolean = GATHERERS in SkillingTasks.of(player).unlocks ||
-        SlayerManager.getInstance(player).flags.isRingUnlocked() && !(on && SLAYING_ONLY in SlayerRewards.of(player).unlocks)
+        SlayerManager.getInstance(player).flags.isRingUnlocked() && SLAYING_ONLY !in SlayerRewards.of(player).unlocks
 
     // ---- the ring of wealth and the Gold accumulator ----
 

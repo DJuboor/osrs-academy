@@ -2,10 +2,10 @@
 <!--also: Turn off random events; Turn on random events; Disable random events; Are there random events-->
 
 == How they come ==
-* One can come every ⟦when osrs_random_rewards⟧6,000 to 12,000 [[game tick]]s ({{World|duration|6000}} to {{World|duration|12000}} here)⟦else⟧3,000 to 9,000 [[game tick]]s ({{World|duration|3000}} to {{World|duration|9000}} here)⟦end⟧. None comes near a bank, in a quest's own places or in areas that keep them out.
+* One can come every 6,000 to 12,000 [[game tick]]s ({{World|duration|6000}} to {{World|duration|12000}} here). None comes near a bank, in a quest's own places or in areas that keep them out.
 * If you have just been training, about one time in three it is one that belongs to that skill, where the skill has any.
-* Many take you somewhere else⟦when optional_random_events⟧, if you say yes when you talk to them⟦else⟧⟦end⟧, and put you back where you were when you finish. [[Random event puzzles]] explains how to finish them.
-* The Genie, the sandwich lady and the others who wait for you to speak to them come to your side if a shortcut or a fence is between you. ⟦when optional_random_events⟧Ignore one and it leaves after a minute, with no harm done; right-click it and pick '''Dismiss''' to send it off at once.⟦else⟧Speak to them within three minutes: after that some note your items and teleport you, and others attack.⟦end⟧
+* Many take you somewhere else, if you say yes when you talk to them, and put you back where you were when you finish. [[Random event puzzles]] explains how to finish them.
+* The Genie, the sandwich lady and the others who wait for you to speak to them come to your side if a shortcut or a fence is between you. Ignore one and it leaves after a minute, with no harm done; right-click it and pick '''Dismiss''' to send it off at once.
 * An event is not a quest, and nothing is missed by leaving them off.<!--ai--> Your AI sees the one that is running with <code>observe</code>.<!--/ai-->
 
 == Events that belong to a skill ==

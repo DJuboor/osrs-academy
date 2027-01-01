@@ -38,8 +38,8 @@ import net.runelite.client.ui.overlay.components.LineComponent;
 /**
  * academy: 530's barrows overlay (interface 24) has the kill count and the drain heads but no brothers; this panel
  * shows the brothers and the kill count (varp 453 from bit 17), and 530's kill count is hidden while it does
- * (rt4.AcademyBarrowsOverlay), as RuneLite hides OSRS's widget (530's sat under the Status Bars). OSRS's reward potential, a sum of the levels killed, is the server's to use
- * or not (its world.osrs_barrows_chest); without it the server's RewardChest rolls once per brother killed plus one, each roll a
+ * (rt4.AcademyBarrowsOverlay), as RuneLite hides OSRS's widget (530's sat under the Status Bars). OSRS's reward potential, a sum of the levels killed,
+ * decides what else the chest holds; the server's RewardChest rolls once per brother killed plus one, each roll a
  * brother's item at 1 in 450 - 58 per brother boosted by the world's drop dials (Drops.roll), so "Potential" here is the
  * chance of at least one barrows item. The world sends the dials in academy varp 3456 (BarrowsActivityPlugin).
  */

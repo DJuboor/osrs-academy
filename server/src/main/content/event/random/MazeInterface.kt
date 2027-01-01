@@ -100,18 +100,17 @@ class MazeInterface : InteractionListener, EventHook<TickEvent>, MapArea {
         }
 
         /** OSRS rolls three times, with mithril ore at 162 and nature runes at 180. */
-        fun calculateLoot(player: Player) = repeat(if (OsrsRewards.on) 3 else 1) { rollLoot(player, (0..8).random()) }
+        fun calculateLoot(player: Player) = repeat(3) { rollLoot(player, (0..8).random()) }
 
         fun rollLoot(player: Player, randomNumber: Int) {
             val totalLevel = player.getSkills().totalLevel.toDouble()
             val rewardPotential = getAttribute(player, MAZE_ATTRIBUTE_TICKS_LEFT, 0).toDouble() / 500.0
-            val osrs = OsrsRewards.on
-            val itemDivisor = if (!osrs) ITEM_DIVISOR[randomNumber] else when (REWARD_ITEM[randomNumber]) {
+            val itemDivisor = when (REWARD_ITEM[randomNumber]) {
                 Items.MITHRIL_ORE_448 -> 162.0
                 Items.NATURE_RUNE_561 -> 180.0
                 else -> ITEM_DIVISOR[randomNumber]
             }
-            val itemQuantity = totalLevel * rewardPotential * (if (osrs) 10.0 / 3 else 3.33) / itemDivisor
+            val itemQuantity = totalLevel * rewardPotential * (10.0 / 3) / itemDivisor
             // sendMessage(player, "Maze reward calculation: $totalLevel * $rewardPotential * 3.33 / $itemDivisor = $itemQuantity")
             if (itemQuantity.toInt() > 0) {
                 addItemOrDrop(player, REWARD_ITEM[randomNumber], itemQuantity.toInt())

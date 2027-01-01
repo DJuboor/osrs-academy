@@ -1,7 +1,6 @@
 package content.skill.hunter
 
 import TestUtils
-import core.ServerConstants
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -11,11 +10,9 @@ import core.game.node.scenery.SceneryBuilder
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.rs09.consts.Items
 
@@ -31,9 +28,6 @@ class HunterPaceTest {
         private val BOULDERS = listOf(2306 to 3542, 2316 to 3523, 2318 to 3561, 2330 to 3553, 2342 to 3545, 2348 to 3524, 2350 to 3564, 2361 to 3577, 2363 to 3538)
         private fun wake() { for (x in 35..37) for (y in 54..56) RegionManager.forId((x shl 8) or y).flagActive() } // a creature stands still in a region asleep
     }
-
-    @BeforeEach fun on() { ServerConstants.HUNTER_OSRS_PACE = true }
-    @AfterEach fun off() { ServerConstants.HUNTER_OSRS_PACE = false }
 
     private fun wakeAt(at: Location) = at.region.flagActive()
 
@@ -85,18 +79,15 @@ class HunterPaceTest {
                 m.process(p, core.game.event.TickEvent(GameWorld.ticks))
                 TestUtils.advanceTicks(1, false)
             }
-            println("PACE on=${HunterPace.on} $x,$y ${(caught - start) * 6000 / ticks} an hour")
+            println("PACE $x,$y ${(caught - start) * 6000 / ticks} an hour")
             trap?.let { if (it in m.traps) { m.deregister(it); it.type.settings.clear(it, 1) } }
         }
         return caught * 6000.0 / (ticks * BOULDERS.size)
     }
 
-    @Test fun wildKebbitsComeAboutTwiceAsOften() = hunter("pacekebbit", 28) { p, m ->
+    @Test fun wildKebbitsComeAtTheRealPace() = hunter("pacekebbit", 28) { p, m ->
         val real = kebbitsAnHour(p, m, TICKS)
-        ServerConstants.HUNTER_OSRS_PACE = false
-        val before = kebbitsAnHour(p, m, TICKS)
-        println("PACE wild kebbits an hour at 28: $before before, $real now")
-        assertTrue(real > before * 1.3 && real in 50.0..130.0, "$before before, $real now")
+        assertTrue(real in 50.0..130.0, "$real an hour at 28")
     }
 
     @Test fun aBoxTrapDrawsOnlyWhatIsWithinTwoTiles() = hunter("pacebox", 80) { p, m ->
@@ -149,9 +140,6 @@ class HunterPaceTest {
     @Test fun aDeadfallStandsBesideOtherTrapsButOnlyOne() = hunter("pacelimit", 40) { p, m ->
         box(p, m, Location.create(2350, 3560, 0))
         assertFalse(m.exceedsTrapLimit(Traps.DEAD_FALL), "a box trap is out")
-        ServerConstants.HUNTER_OSRS_PACE = false
-        assertTrue(m.exceedsTrapLimit(Traps.DEAD_FALL), "the source engine's rule")
-        ServerConstants.HUNTER_OSRS_PACE = true
         deadfall(p, m, Location.create(2350, 3564, 0))
         assertTrue(m.exceedsTrapLimit(Traps.DEAD_FALL), "a second deadfall")
         assertFalse(m.exceedsTrapLimit(Traps.BOX_TRAP), "a third trap at 40")
@@ -165,9 +153,6 @@ class HunterPaceTest {
         val npc = creature(5098, Location.create(2370, 3580, 0))
         HunterPace.backIn(npc, 7)
         assertEquals(7, npc.respawnTick - GameWorld.ticks)
-        ServerConstants.HUNTER_OSRS_PACE = false
-        HunterPace.backIn(npc, 50)
-        assertEquals(7, npc.respawnTick - GameWorld.ticks, "off, nothing changes")
         npc.clear()
     }
 
@@ -205,7 +190,5 @@ class HunterPaceTest {
     @Test fun aBirdLeavesFiveToTenFeathers() {
         val swift = (Traps.getNode(5073)!![1] as TrapNode).rewards
         assertEquals((5..10).toSet(), (1..500).map { HunterPace.loot(Traps.BIRD_SNARE, swift)[0].amount }.toSet())
-        ServerConstants.HUNTER_OSRS_PACE = false
-        assertEquals(8, HunterPace.loot(Traps.BIRD_SNARE, swift)[0].amount)
     }
 }

@@ -59,40 +59,17 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             # and the Skilling master's satchel: whether it banks a Thieving task's haul, and its bonus haul's top chance in
             # percent (ServerConstants.SATCHEL_THIEVING, SATCHEL_BONUS_MAX)
             "satchel_thieving": True, "satchel_bonus_max": 15,
-            # and each master's rewards sold by them alone, at OSRS's prices and levels (ServerConstants.ONE_HOME_REWARDS), and
-            # kills' drops picked up by hand (ServerConstants.NO_AUTO_LOOT)
-            "one_home_rewards": False, "no_auto_loot": False,
+            # and kills' drops picked up by hand (ServerConstants.NO_AUTO_LOOT)
+            "no_auto_loot": False,
             # and the least percent the exchange's bots keep between the guide and their prices (ServerConstants.GE_BOT_MARGIN)
             "ge_bot_margin": 0,
-            # and Korasi's sword sold by the Void Knights, with 4,000 points held at most (ServerConstants.KORASI_SWORD)
-            "korasi_sword": False,
-            # and random events, five marks' pockets and the Fishing Trawler paying as in OSRS (OSRS_RANDOM_REWARDS, OSRS_LOOT_ODDS)
-            "osrs_random_rewards": False, "osrs_loot_odds": False,
-            # and the crystal chest at OSRS's odds (ServerConstants.OSRS_CRYSTAL_CHEST)
-            "osrs_crystal_chest": False,
-            # and a caught thief's stun as long as in OSRS (ServerConstants.OSRS_THIEVING_STUNS)
-            "osrs_thieving_stuns": False,
-            # and the Barrows chest by OSRS's reward potential (ServerConstants.OSRS_BARROWS_CHEST)
-            "osrs_barrows_chest": False,
-            # and Barrows totems at RuneScape 3's rate (ServerConstants.AUTHENTIC_BARROWS_TOTEMS)
-            "authentic_barrows_totems": False,
-            # and random events that can be ignored or dismissed (ServerConstants.OPTIONAL_RANDOM_EVENTS)
-            "optional_random_events": False,
-            # and Hunter at the real game's pace: a deadfall stands beside other traps (ServerConstants.HUNTER_OSRS_PACE)
-            "hunter_osrs_pace": False,
-            # and run energy at OSRS's rates (ServerConstants.OSRS_RUN_ENERGY)
-            "osrs_run_energy": False,
-            # and the Culinaromancer's gloves at OSRS's prices (ServerConstants.OSRS_GLOVE_PRICES)
-            "osrs_glove_prices": False,
             # and his chest closed until the feast freezes (ServerConstants.RFD_CHEST_NEEDS_QUEST)
             "rfd_chest_needs_quest": False,
             # and whether moderators have no more than their crown (ServerConstants.ADMIN_ONLY_POWERS)
             "admin_only_powers": False,
-            # and a level up's jingle at the sound effects volume (ServerConstants.LEVEL_UP_SOUND_EFFECT)
-            "level_up_sound_effect": False,
-            # and the strange box, Zulrah's way back, a dungeon's one set and shops by an item's value (ServerConstants.STRANGE_BOX,
-            # ZULRAH_EXIT_SCROLL, DG_START_ONE_SET, SHOP_PRICES_FROM_VALUE)
-            "strange_box": True, "zulrah_exit_scroll": True, "dg_start_one_set": False, "shop_prices_from_value": False}
+            # and the strange box, Zulrah's way back, run energy, a dungeon's one set and shops by an item's value (ServerConstants.STRANGE_BOX,
+            # ZULRAH_EXIT_SCROLL, OSRS_RUN_ENERGY, DG_START_ONE_SET, SHOP_PRICES_FROM_VALUE)
+            "strange_box": True, "zulrah_exit_scroll": True, "osrs_run_energy": False, "dg_start_one_set": False, "shop_prices_from_value": False}
 TICK_MS = {6: 400, 7: 100}  # worldconf.TICK_MS by world id
 # where a world's preset differs from prod's Express on a dial in DEFAULTS: dev runs Research (presets.json)
 WORLD_DIALS = {7: {"skill_success_multiplier": 2.0, "slayer_points": 20.0, "farming_growth": 10.0, "skill_xp": {},

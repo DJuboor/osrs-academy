@@ -361,14 +361,14 @@ class SkillingMasterTest {
         Assertions.assertEquals(600, state.points, "once")
     }
 
-    @Test fun aTierBoughtWithSkillingPointsIsSlayersTier() {
+    @Test fun theToolbeltIsBoughtWithSkillingPointsAlone() {
         state.points = Gear.TOOLBELT.tiers[0].cost
         Assertions.assertEquals("You unlock the toolbelt.", GearTiers.unlock(player, Gear.TOOLBELT, Points.SKILLING))
         Assertions.assertEquals(0, state.points)
         Assertions.assertEquals(1, GearTiers.tier(player, Gear.TOOLBELT))
         SlayerManager.getInstance(player).slayerPoints = Gear.TOOLBELT.tiers[1].cost
-        GearTiers.unlock(player, Gear.TOOLBELT, Points.SLAYER)
-        Assertions.assertEquals(2, GearTiers.tier(player, Gear.TOOLBELT), "the next tier follows on, bought with Slayer points")
+        Assertions.assertEquals("The toolbelt is bought with skilling points.", GearTiers.unlock(player, Gear.TOOLBELT, Points.SLAYER))
+        Assertions.assertEquals(1, GearTiers.tier(player, Gear.TOOLBELT))
         Assertions.assertEquals("", GearTiers.unlock(player, Gear.TOOLBELT, Points.SKILLING), "no skilling points left")
     }
 

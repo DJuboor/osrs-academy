@@ -73,7 +73,7 @@ class GravediggerNPC(override var loot: WeightBasedTable? = null) : RandomEventN
                 val given = OsrsRewards.outfitComplete(player)
                 sendMessage(player, "Leo has given you $given.")
             } else if (pick < pieces.size) {
-                for (piece in pieces.take(if (OsrsRewards.on) 2 else 1)) { // OSRS: two parts of the outfit
+                for (piece in pieces.take(2)) { // OSRS: two parts of the outfit
                     addItemOrDrop(player, piece)
                     sendMessage(player, "Leo has given you a ${getItemName(piece).lowercase()}.")
                 }

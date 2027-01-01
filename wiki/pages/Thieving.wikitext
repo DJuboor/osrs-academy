@@ -1,7 +1,7 @@
 '''Thieving''' is the skill of picking pockets, robbing market stalls and opening locked chests and doors. It pays in coins, seeds and gems as you go. To level it, follow [[Thieving training]].
 
 == How it works ==
-* '''Pickpocket''' a person with their right-click option. A success takes 2 [[tick]]s. A failure hurts and stuns you, usually for ⟦when osrs_thieving_stuns⟧8⟦else⟧5⟦end⟧.
+* '''Pickpocket''' a person with their right-click option. A success takes 2 [[tick]]s. A failure hurts and stuns you, usually for 8.
 * Your chance grows with your level. This world multiplies it by {{World|skill_success_multiplier}}. The table below shows the level each person stops catching you.
 * You can't pickpocket in combat, or with a full backpack.
 * '''Steal from a stall''' and it stays empty for a while. A guard within 5 tiles who can see you shouts, stops that theft and comes to attack you. You can try again while he walks over. Stand where a wall or the stall itself hides you and nobody comes. Guards watch every stall. In Ardougne, knights watch silk, fur, silver, spice and gems, paladins watch silver, spice and gems, and heroes watch only gems.
@@ -35,7 +35,7 @@
 |-
 | [[Paladin]] || 70 || {{XP here|151.75}} || {{World|food_safe|70|50|150}} || 3 || 80 coins and 2 chaos runes || East Ardougne
 |-
-| [[Gnome]] || 75 || {{XP here|198.5}} || {{World|food_safe|75|8|120}} || 1 || 300 coins, or ⟦when osrs_loot_odds⟧arrow shafts, a swamp toad, ⟦else⟧⟦end⟧gold ore, a fire orb and the like || the Tree Gnome Stronghold
+| [[Gnome]] || 75 || {{XP here|198.5}} || {{World|food_safe|75|8|120}} || 1 || 300 coins, or arrow shafts, a swamp toad, gold ore, a fire orb and the like || the Tree Gnome Stronghold
 |-
 | [[Hero]] || 80 || {{XP here|273.3}} || {{World|food_safe|80|6|100}} || 4 || 200 to 300 coins, or death runes, a blood rune, a diamond || East Ardougne
 |-

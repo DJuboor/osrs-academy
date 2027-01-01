@@ -2,8 +2,8 @@ The '''gatherer's ring''' teleports you to the [[Skilling master]] in [[Falador 
 
 == Getting one ==
 * '''Buy''' it for {{World|point_price|75}} skilling points on the Buy tab of the Skilling master's rewards window.
-* '''Make''' it from a [[Gatherer's gem]], a gold bar and a ring mould (carried or on your [[Toolbelt]]). Use the gem on a furnace, or use the gold bar on the furnace and pick the ring. It needs 75 [[Crafting]] and ⟦when one_home_rewards⟧the Skilling master's Ring bling unlock (150 skilling points), and gives⟦else⟧the Ring bling unlock (300 points), and gives⟦end⟧ 15 Crafting XP.
-⟦when one_home_rewards⟧The Skilling master's Ring bling teaches the gatherer's rings, for skilling points; a Slayer master's teaches the [[ring of slaying]], for Slayer points. If you bought Ring bling when it taught both kinds of ring, you still know both.⟦else⟧Ring bling is one unlock for both kinds of ring: buy it from the Skilling master with skilling points or from a Slayer master with Slayer points.⟦end⟧
+* '''Make''' it from a [[Gatherer's gem]], a gold bar and a ring mould (carried or on your [[Toolbelt]]). Use the gem on a furnace, or use the gold bar on the furnace and pick the ring. It needs 75 [[Crafting]] and the Skilling master's Ring bling unlock (150 skilling points), and gives 15 Crafting XP.
+The Skilling master's Ring bling teaches the gatherer's rings, for skilling points; a Slayer master's teaches the [[ring of slaying]], for Slayer points. If you bought Ring bling when it taught both kinds of ring, you still know both.
 
 It has 8 charges. With the last one it turns back into a gatherer's gem.
 

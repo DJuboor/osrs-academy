@@ -1,6 +1,6 @@
 '''Korasi's sword''' is the sword of Commander Korasi, a Void Knight. It is a one-handed sword that needs 78 Attack and 78 Strength to wield. It can't be traded or alchemised.
 
-'''How to get it''': ⟦when korasi_sword⟧buy it from the Void Knights at the [[Pest Control|Void Knights' Outpost]] for 850 Pest Control points, as much as a full [[Void knight equipment|Void Knight set]]. You need 78 Attack and Strength to buy it. Each player can have one. If you lose it, the Void Knights give you another for 250,000 coins.⟦else⟧you can't.⟦end⟧ In 2010's RuneScape it was the reward of The Void Stares Back, a quest that isn't in this world.
+'''How to get it''': buy it from the Void Knights at the [[Pest Control|Void Knights' Outpost]] for 850 Pest Control points, as much as a full [[Void knight equipment|Void Knight set]]. You need 78 Attack and Strength to buy it. Each player can have one. If you lose it, the Void Knights give you another for 250,000 coins. In 2010's RuneScape it was the reward of The Void Stares Back, a quest that isn't in this world.
 
 {| class="wikitable"
 ! Stab !! Slash !! Crush !! Slash defence !! Strength !! Speed (ticks)

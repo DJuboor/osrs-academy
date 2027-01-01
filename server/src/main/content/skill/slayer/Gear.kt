@@ -23,7 +23,7 @@ class Tier(val name: String, val text: String, val cost: Int, val cell: String =
  * one item does. The tiers belong to the player (SlayerRewards.tiers), so a lost item can be reclaimed, empty, and
  * keeps its tier. [item] is null for the belts, which are no items. Every tier can be bought with Slayer points or
  * with skilling points (the Skilling master's, content.skill), at the same price; the tier is one, whichever paid for it.
- * Where each reward has one home (world.one_home_rewards, RewardHomes) only one of the two sells it.
+ * Each reward has one home (RewardHomes): only one of the two sells it.
  * (Coins at the Tool Leprechaun bought them until the Skilling master came; the tiers bought so stay.)
  */
 enum class Gear(val label: String, val item: Int?, private val base: List<Tier>) {

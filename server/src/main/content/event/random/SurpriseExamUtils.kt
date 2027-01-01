@@ -28,7 +28,7 @@ object SurpriseExamUtils {
         removeAttributes(player, SE_KEY_INDEX, SE_KEY_CORRECT)
         player.pulseManager.run(object : Pulse(2){
             override fun pulse(): Boolean {
-                if (OsrsRewards.on && hasAnItem(player, Items.BOOK_OF_KNOWLEDGE_11640).exists()) {
+                if (hasAnItem(player, Items.BOOK_OF_KNOWLEDGE_11640).exists()) {
                     OsrsRewards.PILLORY.roll(player).forEach { addItemOrDrop(player, it.id, it.amount) } // OSRS: one book at a time
                 } else addItemOrDrop(player, Items.BOOK_OF_KNOWLEDGE_11640)
                 return true

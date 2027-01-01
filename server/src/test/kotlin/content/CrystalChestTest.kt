@@ -3,12 +3,10 @@ package content
 import TestUtils
 import content.area.taverley.CrystalChestPlugin
 import content.area.taverley.CrystalChestPlugin.Reward
-import core.ServerConstants
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -17,16 +15,10 @@ import org.junit.jupiter.api.Test
 class CrystalChestTest {
     companion object { init { TestUtils.preTestSetup() } }
 
-    private val before = ServerConstants.OSRS_CRYSTAL_CHEST
-
-    @AfterEach
-    fun putBack() { ServerConstants.OSRS_CRYSTAL_CHEST = before }
-
     private fun items(r: Reward) = r.items.map { it.id to it.amount }
 
     @Test
     fun oddsAreOsrsOutOf128() {
-        ServerConstants.OSRS_CRYSTAL_CHEST = true
         val osrs = mapOf(
             Reward.SPINACH_ROLL to 34.0, Reward.DRAGONSTONE_ONLY to 17.0, Reward.RUNES to 12.0, Reward.GEMS to 12.0, Reward.RUNITE_BARS to 12.0,
             Reward.TOOTH_HALF to 5.0, Reward.LOOP_HALF to 5.0, Reward.IRON_ORE to 10.0, Reward.COAL to 10.0, Reward.SWORDFISH to 8.0,
@@ -38,17 +30,13 @@ class CrystalChestTest {
 
     @Test
     fun everyRewardIsRolledAtItsOdds() {
-        for (osrs in listOf(true, false)) {
-            ServerConstants.OSRS_CRYSTAL_CHEST = osrs
-            val total = Reward.values().sumOf { it.chance }
-            val rolls = 1_000_000
-            val seen = HashMap<Reward, Int>()
-            repeat(rolls) { seen.merge(Reward.getReward(), 1, Int::plus) }
-            for (r in Reward.values()) {
-                val expected = r.chance / total
-                val share = (seen[r] ?: 0) / rolls.toDouble()
-                assertTrue(Math.abs(share - expected) < 6 * Math.sqrt(expected / rolls), "$r with osrs=$osrs: $share, not $expected")
-            }
+        val rolls = 1_000_000
+        val seen = HashMap<Reward, Int>()
+        repeat(rolls) { seen.merge(Reward.getReward(), 1, Int::plus) }
+        for (r in Reward.values()) {
+            val expected = r.chance / 128
+            val share = (seen[r] ?: 0) / rolls.toDouble()
+            assertTrue(Math.abs(share - expected) < 6 * Math.sqrt(expected / rolls), "$r: $share, not $expected")
         }
     }
 

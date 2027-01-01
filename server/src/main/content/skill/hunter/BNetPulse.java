@@ -153,7 +153,7 @@ public final class BNetPulse extends SkillPulse<NPC> {
 			if (butterfly) {
 				HunterPace.backIn(node, HunterPace.BUTTERFLY_BACK);
 			}
-			node.setAttribute("dead", GameWorld.getTicks() + (HunterPace.getOn() && butterfly ? HunterPace.BUTTERFLY_BACK : 10));
+			node.setAttribute("dead", GameWorld.getTicks() + (butterfly ? HunterPace.BUTTERFLY_BACK : 10));
 		} else {
 			node.moveStep();
 		}

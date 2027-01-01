@@ -1,7 +1,6 @@
 package content.skill.thieving
 
 import content.skill.farming.Plantable
-import core.ServerConstants
 import core.api.getStatLevel
 import core.api.utils.WeightBasedTable
 import core.api.utils.WeightedItem
@@ -10,14 +9,14 @@ import core.game.node.entity.skill.Skills
 import org.rs09.consts.Items
 
 /**
- * What the marks whose pockets paid far more than in OSRS hold there (the wiki's page of each), on a world with
- * ServerConstants.OSRS_LOOT_ODDS: master farmers, heroes, rogues, H.A.M. members and gnomes. What the 2009 game has no
+ * What the marks whose pockets paid far more than in OSRS hold there (the wiki's page of each):
+ * master farmers, heroes, rogues, H.A.M. members and gnomes. What the 2009 game has no
  * item for is left out: the hero's elite clue, snape grass, potato cactus and seaweed.
  */
 object OsrsPickpockets {
     /** The table the mark is rolled on for the player. */
     @JvmStatic
-    fun table(mark: Pickpockets, player: Player): WeightBasedTable = if (!ServerConstants.OSRS_LOOT_ODDS) mark.table else when (mark) {
+    fun table(mark: Pickpockets, player: Player): WeightBasedTable = when (mark) {
         Pickpockets.MASTER_FARMER -> masterFarmer(getStatLevel(player, Skills.FARMING))
         Pickpockets.HERO -> HERO
         Pickpockets.ROGUE -> ROGUE
