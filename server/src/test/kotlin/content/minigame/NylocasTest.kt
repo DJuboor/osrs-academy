@@ -117,6 +117,15 @@ class NylocasTest {
         assertEquals(2, f.nylos.count { !it.big && it.support == null && f.x(it.npc.location) in 30..35 && f.y(it.npc.location) in 28..33 })
     }
 
+    @Test fun withNoSupportLeftThoseThatGnawedGoForTheTeam() = fighting("nylo-idle") { p, f ->
+        p.setAttribute("godMode", true)
+        val n = f.add(f.local(28, 24), listOf(Style.MELEE), false, Corner.NW)
+        for (s in f.supports) f.bite(s, f.vasilias, 9999)
+        p.location = f.local(34, 24)
+        go(12)
+        assertTrue(n.hunts && n.target === p && f.beside(n.npc, p.location), "${n.npc.location} ${p.location}")
+    }
+
     @Test fun aTestWorldCanStartFromALaterWave() = fighting("nylo-later") { p, f ->
         f.startAt(Nylocas.WAVES.size)
         go(4); assertEquals("${Nylocas.WAVES.size} of ${Nylocas.WAVES.size}", f.observe(p)["wave"])

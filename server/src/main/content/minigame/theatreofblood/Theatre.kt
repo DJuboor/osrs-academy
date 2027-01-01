@@ -1,5 +1,6 @@
 package content.minigame.theatreofblood
 
+import content.boss.BossHits
 import content.boss.hitpoints
 import content.boss.sameTeam
 import core.api.*
@@ -8,6 +9,7 @@ import core.game.interaction.InteractionListener
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
+import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.impl.Animator.Priority
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
@@ -43,6 +45,9 @@ import kotlin.math.ceil
  * [Mode.ENTRY] is OSRS's entry mode: fewer hitpoints, down to a quarter of a full team's for one player, and gentler attacks. The OSRS wiki's
  * pages for the raid, its bosses and its strategies give the numbers; the ones they leave out are in content/open-notes.md.
  * Hitpoints grow with how fast this world's players attack, as every team boss's.
+ *
+ * Everything in it goes by the real game's 600 ms ticks, whatever this world's: what a room counts is counted on its own
+ * clock ([Room.now]), so its attacks, its steps and what it throws come as fast in every world.
  */
 object Theatre {
     const val BARRIER = 45010
@@ -52,6 +57,8 @@ object Theatre {
     private const val ATTR_ROOM = "theatreofblood:room"
     private const val LOGOUT = "theatreofblood"
     const val MOST_PLAYERS = 5
+    /** Every NPC of the raid's. */
+    val CREATURES = 14473..14516
 
     private val ENTRY_SHARE = doubleArrayOf(0.25, 0.475, 0.675, 0.85, 1.0)
 
@@ -177,6 +184,14 @@ object Theatre {
             private set
         /** Counts the fights in this room: a task sent in one does nothing in the next. */
         private var round = 0
+        private val clock = Scaling.RealClock()
+        /** The room's clock: the real game's ticks since it opened. */
+        var now = 0
+            private set
+        /** What is to happen: on which tick of [now], and in which fight. */
+        private val due = ArrayList<Triple<Int, Int, () -> Unit>>()
+        /** The tiles each player has been on since the clock last ticked. */
+        private val steps = HashMap<Player, LinkedHashSet<Location>>()
 
         /** Who the room is about, or null in the vault: its dangers are told as this one's, and its fall wins the fight. */
         abstract val boss: NPC?
@@ -196,7 +211,7 @@ object Theatre {
         protected open fun begun() {}
         /** [p] comes into the room. */
         open fun arrived(p: Player) {}
-        /** One tick of the fight. */
+        /** One tick of the fight, by the room's clock. */
         protected abstract fun fight()
         /** Everything the fight put in the room but the boss, gone. */
         protected abstract fun clearUp()
@@ -222,11 +237,14 @@ object Theatre {
         /** The players in the fight: past the barrier and standing. */
         fun fighters(): List<Player> = players.filter { it.isActive && it !in fallen && inside(it.location) && it.skills.lifepoints > 0 }
 
-        /** [task] in [ticks], if this fight is still on. */
-        protected fun later(ticks: Int, task: () -> Unit) {
-            val was = round
-            runWorldTask(ticks) { if (!over && round == was) task() }
-        }
+        /** [task] in [ticks] of the room's, if this fight is still on. */
+        protected fun later(ticks: Int, task: () -> Unit) { due += Triple(now + ticks, round, task) }
+
+        /** This world's ticks that last [n] of the room's: for what is counted in this world's own, and for what an agent is told. */
+        protected fun ticks(n: Int) = Scaling.realTicks(n)
+
+        /** [damage] on [p] from [n], landing in [delay] of the room's ticks. */
+        protected fun strike(n: NPC, p: Player, style: CombatStyle?, damage: Int, delay: Int, most: Int, splat: HitsplatType = HitsplatType.NORMAL) = BossHits.strike(n, p, style, damage, ticks(delay), most, splat)
 
         internal fun open() {
             round++
@@ -239,7 +257,7 @@ object Theatre {
         }
 
         internal fun depart(p: Player) {
-            players.remove(p); fallen.remove(p)
+            players.remove(p); fallen.remove(p); steps.remove(p)
             if (players.isEmpty()) { raid.rooms.remove(place, this); end() }
         }
 
@@ -268,9 +286,17 @@ object Theatre {
 
         private fun tick() {
             for (p in players.toList()) if (!p.isActive || !inRoom(p) && p.properties.teleportLocation == null) raid.leave(p)
-            if (ended || !started || over) return
+            if (ended) return
+            for (p in players) if (p.properties.teleportLocation != null) steps.remove(p) else steps.getOrPut(p) { LinkedHashSet() } += stepped(p)
+            if (!clock.due()) return
+            now++
+            if (!started || over) { steps.clear(); due.clear(); return }
             if (raid.party.all { it in fallen }) { wiped(); return }
             fight()
+            steps.clear()
+            val come = due.filter { it.first <= now }
+            due.removeAll(come)
+            for ((_, was, task) in come) if (!over && round == was) task()
         }
 
         /** An NPC of the room's, which moves and fights only as the room has it; there at once unless [now] is false. */
@@ -323,8 +349,11 @@ object Theatre {
                 else step(n, dx - Integer.signum(dx) * (if (dy == 0) 1 else 0), dy - Integer.signum(dy) * (if (dx == 0) 1 else 0), floor)
         }
 
-        /** The tiles [p] was on this tick: the one they ran over, and the one they are on. */
-        protected fun trod(p: Player): List<Location> {
+        /** The tiles [p] has been on since the room's last tick. */
+        protected fun trod(p: Player): Collection<Location> = steps[p].orEmpty()
+
+        /** The tiles [p] was on this tick of the world's: the one they ran over, and the one they are on. */
+        private fun stepped(p: Player): List<Location> {
             val q = p.walkingQueue
             val over = if (q.runDir != -1 && q.walkDir != -1) Direction.values()[q.walkDir].let { q.footPrint.transform(it.stepX, it.stepY, 0) } else null
             return listOfNotNull(over, p.location).distinct()
@@ -359,7 +388,7 @@ object Theatre {
         }
 
         protected fun danger(what: String, ticks: Int, tiles: Collection<Location> = emptyList(), target: Player? = null) =
-            platform.agent.Agents.danger(boss!!, players, what, ticks, tiles, target)
+            platform.agent.Agents.danger(boss!!, players, what, ticks(ticks), tiles, target)
 
         /** [p] dies in the room: back behind the barrier. */
         fun died(p: Player) {
@@ -504,7 +533,7 @@ object Theatre {
     private const val LIES = 2
 
     /** Every NPC of the raid's: moved by its room, never by the combat pulse, and gone with it. */
-    class Creatures : NPCBehavior(*(14473..14516).toList().toIntArray()) {
+    class Creatures : NPCBehavior(*CREATURES.toList().toIntArray()) {
         override fun tick(self: NPC): Boolean {
             if (room(self) != null) return true
             if (self.isActive && self.skills.lifepoints > 0) self.clear()
@@ -513,6 +542,7 @@ object Theatre {
 
         override fun canBeAttackedBy(self: NPC, attacker: Entity, style: CombatStyle, shouldSendMessage: Boolean): Boolean {
             val r = room(self) ?: return false
+            if (attacker is Player && isStunned(attacker)) { if (shouldSendMessage) sendMessage(attacker, "You're stunned."); return false }
             return r.started && !r.over && r.attackable(self, attacker, style)
         }
 

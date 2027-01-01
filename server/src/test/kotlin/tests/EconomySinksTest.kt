@@ -159,7 +159,8 @@ import java.io.File
             "Mage Arena" to content.minigame.magearena.KolodionNPC(911, at, null),
             "Pyramid Plunder" to content.minigame.pyramidplunder.PyramidPlunderMummyNPC(at, p),
             "Vinesweeper" to content.minigame.vinesweeper.VinesweeperNPC().construct(content.minigame.vinesweeper.Vinesweeper.RABBITS[0], at),
-            "Tai Bwo Wannai cleanup" to tbw)
+            "Tai Bwo Wannai cleanup" to tbw,
+            "Theatre of Blood" to core.game.node.entity.npc.NPC(content.minigame.theatreofblood.Bloat.BLOAT, at))
         try {
             assertTrue(platform.scaling.Drops.killCoins(core.game.node.entity.npc.NPC(2497, at), p) > 0, "a tribesman outside the cleanup pays")
             for ((game, npc) in monsters) assertEquals(0, platform.scaling.Drops.killCoins(npc, p), "$game: ${npc.name} (level ${npc.definition.combatLevel})")

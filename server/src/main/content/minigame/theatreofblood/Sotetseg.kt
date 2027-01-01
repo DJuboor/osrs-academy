@@ -1,6 +1,5 @@
 package content.minigame.theatreofblood
 
-import content.boss.BossHits
 import content.boss.kalphiteking.KalphiteKing
 import content.minigame.theatreofblood.Theatre.Mode
 import content.skill.prayer.AncientCurses
@@ -212,7 +211,7 @@ object Sotetseg {
         private fun blow(p: Player) {
             act(sotetseg, ANIM_MELEE)
             val hit = rolled(sotetseg, p, CombatStyle.MELEE, level.blow)
-            BossHits.strike(sotetseg, p, CombatStyle.MELEE, if (prays(p, CombatStyle.MELEE)) hit / 2 else hit, 1, level.blow)
+            strike(sotetseg, p, CombatStyle.MELEE, if (prays(p, CombatStyle.MELEE)) hit / 2 else hit, 1, level.blow)
         }
 
         private fun ball(p: Player) {
@@ -229,7 +228,7 @@ object Sotetseg {
                 if (maze != null || p !in fighters()) return@later
                 playAudio(p, if (by === sotetseg) SOUND_BALL_LANDS else SOUND_BREAKS)
                 val blocked = prays(p, style)
-                BossHits.strike(sotetseg, p, style, if (blocked) 0 else rolled(sotetseg, p, style, level.ball), 0, level.ball)
+                strike(sotetseg, p, style, if (blocked) 0 else rolled(sotetseg, p, style, level.ball), 0, level.ball)
                 if (!blocked) { barred[p] = clock + NO_PRAYER_TICKS; keepPrayersOff(); sendMessage(p, "The blow keeps you from praying for protection.") }
                 landed()
             }
@@ -266,7 +265,7 @@ object Sotetseg {
                 for (q in near) {
                     q.graphics(Graphics(GREAT_LANDS))
                     playAudio(q, SOUND_GREAT_LANDS)
-                    BossHits.strike(sotetseg, q, null, whole / near.size, 0, whole)
+                    strike(sotetseg, q, null, whole / near.size, 0, whole)
                 }
             }
         }
@@ -292,7 +291,7 @@ object Sotetseg {
             for (c in 0 until WIDE) for (r in 0 until DEEP) { lay(floor, c to r, null); lay(realm, c to r, if (c to r in m.tiles) TILE_LIT else null) }
             for (p in fighters()) {
                 p.walkingQueue.reset(); p.pulseManager.clear()
-                p.lock(STILL_TICKS)
+                p.lock(ticks(STILL_TICKS))
                 p.animate(Animation(ANIM_TAKEN))
                 playAudio(p, SOUND_TAKEN)
                 sendMessage(p, if (p === chosen) "<col=bf0000>Sotetseg chooses you to walk the shadow realm...</col>" else "<col=bf0000>Sotetseg chooses ${p.username} to walk the shadow realm. Follow in their steps.</col>")
@@ -318,7 +317,7 @@ object Sotetseg {
             }
             if (runner != null && m.ticks % DRAIN_EVERY == 0) {
                 runner.graphics(Graphics(DRAINED))
-                BossHits.strike(sotetseg, runner, null, RandomFunction.random(DRAIN.first, DRAIN.last + 1), 0, DRAIN.last)
+                strike(sotetseg, runner, null, RandomFunction.random(DRAIN.first, DRAIN.last + 1), 0, DRAIN.last)
             }
             spin(m)
             if (clock % CYCLE == 0 && m.out && fighters().all { y(it.location) >= GRID_Y + DEEP }) across()
@@ -336,7 +335,7 @@ object Sotetseg {
             for (q in fighters()) if (q.location.z == at.z && maxOf(abs(q.location.x - at.x), abs(q.location.y - at.y)) <= 1) {
                 playAudio(q, SOUND_WRONG)
                 val hurt = level.wrong + (q.skills.lifepoints * WRONG_SHARE).toInt()
-                BossHits.strike(sotetseg, q, null, hurt, 0, hurt)
+                strike(sotetseg, q, null, hurt, 0, hurt)
             }
         }
 
@@ -360,7 +359,7 @@ object Sotetseg {
             walk(v, at.transform(-1, -1, 0))
             if (on.any { it.location == at }) for (q in on) {
                 playAudio(q, SOUND_VORTEX_HITS)
-                BossHits.strike(sotetseg, q, null, RandomFunction.random(level.vortex.first, level.vortex.last + 1), 0, level.vortex.last)
+                strike(sotetseg, q, null, RandomFunction.random(level.vortex.first, level.vortex.last + 1), 0, level.vortex.last)
             }
         }
 
@@ -408,8 +407,8 @@ object Sotetseg {
             val m = maze
             return linkedMapOf(
                 "ballsToTheGreatOne" to if (m == null) BALLS - balls else null,
-                "greatBall" to great?.let { (q, tick) -> mapOf("at" to if (q === p) "you" else q.username, "landsIn" to tick - clock, "share" to "stand within a tile of them") + at(q.location) },
-                "noProtectionPrayersFor" to barred[p]?.let { (it - clock).coerceAtLeast(0) }?.takeIf { it > 0 },
+                "greatBall" to great?.let { (q, tick) -> mapOf("at" to if (q === p) "you" else q.username, "landsIn" to ticks(tick - clock), "share" to "stand within a tile of them") + at(q.location) },
+                "noProtectionPrayersFor" to barred[p]?.let { ticks((it - clock).coerceAtLeast(0)) }?.takeIf { it > 0 },
                 "maze" to m?.takeIf { it.begun }?.let {
                     val mine = it.runner === p
                     if (mine) mapOf("you" to "in the shadow realm: walk the path tile by tile, never running over a corner, then Enter the Portal", "path" to it.path.map { c -> at(realmTile(c)) }, "portal" to at(local(32, 42 - 64, REALM_Z)))

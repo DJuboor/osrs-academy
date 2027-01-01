@@ -150,6 +150,18 @@ object Scaling {
     /** The ticks here that last [ticks] of the game's 600 ms: an attack told by its animation, which clients play in real time, lands no sooner. */
     @JvmStatic fun realTicks(ticks: Int): Int = if (watched) kotlin.math.ceil(ticks * 600.0 / ServerConstants.TICK_MS).toInt() else ticks
 
+    /** The game's 600 ms ticks as they come on this world's: asked once each tick here, whether one is [due] (on a 400 ms world, two in three). */
+    class RealClock {
+        private var ms = 0L
+        fun due(): Boolean {
+            if (!watched) return true
+            ms += ServerConstants.TICK_MS
+            if (ms < 600) return false
+            ms = (ms - 600).coerceAtMost(600)
+            return true
+        }
+    }
+
     /** Client cycles (20 ms) a tick lasts: when a projectile is to arrive with its hit. */
     @JvmStatic fun cyclesPerTick(): Int = if (watched) (ServerConstants.TICK_MS / 20).toInt() else 30
 

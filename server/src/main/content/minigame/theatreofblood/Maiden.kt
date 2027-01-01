@@ -1,6 +1,5 @@
 package content.minigame.theatreofblood
 
-import content.boss.BossHits
 import content.boss.hitpoints
 import content.boss.kalphiteking.KalphiteKing
 import content.minigame.theatreofblood.Theatre.Mode
@@ -15,7 +14,6 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.entity.skill.Skills
 import core.game.system.config.NPCConfigParser
-import core.game.world.GameWorld
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
@@ -119,7 +117,7 @@ object Maiden {
     private const val HEART_X = 30
     private const val HEART_Y = 30
 
-    /** Blood on the floor at [tile] till tick [until]: a splat, or a blood spawn's trail. */
+    /** Blood on the floor at [tile] till tick [until] of the room's: a splat, or a blood spawn's trail. */
     class Blood(val tile: Location, val until: Int, val splat: Boolean)
 
     class Fight(raid: Theatre.Raid, base: Location, regionIds: Set<Int>) : Theatre.Room(raid, PLACE, base, regionIds) {
@@ -161,9 +159,9 @@ object Maiden {
             if (stage < THRESHOLDS.size && hp <= maiden.skills.maximumLifepoints * THRESHOLDS[stage]) {
                 while (stage < THRESHOLDS.size && hp <= maiden.skills.maximumLifepoints * THRESHOLDS[stage]) { stage++; call() }
                 val most = maiden.skills.maximumLifepoints
-                val now = maiden.skills.lifepoints
+                val left = maiden.skills.lifepoints
                 maiden.transform(FORMS[stage])
-                hitpoints(maiden, most, now)
+                hitpoints(maiden, most, left)
             }
             if (--wait > 0) return
             val targets = fighters()
@@ -186,7 +184,7 @@ object Maiden {
             val most = tornadoMax(mode, healed)
             val rolled = RandomFunction.random(most + 1)
             val damage = if (p.prayer.get(PrayerType.PROTECT_FROM_MAGIC)) rolled / 2 else rolled
-            BossHits.strike(maiden, p, CombatStyle.MAGIC, damage, TORNADO_TICKS, most)
+            strike(maiden, p, CombatStyle.MAGIC, damage, TORNADO_TICKS, most)
             danger("tornado", TORNADO_TICKS, target = p)
             if (RandomFunction.random(2) == 0) {
                 val skill = bestSkill(p)
@@ -203,7 +201,7 @@ object Maiden {
             val near = (-2..2).flatMap { dx -> (-2..2).map { dy -> far.transform(dx, dy, 0) } }.filter { open(it) && it !in tiles }.shuffled()
             tiles += near.take(2)
             for (t in tiles) Projectile.create(maiden.centerLocation, t, BLOOD, 85, 0, 15, BLOOD_TICKS * 30, 16, 96).send()
-            thrown = tiles to GameWorld.ticks + BLOOD_TICKS
+            thrown = tiles to now + BLOOD_TICKS
             danger("blood", BLOOD_TICKS, tiles)
             later(BLOOD_TICKS) { thrown = null; land(tiles) }
         }
@@ -229,20 +227,19 @@ object Maiden {
 
         private fun spill(at: Location, ticks: Int, splat: Boolean) {
             blood.removeAll { it.tile == at && it.splat == splat }
-            blood += Blood(at, GameWorld.ticks + ticks, splat)
+            blood += Blood(at, now + ticks, splat)
             sendGraphics(Graphics(POOL), at)
         }
 
         /** The blood on the floor: gone when its time is up; until then it hurts whoever stands in it, and heals her as much. */
         private fun bleed() {
-            val now = GameWorld.ticks
             blood.removeAll { now >= it.until }
             for (b in blood) if (now < b.until && (b.until - now) % POOL_TICKS == 0 && !b.splat) sendGraphics(Graphics(POOL), b.tile)
             for (p in fighters()) {
                 val here = blood.filter { it.tile == p.location }.maxByOrNull { it.splat } ?: continue
                 val most = if (here.splat) level.splat + level.splatEach * healed else level.trail.last
                 val damage = (if (here.splat) most else RandomFunction.random(level.trail.first, level.trail.last + 1)).coerceAtMost(p.skills.lifepoints)
-                BossHits.strike(maiden, p, null, damage, 0, most)
+                strike(maiden, p, null, damage, 0, most)
                 p.skills.decrementPrayerPoints(damage / 2.0)
                 maiden.skills.heal(damage)
             }
@@ -299,10 +296,10 @@ object Maiden {
             matomenos -= n
             healed++
             maiden.skills.heal(n.skills.lifepoints * 2)
-            n.lock(3)
+            n.lock(ticks(3))
             n.walkingQueue.reset()
             act(n, ANIM_HEAL)
-            runWorldTask(2) { if (n.isActive) n.clear() }
+            runWorldTask(ticks(2)) { if (n.isActive) n.clear() }
         }
 
         /** She sinks where she stood; a Matomenos or a blood spawn only dies. */
@@ -325,7 +322,7 @@ object Maiden {
             if (n !== maiden) return
             val last = make(DEAD, local(MAIDEN_X, MAIDEN_Y), Direction.EAST)
             act(last, ANIM_DEAD, Priority.VERY_HIGH)
-            runWorldTask(4) { if (last.isActive) last.clear() }
+            runWorldTask(ticks(4)) { if (last.isActive) last.clear() }
         }
 
         override fun clearUp() {
@@ -336,7 +333,7 @@ object Maiden {
         override fun seen(p: Player): Map<String, Any?> = linkedMapOf(
             "changesAt" to THRESHOLDS.drop(stage).map { "$it%" },
             "healedHer" to healed,
-            "bloodLanding" to thrown?.let { (tiles, tick) -> mapOf("ticks" to tick - GameWorld.ticks, "tiles" to tiles.map(::at)) },
+            "bloodLanding" to thrown?.let { (tiles, tick) -> mapOf("ticks" to ticks(tick - now), "tiles" to tiles.map(::at)) },
             "bloodOnFloor" to blood.map { it.tile }.distinct().map(::at))
     }
 

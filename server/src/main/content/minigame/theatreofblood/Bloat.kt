@@ -1,6 +1,5 @@
 package content.minigame.theatreofblood
 
-import content.boss.BossHits
 import content.boss.kalphiteking.KalphiteKing
 import content.minigame.theatreofblood.Theatre.Mode
 import core.api.*
@@ -14,7 +13,6 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.entity.skill.Skills
 import core.game.system.config.NPCConfigParser
-import core.game.world.GameWorld
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
@@ -181,7 +179,7 @@ object Bloat {
 
         private fun stomp() {
             bloat.skills.setLevel(Skills.DEFENCE, bloat.skills.getStaticLevel(Skills.DEFENCE))
-            for (p in fighters()) if (gap(bloat, p.location) <= STOMP_REACH && sees(p.location)) BossHits.strike(bloat, p, null, RandomFunction.random(level.stomp.first, level.stomp.last + 1), 0, level.stomp.last)
+            for (p in fighters()) if (gap(bloat, p.location) <= STOMP_REACH && sees(p.location)) strike(bloat, p, null, RandomFunction.random(level.stomp.first, level.stomp.last + 1), 0, level.stomp.last)
         }
 
         /** Whether it sees [l]: any tile of its side nearest there does. */
@@ -223,7 +221,7 @@ object Bloat {
             }
             for (p in bitten) {
                 val rolled = RandomFunction.random(level.flies.first, level.flies.last + 1)
-                BossHits.strike(bloat, p, CombatStyle.RANGE, if (p.prayer.get(PrayerType.PROTECT_FROM_MISSILES)) rolled * 3 / 4 else rolled, 1, level.flies.last)
+                strike(bloat, p, CombatStyle.RANGE, if (p.prayer.get(PrayerType.PROTECT_FROM_MISSILES)) rolled * 3 / 4 else rolled, 1, level.flies.last)
             }
         }
 
@@ -235,15 +233,15 @@ object Bloat {
 
         fun flesh(tiles: List<Location>) {
             for (t in tiles) sendGraphics(Graphics(FLESH.random()), t)
-            val falls = tiles to GameWorld.ticks + FLESH_TICKS
+            val falls = tiles to now + FLESH_TICKS
             falling += falls
             danger("flesh falling", FLESH_TICKS, tiles)
             later(FLESH_TICKS) {
                 falling -= falls
                 for (t in tiles) sendGraphics(Graphics(BLOOD), t)
                 for (p in fighters()) if (p.location in tiles) {
-                    BossHits.strike(bloat, p, null, RandomFunction.random(level.flesh.first, level.flesh.last + 1), 0, level.flesh.last)
-                    stun(p, STUN_TICKS)
+                    strike(bloat, p, null, RandomFunction.random(level.flesh.first, level.flesh.last + 1), 0, level.flesh.last)
+                    stun(p, ticks(STUN_TICKS))
                     p.graphics(Graphics(STUNNED, 96))
                 }
             }
@@ -260,11 +258,11 @@ object Bloat {
         override fun clearUp() { falling.clear() }
 
         override fun seen(p: Player): Map<String, Any?> = linkedMapOf(
-            "it" to if (asleep >= 0) mapOf("is" to "asleep", "stompsIn" to (STOMP_TICK - asleep).coerceAtLeast(0), "wakesIn" to SLEEP_TICKS - asleep)
+            "it" to if (asleep >= 0) mapOf("is" to "asleep", "stompsIn" to ticks((STOMP_TICK - asleep).coerceAtLeast(0)), "wakesIn" to ticks(SLEEP_TICKS - asleep))
                 else mapOf("is" to if (running) "running" else "walking", "round" to if (way > 0) "counterclockwise" else "clockwise", "halfDamage" to true),
             "seesYou" to (started && asleep < 0 && inside(p.location) && sees(p.location)),
             "tank" to at(local(TANK.first, TANK.first)) + mapOf("size" to TANK.count(), "hides" to "whoever it is between"),
-            "fleshFalling" to falling.map { (tiles, tick) -> mapOf("ticks" to tick - GameWorld.ticks, "tiles" to tiles.map(::at)) })
+            "fleshFalling" to falling.map { (tiles, tick) -> mapOf("ticks" to ticks(tick - now), "tiles" to tiles.map(::at)) })
     }
 
     fun configure() {

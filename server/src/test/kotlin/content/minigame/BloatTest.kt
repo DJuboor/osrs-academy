@@ -6,8 +6,10 @@ import content.minigame.theatreofblood.Bloat
 import content.minigame.theatreofblood.Bloat.Fight
 import content.minigame.theatreofblood.Theatre
 import content.minigame.theatreofblood.Theatre.Mode
+import core.ServerConstants
 import core.api.getScenery
 import core.game.node.entity.combat.BattleState
+import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.entity.skill.Skills
@@ -98,6 +100,28 @@ class BloatTest {
         val hit = hits(p) { f.flesh(listOf(p.location)); go(Bloat.FLESH_TICKS + 1) }
         assertEquals(1, hit.size)
         assertTrue(hit[0] in 30..50 && p.locks.isMovementLocked)
+        assertFalse(f.bloat.behavior.canBeAttackedBy(f.bloat, p, CombatStyle.MELEE, false), "nor can they fight")
+        go(Bloat.STUN_TICKS + 1)
+        assertTrue(f.bloat.behavior.canBeAttackedBy(f.bloat, p, CombatStyle.MELEE, false))
+    }
+
+    /** On a world of 400 ms ticks its round, its flesh and its stun last as long as on one of 600. */
+    @Test fun aFasterWorldDoesNotHurryIt() {
+        val was = ServerConstants.TICK_MS
+        ServerConstants.TICK_MS = 400
+        try {
+            fighting("bloat-fast") { p, f ->
+                val from = f.step
+                repeat(30) { hide(p, f); go(1) }
+                assertEquals(Math.floorMod(from + 20 * f.way, Bloat.ROUND), f.step)
+                f.fallAsleep(); p.location = f.local(39, 39)
+                val early = hits(p) { f.flesh(listOf(p.location)); go(3) }
+                assertEquals(0, early.size, "three ticks here are two of its own")
+                assertEquals(1, hits(p) { go(2) }.size)
+                go(5); assertTrue(p.locks.isMovementLocked, "stunned for three seconds, not two")
+                go(4); assertFalse(p.locks.isMovementLocked)
+            }
+        } finally { ServerConstants.TICK_MS = was }
     }
 
     @Test fun itsDeathOpensBothBarriersAndThePassage() = fighting("bloat-death", Mode.ENTRY) { p, f ->

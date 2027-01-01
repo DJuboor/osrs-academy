@@ -1,6 +1,5 @@
 package content.minigame.theatreofblood
 
-import content.boss.BossHits
 import content.boss.hitpoints
 import content.boss.kalphiteking.KalphiteKing
 import content.boss.zulrah.Venom
@@ -344,7 +343,7 @@ object Verzik {
 
         private fun venomous(item: String) = Regex("\\((p|p\\+|p\\+\\+|kp)\\)$").containsMatchIn(item)
 
-        private fun hurt(p: Player, style: CombatStyle?, damage: Int, most: Int, delay: Int = 0, by: NPC = verzik) = BossHits.strike(by, p, style, damage, delay, most)
+        private fun hurt(p: Player, style: CombatStyle?, damage: Int, most: Int, delay: Int = 0, by: NPC = verzik) = strike(by, p, style, damage, delay, most)
 
         /** [p] thrown [tiles] away from [from], and stunned. */
         private fun knock(p: Player, from: Location, tiles: Int, ticks: Int) {
@@ -352,7 +351,7 @@ object Verzik {
             if (dx == 0 && dy == 0) dy = -1
             var to = p.location
             repeat(tiles) { val next = to.transform(dx, dy, 0); if (open(next)) to = next }
-            stun(p, ticks)
+            stun(p, ticks(ticks))
             p.animate(Animation(ANIM_KNOCKED, Priority.HIGH))
             if (to != p.location) forceMove(p, p.location, to, 0, 30, null, ANIM_KNOCKED)
         }
@@ -402,9 +401,9 @@ object Verzik {
             removeScenery(s.loc)
             val falling = make(COLLAPSING, centre.transform(-2, -2, 0))
             act(falling, ANIM_COLLAPSE)
-            runWorldTask(4) {
+            runWorldTask(ticks(4)) {
                 falling.clear()
-                if (!over) { val rubble = make(RUBBLE, centre.transform(-2, -2, 0)); act(rubble, ANIM_RUBBLE); runWorldTask(2) { rubble.clear() } }
+                if (!over) { val rubble = make(RUBBLE, centre.transform(-2, -2, 0)); act(rubble, ANIM_RUBBLE); runWorldTask(ticks(2)) { rubble.clear() } }
             }
         }
 
@@ -571,7 +570,7 @@ object Verzik {
                 playGlobalAudio(from, SOUND_VENOM)
                 Projectile.create(from, middle, VENOM, 40, 40, 0, 30, 10, 0).send()
                 verzik.impactHandler.manualHit(a.npc, most(RandomFunction.random(68, 76)), HitsplatType.POISON)
-                runWorldTask(3) { a.npc.clear() }
+                runWorldTask(ticks(3)) { a.npc.clear() }
             } else if (redsAt < 0 && clock - a.since >= 2) {
                 playGlobalAudio(from, SOUND_HEAL)
                 Projectile.create(from, middle, HEAL, 40, 40, 0, 30, 2, 0).send()
@@ -583,7 +582,7 @@ object Verzik {
             redsAt = clock
             nextAt = clock + REDS_REST
             act(verzik, ANIM_CALLS, Priority.VERY_HIGH)
-            danger("Matomenos: hurting her heals her for $REDS_HEAL ticks, and in $REDS_FEED each gives her all it has left", REDS_FEED)
+            danger("Matomenos: hurting her heals her for ${ticks(REDS_HEAL)} ticks, and in ${ticks(REDS_FEED)} each gives her all it has left", REDS_FEED)
             for (x in listOf(27, 35).take(fighters().size)) {
                 val at = local(x, 26)
                 val n = make(MATOMENOS, at)
@@ -602,7 +601,7 @@ object Verzik {
                 playGlobalAudio(r.npc.location, SOUND_HEAL)
                 Projectile.create(r.npc.location, middle, HEAL, 30, 40, 0, 30, 8, 0).send()
                 verzik.skills.heal(left)
-                runWorldTask(2) { r.npc.clear() }
+                runWorldTask(ticks(2)) { r.npc.clear() }
             }
             reds.clear()
         }
@@ -782,7 +781,7 @@ object Verzik {
             for (p in fighters()) if (p.location == at && !gone) {
                 if (w.held.add(p)) sendMessage(p, "You are caught in a web!")
                 p.walkingQueue.reset()
-                p.locks.lockMovement(2)
+                p.locks.lockMovement(ticks(2))
             }
             if (!gone && w.age < WEB_TICKS) return
             webs -= at
@@ -892,7 +891,7 @@ object Verzik {
             if (n !== verzik) return
             val bat = make(BAT, n.location.transform(2, 2, 0))
             act(bat, ANIM_BAT, Priority.VERY_HIGH)
-            runWorldTask(6) {
+            runWorldTask(ticks(6)) {
                 if (bat.isActive) bat.clear()
                 throne?.let { removeScenery(it) }
                 throne = null
@@ -917,22 +916,22 @@ object Verzik {
             fun who(q: Player?) = if (q === p) "you" else q?.username
             return linkedMapOf(
                 "phase" to when { !started -> "Talk-to Verzik Vitur to begin"; changing >= 0 -> "changing form: can't be hurt"; phase == 1 -> "1, on her throne"; phase == 2 -> "2, flying"; else -> "3, a spider" },
-                "nextAttackIn" to (nextAt - clock).takeIf { started && changing < 0 && doing == Doing.NOTHING && it >= 0 },
+                "nextAttackIn" to (nextAt - clock).takeIf { started && changing < 0 && doing == Doing.NOTHING && it >= 0 }?.let(::ticks),
                 "shield" to "all but the Dawnbringer's special attack do at most $CAP_MELEE by melee, $CAP_OTHER else".takeIf { started && phase == 1 },
                 "pillars" to pillars.filter { it.standing }.map { s -> at(s.npc.location) + mapOf("size" to 3, "hp" to s.npc.skills.lifepoints,
                     "hideAt" to (FLOOR_X.flatMap { x -> FLOOR_Y.map { y -> local(x, y) } }.filter { shelter(it) === s && open(it) }.minByOrNull { cheb(it, p.location) }?.let(::at))) }.takeIf { it.isNotEmpty() },
                 "sheltered" to (shelter(p.location) != null).takeIf { started && phase == 1 },
-                "urnbombs" to urns.map { (l, t) -> at(l) + mapOf("in" to t - clock) }.takeIf { it.isNotEmpty() },
+                "urnbombs" to urns.map { (l, t) -> at(l) + mapOf("in" to ticks(t - clock)) }.takeIf { it.isNotEmpty() },
                 "athanatos" to athanatos?.let { mapOf("index" to it.npc.index) + at(it.npc.location) + mapOf("hp" to it.npc.skills.lifepoints, "poisoned" to it.poisoned, "heals" to "Verzik, until hit with a poisoned weapon") },
-                "matomenos" to reds.map { mapOf("index" to it.npc.index) + at(it.npc.location) + mapOf("hp" to it.npc.skills.lifepoints, "feedsHerIn" to redsAt + REDS_FEED - clock) }.takeIf { it.isNotEmpty() },
+                "matomenos" to reds.map { mapOf("index" to it.npc.index) + at(it.npc.location) + mapOf("hp" to it.npc.skills.lifepoints, "feedsHerIn" to ticks(redsAt + REDS_FEED - clock)) }.takeIf { it.isNotEmpty() },
                 "hurtingHerHeals" to true.takeIf { phase == 2 && redsAt >= 0 && clock - redsAt <= REDS_HEAL },
-                "nylocas" to crabs.map { mapOf("index" to it.npc.index, "name" to it.npc.name) + at(it.npc.location) + mapOf("hp" to it.npc.skills.lifepoints, "hunts" to who(it.target), "burstsIn" to it.fuse.takeIf { f -> f > 0 }).filterValues { v -> v != null } }.takeIf { it.isNotEmpty() },
+                "nylocas" to crabs.map { mapOf("index" to it.npc.index, "name" to it.npc.name) + at(it.npc.location) + mapOf("hp" to it.npc.skills.lifepoints, "hunts" to who(it.target), "burstsIn" to it.fuse.takeIf { f -> f > 0 }?.let(::ticks)).filterValues { v -> v != null } }.takeIf { it.isNotEmpty() },
                 "chases" to who(tank).takeIf { phase == 3 },
                 "enraged" to true.takeIf { enraged },
                 "special" to when { phase != 3 -> null; doing == Doing.NOTHING -> mapOf("next" to next().label, "afterAttacks" to AUTOS - autos)
-                    doing == Doing.POOLS -> mapOf("now" to Special.POOLS.label, "in" to POOLS_BLAST - (clock - since), "pools" to pools.map(::at)); else -> mapOf("now" to Special.WEBS.label) },
-                "webs" to webs.map { (l, w) -> mapOf("index" to w.npc.index) + at(l) + mapOf("goneIn" to WEB_TICKS - w.age, "holds" to w.held.map { it.username }) }.takeIf { it.isNotEmpty() },
-                "greenBall" to ball?.let { (q, t) -> mapOf("at" to who(q), "in" to t - clock, "passIt" to "another player within two tiles of them") },
+                    doing == Doing.POOLS -> mapOf("now" to Special.POOLS.label, "in" to ticks(POOLS_BLAST - (clock - since)), "pools" to pools.map(::at)); else -> mapOf("now" to Special.WEBS.label) },
+                "webs" to webs.map { (l, w) -> mapOf("index" to w.npc.index) + at(l) + mapOf("goneIn" to ticks(WEB_TICKS - w.age), "holds" to w.held.map { it.username }) }.takeIf { it.isNotEmpty() },
+                "greenBall" to ball?.let { (q, t) -> mapOf("at" to who(q), "in" to ticks(t - clock), "passIt" to "another player within two tiles of them") },
                 "tornado" to tornadoes.firstOrNull { it.owner === p }?.npc?.let { at(it.location) + mapOf("follows" to "you", "touch" to "half your hitpoints, and heals her thrice that") })
         }
     }

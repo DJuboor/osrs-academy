@@ -116,7 +116,7 @@ object Drops {
      * A minigame's own monster: the source game gave it no drop at all (no table here either; the game's points or chest
      * are the reward), so no kill coins: Pest Control's pests, portals and knight, the Penance, Soul Wars' avatars and
      * creatures, the Fight Caves' and the Inferno's waves, the Barrows and Rise of the Six brothers, Kolodion, Pyramid
-     * Plunder's mummy and swarm, Vinesweeper's rabbits and the jungle cleanup's own threats. Castle Wars' and Soul Wars'
+     * Plunder's mummy and swarm, Vinesweeper's rabbits, the jungle cleanup's own threats and all in the Theatre of Blood. Castle Wars' and Soul Wars'
      * barricades drop nothing at all.
      */
     private fun minigameMonster(npc: core.game.node.entity.npc.NPC): Boolean =
@@ -127,7 +127,7 @@ object Drops {
             || npc is content.area.tzhaar.TzhaarFightCaveNPC || npc.id in content.minigame.inferno.Inferno.NIB..content.minigame.inferno.Inferno.SUPPORT
             || npc is content.minigame.barrows.BarrowBrother || npc.id in content.minigame.riseofthesix.RiseOfTheSix.BROTHERS
             || npc is content.minigame.magearena.KolodionNPC || npc is content.minigame.pyramidplunder.PyramidPlunderNPC
-            || npc is content.minigame.vinesweeper.VinesweeperNPC
+            || npc is content.minigame.vinesweeper.VinesweeperNPC || npc.id in content.minigame.theatreofblood.Theatre.CREATURES
             || npc.getAttribute(content.minigame.tbwcleanup.TbwThreats.ATTR_SPAWNED, false)
 
     /** [item], with a coin stack scaled by [coinMultiplier]. */

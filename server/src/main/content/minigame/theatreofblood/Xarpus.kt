@@ -1,6 +1,5 @@
 package content.minigame.theatreofblood
 
-import content.boss.BossHits
 import content.boss.hitpoints
 import content.boss.kalphiteking.KalphiteKing
 import content.minigame.theatreofblood.Theatre.Mode
@@ -282,20 +281,20 @@ object Xarpus {
         fun lands(at: Location) {
             sendGraphics(Graphics(SPLASH), at)
             playGlobalAudio(at, SOUND_ACID)
-            for (p in fighters()) if (max(abs(p.location.x - at.x), abs(p.location.y - at.y)) <= 1) BossHits.strike(xarpus, p, null, roll(level.splash), 0, stronger(level.splash.last), HitsplatType.POISON)
+            for (p in fighters()) if (max(abs(p.location.x - at.x), abs(p.location.y - at.y)) <= 1) strike(xarpus, p, null, roll(level.splash), 0, stronger(level.splash.last), HitsplatType.POISON)
             if (at !in acid) acid[at] = addScenery(ACID, at, Quarter.values().first { it.has(at.x - middle.x, at.y - middle.y) }.acid, KIND)
         }
 
         /** The acid lying about, on whoever stood on it or ran over it. */
         private fun burn() {
             if (acid.isEmpty()) return
-            for (p in fighters()) for (t in trod(p)) if (t in acid) BossHits.strike(xarpus, p, null, roll(level.acid), 0, stronger(level.acid.last), HitsplatType.POISON)
+            for (p in fighters()) for (t in trod(p)) if (t in acid) strike(xarpus, p, null, roll(level.acid), 0, stronger(level.acid.last), HitsplatType.POISON)
         }
 
         private fun foul() {
             for (p in fighters()) if (stood[p]?.let(::under) == true) {
                 Projectile.create(middle, stood.getValue(p), DROPPING, 40, 24, 0, 20, 0, 0).send()
-                for (d in level.droppings) BossHits.strike(xarpus, p, null, RandomFunction.random(d.first, d.last + 1), 1, d.last)
+                for (d in level.droppings) strike(xarpus, p, null, RandomFunction.random(d.first, d.last + 1), 1, d.last)
             }
         }
 
@@ -324,7 +323,7 @@ object Xarpus {
             Projectile.create(xarpus, p, SPIT, 90, 20, 0, ticks * 25, 16, 64).send()
             playAudio(p, SOUND_ANSWER)
             p.graphics(Graphics(SPLASH, 80))
-            repeat(if (state.secondaryHit > 0) 2 else 1) { BossHits.strike(xarpus, p, null, roll(level.answer), ticks, stronger(level.answer.last), HitsplatType.POISON) }
+            repeat(if (state.secondaryHit > 0) 2 else 1) { strike(xarpus, p, null, roll(level.answer), ticks, stronger(level.answer.last), HitsplatType.POISON) }
         }
 
         override fun attackable(n: NPC, attacker: Entity, style: CombatStyle) = flying && super.attackable(n, attacker, style)
@@ -339,7 +338,7 @@ object Xarpus {
             if (n !== xarpus) return
             val last = make(DEAD, n.location)
             act(last, ANIM_DEAD, Priority.VERY_HIGH)
-            runWorldTask(3) { if (last.isActive) last.clear() }
+            runWorldTask(ticks(3)) { if (last.isActive) last.clear() }
         }
 
         override fun clearUp() {
@@ -351,10 +350,10 @@ object Xarpus {
 
         override fun seen(p: Player): Map<String, Any?> = linkedMapOf(
             "phase" to when { !started -> null; !flying -> "feeding: stand on each exhumed as it rises"; screeched > 0 -> "staring"; else -> "spitting" },
-            "exhumed" to exhumed.map { e -> at(e.tile) + mapOf("goneIn" to EXHUMED_TICKS - e.age, "covered" to fighters().any { it.location == e.tile }) }.takeIf { !flying },
+            "exhumed" to exhumed.map { e -> at(e.tile) + mapOf("goneIn" to ticks(EXHUMED_TICKS - e.age), "covered" to fighters().any { it.location == e.tile }) }.takeIf { !flying },
             "stronger" to if (orbs > 0) "${stronger(100) - 100}%" else null,
-            "spitsAt" to aimed?.takeIf { flying && screeched == 0 }?.let { (q, at) -> mapOf("whom" to if (q === p) "you" else q.username, "in" to spitIn) + at(at) },
-            "stares" to stare?.let { mapOf("at" to it.label, "changesIn" to STARE_TICKS - (clock - screeched) % STARE_TICKS, "answers" to "every attack made from there") },
+            "spitsAt" to aimed?.takeIf { flying && screeched == 0 }?.let { (q, at) -> mapOf("whom" to if (q === p) "you" else q.username, "in" to ticks(spitIn)) + at(at) },
+            "stares" to stare?.let { mapOf("at" to it.label, "changesIn" to ticks(STARE_TICKS - (clock - screeched) % STARE_TICKS), "answers" to "every attack made from there") },
             "acid" to acid.keys.map(::at).takeIf { it.isNotEmpty() })
     }
 

@@ -1,6 +1,5 @@
 package content.minigame.theatreofblood
 
-import content.boss.BossHits
 import content.boss.hitpoints
 import content.boss.kalphiteking.KalphiteKing
 import content.minigame.theatreofblood.Theatre.Mode
@@ -21,7 +20,6 @@ import core.game.system.config.NPCConfigParser
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
-import platform.scaling.Scaling
 
 /**
  * The Nylocas, the third room of the Theatre of Blood ([Theatre]): [WAVES], and then their king, Nylocas Vasilias.
@@ -165,7 +163,7 @@ object Nylocas {
     /** A support: what gnaws at it, and the loc it is seen as. */
     class Support(val corner: Corner, val npc: NPC, var loc: Scenery) { var standing = true }
 
-    class Nylo(val npc: NPC, val chain: List<Style>, val big: Boolean, val hunts: Boolean) {
+    class Nylo(val npc: NPC, val chain: List<Style>, val big: Boolean, var hunts: Boolean) {
         var age = 0
         var wait = 0
         /** The support it goes for, and where it stands at it. */
@@ -259,10 +257,11 @@ object Nylocas {
         private fun levels(n: Nylo) = (if (n.big) level.big else level.small).let { levels(n.npc, it.attack, it.strength, it.defence, it.magic, it.range, bonuses(it)) }
         private fun bonuses(k: Kind) = IntArray(15).also { it[3] = k.magicBonus }
 
-        /** [n] to [to], or with that one down to another, at its side with the most room. */
+        /** [n] to [to], or with that one down to another, at its side with the most room; with none left, after the team. */
         private fun assign(n: Nylo, to: Support) {
             val s = if (to.standing) to else supports.filter { it.standing }.randomOrNull()
             n.support = s
+            if (s == null) n.hunts = true
             n.spot = s?.let { if (n.big) it.corner.big else it.corner.small }?.minByOrNull { spot -> nylos.count { it !== n && it.spot == spot } }
         }
 
@@ -326,7 +325,7 @@ object Nylocas {
             val all = supports.none { it.standing }
             for (p in fighters()) {
                 sendMessage(p, if (all) "<col=c03030>The last support has collapsed, and the roof with it!</col>" else "<col=c03030>A support has collapsed!</col>")
-                BossHits.strike(vasilias, p, null, if (all) p.skills.lifepoints else RandomFunction.random(level.fall.first, level.fall.last + 1), 1, level.fall.last)
+                strike(vasilias, p, null, if (all) p.skills.lifepoints else RandomFunction.random(level.fall.first, level.fall.last + 1), 1, level.fall.last)
             }
         }
 
@@ -351,7 +350,7 @@ object Nylocas {
                 Projectile.create(n, p, shot, 30, 30, 20, 30 + delay * 30, 10, 32).send()
             }
             val rolled = rolled(n, p, style.combat, most)
-            BossHits.strike(n, p, style.combat, if (prays(p, style.combat)) prayed(rolled) else rolled, delay, most)
+            strike(n, p, style.combat, if (prays(p, style.combat)) prayed(rolled) else rolled, delay, most)
         }
 
         /** It bursts on whoever is within [BURST_REACH] tiles; a big one a moment before it is gone. */
@@ -359,7 +358,7 @@ object Nylocas {
             val since = n.age - if (n.big) BIG_LIFE else SMALL_LIFE
             if (since == 0) {
                 val most = if (n.big) level.bigBurst else level.smallBurst
-                for (p in fighters()) if (gap(n.npc, p.location) <= BURST_REACH) BossHits.strike(n.npc, p, null, RandomFunction.random(1, most + 1), 0, most)
+                for (p in fighters()) if (gap(n.npc, p.location) <= BURST_REACH) strike(n.npc, p, null, RandomFunction.random(1, most + 1), 0, most)
                 if (n.big) act(n.npc, n.style.burst, Priority.VERY_HIGH) else {
                     sound(n.npc.location, n.style.burst)
                     sendGraphics(Graphics(n.style.burstLeft), n.npc.location)
@@ -387,9 +386,8 @@ object Nylocas {
             vasilias.properties.defenceAnimation = null
             healthy(vasilias, level.vasilias.hitpoints)
             act(vasilias, ANIM_LANDING, Priority.VERY_HIGH)
-            val lands = Scaling.realTicks(LANDING_TICKS) // as long as clients show it
-            danger("Nylocas Vasilias lands: hurt by melee first", lands)
-            later(lands) {
+            danger("Nylocas Vasilias lands: hurt by melee first", LANDING_TICKS)
+            later(LANDING_TICKS) {
                 take(Style.MELEE)
                 level.vasilias.let { levels(vasilias, it.attack, it.strength, it.defence, it.magic, it.range, bonuses(it)) }
                 turnsIn = level.turns - 1
@@ -435,7 +433,7 @@ object Nylocas {
             if (style == null || style == form?.combat || hit <= 0) return hit
             vasilias.skills.heal(hit)
             val back = if (mode == Mode.ENTRY) hit.coerceAtMost(level.vasilias.most) else hit
-            (state.attacker as? Player ?: (state.attacker as? content.skill.summoning.Familiar)?.owner)?.let { BossHits.strike(vasilias, it, null, back, 0, back) }
+            (state.attacker as? Player ?: (state.attacker as? content.skill.summoning.Familiar)?.owner)?.let { strike(vasilias, it, null, back, 0, back) }
             return 0
         }
 
@@ -462,8 +460,8 @@ object Nylocas {
             "supports" to supports.map { s -> mapOf("corner" to s.corner.name) + at(s.npc.location) + (if (s.standing) mapOf("hp" to s.npc.skills.lifepoints, "maxHp" to s.npc.skills.maximumLifepoints) else mapOf("down" to true)) },
             "nylocas" to nylos.filter { it.npc.skills.lifepoints > 0 }.map { n -> mapOf("index" to n.npc.index, "name" to n.npc.name, "hurtBy" to n.style.label,
                 "becomes" to n.chain.drop(1).takeIf { it.isNotEmpty() && n.age < CHANGES_AT + CHANGE_HELD }?.last()?.label, "size" to if (n.big) 2 else 1) + at(n.npc.location) + mapOf("hp" to n.npc.skills.lifepoints,
-                "goesFor" to if (n.hunts) (if (n.target === p) "you" else n.target?.username ?: "the team") else "the ${n.support?.corner?.name} support", "burstsIn" to ((if (n.big) BIG_LIFE else SMALL_LIFE) - n.age).coerceAtLeast(0)).filterValues { it != null } },
-            "vasilias" to form?.let { mapOf("hurtBy" to it.label, "attacksWith" to it.label, "changesIn" to turnsIn, "wrongStyle" to "comes back to you and heals him", "goesFor" to if (target === p) "you" else target?.username) })
+                "goesFor" to if (n.hunts) (if (n.target === p) "you" else n.target?.username ?: "the team") else "the ${n.support?.corner?.name} support", "burstsIn" to ticks(((if (n.big) BIG_LIFE else SMALL_LIFE) - n.age).coerceAtLeast(0))).filterValues { it != null } },
+            "vasilias" to form?.let { mapOf("hurtBy" to it.label, "attacksWith" to it.label, "changesIn" to ticks(turnsIn), "wrongStyle" to "comes back to you and heals him", "goesFor" to if (target === p) "you" else target?.username) })
     }
 
     fun configure() {

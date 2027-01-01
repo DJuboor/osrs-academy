@@ -11,7 +11,7 @@ The '''Theatre of Blood''' is a raid for one to five players under Ver Sinhaza, 
 
 Whoever falls waits behind the barrier until the others have won. Deaths in the Theatre are safe. When a boss falls, everyone's hitpoints, prayer, run energy and special attack energy are restored, and an arrow stands over the way on.
 
-A boss's hitpoints below are for players who attack at 2009's speed. Where players attack faster it has as many times more.
+A boss's hitpoints below are for players who attack at 2009's speed. Where players attack faster it has as many times more. The fights themselves go at the same pace in every world, however long its ticks.
 
 == The Maiden of Sugadinti ==
 {{World|team_boss_hitpoints|3500}} hitpoints. She never leaves her pool.
@@ -23,7 +23,7 @@ A boss's hitpoints below are for players who attack at 2009's speed. Where playe
 {{World|team_boss_hitpoints|2000}} hitpoints. It walks round the tank in the middle of the room.
 * While it moves its '''flies''' hurt everyone it can see. Keep the tank between you and it.
 * It takes half damage until it '''falls asleep'''. Attack it then, and get out of its sight before it wakes and stomps.
-* '''Flesh''' falls from the ceiling once it is hurt: stay off the shadows.
+* '''Flesh''' falls from the ceiling once it is hurt: stay off the shadows. Whoever it hits is stunned for three seconds, and can neither move nor attack.
 * It is undead, so the salve amulet works on it.
 
 After it a '''chest''' by the way out has supplies: see below.
