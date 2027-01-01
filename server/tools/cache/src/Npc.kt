@@ -60,6 +60,14 @@ object Npc {
         return out.toByteArray()
     }
 
+    /** [data] with the render animation [bas] (opcode 127) added, all else as it was; null when it has that one already. */
+    fun withStance(id: Int, data: ByteArray, bas: Int): ByteArray? {
+        val own = ops(id, data).firstOrNull { it.first == 127 }?.second?.let { ((it[0].toInt() and 0xff) shl 8) or (it[1].toInt() and 0xff) }
+        if (own == bas) return null
+        check(own == null) { "npc $id: has BAS $own of its own" }
+        return data.copyOf(data.size - 1) + byteArrayOf(127, (bas ushr 8).toByte(), bas.toByte(), 0)
+    }
+
     private fun ops(id: Int, data: ByteArray): List<Pair<Int, ByteArray>> {
         val buf = ByteBuffer.wrap(data)
         val ops = mutableListOf<Pair<Int, ByteArray>>()

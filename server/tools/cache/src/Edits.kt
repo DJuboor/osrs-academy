@@ -791,6 +791,17 @@ val NPC_EDITS = listOf(
     NpcEdit(ids = listOf(8273, 8274, 1597, 1598, 7780, 8275), option = "Assignment"),
 )
 
+/**
+ * The way some people stand and walk (opcode 127, a BAS), by NPC id: 530 keeps it on the shell that shows them (8271, 8276
+ * and 8460, 7710), and placed by themselves, as the spawns have them, they had none and slid about in one pose. The shells
+ * can't be placed instead: 8271 and 7710 hide their man at stages the quests need him.
+ */
+val NPC_STANCES = mapOf(
+    400 to 4,    // Radimus Erkle
+    669 to 108,  // Hazelmere: the gnomes' own
+    7672 to 721, // Flaygian Screwte
+)
+
 /** [NPC_EDITS] for the npcs the 575 and 601 ports add, applied as the port writes them: the Smuggler's Bind (2013's Bound items setup, content.minigame.dungeoneering.BindSetup). */
 val PORTED_NPC_EDITS get() = listOf(NpcEdit(ids = listOf(11515), option = "Bind"))
 

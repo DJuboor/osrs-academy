@@ -30,7 +30,7 @@ const val BASES = 1
 const val SEQS = 20
 
 /**
- * Applies [EDITS], [LOC_LOOKS], [NEW_LOCS], [POH_LOCS], [STYLE_LOCS], [STYLE_TEMPLATES], [NPC_EDITS], [NEW_NPCS], [NEW_MODELS], [NEW_OBJS], [NEW_SEQS], [NEW_ANIMS] [LOC_REMOVALS], [LOC_ADDITIONS] (their map icons on the world map too) and [GUIDE_ROWS] to the cache in place: `cache-edit [--dry-run] [cache dir]` (default server/data/cache).
+ * Applies [EDITS], [LOC_LOOKS], [NEW_LOCS], [POH_LOCS], [STYLE_LOCS], [STYLE_TEMPLATES], [NPC_EDITS], [NPC_STANCES], [NEW_NPCS], [NEW_MODELS], [NEW_OBJS], [NEW_SEQS], [NEW_ANIMS] [LOC_REMOVALS], [LOC_ADDITIONS] (their map icons on the world map too) and [GUIDE_ROWS] to the cache in place: `cache-edit [--dry-run] [cache dir]` (default server/data/cache).
  * Prints each loc's options before and after; without --dry-run it rewrites the changed groups, and OpenRS2 bumps
  * their versions and CRCs and the archive's reference table, so clients redownload exactly those groups. A loc
  * already in its edited state, or a new obj already added and unchanged in [NEW_OBJS], is left
@@ -208,6 +208,12 @@ fun main(args: Array<String>) {
             check(check.options == after && check.rest() == npc.rest()) { "npc $id: re-encoding changed more than its options" }
             changedNpcs[id] = bytes
             println("npc $id ${npc.name}: ${npc.options} -> $after")
+        }
+
+        for ((id, bas) in NPC_STANCES) {
+            val before = changedNpcs[id] ?: cache.read(NPCS, id ushr 7, id and 0x7f).bytes()
+            changedNpcs[id] = Npc.withStance(id, before, bas) ?: continue
+            println("npc $id ${Npc.decode(id, before).name}: stands and walks as BAS $bas")
         }
 
         // New NPCs go on the end of the archive as new objs do (the server counts NPCs as (last group) x 128 + (its last

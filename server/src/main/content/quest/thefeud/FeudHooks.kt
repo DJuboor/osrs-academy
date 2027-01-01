@@ -160,13 +160,14 @@ object FeudHooks {
             "s24.b538", "s25.b554" -> removeItem(p, F.RECEIPT)
             "s38.a696" -> {
                 val mark = getAttribute<NPC?>(p, "feud:pocket", null) ?: n
+                playAudio(p, 519, 20) // human_hit_2, as the punch lands
                 animate(mark, 422)
                 p.impactHandler.manualHit(mark, 2, ImpactHandler.HitsplatType.NORMAL)
                 stun(p, 8)
             }
             "s47.b838" -> addItemOrDrop(p, F.OAK_BLACKJACK)
             "s50.b881", "s52.b896", "s55.b940" -> addItemOrDrop(p, F.KEYS)
-            "s53.b927" -> { animate(p, 7272); F.setStage(p, F.COAST_CLEAR) }
+            "s53.b927" -> { animate(p, 1897); F.setStage(p, F.COAST_CLEAR) }
             "s58.a968" -> addItem(p, F.NOTE_NUMBERS)
             "s59.a976" -> addItem(p, F.NOTE_FIB)
             "s60.a981" -> runTask(p, 1) { FeudListeners.openSafe(p) }

@@ -20,6 +20,7 @@ import core.game.world.GameWorld
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.path.Pathfinder
+import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
 import org.rs09.consts.Items
 
@@ -40,7 +41,8 @@ class FeudListeners : InteractionListener {
             removeItem(player, used.asItem())
             setVarbit(player, F.VB_USED_SAUCE, 1, true)
             sendMessage(player, "You pour the red hot sauce over the camels' feed.") // not in the transcript
-            GameWorld.Pulser.submit(object : Pulse(4) {
+            pourSauce(player)
+            GameWorld.Pulser.submit(object : Pulse(SAUCE_TICKS) {
                 var dung: Scenery? = null
                 override fun pulse(): Boolean {
                     if (dung == null) {
@@ -55,10 +57,41 @@ class FeudListeners : InteractionListener {
             })
             return true
         }
+        /** Ticks from the sauce in the trough to the dung, as on a live OSRS recording. */
+        const val SAUCE_TICKS = 26
+        private const val CAMEL = 1873
+        private val CAMEL_EATS_AT: Location = Location.create(3342, 2962, 0)
+        private val TROUGH_AT: Location = Location.create(3342, 2960, 0)
+
+        /** The sauce goes in (feud_hot_sauce_poisoning), and a camel comes to the trough and eats (camel_eats_from_trough). */
+        @JvmStatic fun pourSauce(player: Player) {
+            animate(player, 1895)
+            var ticks = 0
+            submitWorldPulse(object : Pulse(1) { // the nearest camel each tick, as one can stand in another's way
+                override fun pulse(): Boolean {
+                    if (++ticks > SAUCE_TICKS / 2) return true
+                    val camel = findLocalNPCs(CAMEL_EATS_AT, 8).filter { it.id == CAMEL }.minByOrNull { it.location.getDistance(CAMEL_EATS_AT) } ?: return true
+                    val near = kotlin.math.abs(camel.location.x - CAMEL_EATS_AT.x) <= 1 && kotlin.math.abs(camel.location.y - CAMEL_EATS_AT.y) <= 1
+                    if (camel.location != CAMEL_EATS_AT && !(near && ticks >= 8)) { // two camels can block each other beside the trough
+                        if (!camel.walkingQueue.isMoving) forceWalk(camel, CAMEL_EATS_AT, "smart")
+                        return false
+                    }
+                    stopWalk(camel)
+                    lock(camel, 2) // it stays
+                    if (ticks < 5) return false
+                    lock(camel, 7) // the animation is 184 cycles
+                    face(camel, TROUGH_AT)
+                    animate(camel, 1896)
+                    return true
+                }
+            })
+        }
+
         const val ATTR_SAFE_RESULT = "feud:safe"
         private const val ATTR_SAFE_DIGITS = "feud:safe-digits"
         private const val ATTR_KO_BY = "feud:ko-by"
         private const val ATTR_KO_UNTIL = "feud:ko-until"
+        private const val ATTR_CHARMED_UNTIL = "feud:charmed-until"
         private const val ATTR_KO_PICKS = "feud:ko-picks"
         const val ATTR_LURED_BY = "feud:lured-by"
         const val ATTR_LURED_UNTIL = "feud:lured-until"
@@ -66,6 +99,17 @@ class FeudListeners : InteractionListener {
         private const val LURE_TICKS = 25
         const val SAFE_IFACE = 330
         const val NOTE_IFACE = 331
+        // Jagex's own names: cudgel, drips, snakehiss
+        const val CUDGEL = 1842
+        const val DRIPS = 1843
+        const val SNAKE_HISS = 1847
+        private const val PICK = 2581
+        /** What each villager says as they come round; a bandit or a thug, "Arghh my head." */
+        private val WAKES = mapOf(1890 to "My head hurts.", 1894 to "Ow, my poor head.", 1898 to "Ouch, my head.")
+        private const val CHARM_JINGLE = 176
+        private const val CHARM_TICKS = 10
+        private const val CAUGHT_TICKS = 3
+        private const val SNAKE_RESPAWN = 30
         val COMBINATION = listOf(1, 1, 2, 3, 5, 8)
 
         private const val CACTUS = 6277
@@ -180,7 +224,8 @@ class FeudListeners : InteractionListener {
             }
             if (!removeItem(player, used.asItem())) return@onUseWith true
             setVarbit(player, F.VB_BEERS, beers + 1, true)
-            FeudHooks.play(player, listOf("s10", "s12", "s14")[beers], with as NPC)
+            animate(with as NPC, 1327) // he drinks it
+            FeudHooks.play(player, listOf("s10", "s12", "s14")[beers], with)
             return@onUseWith true
         }
         onUseAnyWith(IntType.NPC, FeudHooks.DRUNKEN_ALI) { player, _, with ->
@@ -252,21 +297,13 @@ class FeudListeners : InteractionListener {
 
         // ---- Snake, dung, poison
         onUseWith(IntType.NPC, F.SNAKE_CHARM, DESERT_SNAKE) { player, _, with ->
-            if (F.stage(player) != F.TRAITOR_FOUND || !inInventory(player, F.SNAKE_BASKET)) {
-                sendMessage(player, "Nothing interesting happens.")
-                return@onUseWith true
-            }
-            animate(player, 1877)
-            val charmed = RandomFunction.roll(2) // not in any source: half the attempts, as the transcript has a failure
-            setAttribute(player, FeudHooks.ATTR_CHARMED, charmed)
-            if (charmed && removeItem(player, F.SNAKE_BASKET)) addItem(player, F.SNAKE_BASKET_FULL)
-            FeudHooks.play(player, "s73", with as NPC)
+            charmSnake(player, with as NPC)
             return@onUseWith true
         }
         // the snake charm's Play belongs to Ratcatchers (its flute window)
         // the camels' troughs, the dung and the bucket belong to My Arm's Big Adventure (UgthankiDungListener), which asks hotSauce() first
-        onUseWith(IntType.SCENERY, F.POISON_ITEM, POISON_TABLE) { player, _, _ ->
-            if (F.stage(player) == F.POISON) FeudHooks.play(player, "s79", NPC(FeudHooks.BARMAN))
+        onUseWith(IntType.SCENERY, F.POISON_ITEM, POISON_TABLE) { player, _, with ->
+            if (F.stage(player) == F.POISON) pourPoison(player, with as Scenery)
             else sendMessage(player, "Nothing interesting happens.")
             return@onUseWith true
         }
@@ -294,6 +331,78 @@ class FeudListeners : InteractionListener {
         }
     }
 
+    /** The vial goes into the beer, which bubbles (feud_poisoning_beer, green_beer_glows) and stays green (green_beer_ready). */
+    private fun pourPoison(p: Player, table: Scenery) {
+        face(p, table.location)
+        lock(p, 4)
+        animate(p, 1894)
+        animateScenery(p, table, 1876)
+        playAudio(p, DRIPS)
+        runWorldTask(4) {
+            if (p.isActive && F.stage(p) == F.POISON) {
+                animateScenery(p, table, 1875)
+                FeudHooks.play(p, "s79", NPC(FeudHooks.BARMAN))
+            }
+        }
+    }
+
+    /**
+     * The snake charm played to a desert snake. Ticks, animations and the jingle as on live OSRS recordings: a snake that
+     * won't have it is held a moment and the box says so; else the player plays, the snake dances, and it goes into the basket
+     * (or, with no basket, turns on the player). The odds are the wiki's chart from Jagex: 100 to 230 in 256, by Agility level.
+     */
+    private fun charmSnake(p: Player, snake: NPC) {
+        val basket = inInventory(p, F.SNAKE_BASKET)
+        if (basket && F.stage(p) != F.TRAITOR_FOUND) { sendMessage(p, "Nothing interesting happens."); return }
+        if (p.inCombat() || snake.inCombat() || getWorldTicks() < getAttribute(snake, ATTR_CHARMED_UNTIL, 0)) { sendMessage(p, "You can't do that right now."); return } // not in any source
+        fun hold(ticks: Int) {
+            stopWalk(snake)
+            lock(snake, ticks)
+            setAttribute(snake, ATTR_CHARMED_UNTIL, getWorldTicks() + ticks)
+            lock(p, ticks)
+        }
+        face(p, snake.location)
+        face(snake, p.location)
+        if (basket && RandomFunction.randomDouble(100.0) >= RandomFunction.getSkillSuccessChance(100.0, 230.0, getDynLevel(p, Skills.AGILITY))) {
+            hold(2)
+            runWorldTask(2) {
+                if (!p.isActive) return@runWorldTask
+                setAttribute(p, FeudHooks.ATTR_CHARMED, false)
+                FeudHooks.play(p, "s73", snake)
+            }
+            return
+        }
+        hold(CHARM_TICKS + CAUGHT_TICKS)
+        animate(p, 1878) // charming_loop
+        snake.graphics(Graphics(349)) // snake_zeds
+        animate(snake, 1900) // snake_charmed
+        playJingle(p, CHARM_JINGLE)
+        runWorldTask(CHARM_TICKS) {
+            if (!snake.isActive) return@runWorldTask
+            if (!p.isActive || !inInventory(p, F.SNAKE_BASKET)) {
+                animate(snake, -1)
+                snake.unlock()
+                if (!p.isActive) return@runWorldTask
+                animate(p, -1)
+                p.unlock()
+                sendMessage(p, "You have nowhere to put the snake.")
+                playAudio(p, SNAKE_HISS)
+                snake.attack(p)
+                return@runWorldTask
+            }
+            animate(snake, 1901) // snake_outof_charm
+            animate(p, -1)
+        }
+        if (basket) runWorldTask(CHARM_TICKS + CAUGHT_TICKS) {
+            if (!p.isActive || !snake.isActive || !removeItem(p, F.SNAKE_BASKET)) return@runWorldTask
+            addItem(p, F.SNAKE_BASKET_FULL)
+            animate(p, 895)
+            snake.respawnTick = getWorldTicks() + SNAKE_RESPAWN // in the basket: another comes
+            setAttribute(p, FeudHooks.ATTR_CHARMED, true)
+            FeudHooks.play(p, "s73", snake)
+        }
+    }
+
     private fun lure(p: Player, npc: NPC) {
         if (p.inCombat() || npc.inCombat()) {
             sendMessage(p, "You can't do that during combat.")
@@ -316,13 +425,15 @@ class FeudListeners : InteractionListener {
             !F.mayBlackjack(p) -> { sendMessage(p, "You don't know how to use a blackjack like that yet."); return }
             F.BLACKJACKS.none { inEquipment(p, it) } -> { sendMessage(p, "You need to wield a blackjack to do that."); return }
             p.inCombat() || npc.inCombat() -> { sendMessage(p, "You can't knock-out the $name during combat."); return }
+            getWorldTicks() < getAttribute(npc, ATTR_KO_UNTIL, 0) -> { sendMessage(p, "I can't do that. They're unconscious."); return }
         }
         if (watched(p, npc, npc.location)) {
             sendMessage(p, "Perhaps I shouldn't do this here, I think another $name will see me.")
             return
         }
         face(p, npc)
-        animate(p, p.properties.attackAnimation)
+        animate(p, 401) // human_blunt_pound
+        playAudioNearby(p, CUDGEL)
         // 31% at level 1 rising evenly to 94% at 99, whatever the blackjack or the mark (Mod Ash, 2015)
         val level = getDynLevel(p, Skills.THIEVING).coerceIn(1, 99)
         val chance = 0.31 + (0.94 - 0.31) * (level - 1) / 98.0
@@ -333,13 +444,20 @@ class FeudListeners : InteractionListener {
             setAttribute(npc, ATTR_KO_PICKS, 2)
             stopWalk(npc)
             lock(npc, out)
-            animate(npc, 838)
             rewardXP(p, Skills.THIEVING, 10.0)
             sendMessage(p, "You smack the $name over the head and render them unconscious.")
+            val wakes = WAKES[npc.getShownNPC(p).id] ?: "Arghh my head."
+            runWorldTask(1) { if (npc.isActive) { animate(npc, 838); sendChat(npc, "Zzzzzz") } }
+            runWorldTask(out) {
+                if (!npc.isActive || npc.skills.lifepoints <= 0) return@runWorldTask
+                animate(npc, 808)
+                sendChat(npc, wakes)
+            }
             if (npc.getShownNPC(p).id in FeudHooks.VILLAGERS && F.stage(p) in F.PICKED..F.LURED) F.setStage(p, F.KNOCKED_OUT)
         } else {
             sendMessage(p, "Your blow only glances off the $name's head.")
-            npc.attack(p)
+            sendChat(npc, "I'll kill you for that!")
+            runWorldTask(1) { if (npc.isActive && p.isActive && npc.skills.lifepoints > 0) npc.attack(p) }
         }
     }
 
@@ -351,6 +469,7 @@ class FeudListeners : InteractionListener {
         }
         setAttribute(npc, ATTR_KO_PICKS, getAttribute(npc, ATTR_KO_PICKS, 0) - 1)
         animate(p, 827)
+        playAudioNearby(p, PICK)
         loot.first.forEach { addItemOrDrop(p, it.id, it.amount) }
         rewardXP(p, Skills.THIEVING, loot.second)
         sendMessage(p, "You pick the ${npc.getShownNPC(p).name.lowercase()}'s pocket.")
@@ -367,6 +486,7 @@ class FeudListeners : InteractionListener {
         val distracted = getWorldTicks() < getAttribute(npc, FeudHooks.ATTR_DISTRACTED, 0)
         if (stage == F.DISTRACTED && distracted) {
             animate(p, 881)
+            playAudioNearby(p, PICK)
             platform.market.CoinFlow.pay(p, "quests", RandomFunction.random(5, 25))
             sendMessage(p, "You pick the villager's pocket.")
             removeAttribute(npc, FeudHooks.ATTR_DISTRACTED)
@@ -379,6 +499,7 @@ class FeudListeners : InteractionListener {
             animate(p, 881)
             val level = getDynLevel(p, Skills.THIEVING)
             if (RandomFunction.random(100) < 40 + level / 2) {
+                playAudioNearby(p, PICK)
                 villagerPurse().forEach { addItemOrDrop(p, it.id, it.amount) }
                 rewardXP(p, Skills.THIEVING, 30.0)
                 sendMessage(p, "You pick the villager's pocket.")

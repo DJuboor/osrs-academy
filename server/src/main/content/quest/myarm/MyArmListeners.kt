@@ -308,8 +308,9 @@ class UgthankiDungListener : InteractionListener {
             if (content.quest.thefeud.FeudListeners.hotSauce(player, used)) return@onUseWith true // academy: The Feud
             if (!removeItem(player, used.asItem())) return@onUseWith true
             sendMessage(player, "You pour the red hot sauce into the trough.")
+            content.quest.thefeud.FeudListeners.pourSauce(player)
             val at = with.location.transform(1, 2, 0)
-            runWorldTask(3) {
+            runWorldTask(content.quest.thefeud.FeudListeners.SAUCE_TICKS) {
                 sendMessage(player, "A camel eats from the trough, and leaves something behind.")
                 val pile = addScenery(DUNG, at, 0, 10)
                 runWorldTask(100) { if (pile.isActive) removeScenery(pile) }
