@@ -188,6 +188,13 @@ public final class AcademyRelaunch {
 		return b.start();
 	}
 
+	/** [command] to be run in [home], as a player's own click would: not as a client a relaunch starts. */
+	static ProcessBuilder from(File home, List<String> command) {
+		ProcessBuilder b = new ProcessBuilder(command).directory(home).inheritIO();
+		b.environment().remove(OURS);
+		return b;
+	}
+
 	/** Whether an update is being moved in beside [dir]'s jar right now, and this client is not the one it starts. */
 	static boolean busy(File dir) {
 		return System.getenv(OURS) == null && held(dir);

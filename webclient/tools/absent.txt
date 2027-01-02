@@ -25,6 +25,10 @@ rt4/AcademyBugReport java/security/ProtectionDomain.getCodeSource()Ljava/securit
 rt4/AcademyDriver java/net/ServerSocket.<init>(IILjava/net/InetAddress;)V
 rt4/AcademyDriver java/net/ServerSocket.accept()Ljava/net/Socket;
 rt4/AcademyDriver java/net/ServerSocket.close()V
+rt4/AcademyInstall java/lang/Process.exitValue()I
+rt4/AcademyInstall java/lang/Process.waitFor(JLjava/util/concurrent/TimeUnit;)Z
+rt4/AcademyInstall java/lang/ProcessBuilder.start()Ljava/lang/Process;
+rt4/AcademyInstall java/nio/channels/FileChannel.close()V
 rt4/AcademyRelaunch java/lang/Process.exitValue()I
 rt4/AcademyRelaunch java/lang/Process.waitFor(JLjava/util/concurrent/TimeUnit;)Z
 rt4/AcademyRelaunch java/lang/ProcessBuilder.<init>(Ljava/util/List;)V

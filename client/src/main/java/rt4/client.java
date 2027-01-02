@@ -252,6 +252,7 @@ public final class client extends GameShell {
       System.out.println("Loading config path " + configPath);
       GlobalJsonConfig.load(configPath);
       AcademyTakeover.begin(); // academy: a client started to take a running one's place says so before anything else
+      AcademyInstall.start(args); // academy: on Windows the game plays from a folder of its own, not from the download
       AcademyUpdate.start(args); // academy: a player's client stages the world's newer jar and starts it by itself (config.json update_check)
       AcademyWatch.start(args); // academy: --watch <character>: the first login watches it (AcademyWatch)
       AcademyDriver.start(); // academy: test driver, only with -Dacademy.driver=<port>
