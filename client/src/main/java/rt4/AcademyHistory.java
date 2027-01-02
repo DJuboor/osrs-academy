@@ -151,9 +151,7 @@ public final class AcademyHistory {
 	static String device(ConfigManager config) {
 		String id = config.getConfiguration(GROUP, DEVICE, "id");
 		if (id == null) {
-			byte[] b = new byte[8];
-			new java.security.SecureRandom().nextBytes(b);
-			id = String.format("%016x", new java.math.BigInteger(1, b));
+			id = String.format("%016x", new java.security.SecureRandom().nextLong()); // a long: the browser's Java cannot write a BigInteger this way, and the game ended
 			config.setConfiguration(GROUP, DEVICE, "id", id);
 		}
 		return id;
