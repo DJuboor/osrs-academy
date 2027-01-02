@@ -87,6 +87,20 @@ public final class SettingsFile
 		return now;
 	}
 
+	/** What the game's folder holds of this user's, taken into {@link #home} before the game is played from another: the settings and history, and the [small] files home has none of. */
+	public static void bring(String... small)
+	{
+		SettingsFile f = here();
+		if (f.separate() && f.beside.isFile())
+		{
+			f.load();
+		}
+		for (String name : small)
+		{
+			small(name);
+		}
+	}
+
 	private static boolean web()
 	{
 		return "web".equals(System.getProperty("os.name"));

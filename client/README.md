@@ -62,7 +62,7 @@ at the title screen, which says so.
 | | Windows x64 | Mac (Apple silicon and Intel) |
 |---|---|---|
 | In the zip | a folder: `OSRS Academy.bat`, `client.jar`, `config.json`, `runtime/` (Temurin JRE 11), `README.txt` | `OSRS Academy.app` (the same files inside it, a JRE for each chip at `Contents/runtime-arm64` and `Contents/runtime-x86_64`, the launcher starting the Mac's own) and `README.txt` |
-| Its files live | in the folder | in `~/Library/Application Support/OSRS Academy` (jar, settings, `client.log`): the app is never written to, so its signature holds and it runs from wherever macOS put it |
+| Its files live | in `%LOCALAPPDATA%\<brand>\Game` after the first start | in `~/Library/Application Support/OSRS Academy` (jar, settings, `client.log`): the app is never written to, so its signature holds and it runs from wherever macOS put it |
 | Signed | no | ad hoc; with `MAC_SIGN_ID` set, a Developer ID and Apple's notarization (`friends/mac/notarize.sh`) |
 | First run | SmartScreen's *Windows protected your PC*: More info, Run anyway. Smart App Control, where on, blocks it with no way past (players are told to leave it on: off is permanent) | *Apple could not verify...*: Done, then System Settings, Privacy & Security, Open Anyway. Notarized: one *downloaded from the internet* question |
 
@@ -70,6 +70,11 @@ On Windows the client writes its own Start menu entry (`AcademyShortcut`): the s
 `javaw.exe` on `client.jar` as the `.bat` starts it. The entry and the running game carry one application id, so the
 taskbar shows the game's icon and pinning it pins the game and not Java. An update replaces only the jar, so the entry and
 the pins stay good; a folder that moved gets its entry again when its `.bat` is next opened.
+
+The first start copies the game to `%LOCALAPPDATA%\<brand>\Game` and plays from there (`AcademyInstall`), so the entry and
+the pins lead to a folder nobody tidies away and the download can be deleted. A start from any other folder opens that
+game; a newer download takes its place. When that cannot be done, the game plays from where it was started, and
+`%LOCALAPPDATA%\<brand>\install-failed.txt` says why; the next try is a day later.
 
 The address the zips dial is `deploy/config.py friends`: Express's, a public host's names when config.yaml has a
 `domain`, config.yaml's `friends:` keys over them. No Windows `.exe`: an unsigned `.exe` meets the

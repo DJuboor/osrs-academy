@@ -1,7 +1,7 @@
 OSRS Academy
 
 Windows
-1. Unzip first: right-click the downloaded zip, "Extract All", and keep the folder (Documents, the Desktop).
+1. Unzip first: right-click the downloaded zip, "Extract All".
 2. Double-click "OSRS Academy" (OSRS Academy.bat) in the folder.
 3. Windows says "Windows protected your PC": click "More info", then "Run anyway". It asks once.
    If it says Smart App Control blocked the file, there is no "Run anyway": Smart App Control blocks every
@@ -10,7 +10,8 @@ Windows
    instead (the website's download page), or wait for a signed Windows build.
 4. From then on OSRS Academy is in the Start menu, with its icon: start it there. To keep it on the taskbar,
    right-click its icon there while you play and choose "Pin to taskbar". Updates leave both as they are.
-   If you move the folder, double-click "OSRS Academy" in it once more, then pin it again.
+   The first start puts the game in a folder of its own (%LOCALAPPDATA%\OSRS Academy\Game), so once it has opened
+   you can delete the zip and the folder you unzipped.
 
 Mac (macOS 11 or newer, Apple silicon or Intel)
 1. Drag "OSRS Academy" into your Applications folder and double-click it.

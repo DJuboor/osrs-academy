@@ -76,6 +76,7 @@ final class AcademyShortcut {
 					written.countDown();
 					buttonAgain(link);
 				}
+				pins(new File(appData, "Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar"), link, words, appId(brand));
 			} catch (Throwable e) {
 				System.err.println("shortcut: not written: " + e);
 			} finally {
@@ -118,6 +119,35 @@ final class AcademyShortcut {
 			call(list, 6, window); // ActivateTab
 		}
 		method(list, 2).invokeInt(new Object[]{list}); // Release
+	}
+
+	/**
+	 * The pins on the taskbar that are this game's but start it from another folder (an older one, before the game had a
+	 * place of its own: AcademyInstall), pointed here. Windows keeps a pin as a copy of the Start menu's entry and reads
+	 * it at a click. One that cannot be written still works while its folder is there.
+	 */
+	private static void pins(File taskbar, File link, String[] words, String appId) throws IOException {
+		for (File pin : stale(taskbar, words, appId)) {
+			try {
+				Files.copy(link.toPath(), pin.toPath(), StandardCopyOption.REPLACE_EXISTING);
+				Function.getFunction("shell32", "SHChangeNotify").invokeVoid(new Object[]{0x2000, 0x1005, new WString(pin.getPath()), null}); // SHCNE_UPDATEITEM
+				System.out.println("shortcut: " + pin + " starts the game here now");
+			} catch (IOException e) {
+				System.err.println("shortcut: " + pin + " not changed: " + e);
+			}
+		}
+	}
+
+	/** The shortcuts in [taskbar] with this game's [appId] that do not say all of [words]. */
+	static java.util.List<File> stale(File taskbar, String[] words, String appId) throws IOException {
+		java.util.List<File> found = new java.util.ArrayList<>();
+		File[] pins = taskbar.listFiles((d, n) -> n.toLowerCase(java.util.Locale.ROOT).endsWith(".lnk"));
+		for (File pin : pins == null ? new File[0] : pins) {
+			if (pin.length() < 1 << 20 && says(pin, appId) && !says(pin, words)) {
+				found.add(pin);
+			}
+		}
+		return found;
 	}
 
 	/** Whether [dir] is a player's folder as the zip has it, run by its own runtime's [java]. */
