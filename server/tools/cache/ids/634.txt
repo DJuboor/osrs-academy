@@ -1,6 +1,14 @@
 # Our ids of the ported seqs and spots: kind, build, its id, ours. Kept by the cache tool (IdPins, Rs575.kt);
 # a new one is added, none is renumbered. Not edited by hand.
 seq 634 14788 11880
+seq 634 14789 11881
+seq 634 14790 11882
+seq 634 12021 11883
+seq 634 12023 11884
+seq 634 12024 11885
+seq 634 12025 11886
+seq 634 12026 11887
+seq 634 12027 11888
 seq 634 10546 13580
 seq 634 14221 13581
 seq 634 10542 13582
@@ -75,3 +83,5 @@ spot 634 2728 3179
 spot 634 2735 3180
 spot 634 2736 3181
 spot 634 2741 3182
+spot 634 1729 3800
+spot 634 1730 3801

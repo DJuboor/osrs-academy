@@ -28,9 +28,7 @@ package net.runelite.client.plugins.loottracker;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableSet;
 import com.google.gson.Gson;
-import com.google.gson.JsonSyntaxException;
 import java.awt.image.BufferedImage;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -89,8 +87,7 @@ import net.runelite.http.api.loottracker.LootRecordType;
 @Slf4j
 public class LootTrackerPlugin extends Plugin
 {
-	private static final int MAX_DROPS = 1024;
-	private static final Duration MAX_AGE = Duration.ofDays(365L);
+	private static final int MAX_DROPS = 20_000; // academy: RuneLite shows 1024 kinds of drop, its cloud the rest; here the oldest monsters seemed lost past them
 	private static final int INVENTORY_SPRITE = 900; // 530's backpack tab icon
 	private static final Set<Character> VOWELS = ImmutableSet.of('a', 'e', 'i', 'o', 'u');
 
@@ -130,7 +127,7 @@ public class LootTrackerPlugin extends Plugin
 	private List<String> ignoredEvents = new ArrayList<>();
 
 	private final List<LootRecord> queuedLoots = new ArrayList<>();
-	private String profileKey;
+	private volatile String profileKey;
 
 	@Subscribe
 	public void onRuneScapeProfileChanged(RuneScapeProfileChanged e)
@@ -162,7 +159,6 @@ public class LootTrackerPlugin extends Plugin
 
 			int drops = 0;
 			List<ConfigLoot> loots = new ArrayList<>();
-			Instant old = Instant.now().minus(MAX_AGE);
 			for (String key : configManager.getRSProfileConfigurationKeys(LootTrackerConfig.GROUP, profileKey, "drops_"))
 			{
 				String json = configManager.getConfiguration(LootTrackerConfig.GROUP, profileKey, key);
@@ -172,18 +168,14 @@ public class LootTrackerPlugin extends Plugin
 				{
 					configLoot = gson.fromJson(json, ConfigLoot.class);
 				}
-				catch (JsonSyntaxException ex)
+				catch (RuntimeException ex) // academy: nothing saved is ever removed but by the player, nor for its age (RuneLite's year)
 				{
-					log.warn("Removing loot with malformed json: {}", json, ex);
-					configManager.unsetConfiguration(LootTrackerConfig.GROUP, profileKey, key);
+					log.warn("Loot not read: {}", json, ex);
 					continue;
 				}
-
-				if (configLoot.last.isBefore(old))
+				if (!whole(configLoot))
 				{
-					log.debug("Removing old loot for {} {}", configLoot.type, configLoot.name);
-					configManager.unsetConfiguration(LootTrackerConfig.GROUP, profileKey, key);
-					continue;
+					continue; // one broken record does not hide the others
 				}
 
 				if (drops >= MAX_DROPS && !loots.isEmpty() && loots.get(0).last.isAfter(configLoot.last))
@@ -240,6 +232,10 @@ public class LootTrackerPlugin extends Plugin
 				ignoredEvents = Text.fromCSV(config.getIgnoredEvents());
 				SwingUtilities.invokeLater(panel::updateIgnoredRecords);
 			}
+			else if (ConfigManager.LOOT_TAKEN.equals(event.getKey()) && event.getProfile() != null && event.getProfile().equals(profileKey))
+			{
+				switchProfile(profileKey); // academy: the world's copy came in: shown with what was here
+			}
 			else if ("priceType".equals(event.getKey()) || "showPriceType".equals(event.getKey()))
 			{
 				SwingUtilities.invokeLater(panel::rebuild);
@@ -276,8 +272,8 @@ public class LootTrackerPlugin extends Plugin
 
 		clientToolbar.addNavigation(navButton);
 
-		// academy: RuneLite's five-minute @Schedule; saves are also made at logout
-		saves = executor.scheduleWithFixedDelay(this::submitLoot, 5, 5, TimeUnit.MINUTES);
+		// academy: RuneLite's five-minute @Schedule, sooner: a crash loses less; saves are also made at logout
+		saves = executor.scheduleWithFixedDelay(this::submitLoot, 30, 30, TimeUnit.SECONDS);
 
 		String profileKey = configManager.getRSProfileKey();
 		if (profileKey != null)
@@ -360,7 +356,7 @@ public class LootTrackerPlugin extends Plugin
 		List<LootRecord> copy;
 		synchronized (queuedLoots)
 		{
-			if (queuedLoots.isEmpty())
+			if (queuedLoots.isEmpty() || Strings.isNullOrEmpty(profileKey)) // academy: no account yet: kept for it, not dropped
 			{
 				return;
 			}
@@ -369,7 +365,14 @@ public class LootTrackerPlugin extends Plugin
 			queuedLoots.clear();
 		}
 
-		saveLoot(copy);
+		try
+		{
+			saveLoot(copy);
+		}
+		catch (RuntimeException ex) // academy: thrown on, it would end the schedule, and every later save with it
+		{
+			log.warn("Loot not saved", ex);
+		}
 	}
 
 	private void lootReceivedChatMessage(final Collection<ItemStack> items, final String name)
@@ -463,6 +466,7 @@ public class LootTrackerPlugin extends Plugin
 
 	private void saveLoot(List<LootRecord> records)
 	{
+		configManager.flush(); // academy: over what another client has saved since
 		Instant now = Instant.now();
 		Collection<ConfigLoot> combinedRecords = combine(records);
 		for (ConfigLoot record : combinedRecords)
@@ -586,7 +590,26 @@ public class LootTrackerPlugin extends Plugin
 			return null;
 		}
 
-		return gson.fromJson(json, ConfigLoot.class);
+		try
+		{
+			ConfigLoot loot = gson.fromJson(json, ConfigLoot.class);
+			if (whole(loot))
+			{
+				return loot;
+			}
+		}
+		catch (RuntimeException ex)
+		{
+			log.warn("Loot not read: {}", json, ex);
+		}
+		// academy: a new record takes its place, and it is kept aside
+		configManager.setConfiguration(LootTrackerConfig.GROUP, profile, "unread_" + type + "_" + name, json);
+		return null;
+	}
+
+	private static boolean whole(ConfigLoot loot)
+	{
+		return loot != null && loot.type != null && loot.name != null && loot.last != null && loot.drops != null && loot.drops.length % 2 == 0;
 	}
 
 	void setLootConfig(LootRecordType type, String name, ConfigLoot loot)

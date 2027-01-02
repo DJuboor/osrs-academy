@@ -2060,6 +2060,11 @@ public final class GlModel extends Model {
 		this.colorBuffer.valid = false;
 	}
 
+	@Override
+	boolean breaks(AnimFrame frame1, AnimFrame frame2) { // academy
+		return AcademySmooth.breaks(frame1, frame2, this.boneVertices, this.vertexX, this.vertexY, this.vertexZ, this.vertexCount, 16);
+	}
+
 	@OriginalMember(owner = "client!td", name = "d", descriptor = "()Z")
 	@Override
 	protected final boolean hasAnimationBones() {

@@ -31,6 +31,26 @@ public class ItemStatChangesTest {
 		assertEquals(0, restores(385, PRAYER, levels(false)));
 	}
 
+	/** Everything the world lets one eat or drink says here what it does: food added there without a line here had no hover text. */
+	@Test
+	public void everyConsumableOfTheWorldIsKnown() throws java.io.IOException {
+		String world = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("../server/src/main/content/data/consumables/Consumables.java")));
+		// what they do is chance, or nothing a tooltip has a line for
+		java.util.Set<String> silent = new java.util.HashSet<>(java.util.Arrays.asList("POISON_KARAMBWAN", "UGTHANKI_KEBAB_SMELLING", "KEBAB", "SUPER_KEBAB",
+			"ROCK_CAKE", "DWARVEN_ROCK_CAKE", "HOT_DWARVEN_ROCK_CAKE", "RUM_TROUBLE_BREWING_RED", "RUM_TROUBLE_BREWING_BLUE", "PURPLE_SWEETS", "RELICYM"));
+		java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?m)^\\s*([A-Z_0-9]+)\\(new \\w+\\(new int\\[\\]\\s*\\{\\s*(\\d+)").matcher(world);
+		java.util.List<String> missing = new java.util.ArrayList<>();
+		int seen = 0;
+		while (m.find()) {
+			seen++;
+			if (!silent.contains(m.group(1)) && !ConsumableStats.knows(Integer.parseInt(m.group(2)))) {
+				missing.add(m.group(1) + " " + m.group(2));
+			}
+		}
+		org.junit.Assert.assertTrue("" + seen, seen > 150);
+		assertEquals(java.util.Collections.emptyList(), missing);
+	}
+
 	@Test
 	public void containersRestoreNothing() {
 		assertEquals(0, restores(2313, HITPOINTS, levels(false))); // pie dish

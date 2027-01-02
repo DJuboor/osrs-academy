@@ -26,6 +26,7 @@ package net.runelite.client.plugins.loottracker;
 
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -42,6 +43,7 @@ class ConfigLoot
 	Instant first = Instant.now();
 	Instant last;
 	int[] drops;
+	List<String> from; // academy: the records added into this one (LootMerge)
 
 	ConfigLoot(LootRecordType type, String name)
 	{

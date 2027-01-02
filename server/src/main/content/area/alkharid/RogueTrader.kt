@@ -45,7 +45,7 @@ object RogueTrader {
         Items.LAW_RUNE_563, Items.DEATH_RUNE_560, Items.BLOOD_RUNE_565, Items.SOUL_RUNE_566)
     private val BLACKJACK_O = intArrayOf(Items.OAK_BLACKJACKO_6408, Items.OAK_BLACKJACKO_6409, Items.WILLOW_BLACKJACKO_6412, Items.WILLOW_BLACKJACKO_6413, Items.MAPLE_BLACKJACKO_6418, Items.MAPLE_BLACKJACKO_6419)
     private val BLACKJACK_D = intArrayOf(Items.OAK_BLACKJACKD_6410, Items.OAK_BLACKJACKD_6411, Items.WILLOW_BLACKJACKD_6414, Items.WILLOW_BLACKJACKD_6415, Items.MAPLE_BLACKJACKD_6420, Items.MAPLE_BLACKJACKD_6421)
-    private val DESERT = intArrayOf(6382, 6388, 6390, Items.DESERT_ROBE_1835)
+    private val DESERT = intArrayOf(6382, 6384, 6388, 6390, 6386) // fez, top, overcoat, legs, robes: OSRS's five
     private val MENAPHITE = intArrayOf(6392, 6394, 6396, 6398, 6400, 6402, 6404, 6406)
 
     private fun get(p: Player, key: String) = getAttribute(p, key, 0)

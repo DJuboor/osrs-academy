@@ -31,10 +31,13 @@ data class NewSpot(val id: Int, val model: Int, val anim: Int, val scaleX: Int =
     }
 }
 
-/** A new render animation (530's BAS, config group 32) at [id]: standing [stand], walking [walk] and running [run]. */
-data class NewBas(val id: Int, val stand: Int, val walk: Int, val run: Int = walk) {
-    fun encode(): ByteArray = byteArrayOf(1, (stand ushr 8).toByte(), stand.toByte(), (walk ushr 8).toByte(), walk.toByte(),
-        6, (run ushr 8).toByte(), run.toByte(), 0)
+/**
+ * A new render animation (530's BAS, config group 32) at [id]: standing [stand], walking [walk] and running [run]. A
+ * player's has [turns] too: turning on the spot either way, then walking backwards, to the left and to the right.
+ */
+data class NewBas(val id: Int, val stand: Int, val walk: Int, val run: Int = walk, val turns: List<Int> = emptyList()) {
+    fun encode(): ByteArray = turns.flatMapIndexed { i, seq -> listOf(38 + i, seq ushr 8, seq) }.map { it.toByte() }.toByteArray() +
+        byteArrayOf(1, (stand ushr 8).toByte(), stand.toByte(), (walk ushr 8).toByte(), walk.toByte(), 6, (run ushr 8).toByte(), run.toByte(), 0)
 }
 
 /** Applies [NEW_SPOTS] and [NEW_BAS]; one already there with the same bytes is left alone, one there with other bytes stops the tool. */

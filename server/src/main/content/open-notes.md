@@ -30,15 +30,17 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 - The source, The Void Stares Back, is not in this world: the Void Knights sell the sword
   (content.minigame.pestcontrol.KorasiReward), else nothing gives it out. Its config is 634's bought copy (19784: Wield
   and Drop, 245,000), not the quest's (19780, Destroy).
-- Disrupt's spots: 1729 on the wielder and 1730 on each target, as 2011-era servers (Matrix) cast them; both are 530's
-  own. The chain's reach (three squares from the one before) is a guess: the wiki says only "the closest enemies".
+- Disrupt's spots: 634's 1729 on the wielder and 1730 on each target, here 3800 and 3801 (Korasi634.kt). 530 has other
+  spots under 1729 and 1730, purple clouds: Jagex used the numbers again in October 2010. The targets are struck a tick
+  apart, as in the wiki's recording of 9 October 2010. The chain's reach (three squares from the one before) is a guess: the wiki says only "the closest enemies".
   Going through protection prayers, the hit also skips the spirit shields' cuts (KorasiSword.getFormattedHit).
 - Disrupt's sounds are 530's godsword special (3865) on the wielder and Saradomin magic impact (3853) on each target, as
   Void, a build 634 server, plays them; 634's animation names none, so no cache settles it.
 - In a multi-combat area the half-of-max least is dropped: the wiki of July 2011 and October 2012 says so, that of
   December 2010 gives the half only for single-way combat.
 - Speed 4 ticks: the 2010 wiki's speed 6 is a scimitar's on its scale, as its trivia says, and Jagex's 2011 file has 4.
-- The icon's zoom is 2050, not 634's 1744: 2050 draws it at the size of the wiki's October 2010 icon.
+- The icon's zoom is 634's 1744: drawn with the client it is 28 by 29 pixels, as the wiki's October 2010 icon is.
+- It is held in 634's own stance (render animation 1582), Jagex's of 2010; April 2011 gave all swords another.
 
 ## skill/slayer: strykewyrms (desert, jungle, ice), the full slayer helmet
 

@@ -56,6 +56,9 @@ public final class AnimFrame {
 	@OriginalMember(owner = "client!ne", name = "l", descriptor = "[B")
 	public final byte[] flags;
 
+	/** academy: what is known of blending this frame into those that follow it (AcademySmooth.breaks). */
+	AcademySmooth.Seam seams;
+
 	@OriginalMember(owner = "client!ne", name = "<init>", descriptor = "([BLclient!jm;)V")
 	public AnimFrame(@OriginalArg(0) byte[] bytes, @OriginalArg(1) AnimBase base) {
 		this.base = base;

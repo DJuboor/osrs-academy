@@ -37,6 +37,12 @@ const val SEQS = 20
  * alone, so rerunning is a no-op.
  */
 fun main(args: Array<String>) {
+    edits(args)
+    // last, on the seqs as every other edit left them (Loops.kt)
+    if (args.none { it.startsWith("--colours=") || it.startsWith("--compare=") }) editLoops(Paths.get(args.firstOrNull { !it.startsWith("--") } ?: "server/data/cache"), "--dry-run" in args)
+}
+
+private fun edits(args: Array<String>) {
     val dryRun = "--dry-run" in args
     // `--colours=<obj>`: the obj's inventory model and its face colours with counts, to pick a NewObj's recolour from; nothing is written
     args.firstOrNull { it.startsWith("--colours=") }?.let { arg ->

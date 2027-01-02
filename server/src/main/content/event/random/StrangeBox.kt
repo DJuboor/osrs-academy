@@ -19,8 +19,9 @@ import org.rs09.consts.NPCs
 
 /**
  * The Mysterious Old Man's strange box (2004-2009). He hands it over ("It's all yours!") and leaves; opened, the box
- * asks which shape holds which number, or which number is in which shape. Right: coins, an uncut gem, a half key or a
- * cosmic talisman. Wrong: another box appears. Ignored, dropped or banked, it multiplies: a new box in a free slot,
+ * asks which shape holds which number, or which number is in which shape. Right: the box goes, and with the last of them
+ * comes one prize for them all, however many they had become: coins, an uncut gem, a half key or a cosmic talisman
+ * (Tip.It's guide to random events). Wrong: another box appears. Ignored, dropped or banked, it multiplies: a new box in a free slot,
  * stacking only when the inventory is full. No room for the box: he takes the player to the maze instead.
  */
 class StrangeBoxNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.MYSTERIOUS_OLD_MAN_410) {
@@ -123,9 +124,15 @@ object StrangeBox {
         for ((i, c) in ANSWERS.withIndex()) setInterfaceText(player, puzzle.options[i], IFACE, c)
     }
 
-    /** With world.strange_box off, a box held from before: it goes, and its prize comes as for a right answer, with no puzzle. */
+    /** How many boxes [player] still has to answer, those in the bank too. */
+    private fun left(player: Player) = amountInInventory(player, Items.STRANGE_BOX_3062) + amountInBank(player, Items.STRANGE_BOX_3062)
+
+    /** With world.strange_box off, the boxes held from before: they go, and their one prize comes as for a right answer, with no puzzle. */
     fun openWithoutPuzzle(player: Player) {
-        if (!removeItem(player, Items.STRANGE_BOX_3062)) return
+        val held = amountInInventory(player, Items.STRANGE_BOX_3062)
+        if (held == 0) return
+        repeat(held) { removeItem(player, Items.STRANGE_BOX_3062) } // one by one: they lie in slots of their own
+        if (left(player) > 0) return sendMessage(player, "The box falls apart in your hands. You still have more of them in your bank.")
         val prize = OsrsRewards.table(LOOT)!!.roll(player).firstOrNull() ?: return sendMessage(player, "The box falls apart in your hands.")
         addItemOrDrop(player, prize.id, prize.amount)
         sendItemDialogue(player, prize.id, "The box falls open, leaving you with ${if (prize.id == Items.COINS_995) "${prize.amount} coins" else "a ${getItemName(prize.id).lowercase()}"}.")
@@ -137,6 +144,8 @@ object StrangeBox {
         closeInterface(player)
         if (!removeItem(player, Items.STRANGE_BOX_3062)) return
         if (button == puzzle.answer) {
+            val left = left(player)
+            if (left > 0) return sendMessage(player, "Correct! The box disappears. You have $left more to open${if (amountInInventory(player, Items.STRANGE_BOX_3062) == 0) " in your bank" else ""}.")
             val prize = OsrsRewards.table(LOOT)!!.roll(player).firstOrNull()
             if (prize != null) {
                 addItemOrDrop(player, prize.id, prize.amount)

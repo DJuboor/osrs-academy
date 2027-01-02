@@ -180,7 +180,7 @@ public final class DMCHandler implements LogoutListener {
 			return;
 		}
 		if (player.getZoneMonitor().isRestricted(ZoneRestriction.CANNON)) {
-			player.getPacketDispatch().sendMessage("You can't set up a cannon here.");
+			player.getPacketDispatch().sendMessage(content.boss.early.Brutus.Field.of(player) != null ? "It's far too muddy for you to set up a cannon here." : "You can't set up a cannon here.");
 			return;
 		}
 		final DMCHandler handler = new DMCHandler(player);

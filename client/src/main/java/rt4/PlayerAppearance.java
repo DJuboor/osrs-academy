@@ -476,7 +476,7 @@ public final class PlayerAppearance {
 				if (packed == cosRotY) {
 					seqTweenFrameset = seqFrameset;
 				} else {
-					seqTweenFrameset = SeqTypeList.getAnimFrameset(translateZ >>> 16);
+					seqTweenFrameset = SeqTypeList.getAnimFrameset(cosRotY) /* academy: was 0, its id already cut off */;
 				}
 				if (seqTweenFrameset != null) {
 					hasColorTransform |= seqTweenFrameset.isColorTransformed(translateZ);
@@ -507,7 +507,7 @@ public final class PlayerAppearance {
 				if (cosRotZ == sinRotZ) {
 					movementTweenFrameset = movementFrameset;
 				} else {
-					movementTweenFrameset = SeqTypeList.getAnimFrameset(cosRotY >>> 16);
+					movementTweenFrameset = SeqTypeList.getAnimFrameset(sinRotZ) /* academy: was 0, its id already cut off */;
 				}
 				if (movementTweenFrameset != null) {
 					hasColorTransform |= movementTweenFrameset.isColorTransformed(cosRotY);
@@ -520,17 +520,17 @@ public final class PlayerAppearance {
 		intermediate = 1;
 		while (sinRotZ < translateX) {
 			if (slotCurrentFramesets[sinRotZ] != null) {
-				animatedModel.applyMaskedAnimation(slotCurrentFramesets[sinRotZ], slotCurrentFrames[sinRotZ], slotTweenFramesets[sinRotZ], slotTweenFrames[sinRotZ], slotDelayClocks[sinRotZ] - 1, slotFrameDelays[sinRotZ], intermediate, slotSeqTypes[sinRotZ].hasModelTransforms, this.modelTransformCache[sinRotZ]);
+				animatedModel.applyMaskedAnimation(slotCurrentFramesets[sinRotZ], slotCurrentFrames[sinRotZ], slotTweenFramesets[sinRotZ], slotTweenFrames[sinRotZ], slotDelayClocks[sinRotZ] - 1, slotFrameDelays[sinRotZ], intermediate, slotSeqTypes[sinRotZ].hasModelTransforms, this.modelTransformCache[sinRotZ], slotSeqTypes[sinRotZ].tween);
 			}
 			sinRotZ++;
 			intermediate <<= 0x1;
 		}
 		if (seqFrameset != null && movementFrameset != null) {
-			animatedModel.applyDualAnimation(seqFrameset, translateY, seqTweenFrameset, translateZ, seqDelayClock - 1, rotateY, movementFrameset, packed, movementTweenFrameset, cosRotY, movementDelayClock - 1, sinRotY, seq.framegroup, seq.hasModelTransforms | movementSeq.hasModelTransforms);
+			animatedModel.applyDualAnimation(seqFrameset, translateY, seqTweenFrameset, translateZ, seqDelayClock - 1, rotateY, movementFrameset, packed, movementTweenFrameset, cosRotY, movementDelayClock - 1, sinRotY, seq.framegroup, seq.hasModelTransforms | movementSeq.hasModelTransforms, seq.tween, movementSeq.tween);
 		} else if (seqFrameset != null) {
-			animatedModel.applyAnimation(seqFrameset, translateY, seqTweenFrameset, translateZ, seqDelayClock - 1, rotateY, seq.hasModelTransforms);
+			animatedModel.applyAnimation(seqFrameset, translateY, seqTweenFrameset, translateZ, seqDelayClock - 1, rotateY, seq.hasModelTransforms, seq.tween);
 		} else if (movementFrameset != null) {
-			animatedModel.applyAnimation(movementFrameset, packed, movementTweenFrameset, cosRotY, movementDelayClock - 1, sinRotY, movementSeq.hasModelTransforms);
+			animatedModel.applyAnimation(movementFrameset, packed, movementTweenFrameset, cosRotY, movementDelayClock - 1, sinRotY, movementSeq.hasModelTransforms, movementSeq.tween);
 		}
 		for (sinRotZ = 0; sinRotZ < translateX; sinRotZ++) {
 			slotCurrentFramesets[sinRotZ] = null;
