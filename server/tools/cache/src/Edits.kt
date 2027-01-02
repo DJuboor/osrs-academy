@@ -1722,7 +1722,7 @@ val NEW_BAS = listOf(
     NewBas(1500, stand = 11200, walk = 11201),
     NewBas(1501, stand = 11217, walk = 11215),
     NewBas(1502, stand = 11200, walk = 11227),
-) + ZULRAH_BAS + KING_BAS + SIX_BAS + INFERNO_BAS + EARLY_BAS // Zulrah (Zulrah.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt)
+) + ZULRAH_BAS + KING_BAS + SIX_BAS + INFERNO_BAS + EARLY_BAS + KORASI_BAS // Zulrah (Zulrah.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt)
 
 val NEW_SPOTS = listOf(
     // Nex's spot animations that 530 has no form of (content.boss.nex.NexIds); her smoke, blood and ice spells use 530's Ancient Magicks graphics
