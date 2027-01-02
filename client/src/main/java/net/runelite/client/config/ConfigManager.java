@@ -7,12 +7,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
@@ -36,15 +31,15 @@ import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.util.ColorUtil;
 
 /**
- * academy: RuneLite's ConfigManager without profiles or cloud sync: one properties file beside the jar
- * (runelite-settings.properties, as RuneLite's settings.properties), config proxies for @ConfigGroup interfaces,
+ * academy: RuneLite's ConfigManager without profiles or cloud sync: one properties file a user
+ * ({@link SettingsFile}; runelite-settings.properties, as RuneLite's settings.properties), config proxies for @ConfigGroup interfaces,
  * their descriptors for the config panel, and ConfigChanged on the event bus. The "RS profile" is the logged-in
  * account's name, so per-account state (the XP tracker's save) stays apart.
  */
 @Slf4j
 public class ConfigManager
 {
-	private static final File FILE = new File("runelite-settings.properties");
+	private static final long WRITE_AFTER_MS = 1000;
 	private static final String RSPROFILE_GROUP = "rsprofile";
 
 	private final ConfigInvocationHandler handler = new ConfigInvocationHandler(this);
@@ -54,6 +49,11 @@ public class ConfigManager
 	private final Gson gson;
 	/** The account the per-account keys are under, set at login by the client. */
 	private volatile String rsProfile;
+	private SettingsFile file;
+	private final Object flushing = new Object();
+	/** Changes not on the disk yet, by whole key (null: unset), and whether a write is coming; under properties. */
+	private final Map<String, String> unwritten = new java.util.HashMap<>();
+	private boolean writing;
 
 	public ConfigManager(EventBus eventBus, Gson gson)
 	{
@@ -61,45 +61,185 @@ public class ConfigManager
 		this.gson = gson;
 	}
 
+	/** For tests: kept in [file]. */
+	ConfigManager(EventBus eventBus, Gson gson, SettingsFile file)
+	{
+		this(eventBus, gson);
+		this.file = file;
+	}
+
 	public void load()
 	{
-		if (!FILE.exists())
+		Map<String, String> read = file().load();
+		synchronized (properties)
 		{
-			return;
-		}
-		try (InputStream in = new FileInputStream(FILE))
-		{
-			synchronized (properties)
-			{
-				properties.load(in);
-			}
-		}
-		catch (IOException e)
-		{
-			log.warn("runelite-settings.properties not read", e);
+			properties.putAll(read);
 		}
 	}
 
+	private synchronized SettingsFile file()
+	{
+		if (file == null)
+		{
+			file = SettingsFile.here();
+		}
+		return file;
+	}
+
+	/** A change was made: on the disk within a second, with what follows it. */
 	private void save()
 	{
-		try (OutputStream out = new FileOutputStream(FILE))
+		synchronized (properties)
 		{
-			synchronized (properties)
+			if (!writing)
 			{
-				properties.store(out, "RuneLite plugin settings (academy)");
+				writing = true;
+				Thread t = new Thread(this::writeSoon, "runelite-settings");
+				t.setDaemon(true);
+				t.start();
 			}
 		}
-		catch (IOException e)
-		{
-			log.warn("runelite-settings.properties not written", e);
-		}
 		rt4.AcademySync.changed();
+	}
+
+	private void writeSoon()
+	{
+		for (long wait = WRITE_AFTER_MS; ; wait = Math.min(60_000, wait * 2)) // a full disk: tried again, later each time
+		{
+			try
+			{
+				Thread.sleep(wait);
+			}
+			catch (InterruptedException e)
+			{
+				return;
+			}
+			synchronized (properties)
+			{
+				writing = false;
+			}
+			if (flush())
+			{
+				return;
+			}
+			synchronized (properties)
+			{
+				if (writing) // a later change has its own
+				{
+					return;
+				}
+				writing = true;
+			}
+		}
+	}
+
+	/** The changes not written yet, to the disk now, and what another client of this computer wrote there, from it; false when the disk did not take them: they stay to be written. */
+	public boolean flush()
+	{
+		synchronized (flushing)
+		{
+			Map<String, String> changes, mine;
+			synchronized (properties)
+			{
+				changes = new java.util.HashMap<>(unwritten);
+				unwritten.clear();
+				mine = all();
+			}
+			Map<String, String> now;
+			try
+			{
+				now = file().save(changes, mine);
+			}
+			catch (IOException | RuntimeException e)
+			{
+				log.warn("runelite-settings.properties not written", e);
+				synchronized (properties)
+				{
+					changes.forEach((k, v) ->
+					{
+						if (!unwritten.containsKey(k))
+						{
+							unwritten.put(k, v);
+						}
+					});
+				}
+				return false;
+			}
+			if (!now.equals(mine))
+			{
+				synchronized (properties)
+				{
+					mine.keySet().stream().filter(k -> !now.containsKey(k) && !unwritten.containsKey(k)).forEach(properties::remove);
+					now.forEach((k, v) ->
+					{
+						if (!unwritten.containsKey(k))
+						{
+							properties.setProperty(k, v);
+						}
+					});
+				}
+				handler.invalidate();
+			}
+			return true;
+		}
+	}
+
+	private Map<String, String> all()
+	{
+		Map<String, String> m = new java.util.HashMap<>();
+		synchronized (properties)
+		{
+			for (String k : properties.stringPropertyNames())
+			{
+				m.put(k, properties.getProperty(k));
+			}
+		}
+		return m;
+	}
+
+	/** academy: what the world keeps of an account's history for it (AcademyHistory). */
+	public Map<String, String> history(String profile, boolean banks)
+	{
+		return HistoryCopy.of(all(), profile, banks);
+	}
+
+	/** academy: the world's copies of an account's history, newest first, into this computer's. */
+	public void takeHistory(String profile, List<Map<String, String>> copies)
+	{
+		synchronized (properties)
+		{
+			Map<String, String> was = all(), mine = new java.util.HashMap<>(was);
+			for (Map<String, String> copy : copies)
+			{
+				HistoryCopy.into(mine, copy, profile);
+			}
+			mine.forEach((k, v) ->
+			{
+				if (!v.equals(was.get(k)))
+				{
+					properties.setProperty(k, v);
+					unwritten.put(k, v);
+				}
+			});
+		}
+		handler.invalidate();
+		save();
+		post(net.runelite.client.plugins.loottracker.LootTrackerConfig.GROUP, profile, LOOT_TAKEN, null, null);
+	}
+
+	/** academy: the ConfigChanged key that says an account's loot is another than the panel has. */
+	public static final String LOOT_TAKEN = "taken";
+
+	/** academy: the profile the keys of [accountName] are under. */
+	static String profile(String accountName)
+	{
+		return RSPROFILE_GROUP + "." + accountName.toLowerCase().replace(' ', '_');
 	}
 
 	/** academy: a key AcademySync keeps on the world: not an account's saved state, nor an overlay's place (this screen's), nor Bank Memory's saves (large, and this computer's). */
 	public static boolean sharedKey(String wholeKey)
 	{
-		return !wholeKey.contains("." + RSPROFILE_GROUP + ".") && !wholeKey.startsWith("bankMemory.") && !wholeKey.matches("runelite\\.[^.]*_(preferred|origin).*");
+		return SettingsFile.named(wholeKey) && !wholeKey.contains("." + RSPROFILE_GROUP + ".") && !wholeKey.startsWith("bankMemory.") && !wholeKey.matches("runelite\\.[^.]*_(preferred|origin).*");
 	}
 
 	/** academy: the config AcademySync keeps on the world, every shared key with its value. */
@@ -136,6 +276,7 @@ public class ConfigManager
 					continue;
 				}
 				String old = (String) properties.setProperty(k, (String) e.getValue());
+				unwritten.put(k, (String) e.getValue());
 				if (!e.getValue().equals(old))
 				{
 					changed.add(new String[]{k, old, (String) e.getValue()});
@@ -158,7 +299,11 @@ public class ConfigManager
 	/** The client sets the account at login (null at logout). */
 	public void setRSProfile(String accountName)
 	{
-		rsProfile = accountName == null ? null : RSPROFILE_GROUP + "." + accountName.toLowerCase().replace(' ', '_');
+		if (accountName != null)
+		{
+			flush(); // what the client before this one (an update's) or another beside it saved of this account
+		}
+		rsProfile = accountName == null ? null : profile(accountName);
 	}
 
 	public String getRSProfileKey()
@@ -261,6 +406,10 @@ public class ConfigManager
 		synchronized (properties)
 		{
 			old = (String) properties.setProperty(getWholeKey(groupName, profile, key), value);
+			if (!value.equals(old))
+			{
+				unwritten.put(getWholeKey(groupName, profile, key), value);
+			}
 		}
 		if (Objects.equals(old, value))
 		{
@@ -300,6 +449,10 @@ public class ConfigManager
 		synchronized (properties)
 		{
 			old = (String) properties.remove(getWholeKey(groupName, profile, key));
+			if (old != null)
+			{
+				unwritten.put(getWholeKey(groupName, profile, key), null);
+			}
 		}
 		if (old == null)
 		{

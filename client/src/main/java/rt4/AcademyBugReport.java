@@ -523,9 +523,8 @@ public final class AcademyBugReport {
 	/** The client's two settings files, as they are on disk; a line naming a password or login is left out. */
 	private static Map<String, Object> settings() {
 		Map<String, Object> m = new LinkedHashMap<>();
-		for (String f : new String[]{"academy-settings.json", "runelite-settings.properties"}) {
-			m.put(f, redact(read(new File(f))));
-		}
+		m.put("academy-settings.json", redact(read(net.runelite.client.config.SettingsFile.small("academy-settings.json"))));
+		m.put("runelite-settings.properties", redact(read(net.runelite.client.config.SettingsFile.current())));
 		return m;
 	}
 

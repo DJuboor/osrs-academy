@@ -23,6 +23,12 @@ if [ "$here" != "$home" ]; then
   if [ -f "$home/client.jar" ] && [ "$(stamp client.jar)" -le "$(stamp "$home/client.jar")" ] 2>/dev/null; then newer=no; fi
   for f in *; do
     [ "$f" = client.jar ] && continue
+    # a folder that was played from holds settings and history of its own: never over the installed game's
+    case $f in runelite-settings.*|settings-*|academy-settings.json|menu-swaps.txt|academy-window.json) [ -e "$home/$f" ] && continue ;; esac
+    if [ "$f" = title ] && [ -f "$home/title/accounts.json" ]; then # the saved logins stay
+      for t in title/*; do [ "$t" = title/accounts.json ] || cp -R "$t" "$home/title/" || exit 1; done
+      continue
+    fi
     rm -rf "${home:?}/$f.new" && cp -R "$f" "$home/$f.new" && rm -rf "${home:?}/$f" && mv "$home/$f.new" "$home/$f" || exit 1
   done
   if [ "$newer" = yes ]; then cp client.jar "$home/client.jar" && rm -f "$home/client.jar.sig" "$home/client.jar.new" "$home/client.jar.new.sig"; fi

@@ -147,12 +147,22 @@ public final class RuneLite
 			pluginManager.loadBuiltinPlugins();
 			pluginManager.startPlugins();
 			running = true;
-			Runtime.getRuntime().addShutdownHook(new Thread(() -> eventBus.post(new net.runelite.client.events.ClientShutdown()), "runelite-shutdown"));
+			Runtime.getRuntime().addShutdownHook(new Thread(RuneLite::saveNow, "runelite-shutdown"));
 		}
 		catch (Exception | LinkageError e)
 		{
 			log.error("RuneLite plugins not started", e);
 			e.printStackTrace();
+		}
+	}
+
+	/** academy: what the plugins have not saved yet, saved and on the disk when this returns: as the client ends, and before an update's takes over from it. */
+	public static void saveNow()
+	{
+		if (running)
+		{
+			eventBus.post(new net.runelite.client.events.ClientShutdown());
+			configManager.flush();
 		}
 	}
 

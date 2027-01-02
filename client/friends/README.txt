@@ -22,5 +22,7 @@ At the login screen click New User, choose a name and a password, and click Crea
 
 The game keeps itself up to date: a new version downloads by itself and starts by itself at the login screen
 (a few seconds of "Updating", then you are back where you were). While you play it waits until you log out.
+Your plugins' settings and history (the loot tracker, XP, banks) stay through updates and a new download. On Windows they are in
+%LOCALAPPDATA%\OSRS Academy, with copies of the last days in settings-backups; the world keeps a copy for each character too.
 Something wrong? Press F12 in the game to send a bug report.
 If your world's host gave you a Tailscale share link, Tailscale has to be on whenever you play.

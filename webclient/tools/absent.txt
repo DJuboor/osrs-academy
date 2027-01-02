@@ -4,6 +4,10 @@ net/runelite/client/config/ConfigInvocationHandler java/lang/invoke/MethodHandle
 net/runelite/client/config/ConfigInvocationHandler java/lang/invoke/MethodHandles$Lookup.unreflectSpecial(Ljava/lang/reflect/Method;Ljava/lang/Class;)Ljava/lang/invoke/MethodHandle;
 net/runelite/client/config/ConfigInvocationHandler java/lang/invoke/MethodHandles.lookup()Ljava/lang/invoke/MethodHandles$Lookup;
 net/runelite/client/config/ConfigInvocationHandler java/lang/invoke/MethodHandles.privateLookupIn(Ljava/lang/Class;Ljava/lang/invoke/MethodHandles$Lookup;)Ljava/lang/invoke/MethodHandles$Lookup;
+net/runelite/client/config/SettingsDisk java/io/FileDescriptor.sync()V
+net/runelite/client/config/SettingsDisk java/io/FileOutputStream.getFD()Ljava/io/FileDescriptor;
+net/runelite/client/config/SettingsDisk java/io/RandomAccessFile.getChannel()Ljava/nio/channels/FileChannel;
+net/runelite/client/config/SettingsDisk java/nio/channels/FileChannel.tryLock()Ljava/nio/channels/FileLock;
 net/runelite/client/plugins/LegacyPluginSettings java/io/ObjectInputStream.<init>(Ljava/io/InputStream;)V
 net/runelite/client/plugins/LegacyPluginSettings java/io/ObjectInputStream.close()V
 net/runelite/client/plugins/LegacyPluginSettings java/io/ObjectInputStream.readObject()Ljava/lang/Object;

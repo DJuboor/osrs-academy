@@ -120,6 +120,7 @@ final class AcademyTakeover {
 				if (game == null) {
 					throw new IOException("the character cannot move now");
 				}
+				net.runelite.client.RuneLite.saveNow(); // the new client reads the loot and XP so far as the character comes to it
 				byte[] text = game.getBytes(StandardCharsets.UTF_8);
 				to.writeUTF(new com.google.gson.Gson().toJson(window()));
 				to.writeInt(text.length);

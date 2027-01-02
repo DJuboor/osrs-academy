@@ -22,7 +22,10 @@ public final class AcademyMenu {
 	static final java.util.List<String> choices = new java.util.ArrayList<>();
 	/** The target every player's swap is kept under: Pickpocket chosen on one opponent is the left click on them all. */
 	private static final String ANY_PLAYER = "(any player)";
-	private static final java.io.File FILE = new java.io.File("menu-swaps.txt");
+	private static java.io.File file() {
+		return net.runelite.client.config.SettingsFile.small("menu-swaps.txt");
+	}
+
 	private static java.util.Map<String, String> swaps;
 	/** All Settings: Trade before Talk-to; Shift + right-click lists Swap entries. */
 	public static boolean tradeFirst = true, shiftSwaps = true;
@@ -424,8 +427,9 @@ public final class AcademyMenu {
 		if (swaps == null) {
 			swaps = new java.util.TreeMap<>();
 			try {
-				if (FILE.isFile()) {
-					for (String line : java.nio.file.Files.readAllLines(FILE.toPath())) {
+				java.io.File file = file();
+				if (file.isFile()) {
+					for (String line : java.nio.file.Files.readAllLines(file.toPath())) {
 						int tab = line.indexOf('\t');
 						if (tab > 0) {
 							swaps.put(name(line.substring(0, tab)), line.substring(tab + 1));
@@ -445,7 +449,7 @@ public final class AcademyMenu {
 			b.append(e.getKey()).append('\t').append(e.getValue()).append('\n');
 		}
 		try {
-			java.nio.file.Files.write(FILE.toPath(), b.toString().getBytes("UTF-8"));
+			net.runelite.client.config.SettingsFile.write(file(), b.toString().getBytes("UTF-8"));
 		} catch (Exception e) {
 			System.err.println("menu-swaps.txt not written: " + e);
 		}
