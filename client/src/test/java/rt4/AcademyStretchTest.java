@@ -1,6 +1,7 @@
 package rt4;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.awt.Canvas;
@@ -109,7 +110,7 @@ public class AcademyStretchTest {
 		GameShell.frameWidth = GameShell.canvasWidth = 1920;
 		GameShell.frameHeight = GameShell.canvasHeight = 1050;
 		AcademyStretch.set(true, 50, false, false);
-		GameShell.frameWidth = 1920; // set() forgot it so the game lays out again; here the test is the game
+		GameShell.frameWidth = 1920; // here the test is the game
 		AcademyStretch.apply();
 		assertEquals(1280, GameShell.canvasWidth);
 		assertEquals(700, GameShell.canvasHeight);
@@ -144,7 +145,7 @@ public class AcademyStretchTest {
 		GameShell.frameWidth = GameShell.canvasWidth = 1920;
 		GameShell.frameHeight = GameShell.canvasHeight = 1050;
 		AcademyStretch.set(true, 50, false, false, true);
-		GameShell.frameWidth = 1920; // set() forgot it so the game lays out again; here the test is the game
+		GameShell.frameWidth = 1920; // here the test is the game
 		AcademyStretch.apply();
 		assertTrue("a desktop's frame is enlarged here, sharp", AcademyStretch.sharp() && AcademyStretch.hiRes());
 		AcademyStretch.page(true);
@@ -158,14 +159,17 @@ public class AcademyStretchTest {
 		assertEquals("the mouse still comes back in the game's coordinates", 100, AcademyStretch.game(150, AcademyStretch.scale));
 	}
 
+	/** The size the game's thread last saw stays: it may be making a frame buffer of it as the plugin starts. */
 	@Test
 	public void aChangedOptionMakesTheGameLayItsCanvasOutAgain() {
 		GameShell.frameWidth = 1920;
+		AcademyStretch.changed();
 		AcademyStretch.set(true, 75, false, false);
-		assertEquals("the game compares the window with the size it last saw (client.mainRedraw)", -1, GameShell.frameWidth);
-		GameShell.frameWidth = 1920;
-		AcademyStretch.set(true, 75, false, true); // only how software draws it: no new layout
 		assertEquals(1920, GameShell.frameWidth);
+		assertTrue("the game asks each frame (client.mainRedraw)", AcademyStretch.changed());
+		assertFalse("once", AcademyStretch.changed());
+		AcademyStretch.set(true, 75, false, true); // only how software draws it: no new layout
+		assertFalse(AcademyStretch.changed());
 	}
 
 	/**
@@ -182,7 +186,7 @@ public class AcademyStretchTest {
 		assertEquals("GlRenderer.init", 1, count(src("rt4/GlRenderer.java"), "AcademyStretch.scale != 1.0"));
 		String canvas = src("rt4/GameCanvas.java");
 		assertTrue("GameCanvas.setSize and getGraphics", canvas.contains("AcademyStretch.shownW(width)") && canvas.contains("AcademyStretch.graphics(super.getGraphics())"));
-		assertTrue("client.mainRedraw lays out again when the size it last saw differs", src("rt4/client.java").contains("if (w != GameShell.frameWidth || h != GameShell.frameHeight) {"));
+		assertTrue("client.mainRedraw lays out again when the size it last saw differs, or an option", src("rt4/client.java").contains("if (AcademyStretch.changed() | (w != GameShell.frameWidth || h != GameShell.frameHeight)) {"));
 		assertEquals("the plugin is on the list", 1, count(src("net/runelite/client/plugins/PluginManager.java"), "stretchedmode.StretchedModePlugin.class"));
 		assertEquals("client.main: the window's place (AcademyWindow)", 1, count(src("rt4/client.java"), "AcademyWindow.restore()"));
 		assertEquals(1, count(src("rt4/client.java"), "AcademyWindow.watch();"));

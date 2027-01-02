@@ -18,6 +18,7 @@ public final class AcademyHd {
 	private static boolean on, failed, tried, mine; // mine: HD is on by the plugin, not by the test client or the page
 	private static int frames;
 	private static volatile boolean lost;
+	private static volatile int starts;
 
 	/** The plugin's switch and options; done on the game's thread. */
 	public static void set(boolean on, int tiles, int fog, int smoothing) {
@@ -66,7 +67,12 @@ public final class AcademyHd {
 		tried = true;
 	}
 
-	/** The browser has taken HD's graphics context away: HD starts anew, or the game goes on in software where it can't. */
+	/** How often HD has been started, or tried. */
+	static int starts() {
+		return starts;
+	}
+
+	/** HD's picture no longer reaches the screen (the browser took its graphics context away; AcademyTakeover's restored window): HD starts anew, or the game goes on in software where it can't. */
 	public static void lost() {
 		lost = true;
 	}
@@ -114,6 +120,7 @@ public final class AcademyHd {
 		}
 		frames = SAFE_FRAMES;
 		DisplayMode.resizableSD = false;
+		starts++;
 		DisplayMode.setWindowMode(true, 2, -1, -1);
 		if (!GlRenderer.enabled) {
 			failed = true;
