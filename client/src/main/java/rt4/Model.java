@@ -41,9 +41,10 @@ public abstract class Model extends Entity {
 	public abstract void rotate180();
 
 	@OriginalMember(owner = "client!ak", name = "a", descriptor = "(Lclient!jm;Lclient!ne;Lclient!ne;II[ZZZI[I)V")
-	private void applyAnimationBlend(@OriginalArg(0) AnimBase base, @OriginalArg(1) AnimFrame frame1, @OriginalArg(2) AnimFrame frame2, @OriginalArg(3) int tweenDelta, @OriginalArg(4) int tweenLength, @OriginalArg(5) boolean[] mask, @OriginalArg(6) boolean maskValue, @OriginalArg(7) boolean applyVertices, @OriginalArg(8) int partMask, @OriginalArg(9) int[] partLabels) {
+	private void applyAnimationBlend(@OriginalArg(0) AnimBase base, @OriginalArg(1) AnimFrame frame1, @OriginalArg(2) AnimFrame frame2, @OriginalArg(3) int tweenDelta, @OriginalArg(4) int tweenLength, @OriginalArg(5) boolean[] mask, @OriginalArg(6) boolean maskValue, @OriginalArg(7) boolean applyVertices, @OriginalArg(8) int partMask, @OriginalArg(9) int[] partLabels, boolean authored) {
 		@Pc(5) int idx1;
-		if (frame2 == null || tweenDelta == 0) {
+		// academy: its clock can stand at 0 for a step (-1 here), and AcademySmooth says which frames have nothing between them
+		if (frame2 == null || tweenDelta <= 0 || tweenLength <= 0 || !authored && this.breaks(frame1, frame2)) {
 			for (idx1 = 0; idx1 < frame1.length; idx1++) {
 				@Pc(14) short transformIndex = frame1.indices[idx1];
 				if (mask == null || mask[transformIndex] == maskValue || base.types[transformIndex] == 0) {
@@ -121,7 +122,7 @@ public abstract class Model extends Entity {
 					@Pc(296) int blendY;
 					@Pc(298) int blendZ;
 					@Pc(308) int partBits;
-					if ((flags1 & 0x2) != 0 || (flags2 & 0x1) != 0) {
+					if ((flags1 & 0x2) != 0 || (flags2 & 0x1) != 0 || !authored && transformType == 5 && AcademySmooth.fades(x1, x2)) {
 						blendX = x1;
 						blendY = y1;
 						blendZ = z1;
@@ -138,9 +139,16 @@ public abstract class Model extends Entity {
 						if (deltaZ >= 1024) {
 							deltaZ -= 2048;
 						}
-						blendX = x1 + partBits * tweenDelta / tweenLength & 0x7FF;
-						blendY = y1 + deltaY * tweenDelta / tweenLength & 0x7FF;
-						blendZ = z1 + deltaZ * tweenDelta / tweenLength & 0x7FF;
+						if (!authored && AcademySmooth.turns(partBits, deltaY, deltaZ)) { // academy: the shortest way
+							long turn = AcademySmooth.turn(x1, y1, z1, x2, y2, z2, tweenDelta, tweenLength);
+							blendX = (int) turn & 0x7FF;
+							blendY = (int) (turn >> 11) & 0x7FF;
+							blendZ = (int) (turn >> 22) & 0x7FF;
+						} else {
+							blendX = x1 + partBits * tweenDelta / tweenLength & 0x7FF;
+							blendY = y1 + deltaY * tweenDelta / tweenLength & 0x7FF;
+							blendZ = z1 + deltaZ * tweenDelta / tweenLength & 0x7FF;
+						}
 					} else if (transformType == 7) {
 						partBits = x2 - x1 & 0x3F;
 						if (partBits >= 32) {
@@ -187,6 +195,9 @@ public abstract class Model extends Entity {
 		}
 	}
 
+	/** academy: whether two frames, on this model, have no pose between them (AcademySmooth.breaks). */
+	abstract boolean breaks(AnimFrame frame1, AnimFrame frame2);
+
 	@OriginalMember(owner = "client!ak", name = "b", descriptor = "(I)V")
 	public abstract void rotateY(@OriginalArg(0) int angle);
 
@@ -213,7 +224,7 @@ public abstract class Model extends Entity {
 	protected abstract void resetAfterAnimation();
 
 	@OriginalMember(owner = "client!ak", name = "a", descriptor = "(Lclient!cl;ILclient!cl;IIIZ)V")
-	public final void applyAnimation(@OriginalArg(0) AnimFrameset frameset1, @OriginalArg(1) int frameIndex1, @OriginalArg(2) AnimFrameset frameset2, @OriginalArg(3) int frameIndex2, @OriginalArg(4) int tweenDelta, @OriginalArg(5) int tweenLength, @OriginalArg(6) boolean applyVertices) {
+	public final void applyAnimation(@OriginalArg(0) AnimFrameset frameset1, @OriginalArg(1) int frameIndex1, @OriginalArg(2) AnimFrameset frameset2, @OriginalArg(3) int frameIndex2, @OriginalArg(4) int tweenDelta, @OriginalArg(5) int tweenLength, @OriginalArg(6) boolean applyVertices, boolean authored) {
 		if (frameIndex1 == -1 || !this.hasAnimationBones()) {
 			return;
 		}
@@ -226,7 +237,7 @@ public abstract class Model extends Entity {
 				frame2 = null;
 			}
 		}
-		this.applyAnimationBlend(base, frame1, frame2, tweenDelta, tweenLength, null, false, applyVertices, 65535, null);
+		this.applyAnimationBlend(base, frame1, frame2, tweenDelta, tweenLength, null, false, applyVertices, 65535, null, authored);
 		this.resetAfterAnimation();
 	}
 
@@ -249,7 +260,7 @@ public abstract class Model extends Entity {
 	public abstract void rotateZ(@OriginalArg(0) int angle);
 
 	@OriginalMember(owner = "client!ak", name = "a", descriptor = "(Lclient!cl;ILclient!cl;IIIIZ[I)V")
-	public final void applyMaskedAnimation(@OriginalArg(0) AnimFrameset frameset1, @OriginalArg(1) int frameIndex1, @OriginalArg(2) AnimFrameset frameset2, @OriginalArg(3) int frameIndex2, @OriginalArg(4) int tweenDelta, @OriginalArg(5) int tweenLength, @OriginalArg(6) int partMask, @OriginalArg(7) boolean applyVertices, @OriginalArg(8) int[] partLabels) {
+	public final void applyMaskedAnimation(@OriginalArg(0) AnimFrameset frameset1, @OriginalArg(1) int frameIndex1, @OriginalArg(2) AnimFrameset frameset2, @OriginalArg(3) int frameIndex2, @OriginalArg(4) int tweenDelta, @OriginalArg(5) int tweenLength, @OriginalArg(6) int partMask, @OriginalArg(7) boolean applyVertices, @OriginalArg(8) int[] partLabels, boolean authored) {
 		if (frameIndex1 == -1 || !this.hasAnimationBones()) {
 			return;
 		}
@@ -262,7 +273,7 @@ public abstract class Model extends Entity {
 				frame2 = null;
 			}
 		}
-		this.applyAnimationBlend(base, frame1, frame2, tweenDelta, tweenLength, null, false, applyVertices, partMask, partLabels);
+		this.applyAnimationBlend(base, frame1, frame2, tweenDelta, tweenLength, null, false, applyVertices, partMask, partLabels, authored);
 		this.resetAfterAnimation();
 	}
 
@@ -279,12 +290,12 @@ public abstract class Model extends Entity {
 	protected abstract void transformBone(@OriginalArg(0) int type, @OriginalArg(1) int[] bones, @OriginalArg(2) int x, @OriginalArg(3) int y, @OriginalArg(4) int z, @OriginalArg(5) boolean applyVertices);
 
 	@OriginalMember(owner = "client!ak", name = "a", descriptor = "(Lclient!cl;ILclient!cl;IIILclient!cl;ILclient!cl;III[ZZ)V")
-	public final void applyDualAnimation(@OriginalArg(0) AnimFrameset frameset1, @OriginalArg(1) int frameIndex1, @OriginalArg(2) AnimFrameset tweenFrameset1, @OriginalArg(3) int tweenIndex1, @OriginalArg(4) int tweenDelta1, @OriginalArg(5) int tweenLength1, @OriginalArg(6) AnimFrameset frameset2, @OriginalArg(7) int frameIndex2, @OriginalArg(8) AnimFrameset tweenFrameset2, @OriginalArg(9) int tweenIndex2, @OriginalArg(10) int tweenDelta2, @OriginalArg(11) int tweenLength2, @OriginalArg(12) boolean[] mask, @OriginalArg(13) boolean applyVertices) {
+	public final void applyDualAnimation(@OriginalArg(0) AnimFrameset frameset1, @OriginalArg(1) int frameIndex1, @OriginalArg(2) AnimFrameset tweenFrameset1, @OriginalArg(3) int tweenIndex1, @OriginalArg(4) int tweenDelta1, @OriginalArg(5) int tweenLength1, @OriginalArg(6) AnimFrameset frameset2, @OriginalArg(7) int frameIndex2, @OriginalArg(8) AnimFrameset tweenFrameset2, @OriginalArg(9) int tweenIndex2, @OriginalArg(10) int tweenDelta2, @OriginalArg(11) int tweenLength2, @OriginalArg(12) boolean[] mask, @OriginalArg(13) boolean applyVertices, boolean authored1, boolean authored2) {
 		if (frameIndex1 == -1) {
 			return;
 		}
 		if (mask == null || frameIndex2 == -1) {
-			this.applyAnimation(frameset1, frameIndex1, tweenFrameset1, tweenIndex1, tweenDelta1, tweenLength1, applyVertices);
+			this.applyAnimation(frameset1, frameIndex1, tweenFrameset1, tweenIndex1, tweenDelta1, tweenLength1, applyVertices, authored1);
 		} else if (this.hasAnimationBones()) {
 			@Pc(27) AnimFrame frame1 = frameset1.frames[frameIndex1];
 			@Pc(30) AnimBase base = frame1.base;
@@ -303,9 +314,9 @@ public abstract class Model extends Entity {
 					tweenFrame2 = null;
 				}
 			}
-			this.applyAnimationBlend(base, frame1, tweenFrame1, tweenDelta1, tweenLength1, mask, false, applyVertices, 65535, null);
+			this.applyAnimationBlend(base, frame1, tweenFrame1, tweenDelta1, tweenLength1, mask, false, applyVertices, 65535, null, authored1);
 			this.transformBone(0, new int[0], 0, 0, 0, applyVertices);
-			this.applyAnimationBlend(base, frame2, tweenFrame2, tweenDelta2, tweenLength2, mask, true, applyVertices, 65535, null);
+			this.applyAnimationBlend(base, frame2, tweenFrame2, tweenDelta2, tweenLength2, mask, true, applyVertices, 65535, null, authored2);
 			this.resetAfterAnimation();
 		}
 	}

@@ -446,7 +446,7 @@ public final class NpcType {
 				if (frameGroupId == primaryFrame) {
 					secondaryTweenFrameset = secondaryFrameset;
 				} else {
-					secondaryTweenFrameset = SeqTypeList.getAnimFrameset(tweenFrame >>> 16);
+					secondaryTweenFrameset = SeqTypeList.getAnimFrameset(primaryFrame) /* academy: was 0, its id already cut off */;
 				}
 				if (secondaryTweenFrameset != null) {
 					hasColorTransform |= secondaryTweenFrameset.isColorTransformed(tweenFrame);
@@ -477,7 +477,7 @@ public final class NpcType {
 				if (slot == groupId) {
 					primaryTweenFrameset = primaryFrameset;
 				} else {
-					primaryTweenFrameset = SeqTypeList.getAnimFrameset(primaryFrame >>> 16);
+					primaryTweenFrameset = SeqTypeList.getAnimFrameset(slot) /* academy: was 0, its id already cut off */;
 				}
 				if (primaryTweenFrameset != null) {
 					hasColorTransform |= primaryTweenFrameset.isColorTransformed(primaryFrame);
@@ -489,16 +489,16 @@ public final class NpcType {
 		slotMask = 1;
 		for (slot = 0; slot < i; slot++) {
 			if (slotCurrentFramesets[slot] != null) {
-				animated.applyMaskedAnimation(slotCurrentFramesets[slot], slotCurrentFrames[slot], slotTweenFramesets[slot], slotTweenFrames[slot], slotDelayClocks[slot] - 1, slotFrameDelays[slot], slotMask, slotSeqTypes[slot].hasModelTransforms, this.modelTransformCache[slot]);
+				animated.applyMaskedAnimation(slotCurrentFramesets[slot], slotCurrentFrames[slot], slotTweenFramesets[slot], slotTweenFrames[slot], slotDelayClocks[slot] - 1, slotFrameDelays[slot], slotMask, slotSeqTypes[slot].hasModelTransforms, this.modelTransformCache[slot], slotSeqTypes[slot].tween);
 			}
 			slotMask <<= 0x1;
 		}
 		if (secondaryFrameset != null && primaryFrameset != null) {
-			animated.applyDualAnimation(secondaryFrameset, frame, secondaryTweenFrameset, tweenFrame, delayClock2 - 1, translateZ, primaryFrameset, frameGroupId, primaryTweenFrameset, primaryFrame, delayClock1 - 1, frameDelay, secondarySeqType.framegroup, secondarySeqType.hasModelTransforms | primarySeqType.hasModelTransforms);
+			animated.applyDualAnimation(secondaryFrameset, frame, secondaryTweenFrameset, tweenFrame, delayClock2 - 1, translateZ, primaryFrameset, frameGroupId, primaryTweenFrameset, primaryFrame, delayClock1 - 1, frameDelay, secondarySeqType.framegroup, secondarySeqType.hasModelTransforms | primarySeqType.hasModelTransforms, secondarySeqType.tween, primarySeqType.tween);
 		} else if (secondaryFrameset != null) {
-			animated.applyAnimation(secondaryFrameset, frame, secondaryTweenFrameset, tweenFrame, delayClock2 - 1, translateZ, secondarySeqType.hasModelTransforms);
+			animated.applyAnimation(secondaryFrameset, frame, secondaryTweenFrameset, tweenFrame, delayClock2 - 1, translateZ, secondarySeqType.hasModelTransforms, secondarySeqType.tween);
 		} else if (primaryFrameset != null) {
-			animated.applyAnimation(primaryFrameset, frameGroupId, primaryTweenFrameset, primaryFrame, delayClock1 - 1, frameDelay, primarySeqType.hasModelTransforms);
+			animated.applyAnimation(primaryFrameset, frameGroupId, primaryTweenFrameset, primaryFrame, delayClock1 - 1, frameDelay, primarySeqType.hasModelTransforms, primarySeqType.tween);
 		}
 		for (slot = 0; slot < i; slot++) {
 			slotCurrentFramesets[slot] = null;

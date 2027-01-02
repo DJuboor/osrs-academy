@@ -775,6 +775,11 @@ public final class SoftwareModel extends Model {
 		this.boundsValid = false;
 	}
 
+	@Override
+	boolean breaks(AnimFrame frame1, AnimFrame frame2) { // academy
+		return AcademySmooth.breaks(frame1, frame2, this.boneVertices, this.vertexX, this.vertexY, this.vertexZ, this.vertexCount, 1);
+	}
+
 	@OriginalMember(owner = "client!w", name = "d", descriptor = "()Z")
 	@Override
 	protected boolean hasAnimationBones() {

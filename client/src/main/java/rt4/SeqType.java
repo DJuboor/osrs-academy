@@ -113,7 +113,7 @@ public final class SeqType {
 		} else if (rotation == 3) {
 			copy.rotateCounterClockwise();
 		}
-		copy.applyAnimation(animFrameset, frameIdx, nextAnimFrameset, nextFrame, tweenDelta - 1, delay, this.hasModelTransforms);
+		copy.applyAnimation(animFrameset, frameIdx, nextAnimFrameset, nextFrame, tweenDelta - 1, delay, this.hasModelTransforms, this.tween);
 		if (GlRenderer.enabled && this.hasModelTransforms) {
 			if (rotation == 1) {
 				((GlModel) copy).rotateCounterClockwiseAll();
@@ -182,9 +182,9 @@ public final class SeqType {
 			noColor &= !secondaryNextFrameset.isColorTransformed(secondaryNextFrameIdx);
 		}
 		@Pc(258) Model copy = model.copyForEntity(noAlpha, noColor, !this.hasModelTransforms);
-		copy.applyAnimation(animFrameset, frameIdx, nextAnimFrameset, nextFrame, tweenDelta - 1, delay, this.hasModelTransforms);
+		copy.applyAnimation(animFrameset, frameIdx, nextAnimFrameset, nextFrame, tweenDelta - 1, delay, this.hasModelTransforms, this.tween);
 		if (secondaryFrameset != null) {
-			copy.applyAnimation(secondaryFrameset, secondaryFrameIdx, secondaryNextFrameset, secondaryNextFrameIdx, tweenDelta - 1, delay, this.hasModelTransforms);
+			copy.applyAnimation(secondaryFrameset, secondaryFrameIdx, secondaryNextFrameset, secondaryNextFrameIdx, tweenDelta - 1, delay, this.hasModelTransforms, this.tween);
 		}
 		return copy;
 	}
@@ -226,7 +226,7 @@ public final class SeqType {
 		} else if (rotation == 3) {
 			copy.rotateCounterClockwise();
 		}
-		copy.applyAnimation(animFrameset, frameIdx, nextAnimFrameset, nextFrame, tweenDelta - 1, delay, this.hasModelTransforms);
+		copy.applyAnimation(animFrameset, frameIdx, nextAnimFrameset, nextFrame, tweenDelta - 1, delay, this.hasModelTransforms, this.tween);
 		if (this.hasModelTransforms && GlRenderer.enabled) {
 			if (rotation == 1) {
 				((GlModel) copy).rotateCounterClockwiseAll();
@@ -285,7 +285,7 @@ public final class SeqType {
 		} else {
 			copy = model.copyForAnimation(!animFrameset.isAlphaTransformed(frameIdx) & !nextAnimFrameset.isAlphaTransformed(nextFrame), !animFrameset.isColorTransformed(frameIdx) & !nextAnimFrameset.isColorTransformed(nextFrame), !this.hasModelTransforms);
 		}
-		copy.applyAnimation(animFrameset, frameIdx, nextAnimFrameset, nextFrame, tweenDelta - 1, delay, this.hasModelTransforms);
+		copy.applyAnimation(animFrameset, frameIdx, nextAnimFrameset, nextFrame, tweenDelta - 1, delay, this.hasModelTransforms, this.tween);
 		return copy;
 	}
 
