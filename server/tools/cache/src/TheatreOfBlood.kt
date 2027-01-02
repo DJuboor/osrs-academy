@@ -8,7 +8,7 @@ import java.nio.file.Path
  * its door (map squares 530 has not). Models, animations and spotanims come from OSRS's cache
  * (server/tools/cache/osrs/<id>.dat and seq<id>/, read out of a RuneLite jagexcache), named as Jagex names them.
  * Ids: npcs 14473-14517, models 74000-74099 (the squares' from 74100, 200 each), seqs 12020-12189, framesets 3522-3599 and
- * 4442-4659, framebases 3333-3499, BAS 1620-1660, spotanims 2523-2525 and 2526-2585 (OSRS's id and 977), locs 65600-66899 and,
+ * 4442-4659, framebases 4600-4699, BAS 1620-1660, spotanims 2523-2525 and 2526-2585 (OSRS's id and 977), locs 65600-66899 and,
  * where a player clicks one or a fight places it, 45010-45059, sounds 10200-10300, obj 16678, spotanims 3780-3785.
  */
 
@@ -144,7 +144,7 @@ private val TOB_BASES = TOB_SEQS.map { it.base }.distinct()
 /** The frame groups' ids: two runs nothing else has. */
 private val TOB_FRAMESETS = (3522..3599) + (4442..4659)
 
-val TOB_ANIMS = TOB_SEQS.map { OsrsAnim(it.id, osrs = it.osrs, frameset = TOB_FRAMESETS[TOB_GROUPS.indexOf(it.group)], base = 3333 + TOB_BASES.indexOf(it.base)) }
+val TOB_ANIMS = TOB_SEQS.map { OsrsAnim(it.id, osrs = it.osrs, frameset = TOB_FRAMESETS[TOB_GROUPS.indexOf(it.group)], base = 4600 + TOB_BASES.indexOf(it.base)) }
 
 val TOB_MODELS = mapOf(
     74000 to 35385, 74001 to 35388, 74002 to 35387, 74003 to 35386, 74004 to 35384, 74005 to 35389, // the Maiden: whole, at 70%, 50% and 30%, dying, dead
