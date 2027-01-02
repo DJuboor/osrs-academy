@@ -503,7 +503,7 @@ public class NpcList {
 				}
 				if (entity.movementSeqFrame >= seq.frames.length) {
 					entity.movementSeqFrame = 0;
-					entity.movementSeqDelayClock = 0;
+					entity.movementSeqDelayClock = 1; // academy: as every other frame; 0 held it a tick longer, blended from before it
 					SoundPlayer.playSeqSound(entity.yFine, seq, entity.xFine, PlayerList.self == entity, entity.movementSeqFrame);
 				}
 				entity.movementSeqNextFrame = entity.movementSeqFrame + 1;
