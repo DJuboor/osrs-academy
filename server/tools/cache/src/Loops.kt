@@ -7,7 +7,7 @@ import java.nio.file.Path
 import kotlin.math.floor
 
 /**
- * Loops that go round without a seam (Toddwick 2027-01-02: windmills jolted back to their start).
+ * Loops that go round without a seam: a windmill does not jolt back to its start.
  *
  * The client blends each frame of an animation into the next, and a loop's last into its first. 2009's loops were drawn
  * for a client that didn't: a windmill's sails turn a quarter and start again, which looks the same on a sail of four
