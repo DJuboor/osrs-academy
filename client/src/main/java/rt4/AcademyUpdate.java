@@ -60,6 +60,8 @@ public final class AcademyUpdate {
 	private static volatile String problem; // why the last check staged nothing; null: it went through
 	private static volatile boolean stuck; // the problem is one another try will not mend (a jar this client does not take)
 	private static volatile boolean applying;
+	private static volatile boolean crowded; // another window of the game keeps the jar from being replaced (AcademyRelaunch.crowded)
+	private static boolean told; // the chat line for an update that did not go through
 	private static volatile String[] resume; // the login to pick up after a relaunch: account, character, world id
 	private static volatile long resumeAt;
 	private static boolean atTitle;
@@ -117,6 +119,10 @@ public final class AcademyUpdate {
 			return; // classes from a build tree, not a jar
 		}
 		running = self;
+		if (!AcademyTakeover.waits() && AcademyRelaunch.busy(AcademyTakeover.jar(self).getParentFile())) {
+			System.out.println("update: one is being moved in, and the game opens by itself: this start ends here");
+			System.exit(0);
+		}
 		if (!AcademyTakeover.waits()) { // else once it is in the other client's place ([settle])
 			watch();
 		}
@@ -224,8 +230,12 @@ public final class AcademyUpdate {
 		} catch (NotTaken e) {
 			System.err.println("update: " + e.getMessage());
 			problem = e.getMessage();
-			stuck = true;
-			return true;
+			stuck = !(e instanceof Later);
+			if (!stuck && !told) {
+				told = true;
+				chat.add("The last game update didn't finish. It will be tried again by itself.");
+			}
+			return stuck || !required && !resuming();
 		} catch (Exception e) {
 			System.err.println("update: not checked: " + e);
 			problem = String.valueOf(e);
@@ -275,12 +285,15 @@ public final class AcademyUpdate {
 	 * The title screen's line under the login box: the download's progress, the relaunch, or why a required update is
 	 * not coming; null when there is nothing to say (an update that failed and is not required is tried again quietly).
 	 */
-	static String banner(boolean applying, boolean away, long got, long size, boolean required, String problem, boolean stuck, String site) {
+	static String banner(boolean applying, boolean away, boolean crowded, long got, long size, boolean required, String problem, boolean stuck, String site) {
 		if (applying) {
 			return "Updating: starting the new version...";
 		}
 		if (away) {
 			return "Update ready: waiting for the world to come back...";
+		}
+		if (crowded) {
+			return "Update ready: close the other game windows to install it.";
 		}
 		if (size > 0) {
 			return "Updating: " + Math.min(100, got * 100 / size) + "%";
@@ -292,12 +305,12 @@ public final class AcademyUpdate {
 			return "Updating...";
 		}
 		return stuck ? "Update required, and it could not be installed: download the game again" + (site == null ? "." : " at " + site + "/download")
-			: "Update required: the download did not finish. Trying again...";
+			: "Update required: it did not go through. Trying again...";
 	}
 
 	/** [banner] for this client now. */
 	public static String banner() {
-		return jar == null ? null : banner(applying, away, got, size, required, problem, stuck, GlobalJsonConfig.siteUrl());
+		return jar == null ? null : banner(applying, away, crowded, got, size, required, problem, stuck, GlobalJsonConfig.siteUrl());
 	}
 
 	private static boolean resuming() {
@@ -366,7 +379,7 @@ public final class AcademyUpdate {
 		String[] who = resuming() ? resume : null;
 		Do d = decide(ready != null, w, who != null);
 		if (d == Do.WAIT) {
-			away = false;
+			away = crowded = false;
 			return;
 		}
 		long now = System.currentTimeMillis();
@@ -378,8 +391,9 @@ public final class AcademyUpdate {
 			String host = GlobalJsonConfig.instance.ip_management;
 			int port = GlobalJsonConfig.instance.server_port + client.worldListId;
 			Thread t = new Thread(() -> {
-				boolean up = answers(host, port);
-				if (up) {
+				boolean up = answers(host, port), others = up && AcademyRelaunch.crowded();
+				crowded = others;
+				if (up && !others) {
 					upAt = System.currentTimeMillis();
 				}
 				away = !up;
@@ -402,7 +416,7 @@ public final class AcademyUpdate {
 
 	/** A checked update waits beside this jar, or is starting: its relaunch logs back in, so a rejoin waits for it (AcademyRejoin). */
 	static boolean staged() {
-		return jar != null && (ready != null || applying);
+		return jar != null && (ready != null && !crowded || applying);
 	}
 
 	/** The player's own click on the title screen: what they do next is theirs, no login is picked up for them. */
@@ -473,14 +487,14 @@ public final class AcademyUpdate {
 					System.exit(0);
 				} catch (Exception e) {
 					System.err.println("update: not started, the game goes on as it is: " + e);
-					if (checked) { // the jar is the ships', but nothing here starts it: not tried again
-						AcademyRelaunch.fail(jar.getParentFile(), String.valueOf(v.get("sha256")).toLowerCase(java.util.Locale.ROOT));
+					if (checked) { // the jar is the ships', but nothing here starts it: tried again later
+						AcademyRelaunch.fail(jar.getParentFile(), String.valueOf(v.get("sha256")).toLowerCase(java.util.Locale.ROOT), "not started: " + e);
 					}
 					staged.delete();
 					sig.delete();
 					ready = null;
 					problem = String.valueOf(e);
-					stuck = checked;
+					stuck = false;
 					applying = false;
 				}
 			}
@@ -489,9 +503,16 @@ public final class AcademyUpdate {
 		t.start();
 	}
 
-	/** A jar this client does not take, however often it is offered: not newer, not signed, or one that did not start here. */
-	static final class NotTaken extends IOException {
+	/** A jar this client does not take, however often it is offered: not newer, not signed, or one that did not start here ([Later]). */
+	static class NotTaken extends IOException {
 		NotTaken(String message) {
+			super(message);
+		}
+	}
+
+	/** A build that did not start here, and is tried again in a while (AcademyRelaunch.pause). */
+	static final class Later extends NotTaken {
+		Later(String message) {
 			super(message);
 		}
 	}
@@ -599,12 +620,13 @@ public final class AcademyUpdate {
 			}
 			return null;
 		}
-		if (AcademyRelaunch.failed(jar.getParentFile()).contains(want.toLowerCase(java.util.Locale.ROOT))) {
+		long pause = AcademyRelaunch.pause(jar.getParentFile(), want, required, System.currentTimeMillis());
+		if (pause > 0) {
 			if (staged.isFile() && want.equalsIgnoreCase(sha256(staged))) { // so no launcher moves it in at the next start
 				staged.delete();
 				new File(jar.getParentFile(), STAGED + ".sig").delete();
 			}
-			throw new NotTaken("the world's build did not start here before: not staged again");
+			throw new Later("the world's build did not start here before: tried again in " + (pause / 60_000 + 1) + " min");
 		}
 		if (!newer(v, want)) {
 			throw new NotTaken("the world's jar is not a newer build signed with the ships' key: nothing staged");
