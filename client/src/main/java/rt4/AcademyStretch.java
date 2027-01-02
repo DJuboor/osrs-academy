@@ -158,8 +158,8 @@ public final class AcademyStretch {
 	}
 
 	/**
-	 * The plugin's switch and options. The game lays its canvas out again at its next frame: it does so whenever the
-	 * window's size is not the one it last saw (client.mainRedraw), so the size it last saw is forgotten.
+	 * The plugin's switch and options. The game lays its canvas out again at its next frame, as when the window's
+	 * size is not the one it last saw (client.mainRedraw, [changed]).
 	 */
 	public static void set(boolean on, int percent, boolean integer, boolean fast) {
 		set(on, percent, integer, fast, false);
@@ -175,8 +175,20 @@ public final class AcademyStretch {
 		AcademyStretch.integer = integer;
 		AcademyStretch.fast = fast;
 		if (changed && GameShell.fullScreenFrame == null) {
-			GameShell.frameWidth = -1;
+			layout = true;
 		}
 		GameShell.fullRedraw = true;
+	}
+
+	/** The canvas is to be laid out anew. The game's thread does it: the plugin's may come as that one makes a frame buffer of the window's size (the game ended as it started, with a width of -1). */
+	private static volatile boolean layout;
+
+	/** Each frame, on the game's thread: whether the canvas is to be laid out anew though the window's size is the same; once. */
+	static boolean changed() {
+		boolean was = layout;
+		if (was) {
+			layout = false;
+		}
+		return was;
 	}
 }

@@ -213,8 +213,14 @@ public final class GlRenderer {
 			}
 			drawable.swapBuffers();
 		} catch (@Pc(3) Exception ex) {
+			if (!swapFailed) { // academy: said once: a frame that fails to show fails each time
+				swapFailed = true;
+				System.err.println("HD: a frame was not shown: " + ex);
+			}
 		}
 	}
+
+	private static boolean swapFailed; // academy
 
 	public static void initializePixelBuffer(int width, int height) {
 		// Allocate ByteBuffer for BGRA pixels (4 bytes per pixel)

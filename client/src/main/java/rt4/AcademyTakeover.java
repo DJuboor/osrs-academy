@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit;
  * academy: a staged update (AcademyUpdate) starts under a player, who plays on. The client in the game starts the new
  * build as a second process ([start]), its window off the screen; that one loads to its title screen while the first is
  * played, takes the character over (AcademyHandover) and draws the game; then its window stands where the first one's
- * is and the first ends ([run], [Child]). One that does not get that far is ended and the first plays on; the update
+ * is and the first ends ([run], [show]). One that does not get that far is ended and the first plays on; the update
  * then waits for the logout (AcademyRelaunch).
  *
  * The two speak over a loopback connection that opens with a word only the child's standard input was told: the
@@ -42,6 +42,12 @@ final class AcademyTakeover {
 	/** Two clients run side by side for a moment: not on a computer with less memory than this. */
 	private static final long MEMORY = 6L << 30;
 
+	/** On Linux: how long the restored window may take to be on the screen, and HD then to draw the game in it anew ([anew]). */
+	private static final int RESTORE_MS = 2_000, ANEW_MS = 8_000;
+	/** The frames drawn whole before the other client goes. */
+	static final int WHOLE = 10;
+
+	private static final boolean LINUX = System.getProperty("os.name", "").equals("Linux");
 	private static final boolean MAC = System.getProperty("os.name", "").startsWith("Mac");
 
 	private static String build; // the sha256 the tries are for
@@ -251,6 +257,9 @@ final class AcademyTakeover {
 	private static int away; // the hidden window's x
 	private static boolean moved;
 	private static boolean asked, shows; // on the client's thread: the character was asked for; this window goes to its place
+	private static volatile CompletableFuture<Void> fresh; // done once HD has drawn the game whole after its start anew; null: not waited for
+	private static volatile int before; // AcademyHd.starts() as [fresh] was set
+	private static int whole; // frames in a row, on the client's thread
 
 	/** The jar this client is, for its updates: client.jar when it runs from a copy. */
 	static File jar(File self) {
@@ -310,7 +319,7 @@ final class AcademyTakeover {
 
 	/** Before the first window: off the screens, and never in front. On Linux minimised: a window manager there moves a window back onto the screen. */
 	static void hide(Frame f) {
-		if (System.getProperty("os.name", "").equals("Linux")) {
+		if (LINUX) {
 			f.setExtendedState(Frame.ICONIFIED);
 		}
 		int left = 0;
@@ -375,10 +384,18 @@ final class AcademyTakeover {
 		if (waits() && !shows) {
 			size(GameShell.frame); // the side panel opens, and the borders are known, only after the window
 		}
+		int state = client.gameState;
+		CompletableFuture<Void> f = fresh;
+		if (f != null) {
+			whole = whole(whole, AcademyHd.starts() != before, state == 30 && InterfaceList.topLevelInterface != -1);
+			if (whole == WHOLE) {
+				fresh = null;
+				f.complete(null);
+			}
+		}
 		if (!asked) {
 			return;
 		}
-		int state = client.gameState;
 		if (AcademyRejoin.drawn(state == 30 && InterfaceList.topLevelInterface != -1)) {
 			asked = false;
 			shows = true;
@@ -393,9 +410,72 @@ final class AcademyTakeover {
 		}
 	}
 
+	/** The frames in a row HD has drawn whole since it [started] anew, after one more: the old start's do not count, nor those while the map loads again. */
+	static int whole(int frames, boolean started, boolean ready) {
+		return started && ready ? frames + 1 : 0;
+	}
+
+	/**
+	 * On Linux the window was minimised as HD started in it, and what HD draws to such a window may never reach the screen: once it is
+	 * restored the game stayed black (an NVIDIA card, KDE on Wayland). So HD starts anew in the window once it is on the screen,
+	 * whenever that is; before the other client ends, unless that one was minimised too.
+	 */
+	private static void anew(Frame f, AcademyRelaunch.Handoff was) throws Exception {
+		CompletableFuture<Void> restored = new CompletableFuture<>();
+		java.awt.EventQueue.invokeAndWait(() -> {
+			f.addWindowListener(new java.awt.event.WindowAdapter() {
+				@Override
+				public void windowDeiconified(java.awt.event.WindowEvent e) {
+					f.removeWindowListener(this);
+					restored.complete(null);
+					if (was.iconified) {
+						again();
+					}
+				}
+			});
+			stand(f, was);
+		});
+		if (was.iconified) {
+			return;
+		}
+		if (!within(restored, RESTORE_MS)) {
+			System.err.println("update: the window did not say that it is back on the screen");
+		}
+		CompletableFuture<Void> drawn = new CompletableFuture<>();
+		before = AcademyHd.starts();
+		fresh = drawn;
+		again();
+		if (!within(drawn, ANEW_MS)) {
+			System.err.println("update: HD did not draw the game anew in time");
+		}
+	}
+
+	private static boolean within(CompletableFuture<Void> f, int ms) throws Exception {
+		try {
+			f.get(ms, TimeUnit.MILLISECONDS);
+			return true;
+		} catch (java.util.concurrent.TimeoutException e) {
+			return false;
+		}
+	}
+
+	/** HD anew, a moment after the window is back: the window manager says so before the window is on the screen. */
+	private static void again() {
+		javax.swing.Timer t = new javax.swing.Timer(200, e -> {
+			System.out.println("update: HD starts anew in the restored window");
+			AcademyHd.lost();
+		});
+		t.setRepeats(false);
+		t.start();
+	}
+
 	private static void show() {
 		try {
-			java.awt.EventQueue.invokeAndWait(() -> stand(GameShell.frame, place));
+			if (LINUX && GlRenderer.enabled && !AcademyDriver.ENABLED) {
+				anew(GameShell.frame, place);
+			} else {
+				java.awt.EventQueue.invokeAndWait(() -> stand(GameShell.frame, place));
+			}
 			Thread.sleep(200); // drawn there before the other one goes
 			tell.writeBoolean(true);
 			parent.setSoTimeout(10_000);

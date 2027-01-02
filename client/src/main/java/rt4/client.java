@@ -791,7 +791,7 @@ public final class client extends GameShell {
 				h -= insets.top + insets.bottom;
 				w -= GameShell.sidebarWidth; // academy: the RuneLite sidebar's strip
 			}
-			if (w != GameShell.frameWidth || h != GameShell.frameHeight) {
+			if (AcademyStretch.changed() | (w != GameShell.frameWidth || h != GameShell.frameHeight)) { // academy: Stretched Mode was changed
 				GameShell.updateCanvasSize();
 				if (!DisplayMode.follow()) { // academy: a browser's window: drawn at its new size at once
 					DisplayMode.canvasReplaceTime = MonotonicClock.currentTimeMillis() + 500L;

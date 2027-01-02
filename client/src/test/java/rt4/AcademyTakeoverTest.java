@@ -56,4 +56,21 @@ public class AcademyTakeoverTest {
 		assertFalse(AcademyTakeover.due("a", now, 0));
 		assertTrue("the next build has its own tries", AcademyTakeover.due("b", now, 0));
 	}
+
+	/** HD's start anew in the restored window: the frames of the one before it, and those while the map loads again, are not the game drawn whole. */
+	@Test
+	public void theOtherClientGoesOnlyOnceHdHasDrawnTheGameAnew() {
+		int n = 0;
+		for (int i = 0; i < 50; i++) {
+			n = AcademyTakeover.whole(n, false, true);
+		}
+		assertEquals(0, n);
+		n = AcademyTakeover.whole(n, true, true);
+		assertEquals(1, n);
+		assertEquals("the map loads", 0, AcademyTakeover.whole(n, true, false));
+		for (int i = 1; i < AcademyTakeover.WHOLE; i++) {
+			n = AcademyTakeover.whole(n, true, true);
+		}
+		assertEquals(AcademyTakeover.WHOLE, n);
+	}
 }
