@@ -152880,7 +152880,7 @@
     "equip_audio": "2248",
     "equipment_slot": "3",
     "has_special": "true",
-    "render_anim": "292",
+    "render_anim": "1582",
     "requirements": "{0,78}-{2,78}",
     "run_anim": "824",
     "shop_price": "245000",

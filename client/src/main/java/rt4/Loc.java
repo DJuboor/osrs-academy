@@ -308,6 +308,13 @@ public final class Loc extends Entity {
 					this.seqFrame = 0;
 					this.seqStartLoop = client.loop - 1;
 				}
+				this.seqNextFrame = this.seqFrame + 1; // academy: this seq's, not the last one's still
+				if (this.seqNextFrame >= this.seq.frames.length) {
+					this.seqNextFrame -= this.seq.replayoff;
+					if (this.seqNextFrame < 0 || this.seqNextFrame >= this.seq.frames.length) {
+						this.seqNextFrame = -1;
+					}
+				}
 			}
 		}
 		animId = this.orientation & 0x3;

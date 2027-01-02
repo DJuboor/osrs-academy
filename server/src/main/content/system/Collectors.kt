@@ -195,11 +195,11 @@ class Collectors(private val player: Player) {
         @JvmStatic fun collect(player: Player, npc: NPC, item: Item): Boolean {
             val c = of(player)
             if (Power.on && (carries(player, CollectorItems.BONECRUSHER) || player.equipment.containsItem(Item(CollectorItems.BONECRUSHER))) && c.crushing) { // worn, the necklace; nothing where the world's power is off
-                val bones = Bones.forId(item.id)
-                if (bones != null) {
-                    rewardXP(player, Skills.PRAYER, bones.experience * item.amount)
+                val bonesXp = Bones.forId(item.id)?.experience ?: content.boss.early.EarlyBosses.bonesXp(item.id)
+                if (bonesXp > 0) {
+                    rewardXP(player, Skills.PRAYER, bonesXp * item.amount)
                     if (GearTiers.tier(player, Gear.BONECRUSHER) >= 3) { // the bonecrusher necklace's: Prayer points too
-                        player.skills.incrementPrayerPoints(prayerRestored(bones.experience) * item.amount.toDouble())
+                        player.skills.incrementPrayerPoints(prayerRestored(bonesXp) * item.amount.toDouble())
                     } else content.minigame.dungeoneering.RewardEffects.restored(player, item.id, item.amount) // a Dungeoneering bone necklace, worn
                     return true
                 }

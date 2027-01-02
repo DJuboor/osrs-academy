@@ -62,6 +62,8 @@ class BankStore
 	private final List<BankSave> currentBanks = new ArrayList<>();
 	private final List<BankSave> snapshots = new ArrayList<>();
 	private boolean currentUnwritten, snapshotsUnwritten;
+	/** Each list as this client last read or wrote it: another that differs is a second client's, whose saves are taken in. */
+	private String currentSeen, snapshotsSeen;
 
 	@Inject
 	private BankStore(Gson gson, ConfigManager configManager, java.util.concurrent.ScheduledExecutorService executor)
@@ -74,16 +76,16 @@ class BankStore
 		this.gson = gson;
 		this.configManager = configManager;
 		this.executor = executor;
-		read(CURRENT_LIST_KEY, currentBanks);
-		read(SNAPSHOT_LIST_KEY, snapshots);
+		currentSeen = read(CURRENT_LIST_KEY, currentBanks);
+		snapshotsSeen = read(SNAPSHOT_LIST_KEY, snapshots);
 	}
 
-	private void read(String key, List<BankSave> into)
+	private String read(String key, List<BankSave> into)
 	{
 		String json = configManager.getConfiguration(GROUP, key);
 		if (json == null)
 		{
-			return;
+			return null;
 		}
 		try
 		{
@@ -95,7 +97,55 @@ class BankStore
 		catch (RuntimeException e)
 		{
 			log.warn("Bank Memory: {} is not readable from here on", key, e);
+			configManager.setConfiguration(GROUP, "unread_" + key, json); // kept aside: a new list takes its place
 		}
+		return json;
+	}
+
+	/** What a second client has saved since [seen]: its saves that were not there then, and are not here. */
+	private void takeIn(String key, String seen, List<BankSave> into)
+	{
+		String now = configManager.getConfiguration(GROUP, key);
+		if (now == null || now.equals(seen))
+		{
+			return;
+		}
+		List<BankSave> theirs = new ArrayList<>(), then = new ArrayList<>();
+		read(key, theirs);
+		try
+		{
+			for (Kept k : seen == null ? new Kept[0] : gson.fromJson(seen, Kept[].class))
+			{
+				then.add(new BankSave(k.account, k.world, k.saveName, k.dateTime, BankSave.parseItems(k.items)));
+			}
+		}
+		catch (RuntimeException e)
+		{
+			log.warn("Bank Memory: {} was not readable", key, e);
+		}
+		for (BankSave s : theirs)
+		{
+			if (then.stream().anyMatch(t -> same(t, s)) || into.stream().anyMatch(t -> same(t, s)))
+			{
+				continue;
+			}
+			if (s.getSaveName() == null)
+			{
+				BankSave mine = into.stream().filter(t -> t.isOf(s.getAccount(), s.getWorld())).findFirst().orElse(null);
+				if (mine != null && then.stream().noneMatch(t -> same(t, mine)))
+				{
+					continue; // this client has seen that bank since too
+				}
+				into.remove(mine);
+			}
+			into.add(s);
+		}
+	}
+
+	private static boolean same(BankSave a, BankSave b)
+	{
+		return a.isOf(b.getAccount(), b.getWorld()) && java.util.Objects.equals(a.getSaveName(), b.getSaveName())
+			&& java.util.Objects.equals(a.getDateTimeString(), b.getDateTimeString()) && a.getItemData().equals(b.getItemData());
 	}
 
 	private String json(List<BankSave> saves)
@@ -131,8 +181,26 @@ class BankStore
 		String current, snapshot;
 		synchronized (this)
 		{
+			if (!currentUnwritten && !snapshotsUnwritten)
+			{
+				return;
+			}
+		}
+		configManager.flush();
+		synchronized (this)
+		{
+			if (currentUnwritten)
+			{
+				takeIn(CURRENT_LIST_KEY, currentSeen, currentBanks);
+			}
+			if (snapshotsUnwritten)
+			{
+				takeIn(SNAPSHOT_LIST_KEY, snapshotsSeen, snapshots);
+			}
 			current = currentUnwritten ? json(currentBanks) : null;
 			snapshot = snapshotsUnwritten ? json(snapshots) : null;
+			currentSeen = current != null ? current : currentSeen;
+			snapshotsSeen = snapshot != null ? snapshot : snapshotsSeen;
 			currentUnwritten = snapshotsUnwritten = false;
 		}
 		if (current != null)

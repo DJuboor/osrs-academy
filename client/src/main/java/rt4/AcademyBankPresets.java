@@ -592,8 +592,9 @@ public final class AcademyBankPresets {
 	// the Slayer helmet, (e), (charged) and (ring) (SlayerItems.HELMETS, SlayerHelmetRing.HELM); the Skilling master's cape
 	private static final int[] SLAYER_HELMETS = {13263, 14636, 14637, 14669};
 	private static final int SKILLING_MASTER_CAPE = 14702;
-	/** Zulrah's blowpipe, trident and three serpentine helms, and the dragonfire shield: each charged, then empty. */
-	private static final int[][] CHARGED_AND_EMPTY = {{15703, 15702}, {15705, 15706}, {15709, 15708}, {15724, 15723}, {15726, 15725}, {11283, 11284}};
+	/** Zulrah's blowpipe, trident and three serpentine helms, the dragonfire shield, Bryophyta's staff, the bottomless milk bucket and the cowbell amulet: each charged, then empty. */
+	private static final int[][] CHARGED_AND_EMPTY = {{15703, 15702}, {15705, 15706}, {15709, 15708}, {15724, 15723}, {15726, 15725}, {11283, 11284},
+		{16725, 16724}, {16743, 16742}, {16745, 16744}};
 
 	/**
 	 * The obj standing for [obj]'s family, its own if it has none, as the world's content.items.ItemFamily: every Max cape

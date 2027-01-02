@@ -10,7 +10,6 @@ package rt4;
  * Esc or the X closes it. While open it takes the keyboard (the search) and its area's clicks.
  */
 public final class AcademySettings {
-	private static final java.io.File FILE = new java.io.File("academy-settings.json");
 	static final int W = 512, H = 334, ROW = 26;
 	// the category column, the search line and the list, in window coordinates
 	static final int CAT_X = 10, CAT_W = 76, CAT_Y = 38, CAT_H = 24, CAT_STEP = 26;
@@ -285,8 +284,8 @@ public final class AcademySettings {
 
 	/** Reads academy-settings.json once, at start. */
 	public static void load() {
-		renamed(new java.io.File("lab-settings.json"), FILE);
-		load(FILE);
+		renamed(new java.io.File("lab-settings.json"), new java.io.File("academy-settings.json"));
+		load(file());
 	}
 
 	/** [now], from [old] where only that is there: the file's old name, in an install that kept it. */
@@ -294,6 +293,10 @@ public final class AcademySettings {
 		if (!now.exists() && old.isFile() && !old.renameTo(now)) {
 			System.err.println(old + " not renamed to " + now);
 		}
+	}
+
+	private static java.io.File file() {
+		return net.runelite.client.config.SettingsFile.small("academy-settings.json");
 	}
 
 	static void load(java.io.File file) {
@@ -355,7 +358,7 @@ public final class AcademySettings {
 	}
 
 	static void save() {
-		save(FILE);
+		save(file());
 		AcademySync.changed();
 	}
 
@@ -387,7 +390,7 @@ public final class AcademySettings {
 		m.put("bankExpanded", AcademyBank.expanded);
 		m.put("worldsSetUp", worldsSetUp);
 		try {
-			java.nio.file.Files.write(file.toPath(), new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(m).getBytes("UTF-8"));
+			net.runelite.client.config.SettingsFile.write(file, new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(m).getBytes("UTF-8"));
 		} catch (Exception e) {
 			System.err.println("academy-settings.json not written: " + e);
 		}

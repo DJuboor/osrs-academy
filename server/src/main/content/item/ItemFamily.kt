@@ -1,6 +1,9 @@
 package content.item
 
 import content.boss.zulrah.ZulrahItems
+import content.boss.early.Cowbell
+import content.boss.early.EarlyBosses
+import content.boss.early.MilkBucket
 import content.item.BarrowsEquipment
 import content.item.CrystalEquipmentRegister
 import core.game.global.Skillcape
@@ -16,8 +19,8 @@ import org.rs09.consts.Items
  * Families: every Max cape colour and the Fire max cape in each; every Max hood; a skillcape and its trimmed one; the Slayer
  * helmet, (e), (charged) and (ring); the Skilling master's cape and its trimmed one; the looting bag open and closed; a Barrows piece's degrade states
  * (repaired, 100, 75, 50, 25 and broken) and the crystal bow's and shield's charges (new, full, 9/10 .. 1/10), each ranked
- * from the least worn so presets take the best one owned; Zulrah's blowpipe, trident and each serpentine helm, and the
- * dragonfire shield, charged and empty (the charged one first). The client's AcademyBankPresets.family mirrors every family.
+ * from the least worn so presets take the best one owned; Zulrah's blowpipe, trident and each serpentine helm, the
+ * dragonfire shield, Bryophyta's staff, the bottomless milk bucket and the cowbell amulet, charged and empty (the charged one first). The client's AcademyBankPresets.family mirrors every family.
  */
 object ItemFamily {
     private const val SKILLING_MASTER_CAPE = 14702
@@ -40,6 +43,9 @@ object ItemFamily {
         degrading(listOf(ZulrahItems.TRIDENT, ZulrahItems.TRIDENT_UNCHARGED))
         ZulrahItems.CHARGED_HELMS.zip(ZulrahItems.UNCHARGED_HELMS).forEach { (charged, empty) -> degrading(listOf(charged, empty)) }
         degrading(listOf(Items.DRAGONFIRE_SHIELD_11283, Items.DRAGONFIRE_SHIELD_11284))
+        degrading(listOf(EarlyBosses.STAFF, EarlyBosses.STAFF_UNCHARGED))
+        degrading(listOf(MilkBucket.FILLED, MilkBucket.EMPTY))
+        degrading(listOf(Cowbell.CHARGED, Cowbell.EMPTY))
         CrystalEquipmentRegister().run { listOf(bow, shield) }.forEach { degrading(it.dropLast(1)) } // less the crystal seed
     }
 

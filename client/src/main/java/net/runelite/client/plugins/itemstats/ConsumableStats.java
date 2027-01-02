@@ -263,6 +263,12 @@ public final class ConsumableStats
 		return out;
 	}
 
+	/** Whether anything is known of what the item does when eaten or drunk. */
+	static boolean knows(int itemId)
+	{
+		return changes.containsKey(itemId) || durations.containsKey(itemId) || ItemStatChanges.knows(itemId);
+	}
+
 	/**
 	 * How long the item's immunities last, as RuneLite's PotionDuration tooltip ("Duration: 1:30", or one line a kind
 	 * for anti-venom), or null; antifire's are the world's ticks of tickMs.
@@ -390,7 +396,7 @@ public final class ConsumableStats
 		add(new Change[]{boost(ATTACK, -3, 0)}, 7919); // BOTTLE_OF_WINE
 		add(new Change[]{boost(ATTACK, -2, 0)}, 1993); // JUG_OF_WINE
 		add(new Change[]{boost(ATTACK, -3, 0)}, 1991); // JUG_OF_BAD_WINE
-		add(new Change[]{boost(ATTACK, 3, 0)}, 712); // CUP_OF_TEA
+		add(new Change[]{boost(ATTACK, 3, 0)}, 712, 1978); // CUP_OF_TEA
 		add(new Change[]{boost(CONSTRUCTION, 1, 0)}, 7730); // CUP_OF_TEA_CLAY
 		add(new Change[]{boost(CONSTRUCTION, 1, 0)}, 7731); // CUP_OF_TEA_CLAY_MILKY
 		add(new Change[]{boost(CONSTRUCTION, 2, 0)}, 7733); // CUP_OF_TEA_WHITE

@@ -156,11 +156,13 @@ public final class NPCDropTables {
 			}
 		} else {
 			if (content.system.CoinShare.share(player, npc, item, l)) { // academy: CoinShare sells it and drops each member's coins
+				content.boss.UniqueDrop.dropped(player, npc, item); // academy
 				return;
 			}
 			// academy: a LootShare drop lands on the ground where the NPC dropped it, for its looter (to the
 			// ground, not the inventory: a full inventory had lost a Saradomin hilt)
 			Player looter = getLooter(player, npc, item);
+			content.boss.UniqueDrop.dropped(looter, npc, item); // academy: OSRS's sound for a boss's unique
 			if (content.skill.slayer.Capability.coins(looter, item)) { // academy: the looter's Gold accumulator takes a LootShare drop's coins
 				content.system.ContainerLoot.taken(looter, item);
 				platform.live.Progress.tookCoins(looter, item.getAmount());

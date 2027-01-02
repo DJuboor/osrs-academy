@@ -1,11 +1,13 @@
 package content
 
 import TestUtils
+import content.area.alkharid.RogueTrader
 import content.area.desert.DesertZone
 import content.item.WaterSkinPlugin
 import core.game.interaction.NodeUsageEvent
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
+import core.game.shops.Shops
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -44,6 +46,20 @@ class DesertHeatTest {
         assertEquals(210, delay(6382, 6384, 6386)); assertEquals(190, delay(6388, 6390))
         assertEquals(210, delay(6392, 6394, 6396)); assertEquals(210, delay(6400, 6402, 6406)); assertEquals(170, delay(6398)); assertEquals(170, delay(6404))
         assertEquals(190, delay(6786, 6787)); assertEquals(175, delay(1844, 1845, 1846))
+    }
+
+    @Test
+    fun ali_sells_every_piece_of_the_clothes_siamun_makes_and_each_keeps_a_player_cool() {
+        if (Shops.shopsById.isEmpty()) Shops().startup()
+        val desert = setOf(6382, 6384, 6386, 6388, 6390); val menaphite = setOf(6392, 6394, 6396, 6398, 6400, 6402, 6404, 6406)
+        for ((type, sold) in mapOf("desert" to desert, "menaphite" to menaphite, "" to emptySet())) TestUtils.getMockPlayer("heat-ali-$type").use { p ->
+            p.setAttribute(RogueTrader.ATTR_CLOTHES, if (type == "") 0 else 2); p.setAttribute(RogueTrader.ATTR_CLOTHES_TYPE, type)
+            RogueTrader.shop(p)
+            val shop = Shops.shopsById[RogueTrader.SHOP_ID]!!
+            val shown = (0 until shop.getContainer(p).capacity()).mapNotNull { shop.getVisibleStockItem(p, it)?.id }
+            assertEquals(sold, shown.filter { it in desert + menaphite || it == 1835 }.toSet(), type)
+        }
+        for (id in desert + menaphite) assertEquals(170, delay(id), "$id")
     }
 
     @Test

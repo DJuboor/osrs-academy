@@ -95,6 +95,7 @@ object RewardChest {
         player.interfaceManager.open(Component(Components.TRAIL_REWARD_364))
         BossKillCounter.addToBarrowsChestCount(player)
         content.system.CollectionLog.obtain(player, rewards) // academy: the collection log's Barrows Chests
+        content.boss.UniqueDrop.got(player, rewards) // academy: OSRS's sound for a boss's unique
         platform.market.CoinFlow.loot(player, "minigames", rewards)
         for (item in rewards) {
             announceIfRare(player, item)

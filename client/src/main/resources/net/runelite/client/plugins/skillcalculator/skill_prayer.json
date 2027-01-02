@@ -113,6 +113,12 @@
    "icon": 534
   },
   {
+   "name": "Bull bones",
+   "level": 1,
+   "xp": 40.0,
+   "icon": 16749
+  },
+  {
    "name": "Wyvern bones",
    "level": 1,
    "xp": 50.0,
@@ -147,6 +153,12 @@
    "level": 1,
    "xp": 140.0,
    "icon": 4834
+  },
+  {
+   "name": "Giant bones",
+   "level": 1,
+   "xp": 150.0,
+   "icon": 16750
   }
  ]
 }

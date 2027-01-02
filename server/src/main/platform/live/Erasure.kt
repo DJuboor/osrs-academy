@@ -12,7 +12,7 @@ import java.io.File
  * account uid: its Grand Exchange offers are cancelled (their items and coins go nowhere: the character is gone), its
  * kill counts and rare drops, and every play log row that names it (chat, misc, xp, wealth; a trade's whole row), the staff tools' too. By its
  * name: its lines in the milestone, progress, fight and chat logs (a fight's or a line's whole record), its entry in each
- * daily hiscores snapshot, its time and XP under an AI and its saved co-pilot goals. Counts that do not name it stay.
+ * daily hiscores snapshot, its time and XP under an AI, its saved co-pilot goals and its plugins' history. Counts that do not name it stay.
  * Each part is best effort on its own: one store that is not there (a test, a lean world) leaves the others.
  */
 object Erasure {
@@ -34,6 +34,7 @@ object Erasure {
         }
         part { NewAccounts.forget(name) }
         part { Copilot.forget(name) }
+        part { ClientHistory.forget(name) }
         part { FleetOrders.moved(name, null) }
         part { content.system.groupironman.GroupIronman.forget(name) }
         for ((f, keys) in lines()) part { without(f, name, keys) }

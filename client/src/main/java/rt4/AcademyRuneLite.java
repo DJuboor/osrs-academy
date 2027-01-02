@@ -51,6 +51,7 @@ public final class AcademyRuneLite {
 		}
 		AcademyHop.loop(); // the world hopper's hop, a step a loop
 		AcademyWatch.frame(); // a watch's login on the title screen (--watch, and again after the world let it go)
+		AcademyHistory.frame(); // and its plugins' history
 		AcademySync.frame(); // the player's settings, one copy on the world for the desktop and the phone
 		if (!started) {
 			if (client.mainLoadState >= 10 && GameShell.frame != null && !"off".equals(System.getProperty("academy.plugins"))) { // -Dacademy.plugins=off: the game without RuneLite's layer

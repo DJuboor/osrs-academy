@@ -71,7 +71,9 @@ public final class SpotAnim extends Entity {
 		if (this.finished) {
 			model = type.constructModel(-1, -1, 0);
 		} else {
-			model = type.constructModel(this.seqNextFrame, this.seqFrame, this.frameClock);
+			// academy: Smooth animations goes for a spot animation on the ground too, as for one on a player; off, as in 530
+			int next = SeqType.applyTweening && this.seqFrame + 1 < this.seq.frames.length ? this.seqFrame + 1 : this.seqNextFrame;
+			model = type.constructModel(next, this.seqFrame, this.frameClock);
 		}
 		return model;
 	}

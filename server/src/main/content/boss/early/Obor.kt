@@ -5,6 +5,7 @@ import content.boss.early.EarlyBosses.beside
 import content.boss.early.EarlyBosses.land
 import content.boss.early.EarlyBosses.nearest
 import content.boss.early.EarlyBosses.oneIn
+import content.boss.early.EarlyBosses.protects
 import content.boss.early.EarlyBosses.roll
 import content.boss.early.EarlyBosses.shake
 import core.api.*
@@ -20,6 +21,7 @@ import core.game.node.entity.npc.NPCBehavior
 import core.game.node.entity.player.Player
 import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
+import core.game.world.GameWorld
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Graphics
@@ -30,30 +32,34 @@ import kotlin.math.roundToInt
 /**
  * Obor, the Hill Titan, as OSRS's. Beside him he punches (up to [MELEE]), one blow in [KNOCK_ONE_IN] sending the player
  * sliding up to five tiles away; from further off the same swing throws a boulder; and he stamps, rocks falling tile by
- * tile along the line to the player ([RANGED], ranged, half of it through Protect from Missiles). Half the time he attacks
- * from where he stands, up to [REACH] tiles off, rather than walking up. How often he stamps and knocks back is not known:
- * the odds here are estimates.
+ * tile along the line to the player ([RANGED], ranged, half of it through Protect from Missiles). Beside him one attack in [STAMP_BESIDE] is a stamp, one in
+ * [STAMP_PRAYED] through Protect from Melee. From up to [REACH] tiles off he always throws or stamps, and then comes closer
+ * one time in [CLOSES_ONE_IN], or always at one who prays against missiles. One knocked back in [FALL_ONE_IN] falls over.
+ * Only the share of stamps among his attacks from afar is an estimate.
  */
 object Obor {
     const val MELEE = 22
     const val RANGED = 26
     const val REACH = 8
     const val KNOCK_ONE_IN = 4
+    const val FALL_ONE_IN = 3
     const val STAMP_BESIDE = 3
+    const val STAMP_PRAYED = 2
     const val STAMP_AFAR = 2
+    const val CLOSES_ONE_IN = 3
     const val SWING = 4666
     const val STAMP = 14722
-    private const val WAITS = "academy:obor:waits"
+    private const val CLOSES = "academy:obor:closes"
 
     object Swing : BossSwing() {
         override fun reaches(npc: NPC, p: Entity): Boolean = beside(npc, p) ||
-            getAttribute(npc, WAITS, true) && EarlyBosses.distance(npc, p) in 1..REACH && isProjectileClipped(npc, p, false)
+            (!getAttribute(npc, CLOSES, false) || npc.properties.combatPulse.getNextAttack() <= GameWorld.ticks) && EarlyBosses.distance(npc, p) in 1..REACH && isProjectileClipped(npc, p, false)
 
         override fun attack(npc: NPC, p: Player) {
             val near = beside(npc, p)
-            setAttribute(npc, WAITS, oneIn(2))
+            setAttribute(npc, CLOSES, protects(p, CombatStyle.RANGE) || oneIn(CLOSES_ONE_IN))
             when {
-                oneIn(if (near) STAMP_BESIDE else STAMP_AFAR) -> stamp(npc, p)
+                oneIn(if (!near) STAMP_AFAR else if (protects(p, CombatStyle.MELEE)) STAMP_PRAYED else STAMP_BESIDE) -> stamp(npc, p)
                 near -> punch(npc, p)
                 else -> boulder(npc, p)
             }
@@ -63,7 +69,11 @@ object Obor {
     private fun punch(npc: NPC, p: Player) {
         npc.animate(anim(SWING))
         val hit = roll(npc, p, CombatStyle.MELEE, MELEE)
-        if (oneIn(KNOCK_ONE_IN) && knock(npc, p)) { land(npc, p, CombatStyle.MELEE, hit, 2, MELEE); return }
+        if (oneIn(KNOCK_ONE_IN) && knock(npc, p)) {
+            if (oneIn(FALL_ONE_IN)) runWorldTask(2) { if (p.isActive && p.skills.lifepoints > 0) p.animate(anim(14724)) }
+            land(npc, p, CombatStyle.MELEE, hit, 2, MELEE)
+            return
+        }
         p.animate(p.properties.defenceAnimation)
         land(npc, p, CombatStyle.MELEE, hit, 1, MELEE)
     }

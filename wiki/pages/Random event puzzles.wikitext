@@ -7,7 +7,7 @@
 * '''Mysterious Old Man (present)''' greets you over and over. Talk to him for a present. Ignore him and he teleports you away.
 
 == Strange box ==
-⟦when strange_box⟧The Mysterious Old Man hands you a strange box. Open it: the box shows shapes with numbers on them and asks which shape holds a number, or which number is in a shape. Pick the right answer for coins, an uncut gem, a cosmic talisman or a half key. A wrong answer, dropping the box, or ignoring it makes more boxes appear. If your inventory is full when he comes, he sends you to the [[Maze random event|maze]] instead.⟦else⟧The Mysterious Old Man hands out no strange boxes on this world. If you still have one from before, open it and it gives its prize without a puzzle.⟦end⟧
+⟦when strange_box⟧The Mysterious Old Man hands you a strange box. Open it: the box shows shapes with numbers on them and asks which shape holds a number, or which number is in a shape. Pick the right answer for coins, an uncut gem, a cosmic talisman or a half key. A wrong answer, dropping the box, or ignoring it makes more boxes appear. You get one prize, with the last box: answer them all, however many there are. If your inventory is full when he comes, he sends you to the [[Maze random event|maze]] instead.⟦else⟧The Mysterious Old Man hands out no strange boxes on this world. If you still have some from before, open one and they give one prize without a puzzle.⟦end⟧
 
 == Ent ==
 While you chop, the tree can come alive as an Ent. Its "Chop down" option shows in yellow and it has a yellow dot on the minimap. Stop chopping: an axe that strikes an Ent breaks (Bob in Lumbridge repairs broken axes, free up to steel). After a minute it is a tree again.

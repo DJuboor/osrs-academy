@@ -39,3 +39,6 @@ db.password
 # bug reports copied from the worlds for triage (just bugs fetch <n>), and cache dumps
 /bugreports/
 /out/
+# a client run from here, its plugins' settings (SettingsFile)
+/client/runelite-settings.properties*
+/client/settings-backups/

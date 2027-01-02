@@ -1,20 +1,22 @@
 '''Brutus''' is the bull in the pen beside [[Lumbridge]]'s cow field. He is level 30 with 58 hitpoints, the easiest boss in this world, and a death to him costs you nothing. He counts for a cow [[Slayer]] task.
 
 == Getting in ==
-'''Release''' him from the pen's gate at 3262, 3293, north-east of Lumbridge. The cows scatter and you have the field to yourself. '''Leave''' by the gate in the south-west corner.
+'''Release''' him from the pen's gate at 3262, 3293, north-east of Lumbridge. The cows scatter and you have the field to yourself. '''Leave''' by the gate in the south-west corner: running up to it while he is alive ends the fight, and so does teleporting away.
 
 == Attacks ==
 He attacks every 5 ticks ({{World|seconds|5}} seconds) for up to 3, and [[Protect from Melee]] stops it. After two blows comes a special that no prayer stops, up to 19:
-* '''*snorts*''': he stamps three times. Each stamp hits the side of him you stand on, so walk round him.
+* '''*snorts*''': he stamps up to three times while you stay close. Each stamp hits the side of him you stand on, so walk round him.
 * '''The charge''': he lowers his head and runs in a straight line. Step out of his way.
+Keep out of his reach for 15 ticks ({{World|seconds|15}} seconds) and he charges through what stands between you, or '''*huff*'''s and walks round it.
 
 He comes back {{World|seconds|36}} seconds after he dies, or {{World|seconds|13}} seconds if you ring a [[Cowbell amulet]].
 
 == Drops worth having ==
-{{Drop table|Brutus|Mooleta|Bottomless milk bucket (empty)|Cow slippers|Beef}}
+{{Drop table|Brutus|Mooleta|Bottomless milk bucket (empty)|Cow slippers|Cowbell amulet|Beef}}
 * '''Mooleta''': a light shield-hand weapon with no level needed.
 * '''[[Bottomless milk bucket]]''': holds 10,000 buckets of milk.
 * '''Cow slippers''': '''Swap''' them for another pair's colours.
+* '''[[Cowbell amulet]]''': calls him back sooner and teleports you to the cows.
 * '''Beef''': his pet.
 * Every kill gives a raw t-bone steak (13 [[Cooking]], heals 9 and adds 2 to your [[Strength]]) and bull bones, which you bury where they lie.
 

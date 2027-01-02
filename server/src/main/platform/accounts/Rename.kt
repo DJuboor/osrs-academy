@@ -113,6 +113,7 @@ object Rename {
             Copilot.rename(old, new)
             platform.live.FleetOrders.moved(old, new)
             File(ClientSettings.dir(), "$old.json").takeIf { it.isFile }?.let { if (it.renameTo(File(ClientSettings.dir(), "$new.json"))) carried += "client settings" }
+            if (platform.live.ClientHistory.rename(old, new)) carried += "plugin history"
             carried += Agents.onGame { inMemory(old, new) }.get(10, TimeUnit.SECONDS)
             McpTokens.renamed()
             return mapOf("ok" to true, "world" to Characters.here(), "backup" to backup.absolutePath, "carried" to carried)
@@ -162,6 +163,7 @@ object Rename {
         keep(hiscores(), "hiscores.tsv")
         Erasure.snapshots().listFiles { f -> f.name.endsWith(".json") }.orEmpty().forEach { keep(it, "snapshots/${it.name}") }
         keep(File(ClientSettings.dir(), "$old.json"), "client-settings/$old.json")
+        File(platform.live.ClientHistory.dir(), old).walk().filter { it.isFile }.forEach { keep(it, "client-history/${it.relativeTo(platform.live.ClientHistory.dir()).path}") }
         val academy = File(ServerConstants.DATA_PATH ?: "data", "academy")
         for (n in listOf("copilot-time.json", "copilot-xp.json", "copilot/$old.json")) keep(File(academy, n), n)
         val rows = LinkedHashMap<String, Any?>()

@@ -21,7 +21,7 @@ import org.rs09.consts.Items
 import kotlin.math.min
 
 /**
- * The cowbell amulet, Gillie Groats's: it rings (and hurries Brutus), takes up to [MAX] air runes, a teleport to Lumbridge's
+ * The cowbell amulet, which Brutus drops here (OSRS's quest gives it) and Gillie Groats replaces: it rings (and hurries Brutus), takes up to [MAX] air runes, a teleport to Lumbridge's
  * cows each, and a dairy cow fills a bottomless bucket quicker for its wearer (MilkBucket.milkingTicks).
  */
 object Cowbell {
@@ -46,7 +46,7 @@ object Cowbell {
     fun ring(p: Player, amulet: Item) {
         for (delay in intArrayOf(0, 8, 16)) playAudio(p, RING, delay)
         val field = Brutus.Field.of(p)
-        sendItemDialogue(p, amulet.id, when {
+        sendItemDialogue(p, CHARGED, when { // OSRS shows the charged one for either
             field == null -> "You ring the bell."
             field.ring() -> "You ring the bell... and hear something approaching."
             else -> "You ring the bell... but nothing happens."
@@ -91,7 +91,7 @@ object Cowbell {
             when (stage) {
                 0 -> {
                     lock(p, 6)
-                    closeInterface(p)
+                    closeAllInterfaces(p)
                     p.impactHandler.disabledTicks = 6
                     set(p, amulet, had - 1)
                     animate(p, 14742, true)
@@ -120,9 +120,8 @@ object Cowbell {
         return true
     }
 
-    /** Whether Gillie Groats has one for [p]: after Brutus has fallen to them, and none is about. */
-    fun due(p: Player): Boolean = p.savedData.globalData.bossCounters[content.data.BossKillCounter.BRUTUS.ordinal] > 0 &&
-        intArrayOf(EMPTY, CHARGED).none { hasAnItem(p, it).exists() }
+    /** Whether Gillie Groats has another for [p]: one who got theirs (Brutus's drop) and has none about any more. */
+    fun due(p: Player): Boolean = getAttribute(p, GIVEN, false) && intArrayOf(EMPTY, CHARGED).none { hasAnItem(p, it).exists() }
 
     const val GIVEN = "/save:academy:cowbell:given"
 }
@@ -143,11 +142,15 @@ object EarlyPets {
                 sendMessage(p, "<col=ff0000>You have a funny feeling like you're being followed.</col>")
                 p.familiarManager.summon(Item(d.id), true, false)
                 CollectionLog.obtain(p, d.id)
+                announceIfRare(p, Item(d.id))
+                content.boss.UniqueDrop.got(p, listOf(d))
             } else if (freeSlots(p) > 0) {
                 drops.remove(d)
                 addItem(p, d.id)
                 sendMessage(p, "<col=ff0000>You feel something weird sneaking into your backpack.</col>")
                 CollectionLog.obtain(p, d.id)
+                announceIfRare(p, Item(d.id))
+                content.boss.UniqueDrop.got(p, listOf(d))
             } // with no room for it at all it lies with the rest of the drop: nobody here keeps lost pets
         }
     }

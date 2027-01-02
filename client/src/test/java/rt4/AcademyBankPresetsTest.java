@@ -97,7 +97,7 @@ public class AcademyBankPresetsTest {
 		}
 		assertEquals(14702, AcademyBankPresets.family(14703));
 		assertEquals(14702, AcademyBankPresets.family(14702));
-		for (int[] pair : new int[][] {{15703, 15702}, {15705, 15706}, {15709, 15708}, {15724, 15723}, {15726, 15725}, {11283, 11284}}) {
+		for (int[] pair : new int[][] {{15703, 15702}, {15705, 15706}, {15709, 15708}, {15724, 15723}, {15726, 15725}, {11283, 11284}, {16725, 16724}, {16743, 16742}, {16745, 16744}}) {
 			assertEquals("charged and empty", pair[0], AcademyBankPresets.family(pair[1]));
 			assertEquals(pair[0], AcademyBankPresets.family(pair[0]));
 		}

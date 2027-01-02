@@ -67,6 +67,43 @@ class RandomEventsBranchTests {
         }
     }
 
+    @Test fun strangeBoxesGiveOnePrizeWithTheLastOfThem() {
+        fun boxes(p: core.game.node.entity.player.Player) = amountInInventory(p, Items.STRANGE_BOX_3062)
+        fun won(p: core.game.node.entity.player.Player) = p.inventory.toArray().count { it != null && it.id != Items.STRANGE_BOX_3062 }
+        fun answer(p: core.game.node.entity.player.Player, right: Boolean) {
+            StrangeBox.open(p)
+            val at = getAttribute<StrangeBox.Puzzle?>(p, "strangebox:puzzle", null)!!.answer
+            StrangeBox.answer(p, if (right) at else (at + 1) % 3)
+        }
+        TestUtils.getMockPlayer("strangeboxprize").use { p ->
+            StrangeBox.give(p)
+            answer(p, false)
+            Assertions.assertEquals(2, boxes(p)); Assertions.assertEquals(0, won(p))
+            StrangeBox.give(p)
+            answer(p, true); answer(p, true)
+            Assertions.assertEquals(1, boxes(p)); Assertions.assertEquals(0, won(p), "one is left")
+            p.bankPrimary.add(Item(Items.STRANGE_BOX_3062))
+            answer(p, true)
+            Assertions.assertEquals(0, won(p), "one is in the bank")
+            p.bankPrimary.remove(Item(Items.STRANGE_BOX_3062)); StrangeBox.give(p)
+            answer(p, true)
+            Assertions.assertEquals(0, boxes(p)); Assertions.assertEquals(1, won(p))
+        }
+        TestUtils.getMockPlayer("strangeboxpack").use { p ->
+            while (freeSlots(p) > 0) StrangeBox.give(p)
+            repeat(3) { StrangeBox.give(p) }
+            Assertions.assertEquals(31, boxes(p))
+            repeat(30) { answer(p, true) }
+            Assertions.assertEquals(0, won(p))
+            answer(p, true)
+            Assertions.assertEquals(1, won(p))
+            // the event switched off: every box at once, one prize
+            p.inventory.clear(); repeat(5) { StrangeBox.give(p) }
+            StrangeBox.openWithoutPuzzle(p)
+            Assertions.assertEquals(0, boxes(p)); Assertions.assertEquals(1, won(p))
+        }
+    }
+
     @Test fun theStrangeBoxAsksOfThreeShapesAndTheNumbersOnThemAndShowsAllSix() {
         repeat(200) {
             val box = StrangeBox.newPuzzle()

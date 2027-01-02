@@ -10,7 +10,7 @@ import java.nio.file.Path
  * byte for byte (the giants' and scorpions' animations, most of the sounds and most of the lairs' scenery) is 530's.
  * Ids: npcs 9120-9132, objs 16720-16751, models 164000-164099 and the lairs' 165000-165399, seqs 14720-14747 (frame groups
  * 4701-4728, framebases 4291-4318), render animations 2088-2097, spotanims 3723-3728, locs 59604-59639 and the lairs'
- * 59640-59759, sounds 10180-10184 and 11203-11286, songs 859 and 893, instruments 800-1047, samples 2000-2084.
+ * 59640-59759, sounds 6765 (a unique's), 10180-10184 and 11203-11286, songs 859 and 893, instruments 800-1047, samples 2000-2084.
  */
 
 val EARLY_MODELS = listOf(
