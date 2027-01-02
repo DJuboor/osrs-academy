@@ -27,8 +27,11 @@ client with `update_check` asks the proxy's files first and its world when they 
 signature, whoever sent it) and starts it by itself (`AcademyRelaunch`): on the title screen at once, in the game at the logout, and after
 a world's restart or a refused login (`--client-required`) with the character logged back in by Remember me's token.
 The client ends, a second JVM run from the staged jar moves it in (the old one stays as `client.jar.old`, and comes
-back if the new build stops at once) and starts the client again where its window stood. A `client.jar.new` left by a
-client closed before it applied is started the same way at the next start. The Windows `.bat` never moves it in itself
+back if the new build stops at once, twice) and starts the client again where its window stood. A `client.jar.new` left by a
+client closed before it applied is started the same way at the next start. An update that did not go through is written to `update-failed.txt` with
+the reason and tried again by itself: after five minutes, an hour, then daily. While one is moved in, another start of the
+game (a click on the pinned icon) ends at once, and on Windows an update waits while a second window of the same folder is
+open, since Windows won't replace a jar in use. The Windows `.bat` never moves it in itself
 (a batch file cannot check a signature); the Mac launcher moves it in, then runs `client.jar` only if it is the app's
 own, or signed by the ships' key with a build stamp no older than the app's own jar's (no rollback to an older signed
 build); else the app's own jar.

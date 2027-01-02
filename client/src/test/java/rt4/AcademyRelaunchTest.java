@@ -10,8 +10,8 @@ import static org.junit.Assert.fail;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.time.Instant;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
@@ -123,27 +123,114 @@ public class AcademyRelaunchTest {
 		assertEquals("the old build", read(file("client.jar.old")));
 		assertFalse(staged.exists());
 		assertFalse(file(AcademyUpdate.STAGED + ".sig").exists());
-		assertTrue(AcademyRelaunch.failed(dir).isEmpty());
+		assertFalse(file(AcademyRelaunch.FAILED).exists());
 	}
 
 	@Test
-	public void aNewBuildThatEndsWithAnErrorAtOnceIsRolledBackAndNotTriedAgain() throws Exception {
+	public void aNewBuildThatEndsWithAnErrorAtOnceIsRolledBackAndTriedAgainLater() throws Exception {
 		String sha = AcademyUpdate.sha256(staged);
 		// "the client": a JVM that cannot start (no such jar)
 		assertFalse(AcademyRelaunch.apply(gone, jar, staged, Arrays.asList(java, "-jar", file("missing.jar").getPath()), 30_000));
 		assertEquals("the old build", read(jar));
 		assertEquals("the old build's signature", read(file("client.jar.sig")));
-		assertEquals(Collections.singleton(sha), AcademyRelaunch.failed(dir));
+		assertTrue(AcademyRelaunch.pause(dir, sha, false, System.currentTimeMillis()) > 0);
+		assertTrue("what a client before this one reads", Arrays.asList(read(file(AcademyRelaunch.FAILED)).split("\n")).contains(sha));
 		assertFalse("no launcher moves it in at the next start", staged.exists());
 	}
 
 	@Test
-	public void aStagedJarThatCannotBeMovedInChangesNothingAndIsNotTriedAgain() throws Exception {
+	public void aStagedJarThatCannotBeMovedInChangesNothingAndIsTriedAgainLater() throws Exception {
 		String sha = AcademyUpdate.sha256(staged);
 		assertTrue(jar.delete());
 		assertTrue(jar.mkdir()); // nothing moves over a folder
 		assertFalse(AcademyRelaunch.apply(gone, jar, staged, Arrays.asList(java, "-version"), 30_000));
-		assertEquals(Collections.singleton(sha), AcademyRelaunch.failed(dir));
+		assertTrue(AcademyRelaunch.pause(dir, sha, false, System.currentTimeMillis()) > 0);
+		assertTrue("what a client before this one reads", Arrays.asList(read(file(AcademyRelaunch.FAILED)).split("\n")).contains(sha));
+	}
+
+	@Test
+	public void aWindowOpenedWhileTheUpdateMovesInTakesItItselfAndNoSecondOneOpens() throws Exception {
+		String sha = AcademyUpdate.sha256(staged);
+		assertTrue(jar.delete());
+		assertTrue(jar.mkdir()); // as a jar that window holds: nothing moves over it
+		Process clicked = new ProcessBuilder(program("Thread.sleep(60000);")).start();
+		AcademyRelaunch.windows = true;
+		try {
+			String its = clicked.info().command().orElse(java);
+			assertFalse(AcademyRelaunch.apply(gone, jar, staged, Arrays.asList(its, file("Fake.java").getPath(), file("second").getPath()), 30_000));
+			assertEquals("nothing is held against the build", 0, AcademyRelaunch.pause(dir, sha, true, System.currentTimeMillis()));
+		} finally {
+			AcademyRelaunch.windows = false;
+			clicked.destroyForcibly();
+		}
+	}
+
+	/** "The client" as a program: [main]'s body. */
+	private List<String> program(String main) throws Exception {
+		File src = file("Fake.java");
+		write(src, "public class Fake { public static void main(String[] a) throws Exception { java.io.File mark = new java.io.File(a[0]); " + main + " } }");
+		return Arrays.asList(java, src.getPath(), file("mark").getPath());
+	}
+
+	@Test
+	public void aNewBuildThePlayerEndedWhileItLoadedIsStartedOnceMoreAndKept() throws Exception {
+		write(file(AcademyRelaunch.FAILED), "an earlier build\n");
+		assertTrue(AcademyRelaunch.apply(gone, jar, staged, program("if (mark.createNewFile()) Runtime.getRuntime().halt(1);"), 60_000));
+		assertEquals("the new build", read(jar));
+		assertFalse("nothing is held against it", file(AcademyRelaunch.FAILED).exists());
+	}
+
+	@Test
+	public void aBuildThatFailedIsTriedAgainEverLaterButNeverGivenUp() throws Exception {
+		long t = 1_800_000_000_000L, min = 60_000L;
+		assertEquals(0, AcademyRelaunch.pause(dir, "abc", false, t));
+		AcademyRelaunch.fail(dir, "abc", "one\nreason", t);
+		assertEquals(5 * min, AcademyRelaunch.pause(dir, "ABC", false, t));
+		assertEquals("the player cannot play without it", min, AcademyRelaunch.pause(dir, "abc", true, t));
+		assertEquals(0, AcademyRelaunch.pause(dir, "abc", false, t + 5 * min));
+		assertEquals("another build is not held up", 0, AcademyRelaunch.pause(dir, "abd", false, t));
+		assertEquals("a clock set back", 0, AcademyRelaunch.pause(dir, "abc", false, t - 1));
+		AcademyRelaunch.fail(dir, "abc", "two", t);
+		assertEquals(60 * min, AcademyRelaunch.pause(dir, "abc", false, t));
+		for (int i = 0; i < 1000; i++) {
+			AcademyRelaunch.fail(dir, "abc", "more", t);
+		}
+		assertEquals(0, AcademyRelaunch.pause(dir, "abc", false, t + 24 * 60 * min));
+		assertTrue(file(AcademyRelaunch.FAILED).length() < 1 << 16);
+	}
+
+	@Test
+	public void aBuildAnOlderClientGaveUpOnIsTriedAgain() throws Exception {
+		write(file(AcademyRelaunch.FAILED), "abc\n");
+		long now = System.currentTimeMillis();
+		assertTrue(AcademyRelaunch.pause(dir, "abc", false, now) > 0);
+		assertEquals(0, AcademyRelaunch.pause(dir, "abc", false, now + 10 * 60_000));
+	}
+
+	@Test
+	public void aClientStartedWhileAnUpdateMovesInKnowsIt() throws Exception {
+		assertFalse("no update ever", AcademyRelaunch.held(dir));
+		try (java.nio.channels.FileChannel c = AcademyRelaunch.lock(dir, 0)) {
+			assertNotNull(c);
+			assertTrue(AcademyRelaunch.held(dir));
+			assertNull(AcademyRelaunch.lock(dir, 100));
+		}
+		assertFalse("the file stays, the hold does not", AcademyRelaunch.held(dir));
+	}
+
+	@Test
+	public void anotherWindowOfTheSameFolderIsSeen() throws Exception {
+		String bin = new File(java).getParent();
+		Process p = new ProcessBuilder(program("Thread.sleep(60000);")).start();
+		try {
+			String its = new File(p.info().command().orElse(java)).getParent();
+			assertTrue(AcademyRelaunch.others(its, null));
+			assertFalse(AcademyRelaunch.others(new File(bin, "elsewhere").getPath(), null));
+			assertTrue(AcademyRelaunch.others(its, Instant.now().minusSeconds(30)));
+			assertFalse("one that was there before", AcademyRelaunch.others(its, Instant.now().plusSeconds(30)));
+		} finally {
+			p.destroyForcibly();
+		}
 	}
 
 	@Test

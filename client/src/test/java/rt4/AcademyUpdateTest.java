@@ -303,22 +303,26 @@ public class AcademyUpdateTest {
 		AcademyUpdate.check(base, jar);
 		assertEquals(shipped.length, AcademyUpdate.got);
 		assertEquals(shipped.length, AcademyUpdate.size);
-		assertEquals("Updating: 50%", AcademyUpdate.banner(false, false, 9, 18, false, null, false, null));
+		assertEquals("Updating: 50%", AcademyUpdate.banner(false, false, false, 9, 18, false, null, false, null));
 	}
 
 	@Test
-	public void aBuildThatDidNotStartHereIsNotStagedAgainAndItsLeftoverGoes() throws Exception {
+	public void aBuildThatDidNotStartHereWaitsItsLeftoverGoesAndItIsStagedAgainLater() throws Exception {
 		AcademyUpdate.check(base, jar);
 		assertTrue(staged().exists());
-		AcademyRelaunch.fail(dir, announced); // the relaunch took it out again (AcademyRelaunch.apply)
+		AcademyRelaunch.fail(dir, announced, "ended"); // the relaunch took it out again (AcademyRelaunch.apply)
 		try {
 			AcademyUpdate.check(base, jar);
 			fail("staged again");
-		} catch (AcademyUpdate.NotTaken expected) {
+		} catch (AcademyUpdate.Later expected) {
 		}
 		assertFalse("no launcher moves it in at the next start", staged().exists());
 		assertFalse(new File(dir, AcademyUpdate.STAGED + ".sig").exists());
 		assertEquals("and it is not downloaded again", 1, downloads.get());
+		assertTrue(new File(dir, AcademyRelaunch.FAILED).delete());
+		AcademyRelaunch.fail(dir, announced, "ended", System.currentTimeMillis() - 6 * 60_000);
+		AcademyUpdate.check(base, jar);
+		assertTrue("tried again by itself", staged().exists());
 	}
 
 	@Test
@@ -351,16 +355,17 @@ public class AcademyUpdateTest {
 
 	@Test
 	public void theTitleScreenSaysWhatARequiredUpdateIsDoing() {
-		assertNull("nothing to say", AcademyUpdate.banner(false, false, 0, 0, false, null, false, null));
-		assertNull("a failed check that nothing waits on is tried again quietly", AcademyUpdate.banner(false, false, 0, 0, false, "java.net.ConnectException", false, null));
-		assertEquals("Updating...", AcademyUpdate.banner(false, false, 0, 0, true, null, false, null));
-		assertEquals("Updating: 0%", AcademyUpdate.banner(false, false, 0, 18, true, null, false, null));
-		assertEquals("Updating: starting the new version...", AcademyUpdate.banner(true, false, 18, 18, true, null, false, null));
-		assertEquals("Update ready: waiting for the world to come back...", AcademyUpdate.banner(false, true, 0, 0, false, null, false, null));
-		assertEquals("Update required: the download did not finish. Trying again...", AcademyUpdate.banner(false, false, 0, 0, true, "java.net.ConnectException", false, null));
+		assertNull("nothing to say", AcademyUpdate.banner(false, false, false, 0, 0, false, null, false, null));
+		assertNull("a failed check that nothing waits on is tried again quietly", AcademyUpdate.banner(false, false, false, 0, 0, false, "java.net.ConnectException", false, null));
+		assertEquals("Update ready: close the other game windows to install it.", AcademyUpdate.banner(false, false, true, 0, 0, false, null, false, null));
+		assertEquals("Updating...", AcademyUpdate.banner(false, false, false, 0, 0, true, null, false, null));
+		assertEquals("Updating: 0%", AcademyUpdate.banner(false, false, false, 0, 18, true, null, false, null));
+		assertEquals("Updating: starting the new version...", AcademyUpdate.banner(true, false, false, 18, 18, true, null, false, null));
+		assertEquals("Update ready: waiting for the world to come back...", AcademyUpdate.banner(false, true, false, 0, 0, false, null, false, null));
+		assertEquals("Update required: it did not go through. Trying again...", AcademyUpdate.banner(false, false, false, 0, 0, true, "java.net.ConnectException", false, null));
 		assertEquals("Update required, and it could not be installed: download the game again at https://example.org/download",
-			AcademyUpdate.banner(false, false, 0, 0, true, "not signed", true, "https://example.org"));
-		assertEquals("Update required, and it could not be installed: download the game again.", AcademyUpdate.banner(false, false, 0, 0, true, "not signed", true, null));
+			AcademyUpdate.banner(false, false, false, 0, 0, true, "not signed", true, "https://example.org"));
+		assertEquals("Update required, and it could not be installed: download the game again.", AcademyUpdate.banner(false, false, false, 0, 0, true, "not signed", true, null));
 	}
 
 	@Test
